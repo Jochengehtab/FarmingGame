@@ -7,7 +7,7 @@ static constexpr int pixelSize = 4;
 inline constexpr int MAP_WIDTH = 1920;
 inline constexpr int MAP_HEIGHT = 1080;
 
-inline int idx(int x, int y) { 
+inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }
 

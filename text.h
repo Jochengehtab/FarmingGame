@@ -2,17 +2,16 @@
 #include <SDL3/SDL.h>
 #include <string>
 #include <algorithm>
-#include <cstdint>
 #include <cmath>
 #include <cassert>
 
 class Text {
 public:
-    explicit Text(int scale = 3, SDL_Color color = { 255,255,255,255 }, int gap = 1, SDL_Renderer* renderer = nullptr)
+    explicit Text(const int scale = 3, const SDL_Color color = { 255,255,255,255 }, const int gap = 1, SDL_Renderer* renderer = nullptr)
         : scale(std::max(1, scale)), color(color), gap(std::max(0, gap)), renderer(renderer) {
     }
 
-    void setScale(int scale) {
+    void setScale(const int scale) {
         assert(scale > 0);
         this->scale = scale;
     }
@@ -26,7 +25,7 @@ public:
         this->gap = gap;
     }
 
-    int measureTextWidth(const std::string& text) const {
+    [[nodiscard]] int measureTextWidth(const std::string& text) const {
         int width = 0;
         bool first = true;
         for (char ch : text) {
@@ -43,14 +42,14 @@ public:
         return width;
     }
 
-    int lineHeight() const {
+    [[nodiscard]] int lineHeight() const {
         return 5 * scale;
     }
 
-    void drawText(float x, float y, const std::string& text,
-        bool withBG = true,
-        SDL_Color bg = { 0, 0, 0, 160 },
-        int padding = 6) const
+    void drawText(const float x, const float y, const std::string& text,
+        const bool withBG = true,
+        const SDL_Color bg = { 0, 0, 0, 160 },
+        const int padding = 6) const
     {
         assert(renderer && "Text::renderer is null");
 
@@ -60,7 +59,7 @@ public:
             measureBlock(text, blockW, blockH);
             SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
             SDL_SetRenderDrawColor(renderer, bg.r, bg.g, bg.b, bg.a);
-            SDL_FRect bgRect{
+            const SDL_FRect bgRect{
                 x - static_cast<float>(padding),
                 y - static_cast<float>(padding),
                 static_cast<float>(blockW + padding * 2),
@@ -110,85 +109,85 @@ private:
     };
 
     // Digits
-    static inline constexpr Glyph GLYPH_0{ {0b111,0b101,0b101,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_1{ {0b010,0b110,0b010,0b010,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_2{ {0b111,0b001,0b111,0b100,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_3{ {0b111,0b001,0b111,0b001,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_4{ {0b101,0b101,0b111,0b001,0b001}, 3 };
-    static inline constexpr Glyph GLYPH_5{ {0b111,0b100,0b111,0b001,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_6{ {0b111,0b100,0b111,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_7{ {0b111,0b001,0b010,0b100,0b100}, 3 };
-    static inline constexpr Glyph GLYPH_8{ {0b111,0b101,0b111,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_9{ {0b111,0b101,0b111,0b001,0b111}, 3 };
+    static constexpr Glyph GLYPH_0{ {0b111,0b101,0b101,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_1{ {0b010,0b110,0b010,0b010,0b111}, 3 };
+    static constexpr Glyph GLYPH_2{ {0b111,0b001,0b111,0b100,0b111}, 3 };
+    static constexpr Glyph GLYPH_3{ {0b111,0b001,0b111,0b001,0b111}, 3 };
+    static constexpr Glyph GLYPH_4{ {0b101,0b101,0b111,0b001,0b001}, 3 };
+    static constexpr Glyph GLYPH_5{ {0b111,0b100,0b111,0b001,0b111}, 3 };
+    static constexpr Glyph GLYPH_6{ {0b111,0b100,0b111,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_7{ {0b111,0b001,0b010,0b100,0b100}, 3 };
+    static constexpr Glyph GLYPH_8{ {0b111,0b101,0b111,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_9{ {0b111,0b101,0b111,0b001,0b111}, 3 };
 
     // Uppercase A–Z
-    static inline constexpr Glyph GLYPH_A{ {0b111,0b101,0b111,0b101,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_B{ {0b111,0b101,0b110,0b101,0b110}, 3 };
-    static inline constexpr Glyph GLYPH_C{ {0b111,0b100,0b100,0b100,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_D{ {0b110,0b101,0b101,0b101,0b110}, 3 };
-    static inline constexpr Glyph GLYPH_E{ {0b111,0b100,0b111,0b100,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_F{ {0b111,0b100,0b111,0b100,0b100}, 3 };
-    static inline constexpr Glyph GLYPH_G{ {0b111,0b100,0b101,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_H{ {0b101,0b101,0b111,0b101,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_I{ {0b111,0b010,0b010,0b010,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_J{ {0b111,0b001,0b001,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_K{ {0b101,0b110,0b100,0b110,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_L{ {0b100,0b100,0b100,0b100,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_M{ {0b101,0b111,0b111,0b101,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_N{ {0b101,0b111,0b111,0b111,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_O{ {0b111,0b101,0b101,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_P{ {0b111,0b101,0b111,0b100,0b100}, 3 };
-    static inline constexpr Glyph GLYPH_Q{ {0b111,0b101,0b101,0b111,0b001}, 3 };
-    static inline constexpr Glyph GLYPH_R{ {0b111,0b101,0b111,0b110,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_S{ {0b111,0b100,0b111,0b001,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_T{ {0b111,0b010,0b010,0b010,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_U{ {0b101,0b101,0b101,0b101,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_V{ {0b101,0b101,0b101,0b101,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_W{ {0b101,0b101,0b111,0b111,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_X{ {0b101,0b101,0b010,0b101,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_Y{ {0b101,0b101,0b010,0b010,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_Z{ {0b111,0b001,0b010,0b100,0b111}, 3 };
+    static constexpr Glyph GLYPH_A{ {0b111,0b101,0b111,0b101,0b101}, 3 };
+    static constexpr Glyph GLYPH_B{ {0b111,0b101,0b110,0b101,0b110}, 3 };
+    static constexpr Glyph GLYPH_C{ {0b111,0b100,0b100,0b100,0b111}, 3 };
+    static constexpr Glyph GLYPH_D{ {0b110,0b101,0b101,0b101,0b110}, 3 };
+    static constexpr Glyph GLYPH_E{ {0b111,0b100,0b111,0b100,0b111}, 3 };
+    static constexpr Glyph GLYPH_F{ {0b111,0b100,0b111,0b100,0b100}, 3 };
+    static constexpr Glyph GLYPH_G{ {0b111,0b100,0b101,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_H{ {0b101,0b101,0b111,0b101,0b101}, 3 };
+    static constexpr Glyph GLYPH_I{ {0b111,0b010,0b010,0b010,0b111}, 3 };
+    static constexpr Glyph GLYPH_J{ {0b111,0b001,0b001,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_K{ {0b101,0b110,0b100,0b110,0b101}, 3 };
+    static constexpr Glyph GLYPH_L{ {0b100,0b100,0b100,0b100,0b111}, 3 };
+    static constexpr Glyph GLYPH_M{ {0b101,0b111,0b111,0b101,0b101}, 3 };
+    static constexpr Glyph GLYPH_N{ {0b101,0b111,0b111,0b111,0b101}, 3 };
+    static constexpr Glyph GLYPH_O{ {0b111,0b101,0b101,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_P{ {0b111,0b101,0b111,0b100,0b100}, 3 };
+    static constexpr Glyph GLYPH_Q{ {0b111,0b101,0b101,0b111,0b001}, 3 };
+    static constexpr Glyph GLYPH_R{ {0b111,0b101,0b111,0b110,0b101}, 3 };
+    static constexpr Glyph GLYPH_S{ {0b111,0b100,0b111,0b001,0b111}, 3 };
+    static constexpr Glyph GLYPH_T{ {0b111,0b010,0b010,0b010,0b010}, 3 };
+    static constexpr Glyph GLYPH_U{ {0b101,0b101,0b101,0b101,0b111}, 3 };
+    static constexpr Glyph GLYPH_V{ {0b101,0b101,0b101,0b101,0b010}, 3 };
+    static constexpr Glyph GLYPH_W{ {0b101,0b101,0b111,0b111,0b101}, 3 };
+    static constexpr Glyph GLYPH_X{ {0b101,0b101,0b010,0b101,0b101}, 3 };
+    static constexpr Glyph GLYPH_Y{ {0b101,0b101,0b010,0b010,0b010}, 3 };
+    static constexpr Glyph GLYPH_Z{ {0b111,0b001,0b010,0b100,0b111}, 3 };
 
     // Punctuation and symbols (ASCII 32–47, 58–64, 91–96, 123–126)
-    static inline constexpr Glyph GLYPH_SPACE{ {0b00, 0b00, 0b00, 0b00, 0b00}, 2 };
-    static inline constexpr Glyph GLYPH_DOT{ {0b0,  0b0,  0b0,  0b0,  0b1 }, 1 }; // fixed: width=1 uses bit0
-    static inline constexpr Glyph GLYPH_COMMA{ {0b0,  0b0,  0b0,  0b1,  0b1 }, 1 };
-    static inline constexpr Glyph GLYPH_COLON{ {0b1,  0b0,  0b0,  0b0,  0b1 }, 1 };
-    static inline constexpr Glyph GLYPH_SEMI{ {0b1,  0b0,  0b0,  0b1,  0b1 }, 1 };
-    static inline constexpr Glyph GLYPH_EXCL{ {0b1,  0b1,  0b1,  0b0,  0b1 }, 1 };
-    static inline constexpr Glyph GLYPH_QUESTION{ {0b111,0b001,0b010,0b000,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_AT{ {0b111,0b001,0b101,0b111,0b100}, 3 };
-    static inline constexpr Glyph GLYPH_HASH{ {0b101,0b111,0b101,0b111,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_DOLLAR{ {0b010,0b111,0b010,0b111,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_PERCENT{ {0b101,0b001,0b010,0b100,0b101}, 3 };
-    static inline constexpr Glyph GLYPH_AMP{ {0b110,0b100,0b011,0b101,0b011}, 3 };
-    static inline constexpr Glyph GLYPH_STAR{ {0b000,0b101,0b010,0b101,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_PLUS{ {0b000,0b010,0b111,0b010,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_MINUS{ {0b000,0b000,0b111,0b000,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_SLASH{ {0b001,0b001,0b010,0b100,0b100}, 3 };
-    static inline constexpr Glyph GLYPH_BSLASH{ {0b100,0b100,0b010,0b001,0b001}, 3 };
-    static inline constexpr Glyph GLYPH_EQUALS{ {0b000,0b111,0b000,0b111,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_LESS{ {0b001,0b010,0b100,0b010,0b001}, 3 };
-    static inline constexpr Glyph GLYPH_GREATER{ {0b100,0b010,0b001,0b010,0b100}, 3 };
-    static inline constexpr Glyph GLYPH_LPAREN{ {0b010,0b100,0b100,0b100,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_RPAREN{ {0b010,0b001,0b001,0b001,0b010}, 3 };
-    static inline constexpr Glyph GLYPH_LBRACK{ {0b110,0b100,0b100,0b100,0b110}, 3 };
-    static inline constexpr Glyph GLYPH_RBRACK{ {0b011,0b001,0b001,0b001,0b011}, 3 };
-    static inline constexpr Glyph GLYPH_LBRACE{ {0b011,0b010,0b110,0b010,0b011}, 3 };
-    static inline constexpr Glyph GLYPH_RBRACE{ {0b110,0b010,0b011,0b010,0b110}, 3 };
-    static inline constexpr Glyph GLYPH_QUOTE{ {0b101,0b101,0b000,0b000,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_APOS{ {0b1,  0b0,  0b0,  0b0,  0b0 }, 1 };
-    static inline constexpr Glyph GLYPH_CARET{ {0b010,0b101,0b000,0b000,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_UNDER{ {0b000,0b000,0b000,0b000,0b111}, 3 };
-    static inline constexpr Glyph GLYPH_GRAVE{ {0b1,  0b0,  0b0,  0b0,  0b0 }, 1 };
-    static inline constexpr Glyph GLYPH_TILDE{ {0b000,0b011,0b110,0b000,0b000}, 3 };
-    static inline constexpr Glyph GLYPH_PIPE{ {0b1,  0b1,  0b1,  0b1,  0b1 }, 1 };
+    static constexpr Glyph GLYPH_SPACE{ {0b00, 0b00, 0b00, 0b00, 0b00}, 2 };
+    static constexpr Glyph GLYPH_DOT{ {0b0,  0b0,  0b0,  0b0,  0b1 }, 1 }; // fixed: width=1 uses bit0
+    static constexpr Glyph GLYPH_COMMA{ {0b0,  0b0,  0b0,  0b1,  0b1 }, 1 };
+    static constexpr Glyph GLYPH_COLON{ {0b1,  0b0,  0b0,  0b0,  0b1 }, 1 };
+    static constexpr Glyph GLYPH_SEMI{ {0b1,  0b0,  0b0,  0b1,  0b1 }, 1 };
+    static constexpr Glyph GLYPH_EXCL{ {0b1,  0b1,  0b1,  0b0,  0b1 }, 1 };
+    static constexpr Glyph GLYPH_QUESTION{ {0b111,0b001,0b010,0b000,0b010}, 3 };
+    static constexpr Glyph GLYPH_AT{ {0b111,0b001,0b101,0b111,0b100}, 3 };
+    static constexpr Glyph GLYPH_HASH{ {0b101,0b111,0b101,0b111,0b101}, 3 };
+    static constexpr Glyph GLYPH_DOLLAR{ {0b010,0b111,0b010,0b111,0b010}, 3 };
+    static constexpr Glyph GLYPH_PERCENT{ {0b101,0b001,0b010,0b100,0b101}, 3 };
+    static constexpr Glyph GLYPH_AMP{ {0b110,0b100,0b011,0b101,0b011}, 3 };
+    static constexpr Glyph GLYPH_STAR{ {0b000,0b101,0b010,0b101,0b000}, 3 };
+    static constexpr Glyph GLYPH_PLUS{ {0b000,0b010,0b111,0b010,0b000}, 3 };
+    static constexpr Glyph GLYPH_MINUS{ {0b000,0b000,0b111,0b000,0b000}, 3 };
+    static constexpr Glyph GLYPH_SLASH{ {0b001,0b001,0b010,0b100,0b100}, 3 };
+    static constexpr Glyph GLYPH_BSLASH{ {0b100,0b100,0b010,0b001,0b001}, 3 };
+    static constexpr Glyph GLYPH_EQUALS{ {0b000,0b111,0b000,0b111,0b000}, 3 };
+    static constexpr Glyph GLYPH_LESS{ {0b001,0b010,0b100,0b010,0b001}, 3 };
+    static constexpr Glyph GLYPH_GREATER{ {0b100,0b010,0b001,0b010,0b100}, 3 };
+    static constexpr Glyph GLYPH_LPAREN{ {0b010,0b100,0b100,0b100,0b010}, 3 };
+    static constexpr Glyph GLYPH_RPAREN{ {0b010,0b001,0b001,0b001,0b010}, 3 };
+    static constexpr Glyph GLYPH_LBRACK{ {0b110,0b100,0b100,0b100,0b110}, 3 };
+    static constexpr Glyph GLYPH_RBRACK{ {0b011,0b001,0b001,0b001,0b011}, 3 };
+    static constexpr Glyph GLYPH_LBRACE{ {0b011,0b010,0b110,0b010,0b011}, 3 };
+    static constexpr Glyph GLYPH_RBRACE{ {0b110,0b010,0b011,0b010,0b110}, 3 };
+    static constexpr Glyph GLYPH_QUOTE{ {0b101,0b101,0b000,0b000,0b000}, 3 };
+    static constexpr Glyph GLYPH_APOS{ {0b1,  0b0,  0b0,  0b0,  0b0 }, 1 };
+    static constexpr Glyph GLYPH_CARET{ {0b010,0b101,0b000,0b000,0b000}, 3 };
+    static constexpr Glyph GLYPH_UNDER{ {0b000,0b000,0b000,0b000,0b111}, 3 };
+    static constexpr Glyph GLYPH_GRAVE{ {0b1,  0b0,  0b0,  0b0,  0b0 }, 1 };
+    static constexpr Glyph GLYPH_TILDE{ {0b000,0b011,0b110,0b000,0b000}, 3 };
+    static constexpr Glyph GLYPH_PIPE{ {0b1,  0b1,  0b1,  0b1,  0b1 }, 1 };
 
     // Fallback for unknowns
-    static inline constexpr Glyph GLYPH_UNKNOWN{ {0b111,0b001,0b010,0b000,0b010}, 3 };
+    static constexpr Glyph GLYPH_UNKNOWN{ {0b111,0b001,0b010,0b000,0b010}, 3 };
 
     // Map ASCII to glyphs
-    static inline const Glyph* getGlyph(char c) {
+    static const Glyph* getGlyph(char c) {
         // Map lowercase to uppercase
         if (c >= 'a' && c <= 'z') {
             c = static_cast<char>(c - 32);

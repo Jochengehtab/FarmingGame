@@ -6,7 +6,7 @@
 class Player {
 
 public:
-	Player(Map& map) : map(map) {
+	explicit Player(Map& map) : map(map) {
 		country = new Country(map, country1Rect, 1, 2500);
 	}
 

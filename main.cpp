@@ -1,13 +1,10 @@
 ﻿#include <SDL3/SDL.h>
-#include <iostream>
 #include <cstdint>
 #include "world.h"
 #include "text.h"
-#include "helper.h"
 #include "mouse.h"
-# include "PerlinNoise.hpp"
 
-int main(int argc, char* argv[])
+int main()
 {
     SDL_Window* window;
     SDL_Renderer* renderer;
@@ -31,10 +28,10 @@ int main(int argc, char* argv[])
 
     World world(renderer);
 
-    Text fpsText(3, SDL_Color{ 255,255,255,255 }, 1, renderer);
+    const Text fpsText(3, SDL_Color{ 255,255,255,255 }, 1, renderer);
 
     // High-resolution timing for FPS
-    Uint64 perfFreq = SDL_GetPerformanceFrequency();
+    const Uint64 perfFreq = SDL_GetPerformanceFrequency();
     Uint64 prevCounter = SDL_GetPerformanceCounter();
     double accumTime = 0.0;
     int accumFrames = 0;
@@ -91,7 +88,7 @@ int main(int argc, char* argv[])
         const float offX = zoomedRect.x;
         const float offY = zoomedRect.y;
 
-        world.render(zoomedRect, zoom, offX, offY);
+        world.render(zoom, offX, offY);
 
         fpsText.drawFPSOverlay(fpsDisplay);
 

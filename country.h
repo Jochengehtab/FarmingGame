@@ -3,29 +3,24 @@
 #include "map.h"
 #include "consts.h"
 #include <SDL3/SDL.h>
-#include <algorithm>
-#include <cstdint>
-#include <iostream>
-
 
 struct Segment {
     int x0, y0, x1, y1; 
 };
 
-
 class Country {
 public:
 
-    Country(Map& map, SDL_Rect rect, uint8_t id, int initialTroops)
+    Country(Map& map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
         : map(map), rect(rect), id(id), troops(initialTroops)
     {
         // Dense membership bitset: 1 if (x,y) is owned by this country.
         claimed.assign(MAP_WIDTH * MAP_HEIGHT, 0);
     }
 
-    void claim(int x, int y, int width, int height) {
-        int xEnd = x + width;
-        int yEnd = y + height;
+    void claim(const int x, const int y, const int width, const int height) {
+        const int xEnd = x + width;
+        const int yEnd = y + height;
 
         rect = SDL_Rect{ x, y, width, height };
 
@@ -42,8 +37,8 @@ public:
     }
 
     void removeOldClaim() {
-        int xEnd = rect.x + rect.w;
-        int yEnd = rect.y + rect.h;
+        const int xEnd = rect.x + rect.w;
+        const int yEnd = rect.y + rect.h;
 
         for (int yy = rect.y; yy < yEnd; ++yy) {
             for (int xx = rect.x; xx < xEnd; ++xx) {
@@ -57,55 +52,54 @@ public:
         border.clear();
     }
 
-    inline void addClaimed(int x, int y) {
+    void addClaimed(const int x, const int y) {
         if (!map.inBounds(x, y)) {
             return;
         }
-        const int index = idx(x, y);
 
-        if (!isClaimed(index)) {
+        if (const int index = idx(x, y); !isClaimed(index)) {
             setClaimed(index);
             setX(index, x);
             setY(index, y);
         }
     }
 
-    inline void removeClaimed(int x, int y) {
+    void removeClaimed(const int x, const int y) {
         if (!map.inBounds(x, y)) {
             return;
         }
         removeClaimed(idx(x, y));
     }
 
-    void setX(int index, int x) {
-        claimed[index] = x | (claimed[index] & 0b1111'1111'1111'1111'1111'0000'0000'0000);
+    void setX(const int index, const int x) {
+        claimed[index] = x | claimed[index] & 0b1111'1111'1111'1111'1111'0000'0000'0000;
     }
 
-    int getX(int index) {
+    [[nodiscard]] int getX(const int index) const {
         return claimed[index] & 0b0000'0000'0000'0000'0000'1111'1111'1111;
     }
 
-    void setY(int index, int y) {
-        claimed[index] = (y << 12) | (claimed[index] & 0b1111'1111'0000'0000'0000'1111'1111'1111);
+    void setY(const int index, const int y) {
+        claimed[index] = y << 12 | claimed[index] & 0b1111'1111'0000'0000'0000'1111'1111'1111;
     }
 
-    int getY(int index) {
+    [[nodiscard]] int getY(const int index) const {
         return (claimed[index] & 0b0000'0000'1111'1111'1111'0000'0000'0000) >> 12;
     }
 
-    void setClaimed(int index) {
-        claimed[index] = (1 << 24) | (claimed[index] & 0b1111'1110'1111'1111'1111'1111'1111'1111);
+    void setClaimed(const int index) {
+        claimed[index] = 1 << 24 | claimed[index] & 0b1111'1110'1111'1111'1111'1111'1111'1111;
     }
 
-    void removeClaimed(int index) {
+    void removeClaimed(const int index) {
          claimed[index] &= 0b1111'1110'1111'1111'1111'1111'1111'1111;
     }
 
-    bool isClaimed(int index) {
+    [[nodiscard]] bool isClaimed(const int index) const {
         return claimed[index] & 0b0000'0001'0000'0000'0000'0000'0000'0000;
     }
 
-    const std::vector<SDL_Point>& getBorder() const { return border; }
+    [[nodiscard]] const std::vector<SDL_Point>& getBorder() const { return border; }
 
     // 8-neighborhood border
     void calculateBorder() {
@@ -124,9 +118,9 @@ public:
             if (!map.isSolid(x, y)) continue;
 
             bool edge = false;
-            for (int k = 0; k < 8; ++k) {
-                const int nx = x + OFFS8[k][0];
-                const int ny = y + OFFS8[k][1];
+            for (const auto k : OFFS8) {
+                const int nx = x + k[0];
+                const int ny = y + k[1];
 
                 if (!map.inBounds(nx, ny)) {
                     edge = true;
@@ -145,10 +139,10 @@ public:
         }
     }
 
-    uint8_t getId() const { return id; }
+    [[nodiscard]] uint8_t getId() const { return id; }
     int& getTroops() { return troops; }
-    const int& getTroops() const { return troops; }
-    const SDL_Rect& getRect() const { return rect; }
+    [[nodiscard]] const int& getTroops() const { return troops; }
+    [[nodiscard]] const SDL_Rect& getRect() const { return rect; }
 
 private:
     Map& map;

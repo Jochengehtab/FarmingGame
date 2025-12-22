@@ -1,7 +1,6 @@
 ﻿
 #pragma once
 #include <SDL3/SDL.h>
-#include <cstdint>
 #include <cassert>
 #include <vector>
 #include <algorithm>
@@ -12,7 +11,7 @@
 
 class Map {
 public:
-    Map(SDL_Renderer* renderer) : renderer(renderer) {
+    explicit Map(SDL_Renderer* renderer) : renderer(renderer) {
         assert(renderer != nullptr);
 
         windowTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
@@ -27,7 +26,7 @@ public:
 
         pixels = std::vector<Uint32>(MAP_WIDTH * MAP_HEIGHT, 0);
         data = std::vector<std::uint16_t>(MAP_WIDTH * MAP_HEIGHT, 0);
-        heightLevel = std::vector<double>(MAP_WIDTH * MAP_HEIGHT, 0.0);
+        heightLevel = std::vector(MAP_WIDTH * MAP_HEIGHT, 0.0);
 
         for (int y = 0; y < MAP_HEIGHT; y++) {
             for (int x = 0; x < MAP_WIDTH; x++) {
@@ -40,9 +39,8 @@ public:
     }
 
     void generatePixelArtTerrain() {
-
-        const int gridW = MAP_WIDTH / pixelSize;
-        const int gridH = MAP_HEIGHT / pixelSize;
+        constexpr int gridW = MAP_WIDTH / pixelSize;
+        constexpr int gridH = MAP_HEIGHT / pixelSize;
         for (int gy = 0; gy < gridH; ++gy) {
             for (int gx = 0; gx < gridW; ++gx) {
 
@@ -53,11 +51,11 @@ public:
                 double height = perlin.normalizedOctave2D_01(nx * frequency, ny * frequency, octaves, persistence);
 
                 // Optional contrast curve
-                if (gammaOffset != 1.0) {
+                if constexpr (gammaOffset != 1.0) {
                     height = std::pow(std::clamp(height, 0.0, 1.0), gammaOffset);
                 }
 
-                SDL_Color pixelColor{ 0,0,0,255 };
+                SDL_Color pixelColor;
 
                 // Water
                 if (height < seaLevel - 0.03) {
@@ -106,16 +104,16 @@ public:
 
     std::vector<double> heightLevel;
 
-    bool isSolid(int x, int y) {
+    [[nodiscard]] bool isSolid(const int x, const int y) const {
         return isSolid(idx(x, y));
     }
 
-    bool isSolid(int index) {
+    [[nodiscard]] bool isSolid(const int index) const {
         // TODO use constants defined in consts.h here instead of hard coded values
         return heightLevel[index] >= 0.44;
     }
 
-    void setPixel(int x, int y, int r, int g, int b, int a) {
+    void setPixel(const int x, const int y, const int r, const int g, const int b, const int a) {
         if (!inBounds(x, y)) {
             return;
         }
@@ -124,17 +122,17 @@ public:
         pixels[idx(x, y)] = SDL_MapRGBA(fmt, nullptr, r, g, b, a);
     }
 
-    void setPixel(int x, int y, int r, int g, int b) {
+    void setPixel(const int x, const int y, const int r, const int g, const int b) {
         setPixel(x, y, r, g, b, 255);
     }
 
-    inline Uint8 lerp8(Uint8 a, Uint8 b, double t) {
+    static Uint8 lerp8(const Uint8 a, const Uint8 b, double t) {
         t = std::clamp(t, 0.0, 1.0);
         const double v = static_cast<double>(a) + (static_cast<double>(b) - static_cast<double>(a)) * t;
         return static_cast<Uint8>(std::clamp(v, 0.0, 255.0));
     }
 
-    inline void fillBlock(int x0, int y0, int size, int r, int g, int b, int a) {
+    void fillBlock(const int x0, const int y0, const int size, const int r, const int g, const int b, const int a) {
         for (int y = 0; y < size; ++y) {
             for (int x = 0; x < size; ++x) {
                 setPixel(x0 + x, y0 + y, r, g, b, a);
@@ -142,49 +140,49 @@ public:
         }
     }
 
-    void render() {
+    void render() const {
         render(&frect);
     }
 
-    void render(SDL_FRect* dst) {
+    void render(const SDL_FRect* dst) const {
         assert(windowTexture != nullptr);
 
-        const int pitch = MAP_WIDTH * static_cast<int>(sizeof(Uint32));
+        constexpr int pitch = MAP_WIDTH * static_cast<int>(sizeof(Uint32));
         SDL_UpdateTexture(windowTexture, nullptr, pixels.data(), pitch);
         SDL_RenderTexture(renderer, windowTexture, nullptr, dst);
     }
 
-    SDL_Texture* getTexture() const { return windowTexture; }
+    [[nodiscard]] SDL_Texture* getTexture() const { return windowTexture; }
 
-    inline bool inBounds(int x, int y) const {
-        return (x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT);
+    [[nodiscard]] static bool inBounds(const int x, const int y) {
+        return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
     }
 
-    inline uint16_t getOwner(int x, int y) const {
-        return (data[idx(x, y)] >> 3) & 0b1'1111'1111;
+    [[nodiscard]] uint16_t getOwner(const int x, const int y) const {
+        return data[idx(x, y)] >> 3 & 0b1'1111'1111;
     }
 
-    inline void setOwner(int x, int y, uint16_t owner) {
+    void setOwner(const int x, const int y, const uint16_t owner) {
         assert(owner < 512);
         const int index = idx(x, y);
-        data[index] = (owner << 3) | (data[index] & 0b1111'0000'0000'0111);
+        data[index] = owner << 3 | data[index] & 0b1111'0000'0000'0111;
     }
 
-    inline void removeOwner(int x, int y) {
+    void removeOwner(const int x, const int y) {
         data[idx(x, y)] &= 0b1111'0000'0000'0111;
     }
 
-    inline int getThreshold(int x, int y) const { return data[idx(x, y)] & 0b111; }
+    [[nodiscard]] int getThreshold(const int x, const int y) const { return data[idx(x, y)] & 0b111; }
 
-    inline void setThreshold(int x, int y, int value) {
+    void setThreshold(const int x, const int y, const int value) {
         assert(value < 8);
         const int index = idx(x, y);
-        data[index] = static_cast<std::uint16_t>(value) | (data[index] & 0b1111'1111'1111'1000);
+        data[index] = static_cast<std::uint16_t>(value) | data[index] & 0b1111'1111'1111'1000;
     }
 
-    inline Uint32 getPixel(int x, int y) const { return pixels[idx(x, y)]; }
+    [[nodiscard]] Uint32 getPixel(const int x, const int y) const { return pixels[idx(x, y)]; }
 
-    inline void setPixel(int x, int y, Uint32 v) { pixels[idx(x, y)] = v; }
+    void setPixel(const int x, const int y, const Uint32 v) { pixels[idx(x, y)] = v; }
 
 private:
     std::vector<Uint32> pixels;

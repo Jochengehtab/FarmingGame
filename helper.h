@@ -5,16 +5,16 @@
 #include <algorithm>
 
 
-static void DrawBorderRect(SDL_Renderer* r, const SDL_FRect& rect, int thickness = 2)
+static void DrawBorderRect(SDL_Renderer* r, const SDL_FRect& rect, const int thickness = 2)
 {
     SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
 
     for (int i = 0; i < thickness; ++i) {
         SDL_FRect rr{
-            rect.x - (float)i,
-            rect.y - (float)i,
-            rect.w + 2.0f * (float)i,
-            rect.h + 2.0f * (float)i
+            rect.x - static_cast<float>(i),
+            rect.y - static_cast<float>(i),
+            rect.w + 2.0f * static_cast<float>(i),
+            rect.h + 2.0f * static_cast<float>(i)
         };
 
         SDL_RenderRect(r, &rr);
@@ -25,16 +25,16 @@ static void DrawBorderRect(SDL_Renderer* r, const SDL_FRect& rect, int thickness
 static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
 {
     // Send 20% of available troops
-    int available = attacker.getTroops();
+    const int available = attacker.getTroops();
     if (available <= 0) {
         return;
     }
-    int commit = std::max(1, available / 5);
+    const int commit = std::max(1, available / 5);
     if (commit <= 0) {
         return;
     }
 
-    // Remove the sent troops
+    // Remove the sendet troops
     attacker.getTroops() -= commit;
     int attackForce = commit;
 
@@ -77,10 +77,10 @@ static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
     defender.calculateBorder();
 }
 
-static inline void RenderCountryBorderOverlay(
-    Country* country,
+static void RenderCountryBorderOverlay(
+    const Country* country,
     SDL_Renderer* renderer,
-    float zoom, float offX, float offY)
+    const float zoom, const float offX, const float offY)
 {
     const auto& borderPts = country->getBorder();
     for (const SDL_Point& p : borderPts) {

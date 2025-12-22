@@ -14,17 +14,17 @@ struct Selection {
 class World
 {
 public:
-	World(SDL_Renderer* renderer) : renderer(renderer), map(renderer) {
+	explicit World(SDL_Renderer* renderer) : renderer(renderer), map(renderer) {
 		player = new Player(map);
 	}
 
-	void render(SDL_FRect& viewRect, float zoom, float offX, float offY) {
-		SDL_FRect vr = { offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom };
+	void render(const float zoom, const float offX, const float offY) const {
+		const SDL_FRect vr = { offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom };
 		SDL_RenderTexture(renderer, map.getTexture(), nullptr, &vr);
 		renderBorders(zoom, offX, offY);
 
 		if (selection.active) {
-			SDL_FRect sr{
+			const SDL_FRect sr{
 				offX + selection.x * zoom,
 				offY + selection.y * zoom,
 				pixelSize * zoom,
@@ -39,7 +39,7 @@ public:
 		const uint8_t owner = map.getOwner(worldX, worldY);
 	}
 
-	void checkForSpawnPoint() {
+	void checkForSpawnPoint() const {
 		if (!map.isSolid(selection.x, selection.y)) {
 			return;
 		}
@@ -47,7 +47,7 @@ public:
 		player->country->claim(selection.x, selection.y, 20, 20);
 	}
 
-	void setSelection(int wx, int wy) {
+	void setSelection(const int wx, const int wy) {
 		selection.active = true;
 		selection.x = wx;
 		selection.y = wy;
@@ -59,7 +59,7 @@ private:
 	Selection selection;
 	Player* player;
 
-	void renderBorders(float zoom, float offX, float offY) {
+	void renderBorders(const float zoom, const float offX, const float offY) const {
 		RenderCountryBorderOverlay(player->country, renderer, zoom, offX, offY);
 	}
 };

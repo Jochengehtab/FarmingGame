@@ -2,18 +2,13 @@
 
 #include <SDL3/SDL.h>
 #include <iostream>
-#include <cstdint>
 #include <algorithm>
-#include <vector>
 #include "map.h"
-#include "country.h"
-#include "helper.h"
-
 
 class Mouse
 {
 public:
-    Mouse(SDL_Event& event) : event(event) {}
+    explicit Mouse(SDL_Event& event) : event(event) {}
 
     void calculateZoom() {
         const float mouseX = event.wheel.mouse_x;
@@ -29,7 +24,7 @@ public:
         const float worldY = (mouseY - offsetY) / zoom;
 
         // Zoom factor per wheel "step"
-        const float base = 1.1f;
+        constexpr float base = 1.1f;
 
         // Scale the zoom up
         float newZoom = zoom * std::pow(base, steps);
@@ -43,12 +38,12 @@ public:
 
     void calcuateMotionOffset() {
         if (mouseLeftDown && !dragging) {
-            float dx = event.motion.x - pressX;
-            float dy = event.motion.y - pressY;
+            const float dx = event.motion.x - pressX;
+            const float dy = event.motion.y - pressY;
 
-            // Calculate the euclidean distance between the
+            // Calculate the Euclidean distance between the
             // current mouse position and the press position
-            if ((dx * dx + dy * dy) >= DRAG_THRESHOLD_PX_SQUARED) {
+            if (dx * dx + dy * dy >= DRAG_THRESHOLD_PX_SQUARED) {
                 dragging = true;
             }
         }
@@ -59,13 +54,13 @@ public:
         }
     }
 
-    void handleMouseRelease(Uint64 perfFreq, World& world) {
+    void handleMouseRelease(const Uint64 perfFreq, World& world) {
         if (event.button.button != SDL_BUTTON_LEFT || event.button.down) return;
 
-        double heldTime = (SDL_GetPerformanceCounter() - pressCounter) / static_cast<double>(perfFreq);
-        float distance = std::hypot(event.button.x - pressX, event.button.y - pressY);
+        const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter()) - static_cast<double>(pressCounter)) / static_cast<double>(perfFreq);
+        const float distance = std::hypot(event.button.x - pressX, event.button.y - pressY);
 
-        bool isClick = !dragging &&
+        const bool isClick = !dragging &&
             heldTime <= CLICK_TIME_SECONDS &&
             distance < DRAG_THRESHOLD_PX;
 
@@ -74,16 +69,12 @@ public:
 
         if (!isClick) return;
 
-        int worldX = static_cast<int>((event.button.x - offsetX) / zoom);
-        int worldY = static_cast<int>((event.button.y - offsetY) / zoom);
+        const int worldX = static_cast<int>((event.button.x - offsetX) / zoom);
+        const int worldY = static_cast<int>((event.button.y - offsetY) / zoom);
 
-
-        float screenX = offsetX + worldX * zoom;
-        float screenY = offsetY + worldY * zoom;
-        
         if (worldX >= 0 && worldY >= 0 && worldX < MAP_WIDTH && worldY < MAP_HEIGHT) {
-            int sx = (worldX / pixelSize) * pixelSize;
-            int sy = (worldY / pixelSize) * pixelSize;
+            const int sx = worldX / pixelSize * pixelSize;
+            const int sy = worldY / pixelSize * pixelSize;
 
             world.setSelection(sx, sy);
             world.checkForSpawnPoint();
@@ -101,8 +92,8 @@ public:
         }
     }
 
-    SDL_FRect calculateZoomRect() {
-        SDL_FRect dst = {
+    [[nodiscard]] SDL_FRect calculateZoomRect() const {
+        const SDL_FRect dst = {
             offsetX,
             offsetY,
             MAP_WIDTH * zoom,
