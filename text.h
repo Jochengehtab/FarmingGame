@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cassert>
+#include <vector>
 
 class Text {
 public:
@@ -11,31 +12,27 @@ public:
         : scale(std::max(1, scale)), color(color), gap(std::max(0, gap)), renderer(renderer) {
     }
 
-    void setScale(const int scale) {
+    void setScale(const int newScale) {
         assert(scale > 0);
-        this->scale = scale;
+        this->scale = newScale;
     }
 
-    void setColor(SDL_Color color) { 
-        this->color = color;
+    void setColor(const SDL_Color newColor) {
+        this->color = newColor;
     }
 
-    void setGap(int gap) { 
+    void setGap(const int newGap) {
         assert(gap >= 0);
-        this->gap = gap;
+        this->gap = newGap;
     }
 
     [[nodiscard]] int measureTextWidth(const std::string& text) const {
         int width = 0;
         bool first = true;
-        for (char ch : text) {
-            if (ch == '\n') {
-                break;
-            }
+        for (const char ch : text) {
+            if (ch == '\n') break;
             const Glyph* glyph = getGlyph(ch);
-            if (!first) {
-                width += gap * scale;
-            }
+            if (!first) width += gap * scale;
             width += glyph->width * scale;
             first = false;
         }
@@ -53,7 +50,7 @@ public:
     {
         assert(renderer && "Text::renderer is null");
 
-        // Draw background first so glyphs appear above it
+        // Draw the background
         if (withBG && bg.a > 0) {
             int blockW = 0, blockH = 0;
             measureBlock(text, blockW, blockH);
@@ -68,41 +65,64 @@ public:
             SDL_RenderFillRect(renderer, &bgRect);
         }
 
-        // Draw glyphs
+        // Batch Glyphs: Collect all pixels into a buffer first
+        // Static buffer reuses memory to prevent allocation every frame
+        static std::vector<SDL_FRect> glyphRects;
+        glyphRects.clear();
+        // Reserve a rough estimate (e.g., 100 chars * 15 pixels/char)
+        if (glyphRects.capacity() < 1500) {
+            glyphRects.reserve(1500);
+        }
+
         float penX = x, penY = y;
         bool firstInLine = true;
-        SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-        for (char ch : text) {
-            if (ch == '\n') { // newline = next line
+
+        for (const char ch : text) {
+            if (ch == '\n') {
                 penX = x;
-                penY += lineHeight();
+                penY += static_cast<float>(lineHeight());
                 firstInLine = true;
                 continue;
             }
             const Glyph* glyph = getGlyph(ch);
             if (!firstInLine) {
-                penX += gap * scale;
+                penX += static_cast<float>(gap) * static_cast<float>(scale);
             }
-            drawGlyph(penX, penY, *glyph);
-            penX += glyph->width * scale;
+
+            // Decode bitmap bits into renderable rectangles
+            for (int row = 0; row < 5; ++row) {
+                for (int col = 0; col < glyph->width; ++col) {
+                    if (glyph->rows[row] & (1u << (glyph->width - 1 - col))) {
+                        glyphRects.push_back({
+                            penX + static_cast<float>(col) * static_cast<float>(scale),
+                            penY + static_cast<float>(row) * static_cast<float>(scale),
+                            static_cast<float>(scale),
+                            static_cast<float>(scale)
+                        });
+                    }
+                }
+            }
+
+            penX += static_cast<float>(glyph->width * scale);
             firstInLine = false;
+        }
+
+        // Draw every pixel in one call
+        if (!glyphRects.empty()) {
+            SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+            SDL_RenderFillRects(renderer, glyphRects.data(), static_cast<int>(glyphRects.size()));
         }
     }
 
     // Simple FPS overlay
-    void drawFPSOverlay(double fps) const {
+    void drawFPSOverlay(const double fps) const {
         int fpsInt = static_cast<int>(std::round(fps));
-        if (fpsInt < 0) {
-            fpsInt = 0;
-        }
-
-        std::string text = "FPS " + std::to_string(fpsInt);
-
+        if (fpsInt < 0) fpsInt = 0;
+        const std::string text = "FPS " + std::to_string(fpsInt);
         drawText(550, 10, text);
     }
 
-
-    //compute the full multi - line text block size(in pixels)
+    // Compute size
     void measureBlock(const std::string & text, int& outW, int& outH) const {
         int maxW = 0;
         int curW = 0;
@@ -118,9 +138,7 @@ public:
                 continue;
             }
             const Glyph* glyph = getGlyph(ch);
-            if (!firstInLine) {
-                curW += gap * scale;
-            }
+            if (!firstInLine) curW += gap * scale;
             curW += glyph->width * scale;
             firstInLine = false;
         }
@@ -175,9 +193,9 @@ private:
     static constexpr Glyph GLYPH_Y{ {0b101,0b101,0b010,0b010,0b010}, 3 };
     static constexpr Glyph GLYPH_Z{ {0b111,0b001,0b010,0b100,0b111}, 3 };
 
-    // Punctuation and symbols (ASCII 32–47, 58–64, 91–96, 123–126)
+    // Punctuation
     static constexpr Glyph GLYPH_SPACE{ {0b00, 0b00, 0b00, 0b00, 0b00}, 2 };
-    static constexpr Glyph GLYPH_DOT{ {0b0,  0b0,  0b0,  0b0,  0b1 }, 1 }; // fixed: width=1 uses bit0
+    static constexpr Glyph GLYPH_DOT{ {0b0,  0b0,  0b0,  0b0,  0b1 }, 1 };
     static constexpr Glyph GLYPH_COMMA{ {0b0,  0b0,  0b0,  0b1,  0b1 }, 1 };
     static constexpr Glyph GLYPH_COLON{ {0b1,  0b0,  0b0,  0b0,  0b1 }, 1 };
     static constexpr Glyph GLYPH_SEMI{ {0b1,  0b0,  0b0,  0b1,  0b1 }, 1 };
@@ -192,7 +210,7 @@ private:
     static constexpr Glyph GLYPH_PLUS{ {0b000,0b010,0b111,0b010,0b000}, 3 };
     static constexpr Glyph GLYPH_MINUS{ {0b000,0b000,0b111,0b000,0b000}, 3 };
     static constexpr Glyph GLYPH_SLASH{ {0b001,0b001,0b010,0b100,0b100}, 3 };
-    static constexpr Glyph GLYPH_BSLASH{ {0b100,0b100,0b010,0b001,0b001}, 3 };
+    static constexpr Glyph GLYPH_BACKSLASH{ {0b100,0b100,0b010,0b001,0b001}, 3 };
     static constexpr Glyph GLYPH_EQUALS{ {0b000,0b111,0b000,0b111,0b000}, 3 };
     static constexpr Glyph GLYPH_LESS{ {0b001,0b010,0b100,0b010,0b001}, 3 };
     static constexpr Glyph GLYPH_GREATER{ {0b100,0b010,0b001,0b010,0b100}, 3 };
@@ -210,7 +228,7 @@ private:
     static constexpr Glyph GLYPH_TILDE{ {0b000,0b011,0b110,0b000,0b000}, 3 };
     static constexpr Glyph GLYPH_PIPE{ {0b1,  0b1,  0b1,  0b1,  0b1 }, 1 };
 
-    // Fallback for unknowns
+    // Fallback
     static constexpr Glyph GLYPH_UNKNOWN{ {0b111,0b001,0b010,0b000,0b010}, 3 };
 
     // Map ASCII to glyphs
@@ -238,7 +256,7 @@ private:
         case '+': return &GLYPH_PLUS;
         case '-': return &GLYPH_MINUS;
         case '/': return &GLYPH_SLASH;
-        case '\\': return &GLYPH_BSLASH;
+        case '\\': return &GLYPH_BACKSLASH;
         case '=': return &GLYPH_EQUALS;
         case '<': return &GLYPH_LESS;
         case '>': return &GLYPH_GREATER;
@@ -274,19 +292,6 @@ private:
         case 'Y': return &GLYPH_Y; case 'Z': return &GLYPH_Z;
 
         default:  return &GLYPH_UNKNOWN;
-        }
-    }
-
-    void drawGlyph(float x, float y, const Glyph& glyph) const {
-        SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-        for (int row = 0; row < 5; ++row) {
-            for (int col = 0; col < glyph.width; ++col) {
-                if (glyph.rows[row] & (1u << (glyph.width - 1 - col))) {
-                    SDL_FRect px{ x + col * scale, y + row * scale,
-                                  static_cast<float>(scale), static_cast<float>(scale) };
-                    SDL_RenderFillRect(renderer, &px);
-                }
-            }
         }
     }
 

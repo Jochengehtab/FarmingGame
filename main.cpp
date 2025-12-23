@@ -11,8 +11,6 @@ int main()
     SDL_Renderer* renderer;
     SDL_Event event;
     bool done = false;
-    bool gameStarted = false;
-
 
     // Initialize SDL
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -51,7 +49,6 @@ int main()
         while (SDL_PollEvent(&event)) {
             // Handle Start Button Logic
             if (startBtn.update(event, static_cast<float>(winW), static_cast<float>(winH))) {
-                gameStarted = true;
                 SDL_Log("Game Started!");
             }
             switch (event.type) {

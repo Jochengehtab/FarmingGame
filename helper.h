@@ -3,7 +3,7 @@
 #include "country.h"
 #include <cassert>
 #include <algorithm>
-
+#include <vector>
 
 static void DrawBorderRect(SDL_Renderer* r, const SDL_FRect& rect, const int thickness = 2)
 {
@@ -34,7 +34,7 @@ static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
         return;
     }
 
-    // Remove the sendet troops
+    // Remove the send troops
     attacker.getTroops() -= commit;
     int attackForce = commit;
 
@@ -45,7 +45,9 @@ static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
     // Iterate defender's rect
     const int x1 = drect.x + drect.w;
     const int y1 = drect.y + drect.h;
-    assert(drect.x >= 0 && drect.y >= 0 && x1 <= MAP_WIDTH && y1 <= MAP_HEIGHT);
+
+    // Bounds check
+    if(drect.x < 0 || drect.y < 0 || x1 > MAP_WIDTH || y1 > MAP_HEIGHT) return;
 
     for (int y = drect.y; y < y1 && attackForce > 0; ++y) {
         for (int x = drect.x; x < x1 && attackForce > 0; ++x) {
@@ -59,7 +61,6 @@ static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
 
                 // Flip ownership and color
                 pixelMap.setOwner(x, y, attackerId);
-                pixelMap.setThreshold(x, y, pixelMap.getThreshold(x, y));
 
                 // Keep countries' membership structures in sync
                 attacker.addClaimed(x, y);
@@ -82,15 +83,32 @@ static void RenderCountryBorderOverlay(
     SDL_Renderer* renderer,
     const float zoom, const float offX, const float offY)
 {
-    const auto& borderPts = country->getBorder();
-    for (const SDL_Point& p : borderPts) {
-        SDL_FRect px{
-            offX + p.x * zoom,
-            offY + p.y * zoom,
-            std::max(1.0f, zoom),
-            std::max(1.0f, zoom)
-        };
-        SDL_RenderFillRect(renderer, &px);
+    const auto& borderPoints = country->getBorder();
+    if (borderPoints.empty()) return;
+
+    // Static buffer allows us to reuse memory frame-to-frame
+    static std::vector<SDL_FRect> rectBuffer;
+
+    // Ensure we have enough space
+    if (rectBuffer.capacity() < borderPoints.size()) {
+        rectBuffer.reserve(borderPoints.size());
+    }
+    rectBuffer.clear();
+
+    // Determine thickness
+    const float thickness = std::max(1.0f, zoom);
+
+    // Batch all pixels into the vector
+    for (const auto&[x, y] : borderPoints) {
+        rectBuffer.push_back({
+            offX + static_cast<float>(x) * zoom,
+            offY + static_cast<float>(y) * zoom,
+            thickness,
+            thickness
+        });
+    }
+
+    if (!rectBuffer.empty()) {
+        SDL_RenderFillRects(renderer, rectBuffer.data(), static_cast<int>(rectBuffer.size()));
     }
 }
-

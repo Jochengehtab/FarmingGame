@@ -35,7 +35,7 @@ public:
         }
 
         generatePixelArtTerrain();
-        render();
+        updateTexture();
     }
 
     void generatePixelArtTerrain() {
@@ -99,6 +99,9 @@ public:
                     }
                 }
             }
+
+            // After generating, we mark the texture as dirty so we update it
+            dirty = true;
         }
     }
 
@@ -118,8 +121,8 @@ public:
             return;
         }
 
-        // TODO safety check with an assert
         pixels[idx(x, y)] = SDL_MapRGBA(fmt, nullptr, r, g, b, a);
+        dirty = true;
     }
 
     void setPixel(const int x, const int y, const int r, const int g, const int b) {
@@ -138,17 +141,18 @@ public:
                 setPixel(x0 + x, y0 + y, r, g, b, a);
             }
         }
+        dirty = true;
     }
 
-    void render() const {
+    void render() {
         render(&frect);
     }
 
-    void render(const SDL_FRect* dst) const {
-        assert(windowTexture != nullptr);
-
-        constexpr int pitch = MAP_WIDTH * static_cast<int>(sizeof(Uint32));
-        SDL_UpdateTexture(windowTexture, nullptr, pixels.data(), pitch);
+    void render(const SDL_FRect* dst) {
+        // We only upload the image to the GPU if the image is dirty
+        if (dirty) {
+            updateTexture();
+        }
         SDL_RenderTexture(renderer, windowTexture, nullptr, dst);
     }
 
@@ -196,10 +200,17 @@ private:
         static_cast<float>(dstRect.h)
     };
 
+    void updateTexture() {
+        constexpr int pitch = MAP_WIDTH * static_cast<int>(sizeof(Uint32));
+        SDL_UpdateTexture(windowTexture, nullptr, pixels.data(), pitch);
+        dirty = false;
+    }
+
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* windowTexture = nullptr;
 
     const SDL_PixelFormatDetails* fmt = nullptr;
+    bool dirty = false;
 
     siv::PerlinNoise perlin{ 123545 };
 };
