@@ -2,9 +2,9 @@ name: Build Game
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "workflows" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "workflows" ]
   workflow_dispatch: # Allows you to run this manually from the Actions tab
 
 jobs:
