@@ -7,9 +7,8 @@
 
 class Button {
 public:
-    Button(std::string label, const Text& textEngine)
+    Button(std::string label, const Text &textEngine)
         : label(std::move(label)), textEngine(textEngine) {
-
         // Calculate dimensions based on text size
         int w, h;
         textEngine.measureBlock(this->label, w, h);
@@ -20,7 +19,7 @@ public:
     }
 
     // Returns true if clicked
-    bool update(const SDL_Event& event, const float windowW, const float windowH) {
+    bool update(const SDL_Event &event, const float windowW, const float windowH) {
         // Update position
         x = windowW - width - margin;
         y = windowH - height - margin;
@@ -65,11 +64,11 @@ public:
 
         SDL_Color bgCol;
         if (isPressed && isHovered(mx, my)) {
-            bgCol = { 30, 150, 30, 255 };
+            bgCol = {30, 150, 30, 255};
         } else if (hover) {
-            bgCol = { 50, 200, 50, 255 };
+            bgCol = {50, 200, 50, 255};
         } else {
-            bgCol = { 0, 0, 0, 200 };
+            bgCol = {0, 0, 0, 200};
         }
 
         textEngine.drawText(x + padding, y + padding, label, true, bgCol, static_cast<int>(padding));
@@ -77,7 +76,7 @@ public:
 
 private:
     std::string label;
-    const Text& textEngine;
+    const Text &textEngine;
     float x = 0, y = 0;
     float width = 0, height = 0;
     bool isPressed = false;

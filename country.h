@@ -5,15 +5,13 @@
 #include <SDL3/SDL.h>
 
 struct Segment {
-    int x0, y0, x1, y1; 
+    int x0, y0, x1, y1;
 };
 
 class Country {
 public:
-
-    Country(Map& map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
-        : map(map), rect(rect), id(id), troops(initialTroops)
-    {
+    Country(Map &map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
+        : map(map), rect(rect), id(id), troops(initialTroops) {
         // Dense membership bitset: 1 if (x,y) is owned by this country.
         claimed.assign(MAP_WIDTH * MAP_HEIGHT, 0);
     }
@@ -22,7 +20,7 @@ public:
         const int xEnd = x + width;
         const int yEnd = y + height;
 
-        rect = SDL_Rect{ x, y, width, height };
+        rect = SDL_Rect{x, y, width, height};
 
         for (int yy = y; yy < yEnd; ++yy) {
             for (int xx = x; xx < xEnd; ++xx) {
@@ -92,14 +90,14 @@ public:
     }
 
     void removeClaimed(const int index) {
-         claimed[index] &= 0b1111'1110'1111'1111'1111'1111'1111'1111;
+        claimed[index] &= 0b1111'1110'1111'1111'1111'1111'1111'1111;
     }
 
     [[nodiscard]] bool isClaimed(const int index) const {
         return claimed[index] & 0b0000'0001'0000'0000'0000'0000'0000'0000;
     }
 
-    [[nodiscard]] const std::vector<SDL_Point>& getBorder() const { return border; }
+    [[nodiscard]] const std::vector<SDL_Point> &getBorder() const { return border; }
 
     // 8-neighborhood border
     void calculateBorder() {
@@ -118,7 +116,7 @@ public:
             if (!map.isSolid(x, y)) continue;
 
             bool edge = false;
-            for (const auto k : OFFS8) {
+            for (const auto k: OFFS8) {
                 const int nx = x + k[0];
                 const int ny = y + k[1];
 
@@ -134,18 +132,18 @@ public:
             }
 
             if (edge) {
-                border.push_back(SDL_Point{ x, y });
+                border.push_back(SDL_Point{x, y});
             }
         }
     }
 
     [[nodiscard]] uint8_t getId() const { return id; }
-    int& getTroops() { return troops; }
-    [[nodiscard]] const int& getTroops() const { return troops; }
-    [[nodiscard]] const SDL_Rect& getRect() const { return rect; }
+    int &getTroops() { return troops; }
+    [[nodiscard]] const int &getTroops() const { return troops; }
+    [[nodiscard]] const SDL_Rect &getRect() const { return rect; }
 
 private:
-    Map& map;
+    Map &map;
 
     std::vector<uint32_t> claimed;
     std::vector<SDL_Point> border;
@@ -155,8 +153,8 @@ private:
     int troops = 0;
 
     static constexpr int OFFS8[8][2] = {
-            {-1,-1}, {0,-1}, {1,-1},
-            {-1, 0},         {1, 0},
-            {-1, 1}, {0, 1}, {1, 1}
+        {-1, -1}, {0, -1}, {1, -1},
+        {-1, 0}, {1, 0},
+        {-1, 1}, {0, 1}, {1, 1}
     };
 };

@@ -11,15 +11,14 @@ struct Selection {
 	int y = 0;
 };
 
-class World
-{
+class World {
 public:
-	explicit World(SDL_Renderer* renderer) : renderer(renderer), map(renderer) {
+	explicit World(SDL_Renderer *renderer) : renderer(renderer), map(renderer) {
 		player = new Player(map);
 	}
 
 	void render(const float zoom, const float offX, const float offY) const {
-		const SDL_FRect vr = { offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom };
+		const SDL_FRect vr = {offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom};
 		SDL_RenderTexture(renderer, map.getTexture(), nullptr, &vr);
 
 		// 2. Render Country Borders
@@ -48,10 +47,10 @@ public:
 	}
 
 private:
-	SDL_Renderer* renderer;
+	SDL_Renderer *renderer;
 	Map map;
 	Selection selection;
-	Player* player;
+	Player *player;
 
 	void renderBorders(const float zoom, const float offX, const float offY) const {
 		RenderCountryBorderOverlay(player->country, renderer, zoom, offX, offY);
@@ -80,13 +79,13 @@ private:
 		SDL_FRect borders[4];
 
 		// Top
-		borders[0] = { sr.x, sr.y, sr.w, thickness };
+		borders[0] = {sr.x, sr.y, sr.w, thickness};
 		// Bottom
-		borders[1] = { sr.x, sr.y + sr.h - thickness, sr.w, thickness };
+		borders[1] = {sr.x, sr.y + sr.h - thickness, sr.w, thickness};
 		// Left
-		borders[2] = { sr.x, sr.y, thickness, sr.h };
+		borders[2] = {sr.x, sr.y, thickness, sr.h};
 		// Right
-		borders[3] = { sr.x + sr.w - thickness, sr.y, thickness, sr.h };
+		borders[3] = {sr.x + sr.w - thickness, sr.y, thickness, sr.h};
 
 		// Draw all 4 sides at once
 		SDL_RenderFillRects(renderer, borders, 4);

@@ -5,8 +5,7 @@
 #include <algorithm>
 #include <vector>
 
-static void DrawBorderRect(SDL_Renderer* r, const SDL_FRect& rect, const int thickness = 2)
-{
+static void DrawBorderRect(SDL_Renderer *r, const SDL_FRect &rect, const int thickness = 2) {
     SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
 
     for (int i = 0; i < thickness; ++i) {
@@ -22,8 +21,7 @@ static void DrawBorderRect(SDL_Renderer* r, const SDL_FRect& rect, const int thi
 }
 
 // Send an attack from one country to another
-static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
-{
+static void AttackCountry(Country &attacker, Country &defender, Map &pixelMap) {
     // Send 20% of available troops
     const int available = attacker.getTroops();
     if (available <= 0) {
@@ -40,14 +38,14 @@ static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
 
     const uint8_t attackerId = attacker.getId();
     const uint8_t defenderId = defender.getId();
-    const SDL_Rect& drect = defender.getRect();
+    const SDL_Rect &drect = defender.getRect();
 
     // Iterate defender's rect
     const int x1 = drect.x + drect.w;
     const int y1 = drect.y + drect.h;
 
     // Bounds check
-    if(drect.x < 0 || drect.y < 0 || x1 > MAP_WIDTH || y1 > MAP_HEIGHT) return;
+    if (drect.x < 0 || drect.y < 0 || x1 > MAP_WIDTH || y1 > MAP_HEIGHT) return;
 
     for (int y = drect.y; y < y1 && attackForce > 0; ++y) {
         for (int x = drect.x; x < x1 && attackForce > 0; ++x) {
@@ -79,11 +77,10 @@ static void AttackCountry(Country& attacker, Country& defender, Map& pixelMap)
 }
 
 static void RenderCountryBorderOverlay(
-    const Country* country,
-    SDL_Renderer* renderer,
-    const float zoom, const float offX, const float offY)
-{
-    const auto& borderPoints = country->getBorder();
+    const Country *country,
+    SDL_Renderer *renderer,
+    const float zoom, const float offX, const float offY) {
+    const auto &borderPoints = country->getBorder();
     if (borderPoints.empty()) return;
 
     // Static buffer allows us to reuse memory frame-to-frame
@@ -99,7 +96,7 @@ static void RenderCountryBorderOverlay(
     const float thickness = std::max(1.0f, zoom);
 
     // Batch all pixels into the vector
-    for (const auto&[x, y] : borderPoints) {
+    for (const auto &[x, y]: borderPoints) {
         rectBuffer.push_back({
             offX + static_cast<float>(x) * zoom,
             offY + static_cast<float>(y) * zoom,

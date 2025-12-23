@@ -5,10 +5,9 @@
 #include "mouse.h"
 #include "button.h"
 
-int main()
-{
-    SDL_Window* window;
-    SDL_Renderer* renderer;
+int main() {
+    SDL_Window *window;
+    SDL_Renderer *renderer;
     SDL_Event event;
     bool done = false;
 
@@ -29,9 +28,9 @@ int main()
 
     World world(renderer);
 
-    const Text fpsText(3, SDL_Color{ 255,255,255,255 }, 1, renderer);
+    const Text fpsText(3, SDL_Color{255, 255, 255, 255}, 1, renderer);
     // Create Button Text Engine (Bigger font)
-    Text btnText(4, SDL_Color{ 255,255,255,255 }, 2, renderer);
+    Text btnText(4, SDL_Color{255, 255, 255, 255}, 2, renderer);
     Button startBtn("START GAME", btnText);
 
     // High-resolution timing for FPS
@@ -52,27 +51,27 @@ int main()
                 SDL_Log("Game Started!");
             }
             switch (event.type) {
-            case SDL_EVENT_QUIT:
-                done = true;
-                break;
-            case SDL_EVENT_MOUSE_WHEEL: {
-                mouse.calculateZoom();
-                break;
-            }
-            case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-                mouse.handleMouseDown();
-                break;
-            }
-            case SDL_EVENT_MOUSE_MOTION: {
-                mouse.calcuateMotionOffset();
-                break;
-            }
-            case SDL_EVENT_MOUSE_BUTTON_UP: {
-                mouse.handleMouseRelease(perfFreq, world);
-                break;
-            }
-            default:
-                break;
+                case SDL_EVENT_QUIT:
+                    done = true;
+                    break;
+                case SDL_EVENT_MOUSE_WHEEL: {
+                    mouse.calculateZoom();
+                    break;
+                }
+                case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+                    mouse.handleMouseDown();
+                    break;
+                }
+                case SDL_EVENT_MOUSE_MOTION: {
+                    mouse.calcuateMotionOffset();
+                    break;
+                }
+                case SDL_EVENT_MOUSE_BUTTON_UP: {
+                    mouse.handleMouseRelease(perfFreq, world);
+                    break;
+                }
+                default:
+                    break;
             }
         }
 

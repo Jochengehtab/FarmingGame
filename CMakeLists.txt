@@ -15,9 +15,9 @@ message(STATUS "Fetching SDL3 from GitHub (this may take a while the first time)
 FetchContent_Declare(
         SDL3
         GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-        GIT_TAG        release-3.2.0  # Uses the stable 3.2.0 release
-        GIT_SHALLOW    TRUE           # Downloads faster
-        GIT_PROGRESS   TRUE
+        GIT_TAG release-3.2.0  # Uses the stable 3.2.0 release
+        GIT_SHALLOW TRUE           # Downloads faster
+        GIT_PROGRESS TRUE
 )
 
 FetchContent_MakeAvailable(SDL3)
@@ -56,11 +56,11 @@ target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
 # ------------------------------------------------------------------------------
 # WINDOWS HELPER (Copies SDL3.dll to the .exe folder)
 # ------------------------------------------------------------------------------
-if(WIN32)
+if (WIN32)
     add_custom_command(TARGET FarmingGame POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             $<TARGET_FILE:SDL3::SDL3>
             $<TARGET_FILE_DIR:FarmingGame>
             COMMENT "Copying SDL3.dll to binary directory..."
     )
-endif()
+endif ()

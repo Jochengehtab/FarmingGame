@@ -5,10 +5,10 @@
 #include <algorithm>
 #include "map.h"
 
-class Mouse
-{
+class Mouse {
 public:
-    explicit Mouse(SDL_Event& event) : event(event) {}
+    explicit Mouse(SDL_Event &event) : event(event) {
+    }
 
     void calculateZoom() {
         const float mouseX = event.wheel.mouse_x;
@@ -54,15 +54,16 @@ public:
         }
     }
 
-    void handleMouseRelease(const Uint64 perfFreq, World& world) {
+    void handleMouseRelease(const Uint64 perfFreq, World &world) {
         if (event.button.button != SDL_BUTTON_LEFT || event.button.down) return;
 
-        const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter()) - static_cast<double>(pressCounter)) / static_cast<double>(perfFreq);
+        const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter()) - static_cast<double>(pressCounter)) /
+                                static_cast<double>(perfFreq);
         const float distance = std::hypot(event.button.x - pressX, event.button.y - pressY);
 
         const bool isClick = !dragging &&
-            heldTime <= CLICK_TIME_SECONDS &&
-            distance < DRAG_THRESHOLD_PX;
+                             heldTime <= CLICK_TIME_SECONDS &&
+                             distance < DRAG_THRESHOLD_PX;
 
         mouseLeftDown = false;
         dragging = false;
@@ -107,7 +108,7 @@ public:
     float offsetY = 0.0f;
 
 private:
-    SDL_Event& event;
+    SDL_Event &event;
     bool mouseLeftDown = false;
     bool dragging = false;
     float pressX = 0.f, pressY = 0.f;

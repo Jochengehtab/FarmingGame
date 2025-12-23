@@ -11,11 +11,11 @@
 
 class Map {
 public:
-    explicit Map(SDL_Renderer* renderer) : renderer(renderer) {
+    explicit Map(SDL_Renderer *renderer) : renderer(renderer) {
         assert(renderer != nullptr);
 
         windowTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
-            SDL_TEXTUREACCESS_STREAMING, MAP_WIDTH, MAP_HEIGHT);
+                                          SDL_TEXTUREACCESS_STREAMING, MAP_WIDTH, MAP_HEIGHT);
         assert(windowTexture != nullptr);
 
         SDL_SetTextureScaleMode(windowTexture, SDL_SCALEMODE_NEAREST);
@@ -43,7 +43,6 @@ public:
         constexpr int gridH = MAP_HEIGHT / pixelSize;
         for (int gy = 0; gy < gridH; ++gy) {
             for (int gx = 0; gx < gridW; ++gx) {
-
                 const double nx = static_cast<double>(gx) / static_cast<double>(gridW);
                 const double ny = static_cast<double>(gy) / static_cast<double>(gridH);
 
@@ -60,8 +59,7 @@ public:
                 // Water
                 if (height < seaLevel - 0.03) {
                     pixelColor = deepWater;
-                }
-                else if (height < seaLevel) {
+                } else if (height < seaLevel) {
                     pixelColor = shallowWater;
                 }
                 // Coast 
@@ -71,18 +69,15 @@ public:
                 // Grass
                 else if (height < 0.60) {
                     pixelColor = grass;
-                }
-                else if (height < 0.70) {
+                } else if (height < 0.70) {
                     pixelColor = forest;
                 }
                 // Highlands
                 else if (height < 0.80) {
                     pixelColor = dirt;
-                }
-                else if (height < 0.90) {
+                } else if (height < 0.90) {
                     pixelColor = rock;
-                }
-                else {
+                } else {
                     pixelColor = snow;
                 }
 
@@ -148,7 +143,7 @@ public:
         render(&frect);
     }
 
-    void render(const SDL_FRect* dst) {
+    void render(const SDL_FRect *dst) {
         // We only upload the image to the GPU if the image is dirty
         if (dirty) {
             updateTexture();
@@ -156,7 +151,7 @@ public:
         SDL_RenderTexture(renderer, windowTexture, nullptr, dst);
     }
 
-    [[nodiscard]] SDL_Texture* getTexture() const { return windowTexture; }
+    [[nodiscard]] SDL_Texture *getTexture() const { return windowTexture; }
 
     [[nodiscard]] static bool inBounds(const int x, const int y) {
         return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
@@ -192,7 +187,7 @@ private:
     std::vector<Uint32> pixels;
     std::vector<std::uint16_t> data;
 
-    SDL_Rect dstRect = { 50, 50, 100, 100 };
+    SDL_Rect dstRect = {50, 50, 100, 100};
     SDL_FRect frect = {
         static_cast<float>(dstRect.x),
         static_cast<float>(dstRect.y),
@@ -206,12 +201,12 @@ private:
         dirty = false;
     }
 
-    SDL_Renderer* renderer = nullptr;
-    SDL_Texture* windowTexture = nullptr;
+    SDL_Renderer *renderer = nullptr;
+    SDL_Texture *windowTexture = nullptr;
 
-    const SDL_PixelFormatDetails* fmt = nullptr;
+    const SDL_PixelFormatDetails *fmt = nullptr;
     bool dirty = false;
 
-    siv::PerlinNoise perlin{ 123545 };
+    siv::PerlinNoise perlin{123545};
 };
 

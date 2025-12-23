@@ -11,17 +11,17 @@ inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }
 
-inline constexpr SDL_Color deepWater{ 8,  18,  48, 255 };
-inline constexpr SDL_Color shallowWater{ 26,  92, 168, 255 };
-inline constexpr SDL_Color sand{ 206, 196, 140, 255 };
-inline constexpr SDL_Color grass{ 62, 140,  60, 255 };
-inline constexpr SDL_Color forest{ 30,  92,  40, 255 };
-inline constexpr SDL_Color dirt{ 140,  92,  42, 255 };
-inline constexpr SDL_Color rock{ 110, 110, 110, 255 };
-inline constexpr SDL_Color snow{ 230, 230, 230, 255 };
+inline constexpr SDL_Color deepWater{8, 18, 48, 255};
+inline constexpr SDL_Color shallowWater{26, 92, 168, 255};
+inline constexpr SDL_Color sand{206, 196, 140, 255};
+inline constexpr SDL_Color grass{62, 140, 60, 255};
+inline constexpr SDL_Color forest{30, 92, 40, 255};
+inline constexpr SDL_Color dirt{140, 92, 42, 255};
+inline constexpr SDL_Color rock{110, 110, 110, 255};
+inline constexpr SDL_Color snow{230, 230, 230, 255};
 
 // Noise controls
-constexpr double frequency = 4.5;  // lower => bigger landmasses
+constexpr double frequency = 4.5; // lower => bigger landmasses
 constexpr int octaves = 5;
 constexpr double persistence = 0.5;
 
