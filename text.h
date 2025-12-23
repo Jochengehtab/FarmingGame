@@ -101,6 +101,33 @@ public:
         drawText(550, 10, text);
     }
 
+
+    //compute the full multi - line text block size(in pixels)
+    void measureBlock(const std::string & text, int& outW, int& outH) const {
+        int maxW = 0;
+        int curW = 0;
+        int lines = 1;
+        bool firstInLine = true;
+
+        for (char ch : text) {
+            if (ch == '\n') {
+                maxW = std::max(maxW, curW);
+                curW = 0;
+                firstInLine = true;
+                ++lines;
+                continue;
+            }
+            const Glyph* glyph = getGlyph(ch);
+            if (!firstInLine) {
+                curW += gap * scale;
+            }
+            curW += glyph->width * scale;
+            firstInLine = false;
+        }
+        maxW = std::max(maxW, curW);
+        outW = maxW;
+        outH = lines * lineHeight();
+    }
 private:
     // Rows are MSB-left, width is number of cols (1..3)
     struct Glyph {
@@ -261,33 +288,6 @@ private:
                 }
             }
         }
-    }
-
-    //compute the full multi - line text block size(in pixels)
-    void measureBlock(const std::string & text, int& outW, int& outH) const {
-        int maxW = 0;
-        int curW = 0;
-        int lines = 1;
-        bool firstInLine = true;
-
-        for (char ch : text) {
-            if (ch == '\n') {
-                maxW = std::max(maxW, curW);
-                curW = 0;
-                firstInLine = true;
-                ++lines;
-                continue;
-            }
-            const Glyph* glyph = getGlyph(ch);
-            if (!firstInLine) {
-                curW += gap * scale;
-            }
-            curW += glyph->width * scale;
-            firstInLine = false;
-        }
-        maxW = std::max(maxW, curW);
-        outW = maxW;
-        outH = lines * lineHeight();
     }
 
     int scale = 1;

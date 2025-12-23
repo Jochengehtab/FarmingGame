@@ -3,6 +3,7 @@
 #include "world.h"
 #include "text.h"
 #include "mouse.h"
+#include "button.h"
 
 int main()
 {
@@ -10,6 +11,8 @@ int main()
     SDL_Renderer* renderer;
     SDL_Event event;
     bool done = false;
+    bool gameStarted = false;
+
 
     // Initialize SDL
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -29,6 +32,9 @@ int main()
     World world(renderer);
 
     const Text fpsText(3, SDL_Color{ 255,255,255,255 }, 1, renderer);
+    // Create Button Text Engine (Bigger font)
+    Text btnText(4, SDL_Color{ 255,255,255,255 }, 2, renderer);
+    Button startBtn("START GAME", btnText);
 
     // High-resolution timing for FPS
     const Uint64 perfFreq = SDL_GetPerformanceFrequency();
@@ -39,7 +45,15 @@ int main()
     Mouse mouse(event);
 
     while (!done) {
+        // Get current window size (in case user resized)
+        int winW, winH;
+        SDL_GetRenderOutputSize(renderer, &winW, &winH);
         while (SDL_PollEvent(&event)) {
+            // Handle Start Button Logic
+            if (startBtn.update(event, static_cast<float>(winW), static_cast<float>(winH))) {
+                gameStarted = true;
+                SDL_Log("Game Started!");
+            }
             switch (event.type) {
             case SDL_EVENT_QUIT:
                 done = true;
@@ -80,7 +94,7 @@ int main()
 
         SDL_RenderClear(renderer);
 
-        // Scale the map accodingly
+        // Scale the map accordingly
         SDL_FRect zoomedRect = mouse.calculateZoomRect();
 
         // Compute transform for overlay drawing
@@ -90,6 +104,10 @@ int main()
 
         world.render(zoom, offX, offY);
 
+        // Draw the Start Button
+        startBtn.render();
+
+        // Game is running, draw UI elements
         fpsText.drawFPSOverlay(fpsDisplay);
 
         SDL_RenderPresent(renderer);

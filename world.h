@@ -21,18 +21,12 @@ public:
 	void render(const float zoom, const float offX, const float offY) const {
 		const SDL_FRect vr = { offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom };
 		SDL_RenderTexture(renderer, map.getTexture(), nullptr, &vr);
+
+		// 2. Render Country Borders
 		renderBorders(zoom, offX, offY);
 
-		if (selection.active) {
-			const SDL_FRect sr{
-				offX + selection.x * zoom,
-				offY + selection.y * zoom,
-				pixelSize * zoom,
-				pixelSize * zoom
-			};
-
-			DrawBorderRect(renderer, sr);
-		}
+		// 3. Render Selection (Updated logic)
+		renderSelection(zoom, offX, offY);
 	}
 
 	void attack(int worldX, int worldY) {
@@ -61,5 +55,40 @@ private:
 
 	void renderBorders(const float zoom, const float offX, const float offY) const {
 		RenderCountryBorderOverlay(player->country, renderer, zoom, offX, offY);
+	}
+
+	void renderSelection(const float zoom, const float offX, const float offY) const {
+		if (!selection.active) return;
+
+		// Calculate the screen position of the selection
+		const SDL_FRect sr = {
+			offX + selection.x * zoom,
+			offY + selection.y * zoom,
+			pixelSize * zoom,
+			pixelSize * zoom
+		};
+
+		// Determine thickness.
+		// 'zoom' equals 1 pixel in map-coordinates.
+		// We use std::max to ensure it never vanishes if zoomed extremely far out.
+		const float thickness = std::max(1.0f, zoom);
+
+		// Set Color (e.g., Bright White or Yellow for visibility)
+		SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+
+		// Define 4 rectangles to create a "thick" border inside the selection area
+		SDL_FRect borders[4];
+
+		// Top
+		borders[0] = { sr.x, sr.y, sr.w, thickness };
+		// Bottom
+		borders[1] = { sr.x, sr.y + sr.h - thickness, sr.w, thickness };
+		// Left
+		borders[2] = { sr.x, sr.y, thickness, sr.h };
+		// Right
+		borders[3] = { sr.x + sr.w - thickness, sr.y, thickness, sr.h };
+
+		// Draw all 4 sides at once
+		SDL_RenderFillRects(renderer, borders, 4);
 	}
 };
