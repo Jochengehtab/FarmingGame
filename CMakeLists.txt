@@ -54,8 +54,6 @@ set(SOURCES
 if(ANDROID)
     # Android needs a Shared Library
     add_library(FarmingGame SHARED ${SOURCES})
-
-    # SDL3 requires a specific main function rename on Android
     target_compile_definitions(FarmingGame PRIVATE GL_GLEXT_PROTOTYPES)
 else()
     # Desktop needs an Executable
@@ -64,33 +62,22 @@ endif()
 
 target_include_directories(FarmingGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Enable "Unity Build" (Jumbo Build).
-# This merges cpp files into one unit, drastically reducing compile time.
 set_target_properties(FarmingGame PROPERTIES UNITY_BUILD ON)
 
-
-
-# Add compiler-specific warnings and optimizations
 if(MSVC)
-    # Windows/Visual Studio Flags
-    target_compile_options(FarmingGame PRIVATE
-            /W4             # High warning level
-            /permissive-    # Enforce standards
-            /MP             # Multi-processor compilation
-    )
+    target_compile_options(FarmingGame PRIVATE /W4 /permissive- /MP)
 else()
-    # Linux/GCC/Clang Flags
-    target_compile_options(FarmingGame PRIVATE
-            -Wall -Wextra   # Standard warnings
-            -O3             # Max optimization (only applies in Release mode)
-            -march=native   # Optimize instructions for YOUR specific CPU (Remove if distributing binary to others)
-    )
+    # Basic optimizations for everyone (Linux/Android)
+    target_compile_options(FarmingGame PRIVATE -Wall -Wextra -O3)
+
+    # "native" optimization ONLY for Desktop Linux (NOT Android)
+    if(NOT ANDROID)
+        target_compile_options(FarmingGame PRIVATE -march=native)
+    endif()
 endif()
 
-# Linking
 target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
 
-# Windows Helper
 if (WIN32)
     add_custom_command(TARGET FarmingGame POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
