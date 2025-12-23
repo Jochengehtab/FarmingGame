@@ -2,9 +2,9 @@ name: Build Game
 
 on:
   push:
-    branches: [ "main", "master", "workflows" ]
+    branches: [ "main", "master" ]
   pull_request:
-    branches: [ "main", "master", "workflows" ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
