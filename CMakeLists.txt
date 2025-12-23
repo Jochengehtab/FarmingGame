@@ -50,14 +50,25 @@ set(SOURCES
         button.h
 )
 
-# Executable
-add_executable(FarmingGame ${SOURCES})
+
+if(ANDROID)
+    # Android needs a Shared Library
+    add_library(FarmingGame SHARED ${SOURCES})
+
+    # SDL3 requires a specific main function rename on Android
+    target_compile_definitions(FarmingGame PRIVATE GL_GLEXT_PROTOTYPES)
+else()
+    # Desktop needs an Executable
+    add_executable(FarmingGame ${SOURCES})
+endif()
 
 target_include_directories(FarmingGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Enable "Unity Build" (Jumbo Build).
 # This merges cpp files into one unit, drastically reducing compile time.
 set_target_properties(FarmingGame PROPERTIES UNITY_BUILD ON)
+
+
 
 # Add compiler-specific warnings and optimizations
 if(MSVC)
@@ -87,4 +98,4 @@ if (WIN32)
             $<TARGET_FILE_DIR:FarmingGame>
             COMMENT "Copying SDL3.dll to binary directory..."
     )
-endif ()
+endif()
