@@ -6,7 +6,7 @@
 #include "mouse.h"
 #include "button.h"
 
-int main(int argc, char* argv[])  {
+int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     SDL_Window *window;
     SDL_Renderer *renderer;
     SDL_Event event;
@@ -57,6 +57,13 @@ int main(int argc, char* argv[])  {
                     break;
                 case SDL_EVENT_MOUSE_WHEEL: {
                     mouse.calculateZoom();
+                    break;
+                }
+                case SDL_EVENT_FINGER_DOWN:
+                case SDL_EVENT_FINGER_UP:
+                case SDL_EVENT_FINGER_MOTION:
+                case SDL_EVENT_FINGER_CANCELED: {
+                    mouse.handleTouch(static_cast<float>(winW), static_cast<float>(winH));
                     break;
                 }
                 case SDL_EVENT_MOUSE_BUTTON_DOWN: {
