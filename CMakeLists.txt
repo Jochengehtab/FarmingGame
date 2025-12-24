@@ -54,6 +54,9 @@ set(SOURCES
 if(ANDROID)
     # Android needs a Shared Library
     add_library(FarmingGame SHARED ${SOURCES})
+
+    set_target_properties(FarmingGame PROPERTIES OUTPUT_NAME "main")
+
     target_compile_definitions(FarmingGame PRIVATE GL_GLEXT_PROTOTYPES)
 else()
     # Desktop needs an Executable
