@@ -2,9 +2,9 @@ name: Build Game
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "apple" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "apple" ]
   workflow_dispatch:
 
 jobs:
@@ -66,28 +66,67 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 1. Setup Java (Required for Gradle)
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      # 2. Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      # 3. Build with Gradle
-      # This automatically handles CMake, NDK, and SDL3 via your build.gradle config
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      # 4. Upload APK
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: FarmingGame-Android
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      # Mac apps are folders (.app), so we zip them
+      - name: Package App
+        run: |
+          cd build
+          zip -r FarmingGame-Mac.zip FarmingGame.app
+
+      - name: Upload Mac Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: FarmingGame-Mac
+          path: build/FarmingGame-Mac.z
+
+  # Verification only
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake for iOS
+        # We use the ios.toolchain.cmake logic built into CMake 3.14+
+        run: |
+          cmake -B build_ios -G Xcode \
+          -DCMAKE_SYSTEM_NAME=iOS \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+          -DCMAKE_XCODE_ATTRIBUTE_ONLY_ACTIVE_ARCH=NO \
+          -DCMAKE_IOS_INSTALL_COMBINED=YES
+
+      - name: Build
+        # This compiles the code but stops before trying to sign the app
+        run: cmake --build build_ios --config Release -- -allowProvisioningUpdates
