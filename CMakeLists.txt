@@ -20,6 +20,12 @@ set(SDL_TESTS           OFF CACHE BOOL "Disable SDL tests" FORCE)
 set(SDL_HAPTIC          OFF CACHE BOOL "Disable SDL haptic subsystem" FORCE)
 set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
 
+# Force Static Library on iOS to avoid signing headaches
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(SDL_SHARED OFF CACHE BOOL "Build Shared Library" FORCE)
+    set(SDL_STATIC ON  CACHE BOOL "Build Static Library" FORCE)
+endif()
+
 # Download and build SDL3
 include(FetchContent)
 
@@ -60,12 +66,24 @@ if(ANDROID)
     target_compile_definitions(FarmingGame PRIVATE GL_GLEXT_PROTOTYPES)
 else()
     # Desktop needs an Executable
-    add_executable(FarmingGame ${SOURCES})
+    # WIN32: Hides the console window on Windows
+    # MACOSX_BUNDLE: Creates a FarmingGame.app folder on macOS
+    add_executable(FarmingGame WIN32 MACOSX_BUNDLE ${SOURCES})
 endif()
 
 target_include_directories(FarmingGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 set_target_properties(FarmingGame PROPERTIES UNITY_BUILD ON)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set_target_properties(FarmingGame PROPERTIES
+            MACOSX_BUNDLE_GUI_IDENTIFIER "com.farminggame.test"
+            MACOSX_BUNDLE_BUNDLE_NAME "FarmingGame"
+            XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
+            XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO"
+            XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
+    )
+endif()
 
 if(MSVC)
     target_compile_options(FarmingGame PRIVATE /W4 /permissive- /MP)
@@ -74,13 +92,21 @@ else()
     target_compile_options(FarmingGame PRIVATE -Wall -Wextra -O3)
 
     # "native" optimization ONLY for Desktop Linux (NOT Android)
-    if(NOT ANDROID)
+    if(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
         target_compile_options(FarmingGame PRIVATE -march=native)
     endif()
 endif()
 
-target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
+# Linking
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    # Link static on iOS
+    target_link_libraries(FarmingGame PRIVATE SDL3::SDL3-static)
+else()
+    # Link shared/default on everything else
+    target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
+endif()
 
+# Post build
 if (WIN32)
     add_custom_command(TARGET FarmingGame POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
