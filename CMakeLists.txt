@@ -83,6 +83,19 @@ endif()
 
 target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
 
+if(IOS)
+    set_target_properties(FarmingGame PROPERTIES
+            # Define the unique ID (Required by Xcode)
+            MACOSX_BUNDLE_GUI_IDENTIFIER "com.farminggame.test"
+            MACOSX_BUNDLE_BUNDLE_NAME "FarmingGame"
+
+            # 2Disable code signing requirements (Allows building without a paid account)
+            XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
+            XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO"
+            XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
+    )
+endif()
+
 if (WIN32)
     add_custom_command(TARGET FarmingGame POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different

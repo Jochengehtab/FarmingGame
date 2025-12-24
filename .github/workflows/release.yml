@@ -109,7 +109,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FarmingGame-Mac
-          path: build/FarmingGame-Mac.z
+          path: build/FarmingGame-Mac.zip
 
   # Verification only
   build-ios:
