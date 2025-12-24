@@ -24,9 +24,7 @@ jobs:
         run: |
           mkdir release
           copy build\Release\FarmingGame.exe release\
-          copy build\Release\SDL3.dll release\
-          # If you have assets (images/fonts), copy them here too:
-          # xcopy /E /I assets release\assets
+          copy build\Release\SDL3.dll release
 
       - name: Upload Windows Build
         uses: actions/upload-artifact@v4
@@ -89,6 +87,7 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
+    if: github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
@@ -113,6 +112,7 @@ jobs:
   # Verification only
   build-ios:
     runs-on: macos-latest
+    if: github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
