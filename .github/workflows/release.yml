@@ -119,14 +119,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure CMake for iOS
-        # We use the ios.toolchain.cmake logic built into CMake 3.14+
         run: |
           cmake -B build_ios -G Xcode \
           -DCMAKE_SYSTEM_NAME=iOS \
-          -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
-          -DCMAKE_XCODE_ATTRIBUTE_ONLY_ACTIVE_ARCH=NO \
-          -DCMAKE_IOS_INSTALL_COMBINED=YES
+          -DCMAKE_OSX_SYSROOT=iphonesimulator \
+          -DCMAKE_OSX_ARCHITECTURES=x86_64
 
       - name: Build
-        # This compiles the code but stops before trying to sign the app
-        run: cmake --build build_ios --config Release -- -allowProvisioningUpdates
+        # "CODE_SIGNING_ALLOWED=NO" forces Xcode to skip the signing step entirely
+        run: cmake --build build_ios --config Release -- -allowProvisioningUpdates CODE_SIGNING_ALLOWED=NO
