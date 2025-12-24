@@ -60,7 +60,9 @@ if(ANDROID)
     target_compile_definitions(FarmingGame PRIVATE GL_GLEXT_PROTOTYPES)
 else()
     # Desktop needs an Executable
-    add_executable(FarmingGame ${SOURCES})
+    # WIN32: Hides the console window on Windows
+    # MACOSX_BUNDLE: Creates a FarmingGame.app folder on macOS
+    add_executable(FarmingGame WIN32 MACOSX_BUNDLE ${SOURCES})
 endif()
 
 target_include_directories(FarmingGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
