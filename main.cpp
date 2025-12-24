@@ -6,7 +6,7 @@
 #include "mouse.h"
 #include "button.h"
 
-int main() {
+int main(int argc, char* argv[])  {
     SDL_Window *window;
     SDL_Renderer *renderer;
     SDL_Event event;
