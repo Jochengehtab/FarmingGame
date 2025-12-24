@@ -21,7 +21,8 @@ set(SDL_HAPTIC          OFF CACHE BOOL "Disable SDL haptic subsystem" FORCE)
 set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
 
 # Force Static Library on iOS to avoid signing headaches
-if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+# and force it on windows to make one standalone executable
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS" OR WIN32)
     set(SDL_SHARED OFF CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC ON  CACHE BOOL "Build Static Library" FORCE)
 endif()
@@ -60,9 +61,7 @@ set(SOURCES
 if(ANDROID)
     # Android needs a Shared Library
     add_library(FarmingGame SHARED ${SOURCES})
-
     set_target_properties(FarmingGame PROPERTIES OUTPUT_NAME "main")
-
     target_compile_definitions(FarmingGame PRIVATE GL_GLEXT_PROTOTYPES)
 else()
     # Desktop needs an Executable
@@ -71,8 +70,8 @@ else()
     add_executable(FarmingGame WIN32 MACOSX_BUNDLE ${SOURCES})
 endif()
 
+# Compiler settings
 target_include_directories(FarmingGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-
 set_target_properties(FarmingGame PROPERTIES UNITY_BUILD ON)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -97,21 +96,10 @@ else()
     endif()
 endif()
 
-# Linking
-if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    # Link static on iOS
+# Link Static on iOS and Windows
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS" OR WIN32)
     target_link_libraries(FarmingGame PRIVATE SDL3::SDL3-static)
 else()
-    # Link shared/default on everything else
+    # Link Shared on Linux/Android/macOS
     target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
-endif()
-
-# Post build
-if (WIN32)
-    add_custom_command(TARGET FarmingGame POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:SDL3::SDL3>
-            $<TARGET_FILE_DIR:FarmingGame>
-            COMMENT "Copying SDL3.dll to binary directory..."
-    )
 endif()
