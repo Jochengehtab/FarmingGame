@@ -3,6 +3,8 @@
 #include <SDL3/SDL.h>
 #include <iostream>
 #include <algorithm>
+#include <unordered_map>
+
 #include "map.h"
 
 class Mouse {
@@ -13,27 +15,14 @@ public:
     void calculateZoom() {
         const float mouseX = event.wheel.mouse_x;
         const float mouseY = event.wheel.mouse_y;
-
-        // Use smooth delta directly (no direction flip needed in SDL3)
-        const float steps = event.wheel.y; // positive: zoom in, negative: zoom out
+        const float steps = event.wheel.y;
 
         if (steps == 0.0f) return;
 
-        // World coords under the cursor before zoom
-        const float worldX = (mouseX - offsetX) / zoom;
-        const float worldY = (mouseY - offsetY) / zoom;
-
-        // Zoom factor per wheel "step"
         constexpr float base = 1.1f;
+        float scaleFactor = std::pow(base, steps);
 
-        // Scale the zoom up
-        float newZoom = zoom * std::pow(base, steps);
-        newZoom = std::clamp(newZoom, 0.1f, 12.5f);
-
-        // Keep the point under the cursor fixed
-        offsetX = mouseX - worldX * newZoom;
-        offsetY = mouseY - worldY * newZoom;
-        zoom = newZoom;
+        applyZoomAtPoint(scaleFactor, mouseX, mouseY);
     }
 
     void calcuateMotionOffset() {
@@ -93,6 +82,63 @@ public:
         }
     }
 
+    void handleTouch(float screenWidth, float screenHeight) {
+        switch (event.type) {
+            case SDL_EVENT_FINGER_DOWN:
+                // Store the finger position (normalized 0..1)
+                fingers[event.tfinger.fingerID] = {event.tfinger.x, event.tfinger.y};
+                break;
+
+            case SDL_EVENT_FINGER_UP:
+            case SDL_EVENT_FINGER_CANCELED:
+                // Remove finger when lifted
+                fingers.erase(event.tfinger.fingerID);
+                // Reset pinch state so we don't jump when putting fingers back down
+                isPinching = false;
+                break;
+
+            case SDL_EVENT_FINGER_MOTION:
+                // Update the moving finger's position
+                fingers[event.tfinger.fingerID] = {event.tfinger.x, event.tfinger.y};
+
+                // We only care about Zoom if exactly 2 fingers are touching
+                if (fingers.size() == 2) {
+                    auto it = fingers.begin();
+                    SDL_FPoint f1 = it->second;
+                    SDL_FPoint f2 = (++it)->second;
+
+                    // Convert normalized coords to screen pixels
+                    float x1 = f1.x * screenWidth;
+                    float y1 = f1.y * screenHeight;
+                    float x2 = f2.x * screenWidth;
+                    float y2 = f2.y * screenHeight;
+
+                    // Calculate current distance between fingers
+                    float currentDist = std::hypot(x2 - x1, y2 - y1);
+
+                    if (isPinching) {
+                        // Calculate the center of the pinch (the anchor point)
+                        float centerX = (x1 + x2) / 2.0f;
+                        float centerY = (y1 + y2) / 2.0f;
+
+                        // Determine zoom ratio based on distance change
+                        // If currentDist > lastPinchDist, we are zooming IN
+                        float ratio = currentDist / lastPinchDist;
+
+                        // Apply Zoom
+                        applyZoomAtPoint(ratio, centerX, centerY);
+                    }
+
+                    // Update state for the next frame
+                    lastPinchDist = currentDist;
+                    isPinching = true;
+                } else {
+                    isPinching = false;
+                }
+                break;
+        }
+    }
+
     [[nodiscard]] SDL_FRect calculateZoomRect() const {
         const SDL_FRect dst = {
             offsetX,
@@ -108,11 +154,31 @@ public:
     float offsetY = 0.0f;
 
 private:
+
+    // Helper to reuse logic between Wheel and Touch
+    void applyZoomAtPoint(float scaleFactor, float anchorX, float anchorY) {
+        // World coords under the anchor before zoom
+        const float worldX = (anchorX - offsetX) / zoom;
+        const float worldY = (anchorY - offsetY) / zoom;
+
+        // Apply scale
+        float newZoom = zoom * scaleFactor;
+        newZoom = std::clamp(newZoom, 0.1f, 12.5f);
+
+        // Update offsets to keep the anchor point fixed
+        offsetX = anchorX - worldX * newZoom;
+        offsetY = anchorY - worldY * newZoom;
+        zoom = newZoom;
+    }
     SDL_Event &event;
     bool mouseLeftDown = false;
     bool dragging = false;
     float pressX = 0.f, pressY = 0.f;
     Uint64 pressCounter = 0;
+
+    std::unordered_map<SDL_FingerID, SDL_FPoint> fingers;
+    float lastPinchDist = 0.0f;
+    bool isPinching = false;
 
     static constexpr float DRAG_THRESHOLD_PX = 6.0f;
     static constexpr float DRAG_THRESHOLD_PX_SQUARED = DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX;

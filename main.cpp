@@ -59,6 +59,14 @@ int main(int argc, char* argv[])  {
                     mouse.calculateZoom();
                     break;
                 }
+                    // Handle Touch (Android/iOS)
+                case SDL_EVENT_FINGER_DOWN:
+                case SDL_EVENT_FINGER_UP:
+                case SDL_EVENT_FINGER_MOTION:
+                case SDL_EVENT_FINGER_CANCELED: {
+                    mouse.handleTouch(static_cast<float>(winW), static_cast<float>(winH));
+                    break;
+                }
                 case SDL_EVENT_MOUSE_BUTTON_DOWN: {
                     mouse.handleMouseDown();
                     break;
