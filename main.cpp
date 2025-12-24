@@ -1,11 +1,12 @@
 ﻿#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 #include <cstdint>
 #include "world.h"
 #include "text.h"
 #include "mouse.h"
 #include "button.h"
 
-int main() {
+int main(int argc, char* argv[])  {
     SDL_Window *window;
     SDL_Renderer *renderer;
     SDL_Event event;
