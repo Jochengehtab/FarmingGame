@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <unordered_map>
 #include <cmath>
-#include "map.h"
+#include "src/game/world/map.h"
 
 class Mouse {
 public:

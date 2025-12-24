@@ -1,9 +1,9 @@
 #pragma once
 
-#include "map.h"
-#include "country.h"
-#include "helper.h"
-#include "player.h"
+#include "src/game/world/country.h"
+#include "src/game/world/map.h"
+#include "src/engine/utils/helper.h"
+#include "src/game/entities/player.h"
 
 struct Selection {
 	bool active = false;

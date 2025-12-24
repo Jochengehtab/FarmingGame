@@ -1,10 +1,10 @@
 ﻿#include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <cstdint>
-#include "world.h"
-#include "text.h"
-#include "mouse.h"
-#include "button.h"
+#include "game/world/world.h"
+#include "engine/ui/text.h"
+#include "engine/input/mouse.h"
+#include "engine/ui/button.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     SDL_Window *window;

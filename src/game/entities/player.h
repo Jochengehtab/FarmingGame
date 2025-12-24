@@ -1,7 +1,7 @@
 #pragma once
 
-#include "country.h"
-#include "map.h"
+#include "src/game/world/country.h"
+#include "src/game/world/map.h"
 
 class Player {
 public:

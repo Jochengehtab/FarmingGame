@@ -1,7 +1,7 @@
 #pragma once
 
-#include "map.h"
-#include "consts.h"
+#include "src/game/world/map.h"
+#include "src/game/core/consts.h"
 #include <SDL3/SDL.h>
 
 struct Segment {

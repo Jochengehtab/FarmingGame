@@ -6,8 +6,8 @@
 #include <algorithm>
 #include <cmath>
 
-#include "PerlinNoise.hpp"
-#include "consts.h"
+#include "src/engine/utils/PerlinNoise.hpp"
+#include "src/game/core/consts.h"
 
 class Map {
 public:

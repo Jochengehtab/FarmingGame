@@ -44,17 +44,21 @@ FetchContent_MakeAvailable(SDL3)
 
 # Source Files
 set(SOURCES
-        main.cpp
-        consts.h
-        country.h
-        helper.h
-        map.h
-        mouse.h
-        PerlinNoise.hpp
-        player.h
-        text.h
-        world.h
-        button.h
+        src/main.cpp
+
+        # Engine
+        src/engine/input/mouse.h
+        src/engine/ui/button.h
+        src/engine/ui/text.h
+        src/engine/utils/helper.h
+        src/engine/utils/PerlinNoise.hpp
+
+        # Game
+        src/game/core/consts.h
+        src/game/entities/player.h
+        src/game/world/country.h
+        src/game/world/map.h
+        src/game/world/world.h
 )
 
 

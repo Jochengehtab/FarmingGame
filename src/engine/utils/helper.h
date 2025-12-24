@@ -1,9 +1,10 @@
 #pragma once
-#include "map.h"
-#include "country.h"
 #include <cassert>
 #include <algorithm>
 #include <vector>
+
+#include "src/game/world/country.h"
+#include "src/game/world/map.h"
 
 static void DrawBorderRect(SDL_Renderer *r, const SDL_FRect &rect, const int thickness = 2) {
     SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
