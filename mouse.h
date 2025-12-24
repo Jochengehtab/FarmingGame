@@ -4,7 +4,7 @@
 #include <iostream>
 #include <algorithm>
 #include <unordered_map>
-
+#include <cmath>
 #include "map.h"
 
 class Mouse {
@@ -82,11 +82,14 @@ public:
         }
     }
 
-    void handleTouch(float screenWidth, float screenHeight) {
+    void handleTouch(const float screenWidth, const float screenHeight) {
+        const SDL_FingerID fid = event.tfinger.fingerID;
+        const SDL_FPoint currentPos = {event.tfinger.x, event.tfinger.y};
+
         switch (event.type) {
             case SDL_EVENT_FINGER_DOWN:
-                // Store the finger position (normalized 0..1)
-                fingers[event.tfinger.fingerID] = {event.tfinger.x, event.tfinger.y};
+                // Store normalized position (0.0 - 1.0)
+                fingers[fid] = currentPos;
                 break;
 
             case SDL_EVENT_FINGER_UP:
@@ -99,31 +102,31 @@ public:
 
             case SDL_EVENT_FINGER_MOTION:
                 // Update the moving finger's position
-                fingers[event.tfinger.fingerID] = {event.tfinger.x, event.tfinger.y};
+                fingers[fid] = currentPos;
 
                 // We only care about Zoom if exactly 2 fingers are touching
                 if (fingers.size() == 2) {
                     auto it = fingers.begin();
-                    SDL_FPoint f1 = it->second;
-                    SDL_FPoint f2 = (++it)->second;
+                    const SDL_FPoint f1 = it->second;
+                    const SDL_FPoint f2 = (++it)->second;
 
                     // Convert normalized coords to screen pixels
-                    float x1 = f1.x * screenWidth;
-                    float y1 = f1.y * screenHeight;
-                    float x2 = f2.x * screenWidth;
-                    float y2 = f2.y * screenHeight;
+                    const float x1 = f1.x * screenWidth;
+                    const float y1 = f1.y * screenHeight;
+                    const float x2 = f2.x * screenWidth;
+                    const float y2 = f2.y * screenHeight;
 
                     // Calculate current distance between fingers
-                    float currentDist = std::hypot(x2 - x1, y2 - y1);
+                    const float currentDist = std::hypot(x2 - x1, y2 - y1);
 
                     if (isPinching) {
                         // Calculate the center of the pinch (the anchor point)
-                        float centerX = (x1 + x2) / 2.0f;
-                        float centerY = (y1 + y2) / 2.0f;
+                        const float centerX = (x1 + x2) / 2.0f;
+                        const float centerY = (y1 + y2) / 2.0f;
 
                         // Determine zoom ratio based on distance change
                         // If currentDist > lastPinchDist, we are zooming IN
-                        float ratio = currentDist / lastPinchDist;
+                        const float ratio = currentDist / lastPinchDist;
 
                         // Apply Zoom
                         applyZoomAtPoint(ratio, centerX, centerY);
@@ -136,17 +139,12 @@ public:
                     isPinching = false;
                 }
                 break;
+            default: ;
         }
     }
 
     [[nodiscard]] SDL_FRect calculateZoomRect() const {
-        const SDL_FRect dst = {
-            offsetX,
-            offsetY,
-            MAP_WIDTH * zoom,
-            MAP_HEIGHT * zoom
-        };
-        return dst;
+        return { offsetX, offsetY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom };
     }
 
     float zoom = 1.0f;
@@ -156,7 +154,7 @@ public:
 private:
 
     // Helper to reuse logic between Wheel and Touch
-    void applyZoomAtPoint(float scaleFactor, float anchorX, float anchorY) {
+    void applyZoomAtPoint(const float scaleFactor, const float anchorX, const float anchorY) {
         // World coords under the anchor before zoom
         const float worldX = (anchorX - offsetX) / zoom;
         const float worldY = (anchorY - offsetY) / zoom;
@@ -170,6 +168,7 @@ private:
         offsetY = anchorY - worldY * newZoom;
         zoom = newZoom;
     }
+
     SDL_Event &event;
     bool mouseLeftDown = false;
     bool dragging = false;
