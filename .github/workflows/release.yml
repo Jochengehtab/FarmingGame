@@ -2,9 +2,9 @@ name: Build Game
 
 on:
   push:
-    branches: [ "main", "master", "apple" ]
+    branches: [ "main", "master"]
   pull_request:
-    branches: [ "main", "master", "apple" ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
@@ -99,7 +99,6 @@ jobs:
       - name: Build
         run: cmake --build build --config Release
 
-      # Mac apps are folders (.app), so we zip them
       - name: Package App
         run: |
           cd build
