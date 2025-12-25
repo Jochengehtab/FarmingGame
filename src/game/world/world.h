@@ -46,6 +46,23 @@ public:
 		selection.y = wy;
 	}
 
+	void handleClick(const int screenX, const int screenY, const float zoom, const float offX, const float offY) {
+		// Convert Screen Coordinates to World Coordinates
+		const int worldX = static_cast<int>((static_cast<float>(screenX) - offX) / zoom);
+		const int worldY = static_cast<int>((static_cast<float>(screenY) - offY) / zoom);
+
+		if (Map::inBounds(worldX, worldY)) {
+			// Snap to grid
+			const int sx = worldX / pixelSize * pixelSize;
+			const int sy = worldY / pixelSize * pixelSize;
+
+			// Execute Game Logic
+			setSelection(sx, sy);
+			checkForSpawnPoint();
+			attack(worldX, worldY);
+		}
+	}
+
 private:
 	SDL_Renderer *renderer;
 	Map map;

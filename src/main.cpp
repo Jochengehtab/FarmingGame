@@ -75,7 +75,16 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
                     break;
                 }
                 case SDL_EVENT_MOUSE_BUTTON_UP: {
-                    mouse.handleMouseRelease(perfFreq, world);
+                    auto click = mouse.handleMouseRelease(perfFreq);
+                    if (click.has_value()) {
+                        world.handleClick(
+                            click->screenX,
+                            click->screenY,
+                            mouse.zoom,
+                            mouse.offsetX,
+                            mouse.offsetY
+                        );
+                    }
                     break;
                 }
                 default:
