@@ -1,6 +1,6 @@
 #pragma once
 
-#include "src/game/model/map_model.h"
+#include "game/model/map_model.h"
 #include "game/core/consts.h"
 #include <SDL3/SDL.h>
 
@@ -12,7 +12,7 @@ class Country {
 public:
     Country(MapModel &map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
         : map(map), rect(rect), id(id), troops(initialTroops) {
-        // Dense membership bitset: 1 if (x,y) is owned by this country.
+        // 1 if (x,y) is owned by this country.
         claimed.assign(MAP_WIDTH * MAP_HEIGHT, 0);
     }
 

@@ -1,10 +1,10 @@
 ﻿#include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <cstdint>
-#include "game/world/world.h"
 #include "engine/ui/text.h"
 #include "engine/input/mouse.h"
 #include "engine/ui/button.h"
+#include "game/view/world_renderer.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     SDL_Window *window;
@@ -27,7 +27,8 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-    World world(renderer);
+    WorldModel worldModel;
+    WorldRenderer worldView(renderer, worldModel);
 
     const Text fpsText(3, SDL_Color{255, 255, 255, 255}, 1, renderer);
     // Create Button Text Engine (Bigger font)
@@ -77,13 +78,16 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
                 case SDL_EVENT_MOUSE_BUTTON_UP: {
                     auto click = mouse.handleMouseRelease(perfFreq);
                     if (click.has_value()) {
-                        world.handleClick(
-                            click->screenX,
-                            click->screenY,
-                            mouse.zoom,
-                            mouse.offsetX,
-                            mouse.offsetY
-                        );
+
+                        // TODO make a global helper for this because this appears to be a recurring scheme
+                        // Convert screen to world coordinates
+                        float mouseZoom = mouse.zoom;
+
+                        int worldX = static_cast<int>((static_cast<float>(click->screenX) - mouse.offsetX) / mouseZoom);
+                        int worldY = static_cast<int>((static_cast<float>(click->screenY) - mouse.offsetY) / mouseZoom);
+
+                        worldModel.selectTile(worldX, worldY);
+                        worldModel.interactAt(worldX, worldY);
                     }
                     break;
                 }
@@ -115,7 +119,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         const float offX = zoomedRect.x;
         const float offY = zoomedRect.y;
 
-        world.render(zoom, offX, offY);
+        worldView.render(zoom, offX, offY);
 
         // Draw the Start Button
         startBtn.render();

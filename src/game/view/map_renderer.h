@@ -2,8 +2,8 @@
 
 #include <SDL3/SDL.h>
 
-#include "src/game/core/consts.h"
-#include "src/game/model/map_model.h"
+#include "game/core/consts.h"
+#include "game/model/map_model.h"
 
 class MapRenderer {
 public:

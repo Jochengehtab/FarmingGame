@@ -2,7 +2,7 @@
 
 #include <cassert>
 #include <vector>
-#include "src/engine/utils/PerlinNoise.hpp"
+#include "engine/utils/PerlinNoise.hpp"
 #include "game/core/consts.h"
 
 class MapModel {

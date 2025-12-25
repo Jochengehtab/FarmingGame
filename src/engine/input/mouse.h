@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <cmath>
 #include <optional>
+#include "game/core/consts.h"
 
 // Define a generic event structure
 struct ClickEvent {

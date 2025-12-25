@@ -57,9 +57,10 @@ set(SOURCES
         src/game/core/consts.h
         src/game/entities/player.h
         src/game/world/country.h
-        src/game/world/world.h
         src/game/model/map_model.h
         src/game/view/map_renderer.h
+        src/game/model/world_model.h
+        src/game/view/world_renderer.h
 )
 
 
