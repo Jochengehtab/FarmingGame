@@ -1,5 +1,4 @@
-#ifndef FARMINGGAME_BUTTON_H
-#define FARMINGGAME_BUTTON_H
+#pragma once
 
 #include <SDL3/SDL.h>
 #include <string>
@@ -88,5 +87,3 @@ private:
         return mx >= x && mx <= x + width && my >= y && my <= y + height;
     }
 };
-
-#endif //FARMINGGAME_BUTTON_H

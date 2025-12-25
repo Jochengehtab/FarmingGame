@@ -1,7 +1,7 @@
 #pragma once
 
-#include "src/game/world/map.h"
-#include "src/game/core/consts.h"
+#include "src/game/model/map_model.h"
+#include "game/core/consts.h"
 #include <SDL3/SDL.h>
 
 struct Segment {
@@ -10,7 +10,7 @@ struct Segment {
 
 class Country {
 public:
-    Country(Map &map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
+    Country(MapModel &map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
         : map(map), rect(rect), id(id), troops(initialTroops) {
         // Dense membership bitset: 1 if (x,y) is owned by this country.
         claimed.assign(MAP_WIDTH * MAP_HEIGHT, 0);
@@ -51,7 +51,7 @@ public:
     }
 
     void addClaimed(const int x, const int y) {
-        if (!map.inBounds(x, y)) {
+        if (!inBounds(x, y)) {
             return;
         }
 
@@ -63,14 +63,14 @@ public:
     }
 
     void removeClaimed(const int x, const int y) {
-        if (!map.inBounds(x, y)) {
+        if (!inBounds(x, y)) {
             return;
         }
         removeClaimed(idx(x, y));
     }
 
     void setX(const int index, const int x) {
-        claimed[index] = x | claimed[index] & 0b1111'1111'1111'1111'1111'0000'0000'0000;
+        claimed[index] = x | (claimed[index] & 0b1111'1111'1111'1111'1111'0000'0000'0000);
     }
 
     [[nodiscard]] int getX(const int index) const {
@@ -78,7 +78,7 @@ public:
     }
 
     void setY(const int index, const int y) {
-        claimed[index] = y << 12 | claimed[index] & 0b1111'1111'0000'0000'0000'1111'1111'1111;
+        claimed[index] = (y << 12) | (claimed[index] & 0b1111'1111'0000'0000'0000'1111'1111'1111);
     }
 
     [[nodiscard]] int getY(const int index) const {
@@ -86,7 +86,7 @@ public:
     }
 
     void setClaimed(const int index) {
-        claimed[index] = 1 << 24 | claimed[index] & 0b1111'1110'1111'1111'1111'1111'1111'1111;
+        claimed[index] = (1 << 24) | (claimed[index] & 0b1111'1110'1111'1111'1111'1111'1111'1111);
     }
 
     void removeClaimed(const int index) {
@@ -110,7 +110,7 @@ public:
             const int x = getX(index);
             const int y = getY(index);
 
-            if (!map.inBounds(x, y)) continue;
+            if (!inBounds(x, y)) continue;
 
             // Only borders on solid pixels
             if (!map.isSolid(x, y)) continue;
@@ -120,7 +120,7 @@ public:
                 const int nx = x + k[0];
                 const int ny = y + k[1];
 
-                if (!map.inBounds(nx, ny)) {
+                if (!inBounds(nx, ny)) {
                     edge = true;
                     break;
                 }
@@ -143,7 +143,7 @@ public:
     [[nodiscard]] const SDL_Rect &getRect() const { return rect; }
 
 private:
-    Map &map;
+    MapModel &map;
 
     std::vector<uint32_t> claimed;
     std::vector<SDL_Point> border;

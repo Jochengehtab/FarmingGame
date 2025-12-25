@@ -1,10 +1,11 @@
 #pragma once
+
 #include <cassert>
 #include <algorithm>
 #include <vector>
 
-#include "src/game/world/country.h"
-#include "src/game/world/map.h"
+#include "game/world/country.h"
+#include "game/model/map_model.h"
 
 static void DrawBorderRect(SDL_Renderer *r, const SDL_FRect &rect, const int thickness = 2) {
     SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
@@ -22,7 +23,7 @@ static void DrawBorderRect(SDL_Renderer *r, const SDL_FRect &rect, const int thi
 }
 
 // Send an attack from one country to another
-static void AttackCountry(Country &attacker, Country &defender, Map &pixelMap) {
+static void AttackCountry(Country &attacker, Country &defender, MapModel &mapModel) {
     // Send 20% of available troops
     const int available = attacker.getTroops();
     if (available <= 0) {
@@ -50,16 +51,16 @@ static void AttackCountry(Country &attacker, Country &defender, Map &pixelMap) {
 
     for (int y = drect.y; y < y1 && attackForce > 0; ++y) {
         for (int x = drect.x; x < x1 && attackForce > 0; ++x) {
-            if (pixelMap.getOwner(x, y) != defenderId) {
+            if (mapModel.getOwner(x, y) != defenderId) {
                 continue;
             }
-            const int thr = pixelMap.getThreshold(x, y) * 1000;
+            const int thr = mapModel.getThreshold(x, y) * 1000;
 
             if (attackForce >= thr) {
                 attackForce -= thr;
 
                 // Flip ownership and color
-                pixelMap.setOwner(x, y, attackerId);
+                mapModel.setOwner(x, y, attackerId);
 
                 // Keep countries' membership structures in sync
                 attacker.addClaimed(x, y);

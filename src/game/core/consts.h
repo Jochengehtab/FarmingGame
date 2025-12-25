@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SDL3/SDL.h>
+#include <cstdint>
 
 static constexpr int pixelSize = 4;
 
@@ -11,14 +11,25 @@ inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }
 
-inline constexpr SDL_Color deepWater{8, 18, 48, 255};
-inline constexpr SDL_Color shallowWater{26, 92, 168, 255};
-inline constexpr SDL_Color sand{206, 196, 140, 255};
-inline constexpr SDL_Color grass{62, 140, 60, 255};
-inline constexpr SDL_Color forest{30, 92, 40, 255};
-inline constexpr SDL_Color dirt{140, 92, 42, 255};
-inline constexpr SDL_Color rock{110, 110, 110, 255};
-inline constexpr SDL_Color snow{230, 230, 230, 255};
+[[nodiscard]] static bool inBounds(const int x, const int y) {
+	return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
+}
+
+struct Color {
+	std::uint8_t r;
+	std::uint8_t g;
+	std::uint8_t b;
+	std::uint8_t a;
+};
+
+inline constexpr Color deepWater{8, 18, 48, 255};
+inline constexpr Color shallowWater{26, 92, 168, 255};
+inline constexpr Color sand{206, 196, 140, 255};
+inline constexpr Color grass{62, 140, 60, 255};
+inline constexpr Color forest{30, 92, 40, 255};
+inline constexpr Color dirt{140, 92, 42, 255};
+inline constexpr Color rock{110, 110, 110, 255};
+inline constexpr Color snow{230, 230, 230, 255};
 
 // Noise controls
 constexpr double frequency = 4.5; // lower => bigger landmasses

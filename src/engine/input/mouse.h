@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-#include <iostream>
 #include <algorithm>
 #include <unordered_map>
 #include <cmath>
@@ -27,7 +26,7 @@ public:
         if (steps == 0.0f) return;
 
         constexpr float base = 1.1f;
-        float scaleFactor = std::pow(base, steps);
+        const float scaleFactor = std::pow(base, steps);
 
         applyZoomAtPoint(scaleFactor, mouseX, mouseY);
     }

@@ -1,9 +1,10 @@
 #pragma once
 
 #include "src/game/world/country.h"
-#include "src/game/world/map.h"
-#include "src/engine/utils/helper.h"
-#include "src/game/entities/player.h"
+#include "game/model/map_model.h"
+#include "game/entities/player.h"
+#include "engine/utils/helper.h"
+#include "src/game/view/map_renderer.h"
 
 struct Selection {
 	bool active = false;
@@ -13,13 +14,17 @@ struct Selection {
 
 class World {
 public:
-	explicit World(SDL_Renderer *renderer) : renderer(renderer), map(renderer) {
-		player = new Player(map);
+	explicit World(SDL_Renderer *renderer)
+		: renderer(renderer),
+		  // 1. Initialize the View with the Renderer AND the Model
+		  mapView(renderer, mapModel) {
+
+		// 2. Player needs the Model (Logic), NOT the Renderer
+		player = new Player(mapModel);
 	}
 
 	void render(const float zoom, const float offX, const float offY) const {
-		const SDL_FRect vr = {offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom};
-		SDL_RenderTexture(renderer, map.getTexture(), nullptr, &vr);
+		mapView.render(zoom, offX, offY);
 
 		// 2. Render Country Borders
 		renderBorders(zoom, offX, offY);
@@ -29,11 +34,11 @@ public:
 	}
 
 	void attack(int worldX, int worldY) {
-		const uint8_t owner = map.getOwner(worldX, worldY);
+		const uint16_t owner = mapModel.getOwner(worldX, worldY);
 	}
 
 	void checkForSpawnPoint() const {
-		if (!map.isSolid(selection.x, selection.y)) {
+		if (!mapModel.isSolid(selection.x, selection.y)) {
 			return;
 		}
 		player->country->removeOldClaim();
@@ -51,7 +56,7 @@ public:
 		const int worldX = static_cast<int>((static_cast<float>(screenX) - offX) / zoom);
 		const int worldY = static_cast<int>((static_cast<float>(screenY) - offY) / zoom);
 
-		if (Map::inBounds(worldX, worldY)) {
+		if (inBounds(worldX, worldY)) {
 			// Snap to grid
 			const int sx = worldX / pixelSize * pixelSize;
 			const int sy = worldY / pixelSize * pixelSize;
@@ -65,7 +70,8 @@ public:
 
 private:
 	SDL_Renderer *renderer;
-	Map map;
+	MapModel mapModel;
+	MapRenderer mapView;
 	Selection selection;
 	Player *player;
 
