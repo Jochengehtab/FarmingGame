@@ -29,35 +29,30 @@ public:
         
         // Iterate backwards (render top-most first if overlapping)
         for (size_t i = 0; i < buttons.size(); ++i) {
-            // Button::update returns true if clicked
             if (buttons[i]->update(event, static_cast<float>(windowW), static_cast<float>(windowH))) {
-                if (callbacks[i]) callbacks[i](); // Run the callback
+                // Run the callback
+                if (callbacks[i]) callbacks[i]();
                 consumed = true;
             }
-            
-            // If mouse is HOVERING a button, we also want to consume the event
-            // so we don't drag the map while over a button.
-            // (You might need to add an isHovered() getter to your Button class)
         }
         
         return consumed;
     }
 
     void render(const double fps) {
-        // 1. Draw all buttons
+        // Draw all buttons
         for (const auto& btn : buttons) {
             btn->render();
         }
 
-        // 2. Draw FPS (using the same text engine, just changing scale temporarily)
         const int oldScale = textEngine.getScale();
         textEngine.setScale(3);
         textEngine.drawFPSOverlay(fps);
-        textEngine.setScale(oldScale); // Restore
+        textEngine.setScale(oldScale);
     }
 
 private:
-    Text textEngine; // Owns the rendering logic
+    Text textEngine;
     std::vector<std::unique_ptr<Button>> buttons;
     std::vector<std::function<void()>> callbacks;
 };

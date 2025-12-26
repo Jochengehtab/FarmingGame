@@ -22,7 +22,7 @@ set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
 
 # Force Static Library on iOS to avoid signing headaches
 # and force it on windows to make one standalone executable
-if(CMAKE_SYSTEM_NAME STREQUAL "iOS" OR WIN32)
+if(APPLE OR WIN32)
     set(SDL_SHARED OFF CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC ON  CACHE BOOL "Build Static Library" FORCE)
 endif()
@@ -66,7 +66,6 @@ set(SOURCES
         src/engine/ui/ui_manager.h
 )
 
-
 if(ANDROID)
     # Android needs a Shared Library
     add_library(FarmingGame SHARED ${SOURCES})
@@ -109,7 +108,7 @@ else()
 endif()
 
 # Link Static on iOS and Windows
-if(CMAKE_SYSTEM_NAME STREQUAL "iOS" OR WIN32)
+if(APPLE OR WIN32)
     target_link_libraries(FarmingGame PRIVATE SDL3::SDL3-static)
 else()
     # Link Shared on Linux/Android/macOS

@@ -1,7 +1,7 @@
 ﻿#include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <cstdint>
-#include "engine/ui/text.h"
+#include "engine/ui/ui_manager.h"
 #include "engine/input/mouse.h"
 #include "engine/ui/button.h"
 #include "engine/view/camera.h"
@@ -20,7 +20,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     }
 
     // Create a window and renderer
-    if (!SDL_CreateWindowAndRenderer("Country", 640, 480, 0, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer("Country", 640, 480, SDL_WINDOW_FULLSCREEN, &window, &renderer)) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_CreateWindowAndRenderer failed: %s", SDL_GetError());
         SDL_Quit();
         return 1;
@@ -31,10 +31,11 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     WorldModel worldModel;
     WorldRenderer worldView(renderer, worldModel);
 
-    const Text fpsText(3, SDL_Color{255, 255, 255, 255}, 1, renderer);
-    // Create Button Text Engine (Bigger font)
-    Text btnText(4, SDL_Color{255, 255, 255, 255}, 2, renderer);
-    Button startBtn("START GAME", btnText);
+    UIManager ui(renderer);
+
+    ui.addButton("START GAME", []() {
+        SDL_Log("Game Started!");
+    });
 
     // High-resolution timing for FPS
     const Uint64 perfFreq = SDL_GetPerformanceFrequency();
@@ -50,12 +51,21 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         // Get current window size (in case user resized)
         int winW, winH;
         SDL_GetRenderOutputSize(renderer, &winW, &winH);
+
         while (SDL_PollEvent(&event)) {
-            // Handle Start Button Logic
-            if (startBtn.update(event, static_cast<float>(winW), static_cast<float>(winH))) {
-                SDL_Log("Game Started!");
+            // If the UI consumes the event (button clicked or hovered),
+            // we 'continue' to skip the game world logic below.
+            if (ui.handleEvent(event, winW, winH)) {
+                continue;
             }
+
             switch (event.type) {
+                case SDL_EVENT_KEY_DOWN: {
+                    if (event.key.key == SDLK_ESCAPE) {
+                        done = true;
+                    }
+                    break;
+                }
                 case SDL_EVENT_QUIT:
                     done = true;
                     break;
@@ -96,10 +106,8 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         const Uint64 now = SDL_GetPerformanceCounter();
         const double dt = static_cast<double>(now - prevCounter) / static_cast<double>(perfFreq);
         prevCounter = now;
-
         accumTime += dt;
         accumFrames += 1;
-
         if (accumTime >= 0.5) {
             fpsDisplay = static_cast<double>(accumFrames) / accumTime;
             accumTime = 0.0;
@@ -109,9 +117,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         SDL_RenderClear(renderer);
 
         worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
-
-        startBtn.render();
-        fpsText.drawFPSOverlay(fpsDisplay);
+        ui.render(fpsDisplay);
 
         SDL_RenderPresent(renderer);
     }
