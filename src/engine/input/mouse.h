@@ -1,11 +1,12 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-#include <iostream>
 #include <algorithm>
 #include <unordered_map>
 #include <cmath>
-#include "map.h"
+#include <optional>
+#include "game/core/consts.h"
+#include "game/core/types.h"
 
 class Mouse {
 public:
@@ -20,7 +21,7 @@ public:
         if (steps == 0.0f) return;
 
         constexpr float base = 1.1f;
-        float scaleFactor = std::pow(base, steps);
+        const float scaleFactor = std::pow(base, steps);
 
         applyZoomAtPoint(scaleFactor, mouseX, mouseY);
     }
@@ -43,33 +44,21 @@ public:
         }
     }
 
-    void handleMouseRelease(const Uint64 perfFreq, World &world) {
-        if (event.button.button != SDL_BUTTON_LEFT || event.button.down) return;
+    [[nodiscard]] std::optional<ClickEvent> handleMouseRelease(const Uint64 perfFreq) {
+        if (event.button.button != SDL_BUTTON_LEFT || event.button.down) return std::nullopt;
 
-        const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter()) - static_cast<double>(pressCounter)) /
-                                static_cast<double>(perfFreq);
+        const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter() - pressCounter)) / static_cast<double>(perfFreq);
         const float distance = std::hypot(event.button.x - pressX, event.button.y - pressY);
 
-        const bool isClick = !dragging &&
-                             heldTime <= CLICK_TIME_SECONDS &&
-                             distance < DRAG_THRESHOLD_PX;
+        const bool isClick = !dragging && heldTime <= CLICK_TIME_SECONDS && distance < DRAG_THRESHOLD_PX;
 
         mouseLeftDown = false;
         dragging = false;
 
-        if (!isClick) return;
-
-        const int worldX = static_cast<int>((event.button.x - offsetX) / zoom);
-        const int worldY = static_cast<int>((event.button.y - offsetY) / zoom);
-
-        if (worldX >= 0 && worldY >= 0 && worldX < MAP_WIDTH && worldY < MAP_HEIGHT) {
-            const int sx = worldX / pixelSize * pixelSize;
-            const int sy = worldY / pixelSize * pixelSize;
-
-            world.setSelection(sx, sy);
-            world.checkForSpawnPoint();
-            world.attack(worldX, worldY);
+        if (isClick) {
+            return ClickEvent{ static_cast<int>(event.button.x), static_cast<int>(event.button.y), false };
         }
+        return std::nullopt;
     }
 
     void handleMouseDown() {

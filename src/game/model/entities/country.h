@@ -1,18 +1,14 @@
 #pragma once
 
-#include "map.h"
-#include "consts.h"
-#include <SDL3/SDL.h>
-
-struct Segment {
-    int x0, y0, x1, y1;
-};
+#include "game/model/map_model.h"
+#include "game/core/consts.h"
+#include "game/core/types.h"
 
 class Country {
 public:
-    Country(Map &map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
+    Country(MapModel &map, const Rect rect, const uint8_t id, const int initialTroops)
         : map(map), rect(rect), id(id), troops(initialTroops) {
-        // Dense membership bitset: 1 if (x,y) is owned by this country.
+        // 1 if (x,y) is owned by this country.
         claimed.assign(MAP_WIDTH * MAP_HEIGHT, 0);
     }
 
@@ -20,7 +16,7 @@ public:
         const int xEnd = x + width;
         const int yEnd = y + height;
 
-        rect = SDL_Rect{x, y, width, height};
+        rect = Rect{x, y, width, height};
 
         for (int yy = y; yy < yEnd; ++yy) {
             for (int xx = x; xx < xEnd; ++xx) {
@@ -51,7 +47,7 @@ public:
     }
 
     void addClaimed(const int x, const int y) {
-        if (!map.inBounds(x, y)) {
+        if (!inBounds(x, y)) {
             return;
         }
 
@@ -63,14 +59,14 @@ public:
     }
 
     void removeClaimed(const int x, const int y) {
-        if (!map.inBounds(x, y)) {
+        if (!inBounds(x, y)) {
             return;
         }
         removeClaimed(idx(x, y));
     }
 
     void setX(const int index, const int x) {
-        claimed[index] = x | claimed[index] & 0b1111'1111'1111'1111'1111'0000'0000'0000;
+        claimed[index] = x | (claimed[index] & 0b1111'1111'1111'1111'1111'0000'0000'0000);
     }
 
     [[nodiscard]] int getX(const int index) const {
@@ -78,7 +74,7 @@ public:
     }
 
     void setY(const int index, const int y) {
-        claimed[index] = y << 12 | claimed[index] & 0b1111'1111'0000'0000'0000'1111'1111'1111;
+        claimed[index] = (y << 12) | (claimed[index] & 0b1111'1111'0000'0000'0000'1111'1111'1111);
     }
 
     [[nodiscard]] int getY(const int index) const {
@@ -86,7 +82,7 @@ public:
     }
 
     void setClaimed(const int index) {
-        claimed[index] = 1 << 24 | claimed[index] & 0b1111'1110'1111'1111'1111'1111'1111'1111;
+        claimed[index] = (1 << 24) | (claimed[index] & 0b1111'1110'1111'1111'1111'1111'1111'1111);
     }
 
     void removeClaimed(const int index) {
@@ -97,7 +93,7 @@ public:
         return claimed[index] & 0b0000'0001'0000'0000'0000'0000'0000'0000;
     }
 
-    [[nodiscard]] const std::vector<SDL_Point> &getBorder() const { return border; }
+    [[nodiscard]] const std::vector<Point> &getBorder() const { return border; }
 
     // 8-neighborhood border
     void calculateBorder() {
@@ -110,7 +106,7 @@ public:
             const int x = getX(index);
             const int y = getY(index);
 
-            if (!map.inBounds(x, y)) continue;
+            if (!inBounds(x, y)) continue;
 
             // Only borders on solid pixels
             if (!map.isSolid(x, y)) continue;
@@ -120,7 +116,7 @@ public:
                 const int nx = x + k[0];
                 const int ny = y + k[1];
 
-                if (!map.inBounds(nx, ny)) {
+                if (!inBounds(nx, ny)) {
                     edge = true;
                     break;
                 }
@@ -132,7 +128,7 @@ public:
             }
 
             if (edge) {
-                border.push_back(SDL_Point{x, y});
+                border.push_back(Point{x, y});
             }
         }
     }
@@ -140,15 +136,15 @@ public:
     [[nodiscard]] uint8_t getId() const { return id; }
     int &getTroops() { return troops; }
     [[nodiscard]] const int &getTroops() const { return troops; }
-    [[nodiscard]] const SDL_Rect &getRect() const { return rect; }
+    [[nodiscard]] const Rect &getRect() const { return rect; }
 
 private:
-    Map &map;
+    MapModel &map;
 
     std::vector<uint32_t> claimed;
-    std::vector<SDL_Point> border;
+    std::vector<Point> border;
 
-    SDL_Rect rect{0, 0, 0, 0};
+    Rect rect{0, 0, 0, 0};
     uint8_t id = 0;
     int troops = 0;
 

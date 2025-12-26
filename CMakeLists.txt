@@ -30,7 +30,7 @@ endif()
 # Download and build SDL3
 include(FetchContent)
 
-message(STATUS "Fetching SDL3 (Optimized config)...")
+message(STATUS "Fetching SDL3...")
 
 FetchContent_Declare(
         SDL3
@@ -44,17 +44,24 @@ FetchContent_MakeAvailable(SDL3)
 
 # Source Files
 set(SOURCES
-        main.cpp
-        consts.h
-        country.h
-        helper.h
-        map.h
-        mouse.h
-        PerlinNoise.hpp
-        player.h
-        text.h
-        world.h
-        button.h
+        src/main.cpp
+
+        # Engine
+        src/engine/input/mouse.h
+        src/engine/ui/button.h
+        src/engine/ui/text.h
+        src/engine/utils/helper.h
+        src/engine/utils/PerlinNoise.hpp
+
+        # Game
+        src/game/core/consts.h
+        src/game/model/entities/player.h
+        src/game/model/entities/country.h
+        src/game/model/map_model.h
+        src/game/view/map_renderer.h
+        src/game/model/world_model.h
+        src/game/view/world_renderer.h
+        src/game/core/types.h
 )
 
 
@@ -71,7 +78,10 @@ else()
 endif()
 
 # Compiler settings
-target_include_directories(FarmingGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(FarmingGame PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 set_target_properties(FarmingGame PROPERTIES UNITY_BUILD ON)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
