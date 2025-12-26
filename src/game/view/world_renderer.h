@@ -5,7 +5,7 @@
 
 #include "game/model/world_model.h"
 #include "game/view/map_renderer.h"
-#include "game/world/country.h" 
+#include "game/model/entities/country.h"
 #include "engine/utils/helper.h"
 
 class WorldRenderer {

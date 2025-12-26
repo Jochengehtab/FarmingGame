@@ -2,15 +2,11 @@
 
 #include "game/model/map_model.h"
 #include "game/core/consts.h"
-#include <SDL3/SDL.h>
-
-struct Segment {
-    int x0, y0, x1, y1;
-};
+#include "game/core/types.h"
 
 class Country {
 public:
-    Country(MapModel &map, const SDL_Rect rect, const uint8_t id, const int initialTroops)
+    Country(MapModel &map, const Rect rect, const uint8_t id, const int initialTroops)
         : map(map), rect(rect), id(id), troops(initialTroops) {
         // 1 if (x,y) is owned by this country.
         claimed.assign(MAP_WIDTH * MAP_HEIGHT, 0);
@@ -20,7 +16,7 @@ public:
         const int xEnd = x + width;
         const int yEnd = y + height;
 
-        rect = SDL_Rect{x, y, width, height};
+        rect = Rect{x, y, width, height};
 
         for (int yy = y; yy < yEnd; ++yy) {
             for (int xx = x; xx < xEnd; ++xx) {
@@ -97,7 +93,7 @@ public:
         return claimed[index] & 0b0000'0001'0000'0000'0000'0000'0000'0000;
     }
 
-    [[nodiscard]] const std::vector<SDL_Point> &getBorder() const { return border; }
+    [[nodiscard]] const std::vector<Point> &getBorder() const { return border; }
 
     // 8-neighborhood border
     void calculateBorder() {
@@ -132,7 +128,7 @@ public:
             }
 
             if (edge) {
-                border.push_back(SDL_Point{x, y});
+                border.push_back(Point{x, y});
             }
         }
     }
@@ -140,15 +136,15 @@ public:
     [[nodiscard]] uint8_t getId() const { return id; }
     int &getTroops() { return troops; }
     [[nodiscard]] const int &getTroops() const { return troops; }
-    [[nodiscard]] const SDL_Rect &getRect() const { return rect; }
+    [[nodiscard]] const Rect &getRect() const { return rect; }
 
 private:
     MapModel &map;
 
     std::vector<uint32_t> claimed;
-    std::vector<SDL_Point> border;
+    std::vector<Point> border;
 
-    SDL_Rect rect{0, 0, 0, 0};
+    Rect rect{0, 0, 0, 0};
     uint8_t id = 0;
     int troops = 0;
 

@@ -4,7 +4,11 @@
 #include <algorithm>
 #include <vector>
 
-#include "game/world/country.h"
+#include "game/model/entities/country.h"
+
+inline SDL_Rect toSDL(const Rect& r) {
+    return SDL_Rect{r.x, r.y, r.w, r.h};
+}
 
 static void RenderCountryBorderOverlay(
     const Country *country,

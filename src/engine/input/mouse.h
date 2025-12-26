@@ -6,13 +6,7 @@
 #include <cmath>
 #include <optional>
 #include "game/core/consts.h"
-
-// Define a generic event structure
-struct ClickEvent {
-    int screenX;
-    int screenY;
-    bool isTouch;
-};
+#include "game/core/types.h"
 
 class Mouse {
 public:

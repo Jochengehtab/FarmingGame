@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game/world/country.h"
+#include "country.h"
 #include "game/model/map_model.h"
 
 class Player {
@@ -13,5 +13,5 @@ public:
 
 private:
 	MapModel &map;
-	SDL_Rect country1Rect{1, 1, 20, 20};
+	Rect country1Rect{1, 1, 20, 20};
 };

@@ -1,14 +1,8 @@
 #pragma once
 
 #include "game/model/map_model.h"
-#include "game/entities/player.h"
+#include "game/model/entities/player.h"
 #include "game/core/consts.h"
-
-struct Selection {
-    bool active = false;
-    int x = 0;
-    int y = 0;
-};
 
 class WorldModel {
 public:
