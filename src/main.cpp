@@ -4,6 +4,7 @@
 #include "engine/ui/text.h"
 #include "engine/input/mouse.h"
 #include "engine/ui/button.h"
+#include "engine/view/camera.h"
 #include "game/view/world_renderer.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
@@ -41,7 +42,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     double accumTime = 0.0;
     int accumFrames = 0;
     double fpsDisplay = 0.0; // smoothed FPS shown in the overlay
-    Mouse mouse(event);
+
+    Camera camera;
+    Mouse mouse(event, camera);
 
     while (!done) {
         // Get current window size (in case user resized)
@@ -72,22 +75,16 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
                     break;
                 }
                 case SDL_EVENT_MOUSE_MOTION: {
-                    mouse.calcuateMotionOffset();
+                    mouse.calculateMotionOffset();
                     break;
                 }
                 case SDL_EVENT_MOUSE_BUTTON_UP: {
                     auto click = mouse.handleMouseRelease(perfFreq);
                     if (click.has_value()) {
+                        const Point worldPos = camera.screenToWorld(click->screenX, click->screenY);
 
-                        // TODO make a global helper for this because this appears to be a recurring scheme
-                        // Convert screen to world coordinates
-                        float mouseZoom = mouse.zoom;
-
-                        int worldX = static_cast<int>((static_cast<float>(click->screenX) - mouse.offsetX) / mouseZoom);
-                        int worldY = static_cast<int>((static_cast<float>(click->screenY) - mouse.offsetY) / mouseZoom);
-
-                        worldModel.selectTile(worldX, worldY);
-                        worldModel.interactAt(worldX, worldY);
+                        worldModel.selectTile(worldPos.x, worldPos.y);
+                        worldModel.interactAt(worldPos.x, worldPos.y);
                     }
                     break;
                 }
@@ -111,20 +108,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
         SDL_RenderClear(renderer);
 
-        // Scale the map accordingly
-        SDL_FRect zoomedRect = mouse.calculateZoomRect();
+        worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
 
-        // Compute transform for overlay drawing
-        const float zoom = zoomedRect.w / static_cast<float>(MAP_WIDTH);
-        const float offX = zoomedRect.x;
-        const float offY = zoomedRect.y;
-
-        worldView.render(zoom, offX, offY);
-
-        // Draw the Start Button
         startBtn.render();
-
-        // Game is running, draw UI elements
         fpsText.drawFPSOverlay(fpsDisplay);
 
         SDL_RenderPresent(renderer);

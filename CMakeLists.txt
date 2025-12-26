@@ -62,6 +62,8 @@ set(SOURCES
         src/game/model/world_model.h
         src/game/view/world_renderer.h
         src/game/core/types.h
+        src/engine/view/camera.h
+        src/engine/ui/ui_manager.h
 )
 
 

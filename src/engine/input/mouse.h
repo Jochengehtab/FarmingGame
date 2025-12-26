@@ -7,10 +7,12 @@
 #include <optional>
 #include "game/core/consts.h"
 #include "game/core/types.h"
+#include "engine/view/camera.h"
 
 class Mouse {
 public:
-    explicit Mouse(SDL_Event &event) : event(event) {
+    explicit Mouse(SDL_Event &event, Camera &camera)
+        : event(event), camera(camera) {
     }
 
     void calculateZoom() {
@@ -26,7 +28,7 @@ public:
         applyZoomAtPoint(scaleFactor, mouseX, mouseY);
     }
 
-    void calcuateMotionOffset() {
+    void calculateMotionOffset() {
         if (mouseLeftDown && !dragging) {
             const float dx = event.motion.x - pressX;
             const float dy = event.motion.y - pressY;
@@ -39,8 +41,8 @@ public:
         }
 
         if (dragging) {
-            offsetX += event.motion.xrel;
-            offsetY += event.motion.yrel;
+            camera.offsetX += event.motion.xrel;
+            camera.offsetY += event.motion.yrel;
         }
     }
 
@@ -132,33 +134,27 @@ public:
         }
     }
 
-    [[nodiscard]] SDL_FRect calculateZoomRect() const {
-        return { offsetX, offsetY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom };
-    }
-
-    float zoom = 1.0f;
-    float offsetX = 0.0f;
-    float offsetY = 0.0f;
-
 private:
 
     // Helper to reuse logic between Wheel and Touch
-    void applyZoomAtPoint(const float scaleFactor, const float anchorX, const float anchorY) {
+    void applyZoomAtPoint(const float scaleFactor, const float anchorX, const float anchorY) const {
         // World coords under the anchor before zoom
-        const float worldX = (anchorX - offsetX) / zoom;
-        const float worldY = (anchorY - offsetY) / zoom;
+        const float worldX = (anchorX - camera. offsetX) / camera.zoom;
+        const float worldY = (anchorY - camera.offsetY) / camera.zoom;
 
         // Apply scale
-        float newZoom = zoom * scaleFactor;
+        float newZoom = camera.zoom * scaleFactor;
         newZoom = std::clamp(newZoom, 0.1f, 12.5f);
 
         // Update offsets to keep the anchor point fixed
-        offsetX = anchorX - worldX * newZoom;
-        offsetY = anchorY - worldY * newZoom;
-        zoom = newZoom;
+        camera.offsetX = anchorX - worldX * newZoom;
+        camera.offsetY = anchorY - worldY * newZoom;
+        camera.zoom = newZoom;
     }
 
     SDL_Event &event;
+    Camera &camera;
+
     bool mouseLeftDown = false;
     bool dragging = false;
     float pressX = 0.f, pressY = 0.f;

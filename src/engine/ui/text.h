@@ -130,7 +130,7 @@ public:
         int lines = 1;
         bool firstInLine = true;
 
-        for (char ch: text) {
+        for (const char ch: text) {
             if (ch == '\n') {
                 maxW = std::max(maxW, curW);
                 curW = 0;
@@ -147,6 +147,8 @@ public:
         outW = maxW;
         outH = lines * lineHeight();
     }
+
+    int getScale() const { return scale; }
 
 private:
     // Rows are MSB-left, width is number of cols (1..3)
