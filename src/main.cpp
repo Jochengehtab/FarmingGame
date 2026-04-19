@@ -1,10 +1,12 @@
 ﻿#include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 #include <cstdint>
 #include "engine/ui/ui_manager.h"
 #include "engine/input/mouse.h"
 #include "engine/ui/button.h"
 #include "engine/view/camera.h"
+#include "engine/view/idle_animation.h"
 #include "game/view/world_renderer.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
@@ -19,6 +21,13 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         return -1;
     }
 
+    std::vector<std::string> animPaths = {
+        "assets/character0_idle.png",
+        "assets/character1_idle.png",
+        "assets/character2_idle.png",
+        "assets/character3_idle.png"
+    };
+
     // Create a window and renderer
     if (!SDL_CreateWindowAndRenderer("Country", 640, 480, SDL_WINDOW_FULLSCREEN, &window, &renderer)) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_CreateWindowAndRenderer failed: %s", SDL_GetError());
@@ -27,6 +36,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     }
 
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    IdleAnimation playerIdle(renderer, animPaths, 0.25);
 
     WorldModel worldModel;
     WorldRenderer worldView(renderer, worldModel);
@@ -114,9 +124,14 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
             accumFrames = 0;
         }
 
+        // Update animation
+        playerIdle.update(dt);
+
         SDL_RenderClear(renderer);
 
         worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
+        // Render the animation (x, y, scale)
+        playerIdle.render(renderer, 100.0f, 100.0f, 2.0f);
         ui.render(fpsDisplay);
 
         SDL_RenderPresent(renderer);

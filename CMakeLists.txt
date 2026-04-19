@@ -34,13 +34,22 @@ message(STATUS "Fetching SDL3...")
 
 FetchContent_Declare(
         SDL3
-        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-        GIT_TAG        release-3.2.28
-        GIT_SHALLOW    TRUE
-        GIT_PROGRESS   TRUE
+        URL      https://github.com/libsdl-org/SDL/releases/download/release-3.4.4/SDL3-3.4.4.zip
 )
 
 FetchContent_MakeAvailable(SDL3)
+
+message(STATUS "Fetching SDL3_image...")
+
+FetchContent_Declare(
+        SDL3_image
+        URL      https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.2/SDL3_image-3.4.2.zip
+)
+
+set(SDL3IMAGE_VENDORED ON CACHE BOOL "" FORCE)
+set(SDL3IMAGE_SDL3_SHARED OFF CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(SDL3_image)
 
 # Source Files
 set(SOURCES
@@ -64,6 +73,7 @@ set(SOURCES
         src/game/core/types.h
         src/engine/view/camera.h
         src/engine/ui/ui_manager.h
+        src/engine/view/idle_animation.h
 )
 
 if(ANDROID)
@@ -113,4 +123,7 @@ if(APPLE OR WIN32)
 else()
     # Link Shared on Linux/Android/macOS
     target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
+
 endif()
+
+target_link_libraries(FarmingGame PRIVATE SDL3_image::SDL3_image)
