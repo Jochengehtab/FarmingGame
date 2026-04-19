@@ -18,15 +18,15 @@ public:
         // Create a button using our internal text engine
         auto btn = std::make_unique<Button>(label, textEngine);
         
-        // Store the callback (what happens when clicked)
+        // Store the callback
         callbacks.push_back(callback);
         buttons.push_back(std::move(btn));
     }
 
     // Returns TRUE if the UI consumed the event (blocked it from the game world)
-    bool handleEvent(const SDL_Event& event, const int windowW, const int windowH) const {
+    [[nodiscard]] bool handleEvent(const SDL_Event& event, const int windowW, const int windowH) const {
         bool consumed = false;
-        
+
         // Iterate backwards (render top-most first if overlapping)
         for (size_t i = 0; i < buttons.size(); ++i) {
             if (buttons[i]->update(event, static_cast<float>(windowW), static_cast<float>(windowH))) {

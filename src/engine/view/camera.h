@@ -10,8 +10,8 @@ struct Camera {
     // Converts screen coordinates to world coordinates
     [[nodiscard]] Point screenToWorld(const int screenX, const int screenY) const {
         return Point{
-            static_cast<int>((screenX - offsetX) / zoom),
-            static_cast<int>((screenY - offsetY) / zoom)
+            static_cast<int>((static_cast<float>(screenX) - offsetX) / zoom),
+            static_cast<int>((static_cast<float>(screenY) - offsetY) / zoom)
         };
     }
 

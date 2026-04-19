@@ -4,8 +4,8 @@
 #include <algorithm>
 #include <unordered_map>
 #include <cmath>
+#include <iostream>
 #include <optional>
-#include "game/core/consts.h"
 #include "game/core/types.h"
 #include "engine/view/camera.h"
 
@@ -15,7 +15,7 @@ public:
         : event(event), camera(camera) {
     }
 
-    void calculateZoom() {
+    void calculateZoom() const {
         const float mouseX = event.wheel.mouse_x;
         const float mouseY = event.wheel.mouse_y;
         const float steps = event.wheel.y;
