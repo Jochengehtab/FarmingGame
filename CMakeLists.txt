@@ -74,6 +74,7 @@ set(SOURCES
         src/engine/view/camera.h
         src/engine/ui/ui_manager.h
         src/engine/view/idle_animation.h
+        src/engine/input/keyboard.h
 )
 
 if(ANDROID)

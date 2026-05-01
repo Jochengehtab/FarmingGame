@@ -1,10 +1,9 @@
 ﻿#include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include <SDL3_image/SDL_image.h>
 #include <cstdint>
 #include "engine/ui/ui_manager.h"
 #include "engine/input/mouse.h"
-#include "engine/ui/button.h"
+#include "engine/input/keyboard.h"
 #include "engine/view/camera.h"
 #include "engine/view/idle_animation.h"
 #include "game/view/world_renderer.h"
@@ -47,6 +46,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         SDL_Log("Game Started!");
     });
 
+    float playerX = 100.0f;
+    float playerY = 100.0f;
+    const float playerSpeed = 20.0f;
     // High-resolution timing for FPS
     const Uint64 perfFreq = SDL_GetPerformanceFrequency();
     Uint64 prevCounter = SDL_GetPerformanceCounter();
@@ -56,6 +58,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
     Camera camera;
     Mouse mouse(event, camera);
+    Keyboard keyboard;
 
     while (!done) {
         // Get current window size (in case user resized)
@@ -124,6 +127,14 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
             accumFrames = 0;
         }
 
+        // Update keyboard state
+        keyboard.update();
+        if (keyboard.isKeyPressed(SDL_SCANCODE_W)) playerY -= playerSpeed * dt;
+        if (keyboard.isKeyPressed(SDL_SCANCODE_S)) playerY += playerSpeed * dt;
+        if (keyboard.isKeyPressed(SDL_SCANCODE_A)) playerX -= playerSpeed * dt;
+        if (keyboard.isKeyPressed(SDL_SCANCODE_D)) playerX += playerSpeed * dt;
+
+
         // Update animation
         playerIdle.update(dt);
 
@@ -131,7 +142,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
         worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
         // Render the animation (x, y, scale)
-        playerIdle.render(renderer, 100.0f, 100.0f, 2.0f);
+        playerIdle.render(renderer, playerX, playerY, 2.0f);
         ui.render(fpsDisplay);
 
         SDL_RenderPresent(renderer);

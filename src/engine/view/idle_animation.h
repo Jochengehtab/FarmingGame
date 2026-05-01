@@ -7,13 +7,13 @@
 class IdleAnimation {
 public:
     // Pass the renderer, file paths, and how long each frame should last (e.g., 0.25 seconds)
-    IdleAnimation(SDL_Renderer* renderer, const std::vector<std::string>& filepaths, double frameDuration)
+    IdleAnimation(SDL_Renderer* renderer, const std::vector<std::string>& filepaths, const double frameDuration)
         : frameDuration(frameDuration) {
         
         for (const auto& path : filepaths) {
             SDL_Texture* tex = IMG_LoadTexture(renderer, path.c_str());
             if (tex) {
-                // CRITICAL FOR PIXEL ART: Prevents blurring when scaling up
+                // Prevents blurring when scaling up
                 SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
                 frames.push_back(tex);
             } else {
@@ -23,13 +23,13 @@ public:
     }
 
     ~IdleAnimation() {
-        for (auto tex : frames) {
+        for (const auto tex : frames) {
             SDL_DestroyTexture(tex);
         }
     }
 
     // Call this every frame in your main loop
-    void update(double dt) {
+    void update(const double dt) {
         if (frames.empty()) return;
         
         currentTime += dt;
@@ -41,11 +41,11 @@ public:
     }
 
     // Call this in your render section
-    void render(SDL_Renderer* renderer, float x, float y, float scale = 1.0f) {
+    void render(SDL_Renderer* renderer, const float x, const float y, const float scale  = 1.0f) const {
         if (frames.empty()) return;
 
         // 32x32 scaled up by your scale factor
-        SDL_FRect destRect = {
+        const SDL_FRect destRect = {
             x, 
             y, 
             32.0f * scale, 
