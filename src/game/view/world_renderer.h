@@ -21,10 +21,7 @@ public:
         // 1. Draw the map
         mapView.render(zoom, offX, offY);
 
-        // 2. Draw Borders
-        renderBorders(zoom, offX, offY);
-
-        // 3. Draw the selected square
+        // 2. Draw the selected square
         renderSelection(zoom, offX, offY);
     }
 
@@ -32,14 +29,6 @@ private:
     SDL_Renderer* renderer;
     WorldModel& model;
     MapRenderer mapView;
-
-    void renderBorders(const float zoom, const float offX, const float offY) const {
-        // Access player from the model
-        const Player* player = model.getPlayer();
-        if (player && player->country) {
-            RenderCountryBorderOverlay(player->country, renderer, zoom, offX, offY);
-        }
-    }
 
     void renderSelection(const float zoom, const float offX, const float offY) const {
         const Selection& selection = model.getSelection();

@@ -26,8 +26,6 @@ public:
                 }
             }
         }
-
-        calculateBorder();
     }
 
     void removeOldClaim() {
@@ -42,8 +40,6 @@ public:
                 }
             }
         }
-
-        border.clear();
     }
 
     void addClaimed(const int x, const int y) {
@@ -93,45 +89,6 @@ public:
         return claimed[index] & 0b0000'0001'0000'0000'0000'0000'0000'0000;
     }
 
-    [[nodiscard]] const std::vector<Point> &getBorder() const { return border; }
-
-    // 8-neighborhood border
-    void calculateBorder() {
-        border.clear();
-        border.reserve((rect.w + rect.h) * 2 + 64);
-
-        for (int index = 0; index < static_cast<int>(claimed.size()); ++index) {
-            if (!isClaimed(index)) continue;
-
-            const int x = getX(index);
-            const int y = getY(index);
-
-            if (!inBounds(x, y)) continue;
-
-            // Only borders on solid pixels
-            if (!map.isSolid(x, y)) continue;
-
-            bool edge = false;
-            for (const auto k: OFFS8) {
-                const int nx = x + k[0];
-                const int ny = y + k[1];
-
-                if (!inBounds(nx, ny)) {
-                    edge = true;
-                    break;
-                }
-
-                if (!isClaimed(idx(nx, ny))) {
-                    edge = true;
-                    break;
-                }
-            }
-
-            if (edge) {
-                border.push_back(Point{x, y});
-            }
-        }
-    }
 
     [[nodiscard]] uint8_t getId() const { return id; }
     int &getTroops() { return troops; }
@@ -142,15 +99,8 @@ private:
     MapModel &map;
 
     std::vector<uint32_t> claimed;
-    std::vector<Point> border;
 
     Rect rect{0, 0, 0, 0};
     uint8_t id = 0;
     int troops = 0;
-
-    static constexpr int OFFS8[8][2] = {
-        {-1, -1}, {0, -1}, {1, -1},
-        {-1, 0}, {1, 0},
-        {-1, 1}, {0, 1}, {1, 1}
-    };
 };
