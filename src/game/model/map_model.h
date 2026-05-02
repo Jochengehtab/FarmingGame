@@ -1,150 +1,106 @@
 #pragma once
 
 #include <cassert>
+#include <cmath>
+#include <unordered_map>
 #include <vector>
+#include <algorithm>
 #include "engine/utils/PerlinNoise.hpp"
-#include "game/core/consts.h"
+
+// Vibrant environments
+enum class Biome : uint8_t {
+    DEEP_WATER, SHALLOW_WATER, SAND, GRASS, FOREST, DIRT, ROCK, SNOW
+};
 
 class MapModel {
 public:
-    MapModel() {
-        // Initialize basic data
-        data.assign(MAP_WIDTH * MAP_HEIGHT, 0);
-        heightLevel.assign(MAP_WIDTH * MAP_HEIGHT, 0.0);
-        pixels.resize(MAP_WIDTH * MAP_HEIGHT);
+    static constexpr int MAP_SIZE = 8192;
+    static constexpr int CHUNK_SIZE = 32;
 
-        generatePixelArtTerrain();
-    }
+    MapModel(uint32_t seed = 123545) : perlin(seed) {}
 
-    [[nodiscard]] bool isSolid(const int x, const int y) const {
-        return isSolid(idx(x, y));
-    }
-
-    [[nodiscard]] bool isSolid(const int index) const {
-        // TODO use constants defined in consts.h here instead of hard coded values in this cas 0.44
-        return heightLevel[index] >= 0.44;
-    }
-
-    void setPixel(const int x, const int y, const int r, const int g, const int b, const int a) {
-        if (!inBounds(x, y)) {
-            return;
+    [[nodiscard]] Biome getBiome(int x, int y) {
+        // Enforce map boundaries
+        if (x < 0 || x >= MAP_SIZE || y < 0 || y >= MAP_SIZE) {
+            return Biome::DEEP_WATER;
         }
 
-        pixels[idx(x, y)] = packColor(r, g, b, a);
-        dirty = true;
+        int cx = x / CHUNK_SIZE;
+        int cy = y / CHUNK_SIZE;
+        uint64_t cKey = getChunkKey(cx, cy);
+
+        // Fetch from cache, or generate chunk if it's the first time it's seen
+        auto it = chunkCache.find(cKey);
+        if (it == chunkCache.end()) {
+            generateChunk(cx, cy);
+            it = chunkCache.find(cKey);
+        }
+
+        int lx = x % CHUNK_SIZE;
+        int ly = y % CHUNK_SIZE;
+        return it->second[ly * CHUNK_SIZE + lx];
     }
 
-    void setPixel(const int x, const int y, const int r, const int g, const int b) {
-        setPixel(x, y, r, g, b, 255);
+    [[nodiscard]] bool isSolid(int x, int y) {
+        Biome b = getBiome(x, y);
+        return b == Biome::ROCK || b == Biome::DEEP_WATER || b == Biome::SHALLOW_WATER;
     }
-
-    [[nodiscard]] uint16_t getOwner(const int x, const int y) const {
-        return (data[idx(x, y)] >> 3) & 0b1'1111'1111;
-    }
-
-    [[nodiscard]] int getThreshold(const int x, const int y) const { return data[idx(x, y)] & 0b111; }
-
-    void setThreshold(const int x, const int y, const int value) {
-        assert(value < 8);
-        const int index = idx(x, y);
-        data[index] = static_cast<std::uint16_t>(value) | (data[index] & 0b1111'1111'1111'1000);
-    }
-
-    void setOwner(const int x, const int y, const uint16_t owner) {
-        assert(owner < 512);
-        const int index = idx(x, y);
-        data[index] = (owner << 3) | (data[index] & 0b1111'0000'0000'0111);
-    }
-
-    void removeOwner(const int x, const int y) {
-        data[idx(x, y)] &= 0b1111'0000'0000'0111;
-    }
-
-    [[nodiscard]] const std::vector<uint32_t>& getPixels() const { return pixels; }
-    [[nodiscard]] bool isDirty() const { return dirty; }
-    void clearDirty() { dirty = false; }
 
 private:
-    std::vector<uint16_t> data;
-    std::vector<double> heightLevel;
-    std::vector<uint32_t> pixels;
-    bool dirty = true;
-    siv::PerlinNoise perlin{123545};
+    siv::PerlinNoise perlin;
 
-    // Helper to pack into SDL_PIXELFORMAT_RGBA8888
-    [[nodiscard]] static uint32_t packColor(const int r, const int g, const int b, const int a) {
-        return (r << 24) | (g << 16) | (b << 8) | a;
+    // Cache to fix lag: Stores 32x32 tiles in a flat vector
+    std::unordered_map<uint64_t, std::vector<Biome>> chunkCache;
+
+    static uint64_t getChunkKey(int cx, int cy) {
+        return (static_cast<uint64_t>(static_cast<uint32_t>(cx)) << 32) | static_cast<uint32_t>(cy);
     }
 
-     void generatePixelArtTerrain() {
-        constexpr int gridW = MAP_WIDTH / pixelSize;
-        constexpr int gridH = MAP_HEIGHT / pixelSize;
-        for (int gy = 0; gy < gridH; ++gy) {
-            for (int gx = 0; gx < gridW; ++gx) {
-                const double nx = static_cast<double>(gx) / static_cast<double>(gridW);
-                const double ny = static_cast<double>(gy) / static_cast<double>(gridH);
+    // Generates a chunk of terrain only ONCE per area
+    void generateChunk(int cx, int cy) {
+        std::vector<Biome> biomes(CHUNK_SIZE * CHUNK_SIZE);
 
-                // Height in [0..1] using octave noise
-                double height = perlin.normalizedOctave2D_01(nx * frequency, ny * frequency, octaves, persistence);
+        for (int ly = 0; ly < CHUNK_SIZE; ++ly) {
+            for (int lx = 0; lx < CHUNK_SIZE; ++lx) {
+                int x = cx * CHUNK_SIZE + lx;
+                int y = cy * CHUNK_SIZE + ly;
 
-                // Optional contrast curve
-                if constexpr (gammaOffset != 1.0) {
-                    height = std::pow(std::clamp(height, 0.0, 1.0), gammaOffset);
-                }
+                // 1. Base Terrain Height
+                double height = perlin.normalizedOctave2D_01(x * 0.004, y * 0.004, 4, 0.5);
 
-                Color pixelColor;
+                // 2. Moisture / Forestation
+                double moisture = perlin.normalizedOctave2D_01(x * 0.008 + 100, y * 0.008 + 100, 2, 0.5);
 
-                // Water
-                if (height < seaLevel - 0.03) {
-                    pixelColor = deepWater;
-                } else if (height < seaLevel) {
-                    pixelColor = shallowWater;
-                }
-                // Coast
-                else if (height < seaLevel + 0.03) {
-                    pixelColor = sand;
-                }
-                // Grass
-                else if (height < 0.60) {
-                    pixelColor = grass;
-                } else if (height < 0.70) {
-                    pixelColor = forest;
-                }
-                // Highlands
-                else if (height < 0.80) {
-                    pixelColor = dirt;
-                } else if (height < 0.90) {
-                    pixelColor = rock;
+                // 3. River Generation (Using the absolute value of noise creates narrow paths)
+                double rNoise = perlin.normalizedOctave2D_01(x * 0.015 + 500, y * 0.015 + 500, 2, 0.5);
+                double riverDist = std::abs(rNoise - 0.5) * 2.0; // Distance from the "center" of a river
+
+                // Conditions for a river: Needs to be a narrow line, and only exists on land
+                bool isRiver = (riverDist < 0.04) && (height > 0.25) && (height < 0.85);
+
+                Biome b;
+                if (isRiver) {
+                    b = Biome::SHALLOW_WATER;
+                } else if (height < 0.20) { // Drastically reduced from 0.40 to make fewer seas
+                    b = Biome::DEEP_WATER;
+                } else if (height < 0.25) {
+                    b = Biome::SHALLOW_WATER;
+                } else if (height < 0.28) {
+                    b = Biome::SAND;
+                } else if (height < 0.65) {
+                    b = (moisture > 0.55) ? Biome::FOREST : Biome::GRASS;
+                } else if (height < 0.75) {
+                    b = Biome::DIRT;
+                } else if (height < 0.85) {
+                    b = Biome::ROCK;
                 } else {
-                    pixelColor = snow;
+                    b = Biome::SNOW;
                 }
 
-                // Fill chunky block
-                const int px = gx * pixelSize;
-                const int py = gy * pixelSize;
-                fillBlock(px, py, pixelColor.r, pixelColor.g, pixelColor.b, pixelColor.a);
-
-                for (int by = 0; by < pixelSize; ++by) {
-                    for (int bx = 0; bx < pixelSize; ++bx) {
-                        const int ix = px + bx;
-                        const int iy = py + by;
-                        heightLevel[idx(ix, iy)] = height;
-                    }
-                }
+                biomes[ly * CHUNK_SIZE + lx] = b;
             }
-
-            // After generating, we mark the texture as dirty so we update it
-            dirty = true;
         }
+
+        chunkCache[getChunkKey(cx, cy)] = std::move(biomes);
     }
-
-    void fillBlock(const int x0, const int y0, const int r, const int g, const int b, const int a) {
-         for (int y = 0; y < pixelSize; ++y) {
-             for (int x = 0; x < pixelSize; ++x) {
-                 setPixel(x0 + x, y0 + y, r, g, b, a);
-             }
-         }
-         dirty = true;
-     }
-
 };

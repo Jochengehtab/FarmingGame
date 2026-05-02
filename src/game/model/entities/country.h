@@ -21,7 +21,7 @@ public:
         for (int yy = y; yy < yEnd; ++yy) {
             for (int xx = x; xx < xEnd; ++xx) {
                 if (!isClaimed(idx(xx, yy))) {
-                    map.setOwner(xx, yy, id);
+                    //map.setOwner(xx, yy, id);
                     addClaimed(xx, yy);
                 }
             }
@@ -35,7 +35,7 @@ public:
         for (int yy = rect.y; yy < yEnd; ++yy) {
             for (int xx = rect.x; xx < xEnd; ++xx) {
                 if (isClaimed(idx(xx, yy))) {
-                    map.removeOwner(xx, yy);
+                    //map.removeOwner(xx, yy);
                     removeClaimed(xx, yy);
                 }
             }

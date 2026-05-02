@@ -31,10 +31,10 @@ public:
 
         // Check for the legality of the spawn point
         // If the selected tile is solid, let the player claim it
-        if (mapModel.isSolid(selection.x, selection.y)) {
+        //if (mapModel.isSolid(selection.x, selection.y)) {
             player->country->removeOldClaim();
             player->country->claim(selection.x, selection.y, 20, 20);
-        }
+        //}
     }
 
     [[nodiscard]] MapModel& getMap() { return mapModel; }

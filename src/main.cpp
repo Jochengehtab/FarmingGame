@@ -133,14 +133,13 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         if (keyboard.isKeyPressed(SDL_SCANCODE_S)) playerY += playerSpeed * dt;
         if (keyboard.isKeyPressed(SDL_SCANCODE_A)) playerX -= playerSpeed * dt;
         if (keyboard.isKeyPressed(SDL_SCANCODE_D)) playerX += playerSpeed * dt;
-
-
+        
         // Update animation
         playerIdle.update(dt);
 
         SDL_RenderClear(renderer);
 
-        worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
+        worldView.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
         // Render the animation (x, y, scale)
         playerIdle.render(renderer, playerX, playerY, 2.0f);
         ui.render(fpsDisplay);

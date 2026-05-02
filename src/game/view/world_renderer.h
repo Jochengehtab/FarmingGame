@@ -17,11 +17,11 @@ public:
     {
     }
 
-    void render(const float zoom, const float offX, const float offY) const {
+    void render(const float zoom, const float offX, const float offY, int winW, int winH) const {
         // 1. Draw the map
-        mapView.render(zoom, offX, offY);
+        mapView.render(zoom, offX, offY, winW, winH);
 
-        // 2. Draw the selected square
+        // 2. Draw the selected isometric tile
         renderSelection(zoom, offX, offY);
     }
 
@@ -32,27 +32,40 @@ private:
 
     void renderSelection(const float zoom, const float offX, const float offY) const {
         const Selection& selection = model.getSelection();
-        
+
         if (!selection.active) return;
 
-        // Calculate screen position
-        const SDL_FRect sr = {
-            offX + static_cast<float>(selection.x) * zoom,
-            offY + static_cast<float>(selection.y) * zoom,
-            static_cast<float>(pixelSize) * zoom,
-            static_cast<float>(pixelSize) * zoom
-        };
+        // 1. Get the grid coordinates of the selection
+        float tx = static_cast<float>(selection.x);
+        float ty = static_cast<float>(selection.y);
 
-        const float thickness = std::max(1.0f, zoom);
+        // 2. Apply exactly the same Isometric projection as the MapRenderer
+        float worldX = (tx - ty) * (MapRenderer::TILE_WIDTH / 2.0f);
+        float worldY = (tx + ty) * (MapRenderer::TILE_HEIGHT / 2.0f);
+        float screenX = (worldX * zoom) + offX;
+        float screenY = (worldY * zoom) + offY;
 
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        float halfW = (MapRenderer::TILE_WIDTH / 2.0f) * zoom;
+        float halfH = (MapRenderer::TILE_HEIGHT / 2.0f) * zoom;
 
-        SDL_FRect borders[4];
-        borders[0] = {sr.x, sr.y, sr.w, thickness};
-        borders[1] = {sr.x, sr.y + sr.h - thickness, sr.w, thickness};
-        borders[2] = {sr.x, sr.y, thickness, sr.h};
-        borders[3] = {sr.x + sr.w - thickness, sr.y, thickness, sr.h};
+        // Make the line thicker when zoomed in for better visibility
+        float thickness = std::max(1.0f, zoom);
 
-        SDL_RenderFillRects(renderer, borders, 4);
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255); // White selection cursor
+
+        // Draw multiple overlapping diamonds to simulate a thick outline
+        for (float i = 0; i < thickness; i += 1.0f) {
+            // Define the 5 points to draw a closed 4-sided diamond
+            SDL_FPoint points[5] = {
+                { screenX, screenY - halfH - i }, // Top
+                { screenX + halfW + i, screenY }, // Right
+                { screenX, screenY + halfH + i }, // Bottom
+                { screenX - halfW - i, screenY }, // Left
+                { screenX, screenY - halfH - i }  // Close the loop back at Top
+            };
+
+            // SDL_RenderLines efficiently draws a connected line through all points
+            SDL_RenderLines(renderer, points, 5);
+        }
     }
 };
