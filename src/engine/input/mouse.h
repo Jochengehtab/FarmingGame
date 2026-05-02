@@ -29,6 +29,15 @@ public:
     }
 
     void calculateMotionOffset() {
+        // If the UI consumed the MOUSE_BUTTON_UP event, our internal state gets stuck.
+        // event.motion.state contains the hardware state. If the left button is physically
+        // NOT down, we must reset our variables to prevent "sticky" dragging.
+        if ((event.motion.state & SDL_BUTTON_LMASK) == 0) {
+            mouseLeftDown = false;
+            dragging = false;
+            return;
+        }
+
         if (mouseLeftDown && !dragging) {
             const float dx = event.motion.x - pressX;
             const float dy = event.motion.y - pressY;
