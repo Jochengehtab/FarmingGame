@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/model/tile_model.h"
 #include "game/model/map_model.h"
 #include "game/model/entities/player.h"
 #include "game/core/consts.h"
@@ -38,11 +39,13 @@ public:
     }
 
     [[nodiscard]] MapModel& getMap() { return mapModel; }
+    [[nodiscard]] TileModel& getTileModel() { return tile_model; }
     [[nodiscard]] const Selection& getSelection() const { return selection; }
     [[nodiscard]] const Player* getPlayer() const { return player; }
 
 private:
     MapModel mapModel;
+    TileModel tile_model;
     Player* player;
     Selection selection;
 };
