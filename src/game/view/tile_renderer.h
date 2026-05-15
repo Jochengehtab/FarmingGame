@@ -7,8 +7,8 @@
 class TileRenderer {
 public:
     // Base dimensions of the isometric diamond (2:1 ratio is standard for 45 deg look)
-    static constexpr float TILE_WIDTH = 64.0f;
-    static constexpr float TILE_HEIGHT = 32.0f;
+    static constexpr int TILE_WIDTH = 64;
+    static constexpr int TILE_HEIGHT = 32;
 
     TileRenderer(SDL_Renderer* renderer, TileModel& model)
         : renderer(renderer), model(model) {}
