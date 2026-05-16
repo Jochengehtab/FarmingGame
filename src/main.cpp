@@ -7,6 +7,7 @@
 #include "engine/view/camera.h"
 #include "engine/view/idle_animation.h"
 #include "game/view/world_renderer.h"
+#include "game/view/forest.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     SDL_Window *window;
@@ -42,8 +43,11 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
     UIManager ui(renderer);
 
-    ui.addButton("START GAME", []() {
-        SDL_Log("Game Started!");
+    ui.addButton("GO INTO", [&worldModel] {
+        SDL_Log("%d", worldModel.getSelection().selectionColor.r);
+        SDL_Log("%d", worldModel.getSelection().selectionColor.g);
+        SDL_Log("%d", worldModel.getSelection().selectionColor.b);
+        SDL_Log("%d", worldModel.getSelection().selectionColor.a);
     });
 
     float playerX = 100.0f;
@@ -134,9 +138,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         if (keyboard.isKeyPressed(SDL_SCANCODE_A)) playerX -= playerSpeed * dt;
         if (keyboard.isKeyPressed(SDL_SCANCODE_D)) playerX += playerSpeed * dt;
 
-
         // Update animation
         playerIdle.update(dt);
+
 
         SDL_RenderClear(renderer);
 

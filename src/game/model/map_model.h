@@ -60,6 +60,20 @@ public:
         data[idx(x, y)] &= 0b1111'0000'0000'0111;
     }
 
+    // Helper to pack into SDL_PIXELFORMAT_RGBA8888
+    [[nodiscard]] static std::uint32_t packColor(const int r, const int g, const int b, const int a) {
+        return (r << 24) | (g << 16) | (b << 8) | a;
+    }
+
+    static Color unpackColor(std::uint32_t packedColor) {
+        Color color;
+        color.r = (packedColor >> 24) & 0xFF;
+        color.g = (packedColor >> 16) & 0xFF;
+        color.b = (packedColor >> 8) & 0xFF;
+        color.a = packedColor & 0xFF;
+        return color;
+    }
+
     [[nodiscard]] const std::vector<uint32_t>& getPixels() const { return pixels; }
     [[nodiscard]] bool isDirty() const { return dirty; }
     void clearDirty() { dirty = false; }
@@ -70,11 +84,6 @@ private:
     std::vector<uint32_t> pixels;
     bool dirty = true;
     siv::PerlinNoise perlin{123545};
-
-    // Helper to pack into SDL_PIXELFORMAT_RGBA8888
-    [[nodiscard]] static uint32_t packColor(const int r, const int g, const int b, const int a) {
-        return (r << 24) | (g << 16) | (b << 8) | a;
-    }
 
      void generatePixelArtTerrain() {
         constexpr int gridW = MAP_WIDTH / pixelSize;

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.24)
 
 project(FarmingGame VERSION 1.0 LANGUAGES CXX)
 
@@ -75,6 +75,9 @@ set(SOURCES
         src/engine/ui/ui_manager.h
         src/engine/view/idle_animation.h
         src/engine/input/keyboard.h
+        src/game/view/forest.h
+        src/game/model/tile_model.h
+        src/game/view/tile_renderer.h
 )
 
 if(ANDROID)

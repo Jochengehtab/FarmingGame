@@ -7,6 +7,13 @@ static constexpr int pixelSize = 4;
 inline constexpr int MAP_WIDTH = 1920;
 inline constexpr int MAP_HEIGHT = 1080;
 
+constexpr int TILE_SIZE = 4096;
+constexpr int TILE_CHUNK_SIZE = 32;
+
+enum class Biome : std::uint8_t {
+	DEEP_WATER, SHALLOW_WATER, SAND, GRASS, FOREST, DIRT, ROCK, SNOW
+};
+
 inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }

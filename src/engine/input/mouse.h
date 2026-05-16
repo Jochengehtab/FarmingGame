@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <unordered_map>
 #include <cmath>
-#include <iostream>
 #include <optional>
 #include "game/core/types.h"
 #include "engine/view/camera.h"

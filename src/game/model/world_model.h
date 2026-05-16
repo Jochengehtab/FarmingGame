@@ -3,6 +3,7 @@
 #include "game/model/map_model.h"
 #include "game/model/entities/player.h"
 #include "game/core/consts.h"
+#include "game/core/consts.h"
 
 class WorldModel {
 public:
@@ -24,6 +25,7 @@ public:
         selection.active = true;
         selection.x = sx;
         selection.y = sy;
+        selection.selectionColor = MapModel::unpackColor(mapModel.getPixels()[idx(sx, sy)]);
     }
 
     void interactAt(const int worldX, const int worldY) const {
