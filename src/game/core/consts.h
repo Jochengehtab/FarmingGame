@@ -32,14 +32,14 @@ struct Color {
 	std::uint8_t a;
 };
 
-inline constexpr Color deepWater{8, 18, 48, 255};
-inline constexpr Color shallowWater{26, 92, 168, 255};
-inline constexpr Color sand{206, 196, 140, 255};
-inline constexpr Color grass{62, 140, 60, 255};
-inline constexpr Color forest{30, 92, 40, 255};
-inline constexpr Color dirt{140, 92, 42, 255};
-inline constexpr Color rock{110, 110, 110, 255};
-inline constexpr Color snow{230, 230, 230, 255};
+inline constexpr SDL_Color DEEP_WATER{8, 18, 48, 255};
+inline constexpr SDL_Color SHALLOW_WATER{26, 92, 168, 255};
+inline constexpr SDL_Color SAND{206, 196, 140, 255};
+inline constexpr SDL_Color GRASS{62, 140, 60, 255};
+inline constexpr SDL_Color FOREST{30, 92, 40, 255};
+inline constexpr SDL_Color DIRT{140, 92, 42, 255};
+inline constexpr SDL_Color ROCK{110, 110, 110, 255};
+inline constexpr SDL_Color SNOW{230, 230, 230, 255};
 
 // Noise controls
 constexpr double frequency = 4.5; // lower => bigger landmasses

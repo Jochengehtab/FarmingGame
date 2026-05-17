@@ -101,31 +101,31 @@ private:
                     height = std::pow(std::clamp(height, 0.0, 1.0), gammaOffset);
                 }
 
-                Color pixelColor;
+                SDL_Color pixelColor;
 
                 // Water
                 if (height < seaLevel - 0.03) {
-                    pixelColor = deepWater;
+                    pixelColor = DEEP_WATER;
                 } else if (height < seaLevel) {
-                    pixelColor = shallowWater;
+                    pixelColor = SHALLOW_WATER;
                 }
                 // Coast
                 else if (height < seaLevel + 0.03) {
-                    pixelColor = sand;
+                    pixelColor = SAND;
                 }
                 // Grass
                 else if (height < 0.60) {
-                    pixelColor = grass;
+                    pixelColor = GRASS;
                 } else if (height < 0.70) {
-                    pixelColor = forest;
+                    pixelColor = FOREST;
                 }
                 // Highlands
                 else if (height < 0.80) {
-                    pixelColor = dirt;
+                    pixelColor = DIRT;
                 } else if (height < 0.90) {
-                    pixelColor = rock;
+                    pixelColor = ROCK;
                 } else {
-                    pixelColor = snow;
+                    pixelColor = SNOW;
                 }
 
                 // Fill chunky block

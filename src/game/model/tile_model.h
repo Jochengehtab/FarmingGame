@@ -14,10 +14,11 @@ public:
 
         const std::uint32_t chunkKey = getChunkKey(cx, cy);
 
-        const auto it = chunkCache.find(chunkKey);
+        auto it = chunkCache.find(chunkKey);
         // Check if the chunk is already generated
         if (it == chunkCache.end()) {
             generateChunk(cx, cy);
+            it = chunkCache.find(chunkKey);
         }
 
         const int lx = x % TILE_CHUNK_SIZE;

@@ -8,12 +8,14 @@
 #include "engine/view/idle_animation.h"
 #include "game/view/world_renderer.h"
 #include "game/view/forest.h"
+#include "game/view/tile_renderer.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     SDL_Window *window;
     SDL_Renderer *renderer;
     SDL_Event event;
     bool done = false;
+    bool isZoomedIn = false;
 
     // Initialize SDL
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -41,13 +43,17 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     WorldModel worldModel;
     WorldRenderer worldView(renderer, worldModel);
 
+    TileModel tileModel;
+    TileRenderer tileRenderer(renderer, tileModel);
+
     UIManager ui(renderer);
 
-    ui.addButton("GO INTO", [&worldModel] {
+    ui.addButton("GO INTO", [&worldModel, &isZoomedIn] {
         SDL_Log("%d", worldModel.getSelection().selectionColor.r);
         SDL_Log("%d", worldModel.getSelection().selectionColor.g);
         SDL_Log("%d", worldModel.getSelection().selectionColor.b);
         SDL_Log("%d", worldModel.getSelection().selectionColor.a);
+        isZoomedIn = true;
     });
 
     float playerX = 100.0f;
@@ -144,7 +150,12 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
         SDL_RenderClear(renderer);
 
-        worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
+        if (isZoomedIn) {
+            tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+        } else {
+            worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
+        }
+
         // Render the animation (x, y, scale)
         playerIdle.render(renderer, playerX, playerY, 2.0f);
         ui.render(fpsDisplay);
