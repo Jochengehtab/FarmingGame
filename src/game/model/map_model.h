@@ -86,8 +86,8 @@ private:
     siv::PerlinNoise perlin{123545};
 
      void generatePixelArtTerrain() {
-        constexpr int gridW = MAP_WIDTH / pixelSize;
-        constexpr int gridH = MAP_HEIGHT / pixelSize;
+        constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
+        constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;
         for (int gy = 0; gy < gridH; ++gy) {
             for (int gx = 0; gx < gridW; ++gx) {
                 const double nx = static_cast<double>(gx) / static_cast<double>(gridW);
@@ -129,12 +129,12 @@ private:
                 }
 
                 // Fill chunky block
-                const int px = gx * pixelSize;
-                const int py = gy * pixelSize;
+                const int px = gx * PIXEL_SIZE;
+                const int py = gy * PIXEL_SIZE;
                 fillBlock(px, py, pixelColor.r, pixelColor.g, pixelColor.b, pixelColor.a);
 
-                for (int by = 0; by < pixelSize; ++by) {
-                    for (int bx = 0; bx < pixelSize; ++bx) {
+                for (int by = 0; by < PIXEL_SIZE; ++by) {
+                    for (int bx = 0; bx < PIXEL_SIZE; ++bx) {
                         const int ix = px + bx;
                         const int iy = py + by;
                         heightLevel[idx(ix, iy)] = height;
@@ -148,8 +148,8 @@ private:
     }
 
     void fillBlock(const int x0, const int y0, const int r, const int g, const int b, const int a) {
-         for (int y = 0; y < pixelSize; ++y) {
-             for (int x = 0; x < pixelSize; ++x) {
+         for (int y = 0; y < PIXEL_SIZE; ++y) {
+             for (int x = 0; x < PIXEL_SIZE; ++x) {
                  setPixel(x0 + x, y0 + y, r, g, b, a);
              }
          }

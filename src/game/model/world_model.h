@@ -19,8 +19,8 @@ public:
         if (!inBounds(worldX, worldY)) return;
 
         // Snap to grid logic
-        const int sx = worldX / pixelSize * pixelSize;
-        const int sy = worldY / pixelSize * pixelSize;
+        const int sx = worldX / PIXEL_SIZE * PIXEL_SIZE;
+        const int sy = worldY / PIXEL_SIZE * PIXEL_SIZE;
 
         selection.active = true;
         selection.x = sx;

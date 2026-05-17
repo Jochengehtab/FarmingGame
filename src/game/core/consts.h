@@ -2,13 +2,16 @@
 
 #include <cstdint>
 
-static constexpr int pixelSize = 4;
+static constexpr int PIXEL_SIZE = 4;
 
 inline constexpr int MAP_WIDTH = 1920;
 inline constexpr int MAP_HEIGHT = 1080;
 
 constexpr int TILE_SIZE = 4096;
 constexpr int TILE_CHUNK_SIZE = 32;
+
+constexpr int TILE_WIDTH = 64;
+constexpr int TILE_HEIGHT = 32;
 
 enum class Biome : std::uint8_t {
 	DEEP_WATER, SHALLOW_WATER, SAND, GRASS, FOREST, DIRT, ROCK, SNOW
