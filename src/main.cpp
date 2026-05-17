@@ -7,6 +7,7 @@
 #include "engine/view/camera.h"
 #include "engine/view/idle_animation.h"
 #include "game/view/world_renderer.h"
+#include "game/view/water_background.h"
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
     SDL_Window *window;
@@ -36,6 +37,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     IdleAnimation playerIdle(renderer, animPaths, 0.25);
+
+    // 1. INITIALIZE WATER BACKGROUND
+    WaterBackground waterBackground(renderer);
 
     WorldModel worldModel;
     WorldRenderer worldView(renderer, worldModel);
@@ -139,6 +143,16 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
         playerIdle.update(dt);
 
         SDL_RenderClear(renderer);
+
+
+        // Update animation & Water
+        playerIdle.update(dt);
+        waterBackground.update(dt); // 2. UPDATE WATER
+
+        SDL_RenderClear(renderer);
+
+        // 3. RENDER WATER FIRST (fills screen)
+        waterBackground.render(renderer, camera.offsetX, camera.offsetY, camera.zoom, winW, winH);
 
         worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
         // Render the animation (x, y, scale)

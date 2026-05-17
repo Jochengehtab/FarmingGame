@@ -75,6 +75,7 @@ set(SOURCES
         src/engine/ui/ui_manager.h
         src/engine/view/idle_animation.h
         src/engine/input/keyboard.h
+        src/game/view/water_background.h
 )
 
 if(ANDROID)
