@@ -39,6 +39,8 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(SDL3)
 
+set(SDL3_DIR "${sdl3_BINARY_DIR}" CACHE PATH "Path to SDL3Config" FORCE)
+
 message(STATUS "Fetching SDL3_image...")
 
 FetchContent_Declare(
