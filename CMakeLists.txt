@@ -46,6 +46,7 @@ message(STATUS "Fetching SDL3...")
 FetchContent_Declare(
         SDL3
         URL      https://github.com/libsdl-org/SDL/releases/download/release-3.4.4/SDL3-3.4.4.zip
+        FIND_PACKAGE_ARGS # <--- THIS IS THE MAGIC WORD THAT FIXES WINDOWS & MACOS
 )
 
 FetchContent_MakeAvailable(SDL3)
@@ -58,7 +59,7 @@ FetchContent_Declare(
 )
 
 set(SDL3IMAGE_VENDORED ON CACHE BOOL "" FORCE)
-set(SDL3IMAGE_SDL3_SHARED OFF CACHE BOOL "" FORCE)
+# (Deleted the bad duplicate line that was here!)
 
 FetchContent_MakeAvailable(SDL3_image)
 
@@ -138,7 +139,6 @@ if(APPLE OR WIN32)
 else()
     # Link Shared on Linux/Android/macOS
     target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
-
 endif()
 
 target_link_libraries(FarmingGame PRIVATE SDL3_image::SDL3_image)
