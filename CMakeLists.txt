@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF) # Enforces strict standard C++
 
 # Check if the compiler supports Interprocedural Optimization (LTO)
+# This makes the final game run faster by optimizing across files.
 include(CheckIPOSupported)
 check_ipo_supported(RESULT result OUTPUT output)
 if(result)
@@ -25,17 +26,16 @@ if(APPLE OR WIN32)
     # Desktop Windows & macOS/iOS: Build Statically to avoid missing .dll/.dylib issues
     set(SDL_SHARED OFF CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC ON  CACHE BOOL "Build Static Library" FORCE)
-    set(SDLIMAGE_SHARED OFF CACHE BOOL "" FORCE)
-    set(SDLIMAGE_STATIC ON CACHE BOOL "" FORCE)
-    set(SDLIMAGE_SDL3_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_SDL3_SHARED OFF CACHE BOOL "" FORCE)
 else()
     # Linux & Android: Build Shared (Android requires .so files)
     set(SDL_SHARED ON CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC OFF CACHE BOOL "Build Static Library" FORCE)
-
-    set(SDLIMAGE_SHARED ON CACHE BOOL "" FORCE)
-    set(SDLIMAGE_STATIC OFF CACHE BOOL "" FORCE)
-    set(SDLIMAGE_SDL3_SHARED ON CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_SHARED ON CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_STATIC OFF CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_SDL3_SHARED ON CACHE BOOL "" FORCE)
 endif()
 
 # Download and build SDL3
@@ -46,16 +46,10 @@ message(STATUS "Fetching SDL3...")
 FetchContent_Declare(
         SDL3
         URL      https://github.com/libsdl-org/SDL/releases/download/release-3.4.4/SDL3-3.4.4.zip
-        FIND_PACKAGE_ARGS
+        FIND_PACKAGE_ARGS # <--- THIS IS THE MAGIC WORD THAT FIXES WINDOWS & MACOS
 )
 
 FetchContent_MakeAvailable(SDL3)
-
-# If SDL_image demands the shared library on Mac/Windows,
-# hand it the static library perfectly disguised as the shared one!
-if(NOT TARGET SDL3::SDL3-shared AND TARGET SDL3-static)
-    add_library(SDL3::SDL3-shared ALIAS SDL3-static)
-endif()
 
 message(STATUS "Fetching SDL3_image...")
 
@@ -63,7 +57,9 @@ FetchContent_Declare(
         SDL3_image
         URL      https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.2/SDL3_image-3.4.2.zip
 )
-set(SDLIMAGE_VENDORED ON CACHE BOOL "" FORCE)
+
+set(SDL3IMAGE_VENDORED ON CACHE BOOL "" FORCE)
+# (Deleted the bad duplicate line that was here!)
 
 FetchContent_MakeAvailable(SDL3_image)
 
