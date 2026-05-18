@@ -23,8 +23,19 @@ set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
 # Force Static Library on iOS to avoid signing headaches
 # and force it on windows to make one standalone executable
 if(APPLE OR WIN32)
+    # Desktop Windows & macOS/iOS: Build Statically to avoid missing .dll/.dylib issues
     set(SDL_SHARED OFF CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC ON  CACHE BOOL "Build Static Library" FORCE)
+    set(SDL3IMAGE_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_SDL3_SHARED OFF CACHE BOOL "" FORCE)
+else()
+    # Linux & Android: Build Shared (Android requires .so files)
+    set(SDL_SHARED ON CACHE BOOL "Build Shared Library" FORCE)
+    set(SDL_STATIC OFF CACHE BOOL "Build Static Library" FORCE)
+    set(SDL3IMAGE_SHARED ON CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_STATIC OFF CACHE BOOL "" FORCE)
+    set(SDL3IMAGE_SDL3_SHARED ON CACHE BOOL "" FORCE)
 endif()
 
 # Download and build SDL3
@@ -38,8 +49,6 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(SDL3)
-
-set(SDL3_DIR "${sdl3_BINARY_DIR}" CACHE PATH "Path to SDL3Config" FORCE)
 
 message(STATUS "Fetching SDL3_image...")
 
