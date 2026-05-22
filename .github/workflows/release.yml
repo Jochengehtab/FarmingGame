@@ -45,8 +45,20 @@ jobs:
           libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
           libxkbcommon-dev libwayland-dev libdecor-0-dev libxtst-dev
 
+      # --- Setup Ccache for Linux ---
+      - name: Setup Compiler Cache
+        uses: hendrikmuhs/ccache-action@v1.2.17
+        with:
+          key: linux-ccache-${{ github.ref_name }}
+          restore-keys: |
+            linux-ccache-
+
+      # Tell CMake to use ccache to speed up compilation
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: cmake --build build --config Release --parallel
@@ -84,6 +96,7 @@ jobs:
           name: FarmingGame-Android
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+  # Combined macOS & iOS builds with Compiler Caching
   build-apple:
     runs-on: macos-latest
     if: github.event_name == 'workflow_dispatch'
@@ -91,9 +104,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # macOS Build & Upload
+      # --- Setup Ccache for Apple (macOS & iOS) ---
+      - name: Setup Compiler Cache
+        uses: hendrikmuhs/ccache-action@v1.2.17
+        with:
+          key: apple-ccache-${{ github.ref_name }}
+          restore-keys: |
+            apple-ccache-
+
+      # --- SECTION 1: macOS Build & Upload ---
       - name: Configure macOS Build
-        run: cmake -B build_macos -DCMAKE_BUILD_TYPE=Release
+        run: |
+          cmake -B build_macos -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build macOS Target
         run: cmake --build build_macos --config Release
@@ -109,13 +133,15 @@ jobs:
           name: FarmingGame-Mac
           path: build_macos/FarmingGame-Mac.zip
 
-      # iOS Build & Upload
+      # --- SECTION 2: iOS Build & Upload ---
       - name: Configure iOS Build
         run: |
           cmake -B build_ios -G Xcode \
           -DCMAKE_SYSTEM_NAME=iOS \
           -DCMAKE_OSX_SYSROOT=iphonesimulator \
-          -DCMAKE_OSX_ARCHITECTURES=x86_64
+          -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build iOS Target
         run: cmake --build build_ios --config Release -- -allowProvisioningUpdates CODE_SIGNING_ALLOWED=NO
