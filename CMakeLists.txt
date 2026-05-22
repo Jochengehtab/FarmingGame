@@ -7,7 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF) # Enforces strict standard C++
 
 # Check if the compiler supports Interprocedural Optimization (LTO)
-# This makes the final game run faster by optimizing across files.
 include(CheckIPOSupported)
 check_ipo_supported(RESULT result OUTPUT output)
 if(result)
@@ -20,22 +19,17 @@ set(SDL_TESTS           OFF CACHE BOOL "Disable SDL tests" FORCE)
 set(SDL_HAPTIC          OFF CACHE BOOL "Disable SDL haptic subsystem" FORCE)
 set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
 
-# Force Static Library on iOS to avoid signing headaches
-# and force it on windows to make one standalone executable
+# Force Static Library on iOS/macOS/Windows, and Shared on Linux/Android
 if(APPLE OR WIN32)
-    # Desktop Windows & macOS/iOS: Build Statically to avoid missing .dll/.dylib issues
-    set(SDL_SHARED OFF CACHE BOOL "Build Shared Library" FORCE)
-    set(SDL_STATIC ON  CACHE BOOL "Build Static Library" FORCE)
-    set(SDL3IMAGE_SHARED OFF CACHE BOOL "" FORCE)
-    set(SDL3IMAGE_STATIC ON CACHE BOOL "" FORCE)
-    set(SDL3IMAGE_SDL3_SHARED OFF CACHE BOOL "" FORCE)
+    # Desktop Windows & macOS/iOS: Build Statically to avoid dynamic linking issues
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build shared libraries" FORCE)
+    set(SDL_SHARED         OFF CACHE BOOL "Build Shared Library" FORCE)
+    set(SDL_STATIC         ON  CACHE BOOL "Build Static Library" FORCE)
 else()
     # Linux & Android: Build Shared (Android requires .so files)
-    set(SDL_SHARED ON CACHE BOOL "Build Shared Library" FORCE)
-    set(SDL_STATIC OFF CACHE BOOL "Build Static Library" FORCE)
-    set(SDL3IMAGE_SHARED ON CACHE BOOL "" FORCE)
-    set(SDL3IMAGE_STATIC OFF CACHE BOOL "" FORCE)
-    set(SDL3IMAGE_SDL3_SHARED ON CACHE BOOL "" FORCE)
+    set(BUILD_SHARED_LIBS ON  CACHE BOOL "Build shared libraries" FORCE)
+    set(SDL_SHARED         ON  CACHE BOOL "Build Shared Library" FORCE)
+    set(SDL_STATIC         OFF CACHE BOOL "Build Static Library" FORCE)
 endif()
 
 # Download and build SDL3
@@ -46,7 +40,7 @@ message(STATUS "Fetching SDL3...")
 FetchContent_Declare(
         SDL3
         URL      https://github.com/libsdl-org/SDL/releases/download/release-3.4.4/SDL3-3.4.4.zip
-        FIND_PACKAGE_ARGS # <--- THIS IS THE MAGIC WORD THAT FIXES WINDOWS & MACOS
+        FIND_PACKAGE_ARGS
 )
 
 FetchContent_MakeAvailable(SDL3)
@@ -58,8 +52,8 @@ FetchContent_Declare(
         URL      https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.2/SDL3_image-3.4.2.zip
 )
 
-set(SDL3IMAGE_VENDORED ON CACHE BOOL "" FORCE)
-# (Deleted the bad duplicate line that was here!)
+# Disable vendoring so SDL_image uses its built-in, header-only STB image backend
+set(SDLIMAGE_VENDORED OFF CACHE BOOL "Use vendored third-party libraries" FORCE)
 
 FetchContent_MakeAvailable(SDL3_image)
 
