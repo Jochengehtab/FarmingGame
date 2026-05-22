@@ -84,45 +84,49 @@ jobs:
           name: FarmingGame-Android
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-  build-macos:
+  build-apple:
     runs-on: macos-latest
     if: github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v6
 
-      - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      # macOS Build & Upload
+      - name: Configure macOS Build
+        run: cmake -B build_macos -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build
-        run: cmake --build build --config Release
+      - name: Build macOS Target
+        run: cmake --build build_macos --config Release
 
-      - name: Package App
+      - name: Package macOS App
         run: |
-          cd build
+          cd build_macos
           zip -r FarmingGame-Mac.zip FarmingGame.app
 
-      - name: Upload Mac Build
+      - name: Upload macOS Build
         uses: actions/upload-artifact@v7
         with:
           name: FarmingGame-Mac
-          path: build/FarmingGame-Mac.zip
+          path: build_macos/FarmingGame-Mac.zip
 
-  # Verification only
-  build-ios:
-    runs-on: macos-latest
-    if: github.event_name == 'workflow_dispatch'
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Configure CMake for iOS
+      # iOS Build & Upload
+      - name: Configure iOS Build
         run: |
           cmake -B build_ios -G Xcode \
           -DCMAKE_SYSTEM_NAME=iOS \
           -DCMAKE_OSX_SYSROOT=iphonesimulator \
           -DCMAKE_OSX_ARCHITECTURES=x86_64
 
-      - name: Build
-        # "CODE_SIGNING_ALLOWED=NO" forces Xcode to skip the signing step entirely
+      - name: Build iOS Target
         run: cmake --build build_ios --config Release -- -allowProvisioningUpdates CODE_SIGNING_ALLOWED=NO
+
+      - name: Package iOS App
+        run: |
+          cd build_ios/Release-iphonesimulator
+          zip -r FarmingGame-iOS-Simulator.zip FarmingGame.app
+
+      - name: Upload iOS Simulator Build
+        uses: actions/upload-artifact@v7
+        with:
+          name: FarmingGame-iOS-Simulator
+          path: build_ios/Release-iphonesimulator/FarmingGame-iOS-Simulator.zip
