@@ -146,8 +146,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])  {
 
         // Update animation
         playerIdle.update(dt);
-
-
+        
         SDL_RenderClear(renderer);
 
         if (isZoomedIn) {
