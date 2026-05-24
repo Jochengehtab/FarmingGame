@@ -8,20 +8,23 @@ class Button {
 public:
     Button(std::string label, const Text &textEngine)
         : label(std::move(label)), textEngine(textEngine) {
-        // Calculate dimensions based on text size
         int w, h;
         textEngine.measureBlock(this->label, w, h);
 
-        // Add some padding for the click area
         width = static_cast<float>(w) + padding * 2.0f;
         height = static_cast<float>(h) + padding * 2.0f;
     }
 
-    // Returns true if clicked
-    bool update(const SDL_Event &event, const float windowW, const float windowH) {
-        // Update position
+    // Positions the button relative to the window edges
+    void layout(const float windowW, const float windowH) {
         x = windowW - width - margin;
         y = windowH - height - margin;
+    }
+
+    // Returns true if clicked
+    bool update(const SDL_Event &event, const float windowW, const float windowH) {
+        // Position the button first
+        layout(windowW, windowH);
 
         // Check for Click
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
