@@ -1,17 +1,25 @@
 #pragma once
-
-#include "country.h"
-#include "game/model/map_model.h"
+#include <SDL3/SDL.h>
+#include <vector>
+#include <string>
+#include "engine/input/keyboard.h"
+#include "engine/view/idle_animation.h"
 
 class Player {
 public:
-	explicit Player(MapModel &map) : map(map) {
-		country = new Country(map, country1Rect, 1, 2500);
-	}
+	explicit Player(SDL_Renderer* renderer);
+	~Player() = default;
 
-	Country *country;
+	void handleInput(const Keyboard& keyboard, double dt);
+	void update(double dt);
+	void render(SDL_Renderer* renderer);
+
+	float getX() const { return x; }
+	float getY() const { return y; }
 
 private:
-	MapModel &map;
-	Rect country1Rect{1, 1, 20, 20};
+	float x;
+	float y;
+	const float speed;
+	IdleAnimation idleAnim;
 };

@@ -84,6 +84,15 @@ set(SOURCES
         src/game/view/forest.h
         src/game/model/tile_model.h
         src/game/view/tile_renderer.h
+        src/game/controller/scene.h
+        src/game/controller/scene_manager.h
+        src/game/controller/world_scene.h
+        src/game/controller/application.cpp
+        src/game/controller/application.h
+        src/game/model/entities/player.cpp
+        src/game/controller/world_scene.cpp
+        src/game/controller/tile_scene.h
+        src/game/controller/tile_scene.cpp
 )
 
 if(ANDROID)

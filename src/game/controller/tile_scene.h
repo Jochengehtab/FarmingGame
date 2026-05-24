@@ -1,0 +1,34 @@
+#pragma once
+#include "scene.h"
+#include "scene_manager.h"
+#include "game/model/tile_model.h"
+#include "game/view/tile_renderer.h"
+#include "game/model/entities/player.h"
+#include "engine/view/camera.h"
+#include "engine/input/mouse.h"
+#include "engine/input/keyboard.h"
+#include "engine/ui/ui_manager.h"
+
+class TileScene : public Scene {
+public:
+    TileScene(SDL_Renderer* renderer, SceneManager& sceneManager);
+    ~TileScene() override = default;
+
+    void handleEvent(SDL_Event& event) override;
+    void update(double dt) override;
+    void render(double fps) override;
+
+private:
+    SDL_Renderer* renderer;
+    SceneManager& sceneManager;
+    std::unique_ptr<Player> player;
+
+    TileModel tileModel;
+    TileRenderer tileRenderer;
+
+    Camera camera;
+    SDL_Event dummyEvent;
+    Mouse mouse;
+    Keyboard keyboard;
+    UIManager ui;
+};
