@@ -60,10 +60,10 @@ void TileScene::update(const double dt) {
     player->update(dt);
 }
 
-void TileScene::render(double fps) {
+void TileScene::render(const double fps) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
     tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
     ui.render(fps);
-    player->render(renderer);
+    player->render(renderer, camera.zoom, camera.offsetX, camera.offsetY);
 }

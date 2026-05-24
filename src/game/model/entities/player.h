@@ -12,7 +12,7 @@ public:
 
 	void handleInput(const Keyboard& keyboard, double dt);
 	void update(double dt);
-	void render(SDL_Renderer* renderer);
+	void render(SDL_Renderer* renderer, float zoom, float offsetX, float offsetY) const;
 
 	float getX() const { return x; }
 	float getY() const { return y; }

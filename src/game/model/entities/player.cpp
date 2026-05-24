@@ -12,17 +12,24 @@ Player::Player(SDL_Renderer* renderer)
       }, 0.25)
 {}
 
-void Player::handleInput(const Keyboard& keyboard, double dt) {
+void Player::handleInput(const Keyboard& keyboard, const double dt) {
     if (keyboard.isKeyPressed(SDL_SCANCODE_W)) y -= speed * dt;
     if (keyboard.isKeyPressed(SDL_SCANCODE_S)) y += speed * dt;
     if (keyboard.isKeyPressed(SDL_SCANCODE_A)) x -= speed * dt;
     if (keyboard.isKeyPressed(SDL_SCANCODE_D)) x += speed * dt;
 }
 
-void Player::update(double dt) {
+void Player::update(const double dt) {
     idleAnim.update(dt);
 }
 
-void Player::render(SDL_Renderer* renderer) {
-    idleAnim.render(renderer, x, y, 2.0f);
+void Player::render(SDL_Renderer* renderer, const float zoom, const float offsetX, const float offsetY) const {
+    // Transform world coordinates to screen coordinates
+    const float screenX = (x * zoom) + offsetX;
+    const float screenY = (y * zoom) + offsetY;
+
+    // Multiply the player's base scale (2.0f) by the camera zoom level
+    const float finalScale = 2.0f * zoom;
+
+    idleAnim.render(renderer, screenX, screenY, finalScale);
 }
