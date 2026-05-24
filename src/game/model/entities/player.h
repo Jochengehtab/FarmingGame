@@ -13,6 +13,7 @@ public:
 	void handleInput(const Keyboard& keyboard, double dt);
 	void update(double dt);
 	void render(SDL_Renderer* renderer, float zoom, float offsetX, float offsetY) const;
+	void handleJoystick(float joyX, float joyY, double dt);
 
 	float getX() const { return x; }
 	float getY() const { return y; }

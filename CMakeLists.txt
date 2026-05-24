@@ -93,6 +93,7 @@ set(SOURCES
         src/game/controller/world_scene.cpp
         src/game/controller/tile_scene.h
         src/game/controller/tile_scene.cpp
+        src/engine/input/virtual_joystick.h
 )
 
 if(ANDROID)

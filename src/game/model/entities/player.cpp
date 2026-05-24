@@ -33,3 +33,8 @@ void Player::render(SDL_Renderer* renderer, const float zoom, const float offset
 
     idleAnim.render(renderer, screenX, screenY, finalScale);
 }
+
+void Player::handleJoystick(float joyX, float joyY, double dt) {
+    x += joyX * speed * dt;
+    y += joyY * speed * dt;
+}

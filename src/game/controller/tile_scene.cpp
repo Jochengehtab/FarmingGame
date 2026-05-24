@@ -7,7 +7,8 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm)
       tileRenderer(renderer, tileModel),
       dummyEvent(),
       mouse(camera),
-      ui(renderer)
+      ui(renderer),
+      joystick(120.0f, 360.0f, 60.0f)
 {
     ui.addButton("GO BACK", [this] {
         // Switch back to the overworld view
@@ -20,6 +21,9 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm)
 void TileScene::handleEvent(SDL_Event& event) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
+
+    // Pass touch inputs directly to the joystick handler
+    joystick.handleEvent(event, static_cast<float>(winW), static_cast<float>(winH));
 
     if (ui.handleEvent(event, winW, winH)) {
         return;
@@ -57,6 +61,11 @@ void TileScene::handleEvent(SDL_Event& event) {
 void TileScene::update(const double dt) {
     keyboard.update();
     player->handleInput(keyboard, dt);
+
+    // Read analog directions from the Virtual Joystick
+    float joyX, joyY;
+    joystick.getDirection(joyX, joyY);
+    player->handleJoystick(joyX, joyY, dt);
     player->update(dt);
 }
 
@@ -64,6 +73,8 @@ void TileScene::render(const double fps) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
     tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+    // Render the joystick overlay directly on top of the world
+    joystick.render(renderer);
     ui.render(fps);
     player->render(renderer, camera.zoom, camera.offsetX, camera.offsetY);
 }
