@@ -51,6 +51,13 @@ android {
             pickFirst 'lib/x86/libc++_shared.so'
             pickFirst 'lib/x86_64/libc++_shared.so'
     }
+
+    // Directs Gradle to pull assets directly from the root project folder.
+    sourceSets {
+        main {
+            assets.srcDirs = ['src/main/assets', '../../assets']
+        }
+    }
 }
 
 dependencies {

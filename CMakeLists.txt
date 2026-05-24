@@ -146,3 +146,40 @@ else()
 endif()
 
 target_link_libraries(FarmingGame PRIVATE SDL3_image::SDL3_image)
+
+# --- Assets Packaging Pipeline ---
+
+# Define the source assets directory
+set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+
+if(APPLE)
+    # macOS/iOS: Gather all files and register them as Apple Bundle resources.
+    # This automatically packages them inside FarmingGame.app/Contents/Resources/
+    file(GLOB_RECURSE APPLE_RESOURCES "${ASSETS_DIR}/*")
+
+    # Associate resources with the binary
+    target_sources(FarmingGame PRIVATE ${APPLE_RESOURCES})
+
+    set_target_properties(FarmingGame PROPERTIES
+            RESOURCE "${APPLE_RESOURCES}"
+            MACOSX_BUNDLE TRUE
+    )
+
+    # Ensure folder structure is preserved inside the Resources bundle
+    foreach(resource_file ${APPLE_RESOURCES})
+        file(RELATIVE_PATH relative_path "${ASSETS_DIR}" "${resource_file}")
+        get_filename_component(relative_dir "${relative_path}" DIRECTORY)
+        set_source_files_properties("${resource_file}" PROPERTIES
+                MACOSX_PACKAGE_LOCATION "Resources/assets/${relative_dir}"
+        )
+    endforeach()
+
+elseif(WIN32 OR LINUX)
+    # Windows/Linux: Copy the assets folder into the build target folder on compile
+    add_custom_command(TARGET FarmingGame POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${ASSETS_DIR}"
+            "$<TARGET_FILE_DIR:FarmingGame>/assets"
+            COMMENT "Deploying assets to build output directory..."
+    )
+endif()

@@ -1,14 +1,15 @@
 #include "player.h"
+#include "game/core/consts.h"
 
 Player::Player(SDL_Renderer* renderer)
     : x(100.0f),
       y(100.0f),
       speed(200.0f),
       idleAnim(renderer, {
-          "assets/character0_idle.png",
-          "assets/character1_idle.png",
-          "assets/character2_idle.png",
-          "assets/character3_idle.png"
+          getAssetPath("assets/character0_idle.png"),
+          getAssetPath("assets/character1_idle.png"),
+          getAssetPath("assets/character2_idle.png"),
+          getAssetPath("assets/character3_idle.png")
       }, 0.25)
 {}
 

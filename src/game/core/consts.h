@@ -22,6 +22,19 @@ inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }
 
+inline std::string getAssetPath(const std::string& relativePath) {
+	static std::string basePath = "";
+	if (basePath.empty()) {
+		const char* path = SDL_GetBasePath();
+		if (path) {
+			basePath = path;
+		} else {
+			basePath = "./"; // Fallback to working directory
+		}
+	}
+	return basePath + relativePath;
+}
+
 [[nodiscard]] static bool inBounds(const int x, const int y) {
 	return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
 }
