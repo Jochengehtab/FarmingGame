@@ -18,7 +18,7 @@ public:
         }
     }
 
-    bool isKeyPressed(SDL_Scancode scancode) const {
+    [[nodiscard]] bool isKeyPressed(const SDL_Scancode scancode) const {
         return keyStates[scancode];
     }
 

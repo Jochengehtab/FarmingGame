@@ -60,6 +60,20 @@ public:
         data[idx(x, y)] &= 0b1111'0000'0000'0111;
     }
 
+    // Helper to pack into SDL_PIXELFORMAT_RGBA8888
+    [[nodiscard]] static std::uint32_t packColor(const int r, const int g, const int b, const int a) {
+        return (r << 24) | (g << 16) | (b << 8) | a;
+    }
+
+    static Color unpackColor(std::uint32_t packedColor) {
+        Color color;
+        color.r = (packedColor >> 24) & 0xFF;
+        color.g = (packedColor >> 16) & 0xFF;
+        color.b = (packedColor >> 8) & 0xFF;
+        color.a = packedColor & 0xFF;
+        return color;
+    }
+
     [[nodiscard]] const std::vector<uint32_t>& getPixels() const { return pixels; }
     [[nodiscard]] bool isDirty() const { return dirty; }
     void clearDirty() { dirty = false; }
@@ -71,14 +85,9 @@ private:
     bool dirty = true;
     siv::PerlinNoise perlin{123545};
 
-    // Helper to pack into SDL_PIXELFORMAT_RGBA8888
-    [[nodiscard]] static uint32_t packColor(const int r, const int g, const int b, const int a) {
-        return (r << 24) | (g << 16) | (b << 8) | a;
-    }
-
      void generatePixelArtTerrain() {
-        constexpr int gridW = MAP_WIDTH / pixelSize;
-        constexpr int gridH = MAP_HEIGHT / pixelSize;
+        constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
+        constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;
         for (int gy = 0; gy < gridH; ++gy) {
             for (int gx = 0; gx < gridW; ++gx) {
                 const double nx = static_cast<double>(gx) / static_cast<double>(gridW);
@@ -92,40 +101,40 @@ private:
                     height = std::pow(std::clamp(height, 0.0, 1.0), gammaOffset);
                 }
 
-                Color pixelColor;
+                SDL_Color pixelColor;
 
                 // Water
                 if (height < seaLevel - 0.03) {
-                    pixelColor = deepWater;
+                    pixelColor = DEEP_WATER;
                 } else if (height < seaLevel) {
-                    pixelColor = shallowWater;
+                    pixelColor = SHALLOW_WATER;
                 }
                 // Coast
                 else if (height < seaLevel + 0.03) {
-                    pixelColor = sand;
+                    pixelColor = SAND;
                 }
                 // Grass
                 else if (height < 0.60) {
-                    pixelColor = grass;
+                    pixelColor = GRASS;
                 } else if (height < 0.70) {
-                    pixelColor = forest;
+                    pixelColor = FOREST;
                 }
                 // Highlands
                 else if (height < 0.80) {
-                    pixelColor = dirt;
+                    pixelColor = DIRT;
                 } else if (height < 0.90) {
-                    pixelColor = rock;
+                    pixelColor = ROCK;
                 } else {
-                    pixelColor = snow;
+                    pixelColor = SNOW;
                 }
 
                 // Fill chunky block
-                const int px = gx * pixelSize;
-                const int py = gy * pixelSize;
+                const int px = gx * PIXEL_SIZE;
+                const int py = gy * PIXEL_SIZE;
                 fillBlock(px, py, pixelColor.r, pixelColor.g, pixelColor.b, pixelColor.a);
 
-                for (int by = 0; by < pixelSize; ++by) {
-                    for (int bx = 0; bx < pixelSize; ++bx) {
+                for (int by = 0; by < PIXEL_SIZE; ++by) {
+                    for (int bx = 0; bx < PIXEL_SIZE; ++bx) {
                         const int ix = px + bx;
                         const int iy = py + by;
                         heightLevel[idx(ix, iy)] = height;
@@ -139,8 +148,8 @@ private:
     }
 
     void fillBlock(const int x0, const int y0, const int r, const int g, const int b, const int a) {
-         for (int y = 0; y < pixelSize; ++y) {
-             for (int x = 0; x < pixelSize; ++x) {
+         for (int y = 0; y < PIXEL_SIZE; ++y) {
+             for (int x = 0; x < PIXEL_SIZE; ++x) {
                  setPixel(x0 + x, y0 + y, r, g, b, a);
              }
          }

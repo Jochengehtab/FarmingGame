@@ -1,11 +1,22 @@
 #pragma once
 
 #include <cstdint>
+#include <SDL3/SDL.h>
 
-static constexpr int pixelSize = 4;
+static constexpr int PIXEL_SIZE = 4;
 
 inline constexpr int MAP_WIDTH = 1920;
 inline constexpr int MAP_HEIGHT = 1080;
+
+constexpr int TILE_SIZE = 4096;
+constexpr int TILE_CHUNK_SIZE = 32;
+
+constexpr int TILE_WIDTH = 64;
+constexpr int TILE_HEIGHT = 32;
+
+enum class Biome : std::uint8_t {
+	DEEP_WATER, SHALLOW_WATER, SAND, GRASS, FOREST, DIRT, ROCK, SNOW
+};
 
 inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
@@ -22,14 +33,14 @@ struct Color {
 	std::uint8_t a;
 };
 
-inline constexpr Color deepWater{8, 18, 48, 255};
-inline constexpr Color shallowWater{26, 92, 168, 255};
-inline constexpr Color sand{206, 196, 140, 255};
-inline constexpr Color grass{62, 140, 60, 255};
-inline constexpr Color forest{30, 92, 40, 255};
-inline constexpr Color dirt{140, 92, 42, 255};
-inline constexpr Color rock{110, 110, 110, 255};
-inline constexpr Color snow{230, 230, 230, 255};
+inline constexpr SDL_Color DEEP_WATER{8, 18, 48, 255};
+inline constexpr SDL_Color SHALLOW_WATER{26, 92, 168, 255};
+inline constexpr SDL_Color SAND{206, 196, 140, 255};
+inline constexpr SDL_Color GRASS{62, 140, 60, 255};
+inline constexpr SDL_Color FOREST{30, 92, 40, 255};
+inline constexpr SDL_Color DIRT{140, 92, 42, 255};
+inline constexpr SDL_Color ROCK{110, 110, 110, 255};
+inline constexpr SDL_Color SNOW{230, 230, 230, 255};
 
 // Noise controls
 constexpr double frequency = 4.5; // lower => bigger landmasses

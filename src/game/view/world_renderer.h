@@ -39,8 +39,8 @@ private:
         const SDL_FRect sr = {
             offX + static_cast<float>(selection.x) * zoom,
             offY + static_cast<float>(selection.y) * zoom,
-            static_cast<float>(pixelSize) * zoom,
-            static_cast<float>(pixelSize) * zoom
+            static_cast<float>(PIXEL_SIZE) * zoom,
+            static_cast<float>(PIXEL_SIZE) * zoom
         };
 
         const float thickness = std::max(1.0f, zoom);

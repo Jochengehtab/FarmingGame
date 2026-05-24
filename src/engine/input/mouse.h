@@ -4,18 +4,17 @@
 #include <algorithm>
 #include <unordered_map>
 #include <cmath>
-#include <iostream>
 #include <optional>
 #include "game/core/types.h"
 #include "engine/view/camera.h"
 
 class Mouse {
 public:
-    explicit Mouse(SDL_Event &event, Camera &camera)
-        : event(event), camera(camera) {
+    explicit Mouse(Camera &camera)
+        : camera(camera) {
     }
 
-    void calculateZoom() const {
+    void calculateZoom(SDL_Event &event) const {
         const float mouseX = event.wheel.mouse_x;
         const float mouseY = event.wheel.mouse_y;
         const float steps = event.wheel.y;
@@ -28,7 +27,7 @@ public:
         applyZoomAtPoint(scaleFactor, mouseX, mouseY);
     }
 
-    void calculateMotionOffset() {
+    void calculateMotionOffset(SDL_Event &event) {
         // If the UI consumed the MOUSE_BUTTON_UP event, our internal state gets stuck.
         // event.motion.state contains the hardware state. If the left button is physically
         // NOT down, we must reset our variables to prevent "sticky" dragging.
@@ -55,7 +54,7 @@ public:
         }
     }
 
-    [[nodiscard]] std::optional<ClickEvent> handleMouseRelease(const Uint64 perfFreq) {
+    [[nodiscard]] std::optional<ClickEvent> handleMouseRelease(SDL_Event &event, const Uint64 perfFreq) {
         if (event.button.button != SDL_BUTTON_LEFT || event.button.down) return std::nullopt;
 
         const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter() - pressCounter)) / static_cast<double>(perfFreq);
@@ -72,7 +71,7 @@ public:
         return std::nullopt;
     }
 
-    void handleMouseDown() {
+    void handleMouseDown(SDL_Event &event) {
         if (event.button.button == SDL_BUTTON_LEFT && event.button.down) {
             mouseLeftDown = true;
             dragging = false;
@@ -82,7 +81,7 @@ public:
         }
     }
 
-    void handleTouch(const float screenWidth, const float screenHeight) {
+    void handleTouch(SDL_Event &event, const float screenWidth, const float screenHeight) {
         const SDL_FingerID fid = event.tfinger.fingerID;
         const SDL_FPoint currentPos = {event.tfinger.x, event.tfinger.y};
 
@@ -161,7 +160,6 @@ private:
         camera.zoom = newZoom;
     }
 
-    SDL_Event &event;
     Camera &camera;
 
     bool mouseLeftDown = false;

@@ -26,7 +26,6 @@
 //----------------------------------------------------------------------------------------
 
 # pragma once
-# include <cstdint>
 # include <algorithm>
 # include <array>
 # include <iterator>
@@ -98,7 +97,7 @@ namespace siv {
 
 		using default_random_engine = std::mt19937;
 
-		using seed_type = typename default_random_engine::result_type;
+		using seed_type = default_random_engine::result_type;
 
 		///////////////////////////////////////
 		//
@@ -262,20 +261,20 @@ namespace siv {
 		//
 		SIVPERLIN_CONCEPT_URBG
 		[[nodiscard]]
-		inline std::uint64_t Random(const std::uint64_t max, URBG &&urbg) {
+		std::uint64_t Random(const std::uint64_t max, URBG &&urbg) {
 			return (urbg() % (max + 1));
 		}
 
 		template<class RandomIt, class URBG>
-		inline void Shuffle(RandomIt first, RandomIt last, URBG &&urbg) {
+		void Shuffle(RandomIt first, RandomIt last, URBG &&urbg) {
 			if (first == last) {
 				return;
 			}
 
-			using difference_type = typename std::iterator_traits<RandomIt>::difference_type;
+			using difference_type = std::iterator_traits<RandomIt>::difference_type;
 
 			for (RandomIt it = first + 1; it < last; ++it) {
-				const std::uint64_t n = static_cast<std::uint64_t>(it - first);
+				const auto n = static_cast<std::uint64_t>(it - first);
 				std::iter_swap(it, first + static_cast<difference_type>(Random(n, std::forward<URBG>(urbg))));
 			}
 		}
@@ -285,19 +284,19 @@ namespace siv {
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float Fade(const Float t) noexcept {
+		constexpr Float Fade(const Float t) noexcept {
 			return t * t * t * (t * (t * 6 - 15) + 10);
 		}
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float Lerp(const Float a, const Float b, const Float t) noexcept {
+		constexpr Float Lerp(const Float a, const Float b, const Float t) noexcept {
 			return (a + (b - a) * t);
 		}
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float Grad(const std::uint8_t hash, const Float x, const Float y, const Float z) noexcept {
+		constexpr Float Grad(const std::uint8_t hash, const Float x, const Float y, const Float z) noexcept {
 			const std::uint8_t h = hash & 15;
 			const Float u = h < 8 ? x : y;
 			const Float v = h < 4 ? y : h == 12 || h == 14 ? x : z;
@@ -306,19 +305,19 @@ namespace siv {
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float Remap_01(const Float x) noexcept {
+		constexpr Float Remap_01(const Float x) noexcept {
 			return (x * Float(0.5) + Float(0.5));
 		}
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float Clamp_11(const Float x) noexcept {
+		constexpr Float Clamp_11(const Float x) noexcept {
 			return std::clamp(x, Float(-1.0), Float(1.0));
 		}
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float RemapClamp_01(const Float x) noexcept {
+		constexpr Float RemapClamp_01(const Float x) noexcept {
 			if (x <= Float(-1.0)) {
 				return Float(0.0);
 			} else if (Float(1.0) <= x) {
@@ -330,8 +329,8 @@ namespace siv {
 
 		template<class Noise, class Float>
 		[[nodiscard]]
-		inline auto Octave1D(const Noise &noise, Float x, const std::int32_t octaves,
-		                     const Float persistence) noexcept {
+		auto Octave1D(const Noise &noise, Float x, const std::int32_t octaves,
+		              const Float persistence) noexcept {
 			using value_type = Float;
 			value_type result = 0;
 			value_type amplitude = 1;
@@ -347,8 +346,8 @@ namespace siv {
 
 		template<class Noise, class Float>
 		[[nodiscard]]
-		inline auto Octave2D(const Noise &noise, Float x, Float y, const std::int32_t octaves,
-		                     const Float persistence) noexcept {
+		auto Octave2D(const Noise &noise, Float x, Float y, const std::int32_t octaves,
+		              const Float persistence) noexcept {
 			using value_type = Float;
 			value_type result = 0;
 			value_type amplitude = 1;
@@ -365,8 +364,8 @@ namespace siv {
 
 		template<class Noise, class Float>
 		[[nodiscard]]
-		inline auto Octave3D(const Noise &noise, Float x, Float y, Float z, const std::int32_t octaves,
-		                     const Float persistence) noexcept {
+		auto Octave3D(const Noise &noise, Float x, Float y, Float z, const std::int32_t octaves,
+		              const Float persistence) noexcept {
 			using value_type = Float;
 			value_type result = 0;
 			value_type amplitude = 1;
@@ -384,7 +383,7 @@ namespace siv {
 
 		template<class Float>
 		[[nodiscard]]
-		inline constexpr Float MaxAmplitude(const std::int32_t octaves, const Float persistence) noexcept {
+		constexpr Float MaxAmplitude(const std::int32_t octaves, const Float persistence) noexcept {
 			using value_type = Float;
 			value_type result = 0;
 			value_type amplitude = 1;
@@ -401,7 +400,7 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline constexpr BasicPerlinNoise<Float>::BasicPerlinNoise() noexcept
+	constexpr BasicPerlinNoise<Float>::BasicPerlinNoise() noexcept
 		: m_permutation{
 			151, 160, 137, 91, 90, 15,
 			131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23,
@@ -420,26 +419,26 @@ namespace siv {
 	}
 
 	template<class Float>
-	inline BasicPerlinNoise<Float>::BasicPerlinNoise(const seed_type seed) {
+	BasicPerlinNoise<Float>::BasicPerlinNoise(const seed_type seed) {
 		reseed(seed);
 	}
 
 	template<class Float>
 	SIVPERLIN_CONCEPT_URBG_
-	inline BasicPerlinNoise<Float>::BasicPerlinNoise(URBG &&urbg) {
+	BasicPerlinNoise<Float>::BasicPerlinNoise(URBG &&urbg) {
 		reseed(std::forward<URBG>(urbg));
 	}
 
 	///////////////////////////////////////
 
 	template<class Float>
-	inline void BasicPerlinNoise<Float>::reseed(const seed_type seed) {
+	void BasicPerlinNoise<Float>::reseed(const seed_type seed) {
 		reseed(default_random_engine{seed});
 	}
 
 	template<class Float>
 	SIVPERLIN_CONCEPT_URBG_
-	inline void BasicPerlinNoise<Float>::reseed(URBG &&urbg) {
+	void BasicPerlinNoise<Float>::reseed(URBG &&urbg) {
 		std::iota(m_permutation.begin(), m_permutation.end(), uint8_t{0});
 
 		perlin_detail::Shuffle(m_permutation.begin(), m_permutation.end(), std::forward<URBG>(urbg));
@@ -448,20 +447,20 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline constexpr const typename BasicPerlinNoise<Float>::state_type &BasicPerlinNoise<
+	constexpr const BasicPerlinNoise<Float>::state_type &BasicPerlinNoise<
 		Float>::serialize() const noexcept {
 		return m_permutation;
 	}
 
 	template<class Float>
-	inline constexpr void BasicPerlinNoise<Float>::deserialize(const state_type &state) noexcept {
+	constexpr void BasicPerlinNoise<Float>::deserialize(const state_type &state) noexcept {
 		m_permutation = state;
 	}
 
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise1D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise1D(
 		const value_type x) const noexcept {
 		return noise3D(x,
 		               static_cast<value_type>(SIVPERLIN_DEFAULT_Y),
@@ -469,7 +468,7 @@ namespace siv {
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise2D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise2D(
 		const value_type x, const value_type y) const noexcept {
 		return noise3D(x,
 		               y,
@@ -477,7 +476,7 @@ namespace siv {
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise3D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise3D(
 		const value_type x, const value_type y, const value_type z) const noexcept {
 		const value_type _x = std::floor(x);
 		const value_type _y = std::floor(y);
@@ -527,19 +526,19 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise1D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise1D_01(
 		const value_type x) const noexcept {
 		return perlin_detail::Remap_01(noise1D(x));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise2D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise2D_01(
 		const value_type x, const value_type y) const noexcept {
 		return perlin_detail::Remap_01(noise2D(x, y));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise3D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::noise3D_01(
 		const value_type x, const value_type y, const value_type z) const noexcept {
 		return perlin_detail::Remap_01(noise3D(x, y, z));
 	}
@@ -547,20 +546,20 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave1D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave1D(
 		const value_type x, const std::int32_t octaves, const value_type persistence) const noexcept {
 		return perlin_detail::Octave1D(*this, x, octaves, persistence);
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave2D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave2D(
 		const value_type x, const value_type y, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::Octave2D(*this, x, y, octaves, persistence);
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave3D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave3D(
 		const value_type x, const value_type y, const value_type z, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::Octave3D(*this, x, y, z, octaves, persistence);
@@ -569,20 +568,20 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave1D_11(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave1D_11(
 		const value_type x, const std::int32_t octaves, const value_type persistence) const noexcept {
 		return perlin_detail::Clamp_11(octave1D(x, octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave2D_11(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave2D_11(
 		const value_type x, const value_type y, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::Clamp_11(octave2D(x, y, octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave3D_11(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave3D_11(
 		const value_type x, const value_type y, const value_type z, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::Clamp_11(octave3D(x, y, z, octaves, persistence));
@@ -591,20 +590,20 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave1D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave1D_01(
 		const value_type x, const std::int32_t octaves, const value_type persistence) const noexcept {
 		return perlin_detail::RemapClamp_01(octave1D(x, octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave2D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave2D_01(
 		const value_type x, const value_type y, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::RemapClamp_01(octave2D(x, y, octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave3D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::octave3D_01(
 		const value_type x, const value_type y, const value_type z, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::RemapClamp_01(octave3D(x, y, z, octaves, persistence));
@@ -613,20 +612,20 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave1D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave1D(
 		const value_type x, const std::int32_t octaves, const value_type persistence) const noexcept {
 		return (octave1D(x, octaves, persistence) / perlin_detail::MaxAmplitude(octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave2D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave2D(
 		const value_type x, const value_type y, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return (octave2D(x, y, octaves, persistence) / perlin_detail::MaxAmplitude(octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave3D(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave3D(
 		const value_type x, const value_type y, const value_type z, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return (octave3D(x, y, z, octaves, persistence) / perlin_detail::MaxAmplitude(octaves, persistence));
@@ -635,20 +634,20 @@ namespace siv {
 	///////////////////////////////////////
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave1D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave1D_01(
 		const value_type x, const std::int32_t octaves, const value_type persistence) const noexcept {
 		return perlin_detail::Remap_01(normalizedOctave1D(x, octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave2D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave2D_01(
 		const value_type x, const value_type y, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::Remap_01(normalizedOctave2D(x, y, octaves, persistence));
 	}
 
 	template<class Float>
-	inline typename BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave3D_01(
+	BasicPerlinNoise<Float>::value_type BasicPerlinNoise<Float>::normalizedOctave3D_01(
 		const value_type x, const value_type y, const value_type z, const std::int32_t octaves,
 		const value_type persistence) const noexcept {
 		return perlin_detail::Remap_01(normalizedOctave3D(x, y, z, octaves, persistence));

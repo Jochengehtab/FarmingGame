@@ -1,4 +1,6 @@
 #pragma once
+#include "consts.h"
+
 struct Rect {
     int x, y, w, h;
 };
@@ -15,6 +17,7 @@ struct Selection {
     bool active = false;
     int x = 0;
     int y = 0;
+    Color selectionColor = {0, 0, 0, 0};
 };
 
 struct ClickEvent {

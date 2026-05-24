@@ -37,6 +37,7 @@ android {
         cmake {
             // Go up two directories from 'android/app' to find the project root
             path "../../CMakeLists.txt"
+            version "3.24.0+" 
         }
     }
 
