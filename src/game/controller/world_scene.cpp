@@ -53,7 +53,6 @@ void WorldScene::handleEvent(SDL_Event& event) {
             if (click.has_value()) {
                 const Point worldPos = camera.screenToWorld(click->screenX, click->screenY);
                 worldModel.selectTile(worldPos.x, worldPos.y);
-                worldModel.interactAt(worldPos.x, worldPos.y);
             }
             break;
         }
