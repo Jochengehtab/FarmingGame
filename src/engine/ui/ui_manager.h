@@ -10,7 +10,7 @@
 class UIManager {
 public:
     explicit UIManager(SDL_Renderer* renderer)
-        : renderer(renderer), textEngine(3, {255, 255, 255, 255}, 1, renderer) {
+        : renderer(renderer), textEngine(3 * uiScale, {255, 255, 255, 255}, 1, renderer) {
     }
 
     // Add a button dynamically
@@ -49,7 +49,7 @@ public:
         }
 
         const int oldScale = textEngine.getScale();
-        textEngine.setScale(3);
+        textEngine.setScale(3 * uiScale);
         textEngine.drawFPSOverlay(fps);
         textEngine.setScale(oldScale);
     }

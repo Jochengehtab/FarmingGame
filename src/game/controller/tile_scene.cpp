@@ -73,17 +73,19 @@ void TileScene::update(const double dt) {
     joystick.getDirection(joyX, joyY);
     player->handleJoystick(joyX, joyY, dt);
 #endif
+
+    player->update(dt);
     // --- Dynamic Camera Border Follow ---
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
     // Get the player's active screen coordinates
-    float screenX = (player->getX() * camera.zoom) + camera.offsetX;
-    float screenY = (player->getY() * camera.zoom) + camera.offsetY;
+    const float screenX = (player->getX() * camera.zoom) + camera.offsetX;
+    const float screenY = (player->getY() * camera.zoom) + camera.offsetY;
 
-    // Define the border boundary thresholds (20% of screen size)
-    float marginX = static_cast<float>(winW) * 0.20f;
-    float marginY = static_cast<float>(winH) * 0.20f;
+    // Define the border boundary thresholds (10% of screen size)
+    const float marginX = static_cast<float>(winW) * 0.10f;
+    const float marginY = static_cast<float>(winH) * 0.10f;
 
     // Adjust camera offsets dynamically only when player hits boundaries
     if (screenX < marginX) {

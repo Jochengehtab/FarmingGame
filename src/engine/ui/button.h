@@ -8,6 +8,9 @@ class Button {
 public:
     Button(std::string label, const Text &textEngine)
         : label(std::move(label)), textEngine(textEngine) {
+
+        padding = 10.0f * uiScale;
+        margin = 20.0f * uiScale;
         int w, h;
         textEngine.measureBlock(this->label, w, h);
 
@@ -83,8 +86,8 @@ private:
     float width = 0, height = 0;
     bool isPressed = false;
 
-    const float padding = 10.0f;
-    const float margin = 20.0f; // Distance from screen edge
+    float padding = 10.0f;
+    float margin = 20.0f; // Distance from screen edge
 
     [[nodiscard]] bool isHovered(const float mx, const float my) const {
         return mx >= x && mx <= x + width && my >= y && my <= y + height;
