@@ -14,16 +14,33 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Setup Compiler Cache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: windows-ccache-${{ github.ref_name }}
+          restore-keys: |
+            windows-ccache-
+
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release `
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache `
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: cmake --build build --config Release
 
       - name: Prepare Release Folder
+        shell: pwsh
         run: |
-          mkdir release
-          copy build\Release\FarmingGame.exe release
+          # Create the final packaging folder
+          New-Item -ItemType Directory -Force -Path release
+          
+          # Copy the compiled Windows executable
+          Copy-Item -Path build\Release\FarmingGame.exe -Destination release\
+          
+          # Copy the deployed assets folder recursively
+          Copy-Item -Path build\Release\assets -Destination release\assets -Recurse -Force
 
       - name: Upload Windows Build
         uses: actions/upload-artifact@v7
@@ -53,7 +70,6 @@ jobs:
           restore-keys: |
             linux-ccache-
 
-      # Tell CMake to use ccache to speed up compilation
       - name: Configure CMake
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release \
@@ -63,11 +79,22 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
+      - name: Prepare Release Folder
+        run: |
+          # Create a unified release directory
+          mkdir release
+          
+          # Copy the compiled binary
+          cp build/FarmingGame release/
+          
+          # Copy the deployed assets folder recursively
+          cp -r build/assets release/assets
+
       - name: Upload Linux Build
         uses: actions/upload-artifact@v7
         with:
           name: FarmingGame-Linux
-          path: build/FarmingGame
+          path: release/
 
   build-android:
     runs-on: ubuntu-latest
