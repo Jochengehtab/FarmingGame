@@ -6,9 +6,10 @@
 #include <cmath>
 #include <cassert>
 #include <vector>
-
+extern uint32_t g_glyphRectsDrawn;
 class Text {
 public:
+
     explicit Text(const int scale = 3, const SDL_Color color = {255, 255, 255, 255}, const int gap = 1,
                   SDL_Renderer *renderer = nullptr)
         : scale(std::max(1, scale)), color(color), gap(std::max(0, gap)), renderer(renderer) {
@@ -110,6 +111,7 @@ public:
 
         // Draw every pixel in one call
         if (!glyphRects.empty()) {
+            g_glyphRectsDrawn += static_cast<uint32_t>(glyphRects.size()); // Increment counter
             SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
             SDL_RenderFillRects(renderer, glyphRects.data(), static_cast<int>(glyphRects.size()));
         }

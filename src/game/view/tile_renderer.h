@@ -1,7 +1,7 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include "game/model/tile_model.h"
-
+extern uint32_t g_tilesRendered;
 class TileRenderer {
 public:
     TileRenderer(SDL_Renderer* renderer, TileModel& model)
@@ -38,6 +38,7 @@ public:
         // 3. Draw ONLY the visible tiles!
         for (int ty = minY; ty <= maxY; ++ty) {
             for (int tx = minX; tx <= maxX; ++tx) {
+                g_tilesRendered++;
                 Biome biome = model.getBiome(tx, ty);
                 SDL_Color color;
 
