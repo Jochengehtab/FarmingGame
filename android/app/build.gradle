@@ -55,7 +55,10 @@ android {
     // Directs Gradle to pull assets directly from the root project folder.
     sourceSets {
         main {
-            assets.srcDirs = ['src/main/assets', '../../assets']
+            assets {
+                srcDirs = ['src/main/assets', '../../']
+                include 'assets/**'
+            }
         }
     }
 }
