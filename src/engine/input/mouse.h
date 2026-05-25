@@ -14,6 +14,10 @@ public:
         : camera(camera) {
     }
 
+    // Public getters to allow scenes to query active camera manipulation states
+    [[nodiscard]] bool isDragging() const { return dragging; }
+    [[nodiscard]] bool isPinching() const { return pinching; }
+
     void calculateZoom(SDL_Event &event) const {
         const float mouseX = event.wheel.mouse_x;
         const float mouseY = event.wheel.mouse_y;
@@ -94,17 +98,33 @@ public:
             case SDL_EVENT_FINGER_UP:
             case SDL_EVENT_FINGER_CANCELED:
                 // Remove finger when lifted
-                fingers.erase(event.tfinger.fingerID);
+                fingers.erase(fid);
                 // Reset pinch state so we don't jump when putting fingers back down
-                isPinching = false;
+                pinching = false;
+                if (fingers.empty()) {
+                    dragging = false;
+                }
                 break;
 
-            case SDL_EVENT_FINGER_MOTION:
-                // Update the moving finger's position
+            case SDL_EVENT_FINGER_MOTION: {
+                auto itFinger = fingers.find(fid);
+                if (itFinger == fingers.end()) {
+                    fingers[fid] = currentPos;
+                    break;
+                }
+                const SDL_FPoint oldPos = itFinger->second;
                 fingers[fid] = currentPos;
 
-                // We only care about Zoom if exactly 2 fingers are touching
-                if (fingers.size() == 2) {
+                // Support single-finger touch dragging (Panning on Mobile)
+                if (fingers.size() == 1 && !pinching) {
+                    const float dx = (currentPos.x - oldPos.x) * screenWidth;
+                    const float dy = (currentPos.y - oldPos.y) * screenHeight;
+
+                    camera.offsetX += dx;
+                    camera.offsetY += dy;
+                    dragging = true;
+                }
+                else if (fingers.size() == 2) {
                     auto it = fingers.begin();
                     const SDL_FPoint f1 = it->second;
                     const SDL_FPoint f2 = (++it)->second;
@@ -118,7 +138,7 @@ public:
                     // Calculate current distance between fingers
                     const float currentDist = std::hypot(x2 - x1, y2 - y1);
 
-                    if (isPinching) {
+                    if (pinching) {
                         // Calculate the center of the pinch (the anchor point)
                         const float centerX = (x1 + x2) / 2.0f;
                         const float centerY = (y1 + y2) / 2.0f;
@@ -127,27 +147,26 @@ public:
                         // If currentDist > lastPinchDist, we are zooming IN
                         const float ratio = currentDist / lastPinchDist;
 
-                        // Apply Zoom
                         applyZoomAtPoint(ratio, centerX, centerY);
                     }
 
                     // Update state for the next frame
                     lastPinchDist = currentDist;
-                    isPinching = true;
+                    pinching = true;
                 } else {
-                    isPinching = false;
+                    pinching = false;
                 }
                 break;
+            }
             default: ;
         }
     }
 
 private:
-
     // Helper to reuse logic between Wheel and Touch
     void applyZoomAtPoint(const float scaleFactor, const float anchorX, const float anchorY) const {
         // World coords under the anchor before zoom
-        const float worldX = (anchorX - camera. offsetX) / camera.zoom;
+        const float worldX = (anchorX - camera.offsetX) / camera.zoom;
         const float worldY = (anchorY - camera.offsetY) / camera.zoom;
 
         // Apply scale
@@ -169,7 +188,7 @@ private:
 
     std::unordered_map<SDL_FingerID, SDL_FPoint> fingers;
     float lastPinchDist = 0.0f;
-    bool isPinching = false;
+    bool pinching = false;
 
     static constexpr float DRAG_THRESHOLD_PX = 6.0f;
     static constexpr float DRAG_THRESHOLD_PX_SQUARED = DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX;

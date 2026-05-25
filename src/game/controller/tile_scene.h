@@ -34,6 +34,8 @@ private:
     TileModel tileModel;
     TileRenderer tileRenderer;
 
+    bool freeCam = false;
+
     Camera camera;
     SDL_Event dummyEvent;
     Mouse mouse;
