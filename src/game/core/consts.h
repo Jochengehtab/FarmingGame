@@ -22,16 +22,39 @@ inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }
 
+
 inline std::string getAssetPath(const std::string& relativePath) {
+	static std::string prefPath = "";
 	static std::string basePath = "";
-	if (basePath.empty()) {
-		const char* path = SDL_GetBasePath();
-		if (path) {
-			basePath = path;
-		} else {
-			basePath = "./"; // Fallback to working directory
+
+	// Initialize writable preference directory (patch folder)
+	if (prefPath.empty()) {
+		char* pPath = SDL_GetPrefPath("Jochengehtab", "FarmingGame");
+		if (pPath) {
+			prefPath = pPath;
+			SDL_free(pPath); // SDL_GetPrefPath returns allocated memory; must be freed
 		}
 	}
+
+	// Initialize read-only bundled directory (default assets)
+	if (basePath.empty()) {
+		const char* bPath = SDL_GetBasePath();
+		if (bPath) {
+			basePath = bPath;
+		} else {
+			basePath = "./";
+		}
+	}
+
+	// Look in the writable preference folder first
+	std::string hotLoadedPath = prefPath + relativePath;
+
+	// Passing nullptr to SDL_GetPathInfo checks for file existence
+	if (SDL_GetPathInfo(hotLoadedPath.c_str(), nullptr)) {
+		return hotLoadedPath; // Use the hot-loaded/patched asset!
+	}
+
+	// Default Fallback
 	return basePath + relativePath;
 }
 
