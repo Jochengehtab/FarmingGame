@@ -4,39 +4,77 @@
 
 class VirtualJoystick {
 public:
-    VirtualJoystick(float centerX, float centerY, float radius)
-        : centerX(centerX), centerY(centerY), radius(radius),
-          currentX(centerX), currentY(centerY), active(false), fingerId(0) {}
+    explicit VirtualJoystick(float radius)
+        : radius(radius), centerX(0), centerY(0), currentX(0), currentY(0), active(false), fingerId(0) {}
 
-    void handleEvent(const SDL_Event& event, float windowW, float windowH) {
-        // SDL3 touch finger coordinates are normalized between 0.0f and 1.0f
-        if (event.type == SDL_EVENT_FINGER_DOWN) {
-            float touchX = event.tfinger.x * windowW;
-            float touchY = event.tfinger.y * windowH;
-
-            float dx = touchX - centerX;
-            float dy = touchY - centerY;
-
-            // Start tracking if the touch begins near the joystick base
-            if (std::sqrt(dx * dx + dy * dy) <= radius * 1.5f) {
-                active = true;
-                fingerId = event.tfinger.fingerID;
-                updatePosition(touchX, touchY);
-            }
-        }
-        else if (event.type == SDL_EVENT_FINGER_MOTION && active && event.tfinger.fingerID == fingerId) {
-            float touchX = event.tfinger.x * windowW;
-            float touchY = event.tfinger.y * windowH;
-            updatePosition(touchX, touchY);
-        }
-        else if ((event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED) && active && event.tfinger.fingerID == fingerId) {
-            active = false;
+    // Positions the joystick dynamically in the bottom-left corner of the current window resolution
+    void updateLayout(float windowW, float windowH) {
+        float margin = 40.0f;
+        centerX = margin + radius;
+        centerY = windowH - margin - radius;
+        if (!active) {
             currentX = centerX;
             currentY = centerY;
         }
     }
 
-    // Returns a direction vector normalized between [-1.0, 1.0]
+    // Returns TRUE if the touch event is consumed by the joystick (blocks map drag)
+    bool handleEvent(const SDL_Event& event, float windowW, float windowH) {
+        float touchX = 0.0f;
+        float touchY = 0.0f;
+        bool isTouchAction = false;
+        bool isReleaseAction = false;
+
+        // Support both Mobile Touch Events and Desktop Mouse Events for testing
+        if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_FINGER_MOTION) {
+            touchX = event.tfinger.x * windowW;
+            touchY = event.tfinger.y * windowH;
+            isTouchAction = true;
+            fingerId = event.tfinger.fingerID;
+        }
+        else if (event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED) {
+            if (event.tfinger.fingerID == fingerId) {
+                isReleaseAction = true;
+            }
+        }
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_MOTION) {
+            touchX = event.button.x;
+            touchY = event.button.y;
+            isTouchAction = true;
+        }
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+            isReleaseAction = true;
+        }
+
+        if (isTouchAction) {
+            float dx = touchX - centerX;
+            float dy = touchY - centerY;
+            float dist = std::sqrt(dx * dx + dy * dy);
+
+            if (!active) {
+                // Activate only if the click/tap starts near the base
+                if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+                    if (dist <= radius * 1.5f) {
+                        active = true;
+                        updatePosition(touchX, touchY);
+                        return true;
+                    }
+                }
+            } else {
+                updatePosition(touchX, touchY);
+                return true;
+            }
+        }
+        else if (isReleaseAction && active) {
+            active = false;
+            currentX = centerX;
+            currentY = centerY;
+            return true;
+        }
+
+        return active; // Keep consuming events while active
+    }
+
     void getDirection(float& outX, float& outY) const {
         if (!active) {
             outX = 0.0f;
@@ -83,8 +121,8 @@ private:
         }
     }
 
-    float centerX, centerY;
     float radius;
+    float centerX, centerY;
     float currentX, currentY;
     bool active;
     SDL_FingerID fingerId;

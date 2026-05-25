@@ -10,6 +10,13 @@
 #include "engine/input/virtual_joystick.h"
 #include "engine/ui/ui_manager.h"
 
+// The joystick should only show on mobile platforms so we define this macro
+#if defined(__ANDROID__) || defined(__IPHONEOS__) || defined(TARGET_OS_IPHONE)
+#define GAME_MOBILE 1
+#else
+#define GAME_MOBILE 0
+#endif
+
 class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager);

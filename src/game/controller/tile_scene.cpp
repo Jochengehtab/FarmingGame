@@ -8,7 +8,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm)
       dummyEvent(),
       mouse(camera),
       ui(renderer),
-      joystick(120.0f, 360.0f, 60.0f)
+      joystick(80.0f)
 {
     ui.addButton("GO BACK", [this] {
         // Switch back to the overworld view
@@ -22,8 +22,14 @@ void TileScene::handleEvent(SDL_Event& event) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
-    // Pass touch inputs directly to the joystick handler
-    joystick.handleEvent(event, static_cast<float>(winW), static_cast<float>(winH));
+#if GAME_MOBILE
+    joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
+
+    // Swallow the event here: if true, we return early and bypass map drag actions
+    if (joystick.handleEvent(event, static_cast<float>(winW), static_cast<float>(winH))) {
+        return;
+    }
+#endif
 
     if (ui.handleEvent(event, winW, winH)) {
         return;
@@ -62,11 +68,35 @@ void TileScene::update(const double dt) {
     keyboard.update();
     player->handleInput(keyboard, dt);
 
-    // Read analog directions from the Virtual Joystick
+#if GAME_MOBILE
     float joyX, joyY;
     joystick.getDirection(joyX, joyY);
-    player->handleJoystick(joyX, joyY, dt);
-    player->update(dt);
+    player.handleJoystick(joyX, joyY, dt);
+#endif
+    // --- Dynamic Camera Border Follow ---
+    int winW, winH;
+    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+
+    // Get the player's active screen coordinates
+    float screenX = (player->getX() * camera.zoom) + camera.offsetX;
+    float screenY = (player->getY() * camera.zoom) + camera.offsetY;
+
+    // Define the border boundary thresholds (20% of screen size)
+    float marginX = static_cast<float>(winW) * 0.20f;
+    float marginY = static_cast<float>(winH) * 0.20f;
+
+    // Adjust camera offsets dynamically only when player hits boundaries
+    if (screenX < marginX) {
+        camera.offsetX += (marginX - screenX);
+    } else if (screenX > static_cast<float>(winW) - marginX) {
+        camera.offsetX -= (screenX - (static_cast<float>(winW) - marginX));
+    }
+
+    if (screenY < marginY) {
+        camera.offsetY += (marginY - screenY);
+    } else if (screenY > static_cast<float>(winH) - marginY) {
+        camera.offsetY -= (screenY - (static_cast<float>(winH) - marginY));
+    }
 }
 
 void TileScene::render(const double fps) {
@@ -74,7 +104,9 @@ void TileScene::render(const double fps) {
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
     tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
     // Render the joystick overlay directly on top of the world
+#if GAME_MOBILE
     joystick.render(renderer);
+#endif
     ui.render(fps);
     player->render(renderer, camera.zoom, camera.offsetX, camera.offsetY);
 }
