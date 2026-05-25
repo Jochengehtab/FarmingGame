@@ -3,12 +3,11 @@ plugins {
 }
 
 android {
-    // You can change this to your own package name (e.g., "com.yourname.farming")
-    namespace = "org.libsdl.app"
+    namespace = "com.jochengehtab.farminggame"
     compileSdkVersion 35
 
     defaultConfig {
-        applicationId "org.libsdl.app" // Match the namespace above
+        applicationId "com.jochengehtab.farminggame"
         minSdkVersion 21
         targetSdkVersion 35
         versionCode 1
@@ -16,10 +15,9 @@ android {
 
         externalNativeBuild {
             cmake {
-                // Use c++_shared so SDL3 and your game share the same C++ runtime
+                // Suppress NDK toolchain deprecation warnings from CMake 3.31+
+                arguments "-DCMAKE_WARN_DEPRECATED=OFF", "-Wno-dev"
                 arguments "-DANDROID_PLATFORM=android-21", "-DANDROID_STL=c++_shared"
-
-                // You can add 'armeabi-v7a' here if you want to support older phones
                 abiFilters 'arm64-v8a'
             }
         }
@@ -32,12 +30,10 @@ android {
         }
     }
 
-    // This tells Gradle where your MAIN CMakeLists.txt is
     externalNativeBuild {
         cmake {
-            // Go up two directories from 'android/app' to find the project root
             path "../../CMakeLists.txt"
-            version "3.24.0+" 
+            version "3.24.0+"
         }
     }
 
@@ -52,15 +48,23 @@ android {
             pickFirst 'lib/x86_64/libc++_shared.so'
     }
 
-    // Directs Gradle to pull assets directly from the root project folder.
+    // Set the asset source directory back to its safe, default local path
     sourceSets {
         main {
-            assets {
-                srcDirs = ['src/main/assets', '../../']
-                include 'assets/**'
-            }
+            assets.srcDirs = ['src/main/assets']
         }
     }
+}
+
+// Modern Gradle task to copy assets without causing directory conflicts
+tasks.register('copyGameAssets', Copy) {
+    from '../../assets'
+    into 'src/main/assets/assets'
+}
+
+// Ensure the copy task runs automatically before compilation starts
+project.afterEvaluate {
+    preBuild.dependsOn copyGameAssets
 }
 
 dependencies {
