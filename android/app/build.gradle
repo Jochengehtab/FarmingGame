@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.jochengehtab.farminggame"
+    namespace = "org.libsdl.app"
     compileSdkVersion 35
 
     defaultConfig {
-        applicationId "com.jochengehtab.farminggame"
+        applicationId "org.libsdl.app"
         minSdkVersion 21
         targetSdkVersion 35
         versionCode 1
