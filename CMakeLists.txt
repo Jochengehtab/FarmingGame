@@ -71,9 +71,6 @@ set(SOURCES
         # Game
         src/game/core/consts.h
         src/game/model/entities/player.h
-        src/game/model/entities/country.h
-        src/game/model/map_model.h
-        src/game/view/map_renderer.h
         src/game/model/world_model.h
         src/game/view/world_renderer.h
         src/game/core/types.h
