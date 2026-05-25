@@ -71,7 +71,7 @@ void TileScene::update(const double dt) {
 #if GAME_MOBILE
     float joyX, joyY;
     joystick.getDirection(joyX, joyY);
-    player.handleJoystick(joyX, joyY, dt);
+    player->handleJoystick(joyX, joyY, dt);
 #endif
     // --- Dynamic Camera Border Follow ---
     int winW, winH;
