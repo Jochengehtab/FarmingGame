@@ -19,7 +19,7 @@
 
 class TileScene : public Scene {
 public:
-    TileScene(SDL_Renderer* renderer, SceneManager& sceneManager);
+    TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection);
     ~TileScene() override = default;
 
     void handleEvent(SDL_Event& event) override;

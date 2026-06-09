@@ -1,12 +1,25 @@
 #pragma once
 #include <unordered_map>
+#include <cstdint>
 
 #include "engine/utils/PerlinNoise.hpp"
 #include "game/core/consts.h"
 
 class TileModel {
 public:
-    TileModel() : perlinNoise(SEED) {}
+    TileModel(const Selection &selection)  {
+        this->selection = selection;
+        std::uint64_t WORLD_SEED = 0;
+        Color selectionColor = selection.selectionColor;
+        // Put the color in the high 32 bits
+        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.r) << 56);
+        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.g) << 48);
+        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.b) << 40);
+        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.a) << 32);
+        WORLD_SEED |= (static_cast<std::uint64_t>(selection.x) << 16);
+        WORLD_SEED |= static_cast<std::uint64_t>(selection.y);
+        perlinNoise = siv::PerlinNoise{WORLD_SEED};
+    }
 
     Biome getBiome(const int x, const int y) {
         const int cx = x / TILE_CHUNK_SIZE;
@@ -48,6 +61,7 @@ public:
         return b == Biome::ROCK || b == Biome::DEEP_WATER || b == Biome::SHALLOW_WATER;
     }
 private:
+    Selection selection{};
     siv::PerlinNoise perlinNoise;
     std::unordered_map<std::uint32_t, std::vector<Biome>> chunkCache;
 
@@ -101,5 +115,5 @@ private:
         }
         chunkCache[getChunkKey(cx, cy)] = std::move(biomes);
     }
-    static constexpr int SEED = 12345;
+    static constexpr std::uint64_t SEED = 12345;
 };

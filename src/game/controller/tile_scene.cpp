@@ -1,9 +1,10 @@
 #include "tile_scene.h"
 #include "world_scene.h"
 
-TileScene::TileScene(SDL_Renderer* r, SceneManager& sm)
+TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selection)
     : renderer(r),
       sceneManager(sm),
+      tileModel(selection),
       tileRenderer(renderer, tileModel),
       dummyEvent(),
       mouse(camera),
@@ -14,7 +15,6 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm)
         // Switch back to the overworld view
         sceneManager.setScene(std::make_unique<WorldScene>(renderer, sceneManager));
     });
-
     player = std::make_unique<Player>(renderer);
 }
 

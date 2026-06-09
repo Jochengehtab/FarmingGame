@@ -10,13 +10,9 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
       ui(renderer)
 {
     ui.addButton("GO INTO", [this] {
-        SDL_Log("%d", worldModel.getSelection().selectionColor.r);
-        SDL_Log("%d", worldModel.getSelection().selectionColor.g);
-        SDL_Log("%d", worldModel.getSelection().selectionColor.b);
-        SDL_Log("%d", worldModel.getSelection().selectionColor.a);
-
         // Push a new TileScene to transition cleanly
-        sceneManager.setScene(std::make_unique<TileScene>(renderer, sceneManager));
+        // TODO don't create world over and over again
+        sceneManager.setScene(std::make_unique<TileScene>(renderer, sceneManager, worldModel.getSelection()));
     });
 }
 
