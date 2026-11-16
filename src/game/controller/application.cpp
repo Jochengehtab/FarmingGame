@@ -19,6 +19,8 @@ Application::Application()
 {}
 
 Application::~Application() {
+    // Scene textures must be released before their renderer.
+    sceneManager.setScene(nullptr);
     if (renderer) SDL_DestroyRenderer(renderer);
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();

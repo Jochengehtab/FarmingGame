@@ -1,0 +1,223 @@
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <set>
+#include "engine/input/virtual_joystick.h"
+#include "engine/ui/ui_manager.h"
+#include "game/model/entities/player.h"
+
+uint32_t g_glyphRectsDrawn = 0;
+
+static void require(bool condition, const char* message) {
+    if (!condition) {
+        std::fprintf(stderr, "%s: %s\n", message, SDL_GetError());
+        std::exit(1);
+    }
+}
+
+static SDL_Event finger(Uint32 type, SDL_FingerID id, float x, float y) {
+    SDL_Event event{};
+    event.type = type;
+    event.tfinger.fingerID = id;
+    event.tfinger.x = x / 640.0f;
+    event.tfinger.y = y / 480.0f;
+    return event;
+}
+
+static void checkWalkFrames(SDL_Renderer* renderer) {
+    SDL_Surface* atlas = IMG_Load(getAssetPath("assets/character_animation.png").c_str());
+    require(atlas != nullptr && atlas->w == 128 && atlas->h == 128,
+            "Atlas has sixteen native 32x32 frames");
+    Uint8 r, g, b, a;
+    require(SDL_ReadSurfacePixel(atlas, 0, 0, &r, &g, &b, &a) && a == 0, "Atlas background is transparent");
+    std::set<Uint32> colors;
+    for (int y = 0; y < atlas->h; ++y) {
+        for (int x = 0; x < atlas->w; ++x) {
+            require(SDL_ReadSurfacePixel(atlas, x, y, &r, &g, &b, &a), "Read atlas pixel");
+            require(a == 0 || a == 255, "Pixel art has no partially transparent edges");
+            colors.insert((static_cast<Uint32>(r) << 24) | (static_cast<Uint32>(g) << 16)
+                          | (static_cast<Uint32>(b) << 8) | a);
+        }
+    }
+    require(colors.size() <= 19, "Atlas uses the eighteen original color swatches plus transparency");
+    // Preserve the original head and visor while allowing the added second arm.
+    for (int frame = 0; frame < 4; ++frame) {
+        const auto path = getAssetPath("assets/character" + std::to_string(frame) + "_idle.png");
+        SDL_Surface* original = IMG_Load(path.c_str());
+        require(original != nullptr && original->w == 32 && original->h == 32, "Original character is available");
+        for (int y = 0; y < 17; ++y) {
+            for (int x = 0; x < 32; ++x) {
+                Uint8 originalAlpha;
+                require(SDL_ReadSurfacePixel(original, x, y, &r, &g, &b, &originalAlpha), "Read original silhouette");
+                // Original raised-arm pixels overlap these head rows; they are
+                // deliberately replaced rather than preserved as a second arm stub.
+                if (x >= 21 && y >= 14 && r < 100 && g < 100 && b < 100
+                    && std::abs(static_cast<int>(r) - g) < 8
+                    && std::abs(static_cast<int>(g) - b) < 8) continue;
+                require(SDL_ReadSurfacePixel(atlas, frame * 32 + x, y, &r, &g, &b, &a), "Read idle silhouette");
+                if (originalAlpha >= 128) require(a == 255, "Original head and visor silhouette is preserved");
+            }
+        }
+        SDL_DestroySurface(original);
+    }
+    SDL_DestroySurface(atlas);
+
+    CharacterAnimation animation(renderer);
+    require(!animation.isFacingLeft(), "Original artwork faces right");
+    for (int i = 0; i < 8; ++i) {
+        animation.update(0.0625, 1, 0, CharacterAnimation::walkCycleDistance / 8.0f);
+        require(animation.getFrameIndex() == 4 + (i + 1) % 8, "Walk frames follow distance in order and loop");
+        require(!animation.isFacingLeft(), "Walking right keeps the original orientation");
+    }
+    animation.update(0.0625, -1, 0, 6);
+    require(animation.isFacingLeft(), "Walking left mirrors the right-facing artwork");
+    animation.update(0.0625, 0, 1, 6);
+    require(animation.isFacingLeft(), "Vertical movement preserves the last horizontal heading");
+    animation.update(1.0, 0, 0, 0);
+    require(animation.getFrameIndex() < 4, "Stopping returns to a whole idle frame");
+
+    CharacterAnimation fine(renderer), coarse(renderer);
+    for (int i = 0; i < 4; ++i) fine.update(0.0625, 0.25f, 0, 1.5f);
+    coarse.update(0.25, 1, 0, 6);
+    require(fine.getFrameIndex() == coarse.getFrameIndex(), "Footstep cadence depends on actual distance, not input strength");
+}
+
+static void checkJump(SDL_Renderer* renderer) {
+    CharacterAnimation animation(renderer);
+    require(!animation.isJumping(), "Starts grounded");
+    animation.jump();
+    animation.update(0.045, 0, 0, 0);
+    require(animation.isJumping() && animation.getJumpHeight() == 0, "Anticipation stays on ground");
+    animation.update(0.345, 0, 0, 0);
+    require(std::abs(animation.getJumpHeight() - 48.0f) < 0.01f, "Jump reaches its apex");
+    animation.jump();
+    require(std::abs(animation.getJumpHeight() - 48.0f) < 0.01f, "No double jump or restart in mid-air");
+    animation.update(0.20, 0, 0, 0);
+    require(animation.getJumpHeight() > 0 && animation.getJumpHeight() < 48, "Falling returns toward ground");
+    animation.update(0.15, 0, 0, 0);
+    require(animation.isJumping() && animation.getJumpHeight() == 0, "Landing settles on ground");
+    animation.update(0.10, 0, 0, 0);
+    require(!animation.isJumping(), "Landing finishes");
+    animation.jump();
+    animation.update(10.0, 0, 0, 0);
+    require(!animation.isJumping() && animation.getJumpHeight() == 0, "Long frames finish every jump phase");
+
+    CharacterAnimation fine(renderer), coarse(renderer);
+    fine.jump();
+    coarse.jump();
+    for (int i = 0; i < 39; ++i) fine.update(0.01, 0, 0, 0);
+    coarse.update(0.39, 0, 0, 0);
+    require(std::abs(fine.getJumpHeight() - coarse.getJumpHeight()) < 0.01f, "Jump is independent of frame rate");
+}
+
+static void checkMovement(SDL_Renderer* renderer) {
+    Player player(renderer);
+    player.handleJoystick(1, 1);
+    player.update(0.5);
+    const float dx = player.getX() - 100;
+    const float dy = player.getY() - 100;
+    require(std::abs(std::hypot(dx, dy) - 48) < 0.01f, "Diagonal movement keeps walking speed");
+    require(player.isMoving(), "Walking is detected");
+    player.jump();
+    const float beforeJumpX = player.getX();
+    player.handleJoystick(1, 0);
+    player.update(0.2);
+    require(player.isJumping() && player.getX() > beforeJumpX, "Player can move while jumping");
+    const float beforeIdleX = player.getX();
+    player.update(1.0);
+    require(!player.isMoving() && player.getX() == beforeIdleX, "Released input stops movement");
+    require(!player.isJumping(), "Jump does not repeat without another press");
+}
+
+static void checkTouchControls(SDL_Renderer* renderer) {
+    VirtualJoystick joystick(80);
+    joystick.updateLayout(640, 480);
+    UIManager ui(renderer);
+    int backs = 0;
+    ui.addButton("GO BACK", [&] { ++backs; });
+    auto event = finger(SDL_EVENT_FINGER_DOWN, 11, 120, 360);
+    require(joystick.handleEvent(event, 640, 480), "First finger captures joystick");
+    event = finger(SDL_EVENT_FINGER_MOTION, 11, 200, 360);
+    require(joystick.handleEvent(event, 640, 480), "Joystick tracks its own finger");
+    event = finger(SDL_EVENT_FINGER_DOWN, 22, 590, 400);
+    require(!joystick.handleEvent(event, 640, 480), "Second finger is not captured by joystick");
+    require(!ui.handleEvent(event, 640, 480), "Former jump-button area is no longer a button");
+    event = finger(SDL_EVENT_FINGER_DOWN, 22, 590, 440);
+    require(ui.handleEvent(event, 640, 480), "Back button captures touch before map dragging");
+    event = finger(SDL_EVENT_FINGER_UP, 22, 590, 440);
+    require(!joystick.handleEvent(event, 640, 480), "Second finger cannot release joystick");
+    require(ui.handleEvent(event, 640, 480), "Button handles touch release");
+    require(backs == 1, "Only the back button fires once");
+    float x, y;
+    joystick.getDirection(x, y);
+    require(x > 0.99f && std::abs(y) < 0.01f, "Independent UI touch leaves walking input intact");
+    event = finger(SDL_EVENT_FINGER_CANCELED, 11, 200, 360);
+    require(joystick.handleEvent(event, 640, 480), "Canceled joystick touch releases movement");
+    joystick.getDirection(x, y);
+    require(x == 0 && y == 0, "No stuck movement after touch cancellation");
+
+    event = finger(SDL_EVENT_FINGER_DOWN, 33, 590, 440);
+    require(ui.handleEvent(event, 640, 480), "New touch can press back");
+    event = finger(SDL_EVENT_FINGER_CANCELED, 33, 590, 440);
+    require(ui.handleEvent(event, 640, 480) && backs == 1, "Canceled button press does not navigate");
+    event = {};
+    event.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+    event.button.button = SDL_BUTTON_LEFT;
+    event.button.which = SDL_TOUCH_MOUSEID;
+    event.button.x = 590;
+    event.button.y = 400;
+    require(!ui.handleEvent(event, 640, 480) && backs == 1, "Synthetic mouse events cannot duplicate touches");
+}
+
+static void renderPreview(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
+    SDL_SetRenderDrawColor(renderer, 40, 65, 48, 255);
+    SDL_RenderClear(renderer);
+    const char* names[] = {"IDLE", "WALK LEFT", "WALK RIGHT", "TAKEOFF", "RISING", "APEX", "FALLING", "LANDING"};
+    const double times[] = {0, 0.0625, 0.3125, 0.045, 0.18, 0.39, 0.61, 0.76};
+    for (int i = 0; i < 8; ++i) {
+        CharacterAnimation animation(renderer);
+        if (i >= 3) animation.jump();
+        animation.update(times[i], i == 1 ? -1.0f : i == 2 ? 1.0f : 0.0f, 0,
+                         (i == 1 || i == 2) ? static_cast<float>(times[i] * 96.0) : 0.0f);
+        SDL_SetRenderDrawColor(renderer, 65, 102, 66, 255);
+        SDL_FRect ground{static_cast<float>(i * 160 + 8), 212, 144, 4};
+        SDL_RenderFillRect(renderer, &ground);
+        animation.render(renderer, static_cast<float>(i * 160 + 16), 96, 4);
+        SDL_SetRenderDrawColor(renderer, 225, 235, 218, 255);
+        SDL_RenderDebugText(renderer, static_cast<float>(i * 160 + 12), 238, names[i]);
+    }
+    for (int i = 0; i < 8; ++i) {
+        CharacterAnimation animation(renderer);
+        animation.update(i * 0.0625, 1, 0, i == 0 ? 0.001f : i * 6.0f);
+        SDL_SetRenderDrawColor(renderer, 65, 102, 66, 255);
+        SDL_FRect ground{static_cast<float>(i * 160 + 8), 468, 144, 4};
+        SDL_RenderFillRect(renderer, &ground);
+        animation.render(renderer, static_cast<float>(i * 160 + 16), 352, 4);
+        SDL_SetRenderDrawColor(renderer, 225, 235, 218, 255);
+        char label[32];
+        std::snprintf(label, sizeof(label), "WALK FRAME %d", i + 1);
+        SDL_RenderDebugText(renderer, static_cast<float>(i * 160 + 12), 494, label);
+    }
+    SDL_RenderPresent(renderer);
+    require(IMG_SavePNG(surface, path), "Save animation preview");
+}
+
+int main(int argc, char** argv) {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    require(SDL_Init(SDL_INIT_VIDEO), "Initialize headless SDL");
+    SDL_Surface* surface = SDL_CreateSurface(1280, 512, SDL_PIXELFORMAT_RGBA32);
+    require(surface != nullptr, "Create test surface");
+    SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
+    require(renderer != nullptr, "Create software renderer");
+    checkWalkFrames(renderer);
+    checkJump(renderer);
+    checkMovement(renderer);
+    checkTouchControls(renderer);
+    if (argc > 1) renderPreview(renderer, surface, argv[1]);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroySurface(surface);
+    SDL_Quit();
+    std::puts("Character jump, movement and simultaneous touch controls passed.");
+}

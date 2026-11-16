@@ -1,129 +1,116 @@
 #pragma once
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <cmath>
 
 class VirtualJoystick {
 public:
-    explicit VirtualJoystick(float radius)
-        : radius(radius), centerX(0), centerY(0), currentX(0), currentY(0), active(false), fingerId(0) {}
+    explicit VirtualJoystick(float radius) : radius(radius) {}
 
-    // Positions the joystick dynamically in the bottom-left corner of the current window resolution
-    void updateLayout(float windowW, float windowH) {
-        float margin = 40.0f;
-        centerX = margin + radius;
-        centerY = windowH - margin - radius;
-        if (!active) {
-            currentX = centerX;
-            currentY = centerY;
-        }
+    void updateLayout([[maybe_unused]] float windowW, float windowH) {
+        centerX = 40.0f + radius;
+        centerY = windowH - 40.0f - radius;
+        if (!active) resetPosition();
     }
 
-    // Returns TRUE if the touch event is consumed by the joystick (blocks map drag)
+    // Capture only the pointer that started this gesture. A second finger can jump.
     bool handleEvent(const SDL_Event& event, float windowW, float windowH) {
-        float touchX = 0.0f;
-        float touchY = 0.0f;
-        bool isTouchAction = false;
-        bool isReleaseAction = false;
-
-        // Support both Mobile Touch Events and Desktop Mouse Events for testing
-        if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_FINGER_MOTION) {
-            touchX = event.tfinger.x * windowW;
-            touchY = event.tfinger.y * windowH;
-            isTouchAction = true;
-            fingerId = event.tfinger.fingerID;
+        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
+            release();
+            return false;
         }
-        else if (event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED) {
-            if (event.tfinger.fingerID == fingerId) {
-                isReleaseAction = true;
-            }
-        }
-        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_MOTION) {
-            touchX = event.button.x;
-            touchY = event.button.y;
-            isTouchAction = true;
-        }
-        else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-            isReleaseAction = true;
-        }
-
-        if (isTouchAction) {
-            float dx = touchX - centerX;
-            float dy = touchY - centerY;
-            float dist = std::sqrt(dx * dx + dy * dy);
-
-            if (!active) {
-                // Activate only if the click/tap starts near the base
-                if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                    if (dist <= radius * 1.5f) {
-                        active = true;
-                        updatePosition(touchX, touchY);
-                        return true;
-                    }
+        switch (event.type) {
+            case SDL_EVENT_FINGER_DOWN:
+                if (!active && nearBase(event.tfinger.x * windowW, event.tfinger.y * windowH)) {
+                    active = true;
+                    touch = true;
+                    fingerId = event.tfinger.fingerID;
+                    updatePosition(event.tfinger.x * windowW, event.tfinger.y * windowH);
+                    return true;
                 }
-            } else {
-                updatePosition(touchX, touchY);
-                return true;
-            }
+                break;
+            case SDL_EVENT_FINGER_MOTION:
+                if (active && touch && event.tfinger.fingerID == fingerId) {
+                    updatePosition(event.tfinger.x * windowW, event.tfinger.y * windowH);
+                    return true;
+                }
+                break;
+            case SDL_EVENT_FINGER_UP:
+            case SDL_EVENT_FINGER_CANCELED:
+                if (active && touch && event.tfinger.fingerID == fingerId) {
+                    release();
+                    return true;
+                }
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                if (event.button.which != SDL_TOUCH_MOUSEID && event.button.button == SDL_BUTTON_LEFT
+                    && !active && nearBase(event.button.x, event.button.y)) {
+                    active = true;
+                    touch = false;
+                    updatePosition(event.button.x, event.button.y);
+                    return true;
+                }
+                break;
+            case SDL_EVENT_MOUSE_MOTION:
+                if (active && !touch && event.motion.which != SDL_TOUCH_MOUSEID) {
+                    updatePosition(event.motion.x, event.motion.y);
+                    return true;
+                }
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+                if (active && !touch && event.button.which != SDL_TOUCH_MOUSEID
+                    && event.button.button == SDL_BUTTON_LEFT) {
+                    release();
+                    return true;
+                }
+                break;
+            default: break;
         }
-        else if (isReleaseAction && active) {
-            active = false;
-            currentX = centerX;
-            currentY = centerY;
-            return true;
-        }
-
-        return active; // Keep consuming events while active
+        return false;
     }
 
     void getDirection(float& outX, float& outY) const {
-        if (!active) {
-            outX = 0.0f;
-            outY = 0.0f;
-            return;
-        }
-        float dx = currentX - centerX;
-        float dy = currentY - centerY;
-        float dist = std::sqrt(dx * dx + dy * dy);
-        if (dist == 0.0f) {
-            outX = 0.0f;
-            outY = 0.0f;
+        const float dx = currentX - centerX;
+        const float dy = currentY - centerY;
+        const float distance = std::hypot(dx, dy);
+        constexpr float deadZone = 0.12f;
+        if (!active || distance < radius * deadZone) {
+            outX = outY = 0.0f;
         } else {
-            outX = dx / radius;
-            outY = dy / radius;
+            const float amount = (distance / radius - deadZone) / (1.0f - deadZone);
+            outX = dx / distance * amount;
+            outY = dy / distance * amount;
         }
     }
 
     void render(SDL_Renderer* renderer) const {
-        // Draw Outer Joystick Base (Transparent Gray Square)
-        SDL_FRect baseRect = { centerX - radius, centerY - radius, radius * 2.0f, radius * 2.0f };
+        SDL_FRect baseRect{centerX - radius, centerY - radius, radius * 2.0f, radius * 2.0f};
         SDL_SetRenderDrawColor(renderer, 150, 150, 150, 80);
         SDL_RenderFillRect(renderer, &baseRect);
-
-        // Draw Inner Joystick Knob (Solid White Square)
-        float knobRadius = radius * 0.4f;
-        SDL_FRect knobRect = { currentX - knobRadius, currentY - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f };
+        const float knobRadius = radius * 0.4f;
+        SDL_FRect knobRect{currentX - knobRadius, currentY - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f};
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 180);
         SDL_RenderFillRect(renderer, &knobRect);
     }
 
 private:
-    void updatePosition(float touchX, float touchY) {
-        float dx = touchX - centerX;
-        float dy = touchY - centerY;
-        float dist = std::sqrt(dx * dx + dy * dy);
-
-        if (dist <= radius) {
-            currentX = touchX;
-            currentY = touchY;
-        } else {
-            currentX = centerX + (dx / dist) * radius;
-            currentY = centerY + (dy / dist) * radius;
-        }
-    }
-
     float radius;
-    float centerX, centerY;
-    float currentX, currentY;
-    bool active;
-    SDL_FingerID fingerId;
+    float centerX = 0, centerY = 0;
+    float currentX = 0, currentY = 0;
+    bool active = false;
+    bool touch = false;
+    SDL_FingerID fingerId = 0;
+
+    void resetPosition() { currentX = centerX; currentY = centerY; }
+    void release() { active = false; resetPosition(); }
+    bool nearBase(float x, float y) const {
+        return std::hypot(x - centerX, y - centerY) <= radius * 1.5f;
+    }
+    void updatePosition(float x, float y) {
+        const float dx = x - centerX;
+        const float dy = y - centerY;
+        const float divisor = std::max(1.0f, std::hypot(dx, dy) / radius);
+        currentX = centerX + dx / divisor;
+        currentY = centerY + dy / divisor;
+    }
 };

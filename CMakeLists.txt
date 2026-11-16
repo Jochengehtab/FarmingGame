@@ -76,7 +76,7 @@ set(SOURCES
         src/game/core/types.h
         src/engine/view/camera.h
         src/engine/ui/ui_manager.h
-        src/engine/view/idle_animation.h
+        src/engine/view/character_animation.h
         src/engine/input/keyboard.h
         src/game/view/forest.h
         src/game/model/tile_model.h
@@ -172,11 +172,33 @@ if(APPLE)
     endforeach()
 
 elseif(WIN32 OR LINUX)
-    # Windows/Linux: Copy the assets folder into the build target folder on compile
-    add_custom_command(TARGET FarmingGame POST_BUILD
+    # Refresh artwork even when a build only changes PNGs and does not relink.
+    add_custom_target(FarmingGameAssets ALL
             COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${ASSETS_DIR}"
             "$<TARGET_FILE_DIR:FarmingGame>/assets"
             COMMENT "Deploying assets to build output directory..."
     )
+    add_dependencies(FarmingGame FarmingGameAssets)
+endif()
+
+# The animation and multitouch checks run with SDL's headless software renderer.
+include(CTest)
+if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    add_executable(character_animation_tests
+            tests/character_animation_tests.cpp
+            src/game/model/entities/player.cpp
+    )
+    target_include_directories(character_animation_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_link_libraries(character_animation_tests PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
+    add_custom_command(TARGET character_animation_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${ASSETS_DIR}" "$<TARGET_FILE_DIR:character_animation_tests>/assets"
+    )
+    add_test(NAME character_animation COMMAND character_animation_tests)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME character_pixel_source
+                COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_character_sprites.py" --check)
+    endif()
 endif()

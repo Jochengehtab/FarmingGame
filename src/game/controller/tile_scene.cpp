@@ -19,6 +19,11 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
+    // Touches have their own controls; ignore SDL's duplicate mouse events here.
+    if (((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+         && event.button.which == SDL_TOUCH_MOUSEID)
+        || (event.type == SDL_EVENT_MOUSE_MOTION && event.motion.which == SDL_TOUCH_MOUSEID)) return;
+
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
@@ -66,30 +71,15 @@ void TileScene::handleEvent(SDL_Event& event) {
 
 void TileScene::update(const double dt) {
     keyboard.update();
-    player->handleInput(keyboard, dt);
+    player->handleInput(keyboard);
 
 #if GAME_MOBILE
     float joyX, joyY;
     joystick.getDirection(joyX, joyY);
-    player->handleJoystick(joyX, joyY, dt);
+    player->handleJoystick(joyX, joyY);
 #endif
 
     player->update(dt);
-
-    // Detect if player is actively inputting movement
-    bool playerIsMoving = false;
-    const bool* state = SDL_GetKeyboardState(nullptr);
-    if (state[SDL_SCANCODE_W] || state[SDL_SCANCODE_S] ||
-        state[SDL_SCANCODE_A] || state[SDL_SCANCODE_D] ||
-        state[SDL_SCANCODE_UP] || state[SDL_SCANCODE_DOWN] ||
-        state[SDL_SCANCODE_LEFT] || state[SDL_SCANCODE_RIGHT]) {
-        playerIsMoving = true;
-    }
-#if GAME_MOBILE
-    if (joyX != 0.0f || joyY != 0.0f) {
-        playerIsMoving = true;
-    }
-#endif
 
     // If dragging or pinching is active, unlock the camera follow constraints
     if (mouse.isDragging() || mouse.isPinching()) {
@@ -97,7 +87,7 @@ void TileScene::update(const double dt) {
     }
 
     // Re-lock camera back onto player as soon as player inputs movement
-    if (playerIsMoving) {
+    if (player->isMoving()) {
         freeCam = false;
     }
 
@@ -133,10 +123,11 @@ void TileScene::render(const double fps) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
     tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
-    // Render the joystick overlay directly on top of the world
+    player->render(renderer, camera.zoom, camera.offsetX, camera.offsetY);
+    // Keep touch controls and buttons above the character.
 #if GAME_MOBILE
+    joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     joystick.render(renderer);
 #endif
     ui.render(fps);
-    player->render(renderer, camera.zoom, camera.offsetX, camera.offsetY);
 }

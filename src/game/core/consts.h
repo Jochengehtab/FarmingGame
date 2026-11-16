@@ -24,7 +24,7 @@ inline int idx(const int x, const int y) {
 }
 
 static constexpr float uiScale =
-#if defined(__ANDROID__) || defined(__IPHONEOS__) || defined(TARGET_OS_IPHONE)
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
 	2.2f;
 #else
 		1.0f;

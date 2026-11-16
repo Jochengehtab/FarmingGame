@@ -21,16 +21,18 @@ public:
     }
 
     [[nodiscard]] bool handleEvent(const SDL_Event& event, const int windowW, const int windowH) const {
-        bool consumed = false;
-
+        float verticalOffset = 0.0f;
         for (size_t i = 0; i < buttons.size(); ++i) {
-            if (buttons[i]->update(event, static_cast<float>(windowW), static_cast<float>(windowH))) {
-                if (callbacks[i]) callbacks[i]();
-                consumed = true;
+            const auto result = buttons[i]->update(event, static_cast<float>(windowW),
+                                                   static_cast<float>(windowH), verticalOffset);
+            verticalOffset += buttons[i]->getHeight() + 12.0f * uiScale;
+            if (result.clicked && callbacks[i]) {
+                callbacks[i]();
+                return true;
             }
+            if (result.consumed) return true;
         }
-
-        return consumed;
+        return false;
     }
 
     void render(const double fps) {
@@ -39,8 +41,10 @@ public:
         SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
         // Position all buttons according to the current screen size before drawing
+        float verticalOffset = 0.0f;
         for (const auto& btn : buttons) {
-            btn->layout(static_cast<float>(winW), static_cast<float>(winH));
+            btn->layout(static_cast<float>(winW), static_cast<float>(winH), verticalOffset);
+            verticalOffset += btn->getHeight() + 12.0f * uiScale;
         }
 
         // Draw all buttons

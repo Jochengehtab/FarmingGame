@@ -11,7 +11,7 @@
 #include "engine/ui/ui_manager.h"
 
 // The joystick should only show on mobile platforms so we define this macro
-#if defined(__ANDROID__) || defined(__IPHONEOS__) || defined(TARGET_OS_IPHONE)
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
 #define GAME_MOBILE 1
 #else
 #define GAME_MOBILE 0

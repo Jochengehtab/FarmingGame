@@ -1,41 +1,42 @@
 #include "player.h"
-#include "game/core/consts.h"
+#include <algorithm>
+#include <cmath>
 
-Player::Player(SDL_Renderer* renderer)
-    : x(100.0f),
-      y(100.0f),
-      speed(200.0f),
-      idleAnim(renderer, {
-          getAssetPath("assets/character0_idle.png"),
-          getAssetPath("assets/character1_idle.png"),
-          getAssetPath("assets/character2_idle.png"),
-          getAssetPath("assets/character3_idle.png")
-      }, 0.25)
-{}
+Player::Player(SDL_Renderer* renderer) : animation(renderer) {}
 
-void Player::handleInput(const Keyboard& keyboard, const double dt) {
-    if (keyboard.isKeyPressed(SDL_SCANCODE_W)) y -= speed * dt;
-    if (keyboard.isKeyPressed(SDL_SCANCODE_S)) y += speed * dt;
-    if (keyboard.isKeyPressed(SDL_SCANCODE_A)) x -= speed * dt;
-    if (keyboard.isKeyPressed(SDL_SCANCODE_D)) x += speed * dt;
+void Player::handleInput(const Keyboard& keyboard) {
+    inputX = static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_D) || keyboard.isKeyPressed(SDL_SCANCODE_RIGHT))
+           - static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_A) || keyboard.isKeyPressed(SDL_SCANCODE_LEFT));
+    inputY = static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_S) || keyboard.isKeyPressed(SDL_SCANCODE_DOWN))
+           - static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_W) || keyboard.isKeyPressed(SDL_SCANCODE_UP));
+    const bool pressed = keyboard.isKeyPressed(SDL_SCANCODE_SPACE);
+    if (pressed && !jumpHeld) jump();
+    jumpHeld = pressed;
+}
+
+void Player::handleJoystick(float joyX, float joyY) {
+    inputX += joyX;
+    inputY += joyY;
+}
+
+void Player::jump() {
+    animation.jump();
 }
 
 void Player::update(const double dt) {
-    idleAnim.update(dt);
+    // Combine keyboard and touch input, keeping diagonals at the same walking speed.
+    const float length = std::hypot(inputX, inputY);
+    const float divisor = std::max(1.0f, length);
+    const float dx = inputX / divisor;
+    const float dy = inputY / divisor;
+    moving = length > 0.01f;
+    const float elapsed = static_cast<float>(std::max(0.0, dt));
+    x += dx * speed * elapsed;
+    y += dy * speed * elapsed;
+    animation.update(dt, dx, dy, std::hypot(dx, dy) * speed * elapsed);
+    inputX = inputY = 0.0f;
 }
 
 void Player::render(SDL_Renderer* renderer, const float zoom, const float offsetX, const float offsetY) const {
-    // Transform world coordinates to screen coordinates
-    const float screenX = (x * zoom) + offsetX;
-    const float screenY = (y * zoom) + offsetY;
-
-    // Multiply the player's base scale (2.0f) by the camera zoom level
-    const float finalScale = 2.0f * zoom;
-
-    idleAnim.render(renderer, screenX, screenY, finalScale);
-}
-
-void Player::handleJoystick(float joyX, float joyY, double dt) {
-    x += joyX * speed * dt;
-    y += joyY * speed * dt;
+    animation.render(renderer, x * zoom + offsetX, y * zoom + offsetY, 2.0f * zoom);
 }

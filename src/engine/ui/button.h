@@ -2,94 +2,92 @@
 
 #include <SDL3/SDL.h>
 #include <string>
+#include <utility>
 #include "text.h"
+#include "game/core/consts.h"
 
 class Button {
 public:
-    Button(std::string label, const Text &textEngine)
-        : label(std::move(label)), textEngine(textEngine) {
+    struct EventResult { bool clicked = false; bool consumed = false; };
 
+    Button(std::string label, const Text& textEngine)
+        : label(std::move(label)), textEngine(textEngine) {
         padding = 10.0f * uiScale;
         margin = 20.0f * uiScale;
         int w, h;
         textEngine.measureBlock(this->label, w, h);
-
         width = static_cast<float>(w) + padding * 2.0f;
         height = static_cast<float>(h) + padding * 2.0f;
     }
 
-    // Positions the button relative to the window edges
-    void layout(const float windowW, const float windowH) {
+    float getHeight() const { return height; }
+
+    void layout(float windowW, float windowH, float verticalOffset = 0.0f) {
         x = windowW - width - margin;
-        y = windowH - height - margin;
+        y = windowH - height - margin - verticalOffset;
     }
 
-    // Returns true if clicked
-    bool update(const SDL_Event &event, const float windowW, const float windowH) {
-        // Position the button first
-        layout(windowW, windowH);
-
-        // Check for Click
+    EventResult update(const SDL_Event& event, float windowW, float windowH, float verticalOffset) {
+        layout(windowW, windowH, verticalOffset);
+        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
+            pressed = Pointer::None;
+            return {};
+        }
+        // SDL synthesizes mouse events for touches; handle each gesture only once.
+        if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+            && event.button.which == SDL_TOUCH_MOUSEID) return {};
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
-            if (isHovered(event.button.x, event.button.y)) {
-                // User started clicking on the button
-                isPressed = true;
-            } else {
-                // User clicked on the elsewhere
-                isPressed = false;
+            if (pressed == Pointer::None && isHovered(event.button.x, event.button.y)) {
+                pressed = Pointer::Mouse;
+                return {false, true};
             }
-        }
-
-        // Handle Mouse Up
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) {
-            // Check if we are releasing inside the button and we started clicking inside the button
-            const bool validClick = isPressed && isHovered(event.button.x, event.button.y);
-
-            // Reset state
-            isPressed = false;
-
-            if (validClick) {
-                return true;
+        } else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT
+                   && pressed == Pointer::Mouse) {
+            pressed = Pointer::None;
+            return {isHovered(event.button.x, event.button.y), true};
+        } else if (event.type == SDL_EVENT_MOUSE_MOTION && pressed == Pointer::Mouse) {
+            return {false, true};
+        } else if (event.type == SDL_EVENT_FINGER_DOWN && pressed == Pointer::None) {
+            if (isHovered(event.tfinger.x * windowW, event.tfinger.y * windowH)) {
+                pressed = Pointer::Touch;
+                fingerId = event.tfinger.fingerID;
+                return {false, true};
             }
+        } else if ((event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED
+                    || event.type == SDL_EVENT_FINGER_MOTION)
+                   && pressed == Pointer::Touch && event.tfinger.fingerID == fingerId) {
+            if (event.type == SDL_EVENT_FINGER_MOTION) return {false, true};
+            const bool clicked = event.type == SDL_EVENT_FINGER_UP
+                && isHovered(event.tfinger.x * windowW, event.tfinger.y * windowH);
+            pressed = Pointer::None;
+            return {clicked, true};
         }
-
-        return false;
+        return {};
     }
 
     void render() const {
         float mx, my;
-        // Get Mouse State
         const SDL_MouseButtonFlags mouseButtons = SDL_GetMouseState(&mx, &my);
-
-        // Check if we are dragging the mouse
+        const bool isPressed = pressed != Pointer::None;
         const bool isDraggingMap = (mouseButtons & SDL_BUTTON_LMASK) && !isPressed;
-
-        // Only highlight if hovering and not dragging
-        const bool hover = (isHovered(mx, my) && !isDraggingMap) || (isPressed && isHovered(mx, my));
-
-        SDL_Color bgCol;
-        if (isPressed && isHovered(mx, my)) {
-            bgCol = {30, 150, 30, 255};
-        } else if (hover) {
-            bgCol = {50, 200, 50, 255};
-        } else {
-            bgCol = {0, 0, 0, 200};
-        }
-
+        const bool hover = !isDraggingMap && isHovered(mx, my);
+        const SDL_Color bgCol = isPressed ? SDL_Color{30, 150, 30, 255}
+            : hover ? SDL_Color{50, 200, 50, 255} : SDL_Color{0, 0, 0, 200};
         textEngine.drawText(x + padding, y + padding, label, true, bgCol, static_cast<int>(padding));
     }
 
 private:
+    enum class Pointer { None, Mouse, Touch };
     std::string label;
-    const Text &textEngine;
+    const Text& textEngine;
     float x = 0, y = 0;
     float width = 0, height = 0;
-    bool isPressed = false;
-
     float padding = 10.0f;
-    float margin = 20.0f; // Distance from screen edge
+    float margin = 20.0f;
+    Pointer pressed = Pointer::None;
+    SDL_FingerID fingerId = 0;
 
-    [[nodiscard]] bool isHovered(const float mx, const float my) const {
+    bool isHovered(float mx, float my) const {
         return mx >= x && mx <= x + width && my >= y && my <= y + height;
     }
 };
