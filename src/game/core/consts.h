@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <SDL3/SDL.h>
 
 static constexpr int PIXEL_SIZE = 4;

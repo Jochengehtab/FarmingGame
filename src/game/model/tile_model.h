@@ -1,9 +1,11 @@
 #pragma once
 #include <unordered_map>
 #include <cstdint>
+#include <random>
+#include <vector>
 
 #include "engine/utils/PerlinNoise.hpp"
-#include "game/core/consts.h"
+#include "game/core/types.h"
 
 class TileModel {
 public:
@@ -18,7 +20,8 @@ public:
         WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.a) << 32);
         WORLD_SEED |= (static_cast<std::uint64_t>(selection.x) << 16);
         WORLD_SEED |= static_cast<std::uint64_t>(selection.y);
-        perlinNoise = siv::PerlinNoise{WORLD_SEED};
+        // Use a 64-bit engine so the color and coordinates both contribute on every platform.
+        perlinNoise = siv::PerlinNoise{std::mt19937_64{WORLD_SEED}};
     }
 
     Biome getBiome(const int x, const int y) {
