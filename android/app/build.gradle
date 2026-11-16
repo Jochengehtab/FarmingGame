@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "org.libsdl.app"
     compileSdkVersion 35
+    ndkVersion "27.0.12077973"
 
     defaultConfig {
         applicationId "org.libsdl.app"
@@ -33,7 +34,7 @@ android {
     externalNativeBuild {
         cmake {
             path "../../CMakeLists.txt"
-            version "3.24.0+"
+            version "3.31.6"
         }
     }
 

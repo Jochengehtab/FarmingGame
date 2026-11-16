@@ -110,6 +110,10 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          log-accepted-android-sdk-licenses: false
+          # Override the default package list: the legacy "tools" package was removed.
+          packages: platform-tools platforms;android-35 build-tools;34.0.0 ndk;27.0.12077973 cmake;3.31.6
 
       - name: Build Debug APK
         run: |
