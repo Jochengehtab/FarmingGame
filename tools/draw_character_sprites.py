@@ -18,6 +18,7 @@ SIZE = 32
 # Explicit editable pixel maps preserve the original silhouettes and color families.
 SOURCE = json.loads((Path(__file__).with_name('character_pixels.json')).read_text())
 PALETTE = {color: tuple(rgba) for color, rgba in SOURCE['palette'].items()}
+PALETTE.update({'u': (28, 105, 151, 255), 'v': (104, 195, 219, 255), 'f': (216, 239, 235, 255)})
 ORIGINAL_IDLE = [[list(row) for row in frame] for frame in SOURCE['idle']]
 
 # (ankle x, ankle y, knee x, knee y), eight deliberately drawn walking poses.
@@ -174,6 +175,81 @@ def frame(bob, near_leg, far_leg, near_arm, far_arm):
     return image
 
 
+# One complete paddle stroke, authored frame by frame in the same pixel material.
+SWIM_ARMS = (
+    ((24, 24), (27, 25)),  # extended glide, hands touching the surface
+    ((25, 25), (27, 26)),  # catch
+    ((24, 26), (26, 26)),  # outward sweep
+    ((22, 26), (23, 26)),  # pull
+    ((21, 25), (21, 27)),  # hands under chest
+    ((22, 24), (23, 26)),  # recover
+    ((24, 24), (25, 25)),  # reach
+    ((24, 24), (27, 25)),  # settle into glide
+)
+SWIM_FAR_ARMS = (
+    ((16, 24), (20, 25)),
+    ((15, 25), (18, 27)),
+    ((11, 26), (9, 27)),
+    ((10, 25), (8, 26)),
+    ((11, 24), (11, 26)),
+    ((13, 24), (14, 25)),
+    ((15, 24), (17, 25)),
+    ((16, 24), (20, 25)),
+)
+SWIM_BOB = (0, 0, 1, 1, 0, 0, -1, -1)
+
+
+def swim_frame(index):
+    image = canvas()
+    bob = SWIM_BOB[index]
+    # Draw the coat behind the head: this forward-leaning silhouette reads as
+    # swimming rather than an upright walk with the legs cut off.
+    original = without_original_arm(ORIGINAL_IDLE[0])
+    for y in range(15, 23):
+        for x, color in enumerate(original[y]):
+            if color == '.' or (y < 17 and color not in {'b', 'B', 'C', 's', 'c'}):
+                continue
+            target_y = y + 4 + bob
+            if target_y <= 26:
+                pixel(image, x - 1, target_y, color)
+    near = tuple((x, y + bob) for x, y in SWIM_ARMS[index])
+    far = tuple((x, y + bob) for x, y in SWIM_FAR_ARMS[index])
+    arm(image, (13, 23 + bob), *far)
+    arm(image, (21, 22 + bob), *near)
+    # Reflected water light catches the submerged lower edge of each glove.
+    for _, (wrist_x, wrist_y) in (near, far):
+        pixel(image, wrist_x - 1, wrist_y + 1, 'u')
+        pixel(image, wrist_x, wrist_y + 1, 'v')
+    # Shift the intact original head forward, with one-pixel breathing motion.
+    stamp(image, 2, 3 + bob, without_original_arm(ORIGINAL_IDLE[0][:17]))
+    # Small broken surface highlights replace the rigid blue bar under the sprite.
+    line(image, (8, 26), (11, 26), 'u')
+    line(image, (9, 27), (12, 27), 'v')
+    pixel(image, 10, 27, 'f')
+    line(image, (19, 26), (24, 26), 'u')
+    line(image, (20, 27), (23, 27), 'v')
+    pixel(image, 22, 27, 'f')
+    return image
+
+
+def water_entry_frame(stage):
+    if stage == 3:
+        return swim_frame(0)
+    # Three complete stepping poses sink into the surface without stretching.
+    pose = frame(0, LEG_POSES[stage], LEG_POSES[(stage + 4) % 8],
+                 ARMS[stage], FAR_ARMS[stage])
+    image = canvas()
+    for y, row in enumerate(pose):
+        for x, color in enumerate(row):
+            if color != '.' and y + stage <= 28:
+                pixel(image, x, y + stage, color)
+    if stage:
+        line(image, (11, 28), (22, 28), 'u')
+        line(image, (12, 28), (14, 28), 'v')
+        line(image, (19, 28), (21, 28), 'f')
+    return image
+
+
 def make_frames():
     frames = []
     for index, original in enumerate(ORIGINAL_IDLE):
@@ -195,11 +271,15 @@ def make_frames():
         frame(0, (22, 27, 21, 25), (13, 27, 14, 25), ((24, 19), (26, 20)), ((8, 19), (6, 20))),
         frame(2, (23, 28, 24, 26), (12, 28, 11, 26), ((24, 21), (25, 23)), ((11, 21), (10, 23))),
     ])
+    frames.extend(swim_frame(index) for index in range(8))
+    entry = [water_entry_frame(stage) for stage in range(4)]
+    frames.extend(entry)
+    frames.extend([row[:] for row in image] for image in reversed(entry))
     return frames
 
 
 def atlas_for(frames):
-    atlas = canvas(128, 128)
+    atlas = canvas(128, 256)
     for i, image in enumerate(frames):
         for y, row in enumerate(image):
             for x, color in enumerate(row):
@@ -222,8 +302,8 @@ def png_bytes(image, scale=1, background=None):
 
 
 def validate(frames):
-    if len(frames) != 16:
-        raise ValueError('Expected 16 poses')
+    if len(frames) != 32:
+        raise ValueError('Expected 32 poses')
     for index, image in enumerate(frames):
         opaque = {(x, y) for y, row in enumerate(image) for x, color in enumerate(row) if color != '.'}
         # Every pose is one connected figure, including diagonal pixel contacts.
@@ -262,6 +342,11 @@ def validate(frames):
             for x, color in enumerate(row):
                 if color != '.' and frames[index][y][x] != color:
                     raise ValueError(f'Original head changed in idle pose {index}')
+    for index in range(16, 24):
+        for y, row in enumerate(without_original_arm(ORIGINAL_IDLE[0][:17])):
+            for x, color in enumerate(row):
+                if color != '.' and frames[index][y + 3 + SWIM_BOB[index - 16]][x + 2] != color:
+                    raise ValueError(f'Original head changed in swim pose {index}')
     if len(set(IDLE_FAR_ARMS)) < 3:
         raise ValueError('Idle arm must have distinct relaxed poses')
     if len({tuple(tuple(row) for row in f) for f in frames[4:12]}) != 8:
@@ -282,17 +367,17 @@ def main():
     if args.check:
         if not args.output.exists() or args.output.read_bytes() != data:
             parser.error(f'{args.output} does not match the pixel source; regenerate it')
-        print('Pixel atlas is reproducible; all 16 poses are connected and within their cells.')
+        print('Pixel atlas is reproducible; all 32 poses are connected and within their cells.')
     else:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(data)
-        print(f'Wrote {args.output}: 128x128 RGBA, 16 native 32x32 frames, {len(PALETTE) - 1} opaque colors.')
+        print(f'Wrote {args.output}: 128x256 RGBA, 32 native 32x32 frames, {len(PALETTE) - 1} opaque colors.')
     if args.frames_dir:
         args.frames_dir.mkdir(parents=True, exist_ok=True)
         for index, image in enumerate(frames):
             (args.frames_dir / f'frame-{index:02}.png').write_bytes(png_bytes(image))
             (args.frames_dir / f'frame-{index:02}-8x.png').write_bytes(png_bytes(image, scale=8, background=(238, 240, 237, 255)))
-        print(f'Wrote 16 individual native frames and previews to {args.frames_dir}')
+        print(f'Wrote 32 individual native frames and previews to {args.frames_dir}')
     if args.preview:
         args.preview.parent.mkdir(parents=True, exist_ok=True)
         args.preview.write_bytes(png_bytes(atlas, scale=6, background=(238, 240, 237, 255)))

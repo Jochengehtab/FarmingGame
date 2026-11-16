@@ -187,6 +187,7 @@ include(CTest)
 if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     add_executable(character_animation_tests
             tests/character_animation_tests.cpp
+            tests/world_movement_tests.cpp
             src/game/model/entities/player.cpp
     )
     target_include_directories(character_animation_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

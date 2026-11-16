@@ -1,8 +1,8 @@
 # Character pixel animations
 
 The sprite atlas is drawn by `tools/draw_character_sprites.py` using the Python
-standard library. It contains sixteen **native 32×32** frames in a 128×128 PNG,
-with **18 opaque colors** from the original character and transparent empty pixels.
+standard library. It contains thirty-two **native 32×32** frames in a 128×256 PNG,
+with **18 original character colors plus 3 water colors** and transparent empty pixels.
 There is no image-generation service, image scaling, smoothing or antialiasing.
 
 The editable pixel source is `tools/character_pixels.json`. Each letter represents
@@ -49,6 +49,9 @@ limited palette, binary transparency and the original head silhouettes.
 | 13 | Rising, raised arms and tucked feet |
 | 14 | Falling, extended legs |
 | 15 | Landing, bent knees |
+| 16–23 | Swimming: glide, catch, pull and recovery, with submerged legs |
+| 24–27 | Enter water: progressively submerge the stepping pose |
+| 28–31 | Leave water: rise and step back onto land |
 
 All frames face **right**; leftward travel mirrors a complete frame. During the
 stance phase a planted foot moves back three source pixels per frame. At the
@@ -63,3 +66,45 @@ at 8× on a neutral background. Review those frames in sequence before packing
 them into a release: head shape, consistent arm material and glove highlights,
 fixed shoulder locations, and both arms remaining visible. The generator checks
 that each idle and walking glove retains the same dark highlight, as well as connectivity.
+
+## Swimming and terrain
+
+Swimming retains the same hat, visor and dark arm material. The intact head leans
+two pixels forward over the lowered coat, with one-pixel breathing motion. Legs
+remain submerged. Eight poses distinguish extended glide, catch, sweep, pull and
+recovery; the glide phases last longer than the pull. One stroke covers 48 world
+units; a stationary swimmer holds its resting pose. Broken surface highlights
+and reflected light along submerged gloves replace a flat blue waterline bar.
+Shadow rendering is disabled on water and during shore transitions.
+
+Crossing a shore triggers a 0.24-second entry or exit clip. The first pose retains
+the previous complete frame, then the legs progressively submerge or reappear.
+The clip finishes even if input is released, and does not restart while the
+character remains in the same terrain. Entering water while moving produces one
+small splash; spawning or teleporting into water does not trigger an entry burst.
+
+The player checks terrain at its foot point (sprite origin + 32,58), using the
+same isometric projection as the rendered diamonds. Map edges keep a 0.22-tile
+inset for the foot collider. Rocks block a small foot footprint; movement uses
+steps of at most four world units and slides along obstacles. Both shallow and
+deep water are traversable, at 52 rather than 96 world units per second. A jump
+over water completes its landing before switching to swimming.
+
+The bounded particle pool emits a surface ripple and small foam clusters per
+eight world units of actual water movement. Droplet arcs accompany the catch and
+pull; gliding leaves a quieter wake. Falling droplets settle into expanding,
+flattened ripple arcs, carrying elapsed time across the impact. Ripples render
+behind the swimmer; foam and droplets render in front of the waterline. Input
+alone, blocked movement and standing in water do not emit new effects. Existing
+effects remain in world space and expire in under a second.
+The gameplay tests cover all four borders, rock collisions, both shore transitions,
+slower swimming, and emission/expiry while moving or standing still.
+
+### Online motion and effect references
+
+- [Craftpix / Free Swimming Characters Animation](https://free-game-assets.itch.io/free-swimming-characters-animation-pixel-art): viewed the animated examples as a reference for extension, pull and recovery.
+- [Saint11 / Water tutorial](https://saint11.art/blog/pixel-art-tutorials/): individually animated ripple chunks and foam informed the small surface shapes.
+- [SLYNYRD / Pixelblog 10: Water in Motion](https://www.slynyrd.com/blog/2018/10/12/pixelblog-10-water-in-motion): oval-based surface movement informed the flattened expanding arcs.
+
+These are visual references. All game frames and effects are drawn in the local
+pixel script and renderer; no external sprite artwork was copied into the game.

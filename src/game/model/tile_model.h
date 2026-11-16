@@ -1,4 +1,6 @@
 #pragma once
+#include <algorithm>
+#include <cmath>
 #include <unordered_map>
 #include <cstdint>
 #include <random>
@@ -25,6 +27,7 @@ public:
     }
 
     Biome getBiome(const int x, const int y) {
+        if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return Biome::ROCK;
         const int cx = x / TILE_CHUNK_SIZE;
         const int cy = y / TILE_CHUNK_SIZE;
 
@@ -61,7 +64,43 @@ public:
 
     bool isSolid(const int x, const int y) {
         const Biome b = getBiome(x, y);
-        return b == Biome::ROCK || b == Biome::DEEP_WATER || b == Biome::SHALLOW_WATER;
+        return b == Biome::ROCK;
+    }
+
+    static bool isWaterBiome(Biome biome) {
+        return biome == Biome::DEEP_WATER || biome == Biome::SHALLOW_WATER;
+    }
+
+    // Integer map coordinates are the centers of the rendered isometric diamonds.
+    static SDL_FPoint worldToTile(float x, float y) {
+        return {x / TILE_WIDTH + y / TILE_HEIGHT, y / TILE_HEIGHT - x / TILE_WIDTH};
+    }
+
+    static SDL_FPoint tileToWorld(float x, float y) {
+        return {(x - y) * (TILE_WIDTH * 0.5f), (x + y) * (TILE_HEIGHT * 0.5f)};
+    }
+
+    static SDL_FPoint clampWorldFoot(SDL_FPoint foot) {
+        auto tile = worldToTile(foot.x, foot.y);
+        // Leave room for the foot collider at every edge of the diamond-shaped map.
+        constexpr float inset = 0.22f;
+        tile.x = std::clamp(tile.x, -0.5f + inset, TILE_SIZE - 0.5f - inset);
+        tile.y = std::clamp(tile.y, -0.5f + inset, TILE_SIZE - 0.5f - inset);
+        return tileToWorld(tile.x, tile.y);
+    }
+
+    Biome getBiomeAtWorld(float x, float y) {
+        const auto tile = worldToTile(x, y);
+        return getBiome(static_cast<int>(std::floor(tile.x + 0.5f)),
+                        static_cast<int>(std::floor(tile.y + 0.5f)));
+    }
+
+    bool canOccupy(SDL_FPoint foot) {
+        // Water is traversable; a small foot collider keeps the body clear of rocks.
+        for (const auto offset : {SDL_FPoint{0, 0}, {5, 0}, {-5, 0}, {0, 3}, {0, -3}}) {
+            if (getBiomeAtWorld(foot.x + offset.x, foot.y + offset.y) == Biome::ROCK) return false;
+        }
+        return true;
     }
 private:
     Selection selection{};

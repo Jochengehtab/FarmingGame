@@ -15,7 +15,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         // Switch back to the overworld view
         sceneManager.setScene(std::make_unique<WorldScene>(renderer, sceneManager));
     });
-    player = std::make_unique<Player>(renderer);
+    player = std::make_unique<Player>(renderer, &tileModel);
 }
 
 void TileScene::handleEvent(SDL_Event& event) {

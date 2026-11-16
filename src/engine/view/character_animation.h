@@ -7,7 +7,7 @@
 #include <cmath>
 #include "game/core/consts.h"
 
-// Whole-frame animation: 4 idle, 8 right-facing walk and 4 jump poses in a 4x4 atlas.
+// Whole-frame animation: 4 idle, 8 right-facing walk and 4 jump, 8 swim and 8 shore-transition poses in a 4x8 atlas.
 class CharacterAnimation {
 public:
     explicit CharacterAnimation(SDL_Renderer* renderer) {
@@ -41,7 +41,8 @@ public:
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
 
     void jump() {
-        if (jumpStage == JumpStage::Grounded) {
+        if (!swimming && jumpStage == JumpStage::Grounded) {
+            waterTransition = WaterTransition::None;
             jumpStage = JumpStage::Anticipation;
             jumpTime = 0.0;
             walkDistance = 0.0;
@@ -50,8 +51,37 @@ public:
 
     // One cycle covers two footsteps, matched to the character's rendered stride.
     static constexpr float walkCycleDistance = 48.0f;
+    static constexpr float swimCycleDistance = 48.0f;
+    void setSwimming(bool value, bool animateTransition = false) {
+        if (swimming == value) return;
+        transitionFirstFrame = getFrameIndex();
+        swimming = value;
+        waterTransition = animateTransition
+            ? (value ? WaterTransition::Entering : WaterTransition::Leaving) : WaterTransition::None;
+        waterTransitionTime = 0.0;
+        walkDistance = 0.0;
+        if (swimming) {
+            jumpStage = JumpStage::Grounded;
+            jumpTime = 0.0;
+        }
+    }
     [[nodiscard]] bool isFacingLeft() const { return facingLeft; }
     [[nodiscard]] int getFrameIndex() const {
+        if (waterTransition != WaterTransition::None) {
+            const int frame = std::min(3, static_cast<int>(waterTransitionTime / 0.06));
+            if (!frame) return transitionFirstFrame;
+            return (waterTransition == WaterTransition::Entering ? 24 : 28) + frame;
+        }
+        if (swimming) {
+            if (!walking) return 16;
+            // Hold the glide longer and let the catch/pull move through faster.
+            constexpr std::array<float, 8> ends{0.20f, 0.30f, 0.40f, 0.50f, 0.60f, 0.70f, 0.82f, 1.0f};
+            const float phase = static_cast<float>(walkDistance / swimCycleDistance);
+            for (size_t frame = 0; frame < ends.size(); ++frame) {
+                if (phase < ends[frame]) return 16 + static_cast<int>(frame);
+            }
+            return 16;
+        }
         switch (jumpStage) {
             case JumpStage::Anticipation: return 12;
             case JumpStage::Airborne: return jumpTime < flightDuration * 0.5 ? 13 : 14;
@@ -73,13 +103,17 @@ public:
     void update(double dt, float movementX, float movementY, float distanceTravelled) {
         dt = std::max(0.0, dt);
         idleTime = std::fmod(idleTime + dt, 1.0);
+        if (waterTransition != WaterTransition::None) {
+            waterTransitionTime += dt;
+            if (waterTransitionTime >= 0.24) waterTransition = WaterTransition::None;
+        }
         const float amount = std::hypot(movementX, movementY);
         walking = amount > 0.01f && distanceTravelled > 0.0f;
         if (std::abs(movementX) > 0.01f) facingLeft = movementX < 0.0f;
         if (walking && jumpStage == JumpStage::Grounded) {
             // Advance by actual ground distance, so slow analog input and diagonals
             // keep the same relationship between footsteps and travel.
-            walkDistance = std::fmod(walkDistance + distanceTravelled, walkCycleDistance);
+            walkDistance = std::fmod(walkDistance + distanceTravelled, swimming ? swimCycleDistance : walkCycleDistance);
         } else {
             walkDistance = 0.0;
         }
@@ -106,7 +140,7 @@ public:
     void render(SDL_Renderer* renderer, float x, float y, float scale) const {
         if (scale <= 0.0f) return;
         const float height = getJumpHeight();
-        renderShadow(renderer, x + 16.0f * scale, y + 29.0f * scale, scale, height);
+        if (!swimming && waterTransition == WaterTransition::None) renderShadow(renderer, x + 16.0f * scale, y + 29.0f * scale, scale, height);
 
         // All cells are rendered intact, at the same size. Only the jump trajectory
         // offsets the whole character; poses already contain their own body motion.
@@ -115,7 +149,7 @@ public:
         if (atlas) {
             const int frame = getFrameIndex();
             const float cellWidth = atlasWidth / 4.0f;
-            const float cellHeight = atlasHeight / 4.0f;
+            const float cellHeight = atlasHeight / 8.0f;
             const SDL_FRect source{(frame % 4) * cellWidth, (frame / 4) * cellHeight,
                                    cellWidth, cellHeight};
             SDL_RenderTextureRotated(renderer, atlas, &source, &dest, 0.0, nullptr, flip);
@@ -132,6 +166,10 @@ public:
 
 private:
     enum class JumpStage { Grounded, Anticipation, Airborne, Landing };
+    enum class WaterTransition { None, Entering, Leaving };
+    WaterTransition waterTransition = WaterTransition::None;
+    double waterTransitionTime = 0.0;
+    int transitionFirstFrame = 0;
     static constexpr double pi = 3.14159265358979323846;
     static constexpr double anticipationDuration = 0.09;
     static constexpr double flightDuration = 0.60;
@@ -145,6 +183,7 @@ private:
     double walkDistance = 0.0;
     double jumpTime = 0.0;
     bool walking = false;
+    bool swimming = false;
     bool facingLeft = false;
     JumpStage jumpStage = JumpStage::Grounded;
 

@@ -9,6 +9,7 @@
 #include "game/model/entities/player.h"
 
 uint32_t g_glyphRectsDrawn = 0;
+void checkWorldMovement(SDL_Renderer* renderer);
 
 static void require(bool condition, const char* message) {
     if (!condition) {
@@ -28,8 +29,8 @@ static SDL_Event finger(Uint32 type, SDL_FingerID id, float x, float y) {
 
 static void checkWalkFrames(SDL_Renderer* renderer) {
     SDL_Surface* atlas = IMG_Load(getAssetPath("assets/character_animation.png").c_str());
-    require(atlas != nullptr && atlas->w == 128 && atlas->h == 128,
-            "Atlas has sixteen native 32x32 frames");
+    require(atlas != nullptr && atlas->w == 128 && atlas->h == 256,
+            "Atlas has thirty-two native 32x32 frames");
     Uint8 r, g, b, a;
     require(SDL_ReadSurfacePixel(atlas, 0, 0, &r, &g, &b, &a) && a == 0, "Atlas background is transparent");
     std::set<Uint32> colors;
@@ -41,7 +42,7 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
                           | (static_cast<Uint32>(b) << 8) | a);
         }
     }
-    require(colors.size() <= 19, "Atlas uses the eighteen original color swatches plus transparency");
+    require(colors.size() <= 22, "Atlas uses the original colors and three water swatches plus transparency");
     // Preserve the original head and visor while allowing the added second arm.
     for (int frame = 0; frame < 4; ++frame) {
         const auto path = getAssetPath("assets/character" + std::to_string(frame) + "_idle.png");
@@ -82,6 +83,32 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
     for (int i = 0; i < 4; ++i) fine.update(0.0625, 0.25f, 0, 1.5f);
     coarse.update(0.25, 1, 0, 6);
     require(fine.getFrameIndex() == coarse.getFrameIndex(), "Footstep cadence depends on actual distance, not input strength");
+    coarse.setSwimming(true);
+    const float swimPhases[] = {0.10f, 0.25f, 0.35f, 0.45f, 0.55f, 0.65f, 0.76f, 0.91f};
+    float previous = 0;
+    for (int i = 0; i < 8; ++i) {
+        coarse.update(0.1, 1, 0, (swimPhases[i] - previous) * CharacterAnimation::swimCycleDistance);
+        require(coarse.getFrameIndex() == 16 + i, "Swimming follows glide, catch, pull and recovery poses");
+        previous = swimPhases[i];
+    }
+    coarse.jump();
+    require(!coarse.isJumping(), "Swimming cannot start a jump");
+    coarse.update(0.2, 0, 0, 0);
+    require(coarse.getFrameIndex() == 16, "Stationary swimmer stops paddling");
+    coarse.setSwimming(false);
+    require(coarse.getFrameIndex() < 4, "Leaving water restores land animation");
+    coarse.setSwimming(true, true);
+    coarse.update(0.07, 1, 0, 3);
+    require(coarse.getFrameIndex() == 25, "Entering water progressively submerges the stepping pose");
+    coarse.update(0.07, 1, 0, 3);
+    require(coarse.getFrameIndex() == 26, "Water entry advances without restarting");
+    coarse.update(0.12, 0, 0, 0);
+    require(coarse.getFrameIndex() == 16, "Entry settles into idle swimming even when movement stops");
+    coarse.setSwimming(false, true);
+    coarse.update(0.07, 1, 0, 3);
+    require(coarse.getFrameIndex() == 29, "Leaving water plays the rising stepping pose");
+    coarse.update(0.20, 1, 0, 12);
+    require(coarse.getFrameIndex() >= 4 && coarse.getFrameIndex() < 12, "Leaving water returns to the walk cycle");
 }
 
 static void checkJump(SDL_Renderer* renderer) {
@@ -214,6 +241,7 @@ int main(int argc, char** argv) {
     checkWalkFrames(renderer);
     checkJump(renderer);
     checkMovement(renderer);
+    checkWorldMovement(renderer);
     checkTouchControls(renderer);
     if (argc > 1) renderPreview(renderer, surface, argv[1]);
     SDL_DestroyRenderer(renderer);
