@@ -59,6 +59,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
 
 void WorldScene::update(double dt) {
     keyboard.update();
+    worldView.update(dt);
 }
 
 void WorldScene::render(double fps) {

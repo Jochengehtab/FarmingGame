@@ -80,6 +80,7 @@ void TileScene::update(const double dt) {
 #endif
 
     player->update(dt);
+    tileRenderer.update(dt);
 
     // If dragging or pinching is active, unlock the camera follow constraints
     if (mouse.isDragging() || mouse.isPinching()) {
@@ -97,8 +98,9 @@ void TileScene::update(const double dt) {
         SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
         // Get the player's active screen coordinates
-        const float screenX = (player->getX() * camera.zoom) + camera.offsetX;
-        const float screenY = (player->getY() * camera.zoom) + camera.offsetY;
+        const auto visual = player->getVisualPosition();
+        const float screenX = visual.x * camera.zoom + camera.offsetX;
+        const float screenY = visual.y * camera.zoom + camera.offsetY;
 
         // Define the border boundary thresholds (10% of screen size)
         const float marginX = static_cast<float>(winW) * 0.10f;

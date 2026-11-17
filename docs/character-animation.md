@@ -2,7 +2,7 @@
 
 The sprite atlas is drawn by `tools/draw_character_sprites.py` using the Python
 standard library. It contains thirty-two **native 32×32** frames in a 128×256 PNG,
-with **18 original character colors plus 3 water colors** and transparent empty pixels.
+with **18 original character colors** and transparent empty pixels.
 There is no image-generation service, image scaling, smoothing or antialiasing.
 
 The editable pixel source is `tools/character_pixels.json`. Each letter represents
@@ -73,14 +73,18 @@ Swimming retains the same hat, visor and dark arm material. The intact head lean
 two pixels forward over the lowered coat, with one-pixel breathing motion. Legs
 remain submerged. Eight poses distinguish extended glide, catch, sweep, pull and
 recovery; the glide phases last longer than the pull. One stroke covers 48 world
-units; a stationary swimmer holds its resting pose. Broken surface highlights
-and reflected light along submerged gloves replace a flat blue waterline bar.
+units; a stationary swimmer holds its resting pose. The atlas contains no fixed
+blue waterlines or glove highlights; water colors belong exclusively to the
+separately animated particle effects.
 Shadow rendering is disabled on water and during shore transitions.
 
-Crossing a shore triggers a 0.24-second entry or exit clip. The first pose retains
-the previous complete frame, then the legs progressively submerge or reappear.
-The clip finishes even if input is released, and does not restart while the
-character remains in the same terrain. Entering water while moving produces one
+Crossing a shore triggers a 0.48-second entry or 0.32-second exit clip. A short
+lead-in retains the previous pose, then all four complete frames play in order.
+Walking cadence pauses during the transition and resumes at the matching contact
+pose afterwards. Exit movement eases from a slow climb to walking speed while
+directional input stays active. Jumping cannot cancel the climb, and reversing
+across the shoreline queues the next transition until the current one finishes.
+The clip also finishes if input is released. Entering water while moving produces one
 small splash; spawning or teleporting into water does not trigger an entry burst.
 
 The player checks terrain at its foot point (sprite origin + 32,58), using the

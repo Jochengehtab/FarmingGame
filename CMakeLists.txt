@@ -188,6 +188,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     add_executable(character_animation_tests
             tests/character_animation_tests.cpp
             tests/world_movement_tests.cpp
+            tests/terrain_height_tests.cpp
             src/game/model/entities/player.cpp
     )
     target_include_directories(character_animation_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -197,6 +198,25 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             "${ASSETS_DIR}" "$<TARGET_FILE_DIR:character_animation_tests>/assets"
     )
     add_test(NAME character_animation COMMAND character_animation_tests)
+    add_executable(scene_transition_tests
+            tests/scene_transition_tests.cpp
+            src/game/controller/world_scene.cpp
+            src/game/controller/tile_scene.cpp
+            src/game/model/entities/player.cpp
+    )
+    target_include_directories(scene_transition_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_link_libraries(scene_transition_tests PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
+    add_custom_command(TARGET scene_transition_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${ASSETS_DIR}" "$<TARGET_FILE_DIR:scene_transition_tests>/assets"
+    )
+    add_test(NAME scene_transition COMMAND scene_transition_tests)
+
+    add_executable(world_water_tests tests/world_water_tests.cpp)
+    target_include_directories(world_water_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_link_libraries(world_water_tests PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
+    add_test(NAME world_water COMMAND world_water_tests)
+
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME character_pixel_source

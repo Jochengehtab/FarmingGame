@@ -1,6 +1,10 @@
 #pragma once
 
 #include <cmath>
+#include <algorithm>
+#include <functional>
+#include <queue>
+#include <vector>
 #include "game/model/entities/player.h"
 #include "game/core/consts.h"
 #include "game/core/types.h"
@@ -8,11 +12,14 @@
 
 class WorldModel {
 public:
+    enum class WaterKind : std::uint8_t { None, Sea, Lake, River };
+
     WorldModel() {
         // Initialize basic data
         heightLevel.assign(MAP_WIDTH * MAP_HEIGHT, 0.0);
         pixels.resize(MAP_WIDTH * MAP_HEIGHT);
         generatePixelArtTerrain();
+        generateWaterways();
     }
 
     ~WorldModel() {
@@ -66,8 +73,30 @@ public:
     [[nodiscard]] const Selection& getSelection() const { return selection; }
     [[nodiscard]] const Player* getPlayer() const { return player; }
 
+    [[nodiscard]] WaterKind getWaterKindAt(float x, float y) const {
+        const int px = static_cast<int>(std::floor(x)), py = static_cast<int>(std::floor(y));
+        if (!inBounds(px, py)) return WaterKind::None;
+        return waterKinds[(py / PIXEL_SIZE) * gridWidth + px / PIXEL_SIZE];
+    }
+
+    [[nodiscard]] SDL_FPoint getRiverFlowAt(float x, float y) const {
+        if (getWaterKindAt(x, y) != WaterKind::River) return {0, 0};
+        const int gx = static_cast<int>(x) / PIXEL_SIZE, gy = static_cast<int>(y) / PIXEL_SIZE;
+        const int next = downstream[gy * gridWidth + gx];
+        float dx, dy;
+        if (next >= 0) { dx = static_cast<float>(next % gridWidth - gx); dy = static_cast<float>(next / gridWidth - gy); }
+        else { dx = gx == 0 ? -1.0f : gx == gridWidth - 1 ? 1.0f : 0.0f;
+               dy = gy == 0 ? -1.0f : gy == gridHeight - 1 ? 1.0f : 0.0f; }
+        const float length = std::hypot(dx, dy);
+        return length > 0 ? SDL_FPoint{dx / length, dy / length} : SDL_FPoint{0, 0};
+    }
+
 private:
-    Player* player;
+    static constexpr int gridWidth = MAP_WIDTH / PIXEL_SIZE;
+    static constexpr int gridHeight = MAP_HEIGHT / PIXEL_SIZE;
+    std::vector<WaterKind> waterKinds;
+    std::vector<int> downstream;
+    Player* player = nullptr;
     Selection selection;
     std::vector<double> heightLevel;
     std::vector<uint32_t> pixels;
@@ -133,6 +162,65 @@ private:
 
             // After generating, we mark the texture as dirty so we update it
             dirty = true;
+        }
+    }
+
+    void generateWaterways() {
+        const int count = gridWidth * gridHeight;
+        waterKinds.assign(count, WaterKind::None);
+        downstream.assign(count, -1);
+        auto height = [&](int cell) { return heightLevel[idx(cell % gridWidth * PIXEL_SIZE, cell / gridWidth * PIXEL_SIZE)]; };
+        for (int cell = 0; cell < count; ++cell) {
+            if (height(cell) < seaLevel) waterKinds[cell] = WaterKind::Lake;
+        }
+        // Only water connected to the map edge is ocean. Enclosed bodies stay lakes.
+        std::vector<int> ocean;
+        auto seedOcean = [&](int cell) {
+            if (waterKinds[cell] == WaterKind::Lake) { waterKinds[cell] = WaterKind::Sea; ocean.push_back(cell); }
+        };
+        for (int y = 0; y < gridHeight; ++y) { seedOcean(y * gridWidth); seedOcean(y * gridWidth + gridWidth - 1); }
+        for (int x = 0; x < gridWidth; ++x) { seedOcean(x); seedOcean((gridHeight - 1) * gridWidth + x); }
+        auto neighbors = [&](int cell, auto visit) {
+            const int x = cell % gridWidth, y = cell / gridWidth;
+            for (int dy = -1; dy <= 1; ++dy) for (int dx = -1; dx <= 1; ++dx) {
+                if ((dx == 0 && dy == 0) || x + dx < 0 || y + dy < 0 || x + dx >= gridWidth || y + dy >= gridHeight) continue;
+                visit((y + dy) * gridWidth + x + dx);
+            }
+        };
+        for (size_t i = 0; i < ocean.size(); ++i) neighbors(ocean[i], seedOcean);
+
+        // Priority-flood drainage: route every cell toward water or the map edge,
+        // filling small depressions for routing only. Parents are already visited,
+        // so rivers cannot form cycles or reverse direction randomly between cells.
+        std::priority_queue<std::pair<double, int>, std::vector<std::pair<double, int>>, std::greater<>> frontier;
+        std::vector<bool> visited(count, false);
+        std::vector<int> order;
+        order.reserve(count);
+        for (int cell = 0; cell < count; ++cell) {
+            const int x = cell % gridWidth, y = cell / gridWidth;
+            if (waterKinds[cell] != WaterKind::None || x == 0 || y == 0 || x == gridWidth - 1 || y == gridHeight - 1) {
+                visited[cell] = true;
+                frontier.emplace(height(cell), cell);
+            }
+        }
+        while (!frontier.empty()) {
+            const auto [level, cell] = frontier.top(); frontier.pop();
+            order.push_back(cell);
+            neighbors(cell, [&](int next) {
+                if (visited[next]) return;
+                visited[next] = true;
+                downstream[next] = cell;
+                frontier.emplace(std::max(level, height(next)), next);
+            });
+        }
+        std::vector<int> catchment(count, 1);
+        for (auto it = order.rbegin(); it != order.rend(); ++it) {
+            const int cell = *it;
+            if (downstream[cell] >= 0) catchment[downstream[cell]] += catchment[cell];
+            if (waterKinds[cell] != WaterKind::None || catchment[cell] < 180) continue;
+            waterKinds[cell] = WaterKind::River;
+            // Rivers have their own restrained blue-green tone, distinct from sea depth.
+            fillBlock(cell % gridWidth * PIXEL_SIZE, cell / gridWidth * PIXEL_SIZE, 34, 110, 164, 255);
         }
     }
 

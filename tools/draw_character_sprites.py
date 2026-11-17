@@ -18,7 +18,6 @@ SIZE = 32
 # Explicit editable pixel maps preserve the original silhouettes and color families.
 SOURCE = json.loads((Path(__file__).with_name('character_pixels.json')).read_text())
 PALETTE = {color: tuple(rgba) for color, rgba in SOURCE['palette'].items()}
-PALETTE.update({'u': (28, 105, 151, 255), 'v': (104, 195, 219, 255), 'f': (216, 239, 235, 255)})
 ORIGINAL_IDLE = [[list(row) for row in frame] for frame in SOURCE['idle']]
 
 # (ankle x, ankle y, knee x, knee y), eight deliberately drawn walking poses.
@@ -216,19 +215,8 @@ def swim_frame(index):
     far = tuple((x, y + bob) for x, y in SWIM_FAR_ARMS[index])
     arm(image, (13, 23 + bob), *far)
     arm(image, (21, 22 + bob), *near)
-    # Reflected water light catches the submerged lower edge of each glove.
-    for _, (wrist_x, wrist_y) in (near, far):
-        pixel(image, wrist_x - 1, wrist_y + 1, 'u')
-        pixel(image, wrist_x, wrist_y + 1, 'v')
     # Shift the intact original head forward, with one-pixel breathing motion.
     stamp(image, 2, 3 + bob, without_original_arm(ORIGINAL_IDLE[0][:17]))
-    # Small broken surface highlights replace the rigid blue bar under the sprite.
-    line(image, (8, 26), (11, 26), 'u')
-    line(image, (9, 27), (12, 27), 'v')
-    pixel(image, 10, 27, 'f')
-    line(image, (19, 26), (24, 26), 'u')
-    line(image, (20, 27), (23, 27), 'v')
-    pixel(image, 22, 27, 'f')
     return image
 
 
@@ -243,10 +231,6 @@ def water_entry_frame(stage):
         for x, color in enumerate(row):
             if color != '.' and y + stage <= 28:
                 pixel(image, x, y + stage, color)
-    if stage:
-        line(image, (11, 28), (22, 28), 'u')
-        line(image, (12, 28), (14, 28), 'v')
-        line(image, (19, 28), (21, 28), 'f')
     return image
 
 

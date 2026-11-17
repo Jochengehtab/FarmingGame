@@ -17,6 +17,51 @@ static bool place(Player& player, SDL_FPoint position) {
     return player.setPosition(position.x - 32.0f, position.y - 58.0f);
 }
 
+static void checkSmoothShore(SDL_Renderer* renderer, TileModel& world, SDL_FPoint dry, SDL_FPoint wet) {
+    const float length = std::hypot(wet.x - dry.x, wet.y - dry.y);
+    const SDL_FPoint direction{(wet.x - dry.x) / length, (wet.y - dry.y) / length};
+    Player fine(renderer, &world), coarse(renderer, &world);
+    check(place(fine, dry) && place(coarse, dry), "Place matching walkers for shoreline interpolation");
+    int approachFrames = 0;
+    for (; approachFrames < 120 && !fine.isEnteringWater(); ++approachFrames) {
+        const auto before = fine.getVisualPosition();
+        fine.handleJoystick(direction.x, direction.y);
+        coarse.handleJoystick(direction.x, direction.y);
+        fine.update(1.0 / 60.0);
+        coarse.update(1.0 / 60.0);
+        const auto after = fine.getVisualPosition();
+        check(std::hypot(after.x - before.x, after.y - before.y) < 8.0f,
+              "The first shore-crossing frame never teleports to the safe water position");
+    }
+    check(fine.isEnteringWater() && fine.isSwimming(), "Walking into the river starts the complete entry clip");
+    check(world.fitsSurface(foot(fine), true), "The collision position remains safely inside water while rendering interpolates");
+    check(std::hypot(fine.getVisualPosition().x - fine.getX(),
+          fine.getVisualPosition().y - (fine.getY() - fine.getElevation())) > 2.0f,
+          "Shore entry visibly traverses the gap instead of immediately drawing at the destination");
+    for (int i = 0; i < 12; ++i) fine.update(0.01);
+    coarse.update(0.12);
+    check(fine.isEnteringWater() && coarse.isEnteringWater(), "Releasing input does not cut the entry clip short");
+    check(std::hypot(fine.getVisualPosition().x - coarse.getVisualPosition().x,
+          fine.getVisualPosition().y - coarse.getVisualPosition().y) < 0.08f,
+          "Shore interpolation has the same result with fine and coarse frame times");
+    fine.handleJoystick(-direction.x, -direction.y);
+    fine.update(1.0 / 60.0);
+    check(fine.isEnteringWater() && fine.isSwimming(), "Reversing input finishes the current entry before leaving again");
+    for (int i = 0; i < 30; ++i) {
+        const auto before = fine.getVisualPosition();
+        fine.update(1.0 / 60.0);
+        const auto after = fine.getVisualPosition();
+        check(std::hypot(after.x - before.x, after.y - before.y) < 8.0f,
+              "Entry finishes without a final position jump after releasing input");
+    }
+    check(!fine.isEnteringWater() && fine.isSwimming(), "Entry completes into normal swimming");
+    check(std::abs(fine.getVisualPosition().x - fine.getX()) < 0.001f
+          && std::abs(fine.getVisualPosition().y - (fine.getY() - fine.getElevation())) < 0.001f,
+          "The visual and collision positions agree exactly after the shore clip");
+    check(place(fine, dry), "Explicit repositioning clears any visual transition offset");
+    check(std::abs(fine.getVisualPosition().x - fine.getX()) < 0.001f, "No stale smoothing offset survives repositioning");
+}
+
 void checkWorldMovement(SDL_Renderer* renderer) {
     WaterParticles fineSplashes, coarseSplashes;
     fineSplashes.travel(8, 0, 0, 1, 0);
@@ -63,6 +108,129 @@ void checkWorldMovement(SDL_Renderer* renderer) {
         }
     }
     check(haveWater && haveLand && haveRock && haveShore, "Generated terrain contains the required water/land/rock fixtures");
+    checkSmoothShore(renderer, world, shoreLand, shoreWater);
+    const auto current = world.getCurrentAtWorld(water.x, water.y);
+    check(std::abs(std::hypot(current.x, current.y) - TileModel::currentSpeed) < 0.01f,
+          "The river fixture has a gentle current");
+    TileModel repeated(Selection{});
+    const auto sameCurrent = repeated.getCurrentAtWorld(water.x, water.y);
+    check(current.x == sameCurrent.x && current.y == sameCurrent.y,
+          "River direction is deterministic for the same world selection");
+    check(place(player, water), "Place an idle floater in the river");
+    player.update(0.5);
+    const auto drift = foot(player);
+    const float driftX = drift.x - water.x, driftY = drift.y - water.y;
+    check(driftX * current.x + driftY * current.y > 0
+          && std::abs(std::hypot(driftX, driftY) - 4.0f) < 0.03f,
+          "An idle swimmer drifts slowly in the visible current direction");
+    check(!player.isMoving() && player.isSwimming() && player.getWaterParticleCount() == 0,
+          "Passive floating stays in the resting water pose without swimming splashes");
+    check(place(player, water), "Reset floater for frame-rate comparison");
+    for (int i = 0; i < 30; ++i) player.update(1.0 / 60.0);
+    check(std::hypot(foot(player).x - drift.x, foot(player).y - drift.y) < 0.08f,
+          "Current displacement is consistent across frame rates");
+    player.update(20.0);
+    check(world.canOccupy(foot(player))
+          && player.isSwimming() == TileModel::isWaterBiome(world.getBiomeAtWorld(foot(player).x, foot(player).y)),
+          "Long idle drift respects collisions and updates the water state at banks");
+    bool driftedAshore = false;
+    for (int y = 8; y < 128 && !driftedAshore; ++y) {
+        for (int x = 8; x < 128 && !driftedAshore; ++x) {
+            if (!TileModel::isWaterBiome(world.getBiome(x, y))) continue;
+            const auto wet = TileModel::tileToWorld(x, y);
+            for (const auto bank : {Point{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}}) {
+                const auto biome = world.getBiome(bank.x, bank.y);
+                if (biome == Biome::ROCK || TileModel::isWaterBiome(biome)) continue;
+                const auto dry = TileModel::tileToWorld(bank.x, bank.y);
+                const float d = std::hypot(dry.x - wet.x, dry.y - wet.y);
+                const SDL_FPoint normal{(dry.x - wet.x) / d, (dry.y - wet.y) / d};
+                const SDL_FPoint start{(wet.x + dry.x) * 0.5f - normal.x * 0.02f,
+                                       (wet.y + dry.y) * 0.5f - normal.y * 0.02f};
+                const auto flow = world.getCurrentAtWorld(start.x, start.y);
+                const SDL_FPoint next{start.x + flow.x / 60.0f, start.y + flow.y / 60.0f};
+                if (TileModel::isWaterBiome(world.getBiomeAtWorld(next.x, next.y))
+                    || !world.canOccupy(next) || !place(player, start)) continue;
+                for (int frame = 0; frame < 240 && player.isSwimming(); ++frame) {
+                    const auto before = player.getVisualPosition();
+                    player.update(1.0 / 60.0);
+                    const auto after = player.getVisualPosition();
+                    check(std::hypot(after.x - before.x, after.y - before.y) < 8.0f,
+                          "A current-driven exit moves visually instead of snapping onto the bank");
+                    check(world.fitsSurface(foot(player), player.isSwimming()),
+                          "Drift never leaves a horizontal body overlapping a dry bank");
+                }
+                if (player.isSwimming()) continue;
+                check(!player.isSwimming() && player.isLeavingWater(),
+                      "Drifting into a traversable bank automatically starts the shore exit animation");
+                check(!player.isMoving() && player.getWaterParticleCount() == 0,
+                      "Automatic shore exit does not invent swimming strokes or splashes");
+                player.jump();
+                check(!player.isJumping(), "Jump input cannot interrupt the automatic shore climb");
+                const auto landed = foot(player);
+                for (int frame = 0; frame < 24; ++frame) {
+                    const auto before = player.getVisualPosition();
+                    player.update(1.0 / 60.0);
+                    const auto after = player.getVisualPosition();
+                    check(std::hypot(after.x - before.x, after.y - before.y) < 8.0f,
+                          "Automatic exit finishes smoothly even without movement input");
+                }
+                check(!player.isLeavingWater() && !player.isSwimming()
+                      && foot(player).x == landed.x && foot(player).y == landed.y,
+                      "The exit animation finishes and the character stops safely on the bank");
+                driftedAshore = true;
+                break;
+            }
+        }
+    }
+    check(driftedAshore, "The generated river provides a current-driven shore exit fixture");
+    SDL_Surface* swimAtlas = IMG_Load(getAssetPath("assets/character_animation.png").c_str());
+    check(swimAtlas != nullptr, "Load the actual swimming pixels for shore collision checks");
+    int resolvedBanks = 0;
+    for (int y = 8; y < 48; y += 2) for (int x = 8; x < 48; x += 2) {
+        if (!TileModel::isWaterBiome(world.getBiome(x, y))) continue;
+        const auto wet = TileModel::tileToWorld(x, y);
+        for (const auto neighbor : {Point{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}}) {
+            if (TileModel::isWaterBiome(world.getBiome(neighbor.x, neighbor.y))) continue;
+            const auto dry = TileModel::tileToWorld(neighbor.x, neighbor.y);
+            const SDL_FPoint edge{wet.x * 0.51f + dry.x * 0.49f, wet.y * 0.51f + dry.y * 0.49f};
+            if (!place(player, edge)) continue;
+            check(world.fitsSurface(foot(player), player.isSwimming()),
+                  "Partial water placements resolve completely into water or onto a solid bank");
+            check(std::hypot(foot(player).x - edge.x, foot(player).y - edge.y) <= 48.01f,
+                  "Shore resolution stays local rather than teleporting across the map");
+            if (player.isSwimming() && resolvedBanks < 12) {
+                for (int frame = 16; frame < 24; ++frame) for (int facing : {-1, 1}) {
+                    for (int py = 18; py < 30; ++py) for (int px = 0; px < 32; ++px) {
+                        Uint8 r, g, b, a;
+                        SDL_ReadSurfacePixel(swimAtlas, frame % 4 * 32 + px, frame / 4 * 32 + py, &r, &g, &b, &a);
+                        if (a == 0) continue;
+                        const float wx = foot(player).x + (facing < 0 ? 31 - px : px) * 2 - 31;
+                        const float wy = foot(player).y + py * 2 - 57;
+                        check(TileModel::isWaterBiome(world.getBiomeAtWorld(wx, wy)),
+                              "Actual swimming-body pixels stay over water in every pose and both directions");
+                    }
+                }
+            }
+            ++resolvedBanks;
+        }
+    }
+    SDL_DestroySurface(swimAtlas);
+    check(resolvedBanks > 10, "Shore collider regression covers many bank orientations and corners");
+    check(place(player, land), "Place idle character on dry ground");
+    const auto dryFoot = foot(player);
+    player.update(1.0);
+    check(foot(player).x == dryFoot.x && foot(player).y == dryFoot.y
+          && std::hypot(world.getCurrentAtWorld(land.x, land.y).x,
+                        world.getCurrentAtWorld(land.x, land.y).y) == 0,
+          "River currents never move a character on dry land");
+    const auto lake = TileModel::tileToWorld(2208, 1344);
+    const auto lakeFlow = world.getCurrentAtWorld(lake.x, lake.y);
+    check(TileModel::isWaterBiome(world.getBiomeAtWorld(lake.x, lake.y))
+          && lakeFlow.x == 0 && lakeFlow.y == 0 && place(player, lake),
+          "Low-lying lake/coastal water has no river current");
+    player.update(2.0);
+    check(foot(player).x == lake.x && foot(player).y == lake.y,
+          "Idle swimmers stay in place in calm water");
     check(place(player, water) && player.isSwimming(), "Water is traversable and activates swimming");
     player.update(1.0);
     check(!player.isMoving() && player.getWaterParticleCount() == 0, "Standing in water creates no splashes");
@@ -97,6 +265,61 @@ void checkWorldMovement(SDL_Renderer* renderer) {
     check(player.isSwimming() && player.getWaterParticleCount() > 0,
           "Walking into water activates swimming and movement splashes automatically");
 
+    check(place(player, shoreLand), "Place jumper on the dry bank");
+    player.jump();
+    check(player.isJumping(), "Start a jump towards the river");
+    player.handleJoystick(-shoreX / shoreLength, -shoreY / shoreLength);
+    player.update(0.25);
+    check(player.isJumping() && !player.isSwimming() && player.getWaterParticleCount() == 0
+          && TileModel::isWaterBiome(world.getBiomeAtWorld(foot(player).x, foot(player).y)),
+          "Crossing above water does not splash before the jumper touches down");
+    player.update(0.42);
+    check(player.isJumping() && player.getWaterParticleCount() == 0,
+          "Stopping input in midair still waits for actual water contact");
+    player.update(0.04);
+    check(!player.isJumping() && player.isSwimming() && player.isDiving() && player.getWaterParticleCount() >= 10,
+          "Water contact creates a radial splash and switches directly to the swimming entry");
+    const auto landingParticles = player.getWaterParticleCount();
+    player.update(0.05);
+    check(player.getWaterParticleCount() <= landingParticles,
+          "The landing splash is emitted once, not once per swimming frame");
+    const auto afterLanding = foot(player);
+    player.handleJoystick(-shoreX / shoreLength, -shoreY / shoreLength);
+    player.update(0.1);
+    check(player.isSwimming() && std::abs(std::hypot(foot(player).x - afterLanding.x,
+          foot(player).y - afterLanding.y) - 2.34f) < 0.04f,
+          "The underwater phase stays steerable while slowing swimming briefly");
+    player.update(1.0);
+    check(player.getWaterParticleCount() == 0, "Landing spray and impact rings fade completely");
+    check(!player.isDiving() && player.isSwimming(), "The character resurfaces into normal swimming");
+    const auto resurfaced = foot(player);
+    player.handleJoystick(-shoreX / shoreLength, -shoreY / shoreLength);
+    player.update(0.1);
+    check(std::abs(std::hypot(foot(player).x - resurfaced.x, foot(player).y - resurfaced.y) - 5.2f) < 0.04f,
+          "Normal swimming speed returns after resurfacing");
+    check(place(player, shoreLand), "Place jumper for a frame that spans the entire flight");
+    player.jump();
+    player.handleJoystick(-shoreX / shoreLength * 0.3f, -shoreY / shoreLength * 0.3f);
+    player.update(0.85);
+    check(player.isSwimming() && player.getWaterParticleCount() >= 10,
+          "A long frame spanning water contact still emits the landing splash");
+
+    check(place(player, shoreWater), "Place swimmer for a real-time shore exit");
+    for (int frame = 0; frame < 120 && player.isSwimming(); ++frame) {
+        player.handleJoystick(shoreX / shoreLength, shoreY / shoreLength);
+        player.update(1.0 / 60.0);
+    }
+    check(!player.isSwimming(), "Real-time movement reaches land");
+    const auto climbStart = foot(player);
+    player.handleJoystick(shoreX / shoreLength, shoreY / shoreLength);
+    player.update(1.0 / 60.0);
+    const float climbStep = std::hypot(foot(player).x - climbStart.x, foot(player).y - climbStart.y);
+    check(climbStep > 0.0f && climbStep < 1.5f, "Climbing stays responsive without immediately reaching full walking speed");
+    player.jump();
+    check(!player.isJumping(), "Jump input does not skip the shore climb");
+    player.update(0.4);
+    check(!player.isMoving(), "Shore animation also settles when movement is released");
+
     check(place(player, beforeRock), "Rock approach is traversable");
     const auto before = foot(player);
     check(!place(player, rock) && foot(player).x == before.x, "Cannot place a player inside rocks");
@@ -116,6 +339,10 @@ void checkWorldMovement(SDL_Renderer* renderer) {
             placed = place(player, position);
         }
         check(placed, "Find a traversable position on each map edge");
+        player.handleJoystick(outward[side].x, outward[side].y);
+        player.update(1.0);
+        // Water placements now start far enough inside the map for the whole body.
+        // Hold again after reaching that collider's boundary, then verify it stops.
         player.handleJoystick(outward[side].x, outward[side].y);
         player.update(1.0);
         const auto point = foot(player);

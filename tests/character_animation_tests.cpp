@@ -10,6 +10,7 @@
 
 uint32_t g_glyphRectsDrawn = 0;
 void checkWorldMovement(SDL_Renderer* renderer);
+void checkTerrainHeights(SDL_Renderer* renderer);
 
 static void require(bool condition, const char* message) {
     if (!condition) {
@@ -42,7 +43,7 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
                           | (static_cast<Uint32>(b) << 8) | a);
         }
     }
-    require(colors.size() <= 22, "Atlas uses the original colors and three water swatches plus transparency");
+    require(colors.size() <= 19, "Atlas uses only the original character palette, without fixed water-colored pixels");
     // Preserve the original head and visor while allowing the added second arm.
     for (int frame = 0; frame < 4; ++frame) {
         const auto path = getAssetPath("assets/character" + std::to_string(frame) + "_idle.png");
@@ -79,6 +80,29 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
     animation.update(1.0, 0, 0, 0);
     require(animation.getFrameIndex() < 4, "Stopping returns to a whole idle frame");
 
+    CharacterAnimation slowerEntry(renderer);
+    slowerEntry.setSwimming(true, true);
+    slowerEntry.update(0.37, 0, 0, 0);
+    require(slowerEntry.isEnteringWater(), "Water entry remains visible beyond its former duration");
+    slowerEntry.update(0.12, 0, 0, 0);
+    require(!slowerEntry.isEnteringWater(), "The slower water entry finishes after 0.48 seconds");
+
+    CharacterAnimation shore(renderer);
+    std::set<int> entryFrames;
+    shore.setSwimming(true, true);
+    for (int i = 0; i < 120; ++i) {
+        shore.update(1.0 / 240.0, 0, 0, 0);
+        entryFrames.insert(shore.getFrameIndex());
+    }
+    for (int frame = 24; frame <= 27; ++frame) require(entryFrames.contains(frame), "Every water-entry pose plays completely without movement input");
+    std::set<int> exitFrames;
+    shore.exitOntoLand();
+    for (int i = 0; i < 80; ++i) {
+        shore.update(1.0 / 240.0, 0, 0, 0);
+        exitFrames.insert(shore.getFrameIndex());
+    }
+    for (int frame : {15, 30, 31, 0}) require(exitFrames.contains(frame), "Every upright shore-climb pose plays before returning to idle");
+
     CharacterAnimation fine(renderer), coarse(renderer);
     for (int i = 0; i < 4; ++i) fine.update(0.0625, 0.25f, 0, 1.5f);
     coarse.update(0.25, 1, 0, 6);
@@ -98,17 +122,37 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
     coarse.setSwimming(false);
     require(coarse.getFrameIndex() < 4, "Leaving water restores land animation");
     coarse.setSwimming(true, true);
-    coarse.update(0.07, 1, 0, 3);
+    coarse.update(0.19, 1, 0, 3);
     require(coarse.getFrameIndex() == 25, "Entering water progressively submerges the stepping pose");
-    coarse.update(0.07, 1, 0, 3);
+    coarse.update(0.12, 1, 0, 3);
     require(coarse.getFrameIndex() == 26, "Water entry advances without restarting");
-    coarse.update(0.12, 0, 0, 0);
+    coarse.update(0.18, 0, 0, 0);
     require(coarse.getFrameIndex() == 16, "Entry settles into idle swimming even when movement stops");
     coarse.setSwimming(false, true);
+    coarse.update(0.06, 1, 0, 3);
+    require(coarse.getFrameIndex() == 28, "Exit shows its first whole pose");
+    coarse.jump();
+    require(!coarse.isJumping() && coarse.isLeavingWater(), "Jump cannot cut the climb animation short");
     coarse.update(0.07, 1, 0, 3);
-    require(coarse.getFrameIndex() == 29, "Leaving water plays the rising stepping pose");
-    coarse.update(0.20, 1, 0, 12);
-    require(coarse.getFrameIndex() >= 4 && coarse.getFrameIndex() < 12, "Leaving water returns to the walk cycle");
+    require(coarse.getFrameIndex() == 29, "Exit shows the rising stepping pose");
+    coarse.update(0.07, 1, 0, 3);
+    require(coarse.getFrameIndex() == 30, "Exit shows the standing-up pose before walking");
+    coarse.update(0.07, 1, 0, 3);
+    require(coarse.getFrameIndex() == 31, "Exit shows its last pose completely");
+    coarse.update(0.06, 1, 0, 3);
+    require(coarse.getFrameIndex() == 4, "Completed exit restarts walking at the matching contact pose");
+    coarse.setSwimming(true);
+    coarse.setSwimming(false, true);
+    coarse.update(0.10, 1, 0, 4);
+    coarse.setSwimming(true, true);
+    coarse.update(0.10, -1, 0, 4);
+    require(coarse.isLeavingWater() && coarse.getFrameIndex() == 30,
+            "Reversing at the shore cannot interrupt the current climb");
+    coarse.update(0.13, -1, 0, 4);
+    require(coarse.isWaterTransitioning() && !coarse.isLeavingWater(),
+            "A queued water entry starts after the exit has finished");
+    coarse.update(0.52, 0, 0, 0);
+    require(coarse.getFrameIndex() == 16, "Queued transition finishes smoothly after releasing movement");
 }
 
 static void checkJump(SDL_Renderer* renderer) {
@@ -137,6 +181,24 @@ static void checkJump(SDL_Renderer* renderer) {
     for (int i = 0; i < 39; ++i) fine.update(0.01, 0, 0, 0);
     coarse.update(0.39, 0, 0, 0);
     require(std::abs(fine.getJumpHeight() - coarse.getJumpHeight()) < 0.01f, "Jump is independent of frame rate");
+
+    animation.diveIntoWater();
+    require(animation.isDiving() && animation.getDiveDepth() == 0, "Water impact starts at the surface");
+    animation.update(0.08, 0, 0, 0);
+    require(animation.getDiveDepth() > 9 && animation.getDiveDepth() < 11, "The character sinks smoothly below the waterline");
+    animation.update(0.12, 0, 0, 0);
+    require(animation.getDiveDepth() == 20, "The impact briefly holds the character submerged");
+    animation.update(0.22, 0, 0, 0);
+    require(animation.getDiveDepth() > 9 && animation.getDiveDepth() < 11, "The character rises smoothly back to the surface");
+    animation.update(0.17, 0, 0, 0);
+    require(!animation.isDiving() && animation.getDiveDepth() == 0 && animation.getFrameIndex() == 16,
+            "Resurfacing finishes in the normal resting swim pose");
+    fine.diveIntoWater();
+    coarse.diveIntoWater();
+    for (int i = 0; i < 40; ++i) fine.update(0.01, 0, 0, 0);
+    coarse.update(0.4, 0, 0, 0);
+    require(std::abs(fine.getDiveDepth() - coarse.getDiveDepth()) < 0.001f,
+            "Submerging and resurfacing are independent of frame rate");
 }
 
 static void checkMovement(SDL_Renderer* renderer) {
@@ -242,6 +304,7 @@ int main(int argc, char** argv) {
     checkJump(renderer);
     checkMovement(renderer);
     checkWorldMovement(renderer);
+    checkTerrainHeights(renderer);
     checkTouchControls(renderer);
     if (argc > 1) renderPreview(renderer, surface, argv[1]);
     SDL_DestroyRenderer(renderer);

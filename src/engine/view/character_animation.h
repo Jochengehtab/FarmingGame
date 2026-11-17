@@ -41,7 +41,7 @@ public:
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
 
     void jump() {
-        if (!swimming && jumpStage == JumpStage::Grounded) {
+        if (!swimming && waterTransition == WaterTransition::None && jumpStage == JumpStage::Grounded) {
             waterTransition = WaterTransition::None;
             jumpStage = JumpStage::Anticipation;
             jumpTime = 0.0;
@@ -53,8 +53,18 @@ public:
     static constexpr float walkCycleDistance = 48.0f;
     static constexpr float swimCycleDistance = 48.0f;
     void setSwimming(bool value, bool animateTransition = false) {
+        if (!animateTransition) {
+            waterTransition = WaterTransition::None;
+            hasQueuedSwimming = false;
+        } else if (waterTransition != WaterTransition::None) {
+            // Finish the current climb before reacting to another shore crossing.
+            queuedSwimming = value;
+            hasQueuedSwimming = value != swimming;
+            return;
+        }
         if (swimming == value) return;
         transitionFirstFrame = getFrameIndex();
+        exitOnLand = false;
         swimming = value;
         waterTransition = animateTransition
             ? (value ? WaterTransition::Entering : WaterTransition::Leaving) : WaterTransition::None;
@@ -65,11 +75,52 @@ public:
             jumpTime = 0.0;
         }
     }
+    // The collider has already reached solid ground: use upright climb poses.
+    void exitOntoLand() {
+        swimming = false;
+        hasQueuedSwimming = false;
+        waterTransition = WaterTransition::Leaving;
+        waterTransitionTime = 0.0;
+        transitionFirstFrame = 15;
+        exitOnLand = true;
+        walkDistance = 0.0;
+    }
+    [[nodiscard]] bool isSwimming() const { return swimming; }
+    void diveIntoWater() {
+        setSwimming(true, true);
+        waterTransition = WaterTransition::Diving;
+        waterTransitionTime = 0.0;
+    }
+    [[nodiscard]] bool isDiving() const { return waterTransition == WaterTransition::Diving; }
+    [[nodiscard]] float getDiveDepth() const {
+        if (!isDiving()) return 0.0f;
+        auto smooth = [](float t) { t = std::clamp(t, 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); };
+        if (waterTransitionTime < 0.16) return 20.0f * smooth(static_cast<float>(waterTransitionTime / 0.16));
+        return 20.0f * (1.0f - smooth(static_cast<float>((waterTransitionTime - 0.26) / 0.32)));
+    }
+    [[nodiscard]] bool isWaterTransitioning() const { return waterTransition != WaterTransition::None; }
+    [[nodiscard]] bool isEnteringWater() const { return waterTransition == WaterTransition::Entering; }
+    [[nodiscard]] bool isLeavingWater() const { return waterTransition == WaterTransition::Leaving; }
+    [[nodiscard]] float waterTransitionProgress() const {
+        return isWaterTransitioning() ? static_cast<float>(waterTransitionTime / waterTransitionDuration()) : 1.0f;
+    }
     [[nodiscard]] bool isFacingLeft() const { return facingLeft; }
     [[nodiscard]] int getFrameIndex() const {
+        if (isDiving()) {
+            if (waterTransitionTime < 0.12) return 24;
+            if (waterTransitionTime < 0.28) return 25;
+            if (waterTransitionTime < 0.42) return 26;
+            return 27;
+        }
         if (waterTransition != WaterTransition::None) {
-            const int frame = std::min(3, static_cast<int>(waterTransitionTime / 0.06));
-            if (!frame) return transitionFirstFrame;
+            constexpr double leadIn = 0.02;
+            if (waterTransitionTime < leadIn) return transitionFirstFrame;
+            const double frameDuration = (waterTransitionDuration() - leadIn) / 4.0;
+            const int frame = std::min(3, static_cast<int>((waterTransitionTime - leadIn) / frameDuration));
+            if (isLeavingWater() && exitOnLand) {
+                constexpr std::array<int, 4> climb{15, 30, 31, 0};
+                return climb[frame];
+            }
             return (waterTransition == WaterTransition::Entering ? 24 : 28) + frame;
         }
         if (swimming) {
@@ -93,6 +144,7 @@ public:
         return 0;
     }
 
+    [[nodiscard]] bool isLanding() const { return jumpStage == JumpStage::Landing; }
     [[nodiscard]] bool isJumping() const { return jumpStage != JumpStage::Grounded; }
     [[nodiscard]] float getJumpHeight() const {
         if (jumpStage != JumpStage::Airborne) return 0.0f;
@@ -103,17 +155,27 @@ public:
     void update(double dt, float movementX, float movementY, float distanceTravelled) {
         dt = std::max(0.0, dt);
         idleTime = std::fmod(idleTime + dt, 1.0);
-        if (waterTransition != WaterTransition::None) {
-            waterTransitionTime += dt;
-            if (waterTransitionTime >= 0.24) waterTransition = WaterTransition::None;
+        double movementTime = dt;
+        while (waterTransition != WaterTransition::None && movementTime > 0.0) {
+            const double step = std::min(movementTime, waterTransitionDuration() - waterTransitionTime);
+            waterTransitionTime += step;
+            movementTime -= step;
+            if (waterTransitionTime < waterTransitionDuration()) break;
+            waterTransition = WaterTransition::None;
+            walkDistance = 0.0;
+            if (hasQueuedSwimming) {
+                const bool next = queuedSwimming;
+                hasQueuedSwimming = false;
+                setSwimming(next, true);
+            }
         }
         const float amount = std::hypot(movementX, movementY);
         walking = amount > 0.01f && distanceTravelled > 0.0f;
         if (std::abs(movementX) > 0.01f) facingLeft = movementX < 0.0f;
-        if (walking && jumpStage == JumpStage::Grounded) {
+        if (walking && jumpStage == JumpStage::Grounded && !isWaterTransitioning()) {
             // Advance by actual ground distance, so slow analog input and diagonals
             // keep the same relationship between footsteps and travel.
-            walkDistance = std::fmod(walkDistance + distanceTravelled, swimming ? swimCycleDistance : walkCycleDistance);
+            walkDistance = std::fmod(walkDistance + distanceTravelled * (dt > 0.0 ? movementTime / dt : 0.0), swimming ? swimCycleDistance : walkCycleDistance);
         } else {
             walkDistance = 0.0;
         }
@@ -142,16 +204,19 @@ public:
         const float height = getJumpHeight();
         if (!swimming && waterTransition == WaterTransition::None) renderShadow(renderer, x + 16.0f * scale, y + 29.0f * scale, scale, height);
 
-        // All cells are rendered intact, at the same size. Only the jump trajectory
-        // offsets the whole character; poses already contain their own body motion.
-        const SDL_FRect dest{x, y - height * scale * 0.5f, 32.0f * scale, 32.0f * scale};
+        // Translate below a fixed waterline and crop matching source/destination
+        // rows. Pixels keep their size; the sprite is never squashed to submerge it.
+        const float depth = getDiveDepth();
+        const float visibleRows = isDiving() ? std::clamp(27.0f - depth, 0.0f, 32.0f) : 32.0f;
+        const SDL_FRect dest{x, y - height * scale * 0.5f + depth * scale,
+                             32.0f * scale, visibleRows * scale};
         const SDL_FlipMode flip = facingLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         if (atlas) {
             const int frame = getFrameIndex();
             const float cellWidth = atlasWidth / 4.0f;
             const float cellHeight = atlasHeight / 8.0f;
             const SDL_FRect source{(frame % 4) * cellWidth, (frame / 4) * cellHeight,
-                                   cellWidth, cellHeight};
+                                   cellWidth, cellHeight * visibleRows / 32.0f};
             SDL_RenderTextureRotated(renderer, atlas, &source, &dest, 0.0, nullptr, flip);
             return;
         }
@@ -161,15 +226,27 @@ public:
         if (!texture) {
             for (auto* frame : frames) if (frame) { texture = frame; break; }
         }
-        if (texture) SDL_RenderTextureRotated(renderer, texture, nullptr, &dest, 0.0, nullptr, flip);
+        if (texture) {
+            float width, textureHeight;
+            SDL_GetTextureSize(texture, &width, &textureHeight);
+            const SDL_FRect source{0, 0, width, textureHeight * visibleRows / 32.0f};
+            SDL_RenderTextureRotated(renderer, texture, &source, &dest, 0.0, nullptr, flip);
+        }
     }
 
 private:
     enum class JumpStage { Grounded, Anticipation, Airborne, Landing };
-    enum class WaterTransition { None, Entering, Leaving };
+    enum class WaterTransition { None, Entering, Leaving, Diving };
     WaterTransition waterTransition = WaterTransition::None;
     double waterTransitionTime = 0.0;
     int transitionFirstFrame = 0;
+    bool exitOnLand = false;
+    bool hasQueuedSwimming = false;
+    bool queuedSwimming = false;
+    [[nodiscard]] double waterTransitionDuration() const {
+        if (isDiving()) return 0.58;
+        return waterTransition == WaterTransition::Leaving ? 0.32 : 0.48;
+    }
     static constexpr double pi = 3.14159265358979323846;
     static constexpr double anticipationDuration = 0.09;
     static constexpr double flightDuration = 0.60;

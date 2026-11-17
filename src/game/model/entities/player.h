@@ -18,8 +18,13 @@ public:
 
     float getX() const { return x; }
     float getY() const { return y; }
+    float getElevation() const;
+    SDL_FPoint getVisualPosition() const;
     bool isMoving() const { return moving; }
     bool isSwimming() const { return swimming; }
+    bool isDiving() const { return animation.isDiving(); }
+    bool isEnteringWater() const { return animation.isEnteringWater(); }
+    bool isLeavingWater() const { return animation.isLeavingWater(); }
     size_t getWaterParticleCount() const { return waterParticles.activeCount(); }
     bool isJumping() const { return animation.isJumping(); }
 
@@ -28,7 +33,13 @@ private:
     static constexpr float footY = 58.0f;
     TileModel* terrain;
     bool waterAtFoot() const;
+    bool findSurfacePosition(SDL_FPoint& foot, bool water);
+    SDL_FPoint getShorePosition() const;
     void findSpawn();
+    SDL_FPoint shoreStart{};
+    bool shoreVisualActive = false;
+    bool entrySplashPending = false;
+    SDL_FPoint lastDryFoot{132.0f, 158.0f};
     float x = 100.0f;
     float y = 100.0f;
     static constexpr float speed = 96.0f;
