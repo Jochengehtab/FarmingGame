@@ -48,6 +48,7 @@ bool Application::init() {
 
 void Application::run() {
     SDL_Event event;
+    bool showDiagnostics = false;
 
     // Standard scale 2 text using original white color parameters to keep styling consistent
     Text debugText(2, {255, 255, 255, 255}, 1, renderer);
@@ -116,6 +117,9 @@ void Application::run() {
                 running = false;
             }
 
+            if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_F3 && !event.key.repeat)
+                showDiagnostics = !showDiagnostics;
+
             // Delegate all other events to the active scene
             sceneManager.handleEvent(event);
         }
@@ -130,43 +134,28 @@ void Application::run() {
 
         // Measure rendering block performance (includes scene rendering and presenting)
         const Uint64 startRender = SDL_GetPerformanceCounter();
+        SDL_SetRenderDrawColor(renderer, 19, 27, 40, 255);
         SDL_RenderClear(renderer);
 
         // Draw active scene layer
         sceneManager.render(fpsDisplay);
 
-        // Render HUD overlay using original white and black configuration
-        char buf[128];
-        float drawY = 10.0f;
-        float drawX = 10.0f;
-
-        std::snprintf(buf, sizeof(buf), "FPS: %.1f", fpsDisplay);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
-        drawY += static_cast<float>(debugText.lineHeight() + 6);
-
-        std::snprintf(buf, sizeof(buf), "Frame Time: %.2f ms (Max: %.2f ms)", frameDisplay, maxFrameDisplay);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
-        drawY += static_cast<float>(debugText.lineHeight() + 6);
-
-        std::snprintf(buf, sizeof(buf), "Events: %.2f ms (%.1f ev/f)", eventDisplay, eventCountDisplay);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
-        drawY += static_cast<float>(debugText.lineHeight() + 6);
-
-        std::snprintf(buf, sizeof(buf), "Update: %.2f ms", updateDisplay);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
-        drawY += static_cast<float>(debugText.lineHeight() + 6);
-
-        std::snprintf(buf, sizeof(buf), "Render: %.2f ms", renderDisplay);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
-        drawY += static_cast<float>(debugText.lineHeight() + 6);
-
-        // Displays current complexity values
-        std::snprintf(buf, sizeof(buf), "Rendered Tiles: %u", g_tilesRendered);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
-        drawY += static_cast<float>(debugText.lineHeight() + 6);
-
-        std::snprintf(buf, sizeof(buf), "Font Rectangles: %u", g_glyphRectsDrawn);
-        debugText.drawText(drawX, drawY, buf, true, {0, 0, 0, 160}, 4);
+        if (showDiagnostics) {
+            float drawY = 10.0f;
+            const auto drawLine = [&](const char* format, auto... values) {
+                char buf[128];
+                std::snprintf(buf, sizeof(buf), format, values...);
+                debugText.drawText(10.0f, drawY, buf, true, {0, 0, 0, 160}, 4);
+                drawY += static_cast<float>(debugText.lineHeight() + 6);
+            };
+            drawLine("FPS: %.1f", fpsDisplay);
+            drawLine("Frame Time: %.2f ms (Max: %.2f ms)", frameDisplay, maxFrameDisplay);
+            drawLine("Events: %.2f ms (%.1f ev/f)", eventDisplay, eventCountDisplay);
+            drawLine("Update: %.2f ms", updateDisplay);
+            drawLine("Render: %.2f ms", renderDisplay);
+            drawLine("Rendered Tiles: %u", g_tilesRendered);
+            drawLine("Font Rectangles: %u", g_glyphRectsDrawn);
+        }
 
         SDL_RenderPresent(renderer);
 

@@ -9,7 +9,8 @@ static constexpr int PIXEL_SIZE = 4;
 inline constexpr int MAP_WIDTH = 1920;
 inline constexpr int MAP_HEIGHT = 1080;
 
-constexpr int TILE_SIZE = 4096;
+// About 20% of the original 4096 x 4096 playable area.
+constexpr int TILE_SIZE = 1832;
 constexpr int TILE_CHUNK_SIZE = 32;
 
 constexpr int TILE_WIDTH = 64;

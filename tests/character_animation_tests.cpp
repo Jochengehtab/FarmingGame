@@ -30,8 +30,8 @@ static SDL_Event finger(Uint32 type, SDL_FingerID id, float x, float y) {
 
 static void checkWalkFrames(SDL_Renderer* renderer) {
     SDL_Surface* atlas = IMG_Load(getAssetPath("assets/character_animation.png").c_str());
-    require(atlas != nullptr && atlas->w == 128 && atlas->h == 256,
-            "Atlas has thirty-two native 32x32 frames");
+    require(atlas != nullptr && atlas->w == 128 && atlas->h == 352,
+            "Atlas has forty-four native 32x32 frames");
     Uint8 r, g, b, a;
     require(SDL_ReadSurfacePixel(atlas, 0, 0, &r, &g, &b, &a) && a == 0, "Atlas background is transparent");
     std::set<Uint32> colors;

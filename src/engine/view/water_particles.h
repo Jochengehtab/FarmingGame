@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include "engine/view/water_sprites.h"
 
 // Surface ripples, foam and short ballistic droplets share one bounded pool.
 class WaterParticles {
@@ -84,59 +85,32 @@ public:
         Uint8 oldR, oldG, oldB, oldA;
         SDL_GetRenderDrawColor(renderer, &oldR, &oldG, &oldB, &oldA);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        auto pixel = [&](float x, float y, SDL_Color color) {
-            SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-            const SDL_FRect rect{std::round(x * zoom + offsetX), std::round(y * zoom + offsetY),
-                                 std::max(1.0f, 2.0f * zoom), std::max(1.0f, 2.0f * zoom)};
-            SDL_RenderFillRect(renderer, &rect);
-        };
-        auto pixelLine = [&](SDL_FPoint from, SDL_FPoint to, SDL_Color color) {
-            const int steps = std::max(1, static_cast<int>(std::ceil(std::max(std::abs(to.x - from.x), std::abs(to.y - from.y)) / 2.0f)));
-            for (int i = 0; i <= steps; ++i) {
-                const float t = static_cast<float>(i) / steps;
-                pixel(std::round((from.x + (to.x - from.x) * t) / 2.0f) * 2.0f,
-                      std::round((from.y + (to.y - from.y) * t) / 2.0f) * 2.0f, color);
-            }
-        };
         for (const auto& p : particles) {
             const bool surface = p.kind == Kind::Ripple || p.kind == Kind::ImpactRing;
             if (p.age >= p.lifetime || surface == foreground) continue;
             const float t = p.age / p.lifetime;
             const float x = p.x + p.vx * p.age;
             const float y = p.y + p.vy * p.age;
-            const auto alpha = static_cast<Uint8>(p.kind == Kind::Crown
-                ? 200.0f * (1.0f - t) : 135.0f * (1.0f - t) * (1.0f - t));
-            const SDL_Color blue{104, 195, 219, alpha};
-            const SDL_Color foam{216, 239, 235, alpha};
+            const auto alpha = static_cast<Uint8>(220.0f * (1.0f - t * t));
+            const WaterSprites::Palette colors{{{34, 111, 165, alpha}, {104, 195, 219, alpha},
+                                                 {216, 239, 235, alpha}}};
+            constexpr float pixelSize = 2.0f;
             if (surface) {
-                const bool impact = p.kind == Kind::ImpactRing;
-                const float rx = (impact ? 7.0f : 4.0f) + std::floor(t * (impact ? 16.0f : 8.0f));
-                const float ry = (impact ? 2.0f : 1.0f) + std::floor(t * (impact ? 5.0f : 3.0f));
-                // Broken, flattened oval arcs stay aligned with the water plane.
-                pixelLine({x - rx, y}, {x - rx * 0.5f, y - ry}, blue);
-                pixelLine({x - rx * 0.5f, y - ry}, {x + rx * 0.5f, y - ry}, blue);
-                pixelLine({x + rx * 0.5f, y - ry}, {x + rx, y}, blue);
-                pixelLine({x - rx, y}, {x - rx * 0.5f, y + ry}, foam);
-                pixelLine({x + rx * 0.5f, y + ry}, {x + rx, y}, foam);
+                const auto& frames = WaterSprites::ripple;
+                const auto frame = static_cast<std::size_t>(t * frames.size());
+                const float size = p.kind == Kind::ImpactRing ? pixelSize + frame : pixelSize;
+                WaterSprites::draw(renderer, frames[frame], colors, {x, y}, size, zoom, offsetX, offsetY);
             } else if (p.kind == Kind::Crown) {
-                const float radius = 8.0f + std::floor(t * 12.0f);
-                const float lift = std::sin(t * 3.14159265f) * 16.0f;
-                for (int i = 0; i < 8; ++i) {
-                    const float angle = i * 3.14159265f / 4.0f;
-                    const float cx = std::cos(angle), cy = std::sin(angle);
-                    const SDL_FPoint base{x + cx * radius, y + cy * radius * 0.4f};
-                    const SDL_FPoint tip{base.x + cx * 3.0f, base.y - lift * (i % 2 ? 0.75f : 1.0f)};
-                    pixelLine(base, tip, blue);
-                    pixel(tip.x, tip.y, foam);
-                }
+                const auto& frames = WaterSprites::splash;
+                const auto frame = static_cast<std::size_t>(t * frames.size());
+                WaterSprites::draw(renderer, frames[frame], colors, {x, y - 4.0f}, pixelSize, zoom, offsetX, offsetY);
             } else if (p.kind == Kind::Foam) {
-                pixel(x, y, foam);
-                pixel(x + 2, y, blue);
-                if (t < 0.5f) pixel(x - 2, y + 2, foam);
+                WaterSprites::draw(renderer, WaterSprites::foam, colors, {x, y}, pixelSize, zoom, offsetX, offsetY,
+                                   p.vx < 0);
             } else {
                 const float height = std::max(0.0f, p.upward * p.age - 0.5f * gravity * p.age * p.age);
-                pixel(x, y - height, foam);
-                if (height > 1.5f) pixel(x, y - height + 2, blue);
+                WaterSprites::draw(renderer, WaterSprites::droplet, colors, {x, y - height},
+                                   pixelSize, zoom, offsetX, offsetY);
             }
         }
         SDL_SetRenderDrawColor(renderer, oldR, oldG, oldB, oldA);

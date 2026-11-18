@@ -14,7 +14,7 @@ static void checkHeight(bool condition, const char* message) {
 void checkTerrainHeights(SDL_Renderer* renderer) {
     TileModel world(Selection{}), repeated(Selection{});
     float minimum = TileModel::maxElevation, maximum = 0.0f;
-    bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false;
+    bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false, sampledLedge = false, sampledPlateau = false;
     for (int y = 0; y <= 96; y += 3) {
         for (int x = 0; x <= 96; x += 3) {
             const float h = world.getElevationAtVertex(x, y);
@@ -22,9 +22,11 @@ void checkTerrainHeights(SDL_Renderer* renderer) {
             maximum = std::max(maximum, h);
             checkHeight(h >= 0 && h <= TileModel::maxElevation, "Height map stays within the bounded relief range");
             checkHeight(h == repeated.getElevationAtVertex(x, y), "The same selection reproduces exactly the same height map");
-            checkHeight(std::abs(h - world.getElevationAtVertex(x + 1, y)) < 6
-                        && std::abs(h - world.getElevationAtVertex(x, y + 1)) < 6,
-                        "Adjacent vertices form slopes rather than abrupt cliffs");
+            const float stepX = std::abs(h - world.getElevationAtVertex(x + 1, y));
+            const float stepY = std::abs(h - world.getElevationAtVertex(x, y + 1));
+            checkHeight(stepX < 16 && stepY < 16, "Terrace edges retain valid isometric triangles");
+            sampledLedge |= stepX > 7 || stepY > 7;
+            sampledPlateau |= h >= 14 && stepX < 0.001f && stepY < 0.001f;
             if (TileModel::isWaterBiome(world.getBiome(x, y))) {
                 sampledWater = true;
                 checkHeight(h == 0 && world.getElevationAtVertex(x + 1, y) == 0
@@ -40,6 +42,7 @@ void checkTerrainHeights(SDL_Renderer* renderer) {
             }
         }
     }
+    checkHeight(sampledLedge && sampledPlateau, "Height map produces steep edges and level plateaus");
     checkHeight(sampledWater && maximum - minimum > 12, "Visible relief exists alongside flat rivers and lakes");
     for (int y = 2; y < 64; y += 2) {
         const auto left = TileModel::tileToWorld(31.5f - 0.0001f, y + 0.25f);
@@ -73,5 +76,14 @@ void checkTerrainHeights(SDL_Renderer* renderer) {
         }
     }
     checkHeight(sampledLand, "Triangle and character placement checks cover a non-planar land tile");
-    std::puts("Gentle seeded relief, flat water, chunk seams and matching character elevation passed.");
+    Selection winterSelection{};
+    winterSelection.selectionColor = {SNOW.r, SNOW.g, SNOW.b, SNOW.a};
+    TileModel winter(winterSelection);
+    int snowTiles = 0;
+    for (int y = 4; y < 32; y += 3)
+        for (int x = 4; x < 32; x += 3)
+            snowTiles += winter.getBiome(x,y) == Biome::SNOW;
+    checkHeight(snowTiles > 40, "Snow selections generate snowy terrain on the dry ground");
+
+    std::puts("Seeded terraces, flat water, chunk seams and matching character elevation passed.");
 }

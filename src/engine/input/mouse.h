@@ -85,18 +85,25 @@ public:
         }
     }
 
-    void handleTouch(SDL_Event &event, const float screenWidth, const float screenHeight) {
+    std::optional<ClickEvent> handleTouch(SDL_Event &event, const float screenWidth, const float screenHeight) {
         const SDL_FingerID fid = event.tfinger.fingerID;
         const SDL_FPoint currentPos = {event.tfinger.x, event.tfinger.y};
 
         switch (event.type) {
             case SDL_EVENT_FINGER_DOWN:
                 // Store normalized position (0.0 - 1.0)
+                if (fingers.empty()) tap = Tap{fid, currentPos, SDL_GetTicks()};
+                else tap.reset();
                 fingers[fid] = currentPos;
                 break;
 
             case SDL_EVENT_FINGER_UP:
-            case SDL_EVENT_FINGER_CANCELED:
+            case SDL_EVENT_FINGER_CANCELED: {
+                const bool clicked = event.type == SDL_EVENT_FINGER_UP && tap && tap->finger == fid
+                    && SDL_GetTicks() - tap->startTime <= static_cast<Uint64>(CLICK_TIME_SECONDS * 1000)
+                    && std::hypot((currentPos.x - tap->start.x) * screenWidth,
+                                  (currentPos.y - tap->start.y) * screenHeight) < DRAG_THRESHOLD_PX;
+                tap.reset();
                 // Remove finger when lifted
                 fingers.erase(fid);
                 // Reset pinch state so we don't jump when putting fingers back down
@@ -104,14 +111,19 @@ public:
                 if (fingers.empty()) {
                     dragging = false;
                 }
+                if (clicked) return ClickEvent{static_cast<int>(currentPos.x * screenWidth),
+                                               static_cast<int>(currentPos.y * screenHeight), true};
                 break;
-
+            }
             case SDL_EVENT_FINGER_MOTION: {
                 auto itFinger = fingers.find(fid);
                 if (itFinger == fingers.end()) {
                     fingers[fid] = currentPos;
                     break;
                 }
+                if (tap && std::hypot((currentPos.x - tap->start.x) * screenWidth,
+                                      (currentPos.y - tap->start.y) * screenHeight) >= DRAG_THRESHOLD_PX)
+                    tap.reset();
                 const SDL_FPoint oldPos = itFinger->second;
                 fingers[fid] = currentPos;
 
@@ -160,9 +172,12 @@ public:
             }
             default: ;
         }
+        return std::nullopt;
     }
 
 private:
+    struct Tap { SDL_FingerID finger; SDL_FPoint start; Uint64 startTime; };
+    std::optional<Tap> tap;
     // Helper to reuse logic between Wheel and Touch
     void applyZoomAtPoint(const float scaleFactor, const float anchorX, const float anchorY) const {
         // World coords under the anchor before zoom

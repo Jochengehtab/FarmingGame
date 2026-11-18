@@ -40,7 +40,7 @@ message(STATUS "Fetching SDL3...")
 FetchContent_Declare(
         SDL3
         URL      https://github.com/libsdl-org/SDL/releases/download/release-3.4.4/SDL3-3.4.4.zip
-        FIND_PACKAGE_ARGS
+        FIND_PACKAGE_ARGS 3.4
 )
 
 FetchContent_MakeAvailable(SDL3)
@@ -88,6 +88,7 @@ set(SOURCES
         src/game/controller/application.h
         src/game/model/entities/player.cpp
         src/game/controller/world_scene.cpp
+        src/game/controller/strategy_scene.cpp
         src/game/controller/tile_scene.h
         src/game/controller/tile_scene.cpp
         src/engine/input/virtual_joystick.h

@@ -5,10 +5,142 @@
 #include <cstdlib>
 #include <vector>
 #include "game/model/world_model.h"
+#include "game/view/tile_renderer.h"
 #include "game/view/world_renderer.h"
+
+uint32_t g_tilesRendered = 0;
 
 static void check(bool condition, const char* message) {
     if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
+}
+
+static std::vector<uint32_t> copyFrame(const SDL_Surface* surface) {
+    std::vector<uint32_t> result(surface->w * surface->h);
+    for (int y = 0; y < surface->h; ++y) {
+        const auto* row = reinterpret_cast<const uint32_t*>(
+            static_cast<const unsigned char*>(surface->pixels) + y * surface->pitch);
+        std::copy_n(row, surface->w, result.data() + y * surface->w);
+    }
+    return result;
+}
+
+static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
+    // Use real river terrain for one view and a controlled deep-water coast
+    // for the other, keeping both fixtures inside the playable map.
+    for (const bool deepCoast : {false, true}) {
+        const auto coast = +[](int x, int) {
+            if (x < 29) return Biome::DEEP_WATER;
+            if (x < 32) return Biome::SHALLOW_WATER;
+            return Biome::SAND;
+        };
+        TileModel world(Selection{}, deepCoast ? coast : nullptr);
+        TileRenderer view(renderer, world);
+        const Point tile = deepCoast ? Point{28, 28} : Point{42, 20};
+        constexpr float zoom = 1.5f;
+        const auto center = TileModel::tileToWorld(tile.x, tile.y);
+        const float ox = surface->w * 0.5f - center.x * zoom;
+        const float oy = surface->h * 0.5f - center.y * zoom;
+        auto snapshot = [&] {
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderClear(renderer);
+            view.render(zoom, ox, oy, surface->w, surface->h);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const auto before = snapshot();
+        view.update(0.8);
+        const auto after = snapshot();
+        const auto target = world.getBiome(tile.x, tile.y);
+        check(TileModel::isWaterBiome(target), "Playable water fixtures cover shallow and deep water");
+        int changes = 0;
+        for (int y = 0; y + 2 < surface->h; y += 3) {
+            for (int x = 0; x + 2 < surface->w; x += 3) {
+                const int index = y * surface->w + x;
+                if (before[index] == after[index]) continue;
+                check(after[index] == after[index + 2] && after[index] == after[index + 2 * surface->w],
+                      "Playable water scales as square pixel blocks");
+                const auto position = TileModel::worldToTile((x + 0.5f - ox) / zoom, (y + 0.5f - oy) / zoom);
+                const auto tx = static_cast<int>(std::round(position.x));
+                const auto ty = static_cast<int>(std::round(position.y));
+                if (std::abs(tx - position.x) > 0.42f || std::abs(ty - position.y) > 0.42f) continue;
+                const auto biome = world.getBiome(tx, ty);
+                check(TileModel::isWaterBiome(biome), "Playable water animation stays off dry terrain");
+                changes += biome == target;
+            }
+        }
+        check(changes > 100, "Playable shallow and deep water have animated surface coverage");
+    }
+}
+
+static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel world(Selection{});
+    // Sample both sides of a bend, where the horizontal current changes direction.
+    const std::array<Point, 2> tiles{{{42, 17}, {45, 21}}};
+    for (const auto tile : tiles) {
+        TileRenderer view(renderer, world);
+        constexpr float zoom = 1.5f;
+        const auto center = TileModel::tileToWorld(tile.x, tile.y);
+        const int cx = surface->w / 2, cy = surface->h / 2;
+        auto snapshot = [&] {
+            SDL_RenderClear(renderer);
+            view.render(zoom, cx - center.x * zoom, cy - center.y * zoom, surface->w, surface->h);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const auto before = snapshot();
+        constexpr float elapsed = 0.4f;
+        view.update(elapsed);
+        const auto after = snapshot();
+        const auto flow = world.getCurrentAtWorld(center.x, center.y);
+        const int dx = static_cast<int>(std::round(flow.x * elapsed / WaterSurface::worldPixelSize)) * 3;
+        const int dy = static_cast<int>(std::round(flow.y * elapsed / WaterSurface::worldPixelSize)) * 3;
+        check(dx != 0 || dy != 0, "Direction fixtures have a visible river current");
+        const auto distance = [](uint32_t a, uint32_t b) {
+            int result = 0;
+            for (int shift = 0; shift < 32; shift += 8)
+                result += std::abs(static_cast<int>((a >> shift) & 255u) - static_cast<int>((b >> shift) & 255u));
+            return result;
+        };
+        int downstreamError = 0, upstreamError = 0;
+        for (int y = cy - 9; y <= cy + 9; y += 3) {
+            for (int x = cx - 12; x <= cx + 12; x += 3) {
+                const auto color = before[y * surface->w + x];
+                downstreamError += distance(color, after[(y + dy) * surface->w + x + dx]);
+                upstreamError += distance(color, after[(y - dy) * surface->w + x - dx]);
+            }
+        }
+        check(downstreamError < upstreamError, "The rendered texture follows the local river current");
+    }
+}
+
+static void checkDistantCamera(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel world(Selection{});
+    TileRenderer view(renderer, world);
+    constexpr float zoom = 0.25f;
+    const auto center = TileModel::tileToWorld(128, 128);
+    const float ox = surface->w * 0.5f - center.x * zoom;
+    const float oy = surface->h * 0.5f - center.y * zoom;
+    auto snapshot = [&](int pan) {
+        g_tilesRendered = 0;
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+        view.render(zoom, ox + pan, oy, surface->w, surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto before = snapshot(0);
+    check(g_tilesRendered > 0, "The distant view renders terrain on the first frame");
+    constexpr int pan = 5;
+    const auto after = snapshot(pan);
+    check(g_tilesRendered == 0, "A small pan reuses the distant terrain texture");
+    for (int y = 0; y < surface->h; ++y) {
+        const auto row = y * surface->w;
+        check(std::equal(before.begin() + row, before.begin() + row + surface->w - pan,
+                         after.begin() + row + pan), "Cached terrain follows the camera pan");
+    }
+    view.update(0.1);
+    const auto animated = snapshot(pan);
+    check(g_tilesRendered > 0 && animated != after, "The distant cache refreshes animated water");
 }
 
 int main() {
@@ -63,24 +195,25 @@ int main() {
             SDL_GetRenderDrawBlendMode(renderer, &blend);
             check(r == 7 && g == 11 && b == 13 && a == 17 && blend == SDL_BLENDMODE_ADD,
                   "Water effects restore drawing state for the UI");
-            std::vector<uint32_t> result(960 * 540);
-            for (int y = 0; y < 540; ++y) {
-                const auto* row = reinterpret_cast<const uint32_t*>(static_cast<const unsigned char*>(surface->pixels) + y * surface->pitch);
-                std::copy_n(row, 960, result.data() + y * 960);
-            }
-            return result;
+            return copyFrame(surface);
         };
         const auto first = snapshot();
         view.update(0.75);
         const auto second = snapshot();
-        int seaChanges = 0, riverChanges = 0;
+        int seaChanges = 0, riverChanges = 0, lakeChanges = 0;
         for (int y = 0; y < 540; ++y) for (int x = 0; x < 960; ++x) {
             if (first[y * 960 + x] == second[y * 960 + x]) continue;
             const auto kind = world.getWaterKindAt((x + 0.5f) * 2, (y + 0.5f) * 2);
-            check(kind != Kind::None, "Animated glints, waves and dashes never paint over land");
-            seaChanges += kind == Kind::Sea; riverChanges += kind == Kind::River;
+            check(kind != Kind::None, "Animated water never paints over land");
+            const int block = (y / 2) * 2 * 960 + (x / 2) * 2;
+            check(first[y * 960 + x] == first[block] && second[y * 960 + x] == second[block],
+                  "World water animation is aligned to scaled map pixels");
+            seaChanges += kind == Kind::Sea;
+            riverChanges += kind == Kind::River;
+            lakeChanges += kind == Kind::Lake;
         }
-        check(seaChanges > 10 && riverChanges > 5, "Ocean waves and river dashes both animate after the base texture is clean");
+        check(seaChanges > 10 && riverChanges > 5 && lakeChanges > 10,
+              "Oceans, rivers and lakes animate after the base texture is clean");
         check(world.getPixels() == terrain && !world.isDirty(), "Water animation never changes terrain colors or selection seeds");
         world.selectTile(river.x, river.y);
         const auto selection = world.getSelection();
@@ -88,6 +221,9 @@ int main() {
               selection.selectionColor.b, selection.selectionColor.a) == terrain[idx(selection.x, selection.y)],
               "GO INTO still uses the unanimated underlying map color");
     }
+    checkPlayableWater(renderer, surface);
+    checkRiverTextureDirection(renderer, surface);
+    checkDistantCamera(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
     std::printf("Main-map water: %d sea, %d river, %d lake cells; routing and animation checks passed.\n", sea, rivers, lakes);
 }

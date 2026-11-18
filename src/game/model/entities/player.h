@@ -10,6 +10,13 @@ class Player {
 public:
     explicit Player(SDL_Renderer* renderer, TileModel* terrain = nullptr);
     bool setPosition(float worldX, float worldY);
+    bool setFootPosition(SDL_FPoint foot) { return setPosition(foot.x - footX, foot.y - footY); }
+    SDL_FPoint getFootPosition() const { return {x + footX, y + footY}; }
+    SDL_FPoint getVisualFootPosition() const {
+        const auto visual = getVisualPosition();
+        return {visual.x + footX, visual.y + footY};
+    }
+    bool hasMoveInput() const { return inputX * inputX + inputY * inputY > 0.0001f; }
     void handleInput(const Keyboard& keyboard);
     void handleJoystick(float joyX, float joyY);
     void jump();

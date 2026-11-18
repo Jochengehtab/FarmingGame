@@ -81,11 +81,11 @@ void checkWorldMovement(SDL_Renderer* renderer) {
     SDL_FPoint water{}, land{}, shoreWater{}, shoreLand{};
     // A rare rock/land boundary in the fixed zero-seed world (well outside the
     // near-origin search region); keep the real terrain generator in these tests.
-    const auto rock = TileModel::tileToWorld(4056, 724);
-    const auto beforeRock = TileModel::tileToWorld(4055, 724);
-    const bool haveRock = world.getBiome(4056, 724) == Biome::ROCK
-        && world.getBiome(4055, 724) != Biome::ROCK
-        && !TileModel::isWaterBiome(world.getBiome(4055, 724));
+    const auto rock = TileModel::tileToWorld(593, 1039);
+    const auto beforeRock = TileModel::tileToWorld(592, 1039);
+    const bool haveRock = world.getBiome(593, 1039) == Biome::ROCK
+        && world.getBiome(592, 1039) != Biome::ROCK
+        && !TileModel::isWaterBiome(world.getBiome(592, 1039));
     bool haveWater = false, haveLand = false, haveShore = false;
     // Use the actual generated map for water and dry-ground fixtures.
     for (int y = 8; y < 1024 && !(haveWater && haveLand && haveRock && haveShore); y += 4) {
@@ -223,13 +223,17 @@ void checkWorldMovement(SDL_Renderer* renderer) {
           && std::hypot(world.getCurrentAtWorld(land.x, land.y).x,
                         world.getCurrentAtWorld(land.x, land.y).y) == 0,
           "River currents never move a character on dry land");
-    const auto lake = TileModel::tileToWorld(2208, 1344);
-    const auto lakeFlow = world.getCurrentAtWorld(lake.x, lake.y);
-    check(TileModel::isWaterBiome(world.getBiomeAtWorld(lake.x, lake.y))
-          && lakeFlow.x == 0 && lakeFlow.y == 0 && place(player, lake),
+    Selection coastalSelection{};
+    coastalSelection.x = 1;
+    TileModel coast(coastalSelection);
+    Player lakeSwimmer(renderer, &coast);
+    const auto lake = TileModel::tileToWorld(1152, 1768);
+    const auto lakeFlow = coast.getCurrentAtWorld(lake.x, lake.y);
+    check(TileModel::isWaterBiome(coast.getBiomeAtWorld(lake.x, lake.y))
+          && lakeFlow.x == 0 && lakeFlow.y == 0 && place(lakeSwimmer, lake),
           "Low-lying lake/coastal water has no river current");
-    player.update(2.0);
-    check(foot(player).x == lake.x && foot(player).y == lake.y,
+    lakeSwimmer.update(2.0);
+    check(foot(lakeSwimmer).x == lake.x && foot(lakeSwimmer).y == lake.y,
           "Idle swimmers stay in place in calm water");
     check(place(player, water) && player.isSwimming(), "Water is traversable and activates swimming");
     player.update(1.0);

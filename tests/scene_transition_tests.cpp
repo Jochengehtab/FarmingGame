@@ -5,6 +5,10 @@
 #include <cstdlib>
 #include <memory>
 #include "game/controller/world_scene.h"
+#include "game/model/entities/skeleton_encounter.h"
+#include "game/model/strategy_campaign.h"
+#include "game/view/exploration_clouds.h"
+#include "game/model/iso_bases.h"
 
 uint32_t g_tilesRendered = 0;
 uint32_t g_glyphRectsDrawn = 0;
@@ -29,6 +33,220 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     scenes.handleEvent(event);
     event.type = touch ? SDL_EVENT_FINGER_UP : SDL_EVENT_MOUSE_BUTTON_UP;
     scenes.handleEvent(event);
+}
+
+static void checkSkeletonCombat(SDL_Renderer* renderer) {
+    TileModel terrain(Selection{});
+    Player player(renderer, &terrain);
+    SkeletonEncounter skeleton;
+    skeleton.spawn(terrain, player.getFootPosition());
+    require(skeleton.alive() && skeleton.health() == SkeletonEncounter::enemyMaxHealth,
+            "A skeleton spawns on reachable ground with full health");
+    skeleton.requestStrike(true);
+    skeleton.update(0, player, terrain);
+    require(skeleton.health() == SkeletonEncounter::enemyMaxHealth, "A distant attack misses");
+
+    const auto target = skeleton.getPosition();
+    const float screenY = target.y - terrain.getElevationAtWorld(target.x, target.y);
+    skeleton.select(target.x, screenY - 20, terrain);
+    require(skeleton.hasTarget(), "Selecting the visible skeleton targets it");
+    const Keyboard keyboard;
+    for (int i = 0; i < 300 && skeleton.health() == SkeletonEncounter::enemyMaxHealth; ++i) {
+        player.handleInput(keyboard);
+        skeleton.assist(player);
+        player.update(1.0 / 60);
+        skeleton.update(1.0 / 60, player, terrain);
+    }
+    require(skeleton.health() == SkeletonEncounter::enemyMaxHealth - 1, "A targeted attack closes the gap and deals one hit");
+    skeleton.cancelTarget();
+    for (int strike = 0; strike < 2; ++strike) {
+        skeleton.requestStrike(true);
+        for (int i = 0; i < 5; ++i) skeleton.update(0.2, player, terrain);
+    }
+    require(!skeleton.alive(), "Two spinning strikes defeat the weakened skeleton");
+}
+
+static void checkCampaign() {
+    using Campaign = StrategyCampaign;
+    Campaign campaign;
+    campaign.reset();
+    require(campaign.construct(Campaign::Mine, Campaign::deposits[0], {2, 3}), "Order two workers to build a mine");
+    campaign.order({4}, {24, 15}, 0);
+    for (int tick = 0; tick < 400; ++tick) require(campaign.tick(0.1f), "Campaign updates while workers and fighter act");
+    require(campaign.ore > 110 && campaign.regions[1].explored, "Mining and scouting advance together");
+    require(campaign.find(2)->action == Campaign::Gather, "Worker continues hauling ore");
+
+    // Prepare a late-game fixture; the order, construction and ownership
+    // transitions still run through the same public operations as the scene.
+    campaign.ore = 600;
+    require(campaign.research() && campaign.research(), "Upgrade the headquarters to tier three");
+    for (int region = 1; region <= 3; ++region) {
+        for (auto& enemy : campaign.entities)
+            if (enemy.enemy && enemy.region == region) enemy.hp = 0;
+        const auto site = campaign.regions[region].center;
+        campaign.regions[region].explored = true;
+        require(campaign.construct(Campaign::Tower, site, {3}), "Place a front tower after defeating an enemy base");
+        for (auto& tower : campaign.entities)
+            if (tower.kind == Campaign::Tower && tower.region == region) tower.progress = 100;
+    }
+    for (int tick = 0; tick < 620; ++tick) {
+        for (auto& ally : campaign.entities)
+            if (!ally.enemy) ally.hp = Campaign::maxHealth(ally.kind);
+        require(campaign.tick(0.1f), "Advance front defense");
+    }
+    require(campaign.victories == 3, "Holding front towers grants permanent ownership");
+    constexpr std::time_t started = 10000;
+    require(campaign.launch(4, {4}, started), "Dispatch a fighter to an unexplored adjacent sector");
+    require(campaign.reserved(4), "A dispatched fighter is removed from the active army");
+    campaign.expedition.success = true;
+
+    const auto path = std::filesystem::temp_directory_path()
+        / ("farming-campaign-test-" + std::to_string(SDL_GetPerformanceCounter()) + ".sav");
+    require(campaign.save(path), "Save a pending expedition and orders");
+    Campaign reopened;
+    require(reopened.load(path), "Read campaign save");
+    require(!reopened.resolve(started + 1199), "Expedition stays pending before its deadline");
+    require(reopened.resolve(started + 1200) && reopened.regions[4].control == Campaign::Owned,
+            "An offline expedition captures the sector on completion");
+    const int ore = reopened.ore;
+    require(reopened.save(path) && campaign.load(path), "Atomically replace the prior campaign save");
+    require(!campaign.resolve(started + 2400) && campaign.ore == ore, "Loading again does not claim the expedition twice");
+    std::filesystem::remove(path);
+}
+
+static void checkExploration(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    const Selection selection{};
+    auto& explored = scenes.explorationFor(selection);
+    const auto start = TileModel::tileToWorld(1500, 1000);
+    const auto next = TileModel::tileToWorld(1505, 1000);
+    ExplorationClouds clouds(renderer);
+    const auto green = SDL_Color{24, 100, 35, 255};
+    auto draw = [&](float zoom) {
+        Camera camera{zoom, surface->w * 0.5f - start.x * zoom, surface->h * 0.5f - start.y * zoom};
+        SDL_SetRenderDrawColor(renderer, green.r, green.g, green.b, green.a);
+        SDL_RenderClear(renderer);
+        clouds.render(explored, camera, surface->w, surface->h);
+        SDL_RenderPresent(renderer);
+    };
+    auto greenAt = [&](int x, int y) {
+        Uint8 r, g, b, a;
+        require(SDL_ReadSurfacePixel(surface, x, y, &r, &g, &b, &a), "Read exploration preview pixel");
+        return r == green.r && g == green.g && b == green.b;
+    };
+    for (const float zoom : {0.1f, 1.0f, 12.5f}) {
+        draw(zoom);
+        require(!greenAt(8, 8) && !greenAt(surface->w / 2, surface->h / 2),
+                "Clouds cover unexplored terrain across the zoom range");
+    }
+    explored.update(0, start);
+    explored.update(0.4, start);
+    draw(1.0f);
+    require(greenAt(surface->w / 2, surface->h / 2) && !greenAt(8, 8),
+            "The cloud layer clears around the player and keeps distant terrain hidden");
+    require(!explored.visible(next), "A distant tile starts hidden");
+    explored.update(0.1, next);
+    explored.update(0.4, next);
+    require(scenes.explorationFor(selection).visible(start) && explored.visible(next),
+            "Previously explored areas stay visible when returning to the same world");
+    auto anotherWorld = selection;
+    anotherWorld.x = 8;
+    require(!scenes.explorationFor(anotherWorld).visible(start), "Other worlds have independent exploration");
+}
+
+static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
+    TileModel terrain(Selection{}, +[](int, int) { return Biome::GRASS; });
+    const auto start = TileModel::tileToWorld(20,20);
+    IsoBases bases;
+    require(bases.place(terrain,start) && bases.buildings.size()==8 && bases.enemyPosts.size()==3,
+            "Both camps fit on reachable dry ground with distinct guard posts");
+    std::array<int,4> own{}, enemy{};
+    for (const auto& building : bases.buildings) {
+        require(!TileModel::isWaterBiome(terrain.getBiomeAtWorld(building.foot.x,building.foot.y)),
+                "A starting building is placed on land");
+        ++(building.enemy ? enemy : own)[building.kind];
+        terrain.addStructureFootprint(building.foot, building.buildingHalfWidth());
+        require(!terrain.canOccupy(building.foot),"The building footprint blocks units");
+        if (building.kind == StrategyCampaign::Hall)
+            require(!terrain.canOccupy({building.foot.x - 30, building.foot.y}),
+                    "The wider hall foundation blocks units near its side");
+    }
+    require(own==std::array<int,4>{1,1,1,1} && enemy==own,
+            "Both camps have a hall, barracks, mine and tower");
+    for (const auto post : bases.enemyPosts)
+        require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");
+    require(bases.allies.size() == 4, "The home camp has four allied roles");
+    for (std::size_t i = 0; i < bases.allies.size(); ++i) {
+        const auto& ally = bases.allies[i];
+        require(ally.kind == StrategyCampaign::Worker + static_cast<int>(i) && !ally.enemy
+                && terrain.canOccupy(ally.foot) && terrain.fitsSurface(ally.foot, false),
+                "Each allied role has a dry post outside building footprints");
+    }
+
+    // A clean combat setup checks pursuit, recovery and ranged attacks.
+    TileModel arena(Selection{}, +[](int, int) { return Biome::GRASS; });
+    Player player(renderer,&arena);
+    SkeletonEncounter encounter;
+    encounter.setPlayerSpawn(start);
+    encounter.addFighter(start,StrategyCampaign::Guard);
+    const SDL_FPoint approach{start.x+99,start.y};
+    require(player.setFootPosition(approach),"Place player near a guard");
+    for (int tick=0;tick<20;++tick) encounter.update(0.05,player,arena);
+    require(encounter.getPosition().x>start.x+25, "A guard pursues a nearby player");
+    require(player.setFootPosition({start.x+340,start.y}), "Player retreats beyond the camp");
+    for (int tick=0;tick<80;++tick) encounter.update(0.05,player,arena);
+    require(std::hypot(encounter.getPosition().x-start.x,encounter.getPosition().y-start.y)<2,
+            "The guard breaks pursuit and returns to its post");
+
+    SkeletonEncounter ranged;
+    ranged.setPlayerSpawn(start);
+    TileModel obstacle(Selection{},+[](int x,int y) { return x==21 && y==20 ? Biome::ROCK : Biome::GRASS; });
+    Player obstaclePlayer(renderer,&obstacle);
+    SkeletonEncounter detour;
+    detour.setPlayerSpawn(start);
+    detour.addFighter(start,StrategyCampaign::Guard);
+    require(obstaclePlayer.setFootPosition(TileModel::tileToWorld(22,20)),"Place player behind a rock");
+    bool tookDetour = false;
+    for (int tick=0;tick<95;++tick) {
+        detour.update(0.05,obstaclePlayer,obstacle);
+        const auto p=detour.getPosition();
+        require(obstacle.canOccupy(p),"A pursuing guard cannot cross the rock");
+        const auto tile=TileModel::worldToTile(p.x,p.y);
+        tookDetour |= std::abs(tile.y-20)>0.25f;
+    }
+    require(tookDetour && detour.remainingPlayerHealth()<SkeletonEncounter::playerMaxHealth,
+            "A guard routes around an obstacle and then attacks");
+
+    ranged.addFighter(start,StrategyCampaign::Archer);
+    require(player.setFootPosition({start.x+75,start.y}), "Place player outside melee reach");
+    for (int tick=0;tick<20;++tick) ranged.update(0.05,player,arena);
+    require(ranged.remainingPlayerHealth()==SkeletonEncounter::playerMaxHealth-1,
+            "The archer prepares and lands a hit outside melee range");
+    ranged.addFighter({start.x+32,start.y},StrategyCampaign::Guard);
+    require(player.setFootPosition({start.x+16,start.y}), "Place player within reach of two enemies");
+    ranged.requestStrike(true);
+    ranged.update(0.05,player,arena);
+    require(ranged.fighters()[0].health==3 && ranged.fighters()[1].health==3,
+            "A single spin damages both nearby opponents and interrupts windup");
+
+    SkeletonEncounter siege;
+    StrategySprites::Atlas atlas(renderer, StrategyCampaign::Hall);
+    arena.addStructureFootprint(start, 35.0f);
+    siege.addBuilding(start, StrategyCampaign::Hall, 35.0f);
+    require(player.setFootPosition({start.x+130,start.y}), "Place player outside building attack range");
+    siege.requestStrike(true);
+    siege.update(0.05,player,arena);
+    require(siege.health() == 10 && !arena.canOccupy(start), "A distant spin leaves the building intact");
+    siege.select(start.x, start.y-arena.getElevationAtWorld(start.x,start.y)-45, arena, &atlas);
+    require(siege.hasTarget(), "The scaled hall artwork can be targeted");
+    for (int tick = 0; tick < 250 && siege.alive(); ++tick) {
+        player.handleJoystick(0,0);
+        siege.assist(player,&arena);
+        player.update(0.05);
+        siege.update(0.05,player,arena);
+    }
+    require(!siege.alive() && !siege.hasTarget() && arena.canOccupy(start),
+            "A targeted attack approaches the solid hall, destroys it and clears its footprint");
 }
 
 int main() {
@@ -68,6 +286,10 @@ int main() {
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);
     }
+    checkSkeletonCombat(renderer);
+    checkIsoBasesAndEnemyAI(renderer);
+    checkCampaign();
+    checkExploration(renderer, surface);
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
     SDL_Quit();

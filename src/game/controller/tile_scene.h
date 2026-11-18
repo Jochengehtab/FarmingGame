@@ -3,7 +3,8 @@
 #include "scene_manager.h"
 #include "game/model/tile_model.h"
 #include "game/view/tile_renderer.h"
-#include "game/model/entities/player.h"
+#include "game/model/iso_bases.h"
+#include "game/model/entities/skeleton_encounter.h"
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
@@ -33,6 +34,9 @@ private:
 
     TileModel tileModel;
     TileRenderer tileRenderer;
+    IsoBases bases;
+    SkeletonEncounter skeleton;
+    StrategySprites::Atlas campArt;
 
     bool freeCam = false;
 

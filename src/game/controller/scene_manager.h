@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include "scene.h"
+#include "game/model/exploration.h"
 
 class SceneManager {
 public:
@@ -20,6 +21,16 @@ public:
         if (activeScene) activeScene->render(fps);
     }
 
+    Exploration& explorationFor(const Selection& selection) {
+        const auto c = selection.selectionColor;
+        const auto key = (std::uint64_t{c.r} << 56) | (std::uint64_t{c.g} << 48)
+                       | (std::uint64_t{c.b} << 40) | (std::uint64_t{c.a} << 32)
+                       | (static_cast<std::uint64_t>(selection.x) << 16)
+                       | static_cast<std::uint64_t>(selection.y);
+        return explorationByWorld[key];
+    }
+
 private:
+    std::unordered_map<std::uint64_t, Exploration> explorationByWorld;
     std::unique_ptr<Scene> activeScene;
 };

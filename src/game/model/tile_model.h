@@ -1,5 +1,7 @@
 #pragma once
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cmath>
 #include <unordered_map>
 #include <cstdint>
@@ -11,7 +13,8 @@
 
 class TileModel {
 public:
-    TileModel(const Selection &selection)  {
+    TileModel(const Selection &selection, Biome (*terrainOverride)(int, int) = nullptr)
+        : terrainOverride(terrainOverride) {
         this->selection = selection;
         std::uint64_t WORLD_SEED = 0;
         Color selectionColor = selection.selectionColor;
@@ -28,22 +31,14 @@ public:
 
     Biome getBiome(const int x, const int y) {
         if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return Biome::ROCK;
-        const int cx = x / TILE_CHUNK_SIZE;
-        const int cy = y / TILE_CHUNK_SIZE;
+        const auto& chunk = getChunk(x / TILE_CHUNK_SIZE, y / TILE_CHUNK_SIZE);
+        return chunk.biomes[(y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + x % TILE_CHUNK_SIZE];
+    }
 
-        const std::uint32_t chunkKey = getChunkKey(cx, cy);
-
-        auto it = chunkCache.find(chunkKey);
-        // Check if the chunk is already generated
-        if (it == chunkCache.end()) {
-            generateChunk(cx, cy);
-            it = chunkCache.find(chunkKey);
-        }
-
-        const int lx = x % TILE_CHUNK_SIZE;
-        const int ly = y % TILE_CHUNK_SIZE;
-
-        return it->second[ly * TILE_CHUNK_SIZE + lx];
+    bool isRiverTile(int x, int y) {
+        if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return false;
+        const auto& chunk = getChunk(x / TILE_CHUNK_SIZE, y / TILE_CHUNK_SIZE);
+        return (chunk.riverRows[y % TILE_CHUNK_SIZE] & (1u << (x % TILE_CHUNK_SIZE))) != 0;
     }
 
     bool isForestChunk(const int x, const int y) {
@@ -120,6 +115,10 @@ public:
 
     static constexpr float currentSpeed = 8.0f;
 
+    double riverNoiseAtTile(double x, double y) const {
+        return perlinNoise.normalizedOctave2D_01(x * 0.015 + 500, y * 0.015 + 500, 2, 0.5);
+    }
+
     // Rivers follow the .5 contour of the river noise. Its rotated gradient
     // gives a coherent tangent, with the same orientation along the whole bend.
     // Coastal shallows and lakes have no river current.
@@ -128,52 +127,75 @@ public:
         const auto tile = worldToTile(x, y);
         const double height = perlinNoise.normalizedOctave2D_01(tile.x * 0.004, tile.y * 0.004, 4, 0.5);
         if (height < 0.25 || height >= 0.85) return {0, 0};
-        auto river = [&](double tx, double ty) {
-            return perlinNoise.normalizedOctave2D_01(tx * 0.015 + 500, ty * 0.015 + 500, 2, 0.5);
-        };
-        const float gx = static_cast<float>(river(tile.x + 0.5, tile.y) - river(tile.x - 0.5, tile.y));
-        const float gy = static_cast<float>(river(tile.x, tile.y + 0.5) - river(tile.x, tile.y - 0.5));
+        return riverVelocityAtTile(tile.x, tile.y);
+    }
+
+    // The same tangent extends to mesh corners on the bank, where the player
+    // current is masked out by the biome.
+    SDL_FPoint riverVelocityAtTile(float x, float y) const {
+        const float gx = static_cast<float>(riverNoiseAtTile(x + 0.5, y) - riverNoiseAtTile(x - 0.5, y));
+        const float gy = static_cast<float>(riverNoiseAtTile(x, y + 0.5) - riverNoiseAtTile(x, y - 0.5));
         const auto tangent = tileToWorld(-gy, gx);
         const float length = std::hypot(tangent.x, tangent.y);
         if (length < 0.00001f) return {0, 0};
         return {tangent.x / length * currentSpeed, tangent.y / length * currentSpeed};
     }
 
-    static constexpr float maxElevation = 24.0f;
+    static constexpr float maxElevation = 36.0f;
+
+    float trailAtVertex(int x, int y) const {
+        if (terrainOverride) return 0.0f;
+        const auto bend = perlinNoise.noise2D(x * 0.031 + 71.5, y * 0.028 - 33.0);
+        const auto contour = perlinNoise.noise2D(x * 0.018 + 208.0, y * 0.019 + 54.0);
+        const float distance = static_cast<float>(std::abs(contour + bend * 0.23));
+        const float edge = std::clamp((distance - 0.024f) / 0.046f, 0.0f, 1.0f);
+        return 1.0f - edge * edge * (3.0f - 2.0f * edge);
+    }
 
     // Vertex (x,y) is shared by four tiles, at tile coordinates (x-.5,y-.5).
     // The extra height field leaves biome generation and collision coordinates intact.
-    float getElevationAtVertex(int x, int y) {
+    struct TerrainVertex { float height; float trail; };
+
+    float getElevationAtVertex(int x, int y) { return terrainAtVertex(x, y).height; }
+
+    TerrainVertex terrainAtVertex(int x, int y) {
         x = std::clamp(x, 0, TILE_SIZE);
         y = std::clamp(y, 0, TILE_SIZE);
         const auto key = getChunkKey(x, y);
         if (const auto it = elevationCache.find(key); it != elevationCache.end()) return it->second;
         // Distance to the actual water-tile boundary, rather than square rings.
         // A smooth beach profile avoids abrupt ledges and angular river banks.
-        constexpr int shoreRadius = 6;
-        float shoreDistance = static_cast<float>(shoreRadius);
+        int distanceSquared = shoreRadius * shoreRadius;
         for (int dy = -shoreRadius; dy < shoreRadius; ++dy) {
-            for (int dx = -shoreRadius; dx < shoreRadius; ++dx) {
-                if (!isWaterBiome(getBiome(x + dx, y + dy))) continue;
-                const float gapX = static_cast<float>(std::max({-dx - 1, dx, 0}));
-                const float gapY = static_cast<float>(std::max({-dy - 1, dy, 0}));
-                const float distance = std::hypot(gapX, gapY);
-                if (distance == 0.0f) {
-                    elevationCache[key] = 0.0f;
-                    return 0.0f;
-                }
-                shoreDistance = std::min(shoreDistance, distance);
-            }
+            const int gapY = std::max({-dy - 1, dy, 0});
+            if (gapY * gapY >= distanceSquared) continue;
+            const auto row = shoreWaterRow(x - shoreRadius, y + dy);
+            if (!row) continue;
+            // The two tiles touching the vertex each have a horizontal gap of zero.
+            const auto left = row & ((1u << shoreRadius) - 1u);
+            const auto right = row >> shoreRadius;
+            const int gapX = std::min(shoreRadius - static_cast<int>(std::bit_width(left)), std::countr_zero(right));
+            distanceSquared = std::min(distanceSquared, gapX * gapX + gapY * gapY);
+            if (distanceSquared == 0) return elevationCache.emplace(key, TerrainVertex{0.0f, 0.0f}).first->second;
         }
-        const float t = shoreDistance / shoreRadius;
-        const float coast = t * t * (3.0f - 2.0f * t);
-        // Broad hills with only a little small-scale detail, not a peak per tile.
-        const double noise = perlinNoise.normalizedOctave2D_01(
-            (x - 0.5) * 0.035 + 137.2, (y - 0.5) * 0.035 - 83.4, 3, 0.35);
-        const float height = std::clamp(static_cast<float>((noise - 0.2) / 0.6), 0.0f, 1.0f)
-                           * maxElevation * coast;
-        elevationCache[key] = height;
-        return height;
+        // Broad contours become level terraces. The same contours smooth
+        // out along trails, producing walkable ramps between plateaus.
+        const auto field = perlinNoise.normalizedOctave2D_01(
+            (x - 0.5) * 0.038 + 137.2, (y - 0.5) * 0.038 - 83.4, 2, 0.28);
+        const float trail = trailAtVertex(x, y);
+        const float transition = std::lerp(0.055f, 0.14f, trail);
+        float terrace = 3.0f;
+        for (const float level : {0.33f, 0.49f, 0.65f}) {
+            const float band = std::clamp((static_cast<float>(field) - level) / transition + 0.5f, 0.0f, 1.0f);
+            terrace += 11.0f * band * band * (3.0f - 2.0f * band);
+        }
+        // A quadratic shore cap keeps the first dry row close to water level.
+        // Its slope stays constant after four tiles to avoid a second cliff.
+        const float shoreDistance = std::sqrt(static_cast<float>(distanceSquared));
+        const float shore = shoreDistance <= 4 ? 1.1f * distanceSquared
+                                              : 17.6f + (shoreDistance - 4) * 9.2f;
+        const float height = std::min(terrace, shore);
+        return elevationCache.emplace(key, TerrainVertex{height, trail}).first->second;
     }
 
     float getElevationAtWorld(float x, float y) {
@@ -191,7 +213,23 @@ public:
                       : top * (1.0f - v) + bottom * u + left * (v - u);
     }
 
+    static constexpr float structureHalfHeight = 12.0f;
+
+    void addStructureFootprint(SDL_FPoint foot, float halfWidth) {
+        structures.push_back({foot, halfWidth});
+    }
+
+    void removeStructureFootprint(SDL_FPoint foot) {
+        std::erase_if(structures, [foot](const auto& base) {
+            return base.foot.x == foot.x && base.foot.y == foot.y;
+        });
+    }
+
     bool canOccupy(SDL_FPoint foot) {
+        for (const auto& base : structures) {
+            if (std::abs(base.foot.x - foot.x) < base.halfWidth
+                && std::abs(base.foot.y - foot.y) < structureHalfHeight) return false;
+        }
         // Water is traversable; a small foot collider keeps the body clear of rocks.
         for (const auto offset : {SDL_FPoint{0, 0}, {5, 0}, {-5, 0}, {0, 3}, {0, -3}}) {
             if (getBiomeAtWorld(foot.x + offset.x, foot.y + offset.y) == Biome::ROCK) return false;
@@ -200,9 +238,19 @@ public:
     }
 private:
     Selection selection{};
+    struct StructureFootprint { SDL_FPoint foot; float halfWidth; };
+    std::vector<StructureFootprint> structures;
+    Biome (*terrainOverride)(int, int);
     siv::PerlinNoise perlinNoise;
-    std::unordered_map<std::uint32_t, std::vector<Biome>> chunkCache;
-    std::unordered_map<std::uint32_t, float> elevationCache;
+    static constexpr int shoreRadius = 6;
+    static_assert(TILE_CHUNK_SIZE >= 2 * shoreRadius && TILE_CHUNK_SIZE <= 32);
+    struct Chunk {
+        std::array<Biome, TILE_CHUNK_SIZE * TILE_CHUNK_SIZE> biomes;
+        std::array<std::uint32_t, TILE_CHUNK_SIZE> waterRows{};
+        std::array<std::uint32_t, TILE_CHUNK_SIZE> riverRows{};
+    };
+    std::unordered_map<std::uint32_t, Chunk> chunkCache;
+    std::unordered_map<std::uint32_t, TerrainVertex> elevationCache;
 
     // The chunk key is the x-axis on the high 16 bits and the
     // y-axis on the low 16 bits
@@ -210,13 +258,42 @@ private:
         return (cx << 16) | cy;
     }
 
-    void generateChunk(const int cx, const int cy) {
-        std::vector<Biome> biomes(TILE_CHUNK_SIZE * TILE_CHUNK_SIZE);
+    const Chunk& getChunk(int cx, int cy) {
+        const auto key = getChunkKey(cx, cy);
+        if (auto it = chunkCache.find(key); it != chunkCache.end()) return it->second;
+        return chunkCache.emplace(key, generateChunk(cx, cy)).first->second;
+    }
+
+    std::uint32_t shoreWaterRow(int x, int y) {
+        if (y < 0 || y >= TILE_SIZE) return 0;
+        const int left = std::max(x, 0), right = std::min(x + 2 * shoreRadius, TILE_SIZE);
+        if (left >= right) return 0;
+        const int cx = left / TILE_CHUNK_SIZE, cy = y / TILE_CHUNK_SIZE;
+        const int offset = left % TILE_CHUNK_SIZE, row = y % TILE_CHUNK_SIZE;
+        auto bits = getChunk(cx, cy).waterRows[row] >> offset;
+        if (right - left > TILE_CHUNK_SIZE - offset)
+            bits |= getChunk(cx + 1, cy).waterRows[row] << (TILE_CHUNK_SIZE - offset);
+        const auto mask = (1u << (right - left)) - 1u;
+        return (bits & mask) << (left - x);
+    }
+
+    Chunk generateChunk(const int cx, const int cy) {
+        Chunk chunk;
+        const auto color = selection.selectionColor;
+        const bool coldWorld = (color.r == SNOW.r && color.g == SNOW.g && color.b == SNOW.b)
+                            || (color.r == ROCK.r && color.g == ROCK.g && color.b == ROCK.b);
 
         for (int ly = 0; ly < TILE_CHUNK_SIZE; ly++) {
             for (int lx = 0; lx < TILE_CHUNK_SIZE; lx++) {
                 const int x = cx * TILE_CHUNK_SIZE + lx;
                 const int y = cy * TILE_CHUNK_SIZE + ly;
+
+                if (terrainOverride) {
+                    const auto biome = terrainOverride(x, y);
+                    chunk.biomes[ly * TILE_CHUNK_SIZE + lx] = biome;
+                    if (isWaterBiome(biome)) chunk.waterRows[ly] |= 1u << lx;
+                    continue;
+                }
 
                 // Base terrain height
                 const double height = perlinNoise.normalizedOctave2D_01(x * 0.004, y * 0.004, 4, 0.5);
@@ -232,11 +309,12 @@ private:
                     b = Biome::SNOW;
                 } else { // Now we are guaranteed to be on land
                     // River Generation
-                    const double rNoise = perlinNoise.normalizedOctave2D_01(x * 0.015 + 500, y * 0.015 + 500, 2, 0.5);
+                    const double rNoise = riverNoiseAtTile(x, y);
                     const double riverDist = std::abs(rNoise - 0.5) * 2.0;
 
                     if (riverDist < 0.04) {
                         b = Biome::SHALLOW_WATER;
+                        chunk.riverRows[ly] |= 1u << lx;
                     } else if (height < 0.28) {
                         b = Biome::SAND;
                     } else if (height < 0.65) {
@@ -249,10 +327,13 @@ private:
                         b = Biome::ROCK;
                     }
                 }
-                biomes[ly * TILE_CHUNK_SIZE + lx] = b;
+                if (coldWorld && (b == Biome::GRASS || b == Biome::FOREST || b == Biome::DIRT))
+                    b = Biome::SNOW;
+                chunk.biomes[ly * TILE_CHUNK_SIZE + lx] = b;
+                if (isWaterBiome(b)) chunk.waterRows[ly] |= 1u << lx;
             }
         }
-        chunkCache[getChunkKey(cx, cy)] = std::move(biomes);
+        return chunk;
     }
     static constexpr std::uint64_t SEED = 12345;
 };

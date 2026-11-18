@@ -7,7 +7,7 @@
 #include <cmath>
 #include "game/core/consts.h"
 
-// Whole-frame animation: 4 idle, 8 right-facing walk and 4 jump, 8 swim and 8 shore-transition poses in a 4x8 atlas.
+// Whole-frame animation: 4 idle, 8 right-facing walk and 4 jump, 8 swim and 8 shore-transition poses in a 4-column atlas, followed by rear idle and walk poses.
 class CharacterAnimation {
 public:
     explicit CharacterAnimation(SDL_Renderer* renderer) {
@@ -39,6 +39,10 @@ public:
 
     CharacterAnimation(const CharacterAnimation&) = delete;
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
+
+    static void renderGroundShadow(SDL_Renderer* renderer, SDL_FPoint foot, float scale) {
+        renderShadow(renderer, foot.x, foot.y, scale, 0.0f);
+    }
 
     void jump() {
         if (!swimming && waterTransition == WaterTransition::None && jumpStage == JumpStage::Grounded) {
@@ -172,6 +176,7 @@ public:
         const float amount = std::hypot(movementX, movementY);
         walking = amount > 0.01f && distanceTravelled > 0.0f;
         if (std::abs(movementX) > 0.01f) facingLeft = movementX < 0.0f;
+        if (walking) facingAway = movementY < -std::abs(movementX) * 0.45f;
         if (walking && jumpStage == JumpStage::Grounded && !isWaterTransitioning()) {
             // Advance by actual ground distance, so slow analog input and diagonals
             // keep the same relationship between footsteps and travel.
@@ -212,9 +217,10 @@ public:
                              32.0f * scale, visibleRows * scale};
         const SDL_FlipMode flip = facingLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         if (atlas) {
-            const int frame = getFrameIndex();
+            const int pose = getFrameIndex();
             const float cellWidth = atlasWidth / 4.0f;
-            const float cellHeight = atlasHeight / 8.0f;
+            const float cellHeight = cellWidth;
+            const int frame = facingAway && pose < 12 && atlasHeight >= 11.0f * cellHeight ? pose + 32 : pose;
             const SDL_FRect source{(frame % 4) * cellWidth, (frame / 4) * cellHeight,
                                    cellWidth, cellHeight * visibleRows / 32.0f};
             SDL_RenderTextureRotated(renderer, atlas, &source, &dest, 0.0, nullptr, flip);
@@ -262,6 +268,7 @@ private:
     bool walking = false;
     bool swimming = false;
     bool facingLeft = false;
+    bool facingAway = false;
     JumpStage jumpStage = JumpStage::Grounded;
 
     [[nodiscard]] double stageDuration() const {

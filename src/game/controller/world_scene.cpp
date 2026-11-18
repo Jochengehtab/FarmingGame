@@ -24,6 +24,11 @@ void WorldScene::handleEvent(SDL_Event& event) {
         return;
     }
 
+    // Let the finger events handle taps and panning.
+    if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+        && event.button.which == SDL_TOUCH_MOUSEID) return;
+    if (event.type == SDL_EVENT_MOUSE_MOTION && event.motion.which == SDL_TOUCH_MOUSEID) return;
+
     switch (event.type) {
         case SDL_EVENT_MOUSE_WHEEL: {
             mouse.calculateZoom(event);
@@ -33,7 +38,10 @@ void WorldScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_FINGER_UP:
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_CANCELED: {
-            mouse.handleTouch(event, static_cast<float>(winW), static_cast<float>(winH));
+            if (const auto tap = mouse.handleTouch(event, static_cast<float>(winW), static_cast<float>(winH))) {
+                const auto worldPos = camera.screenToWorld(tap->screenX, tap->screenY);
+                worldModel.selectTile(worldPos.x, worldPos.y);
+            }
             break;
         }
         case SDL_EVENT_MOUSE_BUTTON_DOWN: {
