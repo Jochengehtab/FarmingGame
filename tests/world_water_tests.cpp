@@ -113,10 +113,9 @@ static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surf
     }
 }
 
-static void checkDistantCamera(SDL_Renderer* renderer, SDL_Surface* surface) {
+static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float zoom) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
-    constexpr float zoom = 0.25f;
     const auto center = TileModel::tileToWorld(128, 128);
     const float ox = surface->w * 0.5f - center.x * zoom;
     const float oy = surface->h * 0.5f - center.y * zoom;
@@ -129,10 +128,10 @@ static void checkDistantCamera(SDL_Renderer* renderer, SDL_Surface* surface) {
         return copyFrame(surface);
     };
     const auto before = snapshot(0);
-    check(g_tilesRendered > 0, "The distant view renders terrain on the first frame");
+    check(g_tilesRendered > 0, "The view renders terrain on the first frame");
     constexpr int pan = 5;
     const auto after = snapshot(pan);
-    check(g_tilesRendered == 0, "A small pan reuses the distant terrain texture");
+    check(g_tilesRendered == 0, "A small pan reuses the terrain texture");
     for (int y = 0; y < surface->h; ++y) {
         const auto row = y * surface->w;
         check(std::equal(before.begin() + row, before.begin() + row + surface->w - pan,
@@ -140,7 +139,21 @@ static void checkDistantCamera(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
     view.update(0.1);
     const auto animated = snapshot(pan);
-    check(g_tilesRendered > 0 && animated != after, "The distant cache refreshes animated water");
+    check(g_tilesRendered > 0 && animated != after, "The cache refreshes animated water");
+}
+
+static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel world(Selection{}, +[](int, int) { return Biome::GRASS; });
+    TileRenderer view(renderer, world);
+    const auto center = TileModel::tileToWorld(128, 128);
+    const float ox = surface->w * 0.5f - center.x, oy = surface->h * 0.5f - center.y;
+    view.render(1.0f, ox, oy, surface->w, surface->h);
+    g_tilesRendered = 0;
+    view.update(1.0);
+    view.render(1.0f, ox, oy, surface->w, surface->h);
+    check(g_tilesRendered == 0, "Water ticks leave cached dry terrain intact");
+    view.render(1.0f, ox + 96.0f, oy, surface->w, surface->h);
+    check(g_tilesRendered > 0, "Panning beyond the cached margin renders the new terrain");
 }
 
 int main() {
@@ -223,7 +236,8 @@ int main() {
     }
     checkPlayableWater(renderer, surface);
     checkRiverTextureDirection(renderer, surface);
-    checkDistantCamera(renderer, surface);
+    for (float zoom : {0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
+    checkDryCameraCache(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
     std::printf("Main-map water: %d sea, %d river, %d lake cells; routing and animation checks passed.\n", sea, rivers, lakes);
 }

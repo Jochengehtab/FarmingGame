@@ -15,11 +15,11 @@ public:
     enum class WaterKind : std::uint8_t { None, Sea, Lake, River };
 
     WorldModel() {
-        // Initialize basic data
-        heightLevel.assign(MAP_WIDTH * MAP_HEIGHT, 0.0);
+        // Drainage only needs one elevation per logical map pixel during generation.
+        std::vector<double> heights(gridWidth * gridHeight);
         pixels.resize(MAP_WIDTH * MAP_HEIGHT);
-        generatePixelArtTerrain();
-        generateWaterways();
+        generatePixelArtTerrain(heights);
+        generateWaterways(heights);
     }
 
     ~WorldModel() {
@@ -98,12 +98,11 @@ private:
     std::vector<int> downstream;
     Player* player = nullptr;
     Selection selection;
-    std::vector<double> heightLevel;
     std::vector<uint32_t> pixels;
     bool dirty = true;
     siv::PerlinNoise perlin{123545};
 
-    void generatePixelArtTerrain() {
+    void generatePixelArtTerrain(std::vector<double>& heights) {
         constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
         constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;
         for (int gy = 0; gy < gridH; ++gy) {
@@ -151,13 +150,7 @@ private:
                 const int py = gy * PIXEL_SIZE;
                 fillBlock(px, py, pixelColor.r, pixelColor.g, pixelColor.b, pixelColor.a);
 
-                for (int by = 0; by < PIXEL_SIZE; ++by) {
-                    for (int bx = 0; bx < PIXEL_SIZE; ++bx) {
-                        const int ix = px + bx;
-                        const int iy = py + by;
-                        heightLevel[idx(ix, iy)] = height;
-                    }
-                }
+                heights[gy * gridW + gx] = height;
             }
 
             // After generating, we mark the texture as dirty so we update it
@@ -165,11 +158,11 @@ private:
         }
     }
 
-    void generateWaterways() {
+    void generateWaterways(const std::vector<double>& heights) {
         const int count = gridWidth * gridHeight;
         waterKinds.assign(count, WaterKind::None);
         downstream.assign(count, -1);
-        auto height = [&](int cell) { return heightLevel[idx(cell % gridWidth * PIXEL_SIZE, cell / gridWidth * PIXEL_SIZE)]; };
+        auto height = [&](int cell) { return heights[cell]; };
         for (int cell = 0; cell < count; ++cell) {
             if (height(cell) < seaLevel) waterKinds[cell] = WaterKind::Lake;
         }
@@ -225,11 +218,9 @@ private:
     }
 
     void fillBlock(const int x0, const int y0, const int r, const int g, const int b, const int a) {
-         for (int y = 0; y < PIXEL_SIZE; ++y) {
-             for (int x = 0; x < PIXEL_SIZE; ++x) {
-                 setPixel(x0 + x, y0 + y, r, g, b, a);
-             }
-         }
+         const auto color = packColor(r, g, b, a);
+         for (int y = 0; y < PIXEL_SIZE; ++y)
+             std::fill_n(pixels.data() + idx(x0, y0 + y), PIXEL_SIZE, color);
          dirty = true;
      }
 

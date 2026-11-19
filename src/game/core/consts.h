@@ -66,7 +66,7 @@ inline std::string getAssetPath(const std::string& relativePath) {
 	return basePath + relativePath;
 }
 
-[[nodiscard]] static bool inBounds(const int x, const int y) {
+[[nodiscard]] inline bool inBounds(const int x, const int y) {
 	return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
 }
 

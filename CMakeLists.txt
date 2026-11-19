@@ -2,22 +2,23 @@ cmake_minimum_required(VERSION 3.24)
 
 project(FarmingGame VERSION 1.0 LANGUAGES CXX)
 
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF) # Enforces strict standard C++
 
-# Check if the compiler supports Interprocedural Optimization (LTO)
-include(CheckIPOSupported)
-check_ipo_supported(RESULT result OUTPUT output)
-if(result)
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
-endif()
+option(FARMINGGAME_RELEASE_LTO "Enable link-time optimization for release packaging" OFF)
 
 # We disable parts of SDL3 we don't need to speed up the initial build.
 set(SDL_TEST_LIBRARY    OFF CACHE BOOL "Disable SDL test library" FORCE)
 set(SDL_TESTS           OFF CACHE BOOL "Disable SDL tests" FORCE)
 set(SDL_HAPTIC          OFF CACHE BOOL "Disable SDL haptic subsystem" FORCE)
 set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
+set(SDL_AUDIO           OFF CACHE BOOL "Build SDL audio support")
+set(SDL_CAMERA          OFF CACHE BOOL "Build SDL camera support")
 
 # Force Static Library on iOS/macOS/Windows, and Shared on Linux/Android
 if(APPLE OR WIN32)
@@ -54,6 +55,11 @@ FetchContent_Declare(
 
 # Disable vendoring so SDL_image uses its built-in, header-only STB image backend
 set(SDLIMAGE_VENDORED OFF CACHE BOOL "Use vendored third-party libraries" FORCE)
+# Bundled artwork is PNG. The built-in PNG decoder needs no external codecs.
+set(SDLIMAGE_PNG_LIBPNG OFF)
+foreach(format AVIF JXL TIF WEBP)
+    set(SDLIMAGE_${format} OFF)
+endforeach()
 
 FetchContent_MakeAvailable(SDL3_image)
 
@@ -86,11 +92,8 @@ set(SOURCES
         src/game/controller/world_scene.h
         src/game/controller/application.cpp
         src/game/controller/application.h
-        src/game/model/entities/player.cpp
-        src/game/controller/world_scene.cpp
         src/game/controller/strategy_scene.cpp
         src/game/controller/tile_scene.h
-        src/game/controller/tile_scene.cpp
         src/engine/input/virtual_joystick.h
 )
 
@@ -111,7 +114,16 @@ target_include_directories(FarmingGame PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-set_target_properties(FarmingGame PROPERTIES UNITY_BUILD ON)
+# Build the shared gameplay sources once for the game and tests.
+add_library(FarmingGameScenes STATIC
+        src/game/model/entities/player.cpp
+        src/game/controller/world_scene.cpp
+        src/game/controller/tile_scene.cpp
+        src/game/view/tile_renderer.cpp
+)
+set_target_properties(FarmingGameScenes PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(FarmingGameScenes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(FarmingGame PRIVATE FarmingGameScenes)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set_target_properties(FarmingGame PROPERTIES
@@ -123,27 +135,35 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     )
 endif()
 
-if(MSVC)
-    target_compile_options(FarmingGame PRIVATE /W4 /permissive- /MP)
-else()
-    # Basic optimizations for everyone (Linux/Android)
-    target_compile_options(FarmingGame PRIVATE -Wall -Wextra -O3)
-
-    # "native" optimization ONLY for Desktop Linux (NOT Android)
-    if(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
-        target_compile_options(FarmingGame PRIVATE -march=native)
+foreach(target FarmingGame FarmingGameScenes)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive- /MP)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra)
+        if(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+            target_compile_options(${target} PRIVATE -march=native)
+        endif()
     endif()
-endif()
+endforeach()
 
 # Link Static on iOS and Windows
 if(APPLE OR WIN32)
-    target_link_libraries(FarmingGame PRIVATE SDL3::SDL3-static)
+    target_link_libraries(FarmingGameScenes PUBLIC SDL3::SDL3-static)
 else()
     # Link Shared on Linux/Android/macOS
-    target_link_libraries(FarmingGame PRIVATE SDL3::SDL3)
+    target_link_libraries(FarmingGameScenes PUBLIC SDL3::SDL3)
 endif()
+target_link_libraries(FarmingGameScenes PUBLIC SDL3_image::SDL3_image)
 
-target_link_libraries(FarmingGame PRIVATE SDL3_image::SDL3_image)
+if(FARMINGGAME_RELEASE_LTO)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT supported OUTPUT reason LANGUAGES CXX)
+    if(supported)
+        set_target_properties(FarmingGame FarmingGameScenes PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+    else()
+        message(WARNING "Link-time optimization unavailable: ${reason}")
+    endif()
+endif()
 
 # --- Assets Packaging Pipeline ---
 
@@ -173,13 +193,18 @@ if(APPLE)
     endforeach()
 
 elseif(WIN32 OR LINUX)
-    # Refresh artwork even when a build only changes PNGs and does not relink.
-    add_custom_target(FarmingGameAssets ALL
+    file(GLOB_RECURSE GAME_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/*")
+    set(asset_stamp "${CMAKE_CURRENT_BINARY_DIR}/assets-$<CONFIG>.stamp")
+    add_custom_command(OUTPUT "${asset_stamp}"
             COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${ASSETS_DIR}"
             "$<TARGET_FILE_DIR:FarmingGame>/assets"
+            COMMAND ${CMAKE_COMMAND} -E touch "${asset_stamp}"
+            DEPENDS ${GAME_ASSETS}
             COMMENT "Deploying assets to build output directory..."
+            VERBATIM
     )
+    add_custom_target(FarmingGameAssets DEPENDS "${asset_stamp}")
     add_dependencies(FarmingGame FarmingGameAssets)
 endif()
 
@@ -190,32 +215,27 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/character_animation_tests.cpp
             tests/world_movement_tests.cpp
             tests/terrain_height_tests.cpp
-            src/game/model/entities/player.cpp
     )
-    target_include_directories(character_animation_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_link_libraries(character_animation_tests PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
-    add_custom_command(TARGET character_animation_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${ASSETS_DIR}" "$<TARGET_FILE_DIR:character_animation_tests>/assets"
-    )
+    target_link_libraries(character_animation_tests PRIVATE FarmingGameScenes)
     add_test(NAME character_animation COMMAND character_animation_tests)
     add_executable(scene_transition_tests
             tests/scene_transition_tests.cpp
-            src/game/controller/world_scene.cpp
-            src/game/controller/tile_scene.cpp
-            src/game/model/entities/player.cpp
     )
-    target_include_directories(scene_transition_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_link_libraries(scene_transition_tests PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
-    add_custom_command(TARGET scene_transition_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${ASSETS_DIR}" "$<TARGET_FILE_DIR:scene_transition_tests>/assets"
-    )
+    target_link_libraries(scene_transition_tests PRIVATE FarmingGameScenes)
+    foreach(target character_animation_tests scene_transition_tests)
+        if(TARGET FarmingGameAssets)
+            add_dependencies(${target} FarmingGameAssets)
+        else()
+            add_custom_command(TARGET ${target} POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_directory
+                    "${ASSETS_DIR}" "$<TARGET_FILE_DIR:${target}>/assets"
+            )
+        endif()
+    endforeach()
     add_test(NAME scene_transition COMMAND scene_transition_tests)
 
     add_executable(world_water_tests tests/world_water_tests.cpp)
-    target_include_directories(world_water_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_link_libraries(world_water_tests PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
+    target_link_libraries(world_water_tests PRIVATE FarmingGameScenes)
     add_test(NAME world_water COMMAND world_water_tests)
 
     find_package(Python3 QUIET COMPONENTS Interpreter)

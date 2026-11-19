@@ -15,3 +15,13 @@ After selecting a tile, choose **GO INTO** to control the character.
 - Return to the world map: **GO BACK**.
 
 Animation and touch-control checks: `ctest --test-dir build -C Release --output-on-failure`.
+
+For development, configure a fresh build directory with Ninja:
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Release packaging can enable link-time optimization with `-DFARMINGGAME_RELEASE_LTO=ON`.
