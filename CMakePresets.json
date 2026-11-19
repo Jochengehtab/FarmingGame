@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "windows-native",
+      "displayName": "Windows Native",
+      "binaryDir": "${sourceDir}/cmake-build-release/windows-native",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      },
+      "vendor": {
+        "jetbrains.com/clion": {
+          "toolchain": "Visual Studio"
+        }
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-native",
+      "configurePreset": "windows-native",
+      "configuration": "Release",
+      "targets": ["FarmingGame"]
+    }
+  ]
+}

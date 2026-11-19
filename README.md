@@ -6,6 +6,7 @@ The main map distinguishes ocean, lakes and river channels. Ocean water shimmers
 
 After selecting a tile, choose **GO INTO** to control the character.
 
+- Click a friendly figure to select it. Click the ground to move it or an enemy to attack. Right-click issues an order to the current selection. These controls work in the playable world and the strategy view.
 - Move: **WASD** or **arrow keys**; use the virtual joystick on mobile.
 - Jump on land: **Space**. You can keep moving during a jump. Landing in water creates a pixel splash crown, briefly submerges the character and then resurfaces into swimming.
 - World edges and rocks block movement. Entering water automatically switches to slower swimming, with a short entry/exit animation.

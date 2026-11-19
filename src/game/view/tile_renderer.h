@@ -48,6 +48,7 @@ public:
         const int pixelWidth = scale > 1.0f ? static_cast<int>(std::ceil(width / scale)) + 2 : width;
         const int pixelHeight = scale > 1.0f ? static_cast<int>(std::ceil(height / scale)) + 2 : height;
         if (!renderCachedGround(zoom / scale, scale, ox, oy, pixelWidth, pixelHeight)) {
+            cachedView.zoom = 0.0f;
             renderGround(zoom, ox, oy, width, height);
         }
     }
@@ -71,6 +72,8 @@ private:
         double tick = 0.0;
     } cachedView;
     bool hasAnimatedWater = false;
+    struct WaterTile { int x, y; Biome biome; };
+    std::vector<WaterTile> distantWater;
 
     bool renderCachedGround(float zoom, float scale, float ox, float oy, int width, int height) {
         // Overscan lets the camera pan between water animation ticks by moving
@@ -80,11 +83,17 @@ private:
         const float gridX = scale > 1.0f ? -std::floor(-ox / scale) : std::round(ox);
         const float gridY = scale > 1.0f ? -std::floor(-oy / scale) : std::round(oy);
         const double tick = std::floor(waterTime * 10.0);
-        if (cachedView.zoom != zoom || (hasAnimatedWater && cachedView.tick != tick)
+        const bool waterTick = hasAnimatedWater && cachedView.tick != tick;
+        if (cachedView.zoom != zoom || (waterTick && distantWater.empty())
             || groundWidth != textureWidth || groundHeight != textureHeight
             || std::abs(gridX - cachedView.ox) > padding || std::abs(gridY - cachedView.oy) > padding) {
             if (!renderGroundTexture(zoom, gridX + padding, gridY + padding, textureWidth, textureHeight)) return false;
             cachedView = {zoom, gridX, gridY, tick};
+        } else if (waterTick) {
+            // The distant view omits props. Opaque water can repaint its own tiles in place.
+            if (!renderGroundTexture(zoom, cachedView.ox + padding, cachedView.oy + padding,
+                                     textureWidth, textureHeight, true)) return false;
+            cachedView.tick = tick;
         }
         const SDL_FRect dst{(scale > 1.0f ? ox : gridX) - (cachedView.ox + padding) * scale,
                             (scale > 1.0f ? oy : gridY) - (cachedView.oy + padding) * scale,
@@ -93,16 +102,20 @@ private:
         return true;
     }
 
-    bool renderGroundTexture(float zoom, float ox, float oy, int width, int height) {
+    bool renderGroundTexture(float zoom, float ox, float oy, int width, int height, bool waterOnly = false) {
         auto* previousTarget = SDL_GetRenderTarget(renderer);
         if (!prepareGroundTexture(width, height) || !SDL_SetRenderTarget(renderer, groundTexture)) return false;
-        SDL_Color previousColor;
-        SDL_GetRenderDrawColor(renderer, &previousColor.r, &previousColor.g, &previousColor.b, &previousColor.a);
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-        SDL_RenderClear(renderer);
-        hasAnimatedWater = renderGround(zoom, ox, oy, width, height);
+        if (waterOnly) {
+            refreshDistantWater(zoom, ox, oy);
+        } else {
+            SDL_Color previousColor;
+            SDL_GetRenderDrawColor(renderer, &previousColor.r, &previousColor.g, &previousColor.b, &previousColor.a);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+            SDL_RenderClear(renderer);
+            hasAnimatedWater = renderGround(zoom, ox, oy, width, height);
+            SDL_SetRenderDrawColor(renderer, previousColor.r, previousColor.g, previousColor.b, previousColor.a);
+        }
         SDL_SetRenderTarget(renderer, previousTarget);
-        SDL_SetRenderDrawColor(renderer, previousColor.r, previousColor.g, previousColor.b, previousColor.a);
         return true;
     }
 
@@ -148,6 +161,7 @@ private:
     }
 
     bool renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight);
+    void refreshDistantWater(float zoom, float ox, float oy);
 
     GroundLighting groundLighting(Point corner) {
         // Adjacent tiles share the same height and diffuse lighting at a corner.

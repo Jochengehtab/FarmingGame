@@ -19,6 +19,7 @@ public:
     bool hasMoveInput() const { return inputX * inputX + inputY * inputY > 0.0001f; }
     void handleInput(const Keyboard& keyboard);
     void handleJoystick(float joyX, float joyY);
+    void moveToward(SDL_FPoint goal, double dt);
     void jump();
     void update(double dt);
     void render(SDL_Renderer* renderer, float zoom, float offsetX, float offsetY) const;
@@ -29,6 +30,7 @@ public:
     SDL_FPoint getVisualPosition() const;
     bool isMoving() const { return moving; }
     bool isSwimming() const { return swimming; }
+    void playAttack(bool spin, SDL_FPoint heading) { animation.playAttack(spin, heading); }
     bool isDiving() const { return animation.isDiving(); }
     bool isEnteringWater() const { return animation.isEnteringWater(); }
     bool isLeavingWater() const { return animation.isLeavingWater(); }

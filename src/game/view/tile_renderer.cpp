@@ -1,6 +1,7 @@
 #include "tile_renderer.h"
 
 bool TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight) {
+    distantWater.clear();
     const float invTileW = 1.0f / (cameraZoom * (TILE_WIDTH / 2.0f));
     const float invTileH = 1.0f / (cameraZoom * (TILE_HEIGHT / 2.0f));
 
@@ -59,6 +60,7 @@ bool TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
             const Biome biome = model.getBiome(tx, ty);
             const bool water = TileModel::isWaterBiome(biome);
             if (water && renderWater(tx, ty, biome, tick, cameraZoom, cameraOffsetX, cameraOffsetY)) {
+                if (cameraZoom <= 0.25f) distantWater.push_back({tx, ty, biome});
                 animatedWater = true;
                 continue;
             }
@@ -124,4 +126,17 @@ bool TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
     flushGeometry();
     SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
     return animatedWater;
+}
+
+void TileRenderer::refreshDistantWater(float zoom, float ox, float oy) {
+    SDL_TextureAddressMode previousU, previousV;
+    SDL_GetRenderTextureAddressMode(renderer, &previousU, &previousV);
+    SDL_SetRenderTextureAddressMode(renderer, SDL_TEXTURE_ADDRESS_WRAP, SDL_TEXTURE_ADDRESS_AUTO);
+    const auto tick = std::floor(waterTime * 10.0);
+    for (const auto& tile : distantWater) {
+        ++g_tilesRendered;
+        renderWater(tile.x, tile.y, tile.biome, tick, zoom, ox, oy);
+    }
+    flushGeometry();
+    SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
 }

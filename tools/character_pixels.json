@@ -1,5 +1,5 @@
 {
-  "description": "Native 32x32 pixel maps of the four original idle sprites, using a fixed palette sampled from their existing colors. Each character in a row is one pixel. All opaque silhouettes match the original assets.",
+  "description": "Fixed palette for the hand-drawn 32x32 hero poses. Each character in a row is one pixel.",
   "palette": {
     ".": [
       0,
@@ -32,87 +32,87 @@
       255
     ],
     "P": [
-      194,
+      121,
       52,
-      104,
+      72,
       255
     ],
     "p": [
-      249,
-      146,
-      184,
+      206,
+      59,
+      72,
       255
     ],
     "h": [
-      253,
-      213,
-      229,
+      251,
+      130,
+      115,
       255
     ],
     "W": [
-      254,
-      254,
-      254,
+      216,
+      232,
+      232,
       255
     ],
     "w": [
-      199,
-      213,
-      216,
+      133,
+      149,
+      168,
       255
     ],
     "G": [
-      14,
-      82,
-      29,
+      80,
+      53,
+      62,
       255
     ],
     "g": [
-      27,
-      119,
-      43,
+      139,
+      83,
+      55,
       255
     ],
     "l": [
-      48,
-      143,
-      49,
-      255
-    ],
-    "L": [
-      100,
-      200,
+      196,
+      139,
       75,
       255
     ],
+    "L": [
+      255,
+      212,
+      128,
+      255
+    ],
     "b": [
-      63,
-      35,
-      19,
+      67,
+      36,
+      50,
       255
     ],
     "B": [
-      142,
-      78,
-      45,
+      139,
+      38,
+      60,
       255
     ],
     "C": [
-      174,
-      104,
-      64,
+      185,
+      51,
+      68,
       255
     ],
     "s": [
-      229,
-      169,
-      112,
+      236,
+      98,
+      88,
       255
     ],
     "c": [
-      205,
-      138,
-      85,
+      214,
+      76,
+      79,
       255
     ]
   },

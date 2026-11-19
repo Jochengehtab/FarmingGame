@@ -1,81 +1,52 @@
 # Character pixel animations
 
-The sprite atlas is drawn by `tools/draw_character_sprites.py` using the Python
-standard library. It contains forty-four **native 32×32** frames in a 128×352 PNG,
-with **18 original character colors** and transparent empty pixels.
-There is no image-generation service, image scaling, smoothing or antialiasing.
+The game loads `assets/hero_sprites.png` and `assets/camp_unit_sprites.png`.
+Each character uses one supplied PNG from `tools/sprite_sheets/`.
 
-The editable pixel source is `tools/character_pose_pixels.json`. Each letter represents
-one pixel and refers to a fixed color swatch in `tools/character_pixels.json`.
-The original tilted pink hat, green brim, large white visor and coat shape remain.
-Both idle arms are redrawn with the same material as walking and jumping arms.
-Their outline is RGB (12,12,12), fill (24,24,24), and glove highlight (48,48,48).
-Complete poses are baked into the PNG before the game loads it.
-
-The skeleton guard and archer have hand-drawn movement and attack poses in
-`src/game/view/skeleton_poses.h`. Their idle drawings and faction palette live
-in `src/game/view/strategy_sprites.h`.
-
-Regenerate the atlas, with no Python packages to install:
-
-```sh
-python3 tools/draw_character_sprites.py
-```
-
-Validate the checked-in file or write an optional enlarged nearest-neighbor preview:
-
-```sh
-python3 tools/draw_character_sprites.py --check
-python3 tools/draw_character_sprites.py --preview /tmp/farming-reviewed-atlas.png
-python3 tools/draw_character_sprites.py --frames-dir /tmp/farming-frame-review
-```
-
-The exporter checks that every pose is connected and stays inside its cell.
-CTest also checks native resolution, the
-limited palette, binary transparency and the original head silhouettes.
-
-| Cells (zero-based, row-major) | Clip |
+| Character | Source sheet |
 | --- | --- |
-| 0–3 | Original idle poses with the second arm |
-| 4–11 | Eight walking poses with opposing arm and leg movement |
-| 12 | Anticipation, bent knees and planted feet |
-| 13 | Rising, raised arms and tucked feet |
-| 14 | Falling, extended legs |
-| 15 | Landing, bent knees |
-| 16–23 | Swimming: glide, catch, pull and recovery, with submerged legs |
-| 24–27 | Enter water: progressively submerge the stepping pose |
-| 28–31 | Leave water: rise and step back onto land |
-| 32–35 | Rear standing poses |
-| 36–43 | Rear walking poses |
+| Main hero | `9.png` |
+| Allied worker | `4.png` |
+| Blade | `8.png` |
+| Shield | `12.png` |
+| Spark | `7.png` |
+| Skeleton guard | `3.png` |
+| Ranged skeleton | `2.png` |
+| Enemy worker | `1.png` |
+| Dark Marshal | `6.png` |
 
-The forward poses face **right**; leftward travel mirrors a complete frame.
-Moving up selects the rear standing and walking artwork. During the
-stance phase a planted foot moves back three source pixels per frame. At the
-in-game 2× scale, that matches six world units of forward movement. A full cycle
-covers 48 world units (half a second at 96 units/second). The game advances frames
-by actual travel distance, keeping analog input and diagonal movement in sync.
+`tools/sprite_sheets/frames.json` locates the untouched original poses. The
+importer removes background and ground markers and aligns the poses to the
+feet in transparent 64×64 cells. The runtime draws them with nearest-neighbor
+sampling.
 
-## Frame review
+Each of the five direction rows has the original idle and six walking frames,
+followed by six attack frames. Diagonal and side frames are mirrored for
+rightward movement. The ranged skeleton's sheet supplies four attack directions,
+so the side attack also covers its adjacent front diagonal. The hero, Blade,
+Shield and Spark have a sixth row with their six original spin frames.
 
-`--frames-dir` exports every pose independently, both at native resolution and
-at 8× on a neutral background. Review those frames in sequence before packing
-them into a release: head shape, consistent arm material and glove highlights,
-fixed shoulder locations, and both arms remaining visible. The exporter checks
-that each pose is a connected pixel drawing.
+With Pillow installed, run `python3 tools/import_sprite_sheets.py` to rebuild the
+atlases. Add `--check` to compare the installed atlas pixels with the source
+sheets. CTest checks the packaged hero sequences and renders the swimmer for
+shore collision checks.
 
 ## Swimming and terrain
 
-Swimming retains the same hat, visor and dark arm material. The intact head leans
-two pixels forward over the lowered coat, with one-pixel breathing motion. Legs
-remain submerged. Eight poses distinguish extended glide, catch, sweep, pull and
-recovery; the glide phases last longer than the pull. One stroke covers 48 world
-units; a stationary swimmer holds its resting pose. The atlas contains no fixed
-blue waterlines or glove highlights; water colors belong exclusively to the
-separately animated particle effects.
-Shadow rendering is disabled on water and during shore transitions.
+All nine characters have hand-drawn 32×32 swimming sprites in
+`assets/swim_sprites.png`. Each has one floating pose and six strokes per
+direction. The faces and helmets reuse pixels from each character's source
+sheet, and the body and arm strokes use hand-plotted pixels in the same colors.
+With Pillow installed, use `python3 -B tools/draw_swim_sprites.py` to export
+the atlas and add `--check` to verify it.
+
+Water routes slow heroes, allied units and enemies in the playable world and
+the strategy scene. The hero's shore transitions switch between the original
+ground poses and the swimming sprites. Dive depth clips the swimming pose
+against the surface. Stationary swimmers hold a floating pose.
 
 Crossing a shore triggers a 0.48-second entry or 0.32-second exit clip. A short
-lead-in retains the previous pose, then all four complete frames play in order.
+lead-in retains the previous pose, then the four transition phases play in order.
 Walking cadence pauses during the transition and resumes at the matching contact
 pose afterwards. Exit movement eases from a slow climb to walking speed while
 directional input stays active. Jumping cannot cancel the climb, and reversing
@@ -106,5 +77,5 @@ slower swimming, and emission/expiry while moving or standing still.
 - [Saint11 / Water tutorial](https://saint11.art/blog/pixel-art-tutorials/): individually animated ripple chunks and foam informed the small surface shapes.
 - [SLYNYRD / Pixelblog 10: Water in Motion](https://www.slynyrd.com/blog/2018/10/12/pixelblog-10-water-in-motion): oval-based surface movement informed the flattened expanding arcs.
 
-These are visual references. All game frames and effects are drawn in the local
-pixel script and renderer; no external sprite artwork was copied into the game.
+These examples were used as visual references for the hand-drawn frames and
+renderer effects.

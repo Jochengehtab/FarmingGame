@@ -5,8 +5,6 @@
 // Each character is one hand-placed pixel on the same grid as the idle art.
 namespace StrategySprites {
 
-enum class CombatPose { Idle, Stride, Ready, Strike };
-
 inline constexpr auto guardStride = pixels(
     "....OI........I........", "....ObO......ObO.......",
     ".....ObO....ObO........", ".....OIOOOOOOIO........",

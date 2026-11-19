@@ -5,6 +5,7 @@
 #include <vector>
 #include "engine/view/camera.h"
 #include "game/model/exploration.h"
+#include "game/model/tile_model.h"
 
 class ExplorationClouds {
 public:

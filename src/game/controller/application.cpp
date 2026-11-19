@@ -1,5 +1,6 @@
 #include "application.h"
-#include "world_scene.h"
+#include "scene_factory.h"
+#include "engine/ui/text.h"
 #include <cstdio> // For std::snprintf
 #include <algorithm> // For std::max
 
@@ -32,7 +33,14 @@ bool Application::init() {
         return false;
     }
 
-    if (!SDL_CreateWindowAndRenderer("Farming Game", 640, 480, SDL_WINDOW_FULLSCREEN, &window, &renderer)) {
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+    constexpr SDL_WindowFlags windowFlags = SDL_WINDOW_FULLSCREEN;
+    constexpr int width = 640, height = 480;
+#else
+    constexpr SDL_WindowFlags windowFlags = SDL_WINDOW_RESIZABLE;
+    constexpr int width = 960, height = 540;
+#endif
+    if (!SDL_CreateWindowAndRenderer("Farming Game", width, height, windowFlags, &window, &renderer)) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_CreateWindowAndRenderer failed: %s", SDL_GetError());
         return false;
     }
@@ -40,7 +48,8 @@ bool Application::init() {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     // Boot default scene
-    sceneManager.setScene(std::make_unique<WorldScene>(renderer, sceneManager));
+    sceneManager.setScene(makeWorldScene(renderer, sceneManager));
+    if (windowFlags == SDL_WINDOW_RESIZABLE) SDL_RaiseWindow(window);
 
     running = true;
     return true;
@@ -119,8 +128,16 @@ void Application::run() {
 
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_F3 && !event.key.repeat)
                 showDiagnostics = !showDiagnostics;
+            if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_F11 && !event.key.repeat) {
+                const bool fullscreen = (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0;
+                if (!SDL_SetWindowFullscreen(window, !fullscreen))
+                    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not switch fullscreen: %s", SDL_GetError());
+            }
 
-            // Delegate all other events to the active scene
+            // Mouse events use window coordinates, while scenes use renderer pixels.
+            if (event.type == SDL_EVENT_MOUSE_MOTION || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN
+                || event.type == SDL_EVENT_MOUSE_BUTTON_UP || event.type == SDL_EVENT_MOUSE_WHEEL)
+                SDL_ConvertEventToRenderCoordinates(renderer, &event);
             sceneManager.handleEvent(event);
         }
         const Uint64 endEvents = SDL_GetPerformanceCounter();

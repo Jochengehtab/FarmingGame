@@ -93,6 +93,13 @@ void Player::handleJoystick(float joyX, float joyY) {
     inputY += joyY;
 }
 
+void Player::moveToward(SDL_FPoint goal, double dt) {
+    const auto foot = getFootPosition();
+    const float dx = goal.x - foot.x, dy = goal.y - foot.y;
+    const float divisor = std::max(std::hypot(dx, dy), static_cast<float>(dt) * speed);
+    if (divisor > 0.01f) handleJoystick(dx / divisor, dy / divisor);
+}
+
 void Player::jump() {
     if (!waterAtFoot()) animation.jump();
 }

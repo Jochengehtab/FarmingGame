@@ -183,8 +183,39 @@ void checkWorldMovement(SDL_Renderer* renderer) {
         }
     }
     check(driftedAshore, "The generated river provides a current-driven shore exit fixture");
-    SDL_Surface* swimAtlas = IMG_Load(getAssetPath("assets/character_animation.png").c_str());
-    check(swimAtlas != nullptr, "Load the actual swimming pixels for shore collision checks");
+    constexpr std::array<SDL_FPoint, 8> headings{{
+        {-1,0}, {1,0}, {0,-1}, {0,1}, {-1,-1}, {1,-1}, {-1,1}, {1,1},
+    }};
+    std::array<std::array<bool, 32 * 32>, headings.size() * 8> swimPixels{};
+    auto* swimSurface = SDL_CreateSurface(32, 32, SDL_PIXELFORMAT_RGBA32);
+    check(swimSurface != nullptr, "Create a surface for checking the rendered swim poses");
+    auto* swimRenderer = SDL_CreateSoftwareRenderer(swimSurface);
+    check(swimRenderer != nullptr, "Create a renderer for the actual swimming pixels");
+    for (std::size_t direction = 0; direction < headings.size(); ++direction) {
+        CharacterAnimation swim(swimRenderer);
+        swim.setSwimming(true);
+        constexpr std::array<float, 8> phases{0.10f, 0.25f, 0.35f, 0.45f, 0.55f, 0.65f, 0.76f, 0.91f};
+        float lastPhase = 0;
+        for (int frame = 0; frame < 8; ++frame) {
+            swim.update(0.1, headings[direction].x, headings[direction].y,
+                        (phases[frame] - lastPhase) * CharacterAnimation::swimCycleDistance);
+            lastPhase = phases[frame];
+            SDL_SetRenderDrawColor(swimRenderer, 0, 0, 0, 0);
+            SDL_RenderClear(swimRenderer);
+            swim.render(swimRenderer, 0, 0, 1);
+            SDL_RenderPresent(swimRenderer);
+            int visible = 0;
+            for (int y = 18; y < 30; ++y) for (int x = 0; x < 32; ++x) {
+                Uint8 r, g, b, a;
+                check(SDL_ReadSurfacePixel(swimSurface, x, y, &r, &g, &b, &a), "Read rendered swimming pixel");
+                swimPixels[direction * 8 + frame][y * 32 + x] = a != 0;
+                visible += a != 0;
+            }
+            check(visible > 0, "The swimming figure is visible above the water");
+        }
+    }
+    SDL_DestroyRenderer(swimRenderer);
+    SDL_DestroySurface(swimSurface);
     int resolvedBanks = 0;
     for (int y = 8; y < 48; y += 2) for (int x = 8; x < 48; x += 2) {
         if (!TileModel::isWaterBiome(world.getBiome(x, y))) continue;
@@ -199,22 +230,19 @@ void checkWorldMovement(SDL_Renderer* renderer) {
             check(std::hypot(foot(player).x - edge.x, foot(player).y - edge.y) <= 48.01f,
                   "Shore resolution stays local rather than teleporting across the map");
             if (player.isSwimming() && resolvedBanks < 12) {
-                for (int frame = 16; frame < 24; ++frame) for (int facing : {-1, 1}) {
+                for (const auto& pixels : swimPixels) {
                     for (int py = 18; py < 30; ++py) for (int px = 0; px < 32; ++px) {
-                        Uint8 r, g, b, a;
-                        SDL_ReadSurfacePixel(swimAtlas, frame % 4 * 32 + px, frame / 4 * 32 + py, &r, &g, &b, &a);
-                        if (a == 0) continue;
-                        const float wx = foot(player).x + (facing < 0 ? 31 - px : px) * 2 - 31;
+                        if (!pixels[py * 32 + px]) continue;
+                        const float wx = foot(player).x + px * 2 - 31;
                         const float wy = foot(player).y + py * 2 - 57;
                         check(TileModel::isWaterBiome(world.getBiomeAtWorld(wx, wy)),
-                              "Actual swimming-body pixels stay over water in every pose and both directions");
+                              "Actual swimming-body pixels stay over water in every pose and direction");
                     }
                 }
             }
             ++resolvedBanks;
         }
     }
-    SDL_DestroySurface(swimAtlas);
     check(resolvedBanks > 10, "Shore collider regression covers many bank orientations and corners");
     check(place(player, land), "Place idle character on dry ground");
     const auto dryFoot = foot(player);
@@ -224,10 +252,10 @@ void checkWorldMovement(SDL_Renderer* renderer) {
                         world.getCurrentAtWorld(land.x, land.y).y) == 0,
           "River currents never move a character on dry land");
     Selection coastalSelection{};
-    coastalSelection.x = 1;
+    coastalSelection.x = 2;
     TileModel coast(coastalSelection);
     Player lakeSwimmer(renderer, &coast);
-    const auto lake = TileModel::tileToWorld(1152, 1768);
+    const auto lake = TileModel::tileToWorld(888, 952);
     const auto lakeFlow = coast.getCurrentAtWorld(lake.x, lake.y);
     check(TileModel::isWaterBiome(coast.getBiomeAtWorld(lake.x, lake.y))
           && lakeFlow.x == 0 && lakeFlow.y == 0 && place(lakeSwimmer, lake),

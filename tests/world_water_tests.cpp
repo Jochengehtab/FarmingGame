@@ -128,6 +128,7 @@ static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float
         return copyFrame(surface);
     };
     const auto before = snapshot(0);
+    const auto fullTiles = g_tilesRendered;
     check(g_tilesRendered > 0, "The view renders terrain on the first frame");
     constexpr int pan = 5;
     const auto after = snapshot(pan);
@@ -140,6 +141,16 @@ static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float
     view.update(0.1);
     const auto animated = snapshot(pan);
     check(g_tilesRendered > 0 && animated != after, "The cache refreshes animated water");
+    if (zoom <= 0.25f) {
+        check(g_tilesRendered < fullTiles, "Distant water refreshes without submitting static land");
+        const auto updated = snapshot(0);
+        TileRenderer fresh(renderer, world);
+        fresh.update(0.1);
+        SDL_RenderClear(renderer);
+        fresh.render(zoom, ox, oy, surface->w, surface->h);
+        SDL_RenderPresent(renderer);
+        check(copyFrame(surface) == updated, "In-place water refresh matches a full redraw");
+    }
 }
 
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -288,7 +299,7 @@ int main() {
     }
     checkPlayableWater(renderer, surface);
     checkRiverTextureDirection(renderer, surface);
-    for (float zoom : {0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
+    for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
     std::printf("Main-map water: %d sea, %d river, %d lake cells; routing and animation checks passed.\n", sea, rivers, lakes);

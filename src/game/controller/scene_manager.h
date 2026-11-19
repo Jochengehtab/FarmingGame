@@ -6,11 +6,28 @@
 class SceneManager {
 public:
     void setScene(std::unique_ptr<Scene> newScene) {
+        previousScene.reset();
+        returnPending = false;
         activeScene = std::move(newScene);
+    }
+
+    void enterScene(std::unique_ptr<Scene> newScene) {
+        previousScene = std::move(activeScene);
+        activeScene = std::move(newScene);
+    }
+
+    bool returnToPreviousAfterEvent() {
+        returnPending = previousScene != nullptr;
+        return returnPending;
     }
 
     void handleEvent(SDL_Event& event) {
         if (activeScene) activeScene->handleEvent(event);
+        // The button callback must finish before its owning scene is destroyed.
+        if (returnPending) {
+            returnPending = false;
+            activeScene = std::move(previousScene);
+        }
     }
 
     void update(double dt) {
@@ -33,4 +50,6 @@ public:
 private:
     std::unordered_map<std::uint64_t, Exploration> explorationByWorld;
     std::unique_ptr<Scene> activeScene;
+    std::unique_ptr<Scene> previousScene;
+    bool returnPending = false;
 };

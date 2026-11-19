@@ -5,6 +5,8 @@
 #include "game/view/tile_renderer.h"
 #include "game/model/iso_bases.h"
 #include "game/model/entities/skeleton_encounter.h"
+#include "game/model/entities/player.h"
+#include "game/view/strategy_atlas.h"
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
@@ -38,6 +40,22 @@ private:
     SkeletonEncounter skeleton;
     StrategySprites::Atlas campArt;
 
+    struct UnitOrder {
+        std::optional<SDL_FPoint> destination;
+        std::optional<std::size_t> enemy;
+        StrategySprites::UnitMotion motion;
+        float walkPhase = 0, attackTime = 0, cooldown = 0;
+    };
+
+    void handleWorldClick(SDL_FPoint screen, bool forceOrder = false);
+    void updateAllies(float elapsed);
+    SDL_FPoint projectFoot(SDL_FPoint foot);
+    void drawSelection(SDL_FPoint foot);
+
+    std::optional<SDL_FPoint> heroDestination;
+    std::vector<UnitOrder> allyOrders;
+    std::vector<SkeletonEncounter::Defender> defenders;
+    std::size_t selectedUnit = 0; // The hero is 0; camp units follow their placement order.
     bool freeCam = false;
 
     Camera camera;

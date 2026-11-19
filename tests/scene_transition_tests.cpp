@@ -9,6 +9,7 @@
 #include "game/model/strategy_campaign.h"
 #include "game/view/exploration_clouds.h"
 #include "game/model/iso_bases.h"
+#include "game/view/strategy_atlas.h"
 
 uint32_t g_tilesRendered = 0;
 uint32_t g_glyphRectsDrawn = 0;
@@ -140,8 +141,8 @@ static void checkExploration(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const Selection selection{};
     auto& explored = scenes.explorationFor(selection);
-    const auto start = TileModel::tileToWorld(1500, 1000);
-    const auto next = TileModel::tileToWorld(1505, 1000);
+    const auto start = TileModel::tileToWorld(TILE_SIZE / 2, TILE_SIZE / 2);
+    const auto next = TileModel::tileToWorld(TILE_SIZE / 2 + 5, TILE_SIZE / 2);
     ExplorationClouds clouds(renderer);
     const auto green = SDL_Color{24, 100, 35, 255};
     auto draw = [&](float zoom) {
@@ -229,6 +230,61 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(std::hypot(encounter.getPosition().x-start.x,encounter.getPosition().y-start.y)<2,
             "The guard breaks pursuit and returns to its post");
 
+    TileModel channel(Selection{}, +[](int x, int) { return x == 20 ? Biome::SHALLOW_WATER : Biome::GRASS; });
+    const auto bank = TileModel::tileToWorld(19,20);
+    const auto oppositeBank = TileModel::tileToWorld(21,20);
+    Player across(renderer,&channel);
+    require(across.setFootPosition(oppositeBank), "Place the hero on the opposite bank");
+    SkeletonEncounter swimmer;
+    swimmer.setPlayerSpawn(oppositeBank);
+    swimmer.addFighter(bank,StrategyCampaign::Guard);
+    bool entered = false, emerged = false;
+    for (int tick = 0; tick < 100; ++tick) {
+        swimmer.update(0.05,across,channel);
+        const auto foot = swimmer.getPosition();
+        entered |= channel.isWaterAt(foot);
+        emerged |= entered && !channel.isWaterAt(foot);
+    }
+    require(entered && emerged, "A pursuing guard swims across a channel and emerges on the other bank");
+
+    require(player.setFootPosition({start.x+230,start.y}), "Keep the hero beyond the guard's detection range");
+    SkeletonEncounter campGuard;
+    campGuard.addFighter(start,StrategyCampaign::Guard);
+    std::array defenders{SkeletonEncounter::Defender{{start.x+64,start.y},3,3}};
+    for (int tick = 0; tick < 50 && defenders[0].health == 3; ++tick)
+        campGuard.update(0.05,player,arena,defenders);
+    require(defenders[0].health == 2 && campGuard.remainingPlayerHealth() == SkeletonEncounter::playerMaxHealth,
+            "A guard approaches and attacks a nearby ally while the hero is away");
+
+    SkeletonEncounter sentryMarshal;
+    sentryMarshal.addFighter(start,StrategyCampaign::DarkMarshal);
+    require(player.setFootPosition({start.x+145,start.y}), "Place the hero at the marshal's starting distance");
+    for (int tick = 0; tick < 18; ++tick) sentryMarshal.update(0.05,player,arena);
+    require(sentryMarshal.getPosition().x > start.x+20,
+            "The marshal starts pursuing the hero without a player attack or click");
+    require(player.setFootPosition({start.x+230,start.y}), "Move the hero aside for the archer test");
+
+    SkeletonEncounter campArcher;
+    campArcher.addFighter(start,StrategyCampaign::Archer);
+    defenders[0] = {{start.x+75,start.y},3,3};
+    for (int tick = 0; tick < 20 && defenders[0].health == 3; ++tick)
+        campArcher.update(0.05,player,arena,defenders);
+    require(defenders[0].health == 2 && campArcher.getPosition().x == start.x,
+            "An archer attacks the nearby ally from outside melee range");
+
+    SkeletonEncounter dodgedStrike;
+    dodgedStrike.addFighter(start,StrategyCampaign::Guard);
+    std::array dodgers{SkeletonEncounter::Defender{{start.x+22,start.y},3,3},
+                       SkeletonEncounter::Defender{{start.x+200,start.y},3,3}};
+    dodgedStrike.update(0.05,player,arena,dodgers);
+    require(dodgedStrike.fighters().front().victim == 1 && dodgedStrike.fighters().front().windup > 0,
+            "The guard winds up against a specific ally");
+    dodgers[0].position.x = start.x+90;
+    dodgers[1].position.x = start.x+20;
+    for (int tick = 0; tick < 9; ++tick) dodgedStrike.update(0.05,player,arena,dodgers);
+    require(dodgers[0].health == 3 && dodgers[1].health == 3,
+            "Dodging a wound-up blow does not redirect its damage to another ally");
+
     SkeletonEncounter ranged;
     ranged.setPlayerSpawn(start);
     TileModel obstacle(Selection{},+[](int x,int y) { return x==21 && y==20 ? Biome::ROCK : Biome::GRASS; });
@@ -296,8 +352,20 @@ int main() {
     auto* renderer = SDL_CreateSoftwareRenderer(surface);
     require(renderer != nullptr, "Create software renderer");
     {
+        class WatchedWorld final : public WorldScene {
+        public:
+            WatchedWorld(SDL_Renderer* renderer, SceneManager& scenes, int& frames)
+                : WorldScene(renderer, scenes), frames(frames) {}
+            void render(double fps) override {
+                ++frames;
+                WorldScene::render(fps);
+            }
+        private:
+            int& frames;
+        };
+        int worldFrames = 0;
         SceneManager scenes;
-        scenes.setScene(std::make_unique<WorldScene>(renderer, scenes));
+        scenes.setScene(std::make_unique<WatchedWorld>(renderer, scenes, worldFrames));
         const float buttonX = 640.0f - 20.0f * uiScale - 5.0f;
         const float buttonY = 480.0f - 20.0f * uiScale - 5.0f;
         bool marshalRendered = false;
@@ -314,7 +382,7 @@ int main() {
                 for (int x = 0; x < frame->w && !marshalRendered; ++x) {
                     Uint8 r, g, b, a;
                     if (SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a))
-                        marshalRendered = r == 222 && g == 34 && b == 60;
+                        marshalRendered = r == 200 && g == 168 && b == 0; // Imported marshal's gold blade.
                 }
             }
             SDL_DestroySurface(frame);
@@ -323,6 +391,7 @@ int main() {
             g_tilesRendered = 0;
             scenes.render(60);
             require(g_tilesRendered == 0, "GO BACK safely returns to the world map");
+            require(worldFrames == cycle + 1, "GO BACK reuses the original world scene");
         }
         require(marshalRendered, "The marshal appears in the rendered starting area after GO INTO");
         // Also exercise shutdown while a playable world is open.

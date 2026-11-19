@@ -4,7 +4,7 @@
 #include "game/controller/scene_manager.h"
 #include "game/model/strategy_campaign.h"
 #include "game/view/tile_renderer.h"
-#include "game/view/strategy_sprites.h"
+#include "game/view/strategy_atlas.h"
 #include "engine/input/mouse.h"
 #include "engine/view/character_animation.h"
 #include "engine/ui/text.h"
@@ -39,7 +39,7 @@ private:
     std::optional<SDL_FingerID> groupFinger;
     bool mapOpen=false, groupMode=false, targetingSkill=false;
     int selectedRegion=0;
-    float tickRemainder=0, autosave=0;
+    float tickRemainder=0, autosave=0, heroSpeed=0;
     int width=640, height=480;
 
     void save();

@@ -29,45 +29,34 @@ static SDL_Event finger(Uint32 type, SDL_FingerID id, float x, float y) {
 }
 
 static void checkWalkFrames(SDL_Renderer* renderer) {
-    SDL_Surface* atlas = IMG_Load(getAssetPath("assets/character_animation.png").c_str());
-    require(atlas != nullptr && atlas->w == 128 && atlas->h == 352,
-            "Atlas has forty-four native 32x32 frames");
-    Uint8 r, g, b, a;
-    require(SDL_ReadSurfacePixel(atlas, 0, 0, &r, &g, &b, &a) && a == 0, "Atlas background is transparent");
-    std::set<Uint32> colors;
-    for (int y = 0; y < atlas->h; ++y) {
-        for (int x = 0; x < atlas->w; ++x) {
-            require(SDL_ReadSurfacePixel(atlas, x, y, &r, &g, &b, &a), "Read atlas pixel");
-            require(a == 0 || a == 255, "Pixel art has no partially transparent edges");
-            colors.insert((static_cast<Uint32>(r) << 24) | (static_cast<Uint32>(g) << 16)
-                          | (static_cast<Uint32>(b) << 8) | a);
-        }
-    }
-    require(colors.size() <= 19, "Atlas uses only the original character palette, without fixed water-colored pixels");
-    // Preserve the original head and visor while allowing the added second arm.
-    for (int frame = 0; frame < 4; ++frame) {
-        const auto path = getAssetPath("assets/character" + std::to_string(frame) + "_idle.png");
-        SDL_Surface* original = IMG_Load(path.c_str());
-        require(original != nullptr && original->w == 32 && original->h == 32, "Original character is available");
-        for (int y = 0; y < 17; ++y) {
-            for (int x = 0; x < 32; ++x) {
-                Uint8 originalAlpha;
-                require(SDL_ReadSurfacePixel(original, x, y, &r, &g, &b, &originalAlpha), "Read original silhouette");
-                // Original raised-arm pixels overlap these head rows; they are
-                // deliberately replaced rather than preserved as a second arm stub.
-                if (x >= 21 && y >= 14 && r < 100 && g < 100 && b < 100
-                    && std::abs(static_cast<int>(r) - g) < 8
-                    && std::abs(static_cast<int>(g) - b) < 8) continue;
-                require(SDL_ReadSurfacePixel(atlas, frame * 32 + x, y, &r, &g, &b, &a), "Read idle silhouette");
-                if (originalAlpha >= 128) require(a == 255, "Original head and visor silhouette is preserved");
+    SDL_Surface* atlas = IMG_Load(getAssetPath("assets/hero_sprites.png").c_str());
+    constexpr int cell = SpriteSequence::cell;
+    require(atlas != nullptr && atlas->w == cell * SpriteSequence::columns && atlas->h == cell * SpriteSequence::rowsPerUnit,
+            "Hero atlas contains all original walks, attacks and spin sequences");
+    for (int direction = 0; direction < SpriteSequence::rowsPerUnit; ++direction) {
+        const int first = direction == SpriteSequence::directions ? SpriteSequence::attackStart : 0;
+        for (int frame = first; frame < SpriteSequence::columns; ++frame) {
+            int opaque = 0;
+            for (int y = 0; y < cell; ++y) {
+                for (int x = 0; x < cell; ++x) {
+                    Uint8 r, g, b, a;
+                    require(SDL_ReadSurfacePixel(atlas, frame * cell + x, direction * cell + y, &r, &g, &b, &a),
+                            "Read hero atlas pixel");
+                    require(a == 0 || a == 255, "Pixel art has no partially transparent edges");
+                    if (a == 0) continue;
+                    ++opaque;
+                    require(y < SpriteSequence::ground, "Hero pose is aligned to the ground");
+                    require(!(r == 200 && g == 0 && b == 178) && !(r == 247 && g == 255 && b == 0),
+                            "Original background and ground marker are transparent");
+                }
             }
+            require(opaque > 100, "Each hero frame contains a figure");
         }
-        SDL_DestroySurface(original);
     }
     SDL_DestroySurface(atlas);
 
     CharacterAnimation animation(renderer);
-    require(!animation.isFacingLeft(), "Original artwork faces right");
+    require(!animation.isFacingLeft(), "Hero initially faces right");
     for (int i = 0; i < 8; ++i) {
         animation.update(0.0625, 1, 0, CharacterAnimation::walkCycleDistance / 8.0f);
         require(animation.getFrameIndex() == 4 + (i + 1) % 8, "Walk frames follow distance in order and loop");

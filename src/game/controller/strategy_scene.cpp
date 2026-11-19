@@ -51,7 +51,8 @@ SDL_FPoint StrategyScene::project(float x,float y) {
 Point StrategyScene::unproject(float x,float y) {
     const float worldX=(x-camera.offsetX)/camera.zoom;
     const float worldY=(y-camera.offsetY)/camera.zoom;
-    const auto p=TileModel::worldToTile(worldX,worldY+terrain.getElevationAtWorld(worldX,worldY));
+    const auto groundPoint=terrain.groundAtProjection({worldX,worldY});
+    const auto p=TileModel::worldToTile(groundPoint.x,groundPoint.y);
     return {std::clamp(static_cast<int>(std::round(p.x)),1,Campaign::size-2),
             std::clamp(static_cast<int>(std::round(p.y)),1,Campaign::size-2)};
 }
@@ -156,7 +157,10 @@ void StrategyScene::click(float x,float y,bool forceOrder) {
         return;
     }
     if (targetingSkill) {
+        const auto* hero=game.find(Campaign::heroId);
+        const float previousSkill=hero ? hero->skill : 0.0f;
         game.ability(selection,tile);
+        if (hero && hero->skill>previousSkill) heroAnimation.playAttack(true,hero->spriteHeading);
         targetingSkill=false;
         return;
     }
@@ -294,7 +298,12 @@ void StrategyScene::update(double dt) {
         if (const auto* current=game.find(Campaign::heroId)) {
             const auto after=TileModel::tileToWorld(current->x,current->y);
             const SDL_FPoint moved{after.x-before.x,after.y-before.y};
-            heroAnimation.update(0.1f,moved.x,moved.y,std::hypot(moved.x,moved.y));
+            const float distance=std::hypot(moved.x,moved.y);
+            heroSpeed=distance/0.1f;
+            heroAnimation.setSwimming(Campaign::swimming(*current),distance>0.0f || heroAnimation.isWaterTransitioning());
+            heroAnimation.update(0.1f,moved.x,moved.y,distance);
+            if (current->spriteAttack==Campaign::attackAnimationTime)
+                heroAnimation.playAttack(false,current->spriteHeading);
         }
     }
     if (game.resolve(std::time(nullptr))) save();
@@ -315,14 +324,29 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const auto banner=e.enemy? hostile : friendly;
     const bool building=Campaign::structure(e.kind);
     const bool mainHero=e.id==Campaign::heroId;
+    const bool swimming=Campaign::swimming(e);
     const auto bounds=mainHero ? SDL_FRect{p.x-32*s,p.y-58*s,64*s,58*s}
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
     const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
-    rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
-    const bool moving=!building && (e.action==Campaign::Move || e.action==Campaign::Attack || e.action==Campaign::Gather);
-    const float bob=moving && !mainHero ? 2*s*std::floor(std::abs(std::sin((e.x+e.y)*8))*2) : 0;
-    if (mainHero) heroAnimation.render(renderer,std::round(bounds.x),std::round(bounds.y),2*s);
-    else spriteAtlas.draw(renderer,e,{p.x,p.y-bob},2*s);
+    if (!swimming || selected) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
+    if (mainHero) heroAnimation.render(renderer,std::round(bounds.x),std::round(bounds.y),2*s,
+                                       tickRemainder,heroSpeed*tickRemainder);
+    else {
+        using StrategySprites::UnitClip;
+        StrategySprites::UnitMotion motion{e.spriteHeading};
+        const float skillAge=Campaign::abilityCooldown-e.skill+tickRemainder;
+        if (swimming)
+            motion={e.spriteHeading,e.spriteMoving ? UnitClip::Swim : UnitClip::SwimIdle,
+                    std::fmod(e.spriteWalk+tickRemainder,1.0f)};
+        else if (!e.enemy && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
+            motion={e.spriteHeading,UnitClip::Spin,skillAge/SpriteSequence::spinDuration};
+        else if (e.spriteAttack>tickRemainder)
+            motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/Campaign::attackAnimationTime};
+        else if (e.spriteMoving)
+            motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder/0.72f,1.0f)};
+        spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},motion);
+    }
+
     if (building) {
         if (e.progress<100) {
             rect(bounds.x,bounds.y-12*s,bounds.w,4*s,ink);
@@ -331,17 +355,11 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
         if (e.upgrade) rect(p.x+7*s,p.y-18*s,4*s,4*s,e.upgrade==1?friendly:gold);
         if (s>=0.58f) text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
     } else {
-        if (e.cargo) rect(p.x-11*s,p.y-18*s-bob,5*s,6*s,gold);
-        if (e.skill>12.8f && Campaign::fighter(e.kind)) {
-            for (int i=0;i<10;++i) {
-                const float angle=i*0.628f+e.skill;
-                rect(p.x+std::cos(angle)*21*s,p.y-12*s+std::sin(angle)*9*s,5*s,3*s,gold);
-            }
-        }
+        if (e.cargo) rect(p.x-11*s,p.y-18*s,5*s,6*s,gold);
     }
     if (e.kind==Campaign::DarkMarshal && s>=0.58f)
         text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
-    p.y=bounds.y-bob-7*s;
+    p.y=bounds.y-7*s;
     const float w=std::max(12.0f,26.0f*s);
     rect(p.x-w/2,p.y,w,4,ink);
     rect(p.x-w/2+1,p.y+1,(w-2)*e.hp/Campaign::maxHealth(e.kind),2,mainHero?gold:banner);

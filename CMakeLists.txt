@@ -117,9 +117,14 @@ target_include_directories(FarmingGame PRIVATE
 # Build the shared gameplay sources once for the game and tests.
 add_library(FarmingGameScenes STATIC
         src/game/model/entities/player.cpp
+        src/game/model/entities/skeleton_encounter.cpp
+        src/game/model/exploration.cpp
+        src/game/model/tile_model.cpp
         src/game/controller/world_scene.cpp
         src/game/controller/tile_scene.cpp
+        src/game/view/strategy_atlas.cpp
         src/game/view/tile_renderer.cpp
+        src/game/view/water_surface.cpp
 )
 set_target_properties(FarmingGameScenes PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(FarmingGameScenes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

@@ -215,10 +215,15 @@ private:
         order.reserve(count);
         for (int cell = 0; cell < count; ++cell) {
             const int x = cell % gridWidth, y = cell / gridWidth;
-            if (waterKinds[cell] != WaterKind::None || x == 0 || y == 0 || x == gridWidth - 1 || y == gridHeight - 1) {
-                visited[cell] = true;
-                frontier.emplace(height(cell), cell);
-            }
+            visited[cell] = waterKinds[cell] != WaterKind::None || x == 0 || y == 0
+                         || x == gridWidth - 1 || y == gridHeight - 1;
+        }
+        // Seeds surrounded by other seeds cannot discover a land cell.
+        for (int cell = 0; cell < count; ++cell) {
+            if (!visited[cell]) continue;
+            bool bordersLand = false;
+            neighbors(cell, [&](int next) { bordersLand |= !visited[next]; });
+            if (bordersLand) frontier.emplace(height(cell), cell);
         }
         while (!frontier.empty()) {
             const auto [level, cell] = frontier.top(); frontier.pop();

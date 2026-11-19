@@ -17,6 +17,8 @@ class StrategyCampaign {
 public:
     static constexpr int size = 49;
     static constexpr int heroId = 4;
+    static constexpr float attackAnimationTime = 0.38f;
+    static constexpr float abilityCooldown = 14.0f;
     enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal };
     enum Action { Idle, Move, Attack, Gather, Build, Repair };
     enum Control { Hostile, Contested, Owned };
@@ -30,6 +32,9 @@ public:
         Action action = Idle;
         int target = 0;
         Point destination{};
+        SDL_FPoint spriteHeading{1,0};
+        float spriteWalk = 0, spriteAttack = 0;
+        bool spriteMoving = false;
     };
     struct Region {
         Point center;
@@ -85,6 +90,11 @@ public:
     static Point tile(const Entity& e) {
         return {static_cast<int>(std::round(e.x)),static_cast<int>(std::round(e.y))};
     }
+    static bool swimming(const Entity& e) {
+        const auto p=tile(e);
+        const auto biome=terrain(p.x,p.y);
+        return !structure(e.kind) && (biome==Biome::SHALLOW_WATER || biome==Biome::DEEP_WATER);
+    }
     static float distance(float ax, float ay, float bx, float by) { return std::hypot(ax-bx,ay-by); }
     int regionAt(Point p) const {
         if (std::max(std::abs(p.x-24),std::abs(p.y-24)) < 8) return 0;
@@ -128,7 +138,7 @@ public:
             if (!object && ids.size()>1) {
                 const auto offset=formation[slot++ % formation.size()];
                 const Point nearby{p.x+offset.x,p.y+offset.y};
-                if (walkable(nearby)) e->destination=nearby;
+                if (traversable(nearby)) e->destination=nearby;
             }
             if (!object || object == e) continue;
             if (object->enemy) e->action = Attack;
@@ -214,9 +224,9 @@ public:
     void ability(const std::vector<int>& ids, Point p) {
         for (int id: ids) {
             auto* e=find(id);
-            if (!e || e->enemy || !fighter(e->kind) || reserved(id) || e->skill>0) continue;
+            if (!e || e->enemy || !fighter(e->kind) || reserved(id) || e->skill>0 || swimming(*e)) continue;
             if (e->kind==Spark && distance(e->x,e->y,p.x,p.y)>5) continue;
-            e->skill=14;
+            e->skill=abilityCooldown;
             e->cooldown=0;
             if (e->kind==Shield) {
                 for (auto& ally:entities)
@@ -302,7 +312,15 @@ public:
             }
             if (e.progress<100) continue;
             if (e.kind==Tower) fire(e, e.upgrade==2 ? 19 : 10, 4.2f);
-            else if (!structure(e.kind)) runOrder(e,dt);
+            else if (!structure(e.kind)) {
+                e.spriteAttack=std::max(0.0f,e.spriteAttack-dt);
+                const SDL_FPoint before{e.x,e.y};
+                runOrder(e,dt);
+                const float dx=e.x-before.x,dy=e.y-before.y;
+                e.spriteMoving=std::hypot(dx,dy)>0.001f;
+                e.spriteWalk=e.spriteMoving ? std::fmod(e.spriteWalk+dt/(swimming(e) ? 1.0f : 0.72f),1.0f) : 0.0f;
+                if (e.spriteMoving) e.spriteHeading={dx-dy,(dx+dy)*0.5f};
+            }
         }
         if (!find(1)) return false;
         reinforceCamps();
@@ -423,6 +441,7 @@ private:
             return true;
         });
     }
+    static bool traversable(Point p) { return terrain(p.x,p.y)!=Biome::ROCK; }
     static bool walkable(Point p) {
         const auto biome=terrain(p.x,p.y);
         return biome!=Biome::ROCK && biome!=Biome::SHALLOW_WATER;
@@ -445,10 +464,10 @@ private:
     }
 
     void walk(Entity& e, Point goal, float dt) {
-        if (!walkable(goal)) return;
+        if (!traversable(goal)) return;
         const Point start=tile(e);
         const float speed=(e.kind==Shield ? 2.2f : e.kind==Blade ? 3.4f : 2.8f)
-            * (e.enemy && e.skill>0 ? 0.55f : 1.0f);
+            * (e.enemy && e.skill>0 ? 0.55f : 1.0f) * (swimming(e) ? 0.55f : 1.0f);
         if (start.x==goal.x && start.y==goal.y) {
             const float dx=goal.x-e.x,dy=goal.y-e.y,gap=std::hypot(dx,dy);
             if (gap<=speed*dt) { e.x=goal.x; e.y=goal.y; }
@@ -469,7 +488,7 @@ private:
                 const int cell=queue[head];
                 for (const auto d:directions) {
                     const Point p{cell%size+d.x,cell/size+d.y};
-                    if (!walkable(p)) continue;
+                    if (!traversable(p)) continue;
                     const int next=p.y*size+p.x;
                     if (previous[next]>=0) continue;
                     previous[next]=cell;
@@ -550,6 +569,11 @@ private:
             if (reinforce[i] && entities.size()<110) add(threat()>=3? Archer:Guard,{p.x-1,p.y+1},true);
         }
     }
+    static void animateAttack(Entity& e,const Entity& target) {
+        const float dx=target.x-e.x,dy=target.y-e.y;
+        e.spriteHeading={dx-dy,(dx+dy)*0.5f};
+        e.spriteAttack=attackAnimationTime;
+    }
     void runOrder(Entity& e,float dt) {
         auto* target=find(e.target);
         if (target && reserved(target->id)) target=nullptr;
@@ -562,8 +586,9 @@ private:
             const float range=e.kind==Archer || e.kind==Spark ? 4.0f : 1.35f;
             if (!target) target=nearestEnemy(e,e.enemy ? 5.0f : range);
             if (!target) { e.action=Idle; return; }
-            if (distance(e.x,e.y,target->x,target->y)>range) walk(e,tile(*target),dt);
+            if (swimming(e) || distance(e.x,e.y,target->x,target->y)>range) walk(e,tile(*target),dt);
             else if (e.cooldown<=0) {
+                animateAttack(e,*target);
                 damage(*target,(e.kind==DarkMarshal ? 17 : e.kind==Worker ? 3 : 9)+(e.enemy ? threat() : 0));
                 if (e.kind==Archer || e.kind==Spark) shots.push_back({e.x,e.y,target->x,target->y,0.27f});
                 e.cooldown=e.kind==Blade ? 0.58f : 0.95f;
@@ -581,13 +606,14 @@ private:
                 if (d<gap) { gap=d; depot=&other; }
             }
             if (!depot) return;
-            if (gap>1.4f) walk(e,tile(*depot),dt);
+            if (swimming(e) || gap>1.4f) walk(e,tile(*depot),dt);
             else { ore+=e.cargo; e.cargo=0; }
             return;
         }
-        if (distance(e.x,e.y,target->x,target->y)>1.4f) { walk(e,tile(*target),dt); return; }
+        if (swimming(e) || distance(e.x,e.y,target->x,target->y)>1.4f) { walk(e,tile(*target),dt); return; }
         if (e.cooldown>0) return;
         e.cooldown=0.5f;
+        animateAttack(e,*target);
         if (e.action==Build) {
             target->progress=std::min(100,target->progress+8);
             if (target->progress==100) e.action=target->kind==Mine ? Gather : Idle;

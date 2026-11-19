@@ -1,5 +1,9 @@
 #include "world_scene.h"
-#include "tile_scene.h"
+#include "scene_factory.h"
+
+std::unique_ptr<Scene> makeWorldScene(SDL_Renderer* renderer, SceneManager& scenes) {
+    return std::make_unique<WorldScene>(renderer, scenes);
+}
 
 WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     : renderer(r),
@@ -10,9 +14,7 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
       ui(renderer)
 {
     ui.addButton("GO INTO", [this] {
-        // Push a new TileScene to transition cleanly
-        // TODO don't create world over and over again
-        sceneManager.setScene(std::make_unique<TileScene>(renderer, sceneManager, worldModel.getSelection()));
+        sceneManager.enterScene(makeTileScene(renderer, sceneManager, worldModel.getSelection()));
     });
 }
 
@@ -53,7 +55,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
             break;
         }
         case SDL_EVENT_MOUSE_BUTTON_UP: {
-            auto click = mouse.handleMouseRelease(event, SDL_GetPerformanceFrequency());
+            auto click = mouse.handleMouseRelease(event);
             if (click.has_value()) {
                 const Point worldPos = camera.screenToWorld(click->screenX, click->screenY);
                 worldModel.selectTile(worldPos.x, worldPos.y);

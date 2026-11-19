@@ -1,0 +1,137 @@
+#include "strategy_atlas.h"
+#include "strategy_sprites.h"
+#include "engine/view/swim_sprites.h"
+
+namespace StrategySprites {
+
+static SDL_Texture* bake(SDL_Renderer* renderer, const Sprite& sprite, std::span<const Accent> details, bool enemy) {
+    auto* surface = SDL_CreateSurface(sprite.width * 2, sprite.height * 2, SDL_PIXELFORMAT_RGBA32);
+    if (!surface) return nullptr;
+    SDL_ClearSurface(surface,0,0,0,0);
+    const auto packedColor = [&](char value) {
+        const auto c = color(value,enemy);
+        return SDL_MapSurfaceRGBA(surface,c.r,c.g,c.b,c.a);
+    };
+    for (int y = 0; y < sprite.height; ++y) {
+        const auto row = sprite.rows[y];
+        for (std::size_t x = 0; x < row.size(); ++x) {
+            if (row[x] == '.') continue;
+            const SDL_Rect point{static_cast<int>(x)*2,y*2,2,2};
+            SDL_FillSurfaceRect(surface,&point,packedColor(row[x]));
+        }
+    }
+    for (const auto& detail : details) {
+        const auto row = sprite.rows[detail.y];
+        const auto packed = packedColor(detail.color);
+        for (int x = detail.x; x < detail.x + detail.length && x < static_cast<int>(row.size()); ++x) {
+            if (row[x] == '.') continue;
+            for (int quarter = 0; quarter < 4; ++quarter) {
+                if (!(detail.quarters & (1u << quarter))) continue;
+                const SDL_Rect point{x*2+quarter%2,detail.y*2+quarter/2,1,1};
+                SDL_FillSurfaceRect(surface,&point,packed);
+            }
+        }
+    }
+    auto* texture = SDL_CreateTextureFromSurface(renderer,surface);
+    SDL_DestroySurface(surface);
+    if (texture) {
+        SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(texture,SDL_SCALEMODE_NEAREST);
+    }
+    return texture;
+}
+
+Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind) {
+    if (onlyKind <= StrategyCampaign::Tower) {
+        const auto path = getAssetPath("assets/camp_buildings.png");
+        buildingTexture = IMG_LoadTexture(renderer, path.c_str());
+        if (buildingTexture) SDL_SetTextureScaleMode(buildingTexture, SDL_SCALEMODE_NEAREST);
+    }
+    if (onlyKind < 0 || onlyKind >= StrategyCampaign::Worker) {
+        swimTexture = SwimSprites::load(renderer);
+        const auto path = getAssetPath("assets/camp_unit_sprites.png");
+        unitTexture = IMG_LoadTexture(renderer, path.c_str());
+        if (unitTexture) SDL_SetTextureScaleMode(unitTexture, SDL_SCALEMODE_NEAREST);
+        else SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
+    }
+    for (std::size_t faction = 0; faction < textures.size(); ++faction) {
+        for (std::size_t kind = 0; kind < sprites.size(); ++kind) {
+            if (onlyKind >= 0 && static_cast<int>(kind) != onlyKind) continue;
+            if (kind > StrategyCampaign::Depot || (kind <= StrategyCampaign::Tower && buildingTexture)) continue;
+            const auto unitKind = static_cast<StrategyCampaign::Kind>(kind);
+            textures[faction][kind] = bake(renderer, design(unitKind, faction != 0), accents[unitKind], faction != 0);
+        }
+    }
+}
+
+Atlas::~Atlas() {
+    if (buildingTexture) SDL_DestroyTexture(buildingTexture);
+    if (swimTexture) SDL_DestroyTexture(swimTexture);
+    if (unitTexture) SDL_DestroyTexture(unitTexture);
+    for (const auto& faction : textures)
+        for (auto* texture : faction) if (texture) SDL_DestroyTexture(texture);
+}
+
+SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const {
+    constexpr std::array buildingScale{1.75f, 1.65f, 1.5f, 1.9f, 1.5f};
+    if (StrategyCampaign::structure(kind)) pixelSize *= buildingScale[kind];
+    if (kind == StrategyCampaign::DarkMarshal) pixelSize *= 1.45f;
+    if (unitColumn(kind, enemy) < 0) return bounds(design(kind, enemy), foot, pixelSize);
+    const float size = 24.0f * pixelSize;
+    return {foot.x - size / 2.0f, foot.y - size, size, size};
+}
+
+void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
+                 SDL_Color tint, UnitMotion motion) const {
+    if (onlyKind >= 0 && entity.kind != onlyKind) return;
+    const int column = unitColumn(entity.kind, entity.enemy);
+    if (column >= 0) {
+        auto direction = SpriteSequence::facing(motion.heading);
+        const float size = entity.kind == StrategyCampaign::DarkMarshal ? 1.45f : 1.0f;
+        if (swimTexture && (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle)) {
+            const int frame = motion.clip == UnitClip::Swim ? SpriteSequence::walkingFrame(motion.phase) : 0;
+            SDL_SetTextureColorMod(swimTexture, tint.r, tint.g, tint.b);
+            SwimSprites::draw(renderer, swimTexture, column + 1, frame, direction, foot, pixelSize * 0.57f * size);
+            return;
+        }
+        if (!unitTexture) return;
+        int frame = 0;
+        if (motion.clip == UnitClip::Walk) frame = SpriteSequence::walkingFrame(motion.phase);
+        if (motion.clip == UnitClip::Attack || motion.clip == UnitClip::Spin)
+            frame = SpriteSequence::attackFrame(motion.phase);
+        if (motion.clip == UnitClip::Spin && column >= 1 && column <= 3)
+            direction = {SpriteSequence::directions, SDL_FLIP_NONE};
+        SDL_SetTextureColorMod(unitTexture, tint.r, tint.g, tint.b);
+        constexpr int unitsPerBlock = 4; // Matches tools/import_sprite_sheets.py.
+        SpriteSequence::draw(renderer, unitTexture, column / unitsPerBlock * SpriteSequence::columns + frame,
+                             column % unitsPerBlock * SpriteSequence::rowsPerUnit + direction.row,
+                             foot, pixelSize * 0.57f * size, direction.flip);
+        return;
+    }
+    auto* texture = textures[entity.enemy][entity.kind];
+    SDL_FRect source{};
+    if (buildingTexture && entity.kind <= StrategyCampaign::Tower) {
+        const auto& sprite = design(entity.kind, entity.enemy);
+        texture = buildingTexture;
+        source = {static_cast<float>(entity.kind) * 64.0f, entity.enemy ? 56.0f : 0.0f,
+                  sprite.width * 2.0f, sprite.height * 2.0f};
+    }
+    if (!texture) return;
+    const auto box = spriteBounds(entity.kind, entity.enemy, foot, pixelSize);
+    const float x = std::round(box.x), y = std::round(box.y);
+    const SDL_FRect pixels{x, y, std::round(box.x + box.w) - x, std::round(box.y + box.h) - y};
+    if (pixels.w <= 0 || pixels.h <= 0) return;
+    SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
+    SDL_RenderTexture(renderer, texture, source.w > 0 ? &source : nullptr, &pixels);
+}
+
+int Atlas::unitColumn(StrategyCampaign::Kind kind, bool enemy) const {
+    using Campaign = StrategyCampaign;
+    if (kind < Campaign::Worker) return -1;
+    if (!enemy) return kind <= Campaign::Spark ? kind - Campaign::Worker : -1;
+    if (kind == Campaign::Worker) return 6;
+    if (kind == Campaign::DarkMarshal) return 7;
+    return kind >= Campaign::Guard ? kind - Campaign::Worker : -1;
+}
+
+} // namespace StrategySprites

@@ -6,36 +6,22 @@
 #include <array>
 #include <cmath>
 #include "game/core/consts.h"
+#include "engine/view/swim_sprites.h"
 
-// Whole-frame animation: 4 idle, 8 right-facing walk and 4 jump, 8 swim and 8 shore-transition poses in a 4-column atlas, followed by rear idle and walk poses.
 class CharacterAnimation {
 public:
-    explicit CharacterAnimation(SDL_Renderer* renderer) {
-        const auto atlasPath = getAssetPath("assets/character_animation.png");
-        atlas = IMG_LoadTexture(renderer, atlasPath.c_str());
+    explicit CharacterAnimation(SDL_Renderer* renderer) : swimAtlas(SwimSprites::load(renderer)) {
+        const auto path = getAssetPath("assets/hero_sprites.png");
+        atlas = IMG_LoadTexture(renderer, path.c_str());
         if (atlas) {
             SDL_SetTextureScaleMode(atlas, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(atlas, SDL_BLENDMODE_BLEND);
-            SDL_GetTextureSize(atlas, &atlasWidth, &atlasHeight);
         } else {
-            SDL_Log("Failed to load %s: %s", atlasPath.c_str(), SDL_GetError());
-        }
-        for (size_t i = 0; i < frames.size(); ++i) {
-            const auto path = getAssetPath("assets/character" + std::to_string(i) + "_idle.png");
-            frames[i] = IMG_LoadTexture(renderer, path.c_str());
-            if (frames[i]) {
-                SDL_SetTextureScaleMode(frames[i], SDL_SCALEMODE_NEAREST);
-                SDL_SetTextureBlendMode(frames[i], SDL_BLENDMODE_BLEND);
-            } else {
-                SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
-            }
+            SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
         }
     }
 
-    ~CharacterAnimation() {
-        SDL_DestroyTexture(atlas);
-        for (auto* frame : frames) SDL_DestroyTexture(frame);
-    }
+    ~CharacterAnimation() { SDL_DestroyTexture(swimAtlas); SDL_DestroyTexture(atlas); }
 
     CharacterAnimation(const CharacterAnimation&) = delete;
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
@@ -156,9 +142,17 @@ public:
         return 4.0f * jumpHeight * t * (1.0f - t);
     }
 
+    void playAttack(bool spin, SDL_FPoint heading = {}) {
+        if (!spin && spinning && attackRemaining > 0.0f) return;
+        spinning = spin;
+        attackRemaining = spin ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
+        attackFacing = std::hypot(heading.x, heading.y) > 0.01f ? SpriteSequence::facing(heading) : direction;
+    }
+
     void update(double dt, float movementX, float movementY, float distanceTravelled) {
         dt = std::max(0.0, dt);
         idleTime = std::fmod(idleTime + dt, 1.0);
+        attackRemaining = std::max(0.0f, attackRemaining - static_cast<float>(dt));
         double movementTime = dt;
         while (waterTransition != WaterTransition::None && movementTime > 0.0) {
             const double step = std::min(movementTime, waterTransitionDuration() - waterTransitionTime);
@@ -176,7 +170,7 @@ public:
         const float amount = std::hypot(movementX, movementY);
         walking = amount > 0.01f && distanceTravelled > 0.0f;
         if (std::abs(movementX) > 0.01f) facingLeft = movementX < 0.0f;
-        if (walking) facingAway = movementY < -std::abs(movementX) * 0.45f;
+        if (walking) direction = SpriteSequence::facing({movementX, movementY});
         if (walking && jumpStage == JumpStage::Grounded && !isWaterTransitioning()) {
             // Advance by actual ground distance, so slow analog input and diagonals
             // keep the same relationship between footsteps and travel.
@@ -204,40 +198,50 @@ public:
         }
     }
 
-    void render(SDL_Renderer* renderer, float x, float y, float scale) const {
+    void render(SDL_Renderer* renderer, float x, float y, float scale,
+                float timeOffset = 0, float walkOffset = 0) const {
         if (scale <= 0.0f) return;
         const float height = getJumpHeight();
-        if (!swimming && waterTransition == WaterTransition::None) renderShadow(renderer, x + 16.0f * scale, y + 29.0f * scale, scale, height);
-
-        // Translate below a fixed waterline and crop matching source/destination
-        // rows. Pixels keep their size; the sprite is never squashed to submerge it.
-        const float depth = getDiveDepth();
-        const float visibleRows = isDiving() ? std::clamp(27.0f - depth, 0.0f, 32.0f) : 32.0f;
-        const SDL_FRect dest{x, y - height * scale * 0.5f + depth * scale,
-                             32.0f * scale, visibleRows * scale};
-        const SDL_FlipMode flip = facingLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-        if (atlas) {
-            const int pose = getFrameIndex();
-            const float cellWidth = atlasWidth / 4.0f;
-            const float cellHeight = cellWidth;
-            const int frame = facingAway && pose < 12 && atlasHeight >= 11.0f * cellHeight ? pose + 32 : pose;
-            const SDL_FRect source{(frame % 4) * cellWidth, (frame / 4) * cellHeight,
-                                   cellWidth, cellHeight * visibleRows / 32.0f};
-            SDL_RenderTextureRotated(renderer, atlas, &source, &dest, 0.0, nullptr, flip);
+        SDL_FPoint foot{x + 16.0f * scale, y + 29.0f * scale};
+        if (!swimming && waterTransition == WaterTransition::None)
+            renderShadow(renderer, foot.x, foot.y, scale, height);
+        foot.y -= height * scale * 0.5f;
+        constexpr float sourceScale = 0.875f;
+        auto facing = direction;
+        int frame = 0;
+        int crop = 0;
+        const int pose = getFrameIndex();
+        const bool swimPose = (pose >= 16 && pose < 24) || (pose >= 26 && pose <= 29) || isDiving();
+        if (swimAtlas && swimPose) {
+            if (isWaterTransitioning()) frame = 1 + (pose - 16) % SpriteSequence::steps;
+            else if (walking) frame = SpriteSequence::walkingFrame(static_cast<float>(walkDistance / swimCycleDistance));
+            SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, scale, getDiveDepth());
             return;
         }
-
-        // Keep a complete original sprite as a fallback if an installed atlas is missing.
-        SDL_Texture* texture = frames[static_cast<size_t>(idleTime / 0.25) % frames.size()];
-        if (!texture) {
-            for (auto* frame : frames) if (frame) { texture = frame; break; }
+        if (!atlas) return;
+        if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
+            const float duration = spinning ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
+            facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
+            frame = SpriteSequence::attackFrame(1.0f - (attackRemaining - timeOffset) / duration);
+        } else {
+            if (pose >= 16) {
+                constexpr std::array<int, 16> submersion{9,9,10,10,10,9,9,9, 0,3,6,9,9,6,3,0};
+                const float depth = static_cast<float>(submersion[pose - 16]) + getDiveDepth();
+                foot.y += depth * scale;
+                crop = depth > 0 ? SpriteSequence::cell - SpriteSequence::ground
+                    + static_cast<int>(std::ceil((depth + 2) / sourceScale)) : 0;
+                if (isWaterTransitioning())
+                    frame = 1 + (pose - 16) % SpriteSequence::steps;
+                else if (walking)
+                    frame = SpriteSequence::walkingFrame(static_cast<float>(walkDistance / swimCycleDistance));
+            } else if (pose >= 12) {
+                constexpr std::array<int, 4> jumpPoses{6, 2, 3, 6};
+                frame = jumpPoses[pose - 12];
+            } else if (pose >= 4) {
+                frame = SpriteSequence::walkingFrame(static_cast<float>(std::fmod(walkDistance + walkOffset, walkCycleDistance) / walkCycleDistance));
+            }
         }
-        if (texture) {
-            float width, textureHeight;
-            SDL_GetTextureSize(texture, &width, &textureHeight);
-            const SDL_FRect source{0, 0, width, textureHeight * visibleRows / 32.0f};
-            SDL_RenderTextureRotated(renderer, texture, &source, &dest, 0.0, nullptr, flip);
-        }
+        SpriteSequence::draw(renderer, atlas, frame, facing.row, foot, scale * sourceScale, facing.flip, crop);
     }
 
 private:
@@ -259,16 +263,16 @@ private:
     static constexpr double landingDuration = 0.14;
     static constexpr float jumpHeight = 48.0f;
     SDL_Texture* atlas = nullptr;
-    float atlasWidth = 0.0f;
-    float atlasHeight = 0.0f;
-    std::array<SDL_Texture*, 4> frames{};
+    SDL_Texture* swimAtlas = nullptr;
+    SpriteSequence::Facing direction, attackFacing;
+    float attackRemaining = 0.0f;
+    bool spinning = false;
     double idleTime = 0.0;
     double walkDistance = 0.0;
     double jumpTime = 0.0;
     bool walking = false;
     bool swimming = false;
     bool facingLeft = false;
-    bool facingAway = false;
     JumpStage jumpStage = JumpStage::Grounded;
 
     [[nodiscard]] double stageDuration() const {

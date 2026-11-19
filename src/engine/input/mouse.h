@@ -58,13 +58,12 @@ public:
         }
     }
 
-    [[nodiscard]] std::optional<ClickEvent> handleMouseRelease(SDL_Event &event, const Uint64 perfFreq) {
+    [[nodiscard]] std::optional<ClickEvent> handleMouseRelease(SDL_Event &event) {
         if (event.button.button != SDL_BUTTON_LEFT || event.button.down) return std::nullopt;
 
-        const double heldTime = (static_cast<double>(SDL_GetPerformanceCounter() - pressCounter)) / static_cast<double>(perfFreq);
         const float distance = std::hypot(event.button.x - pressX, event.button.y - pressY);
 
-        const bool isClick = !dragging && heldTime <= CLICK_TIME_SECONDS && distance < DRAG_THRESHOLD_PX;
+        const bool isClick = mouseLeftDown && !dragging && distance < DRAG_THRESHOLD_PX;
 
         mouseLeftDown = false;
         dragging = false;
@@ -81,7 +80,6 @@ public:
             dragging = false;
             pressX = event.button.x;
             pressY = event.button.y;
-            pressCounter = SDL_GetPerformanceCounter();
         }
     }
 
@@ -199,7 +197,6 @@ private:
     bool mouseLeftDown = false;
     bool dragging = false;
     float pressX = 0.f, pressY = 0.f;
-    Uint64 pressCounter = 0;
 
     std::unordered_map<SDL_FingerID, SDL_FPoint> fingers;
     float lastPinchDist = 0.0f;

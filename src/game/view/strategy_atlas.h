@@ -1,0 +1,42 @@
+#pragma once
+
+#include <SDL3/SDL.h>
+#include <array>
+#include "game/model/strategy_campaign.h"
+#include "engine/view/sprite_sequence.h"
+
+namespace StrategySprites {
+
+enum class UnitClip { Idle, Walk, Attack, Spin, Swim, SwimIdle };
+
+struct UnitMotion {
+    SDL_FPoint heading{1,0};
+    UnitClip clip = UnitClip::Idle;
+    float phase = 0;
+};
+
+class Atlas {
+public:
+    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1);
+
+    Atlas(const Atlas&) = delete;
+    Atlas& operator=(const Atlas&) = delete;
+
+    ~Atlas();
+
+    SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const;
+
+    void draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
+              SDL_Color tint = {255, 255, 255, 255}, UnitMotion motion = {}) const;
+
+private:
+    const int onlyKind;
+    SDL_Texture* buildingTexture = nullptr;
+    SDL_Texture* unitTexture = nullptr;
+    SDL_Texture* swimTexture = nullptr;
+    std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
+
+    int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
+};
+
+} // namespace StrategySprites

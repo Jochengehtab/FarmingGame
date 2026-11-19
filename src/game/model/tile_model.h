@@ -3,9 +3,8 @@
 #include <array>
 #include <bit>
 #include <cmath>
-#include <unordered_map>
 #include <cstdint>
-#include <random>
+#include <deque>
 #include <vector>
 
 #include "engine/utils/PerlinNoise.hpp"
@@ -13,21 +12,7 @@
 
 class TileModel {
 public:
-    TileModel(const Selection &selection, Biome (*terrainOverride)(int, int) = nullptr)
-        : terrainOverride(terrainOverride) {
-        this->selection = selection;
-        std::uint64_t WORLD_SEED = 0;
-        Color selectionColor = selection.selectionColor;
-        // Put the color in the high 32 bits
-        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.r) << 56);
-        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.g) << 48);
-        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.b) << 40);
-        WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.a) << 32);
-        WORLD_SEED |= (static_cast<std::uint64_t>(selection.x) << 16);
-        WORLD_SEED |= static_cast<std::uint64_t>(selection.y);
-        // Use a 64-bit engine so the color and coordinates both contribute on every platform.
-        perlinNoise = siv::PerlinNoise{std::mt19937_64{WORLD_SEED}};
-    }
+    TileModel(const Selection &selection, Biome (*terrainOverride)(int, int) = nullptr);
 
     Biome getBiome(const int x, const int y) {
         if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return Biome::ROCK;
@@ -89,6 +74,8 @@ public:
         return getBiome(static_cast<int>(std::floor(tile.x + 0.5f)),
                         static_cast<int>(std::floor(tile.y + 0.5f)));
     }
+
+    bool isWaterAt(SDL_FPoint point) { return isWaterBiome(getBiomeAtWorld(point.x,point.y)); }
 
     // Ground contact of both feet on land, or the whole horizontal torso in water.
     // Exact diamond/rectangle overlap also catches tiny bank corners between samples.
@@ -161,41 +148,9 @@ public:
     TerrainVertex terrainAtVertex(int x, int y) {
         x = std::clamp(x, 0, TILE_SIZE);
         y = std::clamp(y, 0, TILE_SIZE);
-        const auto key = getChunkKey(x, y);
-        if (const auto it = elevationCache.find(key); it != elevationCache.end()) return it->second;
-        // Distance to the actual water-tile boundary, rather than square rings.
-        // A smooth beach profile avoids abrupt ledges and angular river banks.
-        int distanceSquared = shoreRadius * shoreRadius;
-        for (int dy = -shoreRadius; dy < shoreRadius; ++dy) {
-            const int gapY = std::max({-dy - 1, dy, 0});
-            if (gapY * gapY >= distanceSquared) continue;
-            const auto row = shoreWaterRow(x - shoreRadius, y + dy);
-            if (!row) continue;
-            // The two tiles touching the vertex each have a horizontal gap of zero.
-            const auto left = row & ((1u << shoreRadius) - 1u);
-            const auto right = row >> shoreRadius;
-            const int gapX = std::min(shoreRadius - static_cast<int>(std::bit_width(left)), std::countr_zero(right));
-            distanceSquared = std::min(distanceSquared, gapX * gapX + gapY * gapY);
-            if (distanceSquared == 0) return elevationCache.emplace(key, TerrainVertex{0.0f, 0.0f}).first->second;
-        }
-        // Broad contours become level terraces. The same contours smooth
-        // out along trails, producing walkable ramps between plateaus.
-        const auto field = perlinNoise.normalizedOctave2D_01(
-            (x - 0.5) * 0.038 + 137.2, (y - 0.5) * 0.038 - 83.4, 2, 0.28);
-        const float trail = trailAtVertex(x, y);
-        const float transition = std::lerp(0.055f, 0.14f, trail);
-        float terrace = 3.0f;
-        for (const float level : {0.33f, 0.49f, 0.65f}) {
-            const float band = std::clamp((static_cast<float>(field) - level) / transition + 0.5f, 0.0f, 1.0f);
-            terrace += 11.0f * band * band * (3.0f - 2.0f * band);
-        }
-        // A quadratic shore cap keeps the first dry row close to water level.
-        // Its slope stays constant after four tiles to avoid a second cliff.
-        const float shoreDistance = std::sqrt(static_cast<float>(distanceSquared));
-        const float shore = shoreDistance <= 4 ? 1.1f * distanceSquared
-                                              : 17.6f + (shoreDistance - 4) * 9.2f;
-        const float height = std::min(terrace, shore);
-        return elevationCache.emplace(key, TerrainVertex{height, trail}).first->second;
+        auto& vertex = elevationVertex(x, y);
+        if (vertex.height >= 0.0f) return vertex;
+        return vertex = generateVertex(x, y);
     }
 
     float getElevationAtWorld(float x, float y) {
@@ -212,6 +167,8 @@ public:
         return u >= v ? top * (1.0f - u) + right * (u - v) + bottom * v
                       : top * (1.0f - v) + bottom * u + left * (v - u);
     }
+
+    SDL_FPoint groundAtProjection(SDL_FPoint point);
 
     static constexpr float structureHalfHeight = 12.0f;
 
@@ -244,96 +201,40 @@ private:
     siv::PerlinNoise perlinNoise;
     static constexpr int shoreRadius = 6;
     static_assert(TILE_CHUNK_SIZE >= 2 * shoreRadius && TILE_CHUNK_SIZE <= 32);
+    static constexpr int chunkColumns = TILE_SIZE / TILE_CHUNK_SIZE + 1;
+    static constexpr int chunkArea = TILE_CHUNK_SIZE * TILE_CHUNK_SIZE;
     struct Chunk {
-        std::array<Biome, TILE_CHUNK_SIZE * TILE_CHUNK_SIZE> biomes;
+        std::array<Biome, chunkArea> biomes;
         std::array<std::uint32_t, TILE_CHUNK_SIZE> waterRows{};
         std::array<std::uint32_t, TILE_CHUNK_SIZE> riverRows{};
+        std::uint32_t waterColumns = 0;
     };
-    std::unordered_map<std::uint32_t, Chunk> chunkCache;
-    std::unordered_map<std::uint32_t, TerrainVertex> elevationCache;
+    // The grids store one-based indices. Chunk storage is allocated on demand.
+    std::array<int, chunkColumns * chunkColumns> biomeSlots{}, elevationSlots{};
+    std::deque<Chunk> chunkCache;
+    std::deque<std::array<TerrainVertex, chunkArea>> elevationCache;
 
-    // The chunk key is the x-axis on the high 16 bits and the
-    // y-axis on the low 16 bits
-    static uint32_t getChunkKey(const int cx, const int cy) {
-        return (cx << 16) | cy;
+    TerrainVertex& elevationVertex(int x, int y) {
+        int& slot = elevationSlots[(y / TILE_CHUNK_SIZE) * chunkColumns + x / TILE_CHUNK_SIZE];
+        if (!slot) {
+            elevationCache.emplace_back().fill({-1.0f, 0.0f});
+            slot = static_cast<int>(elevationCache.size());
+        }
+        return elevationCache[slot - 1][(y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + x % TILE_CHUNK_SIZE];
     }
 
     const Chunk& getChunk(int cx, int cy) {
-        const auto key = getChunkKey(cx, cy);
-        if (auto it = chunkCache.find(key); it != chunkCache.end()) return it->second;
-        return chunkCache.emplace(key, generateChunk(cx, cy)).first->second;
-    }
-
-    std::uint32_t shoreWaterRow(int x, int y) {
-        if (y < 0 || y >= TILE_SIZE) return 0;
-        const int left = std::max(x, 0), right = std::min(x + 2 * shoreRadius, TILE_SIZE);
-        if (left >= right) return 0;
-        const int cx = left / TILE_CHUNK_SIZE, cy = y / TILE_CHUNK_SIZE;
-        const int offset = left % TILE_CHUNK_SIZE, row = y % TILE_CHUNK_SIZE;
-        auto bits = getChunk(cx, cy).waterRows[row] >> offset;
-        if (right - left > TILE_CHUNK_SIZE - offset)
-            bits |= getChunk(cx + 1, cy).waterRows[row] << (TILE_CHUNK_SIZE - offset);
-        const auto mask = (1u << (right - left)) - 1u;
-        return (bits & mask) << (left - x);
-    }
-
-    Chunk generateChunk(const int cx, const int cy) {
-        Chunk chunk;
-        const auto color = selection.selectionColor;
-        const bool coldWorld = (color.r == SNOW.r && color.g == SNOW.g && color.b == SNOW.b)
-                            || (color.r == ROCK.r && color.g == ROCK.g && color.b == ROCK.b);
-
-        for (int ly = 0; ly < TILE_CHUNK_SIZE; ly++) {
-            for (int lx = 0; lx < TILE_CHUNK_SIZE; lx++) {
-                const int x = cx * TILE_CHUNK_SIZE + lx;
-                const int y = cy * TILE_CHUNK_SIZE + ly;
-
-                if (terrainOverride) {
-                    const auto biome = terrainOverride(x, y);
-                    chunk.biomes[ly * TILE_CHUNK_SIZE + lx] = biome;
-                    if (isWaterBiome(biome)) chunk.waterRows[ly] |= 1u << lx;
-                    continue;
-                }
-
-                // Base terrain height
-                const double height = perlinNoise.normalizedOctave2D_01(x * 0.004, y * 0.004, 4, 0.5);
-
-                Biome b;
-
-                // Reject biomes that don't need Rivers or Moisture
-                if (height < 0.20) {
-                    b = Biome::DEEP_WATER;
-                } else if (height < 0.25) {
-                    b = Biome::SHALLOW_WATER;
-                } else if (height >= 0.85) {
-                    b = Biome::SNOW;
-                } else { // Now we are guaranteed to be on land
-                    // River Generation
-                    const double rNoise = riverNoiseAtTile(x, y);
-                    const double riverDist = std::abs(rNoise - 0.5) * 2.0;
-
-                    if (riverDist < 0.04) {
-                        b = Biome::SHALLOW_WATER;
-                        chunk.riverRows[ly] |= 1u << lx;
-                    } else if (height < 0.28) {
-                        b = Biome::SAND;
-                    } else if (height < 0.65) {
-                        // Moisture
-                        const double moisture = perlinNoise.normalizedOctave2D_01(x * 0.008 + 100, y * 0.008 + 100, 2, 0.5);
-                        b = (moisture > 0.55) ? Biome::FOREST : Biome::GRASS;
-                    } else if (height < 0.75) {
-                        b = Biome::DIRT;
-                    } else { // height >= 0.75 && height < 0.85
-                        b = Biome::ROCK;
-                    }
-                }
-                if (coldWorld && (b == Biome::GRASS || b == Biome::FOREST || b == Biome::DIRT))
-                    b = Biome::SNOW;
-                chunk.biomes[ly * TILE_CHUNK_SIZE + lx] = b;
-                if (isWaterBiome(b)) chunk.waterRows[ly] |= 1u << lx;
-            }
+        int& slot = biomeSlots[cy * chunkColumns + cx];
+        if (!slot) {
+            chunkCache.push_back(generateChunk(cx, cy));
+            slot = static_cast<int>(chunkCache.size());
         }
-        return chunk;
+        return chunkCache[slot - 1];
     }
+
+    TerrainVertex generateVertex(int x, int y);
+    int shoreDistanceSquared(int x, int y);
+
+    Chunk generateChunk(int cx, int cy);
     static constexpr std::uint64_t SEED = 12345;
 };
