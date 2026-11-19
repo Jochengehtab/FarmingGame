@@ -70,6 +70,12 @@ static void checkCampaign() {
     using Campaign = StrategyCampaign;
     Campaign campaign;
     campaign.reset();
+    const auto marshal = std::find_if(campaign.entities.begin(), campaign.entities.end(), [](const auto& unit) {
+        return unit.kind == Campaign::DarkMarshal && unit.enemy && unit.region == 4;
+    });
+    require(marshal != campaign.entities.end() && marshal->hp > Campaign::maxHealth(Campaign::Guard),
+            "The western camp has a stronger enemy hero");
+    const int marshalId = marshal->id;
     require(campaign.construct(Campaign::Mine, Campaign::deposits[0], {2, 3}), "Order two workers to build a mine");
     campaign.order({4}, {24, 15}, 0);
     for (int tick = 0; tick < 400; ++tick) require(campaign.tick(0.1f), "Campaign updates while workers and fighter act");
@@ -102,9 +108,25 @@ static void checkCampaign() {
 
     const auto path = std::filesystem::temp_directory_path()
         / ("farming-campaign-test-" + std::to_string(SDL_GetPerformanceCounter()) + ".sav");
+    {
+        Campaign legacy = campaign;
+        auto* guard = legacy.find(marshalId);
+        guard->kind = Campaign::Guard;
+        guard->hp = Campaign::maxHealth(Campaign::Guard);
+        require(legacy.save(path), "Write a legacy campaign fixture");
+        std::fstream file(path, std::ios::in | std::ios::out | std::ios::binary);
+        file.seekp(std::string_view("STRATEGY ").size());
+        file.put('1');
+        file.close();
+        require(legacy.load(path) && legacy.find(marshalId)
+                && legacy.find(marshalId)->kind == Campaign::DarkMarshal,
+                "Existing hostile western camps upgrade their living guard");
+    }
     require(campaign.save(path), "Save a pending expedition and orders");
     Campaign reopened;
     require(reopened.load(path), "Read campaign save");
+    require(reopened.find(marshalId) && reopened.find(marshalId)->kind == Campaign::DarkMarshal,
+            "Saved campaigns preserve the enemy hero");
     require(!reopened.resolve(started + 1199), "Expedition stays pending before its deadline");
     require(reopened.resolve(started + 1200) && reopened.regions[4].control == Campaign::Owned,
             "An offline expedition captures the sector on completion");
@@ -157,6 +179,15 @@ static void checkExploration(SDL_Renderer* renderer, SDL_Surface* surface) {
 static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     TileModel terrain(Selection{}, +[](int, int) { return Biome::GRASS; });
     const auto start = TileModel::tileToWorld(20,20);
+    SkeletonEncounter marshal;
+    require(marshal.spawn(terrain, start, StrategyCampaign::DarkMarshal), "A playable map places the marshal near the starting area");
+    const auto& boss = marshal.fighters().front();
+    require(boss.kind == StrategyCampaign::DarkMarshal && boss.health > SkeletonEncounter::enemyMaxHealth
+                && terrain.canOccupy(boss.position),
+            "The local encounter spawns a tougher marshal on reachable terrain");
+    StrategySprites::Atlas marshalAtlas(renderer, StrategyCampaign::DarkMarshal);
+    require(marshalAtlas.spriteBounds(boss.kind, true, boss.position, 2.0f).w > 48.0f,
+            "The marshal uses his larger atlas sprite in the playable world");
     IsoBases bases;
     require(bases.place(terrain,start) && bases.buildings.size()==8 && bases.enemyPosts.size()==3,
             "Both camps fit on reachable dry ground with distinct guard posts");
@@ -269,6 +300,7 @@ int main() {
         scenes.setScene(std::make_unique<WorldScene>(renderer, scenes));
         const float buttonX = 640.0f - 20.0f * uiScale - 5.0f;
         const float buttonY = 480.0f - 20.0f * uiScale - 5.0f;
+        bool marshalRendered = false;
         for (int cycle = 0; cycle < 3; ++cycle) {
             click(scenes, 100.0f + cycle * 40.0f, 100.0f + cycle * 20.0f);
             click(scenes, buttonX, buttonY, cycle == 1);
@@ -276,12 +308,23 @@ int main() {
             g_tilesRendered = 0;
             scenes.render(60);
             require(g_tilesRendered > 0, "GO INTO switches to the playable tile scene");
+            SDL_Surface* frame = SDL_RenderReadPixels(renderer, nullptr);
+            require(frame != nullptr, "Read the playable scene after GO INTO");
+            for (int y = 0; y < frame->h && !marshalRendered; ++y) {
+                for (int x = 0; x < frame->w && !marshalRendered; ++x) {
+                    Uint8 r, g, b, a;
+                    if (SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a))
+                        marshalRendered = r == 222 && g == 34 && b == 60;
+                }
+            }
+            SDL_DestroySurface(frame);
             click(scenes, buttonX, buttonY, cycle == 1);
             scenes.update(1.0 / 60.0);
             g_tilesRendered = 0;
             scenes.render(60);
             require(g_tilesRendered == 0, "GO BACK safely returns to the world map");
         }
+        require(marshalRendered, "The marshal appears in the rendered starting area after GO INTO");
         // Also exercise shutdown while a playable world is open.
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);

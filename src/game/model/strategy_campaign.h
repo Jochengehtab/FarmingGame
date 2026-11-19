@@ -17,7 +17,7 @@ class StrategyCampaign {
 public:
     static constexpr int size = 49;
     static constexpr int heroId = 4;
-    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer };
+    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal };
     enum Action { Idle, Move, Attack, Gather, Build, Repair };
     enum Control { Hostile, Contested, Owned };
     struct Entity {
@@ -70,7 +70,7 @@ public:
     static bool structure(Kind kind) { return kind <= Depot; }
     static bool fighter(Kind kind) { return kind >= Blade && kind <= Spark; }
     static int maxHealth(Kind kind) {
-        constexpr std::array<int, 11> health{220,105,85,125,80,38,74,112,62,45,38};
+        constexpr std::array<int, 12> health{220,105,85,125,80,38,74,112,62,45,38,165};
         return health.at(kind);
     }
     static int buildPrice(Kind kind) {
@@ -108,7 +108,7 @@ public:
             const Point p = regions[region].center;
             add(Workshop,p,true);
             add(Tower,{p.x+1,p.y},true);
-            add(Guard,{p.x,p.y+1},true);
+            add(region==4 ? DarkMarshal : Guard,{p.x,p.y+1},true);
             add(Archer,{p.x-1,p.y},true);
             add(Worker,{p.x+2,p.y},true);
         }
@@ -337,7 +337,7 @@ public:
         auto temporary=path;
         temporary+=".tmp";
         std::ofstream out(temporary,std::ios::trunc);
-        out << "STRATEGY 1\n" << std::setprecision(9)
+        out << "STRATEGY 2\n" << std::setprecision(9)
             << ore << ' ' << tier << ' ' << record << ' ' << victories << ' ' << nextId << ' '
             << raidTimer << ' ' << incomeTimer << ' ' << warning << ' ' << nextRaid << '\n';
         for (const auto& r:regions)
@@ -361,7 +361,7 @@ public:
         std::string tag;
         int version=0;
         StrategyCampaign loaded;
-        if (!(in>>tag>>version) || tag!="STRATEGY" || version!=1
+        if (!(in>>tag>>version) || tag!="STRATEGY" || (version!=1 && version!=2)
             || !(in>>loaded.ore>>loaded.tier>>loaded.record>>loaded.victories>>loaded.nextId
                    >>loaded.raidTimer>>loaded.incomeTimer>>loaded.warning>>loaded.nextRaid)
             || loaded.tier<1 || loaded.tier>3 || loaded.nextRaid<1 || loaded.nextRaid>4
@@ -380,7 +380,7 @@ public:
             int kind, action;
             if (!(in>>e.id>>e.region>>kind>>e.enemy>>e.x>>e.y>>e.hp>>e.progress>>e.upgrade
                     >>e.cargo>>e.cooldown>>e.skill>>action>>e.target>>e.destination.x>>e.destination.y)
-                || kind<Hall || kind>Archer || action<Idle || action>Repair || e.region<0 || e.region>4
+                || kind<Hall || kind>(version==1 ? Archer : DarkMarshal) || (kind==DarkMarshal && !e.enemy) || action<Idle || action>Repair || e.region<0 || e.region>4
                 || e.id<=0 || e.id>=loaded.nextId || loaded.find(e.id) || !std::isfinite(e.x) || !std::isfinite(e.y)
                 || e.x<0 || e.y<0 || e.x>=size || e.y>=size || e.progress<0 || e.progress>100) return false;
             e.kind=static_cast<Kind>(kind);
@@ -390,6 +390,15 @@ public:
         }
         const auto* hall=loaded.find(1);
         if (!hall || hall->kind!=Hall || hall->enemy) return false;
+        if (version==1 && loaded.regions[4].control==Hostile) {
+            auto guard=std::find_if(loaded.entities.begin(),loaded.entities.end(),[](const Entity& e) {
+                return e.enemy && e.region==4 && e.kind==Guard && e.hp>0;
+            });
+            if (guard!=loaded.entities.end()) {
+                guard->hp=guard->hp*maxHealth(DarkMarshal)/maxHealth(Guard);
+                guard->kind=DarkMarshal;
+            }
+        }
         *this=std::move(loaded);
         return true;
     }
@@ -555,7 +564,7 @@ private:
             if (!target) { e.action=Idle; return; }
             if (distance(e.x,e.y,target->x,target->y)>range) walk(e,tile(*target),dt);
             else if (e.cooldown<=0) {
-                damage(*target,(e.kind==Worker ? 3 : 9)+(e.enemy ? threat() : 0));
+                damage(*target,(e.kind==DarkMarshal ? 17 : e.kind==Worker ? 3 : 9)+(e.enemy ? threat() : 0));
                 if (e.kind==Archer || e.kind==Spark) shots.push_back({e.x,e.y,target->x,target->y,0.27f});
                 e.cooldown=e.kind==Blade ? 0.58f : 0.95f;
             }

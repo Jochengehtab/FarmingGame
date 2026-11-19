@@ -28,11 +28,12 @@ public:
         bool isBuilding() const { return buildingHalfWidth > 0; }
         int maxHealth() const {
             constexpr std::array buildingHealth{10, 7, 6, 8};
-            return isBuilding() ? buildingHealth[kind] : enemyMaxHealth;
+            if (isBuilding()) return buildingHealth[kind];
+            return kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
         }
     };
 
-    void spawn(TileModel& terrain, SDL_FPoint start) {
+    bool spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind = StrategyCampaign::Guard) {
         playerSpawn = start;
         const auto center = TileModel::worldToTile(start.x, start.y);
         const int sx = static_cast<int>(std::round(center.x)), sy = static_cast<int>(std::round(center.y));
@@ -41,17 +42,23 @@ public:
                 for (int dx = radius; dx >= -radius; --dx) {
                     if (std::max(std::abs(dx), std::abs(dy)) != radius) continue;
                     const auto point = TileModel::tileToWorld(sx + dx, sy + dy);
-                    if (distance(start, point) < 85.0f || !clearPath(terrain, start, point)) continue;
-                    addFighter(point, StrategyCampaign::Guard);
-                    return;
+                    const float gap = distance(start, point);
+                    // Keep the post near the edge of initial sight, outside immediate melee aggro.
+                    const bool marshal = kind == StrategyCampaign::DarkMarshal;
+                    if (gap < (marshal ? 137.0f : 85.0f) || (marshal && gap > 155.0f)
+                        || !clearPath(terrain, start, point)) continue;
+                    addFighter(point, kind);
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     void setPlayerSpawn(SDL_FPoint start) { playerSpawn = start; }
     void addFighter(SDL_FPoint position, StrategyCampaign::Kind kind) {
         enemies.push_back({position,position,kind});
+        enemies.back().health = enemies.back().maxHealth();
     }
     void addBuilding(SDL_FPoint position, StrategyCampaign::Kind kind, float halfWidth) {
         addFighter(position, kind);
@@ -136,6 +143,7 @@ public:
                     if (fighter.isBuilding()) continue;
                     const auto home = fighter.home;
                     fighter = {home,home,fighter.kind};
+                    fighter.health = fighter.maxHealth();
                 }
                 playerHealth = playerMaxHealth;
                 attackTime = 0.0f;
@@ -192,7 +200,8 @@ public:
             SDL_SetRenderDrawColor(renderer,255,220,142,255);
             SDL_RenderFillRect(renderer,&arrow);
         }
-        healthBar(renderer, x, y - 51.0f * zoom, zoom, enemy.health, enemyMaxHealth, barColor);
+        const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale);
+        healthBar(renderer, x, bounds.y - 3.0f * zoom, zoom, enemy.health, enemy.maxHealth(), barColor);
     }
 
     void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, float zoom, float ox, float oy) const {

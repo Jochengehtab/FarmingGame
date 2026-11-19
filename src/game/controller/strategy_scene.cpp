@@ -5,7 +5,7 @@ using Campaign = StrategyCampaign;
 constexpr SDL_Color paper{244,231,193,255}, gold{245,185,85,255};
 constexpr SDL_Color ink{19,27,40,244}, friendly{82,199,179,255}, hostile{222,103,98,255};
 constexpr const char* names[]{"RATHAUS","KASERNE","MINE","TURM","LAGER","ARBEITER",
-                              "KLINGE","SCHILD","FUNKEN","WACHE","SCHUETZE"};
+                              "KLINGE","SCHILD","FUNKEN","WACHE","SCHUETZE","DUNKLER MARSCHALL"};
 
 bool contains(SDL_FRect r,float x,float y) {
     return x>=r.x && x<r.x+r.w && y>=r.y && y<r.y+r.h;
@@ -317,7 +317,7 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const bool mainHero=e.id==Campaign::heroId;
     const auto bounds=mainHero ? SDL_FRect{p.x-32*s,p.y-58*s,64*s,58*s}
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
-    const float shadow=building ? bounds.w*0.86f : 20*s;
+    const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
     rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
     const bool moving=!building && (e.action==Campaign::Move || e.action==Campaign::Attack || e.action==Campaign::Gather);
     const float bob=moving && !mainHero ? 2*s*std::floor(std::abs(std::sin((e.x+e.y)*8))*2) : 0;
@@ -339,6 +339,8 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
             }
         }
     }
+    if (e.kind==Campaign::DarkMarshal && s>=0.58f)
+        text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
     p.y=bounds.y-bob-7*s;
     const float w=std::max(12.0f,26.0f*s);
     rect(p.x-w/2,p.y,w,4,ink);

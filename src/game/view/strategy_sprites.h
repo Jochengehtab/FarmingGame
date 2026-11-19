@@ -272,8 +272,8 @@ inline constexpr auto boneWorker = pixels(
     "...OOOO.OOOO.........."
 );
 
-inline constexpr std::array sprites{hall, barracks, mine, tower, depot, worker, blade, shield, spark, guard, archer};
-static_assert(sprites.size() == StrategyCampaign::Archer + 1);
+inline constexpr std::array sprites{hall, barracks, mine, tower, depot, worker, blade, shield, spark, guard, archer, guard};
+static_assert(sprites.size() == StrategyCampaign::DarkMarshal + 1);
 
 inline const Sprite& design(StrategyCampaign::Kind kind, bool enemy) {
     return enemy && kind == StrategyCampaign::Worker ? boneWorker : sprites[kind];
@@ -328,7 +328,10 @@ public:
         if (onlyKind < 0 || onlyKind >= StrategyCampaign::Worker) {
             const auto path = getAssetPath("assets/camp_units.png");
             unitTexture = IMG_LoadTexture(renderer, path.c_str());
-            if (unitTexture) SDL_SetTextureScaleMode(unitTexture, SDL_SCALEMODE_NEAREST);
+            if (unitTexture) {
+                SDL_SetTextureScaleMode(unitTexture, SDL_SCALEMODE_NEAREST);
+                SDL_GetTextureSize(unitTexture, &unitAtlasWidth, nullptr);
+            }
         }
         for (std::size_t faction = 0; faction < textures.size(); ++faction) {
             for (std::size_t kind = 0; kind < sprites.size(); ++kind) {
@@ -338,7 +341,8 @@ public:
                 if (unitColumn(unitKind, faction != 0) >= 0) continue;
                 const auto& sprite = design(unitKind, faction != 0);
                 const auto details = faction && kind == StrategyCampaign::Worker
-                    ? std::span<const Accent>(boneWorkerDetails) : accents[kind];
+                    ? std::span<const Accent>(boneWorkerDetails)
+                    : accents[unitKind == StrategyCampaign::DarkMarshal ? StrategyCampaign::Guard : unitKind];
                 textures[faction][kind] = bake(renderer,sprite,details,faction != 0);
             }
         }
@@ -367,6 +371,7 @@ public:
     SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const {
         constexpr std::array buildingScale{1.75f, 1.65f, 1.5f, 1.9f, 1.5f};
         if (StrategyCampaign::structure(kind)) pixelSize *= buildingScale[kind];
+        if (kind == StrategyCampaign::DarkMarshal) pixelSize *= 1.45f;
         if (unitColumn(kind, enemy) < 0) return bounds(design(kind, enemy), foot, pixelSize);
         const float size = unitCell * pixelSize / 2.0f;
         return {foot.x - size / 2.0f, foot.y - size, size, size};
@@ -380,7 +385,7 @@ public:
         const auto& sprite = design(entity.kind, entity.enemy);
         const bool building = buildingTexture && entity.kind <= StrategyCampaign::Tower;
         const int column = unitColumn(entity.kind, entity.enemy);
-        const bool combat = entity.enemy && entity.kind >= StrategyCampaign::Guard;
+        const bool combat = entity.enemy && (entity.kind == StrategyCampaign::Guard || entity.kind == StrategyCampaign::Archer);
         // Keep the atlas cells in sync with tools/draw_building_sprites.py.
         SDL_FRect source{};
         if (building) {
@@ -411,6 +416,7 @@ private:
     const int onlyKind;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;
+    float unitAtlasWidth = 0;
     std::array<std::array<SDL_Texture*, sprites.size()>, 2> textures{};
     std::array<std::array<SDL_Texture*, 3>, 2> combatTextures{};
 
@@ -419,6 +425,7 @@ private:
         if (!unitTexture || kind < Campaign::Worker) return -1;
         if (!enemy) return kind <= Campaign::Spark ? kind - Campaign::Worker : -1;
         if (kind == Campaign::Worker) return 6;
+        if (kind == Campaign::DarkMarshal) return unitAtlasWidth >= 8 * unitCell ? 7 : -1;
         return kind >= Campaign::Guard ? kind - Campaign::Worker : -1;
     }
 

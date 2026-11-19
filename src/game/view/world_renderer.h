@@ -263,24 +263,41 @@ private:
 
         if (!selection.active) return;
 
-        // Calculate screen position
-        const SDL_FRect sr = {
-            offX + static_cast<float>(selection.x) * zoom,
-            offY + static_cast<float>(selection.y) * zoom,
-            static_cast<float>(PIXEL_SIZE) * zoom,
-            static_cast<float>(PIXEL_SIZE) * zoom
-        };
+        const float size = std::max(14.0f, 3.0f * PIXEL_SIZE * zoom);
+        const float centerX = offX + (selection.x + PIXEL_SIZE * 0.5f) * zoom;
+        const float centerY = offY + (selection.y + PIXEL_SIZE * 0.5f) * zoom;
+        const float left = std::round(centerX - size * 0.5f);
+        const float top = std::round(centerY - size * 0.5f);
+        const float thickness = std::clamp(std::round(zoom), 1.0f, 3.0f);
 
-        const float thickness = std::max(1.0f, zoom);
+        const SDL_FRect frame{left, top, size, size};
+        const SDL_FRect shadow{left - 1, top - 1, size + 2, size + 2};
+        SDL_SetRenderDrawColor(renderer, 33, 46, 55, 255);
+        SDL_RenderRect(renderer, &shadow);
 
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-
-        SDL_FRect borders[4];
-        borders[0] = {sr.x, sr.y, sr.w, thickness};
-        borders[1] = {sr.x, sr.y + sr.h - thickness, sr.w, thickness};
-        borders[2] = {sr.x, sr.y, thickness, sr.h};
-        borders[3] = {sr.x + sr.w - thickness, sr.y, thickness, sr.h};
-
-        SDL_RenderFillRects(renderer, borders, 4);
+        const float head = static_cast<float>(std::fmod(waterTime / 2.4, 1.0)) * 4.0f;
+        const SDL_FPoint corners[] = {{frame.x, frame.y}, {frame.x + frame.w, frame.y},
+                                      {frame.x + frame.w, frame.y + frame.h}, {frame.x, frame.y + frame.h}};
+        const SDL_FPoint directions[] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+        constexpr int segments = 12;
+        for (int side = 0; side < 4; ++side) {
+            const auto start = corners[side];
+            const auto dir = directions[side];
+            for (int segment = 0; segment < segments; ++segment) {
+                const float from = static_cast<float>(segment) / segments;
+                const float to = static_cast<float>(segment + 1) / segments;
+                const float distance = std::abs(side + (from + to) * 0.5f - head);
+                const float glint = std::max(0.0f, 1.0f - std::min(distance, 4.0f - distance) / 0.48f);
+                SDL_SetRenderDrawColor(renderer, static_cast<Uint8>(208 + 47 * glint),
+                                      static_cast<Uint8>(226 + 29 * glint), static_cast<Uint8>(234 + 21 * glint), 255);
+                const SDL_FRect stroke{
+                    start.x + dir.x * size * (dir.x < 0 ? to : from) - (side == 1 ? thickness : 0),
+                    start.y + dir.y * size * (dir.y < 0 ? to : from) - (side == 2 ? thickness : 0),
+                    dir.x != 0 ? size / segments : thickness,
+                    dir.y != 0 ? size / segments : thickness
+                };
+                SDL_RenderFillRect(renderer, &stroke);
+            }
+        }
     }
 };

@@ -38,13 +38,16 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     if (haveBases) {
         for (const auto& building : bases.buildings)
             tileModel.addStructureFootprint(building.foot, building.buildingHalfWidth());
-        skeleton.setPlayerSpawn(player->getFootPosition());
-        for (std::size_t i = 0; i < bases.enemyPosts.size(); ++i)
-            skeleton.addFighter(bases.enemyPosts[i], i == 1 ? StrategyCampaign::Archer : StrategyCampaign::Guard);
+        const bool marshalNearStart = skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
+        for (std::size_t i = 0; i < bases.enemyPosts.size(); ++i) {
+            const auto kind = i == 0 && !marshalNearStart ? StrategyCampaign::DarkMarshal
+                            : i == 1 ? StrategyCampaign::Archer : StrategyCampaign::Guard;
+            skeleton.addFighter(bases.enemyPosts[i], kind);
+        }
         for (const auto& building : bases.buildings)
             if (building.enemy) skeleton.addBuilding(building.foot, building.kind, building.buildingHalfWidth());
     } else {
-        skeleton.spawn(tileModel,player->getFootPosition());
+        skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
