@@ -79,6 +79,11 @@ public:
         return waterKinds[(py / PIXEL_SIZE) * gridWidth + px / PIXEL_SIZE];
     }
 
+    [[nodiscard]] int getLakeIdAt(int x, int y) const {
+        if (!inBounds(x, y)) return -1;
+        return lakeIds[(y / PIXEL_SIZE) * gridWidth + x / PIXEL_SIZE];
+    }
+
     [[nodiscard]] SDL_FPoint getRiverFlowAt(float x, float y) const {
         if (getWaterKindAt(x, y) != WaterKind::River) return {0, 0};
         const int gx = static_cast<int>(x) / PIXEL_SIZE, gy = static_cast<int>(y) / PIXEL_SIZE;
@@ -95,6 +100,7 @@ private:
     static constexpr int gridWidth = MAP_WIDTH / PIXEL_SIZE;
     static constexpr int gridHeight = MAP_HEIGHT / PIXEL_SIZE;
     std::vector<WaterKind> waterKinds;
+    std::vector<int> lakeIds;
     std::vector<int> downstream;
     Player* player = nullptr;
     Selection selection;
@@ -181,6 +187,24 @@ private:
             }
         };
         for (size_t i = 0; i < ocean.size(); ++i) neighbors(ocean[i], seedOcean);
+
+        // Give each enclosed basin one animation ID using the same connectivity as the sea.
+        lakeIds.assign(count, -1);
+        std::vector<int> basin;
+        int lakeId = 0;
+        for (int cell = 0; cell < count; ++cell) {
+            if (waterKinds[cell] != WaterKind::Lake || lakeIds[cell] >= 0) continue;
+            basin.assign(1, cell);
+            lakeIds[cell] = lakeId;
+            for (size_t i = 0; i < basin.size(); ++i) {
+                neighbors(basin[i], [&](int next) {
+                    if (waterKinds[next] != WaterKind::Lake || lakeIds[next] >= 0) return;
+                    lakeIds[next] = lakeId;
+                    basin.push_back(next);
+                });
+            }
+            ++lakeId;
+        }
 
         // Priority-flood drainage: route every cell toward water or the map edge,
         // filling small depressions for routing only. Parents are already visited,

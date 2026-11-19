@@ -34,7 +34,13 @@ inline float noise(float x, float y, int columns, int rows) {
                      std::lerp(value(x0, y0 + 1), value(x0 + 1, y0 + 1), u), v);
 }
 
-inline Surface makeSurface(Style style) {
+inline constexpr std::array<WaterSprites::SurfaceFrame, 3> crests{{
+    {{ ".............", ".....111.....", "..112233211..", "...1112221.1.", "......11....." }},
+    {{ ".............", ".......1111..", ".11211223321.", "..111.11111..", "............." }},
+    {{ ".....11......", "..112221.....", ".123111.1121.", "..111....11..", "............." }},
+}};
+
+inline Surface makeSurface(Style style, bool drawMarks = true) {
     constexpr std::array<SDL_Color, 7> deep{{
         {11, 31, 67, 255}, {13, 39, 81, 255}, {16, 47, 92, 255}, {20, 56, 103, 255},
         {24, 65, 113, 255}, {37, 87, 136, 255}, {55, 112, 155, 255}
@@ -46,11 +52,6 @@ inline Surface makeSurface(Style style) {
     constexpr std::array<SDL_Color, 7> river{{
         {17, 78, 129, 255}, {21, 92, 143, 255}, {23, 105, 155, 255}, {27, 116, 166, 255},
         {33, 130, 176, 255}, {58, 161, 200, 255}, {112, 199, 218, 255}
-    }};
-    constexpr std::array<WaterSprites::SurfaceFrame, 3> crests{{
-        {{ ".............", ".....111.....", "..112233211..", "...1112221.1.", "......11....." }},
-        {{ ".............", ".......1111..", ".11211223321.", "..111.11111..", "............." }},
-        {{ ".....11......", "..112221.....", ".123111.1121.", "..111....11..", "............." }},
     }};
     constexpr std::array<WaterSprites::SurfaceFrame, 3> streaks{{
         {{ ".............", "......11111..", "...122333221.", ".111112211...", ".....11......" }},
@@ -72,6 +73,8 @@ inline Surface makeSurface(Style style) {
             pixels[y * size + x] = rgba(colors[tone]);
         }
     }
+    if (!drawMarks) return pixels;
+
     // Draw irregular groups of stepped crests on top of the quieter base bands.
     const auto& marks = flowing ? streaks : crests;
     const int spacing = flowing ? 16 : 24;
@@ -98,6 +101,12 @@ inline const Surface& pattern(Style style) {
 inline std::uint32_t sample(Style style, int x, int y) {
     const auto wrap = [](int value) { return static_cast<unsigned>(value) % size; };
     return pattern(style)[wrap(y) * size + wrap(x)];
+}
+
+inline std::uint32_t sampleSeaBase(bool deep, int x, int y) {
+    static const auto deepSurface = makeSurface(Style::Deep, false);
+    static const auto shallowSurface = makeSurface(Style::Shallow, false);
+    return (deep ? deepSurface : shallowSurface)[(y % size) * size + x % size];
 }
 
 inline SDL_Color bankFoam(int x, int depth) {

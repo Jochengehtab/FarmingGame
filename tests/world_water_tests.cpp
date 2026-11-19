@@ -227,6 +227,58 @@ int main() {
         }
         check(seaChanges > 10 && riverChanges > 5 && lakeChanges > 10,
               "Oceans, rivers and lakes animate after the base texture is clean");
+        // The old sea overlay translated by three map cells right and one up
+        // over these seven ticks. Its interior must no longer match that shift.
+        int comparedSea = 0, differentSea = 0;
+        const auto openSea = [&](int x, int y) {
+            for (int dy : {-2, 0, 2}) for (int dx : {-2, 0, 2}) {
+                if (world.getWaterKindAt((x + dx) * 2, (y + dy) * 2) != Kind::Sea) return false;
+            }
+            return true;
+        };
+        for (int y = 4; y < 536; y += 2) for (int x = 8; x < 952; x += 2) {
+            if (!openSea(x, y) || !openSea(x - 6, y + 2)) continue;
+            if (terrain[idx(x * 2, y * 2)] != terrain[idx((x - 6) * 2, (y + 2) * 2)]) continue;
+            ++comparedSea;
+            differentSea += second[y * 960 + x] != first[(y + 2) * 960 + x - 6];
+        }
+        check(comparedSea > 100 && differentSea > comparedSea / 4,
+              "Open-sea patterns no longer scroll together across the map");
+
+        // Compare the ticks on which each basin actually changes in the rendered map.
+        std::vector<unsigned> lakeTicks;
+        std::vector<SDL_Point> lakePixels;
+        for (int y = 0; y < 540; y += 2) for (int x = 0; x < 960; x += 2) {
+            const int id = world.getLakeIdAt(x * 2, y * 2);
+            if (id < 0) continue;
+            if (id >= static_cast<int>(lakeTicks.size())) lakeTicks.resize(id + 1);
+            lakePixels.push_back({x, y});
+        }
+        // Bright shore foam may shimmer but must stay anchored to the same cells.
+        const auto hasBrightFoam = [](const uint32_t& pixel) {
+            return reinterpret_cast<const Uint8*>(&pixel)[0] > 125; // RGBA32 red channel
+        };
+        check(std::any_of(lakePixels.begin(), lakePixels.end(), [&](SDL_Point pixel) {
+            return hasBrightFoam(second[pixel.y * 960 + pixel.x]);
+        }), "Lake fixture includes bright shore foam");
+        auto previous = second;
+        for (int tick = 0; tick < 12; ++tick) {
+            view.update(0.1);
+            auto current = snapshot();
+            for (const auto pixel : lakePixels) {
+                const int index = pixel.y * 960 + pixel.x;
+                check(hasBrightFoam(current[index]) == hasBrightFoam(second[index]),
+                      "Lake shore foam shimmers in place without sliding around the bank");
+                if (current[index] != previous[index])
+                    lakeTicks[world.getLakeIdAt(pixel.x * 2, pixel.y * 2)] |= 1u << tick;
+            }
+            previous = std::move(current);
+        }
+        const auto active = std::find_if(lakeTicks.begin(), lakeTicks.end(), [](unsigned ticks) { return ticks != 0; });
+        check(active != lakeTicks.end() && std::any_of(lakeTicks.begin(), lakeTicks.end(), [&](unsigned ticks) {
+            return ticks != 0 && ticks != *active;
+        }), "Separate lakes animate on different ticks");
+
         check(world.getPixels() == terrain && !world.isDirty(), "Water animation never changes terrain colors or selection seeds");
         world.selectTile(river.x, river.y);
         const auto selection = world.getSelection();
