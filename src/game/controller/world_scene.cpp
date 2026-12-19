@@ -72,7 +72,18 @@ void WorldScene::update(double dt) {
     worldView.update(dt);
 }
 
+void WorldScene::captureFrame(double progress) {
+    capturing = true;
+    int width, height;
+    SDL_GetRenderOutputSize(renderer, &width, &height);
+    camera.zoom = 1.15f * std::max(static_cast<float>(width) / MAP_WIDTH,
+                                   static_cast<float>(height) / MAP_HEIGHT);
+    camera.offsetX = -(MAP_WIDTH * camera.zoom - width) * static_cast<float>(0.15 + 0.7 * progress);
+    camera.offsetY = -(MAP_HEIGHT * camera.zoom - height) * static_cast<float>(0.35 + 0.3 * progress);
+    update(1.0 / 30.0);
+}
+
 void WorldScene::render(double fps) {
     worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
-    ui.render(fps);
+    if (!capturing) ui.render(fps);
 }

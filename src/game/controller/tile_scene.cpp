@@ -232,7 +232,8 @@ void TileScene::drawSelection(SDL_FPoint foot) {
 
 void TileScene::update(const double dt) {
     keyboard.update();
-    player->handleInput(keyboard);
+    if (captureScene.empty()) player->handleInput(keyboard);
+    else player->handleJoystick(captureInput.x, captureInput.y);
 
 #if GAME_MOBILE
     float joyX, joyY;
@@ -297,6 +298,77 @@ void TileScene::update(const double dt) {
     }
 }
 
+bool TileScene::prepareCapture(std::string_view scene) {
+    captureScene = scene;
+    if (scene == "camp") {
+        if (bases.buildings.empty()) return false;
+        captureCenter = bases.buildings.front().foot;
+        captureCenter.y -= tileModel.getElevationAtWorld(captureCenter.x, captureCenter.y);
+        return true;
+    }
+    if (scene == "jump") {
+        if (tileModel.fitsSurface(player->getFootPosition(), false)) return true;
+        for (int y = 8; y < 128; y += 4)
+            for (int x = 8; x < 128; x += 4) {
+                const auto foot = TileModel::tileToWorld(x, y);
+                if (tileModel.fitsSurface(foot, false) && player->setFootPosition(foot)) return true;
+            }
+        return false;
+    }
+    // Find a genuine bank with enough water for a visible entry and swim.
+    Player probe(renderer, &tileModel);
+    for (int y = 8; y < 256; y += 2) {
+        for (int x = 8; x < 256; x += 2) {
+            const auto dry = TileModel::tileToWorld(x, y);
+            if (!tileModel.fitsSurface(dry, false) || !tileModel.canOccupy(dry)) continue;
+            for (const auto offset : {Point{1,0}, {-1,0}, {0,1}, {0,-1}}) {
+                const auto wet = TileModel::tileToWorld(x + offset.x, y + offset.y);
+                if (!tileModel.isWaterAt(wet) || !probe.setFootPosition(dry)) continue;
+                const float length = std::hypot(wet.x - dry.x, wet.y - dry.y);
+                const SDL_FPoint direction{(wet.x - dry.x) / length, (wet.y - dry.y) / length};
+                bool entered = false;
+                for (int frame = 0; frame < 60; ++frame) {
+                    probe.handleJoystick(direction.x, direction.y);
+                    probe.update(1.0 / 30.0);
+                    entered |= probe.isEnteringWater();
+                }
+                if (entered && probe.isSwimming() && !probe.isEnteringWater() && player->setFootPosition(dry)) {
+                    captureDirection = direction;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void TileScene::captureFrame(int frame, int totalFrames) {
+    captureInput = {};
+    if (captureScene == "jump" && frame == 12) player->jump();
+    if (captureScene == "swim" && frame >= 12 && frame < 72) captureInput = captureDirection;
+    update(1.0 / 30.0);
+    if (captureScene == "jump") {
+        captureActionSeen |= player->isJumping();
+        captureActionFinished |= captureActionSeen && !player->isJumping();
+    } else if (captureScene == "swim") {
+        captureActionSeen |= player->isEnteringWater();
+        captureActionFinished |= captureActionSeen && player->isSwimming() && !player->isEnteringWater();
+    }
+
+    int width, height;
+    SDL_GetRenderOutputSize(renderer, &width, &height);
+    const bool camp = captureScene == "camp";
+    const auto center = camp ? captureCenter : player->getVisualFootPosition();
+    const float progress = static_cast<float>(frame) / std::max(1, totalFrames - 1);
+    camera.zoom = std::min(width, height) / (camp ? 440.0f : 250.0f);
+    camera.offsetX = width * 0.5f - center.x * camera.zoom + (camp ? (progress - 0.5f) * width * 0.12f : 0);
+    camera.offsetY = height * 0.49f - center.y * camera.zoom;
+}
+
+bool TileScene::captureComplete() const {
+    return captureScene == "camp" || captureActionFinished;
+}
+
 void TileScene::render(const double fps) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
@@ -348,7 +420,7 @@ void TileScene::render(const double fps) {
             skeleton.renderEnemy(*drawable.fighter,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,
                                  marked && &skeleton.fighters()[*marked] == drawable.fighter);
         } else {
-            if (selectedUnit == 0) {
+            if (selectedUnit == 0 && captureScene.empty()) {
                 const auto foot = player->getVisualFootPosition();
                 drawSelection({foot.x*camera.zoom+camera.offsetX,foot.y*camera.zoom+camera.offsetY});
             }
@@ -360,5 +432,5 @@ void TileScene::render(const double fps) {
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     joystick.render(renderer);
 #endif
-    ui.render(fps);
+    if (captureScene.empty()) ui.render(fps);
 }

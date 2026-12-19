@@ -1,4 +1,5 @@
 #pragma once
+#include <string_view>
 #include "scene.h"
 #include "scene_manager.h"
 #include "game/model/tile_model.h"
@@ -28,6 +29,9 @@ public:
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
     void render(double fps) override;
+    bool prepareCapture(std::string_view scene);
+    void captureFrame(int frame, int totalFrames);
+    bool captureComplete() const;
 
 private:
     SDL_Renderer* renderer;
@@ -57,6 +61,13 @@ private:
     std::vector<SkeletonEncounter::Defender> defenders;
     std::size_t selectedUnit = 0; // The hero is 0; camp units follow their placement order.
     bool freeCam = false;
+
+    std::string_view captureScene;
+    SDL_FPoint captureDirection{};
+    SDL_FPoint captureCenter{};
+    SDL_FPoint captureInput{};
+    bool captureActionSeen = false;
+    bool captureActionFinished = false;
 
     Camera camera;
     SDL_Event dummyEvent;

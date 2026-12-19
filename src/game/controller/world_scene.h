@@ -16,6 +16,7 @@ public:
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
     void render(double fps) override;
+    void captureFrame(double progress);
 
 private:
     SDL_Renderer* renderer;
@@ -24,6 +25,7 @@ private:
     WorldModel worldModel;
     WorldRenderer worldView;
 
+    bool capturing = false;
     Camera camera;
     SDL_Event dummyEvent;
     Mouse mouse;

@@ -90,6 +90,7 @@ set(SOURCES
         src/game/controller/scene.h
         src/game/controller/scene_manager.h
         src/game/controller/world_scene.h
+        src/game/controller/capture.cpp
         src/game/controller/application.cpp
         src/game/controller/application.h
         src/game/controller/strategy_scene.cpp
