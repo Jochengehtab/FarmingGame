@@ -4,3 +4,4 @@ __pycache__/
 .devlog-*/
 
 /bin/
+/voice-runtime/

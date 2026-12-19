@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import queue
 import secrets
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -14,6 +15,7 @@ from tkinter import filedialog, messagebox, ttk
 import motion_text
 import music
 import studio
+import voice
 
 
 class App:
@@ -38,6 +40,13 @@ class App:
         self.cta = tk.StringVar()
         self.music_style = tk.StringVar()
         self.music_seed = tk.StringVar()
+        self.voice_enabled = tk.BooleanVar()
+        self.voice_engine = tk.StringVar()
+        self.voice_seed = tk.StringVar()
+        self.voice_scene = tk.StringVar()
+        self.voice_hold = tk.StringVar()
+        self.voice_status = tk.StringVar()
+        self.voice_emotion = tk.StringVar(value="Lachen")
         self.length = tk.StringVar()
         self.base = tk.StringVar()
         self.end = tk.StringVar()
@@ -67,6 +76,47 @@ class App:
         settings = ttk.Frame(notebook, padding=12)
         notebook.add(settings, text="Shorts & Musik")
         notebook.add(scenes_tab, text="Szenen & Git")
+        voice_tab = ttk.Frame(notebook, padding=12)
+        notebook.add(voice_tab, text="Voiceover")
+
+        voice_model = ttk.LabelFrame(voice_tab, text="Englische Stimme · lokale KI", padding=10)
+        voice_model.pack(fill="x")
+        self.control(ttk.Checkbutton(voice_model, text="Voiceover in Videos verwenden",
+                                     variable=self.voice_enabled)).pack(anchor="w")
+        row = ttk.Frame(voice_model)
+        row.pack(fill="x", pady=4)
+        engine_box = self.control(ttk.Combobox(row, textvariable=self.voice_engine, state="readonly",
+                                               values=list(voice.ENGINES.values())))
+        engine_box.pack(side="left", fill="x", expand=True)
+        engine_box.bind("<<ComboboxSelected>>", lambda _event: self.update_voice_status())
+        self.button(row, "Modell installieren", self.start_voice_install)
+        ttk.Label(voice_model, textvariable=self.voice_status).pack(anchor="w")
+        self.field(voice_model, "Stimmen-Seed", self.voice_seed,
+                   ("Neue Variante", lambda: self.voice_seed.set(str(secrets.randbits(32)))))
+
+        script_box = ttk.LabelFrame(voice_tab, text="Sprechtext und Reaktionen", padding=10)
+        script_box.pack(fill="both", expand=True, pady=8)
+        row = ttk.Frame(script_box)
+        row.pack(fill="x")
+        self.voice_scene_box = self.control(ttk.Combobox(row, textvariable=self.voice_scene, state="readonly"))
+        self.voice_scene_box.pack(side="left", fill="x", expand=True)
+        self.voice_scene_box.bind("<<ComboboxSelected>>", self.select_voice_scene)
+        self.button(row, "Englische Ideen", self.suggest_voices)
+        self.voice_text = self.control(tk.Text(script_box, height=4, wrap="word"))
+        self.voice_text.pack(fill="both", expand=True, pady=5)
+        row = ttk.Frame(script_box)
+        row.pack(fill="x")
+        self.control(ttk.Combobox(row, textvariable=self.voice_emotion, state="readonly",
+                                 values=[*voice.TAGS, "Schrei (Dia)"])).pack(side="left", fill="x", expand=True)
+        self.button(row, "Emotion einfügen", self.insert_emotion)
+        self.field(script_box, "Gewünschte Sprechdauer in Sekunden (0 = automatisch)", self.voice_hold)
+        ttk.Label(script_box, text="Beispiel: Ahhhhhhh! · he he he · Wait, what?! [gasp]. "
+                  "Die Dauer wird bei Bedarf mit erhaltener Tonhöhe angepasst. Dia unterstützt zusätzlich Schreie.",
+                  wraplength=850).pack(anchor="w", pady=3)
+        row = ttk.Frame(script_box)
+        row.pack(fill="x")
+        self.button(row, "WAV speichern", lambda: self.start_voice_preview(save=True))
+        self.button(row, "Stimme anhören", self.start_voice_preview)
 
         presentation = ttk.LabelFrame(settings, text="Video-Stil und Schriftzüge", padding=10)
         presentation.pack(fill="x")
@@ -163,6 +213,7 @@ class App:
         self.load(self.project)
         self.duration.trace_add("write", lambda *_args: self.update_length())
         root.after(100, self.poll)
+        root.after(2000, self.poll_voice_status)
         root.protocol("WM_DELETE_WINDOW", self.close)
 
     def control(self, widget):
@@ -199,6 +250,10 @@ class App:
         self.cta.set(project.get("cta", studio.DEFAULT_CTA))
         self.music_style.set(music.STYLES[project.get("music_style", "off")])
         self.music_seed.set(str(project.get("music_seed", 0)))
+        self.voice_enabled.set(project.get("voice_enabled", False))
+        self.voice_engine.set(voice.ENGINES[project.get("voice_engine", "chatterbox")])
+        self.voice_seed.set(str(project.get("voice_seed", 42)))
+        self.update_voice_status()
         self.base.set(project.get("base", "HEAD^"))
         self.end.set(project.get("end", "HEAD"))
         self.selected = None
@@ -214,6 +269,10 @@ class App:
                 raise ValueError("Die Dauer muss zwischen 3 und 30 Sekunden liegen.")
             scene = self.project["scenes"][self.selected]
             scene.update(text=self.caption.get("1.0", "end-1c"), seconds=seconds)
+            hold = float(self.voice_hold.get())
+            if not 0 <= hold <= 30:
+                raise ValueError("Die Sprechdauer muss zwischen 0 und 30 Sekunden liegen.")
+            scene.update(voice=self.voice_text.get("1.0", "end-1c"), voice_hold=hold)
         try:
             seed = int(self.music_seed.get())
         except ValueError:
@@ -225,7 +284,9 @@ class App:
                             text_style=next(key for key, label in motion_text.STYLES.items() if label == self.text_style.get()),
                             brand=self.brand.get(), hook=self.hook.get(), cta=self.cta.get(),
                             music_style=next(key for key, label in music.STYLES.items() if label == self.music_style.get()),
-                            music_seed=seed)
+                            music_seed=seed, voice_enabled=self.voice_enabled.get(),
+                            voice_engine=self.current_voice_engine(), voice_seed=int(self.voice_seed.get()))
+        voice.validate(self.project)
         self.update_length()
 
     def update_length(self):
@@ -255,15 +316,24 @@ class App:
 
     def refresh(self, index):
         self.scene_list.delete(0, "end")
+        choices = []
         for scene in self.project["scenes"]:
             self.scene_list.insert("end", f"{studio.SCENES[scene['id']][0]} · {scene['seconds']} s")
+            choices.append(f"{len(choices) + 1}. {studio.SCENES[scene['id']][0]} · {scene['seconds']} s")
+        self.voice_scene_box.configure(values=choices)
         self.selected = index if 0 <= index < len(self.project["scenes"]) else None
         self.caption.delete("1.0", "end")
+        self.voice_text.delete("1.0", "end")
+        self.voice_hold.set("0")
+        self.voice_scene.set("")
         if self.selected is not None:
             self.scene_list.selection_set(index)
+            self.voice_scene_box.current(index)
             scene = self.project["scenes"][index]
             self.caption.insert("1.0", scene["text"])
             self.duration.set(str(scene["seconds"]))
+            self.voice_text.insert("1.0", scene.get("voice", ""))
+            self.voice_hold.set(str(scene.get("voice_hold", 0)))
         self.update_length()
 
     def select_scene(self, _event):
@@ -280,10 +350,86 @@ class App:
             return
         self.refresh(choice[0])
 
+    def select_voice_scene(self, _event):
+        index = self.voice_scene_box.current()
+        if index < 0 or index == self.selected:
+            return
+        try:
+            self.commit_edit()
+        except Exception as error:
+            self.voice_scene_box.current(self.selected)
+            messagebox.showerror("Voiceover", str(error), parent=self.root)
+            return
+        self.refresh(index)
+
+    def current_voice_engine(self):
+        return next(key for key, label in voice.ENGINES.items() if label == self.voice_engine.get())
+
+    def update_voice_status(self):
+        engine = self.current_voice_engine()
+        self.voice_status.set("Installiert · Generierung offline" if voice.ready(engine) else
+                              "Installation läuft · Modelldownload" if voice.installing(engine) else
+                              "Installation erforderlich · einmaliger Modelldownload")
+
+    def poll_voice_status(self):
+        self.update_voice_status()
+        self.root.after(2000, self.poll_voice_status)
+
+    def suggest_voices(self):
+        self.commit_edit()
+        for scene in self.project["scenes"]:
+            if not scene.get("voice", "").strip():
+                scene["voice"] = voice.SUGGESTIONS[scene["id"]]
+        self.refresh(self.selected if self.selected is not None else 0)
+
+    def insert_emotion(self):
+        if self.selected is None:
+            return
+        emotion = self.voice_emotion.get()
+        engine = self.current_voice_engine()
+        if emotion == "Schrei (Dia)" and engine != "dia":
+            raise ValueError("Bitte für Schreie das Dia-Modell auswählen.")
+        if emotion == "Psst" and engine == "dia":
+            raise ValueError("Psst wird von Chatterbox unterstützt.")
+        tag = "[scream]" if emotion == "Schrei (Dia)" else voice.TAGS[emotion]
+        self.voice_text.insert("insert", f" {tag} ")
+        self.voice_text.focus_set()
+
+    def start_voice_install(self):
+        engine = self.current_voice_engine()
+        if voice.ready(engine):
+            self.update_voice_status()
+            return
+        if voice.installing(engine):
+            self.status.set("Das Stimmenmodell wird bereits im Hintergrund installiert.")
+            return
+        self.start_worker(lambda: voice.install(engine, studio.run_process, self.cancel,
+                                                lambda *args: self.events.put(("progress", args))),
+                          "voice-installed", "Sprachmodell wird eingerichtet")
+
+    def start_voice_preview(self, save=False):
+        self.commit_edit()
+        if self.selected is None:
+            return
+        project, index = copy.deepcopy(self.project), self.selected
+        output = Path(self.preview_dir.name) / f"voice-{len(list(Path(self.preview_dir.name).glob('*.wav')))}.wav"
+        destination = filedialog.asksaveasfilename(defaultextension=".wav", filetypes=[("WAV-Audio", "*.wav")]) if save else None
+        if save and not destination:
+            return
+
+        def generate():
+            studio.voice_preview(project, index, output, self.cancel)
+            if destination:
+                shutil.copyfile(output, destination)
+            return output, studio.wav_duration(output), destination
+
+        self.start_worker(generate, "voice-preview", "Stimme wird lokal generiert")
+
     def add(self):
         self.commit_edit()
         key = next(key for key, scene in studio.SCENES.items() if scene[0] == self.scene_type.get())
-        self.project["scenes"].append({"id": key, "text": studio.SCENES[key][1], "seconds": studio.SCENES[key][2]})
+        self.project["scenes"].append({"id": key, "text": studio.SCENES[key][1], "seconds": studio.SCENES[key][2],
+                                       "voice": voice.SUGGESTIONS[key]})
         self.refresh(len(self.project["scenes"]) - 1)
 
     def remove(self):
@@ -452,6 +598,13 @@ class App:
             elif kind == "preview":
                 self.status.set("Vorschau fertig")
                 self.safe(lambda: self.play(data[1]))
+            elif kind == "voice-installed":
+                self.update_voice_status()
+                self.status.set("Sprachmodell installiert")
+            elif kind == "voice-preview":
+                path, duration, destination = data
+                self.status.set(f"Stimme · {duration:.2f} s" + (f" · {destination}" if destination else ""))
+                self.safe(lambda: self.play(path))
             elif kind == "export":
                 self.project = data[0]
                 self.last_export()

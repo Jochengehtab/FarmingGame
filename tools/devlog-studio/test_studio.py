@@ -1,12 +1,16 @@
 """Regression checks for social typography and generated audio."""
 from pathlib import Path
+import math
+import struct
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 import wave
 
 import motion_text
 import studio
+import voice
 
 
 class StudioTests(unittest.TestCase):
@@ -79,6 +83,48 @@ class StudioTests(unittest.TestCase):
         studio.validate(project)
         self.assertEqual(studio.video_duration(project), 5)
         self.assertFalse(studio.render_music(project, Path("unused.wav"), threading.Event()))
+
+    def test_voice_settings_and_reactions(self):
+        self.assertEqual(voice.script("he he he"), "[chuckle]")
+        self.assertEqual(voice.script("Ha ha ha!", "dia"), "[S1] (laughs)")
+        self.assertEqual(voice.script("Ahhhhhhhhh!"), "Aaaaaaaaah!")
+        self.assertGreater(voice.vowel_duration("Ahhhhhhhhh!"), 2)
+        self.assertEqual(voice.script("[scream]", "dia"), "[S1] (screams)")
+        project = studio.new_project()
+        studio.validate(project)
+        project["scenes"][0]["voice_hold"] = -1
+        with self.assertRaises(ValueError):
+            studio.validate(project)
+
+    def test_voice_timing_and_music_mix(self):
+        try:
+            ffmpeg = studio.find_ffmpeg()
+        except ValueError:
+            self.skipTest("FFmpeg nicht verfügbar")
+        project = studio.new_project()
+        project.update(voice_enabled=True, music_style="off")
+        project["scenes"] = project["scenes"][:2]
+        project["scenes"][0].update(voice="", seconds=3)
+        project["scenes"][1].update(voice="Ahhhhh!", voice_hold=2.5)
+        cancel = threading.Event()
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            source = work / "generated.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+                audio.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(i * 2 * math.pi * 220 / 24000)))
+                                           for i in range(24000)))
+            with patch.object(voice, "generate", return_value={1: source}):
+                output = work / "audio.wav"
+                self.assertTrue(studio.render_audio(project, output, ffmpeg, work, cancel, lambda *_: None))
+                with wave.open(str(output), "rb") as audio:
+                    self.assertEqual(audio.getnframes(), 6 * 48000)
+                    self.assertEqual(audio.readframes(3 * 48000), bytes(3 * 48000 * 4))
+                    self.assertNotEqual(audio.readframes(48000), bytes(48000 * 4))
+                self.assertAlmostEqual(studio.wav_duration(work / "voice-1.wav"), 2.5, places=2)
+                project["music_style"] = "cozy"
+                studio.render_audio(project, output, ffmpeg, work, cancel, lambda *_: None)
+                self.assertAlmostEqual(studio.wav_duration(output), 6, places=2)
 
 
 if __name__ == "__main__":

@@ -10,26 +10,33 @@
   "cta": "Würdest du das spielen?",
   "music_style": "cozy",
   "music_seed": 20261219,
+  "voice_enabled": false,
+  "voice_engine": "chatterbox",
+  "voice_seed": 42,
   "scenes": [
     {
       "id": "swim",
       "text": "Vom Ufer direkt ins Wasser",
-      "seconds": 4
+      "seconds": 4,
+      "voice": "Wait, I can swim now?!"
     },
     {
       "id": "jump",
       "text": "Handgezeichnete Sprunganimation",
-      "seconds": 3
+      "seconds": 3,
+      "voice": "Up we go! [chuckle]"
     },
     {
       "id": "camp",
       "text": "Ein eigenes Lager voller Leben",
-      "seconds": 4
+      "seconds": 4,
+      "voice": "Look at this little camp!"
     },
     {
       "id": "world",
       "text": "Eine Welt zum Erkunden",
-      "seconds": 3
+      "seconds": 3,
+      "voice": "There's a whole world to explore!"
     }
   ]
 }

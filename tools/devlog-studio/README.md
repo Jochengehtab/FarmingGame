@@ -44,7 +44,7 @@ mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
 - Wähle Cozy, Adventure oder Chiptune, um automatisch eine eigene
   instrumentale Tonspur zu erzeugen. „Neue Melodie“ ändert den Seed und
   „Musik anhören“ öffnet eine WAV-Vorschau. Der Seed wird im Projekt gespeichert,
-  die gleiche Tonspur läuft in beiden Videos. „Keine Musik“ exportiert stumm.
+  die gleiche Tonspur läuft in beiden Videos. „Keine Musik“ deaktiviert die Musik.
 - Unter „Szenen & Git“ die Git-Stände „Von“ und „Bis“ festlegen (z. B.
   `3d8697e^` und `HEAD`). „Einlesen“ schlägt Szenen anhand lokaler Git-Diffs,
   Dateipfade und Commit-Beschreibungen vor. Treffer und nicht zugeordnete
@@ -56,10 +56,55 @@ mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
 - Projekt speichern und „Beide Videos exportieren“ wählen. Ein erfolgreicher
   Export speichert den Git-Endstand als Startpunkt für die nächste Ausgabe.
 
+## Lokales englisches Voiceover
+
+Im Reiter „Voiceover“ das Modell auswählen, gegebenenfalls einmalig installieren
+und „Voiceover in Videos verwenden“ aktivieren. Szenen und Git-Vorschläge
+enthalten englische Sprechtextideen. „Stimme anhören“ erzeugt eine Vorschau,
+„WAV speichern“ exportiert den Laut oder Satz auch einzeln. Der Sprechtext und
+die gewünschte Dauer gehören jeweils zur Szene, der Seed zum Projekt.
+Die Musik wird automatisch während des Voiceovers abgesenkt. Beide Videoformate
+verwenden dieselbe Sprachaufnahme. Bei einem zu langen Text die Szene verlängern
+oder den Text kürzen.
+
+- **Chatterbox Turbo** (350 Mio. Parameter, MIT) verwendet die offizielle
+  quantisierte ONNX-Fassung und läuft auf der CPU. Der einmalige Modelldownload
+  umfasst rund 730 MB. Englische Emotionslaute werden direkt generiert, etwa
+  `[laugh]`, `[chuckle]`, `[gasp]`, `[sigh]` und `[groan]`. Die mitgelieferte
+  Standard-Referenzstimme stammt aus dem MIT-lizenzierten ONNX-Community-Modell.
+  [Modell und Lizenz](https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX),
+  [Referenzstimme](https://huggingface.co/onnx-community/chatterbox-ONNX).
+- **Dia 1.6B** (Apache 2.0) verwendet die englische 0626-Version über Transformers
+  mit CUDA und FP16. Es benötigt eine geeignete NVIDIA-GPU und hat einen
+  einmaligen Download von ca. 6,8 GB für Modelle und ca. 3,3 GB für PyTorch/CUDA.
+  Dia interpretiert zusätzlich `(screams)` und Dialoge mit `[S1]` und `[S2]`.
+  [Modellkarte und Lizenz](https://huggingface.co/nari-labs/Dia-1.6B-0626).
+
+`he he he` erzeugt einen Kicherlaut. Ein langes `Ahhhhhhhhh!` wird als
+ausgedehnte Vokalisation behandelt und erhält anhand der Buchstabenanzahl
+eine Dauer. Die explizite Sprechdauer überschreibt diesen Wert. Zur Streckung
+bleibt die Tonhöhe erhalten. Ein neuer Seed variiert die Darbietung, und die
+Vorschau lässt sich vor dem Export beliebig prüfen.
+
+Für die Sprachmodelle eignet sich Python 3.10–3.13. Die Inferenz läuft
+vollständig lokal in getrennten Python-Umgebungen. Die
+heruntergeladenen Modellgewichte und der Cache liegen in `voice-runtime/`
+und werden nicht eingecheckt. Bei normalen Generierungen findet kein
+Netzwerkzugriff statt. Die einmalige Installation kann auch außerhalb des
+Studios gestartet werden, unter Windows zum Beispiel mit
+
+```powershell
+py -3 tools/devlog-studio/voice_install.py chatterbox
+py -3 tools/devlog-studio/voice_install.py dia
+```
+
+Ältere Projekte haben das Voiceover standardmäßig deaktiviert. Die Stimme
+bleibt auch verwendbar, wenn die Hintergrundmusik ausgeschaltet ist.
+
 Die Bilder stammen aus dem ausgewählten lokalen Build. Git-Auswahl und
 Build-Version sind unabhängig. Bei Bedarf zuerst das Spiel neu bauen.
 `example.json` enthält eine fertige Social-Short-Vorlage. Ältere Projekte
-öffnen sich mit dem klassischen Stil und ohne Musik.
+öffnen sich mit ihren ursprünglichen Einstellungen.
 
 ## Rezept für Shorts, TikTok und Reels
 

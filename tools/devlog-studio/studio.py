@@ -1,6 +1,8 @@
 """Git suggestions and deterministic gameplay video export."""
 import copy
+from array import array
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -9,9 +11,11 @@ import shutil
 import subprocess
 import tempfile
 import textwrap
+import wave
 
 import motion_text
 import music
+import voice
 
 ROOT = Path(__file__).resolve().parents[2]
 FPS = 60
@@ -50,11 +54,12 @@ def new_project():
     return {"title": "FarmingGame – Devlog", "base": "HEAD^", "end": "HEAD",
             "last_export": "", "style": "social", "text_style": "pop", "brand": DEFAULT_BRAND,
             "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
+            "voice_enabled": False, "voice_engine": "chatterbox", "voice_seed": 42,
             "music_style": "cozy", "music_seed": secrets.randbits(32), "scenes": [
-                {"id": "swim", "text": "Vom Ufer direkt ins Wasser", "seconds": 4},
-                {"id": "jump", "text": "Handgezeichnete Sprunganimation", "seconds": 3},
-                {"id": "camp", "text": "Ein eigenes Lager voller Leben", "seconds": 4},
-                {"id": "world", "text": "Eine Welt zum Erkunden", "seconds": 3},
+                {"id": "swim", "text": "Vom Ufer direkt ins Wasser", "seconds": 4, "voice": voice.SUGGESTIONS["swim"]},
+                {"id": "jump", "text": "Handgezeichnete Sprunganimation", "seconds": 3, "voice": voice.SUGGESTIONS["jump"]},
+                {"id": "camp", "text": "Ein eigenes Lager voller Leben", "seconds": 4, "voice": voice.SUGGESTIONS["camp"]},
+                {"id": "world", "text": "Eine Welt zum Erkunden", "seconds": 3, "voice": voice.SUGGESTIONS["world"]},
             ]}
 
 
@@ -117,7 +122,7 @@ def suggestions(base, end):
                 matched.setdefault(key, []).append(path + ("\n" + commits if commits else ""))
         if not found:
             unmatched.append(path)
-    return [{"id": key, "text": SCENES[key][1], "seconds": SCENES[key][2],
+    return [{"id": key, "text": SCENES[key][1], "seconds": SCENES[key][2], "voice": voice.SUGGESTIONS[key],
              "evidence": "\n\n".join(evidence)} for key, evidence in matched.items()], unmatched
 
 
@@ -168,6 +173,7 @@ def validate(project):
             raise ValueError("Ungültige Szene in der Projektdatei.")
         if not isinstance(scene["seconds"], int) or not 3 <= scene["seconds"] <= 30:
             raise ValueError("Szenendauer muss zwischen 3 und 30 Sekunden liegen.")
+    voice.validate(project)
 
 
 class Cancelled(Exception):
@@ -216,14 +222,19 @@ def prepare_fonts(work, project):
         motion_text.prepare_font(work, project.get("text_style", "pop"))
 
 
-def dependencies(build, project=None):
-    build = Path(build).expanduser().resolve()
-    if not build.is_file():
-        raise ValueError("Spiel-EXE fehlt. Bitte den aktuellen Build erstellen und auswählen.")
+def find_ffmpeg():
     local_ffmpeg = Path(__file__).resolve().parent / "bin" / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
     ffmpeg = str(local_ffmpeg) if local_ffmpeg.is_file() else shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("FFmpeg fehlt. Bitte in den Studio-Ordner bin legen oder zum PATH hinzufügen.")
+    return ffmpeg
+
+
+def dependencies(build, project=None):
+    build = Path(build).expanduser().resolve()
+    if not build.is_file():
+        raise ValueError("Spiel-EXE fehlt. Bitte den aktuellen Build erstellen und auswählen.")
+    ffmpeg = find_ffmpeg()
     # Old builds either reject the capability probe or start their normal game loop.
     try:
         probe = subprocess.run([str(build), "--capture-scene", "--supports-smooth-capture"], cwd=build.parent,
@@ -237,7 +248,7 @@ def dependencies(build, project=None):
     if project and project.get("style") == "social" and project.get("text_style", "pop") != "static":
         filters.append("ass")
     encoders = ["libx264"]
-    if project and project.get("music_style", "off") != "off":
+    if project and (project.get("music_style", "off") != "off" or project.get("voice_enabled", False)):
         encoders.append("aac")
     for flag, required in (("-filters", filters), ("-encoders", encoders)):
         listing = subprocess.check_output([ffmpeg, "-hide_banner", flag],
@@ -374,13 +385,141 @@ def render_music(project, output, cancel):
     return True
 
 
+def wav_duration(path):
+    with wave.open(str(path), "rb") as audio:
+        return audio.getnframes() / audio.getframerate()
+
+
+def tempo_filters(factor):
+    filters = []
+    while factor < 0.5:
+        filters.append("atempo=0.5")
+        factor *= 2
+    while factor > 2:
+        filters.append("atempo=2")
+        factor /= 2
+    filters.append(f"atempo={factor:.8f}")
+    return filters
+
+
+def vowel_region(path):
+    """Keep the longest voiced part of a standalone exclamation."""
+    with wave.open(str(path), "rb") as audio:
+        frame_count, rate = audio.getnframes(), audio.getframerate()
+        step = rate // 50
+        levels = []
+        while samples := audio.readframes(step):
+            values = array("h", samples)
+            levels.append(math.sqrt(sum(value * value for value in values) / len(values)))
+    threshold = max(levels, default=0) * 0.025
+    voiced = [index for index, value in enumerate(levels) if value > threshold]
+    if not voiced:
+        return 0, frame_count / rate
+    regions = []
+    start = end = voiced[0]
+    for index in voiced[1:]:
+        if index - end > 2:
+            regions.append((start, end))
+            start = index
+        end = index
+    regions.append((start, end))
+    start, end = max(regions, key=lambda pair: pair[1] - pair[0])
+    return max(0, (start - 1) * step / rate), min(frame_count / rate, (end + 2) * step / rate)
+
+
+def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
+    trimmed = work / "voice-trimmed.wav"
+    silence = "silenceremove=start_periods=1:start_duration=0.015:start_threshold=-48dB"
+    run_process([ffmpeg, "-y", "-i", source, "-af", f"{silence},areverse,{silence},areverse",
+                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", trimmed], work, cancel)
+    duration = wav_duration(trimmed)
+    if duration < 0.08:
+        raise ValueError("Die generierte Stimme war zu leise oder leer. Bitte einen anderen Seed testen.")
+    filters = []
+    vowel = voice.vowel_duration(scene.get("voice", ""))
+    if vowel:
+        start, end = vowel_region(trimmed)
+        duration = end - start
+        filters += [f"atrim=start={start:.6f}:end={end:.6f}", "asetpts=PTS-STARTPTS"]
+    target = float(scene.get("voice_hold", 0)) or max(duration, vowel)
+    if fit_scene:
+        available = scene["seconds"] - 0.08
+        if target > available:
+            if scene.get("voice_hold", 0) or vowel or duration / available > 1.35:
+                raise ValueError(f"Voiceover für {SCENES[scene['id']][0]} benötigt {target:.1f} s. "
+                                 "Bitte die Szene verlängern oder den Sprechtext kürzen.")
+            target = available
+    if abs(target - duration) > 0.01:
+        available_filters = subprocess.check_output([ffmpeg, "-hide_banner", "-filters"], stderr=subprocess.STDOUT,
+                                                    text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if vowel and re.search(r"\brubberband\b", available_filters):
+            filters.append(f"rubberband=tempo={duration / target:.8f}:transients=smooth:detector=soft:formant=preserved")
+        else:
+            filters += tempo_filters(duration / target)
+    filters += ["loudnorm=I=-16:LRA=11:TP=-2", "afade=t=in:st=0:d=0.015",
+                f"afade=t=out:st={max(0, target - 0.045):.6f}:d=0.045",
+                "aresample=48000", f"apad=whole_len={round(target * 48000)}", f"atrim=end_sample={round(target * 48000)}"]
+    run_process([ffmpeg, "-y", "-i", trimmed, "-af", ",".join(filters), "-ar", "48000", "-ac", "2",
+                 "-c:a", "pcm_s16le", output], work, cancel)
+
+
+def voice_preview(project, index, output, cancel):
+    scene = project["scenes"][index]
+    if not scene.get("voice", "").strip():
+        raise ValueError("Bitte einen englischen Sprechtext eingeben.")
+    with tempfile.TemporaryDirectory(prefix="devlog-voice-") as directory:
+        work = Path(directory)
+        samples = voice.generate([(index, scene)], project.get("voice_seed", 42),
+                                 project.get("voice_engine", "chatterbox"), work, run_process, cancel)
+        prepare_voice(samples[index], output, scene, find_ffmpeg(), work, cancel, fit_scene=False)
+
+
+def render_audio(project, output, ffmpeg, work, cancel, progress, only_index=None):
+    scenes = [(index, scene) for index, scene in enumerate(project["scenes"])
+              if project.get("voice_enabled", False) and scene.get("voice", "").strip() and
+              (only_index is None or index == only_index)]
+    if not scenes:
+        return render_music(project, output, cancel)
+    progress(0, 1, "Englisches Voiceover wird lokal generiert")
+    samples = voice.generate(scenes, project.get("voice_seed", 42), project.get("voice_engine", "chatterbox"),
+                             work, run_process, cancel)
+    narration = work / "narration.wav"
+    rate = 48000
+    cursor = 0
+    with wave.open(str(narration), "wb") as track:
+        track.setparams((2, 2, rate, 0, "NONE", "not compressed"))
+        for index, scene in scenes:
+            clip = work / f"voice-{index}.wav"
+            prepare_voice(samples[index], clip, scene, ffmpeg, work, cancel)
+            start = round((scene_offset(project, index) + 0.04) * rate)
+            track.writeframesraw(bytes((start - cursor) * 4))
+            with wave.open(str(clip), "rb") as audio:
+                track.writeframesraw(audio.readframes(audio.getnframes()))
+                cursor = start + audio.getnframes()
+        track.writeframesraw(bytes((video_duration(project) * rate - cursor) * 4))
+    soundtrack = work / "background-music.wav"
+    if render_music(project, soundtrack, cancel):
+        run_process([ffmpeg, "-y", "-i", soundtrack, "-i", narration, "-filter_complex",
+                     "[1:a]asplit=2[side][speech];[0:a]volume=0.65[music];"
+                     "[music][side]sidechaincompress=threshold=0.025:ratio=8:attack=10:release=250[duck];"
+                     "[duck][speech]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95:latency=1,"
+                     f"apad=whole_len={video_duration(project) * rate},atrim=end_sample={video_duration(project) * rate}",
+                     "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", output], work, cancel)
+    else:
+        os.replace(narration, output)
+    return True
+
+
 def audio_arguments(soundtrack, project, offset=0):
     if soundtrack is None:
         return ["-c", "copy"]
     inputs = (["-ss", str(offset)] if offset else []) + ["-i", soundtrack]
+    metadata = f"Locally synthesized music; style={project.get('music_style', 'off')}; seed={project.get('music_seed', 0)}"
+    if project.get("voice_enabled"):
+        metadata += f"; Local voiceover={project.get('voice_engine', 'chatterbox')}"
     return [*inputs, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-shortest",
-            "-metadata", f"comment=Locally synthesized music; style={project['music_style']}; seed={project.get('music_seed', 0)}"]
+            "-metadata", f"comment={metadata}"]
 
 
 def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=None, index=0):
@@ -429,11 +568,11 @@ def preview(build, scene, format_id, output, cancel, project=None, index=0):
     with tempfile.TemporaryDirectory(prefix="devlog-preview-") as directory:
         work = Path(directory)
         prepare_fonts(work, project)
-        if project.get("music_style", "off") == "off":
+        soundtrack = work / "audio.wav"
+        if not render_audio(project, soundtrack, ffmpeg, work, cancel, lambda *_args: None, index):
             encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project, index)
         else:
-            clip, soundtrack = work / "preview.mp4", work / "music.wav"
-            render_music(project, soundtrack, cancel)
+            clip = work / "preview.mp4"
             encode_clip(build, ffmpeg, work, scene, format_id, clip, cancel, project, index)
             run_process([ffmpeg, "-y", "-i", clip, *audio_arguments(soundtrack, project, scene_offset(project, index)),
                          "-t", scene["seconds"], "-movflags", "+faststart", output], work, cancel)
@@ -451,10 +590,10 @@ def export(build, project, project_path, output_dir, cancel, progress):
     with tempfile.TemporaryDirectory(prefix=".devlog-", dir=output_dir) as directory:
         work = Path(directory)
         prepare_fonts(work, project)
-        soundtrack = work / "music.wav"
+        soundtrack = work / "audio.wav"
         if project.get("music_style", "off") != "off":
             progress(0, 1, "Eigene Musik wird komponiert")
-        if not render_music(project, soundtrack, cancel):
+        if not render_audio(project, soundtrack, ffmpeg, work, cancel, progress):
             soundtrack = None
         rendered = []
         has_title = bool(title_duration(project))
