@@ -1,0 +1,28 @@
+{
+  "title": "FarmingGame – Devlog",
+  "base": "HEAD^",
+  "end": "HEAD",
+  "last_export": "",
+  "scenes": [
+    {
+      "id": "world",
+      "text": "Ein Blick auf die Weltkarte",
+      "seconds": 5
+    },
+    {
+      "id": "camp",
+      "text": "Das Lager und seine Bewohner",
+      "seconds": 5
+    },
+    {
+      "id": "jump",
+      "text": "Die Sprunganimation in Aktion",
+      "seconds": 4
+    },
+    {
+      "id": "swim",
+      "text": "Vom Ufer ins Wasser",
+      "seconds": 5
+    }
+  ]
+}
