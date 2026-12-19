@@ -136,13 +136,16 @@ uv run --extra video pixel-art-mcp --workspace workspace
 
 ### MCP-Client konfigurieren
 
-Beispiel für Codex unter WSL aus dem Projektordner. Der absolute Pfad erlaubt den Start aus beliebigen Arbeitsverzeichnissen.
+Codex kann den MCP-Server dauerhaft aus seiner globalen Konfiguration starten. Im Unterprojekt genügt einmalig der folgende Aufruf. Unter WSL erkennt das Skript zusätzlich eine installierte native Windows-Codex-CLI und trägt dort einen Start über dieselbe WSL-Distribution ein. Beide verwenden das gleiche Arbeitsverzeichnis.
 
 ```sh
-codex mcp add pixel-art -- /mnt/c/GitHub/FarmingGame/pixel-art-mcp/.venv/bin/python -m pixel_art_mcp.server --workspace /mnt/c/GitHub/FarmingGame/pixel-art-mcp/workspace
+uv run --locked --extra video python scripts/connect_codex.py
+codex mcp list
 ```
 
-In anderen MCP-Clients denselben Python-Pfad als `command` und die Argumente ab `-m` als `args` eintragen. Unter Windows mit nativer Python-Umgebung den entsprechenden `.venv\\Scripts\\python.exe`-Pfad verwenden.
+Der Eintrag `pixel-art` bleibt über Codex-Neustarts hinweg aktiv. Bei jedem Serverstart stellt `uv run --locked --extra video` die im Lockfile festgelegte Python-Umgebung bereit. Neue Codex-Sitzungen entdecken die Werkzeuge automatisch. Das Skript kann nach einem Umzug des Projektordners erneut ausgeführt werden.
+
+Für andere MCP-Clients lässt sich der registrierte Startbefehl aus `codex mcp get pixel-art --json` übernehmen.
 
 ### Beispielprojekt und Arbeitsweise
 
@@ -153,6 +156,49 @@ uv run --extra video python examples/gardener.py --workspace workspace --project
 ```
 
 Ein Agent kann anschließend eine vorhandene Figur mit `project_open` öffnen, ihre aktuelle Revision lesen und weitere beschriftete Zeichenoperationen ausführen. `project_edit` ergänzt Ebenen, Paletten, Stil und Herkunftsangaben. `animation_edit` erzeugt Kopien von Posen und setzt die Reihenfolge. `inspect` liefert dazu Raster, Bildvorschau, Vergleich, Onion-Skin oder Kontaktbogen. `export` mit `kind=gif` gibt eine abspielbare Animationsschleife aus.
+
+### Animationen
+
+Eine Figur kann mehrere benannte Animationen besitzen, beispielsweise `idle`, `walk`, `attack` und `wave`. Jeder Schritt referenziert einen vorhandenen Frame und kann dessen normale Abspieldauer überschreiben. Die Modi `loop`, `once` und `pingpong` bestimmen die Wiedergabe. Bei Pingpong werden die inneren Schritte rückwärts wiederholt, ohne die beiden Endposen doppelt anzuzeigen. Der Anker bleibt bei der Vorschau und den animierten Exporten an der gleichen Stelle. Spielatlanten behalten die ursprünglichen Zellanker.
+
+Der Agent kann mit `animation_batch` bis zu 64 Posen in einer Transaktion erstellen oder bearbeiten. Jeder Eintrag besitzt `name`, optional `copy_from`, `anchor`, `row`, `column`, `duration_ms` und eine Liste `drawings` mit jeweils `layer` und `operations`. Zum Korrigieren einer vorhandenen Pose setzt der Agent `create=false`. Die Zeichenoperation `erase_rect` leert ein Rechteck. `translate` verschiebt die nichttransparenten Pixel aus einem Rechteck `[x,y,width,height]` um einen ganzzahligen Versatz `[dx,dy]` und leert deren Ausgangspositionen. Die Reihenfolge und die Pixeländerungen aller Posen werden in der Historie gespeichert.
+
+Beispiel für eine benannte Gehschleife im Projekt mit den vorhandenen Frames `walk_01` und `walk_02`.
+
+```json
+{
+  "project": "animated-farmer",
+  "expected_revision": 10,
+  "request_id": "walk-timeline",
+  "action": "clip_set",
+  "name": "walk",
+  "playback": "loop",
+  "steps": [
+    {"frame": "walk_01", "duration_ms": 100},
+    {"frame": "walk_02", "duration_ms": 120}
+  ]
+}
+```
+
+In `animation_edit` setzt `clip_set` die Reihenfolge und Zeiten, `clip_remove` entfernt eine Animation und `frame_remove` entfernt ungenutzte Posen. Alle Änderungen sind über Undo und Redo nachvollziehbar.
+
+Mit `inspect`, `mode="animation"` und `clip="walk"` prüft der Agent die Posen im Kontaktbogen, einschließlich Fußpunkt, Dauer, Grenzen relativ zum Anker und Anzahl der Änderungen zwischen benachbarten Posen. Lange Abläufe lassen sich mit `preview_offset` seitenweise ansehen.
+
+| Export | Animation |
+| --- | --- |
+| `gif` | Animierte Vorschau, Dauer auf 10-ms-Schritte gerundet |
+| `apng` | Transparente, animierte PNG mit RGBA-Pixeln und Millisekunden-Timing |
+| `atlas` | Sprite-Sheet mit Frame-Rechtecken, Ankern und benannten Abläufen in der Manifest-Datei |
+| `package` | Einzelbilder, Sheet, Metadaten und Lizenz im ZIP |
+| `mp4` | Aufzeichnung der gezeichneten Posen und optional ein abschließender Animationsclip |
+
+Der Parameter `clip` wählt eine einzelne Animation für GIF, APNG, Atlas oder Paket aus. Ohne `clip` enthält der Atlas bzw. das Paket alle Frames und Abläufe. Beim Making-of folgt `follow_frames=true` der jeweils bearbeiteten Pose. Mit `clip` und `animation_seconds` wird die fertige Bewegung am Ende abgespielt.
+
+Das Animationsbeispiel zeichnet eine originale Figur mit 13 handgezeichneten Posen auf getrennten Ebenen. Es erzeugt Ruhe-, Geh- und Winkanimationen, exportiert GIFs, APNGs, Atlanten, ein gemeinsames ZIP, die Historie als JSONL und ein Making-of-Video. Der Namensparameter ermöglicht wiederholte Durchläufe.
+
+```sh
+uv run --locked --extra video python examples/animated_farmer.py --workspace workspace --project animated-farmer-v2
+```
 
 Für einen transparenten Verkaufsexport `kind=package`, `version` und den gewünschten `license_text` angeben. Eingefügte PNGs im Unterordner `workspace/imports` müssen die Canvasgröße haben. Der Import wird als eigener Historieneintrag erfasst. Herkunftsangaben lassen sich mit `origin_update` vervollständigen. Die Beispielserie erzeugt ein Entwurfspaket, da noch keine Lizenz für den Verkauf festgelegt wurde.
 
