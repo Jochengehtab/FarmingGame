@@ -6,8 +6,8 @@ mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
 
 ## Start unter Windows
 
-1. Python 3.10+ mit Tkinter und FFmpeg mit den Filtern drawtext, libx264 und
-   dem concat-Demuxer bereitstellen. Das Studio findet FFmpeg über PATH oder
+1. Python 3.10+ mit Tkinter und ein vollständiger FFmpeg-Build mit drawtext,
+   ASS/libass, libx264, AAC und dem concat-Demuxer bereitstellen. Das Studio findet FFmpeg über PATH oder
    als lokale Datei `tools/devlog-studio/bin/ffmpeg.exe` (Windows) bzw.
    `tools/devlog-studio/bin/ffmpeg` (Linux).
 2. Im Hauptprojekt den aktuellen Desktop-Build erstellen:
@@ -34,6 +34,11 @@ mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
   Spielname, kurze Szenentexte und eine Abschlussfrage. Der klassische Stil
   behält die Titelkarte. Beide Formate werden in 60 FPS exportiert.
 - „Hook-Idee“ erzeugt einen bearbeitbaren Einstieg passend zur ersten Szene.
+  Unter „Schrift & Animation“ stehen Pop (Barlow Condensed ExtraBold mit
+  kurzen Textabschnitten und einem schnellen Größenimpuls), Cozy (Bree
+  Serif mit sanftem Einfliegen) und Ruhig (statische Einblendung) zur Wahl.
+  Beide animierten Stile betonen einzelne Wörter in Gold. Im Pop-Stil
+  wechseln längere Szenentexte im Halbe-Sekunden-Takt zur eigenen Musik.
   „Post-Text kopieren“ kopiert den Spielnamen, die Szenentexte und passende
   Hashtags zur manuellen Veröffentlichung.
 - Wähle Cozy, Adventure oder Chiptune, um automatisch eine eigene
@@ -82,6 +87,36 @@ Aufruf. Teste unterschiedliche Einstiege und Längen mit deiner Zielgruppe.
 - Bei Indie-Spielen sollten Clips ohne vorheriges Wissen verständlich sein
   und das Spiel namentlich erkennbar machen.
   [How To Market A Game – Indie-Game-Fallstudie](https://howtomarketagame.com/2022/02/07/seven-great-tips-for-marketing-your-indie-game-on-tiktok/).
+
+### Beobachtungen aus Beispielvideos
+
+- **Woodo – Then vs Now** (0–2,5 s): kräftige Serifenschrift, ein
+  schrittweise aufgebauter Einstieg und goldene Hervorhebung beim
+  Vorher-Nachher-Wechsel um 1,5 s. Danach folgen längere freigehaltene
+  Nahaufnahmen; der Spielname und der Aufruf stehen am Ende.
+  [Originalclip auf TikTok](https://www.tiktok.com/@woodo_game/video/7608428501615725827).
+- **Eye of the Match** (0–10 s): wenige Wörter pro Einblendung, weißer Text
+  mit dunkler Kontur und ein gelb betontes Wort. Die Position bleibt
+  weitgehend gleich, während das Gameplay wechselt.
+  [Indiegoat – Video-Portfolio](https://www.indiegoat.com/).
+- **Capybara Go!** (2,6–3,4 s): sehr kräftige kompakte Großbuchstaben mit
+  wechselnden Akzentfarben. Beim Wortwechsel gibt es einen kurzen
+  Bewegungseffekt, danach steht das Wort scharf und ruhig.
+  [CreatedByJace – Fallstudie und Video](https://createdbyjace.com/work/capybara-go-ugc-ad/).
+- **Schrödinger’s Cat Burglar** (1–10 s): kompakte Großbuchstaben mit
+  farbiger Hervorhebung des jeweils betonten Wortes; die eigentliche
+  Spielaktion bleibt sichtbar.
+  [Originalclip auf TikTok](https://www.tiktok.com/@_abandonedsheep/video/7585032457666219284).
+- **Over the Hill** (0–9 s): ein dauerhaft sichtbarer, zweizeiliger
+  emotionaler Einstieg mit schlichter Schrift; die Spielaufnahmen liefern
+  die Dynamik.
+  [Indiegoat – Video-Portfolio](https://www.indiegoat.com/).
+
+Diese verschiedenen Gestaltungsansätze lassen sich testen, ohne Kamera und
+Gameplay künstlich zu beschleunigen. Die mitgelieferten Schriften sind
+[Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed)
+und [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif).
+Die zugehörigen SIL-Open-Font-Lizenzen liegen in `fonts/`.
 
 ### Musik
 

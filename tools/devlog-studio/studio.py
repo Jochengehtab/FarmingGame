@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import textwrap
 
+import motion_text
 import music
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,7 +48,7 @@ HOOKS = {
 
 def new_project():
     return {"title": "FarmingGame – Devlog", "base": "HEAD^", "end": "HEAD",
-            "last_export": "", "style": "social", "brand": DEFAULT_BRAND,
+            "last_export": "", "style": "social", "text_style": "pop", "brand": DEFAULT_BRAND,
             "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
             "music_style": "cozy", "music_seed": secrets.randbits(32), "scenes": [
                 {"id": "swim", "text": "Vom Ufer direkt ins Wasser", "seconds": 4},
@@ -151,6 +152,8 @@ def validate(project):
         raise ValueError("Bitte einen Titel eingeben.")
     if project.get("style", "classic") not in VIDEO_STYLES:
         raise ValueError("Unbekannter Video-Stil.")
+    if project.get("text_style", "pop") not in motion_text.STYLES:
+        raise ValueError("Unbekannter Schriftstil.")
     if project.get("music_style", "off") not in music.STYLES:
         raise ValueError("Unbekannter Musikstil.")
     if not isinstance(project.get("music_seed", 0), int) or not 0 <= project.get("music_seed", 0) < 2**32:
@@ -205,12 +208,15 @@ def find_font(bold=False):
 
 
 def prepare_fonts(work, project):
-    shutil.copyfile(find_font(), work / "font.ttf")
-    if project.get("style") == "social":
+    if project.get("style") != "social":
+        shutil.copyfile(find_font(), work / "font.ttf")
+    elif project.get("text_style", "pop") == "static":
         shutil.copyfile(find_font(bold=True), work / "bold.ttf")
+    else:
+        motion_text.prepare_font(work, project.get("text_style", "pop"))
 
 
-def dependencies(build):
+def dependencies(build, project=None):
     build = Path(build).expanduser().resolve()
     if not build.is_file():
         raise ValueError("Spiel-EXE fehlt. Bitte den aktuellen Build erstellen und auswählen.")
@@ -227,12 +233,19 @@ def dependencies(build):
         raise ValueError("Der Spiel-Build unterstützt den Aufnahmemodus noch nicht. Bitte neu bauen.") from None
     if probe.returncode != 0:
         raise ValueError("Der Spiel-Build unterstützt den Aufnahmemodus nicht. Bitte neu bauen.")
-    for flag, required in (("-filters", "drawtext"), ("-encoders", "libx264")):
+    filters = ["drawtext"]
+    if project and project.get("style") == "social" and project.get("text_style", "pop") != "static":
+        filters.append("ass")
+    encoders = ["libx264"]
+    if project and project.get("music_style", "off") != "off":
+        encoders.append("aac")
+    for flag, required in (("-filters", filters), ("-encoders", encoders)):
         listing = subprocess.check_output([ffmpeg, "-hide_banner", flag],
                                           stderr=subprocess.STDOUT, text=True,
                                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        if not re.search(r"\b" + required + r"\b", listing):
-            raise ValueError(f"FFmpeg unterstützt {required} nicht. Bitte einen vollständigen Build installieren.")
+        for name in required:
+            if not re.search(r"\b" + name + r"\b", listing):
+                raise ValueError(f"FFmpeg unterstützt {name} nicht. Bitte einen vollständigen Build installieren.")
     return build, ffmpeg
 
 
@@ -320,6 +333,19 @@ def social_overlay(work, scene, format_id, project, index):
     hook = project.get("hook", DEFAULT_HOOK) if first else ""
     cta = project.get("cta", DEFAULT_CTA) if last else ""
     each_end = seconds / 3 if first and last and hook.strip() and cta.strip() else seconds * 0.6
+    style = project.get("text_style", "pop")
+    if style != "static":
+        # Match the half-second beat grid of the studio soundtrack.
+        each_end = int(each_end * 2) / 2
+        hook_end = min(2.0, each_end) if hook.strip() else 0.0
+        cta_start = seconds - min(2.0, each_end) if cta.strip() else seconds
+        slots = [
+            ("brand", project.get("brand", DEFAULT_BRAND), 0, seconds),
+            ("hook", hook, 0, hook_end),
+            ("scene", scene["text"], hook_end, cta_start),
+            ("cta", cta, cta_start, seconds),
+        ]
+        return motion_text.overlay(work, slots, width, height, style)
     hook_end = min(1.9, each_end) if hook.strip() else 0.0
     cta_start = seconds - min(2.2, each_end) if cta.strip() else seconds
     filters = social_text(work, project.get("brand", DEFAULT_BRAND), "brand", safe_width, center,
@@ -399,7 +425,7 @@ def encode_title(ffmpeg, work, title, format_id, output, cancel):
 def preview(build, scene, format_id, output, cancel, project=None, index=0):
     project = project or {"title": "Preview", "scenes": [scene]}
     validate(project)
-    build, ffmpeg = dependencies(build)
+    build, ffmpeg = dependencies(build, project)
     with tempfile.TemporaryDirectory(prefix="devlog-preview-") as directory:
         work = Path(directory)
         prepare_fonts(work, project)
@@ -415,7 +441,7 @@ def preview(build, scene, format_id, output, cancel, project=None, index=0):
 
 def export(build, project, project_path, output_dir, cancel, progress):
     validate(project)
-    build, ffmpeg = dependencies(build)
+    build, ffmpeg = dependencies(build, project)
     end = revision(project["end"])
     output_dir = Path(output_dir).resolve()
     project_path = Path(project_path).resolve()

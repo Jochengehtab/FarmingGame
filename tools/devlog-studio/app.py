@@ -11,6 +11,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import motion_text
 import music
 import studio
 
@@ -31,6 +32,7 @@ class App:
         self.preview_dir = tempfile.TemporaryDirectory(prefix="farming-devlog-", ignore_cleanup_errors=True)
         self.title = tk.StringVar()
         self.video_style = tk.StringVar()
+        self.text_style = tk.StringVar()
         self.brand = tk.StringVar()
         self.hook = tk.StringVar()
         self.cta = tk.StringVar()
@@ -75,6 +77,11 @@ class App:
                                              values=list(studio.VIDEO_STYLES.values())))
         style_box.pack(side="left", fill="x", expand=True)
         style_box.bind("<<ComboboxSelected>>", lambda _event: self.update_length())
+        row = ttk.Frame(presentation)
+        row.pack(fill="x", pady=4)
+        ttk.Label(row, text="Schrift & Animation").pack(side="left", padx=(0, 8))
+        self.control(ttk.Combobox(row, textvariable=self.text_style, state="readonly",
+                                 values=list(motion_text.STYLES.values()))).pack(side="left", fill="x", expand=True)
         self.field(presentation, "Spielname", self.brand)
         self.field(presentation, "Hook (Einstieg)", self.hook, ("Hook-Idee", self.suggest_hook))
         self.field(presentation, "CTA (Abschluss)", self.cta)
@@ -186,6 +193,7 @@ class App:
         self.project = project
         self.title.set(project["title"])
         self.video_style.set(studio.VIDEO_STYLES[project.get("style", "classic")])
+        self.text_style.set(motion_text.STYLES[project.get("text_style", "pop")])
         self.brand.set(project.get("brand", studio.DEFAULT_BRAND))
         self.hook.set(project.get("hook", studio.DEFAULT_HOOK))
         self.cta.set(project.get("cta", studio.DEFAULT_CTA))
@@ -214,6 +222,7 @@ class App:
             raise ValueError("Der Musik-Seed muss zwischen 0 und 4294967295 liegen.")
         self.project.update(title=self.title.get(), base=self.base.get(), end=self.end.get(),
                             style=next(key for key, label in studio.VIDEO_STYLES.items() if label == self.video_style.get()),
+                            text_style=next(key for key, label in motion_text.STYLES.items() if label == self.text_style.get()),
                             brand=self.brand.get(), hook=self.hook.get(), cta=self.cta.get(),
                             music_style=next(key for key, label in music.STYLES.items() if label == self.music_style.get()),
                             music_seed=seed)
@@ -371,7 +380,7 @@ class App:
         index = self.selected
         scene = project["scenes"][index]
         build, fmt = self.build.get(), self.format.get()
-        studio.dependencies(build)
+        studio.dependencies(build, project)
         output = Path(self.preview_dir.name) / f"preview-{len(list(Path(self.preview_dir.name).glob('*.mp4')))}.mp4"
         self.start_worker(lambda: (studio.preview(build, scene, fmt, output, self.cancel, project, index), output),
                           "preview", f"Vorschau · {fmt}")
@@ -389,7 +398,7 @@ class App:
     def start_export(self):
         self.commit_edit()
         studio.validate(self.project)
-        studio.dependencies(self.build.get())
+        studio.dependencies(self.build.get(), self.project)
         if self.path is None and not self.save():
             return
         directory = filedialog.askdirectory(title="Video-Ausgabeordner wählen", initialdir=self.path.parent)
