@@ -150,9 +150,10 @@ def dependencies(build):
     build = Path(build).expanduser().resolve()
     if not build.is_file():
         raise ValueError("Spiel-EXE fehlt. Bitte den aktuellen Build erstellen und auswählen.")
-    ffmpeg = shutil.which("ffmpeg")
+    local_ffmpeg = Path(__file__).resolve().parent / "bin" / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
+    ffmpeg = str(local_ffmpeg) if local_ffmpeg.is_file() else shutil.which("ffmpeg")
     if not ffmpeg:
-        raise ValueError("FFmpeg fehlt. Bitte installieren und zum PATH hinzufügen.")
+        raise ValueError("FFmpeg fehlt. Bitte in den Studio-Ordner bin legen oder zum PATH hinzufügen.")
     # A freshly built executable rejects an incomplete capture command immediately.
     # Older builds ignore the option and start their normal game loop.
     try:
@@ -172,13 +173,12 @@ def dependencies(build):
     return build, ffmpeg
 
 
-def overlay(text, format_id, title=False):
-    # Reserve side margins even for wide glyphs. Long captions shrink to fit the safe area.
-    width = 1920 if format_id == "16x9" else 1080
+def overlay(work, text, format_id, title=False):
+    width, height = (dimension * 2 for dimension in FORMATS[format_id])
     size = 72 if title else 56
     max_lines = 5 if title else 4
     while True:
-        columns = max(8, int(width * 0.82 / size))
+        columns = max(8, int(width * 0.82 / (size * 0.85)))
         lines = [line for paragraph in text.splitlines()
                  for line in (textwrap.wrap(paragraph, columns) or [""])]
         if len(lines) <= max_lines or size <= 24:
@@ -186,12 +186,30 @@ def overlay(text, format_id, title=False):
         size -= 4
     if len(lines) > max_lines:
         raise ValueError("Der Text ist zu lang für die Einblendung.")
-    return "\n".join(lines), (
-        "drawtext=fontfile=font.ttf:textfile=caption.txt:expansion=none:"
-        f"fontsize={size}:fontcolor=white:line_spacing=12:x=(w-tw)/2:"
-        + ("y=(h-th)/2" if title else "y=h-th-h*0.10")
-        + ":box=1:boxcolor=0x131b28@0.85:boxborderw=22"
-    )
+
+    # Draw individual lines at fixed intervals. Font line metrics vary between
+    # FFmpeg builds and otherwise produce different spacing on Windows and Linux.
+    line_height = int(size * 1.25)
+    padding = 22
+    block_height = len(lines) * line_height + 2 * padding
+    top = (height - block_height) // 2 if title else height - height // 10 - block_height
+    filters = []
+    if not title and len(lines) > 1:
+        box_width = int(width * 0.88)
+        filters.append(f"drawbox=x={(width - box_width) // 2}:y={top}:"
+                       f"w={box_width}:h={block_height}:color=0x131b28@0.85:t=fill")
+    for index, line in enumerate(lines):
+        if not line:
+            continue
+        filename = f"caption-{index}.txt"
+        (work / filename).write_text(line, encoding="utf-8")
+        y = top + padding + index * line_height
+        draw = (f"drawtext=fontfile=font.ttf:textfile={filename}:expansion=none:"
+                f"fontsize={size}:fontcolor=white:x=(w-tw)/2:y={y}+({line_height}-th)/2")
+        if not title and len(lines) == 1:
+            draw += ":box=1:boxcolor=0x131b28@0.85:boxborderw=22"
+        filters.append(draw)
+    return ",".join(filters)
 
 
 def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel):
@@ -205,9 +223,7 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel):
             raise RuntimeError("Die Aufnahme enthält nicht alle erwarteten Bilder.")
         filters = [f"scale={width*2}:{height*2}:flags=neighbor"]
         if scene["text"].strip():
-            caption, draw = overlay(scene["text"], format_id)
-            (work / "caption.txt").write_text(caption, encoding="utf-8")
-            filters.append(draw)
+            filters.append(overlay(work, scene["text"], format_id))
         run_process([ffmpeg, "-y", "-f", "rawvideo", "-pixel_format", "rgba",
                      "-video_size", f"{width}x{height}", "-framerate", FPS, "-i", raw,
                      "-vf", ",".join(filters), *encoding(), output], work, cancel)
@@ -222,8 +238,7 @@ def encoding():
 
 def encode_title(ffmpeg, work, title, format_id, output, cancel):
     width, height = FORMATS[format_id]
-    caption, draw = overlay(title, format_id, title=True)
-    (work / "caption.txt").write_text(caption, encoding="utf-8")
+    draw = overlay(work, title, format_id, title=True)
     run_process([ffmpeg, "-y", "-f", "lavfi", "-i",
                  f"color=c=0x131b28:s={width*2}x{height*2}:r={FPS}:d=2",
                  "-vf", draw, *encoding(), output], work, cancel)

@@ -7,7 +7,9 @@ mit 30 Bildern pro Sekunde.
 ## Start unter Windows
 
 1. Python 3.10+ mit Tkinter und FFmpeg mit den Filtern drawtext, libx264 und
-   dem concat-Demuxer installieren. FFmpeg muss über PATH erreichbar sein.
+   dem concat-Demuxer bereitstellen. Das Studio findet FFmpeg über PATH oder
+   als lokale Datei `tools/devlog-studio/bin/ffmpeg.exe` (Windows) bzw.
+   `tools/devlog-studio/bin/ffmpeg` (Linux).
 2. Im Hauptprojekt den aktuellen Desktop-Build erstellen:
 
    ```powershell
