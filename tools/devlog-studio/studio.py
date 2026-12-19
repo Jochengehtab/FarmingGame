@@ -4,10 +4,13 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
 import textwrap
+
+import music
 
 ROOT = Path(__file__).resolve().parents[2]
 FPS = 60
@@ -29,12 +32,55 @@ RULES = {
 }
 
 
+VIDEO_STYLES = {"social": "Social Short · Gameplay ab Sekunde 0",
+                "classic": "Klassischer Devlog · mit Titelkarte"}
+DEFAULT_BRAND = "FarmingGame"
+DEFAULT_HOOK = "Ich baue meine eigene Pixelwelt"
+DEFAULT_CTA = "Würdest du das spielen?"
+HOOKS = {
+    "world": ("Eine ganze Welt aus Pixeln", "Wo würdest du dein Lager bauen?"),
+    "camp": ("So entsteht mein Pixel-Lager", "Was fehlt meinem Lager noch?"),
+    "jump": ("So springt mein Pixelheld", "Wie fühlt sich dieser Sprung an?"),
+    "swim": ("Kann mein Pixelheld schwimmen?", "Dieses Detail macht Wasser lebendig"),
+}
+
+
 def new_project():
     return {"title": "FarmingGame – Devlog", "base": "HEAD^", "end": "HEAD",
-            "last_export": "", "scenes": [
-                {"id": key, "text": label[1], "seconds": label[2]}
-                for key, label in SCENES.items()
+            "last_export": "", "style": "social", "brand": DEFAULT_BRAND,
+            "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
+            "music_style": "cozy", "music_seed": secrets.randbits(32), "scenes": [
+                {"id": "swim", "text": "Vom Ufer direkt ins Wasser", "seconds": 4},
+                {"id": "jump", "text": "Handgezeichnete Sprunganimation", "seconds": 3},
+                {"id": "camp", "text": "Ein eigenes Lager voller Leben", "seconds": 4},
+                {"id": "world", "text": "Eine Welt zum Erkunden", "seconds": 3},
             ]}
+
+
+def title_duration(project):
+    return 0 if project.get("style") == "social" else 2
+
+
+def video_duration(project):
+    return title_duration(project) + sum(scene["seconds"] for scene in project["scenes"])
+
+
+def scene_offset(project, index):
+    return title_duration(project) + sum(scene["seconds"] for scene in project["scenes"][:index])
+
+
+def suggested_hook(scene_id, current):
+    options = HOOKS[scene_id]
+    return options[1] if current == options[0] else options[0]
+
+
+def post_text(project):
+    lead = project.get("hook", "").strip() if project.get("style") == "social" else project["title"].strip()
+    brand = project.get("brand", DEFAULT_BRAND).strip()
+    captions = [scene["text"].strip() for scene in project["scenes"] if scene["text"].strip()]
+    parts = [lead, brand, " · ".join(captions), project.get("cta", "").strip(),
+             "#gamedev #indiegame #pixelart #devlog #farminggame"]
+    return "\n\n".join(part for part in parts if part)
 
 
 def git(*args):
@@ -103,6 +149,15 @@ def save_project(path, project):
 def validate(project):
     if not isinstance(project["title"], str) or not project["title"].strip():
         raise ValueError("Bitte einen Titel eingeben.")
+    if project.get("style", "classic") not in VIDEO_STYLES:
+        raise ValueError("Unbekannter Video-Stil.")
+    if project.get("music_style", "off") not in music.STYLES:
+        raise ValueError("Unbekannter Musikstil.")
+    if not isinstance(project.get("music_seed", 0), int) or not 0 <= project.get("music_seed", 0) < 2**32:
+        raise ValueError("Der Musik-Seed muss eine ganze Zahl zwischen 0 und 4294967295 sein.")
+    for key in ("brand", "hook", "cta"):
+        if not isinstance(project.get(key, ""), str):
+            raise ValueError("Ungültiger Schriftzug in der Projektdatei.")
     if not project["scenes"]:
         raise ValueError("Bitte mindestens eine Szene hinzufügen.")
     for scene in project["scenes"]:
@@ -137,13 +192,22 @@ def run_process(args, cwd, cancel):
                 process.wait()
 
 
-def find_font():
+def find_font(bold=False):
     windows = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
-    for path in (windows / "arial.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-                 Path("/System/Library/Fonts/Supplemental/Arial.ttf")):
+    regular = (windows / "arial.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+               Path("/System/Library/Fonts/Supplemental/Arial.ttf"))
+    preferred = (windows / "arialbd.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+                 Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")) if bold else ()
+    for path in (*preferred, *regular):
         if path.is_file():
             return path
     raise RuntimeError("Schriftart Arial oder DejaVu Sans fehlt.")
+
+
+def prepare_fonts(work, project):
+    shutil.copyfile(find_font(), work / "font.ttf")
+    if project.get("style") == "social":
+        shutil.copyfile(find_font(bold=True), work / "bold.ttf")
 
 
 def dependencies(build):
@@ -211,20 +275,109 @@ def overlay(work, text, format_id, title=False):
     return ",".join(filters)
 
 
-def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel):
+def social_text(work, text, prefix, safe_width, center, top, size, lines_limit, color, start, end):
+    if not text.strip() or end <= start:
+        return []
+    while True:
+        columns = max(6, int(safe_width / (size * 0.85)))
+        lines = [line for paragraph in text.splitlines()
+                 for line in (textwrap.wrap(paragraph, columns, break_long_words=False,
+                                             break_on_hyphens=False) or [""])]
+        if len(lines) <= lines_limit and all(len(line) <= columns for line in lines):
+            break
+        if size <= 36:
+            raise ValueError("Bitte den Schriftzug kürzen, damit er im sicheren Bildbereich bleibt.")
+        size -= 4
+    spacing = int(size * 1.15)
+    filters = []
+    for index, line in enumerate(lines):
+        if not line:
+            continue
+        filename = f"{prefix}-{index}.txt"
+        (work / filename).write_text(line, encoding="utf-8")
+        y = top + index * spacing
+        filters.append(
+            f"drawtext=fontfile=bold.ttf:textfile={filename}:expansion=none:"
+            f"fontsize={size}:fontcolor={color}:borderw=5:bordercolor=0x131b28:"
+            f"shadowcolor=0x131b28:shadowx=0:shadowy=3:"
+            f"x={center}-tw/2:y={y}+({spacing}-th)/2:"
+            f"enable='gte(t,{start:.3f})*lt(t,{end:.3f})'"
+        )
+    return filters
+
+
+def social_overlay(work, scene, format_id, project, index):
+    width, height = FORMATS[format_id]
+    portrait = format_id == "9x16"
+    # Leave space for the UI along the top, right and lower edge of vertical feeds.
+    safe_width = int(width * (0.74 if portrait else 0.84))
+    center = int(width * (0.46 if portrait else 0.5))
+    brand_top = int(height * (0.15 if portrait else 0.06))
+    main_top = int(height * (0.205 if portrait else 0.66))
+    seconds = scene["seconds"]
+    first = index == 0
+    last = index == len(project["scenes"]) - 1
+    hook = project.get("hook", DEFAULT_HOOK) if first else ""
+    cta = project.get("cta", DEFAULT_CTA) if last else ""
+    each_end = seconds / 3 if first and last and hook.strip() and cta.strip() else seconds * 0.6
+    hook_end = min(1.9, each_end) if hook.strip() else 0.0
+    cta_start = seconds - min(2.2, each_end) if cta.strip() else seconds
+    filters = social_text(work, project.get("brand", DEFAULT_BRAND), "brand", safe_width, center,
+                          brand_top, 44, 1, "0xffd26d", 0, seconds)
+    filters += social_text(work, hook, "hook", safe_width, center, main_top,
+                           84, 3, "white", 0, hook_end)
+    filters += social_text(work, scene["text"], "scene", safe_width, center, main_top,
+                           68, 3, "white", hook_end, cta_start)
+    filters += social_text(work, cta, "cta", safe_width, center, main_top,
+                           76, 3, "0xffd26d", cta_start, seconds)
+    return filters
+
+
+def render_music(project, output, cancel):
+    style = project.get("music_style", "off")
+    if style == "off":
+        return False
+
+    def check_cancel():
+        if cancel.is_set():
+            raise Cancelled()
+
+    cuts = [scene_offset(project, i) for i in range(len(project["scenes"]))]
+    music.generate(output, video_duration(project), style, project.get("music_seed", 0),
+                   [cut for cut in cuts if cut > 0], check_cancel)
+    return True
+
+
+def audio_arguments(soundtrack, project, offset=0):
+    if soundtrack is None:
+        return ["-c", "copy"]
+    inputs = (["-ss", str(offset)] if offset else []) + ["-i", soundtrack]
+    return [*inputs, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-shortest",
+            "-metadata", f"comment=Locally synthesized music; style={project['music_style']}; seed={project.get('music_seed', 0)}"]
+
+
+def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=None, index=0):
     width, height = FORMATS[format_id]
     raw = work / "capture.rgba"
-    frames = FPS * scene["seconds"]
+    # The game waits 0.4 seconds before a jump or shore entry. Pre-roll that
+    # time in social clips, so the first frame already leads into the action.
+    social = project and project.get("style") == "social"
+    preroll = FPS * 2 // 5 if social and scene["id"] in ("jump", "swim") and scene["seconds"] < 30 else 0
+    frames = FPS * scene["seconds"] + preroll
     try:
         run_process([build, "--capture-scene", scene["id"], width, height, frames, raw, FPS],
                     build.parent, cancel)
         if raw.stat().st_size != width * height * 4 * frames:
             raise RuntimeError("Die Aufnahme enthält nicht alle erwarteten Bilder.")
         filters = []
-        if scene["text"].strip():
+        if social:
+            filters = social_overlay(work, scene, format_id, project, index)
+        elif scene["text"].strip():
             filters.append(overlay(work, scene["text"], format_id))
         run_process([ffmpeg, "-y", "-f", "rawvideo", "-pixel_format", "rgba",
-                     "-video_size", f"{width}x{height}", "-framerate", FPS, "-i", raw,
+                     "-video_size", f"{width}x{height}", "-framerate", FPS,
+                     *(["-ss", str(preroll / FPS)] if preroll else []), "-i", raw,
                      *(["-vf", ",".join(filters)] if filters else []), *encoding(), output], work, cancel)
     finally:
         raw.unlink(missing_ok=True)
@@ -243,13 +396,21 @@ def encode_title(ffmpeg, work, title, format_id, output, cancel):
                  "-vf", draw, *encoding(), output], work, cancel)
 
 
-def preview(build, scene, format_id, output, cancel):
-    validate({"title": "Preview", "scenes": [scene]})
+def preview(build, scene, format_id, output, cancel, project=None, index=0):
+    project = project or {"title": "Preview", "scenes": [scene]}
+    validate(project)
     build, ffmpeg = dependencies(build)
     with tempfile.TemporaryDirectory(prefix="devlog-preview-") as directory:
         work = Path(directory)
-        shutil.copyfile(find_font(), work / "font.ttf")
-        encode_clip(build, ffmpeg, work, scene, format_id, output, cancel)
+        prepare_fonts(work, project)
+        if project.get("music_style", "off") == "off":
+            encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project, index)
+        else:
+            clip, soundtrack = work / "preview.mp4", work / "music.wav"
+            render_music(project, soundtrack, cancel)
+            encode_clip(build, ffmpeg, work, scene, format_id, clip, cancel, project, index)
+            run_process([ffmpeg, "-y", "-i", clip, *audio_arguments(soundtrack, project, scene_offset(project, index)),
+                         "-t", scene["seconds"], "-movflags", "+faststart", output], work, cancel)
 
 
 def export(build, project, project_path, output_dir, cancel, progress):
@@ -263,23 +424,33 @@ def export(build, project, project_path, output_dir, cancel, progress):
     destinations = [output_dir / f"{stem}-{fmt}.mp4" for fmt in FORMATS]
     with tempfile.TemporaryDirectory(prefix=".devlog-", dir=output_dir) as directory:
         work = Path(directory)
-        shutil.copyfile(find_font(), work / "font.ttf")
+        prepare_fonts(work, project)
+        soundtrack = work / "music.wav"
+        if project.get("music_style", "off") != "off":
+            progress(0, 1, "Eigene Musik wird komponiert")
+        if not render_music(project, soundtrack, cancel):
+            soundtrack = None
         rendered = []
-        total = len(FORMATS) * (len(project["scenes"]) + 1)
+        has_title = bool(title_duration(project))
+        total = len(FORMATS) * (len(project["scenes"]) + int(has_title))
         done = 0
         for fmt in FORMATS:
-            progress(done, total, f"{fmt} · Titel")
-            encode_title(ffmpeg, work, project["title"], fmt, work / "clip-0.mp4", cancel)
-            done += 1
-            for index, scene in enumerate(project["scenes"], 1):
+            if has_title:
+                progress(done, total, f"{fmt} · Titel")
+                encode_title(ffmpeg, work, project["title"], fmt, work / "clip-0.mp4", cancel)
+                done += 1
+            for index, scene in enumerate(project["scenes"]):
                 progress(done, total, f"{fmt} · {SCENES[scene['id']][0]}")
-                encode_clip(build, ffmpeg, work, scene, fmt, work / f"clip-{index}.mp4", cancel)
+                encode_clip(build, ffmpeg, work, scene, fmt, work / f"clip-{index+1}.mp4",
+                            cancel, project, index)
                 done += 1
             (work / "clips.txt").write_text("".join(
-                f"file clip-{i}.mp4\n" for i in range(len(project["scenes"]) + 1)), encoding="ascii")
+                f"file clip-{i}.mp4\n" for i in range(0 if has_title else 1, len(project["scenes"]) + 1)),
+                encoding="ascii")
             result = work / f"result-{fmt}.mp4"
             run_process([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", "clips.txt",
-                         "-c", "copy", "-movflags", "+faststart", result], work, cancel)
+                         *audio_arguments(soundtrack, project), "-metadata", f"title={project['title']}",
+                         "-movflags", "+faststart", result], work, cancel)
             rendered.append(result)
         if cancel.is_set():
             raise Cancelled()

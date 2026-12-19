@@ -4,12 +4,14 @@ import json
 import os
 from pathlib import Path
 import queue
+import secrets
 import subprocess
 import tempfile
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import music
 import studio
 
 
@@ -17,7 +19,7 @@ class App:
     def __init__(self, root):
         self.root = root
         root.title("FarmingGame · Devlog Studio")
-        root.geometry("1000x760")
+        root.geometry("1050x780")
         root.minsize(820, 650)
         self.project = studio.new_project()
         self.path = None
@@ -28,12 +30,19 @@ class App:
         self.worker = None
         self.preview_dir = tempfile.TemporaryDirectory(prefix="farming-devlog-", ignore_cleanup_errors=True)
         self.title = tk.StringVar()
+        self.video_style = tk.StringVar()
+        self.brand = tk.StringVar()
+        self.hook = tk.StringVar()
+        self.cta = tk.StringVar()
+        self.music_style = tk.StringVar()
+        self.music_seed = tk.StringVar()
+        self.length = tk.StringVar()
         self.base = tk.StringVar()
         self.end = tk.StringVar()
         self.build = tk.StringVar(value=studio.default_build())
         self.duration = tk.StringVar(value="5")
         self.scene_type = tk.StringVar(value=next(iter(studio.SCENES.values()))[0])
-        self.format = tk.StringVar(value="16x9")
+        self.format = tk.StringVar(value="9x16")
         self.status = tk.StringVar(value="Bereit")
         self.controls = []
 
@@ -50,7 +59,47 @@ class App:
 
         self.field(outer, "Videotitel", self.title)
         self.field(outer, "Spiel-Build", self.build, ("Auswählen", self.choose_build))
-        git = ttk.LabelFrame(outer, text="Git-Änderungen", padding=8)
+        notebook = ttk.Notebook(outer)
+        notebook.pack(fill="both", expand=True, pady=6)
+        scenes_tab = ttk.Frame(notebook, padding=8)
+        settings = ttk.Frame(notebook, padding=12)
+        notebook.add(settings, text="Shorts & Musik")
+        notebook.add(scenes_tab, text="Szenen & Git")
+
+        presentation = ttk.LabelFrame(settings, text="Video-Stil und Schriftzüge", padding=10)
+        presentation.pack(fill="x")
+        row = ttk.Frame(presentation)
+        row.pack(fill="x", pady=4)
+        ttk.Label(row, text="Stil").pack(side="left", padx=(0, 8))
+        style_box = self.control(ttk.Combobox(row, textvariable=self.video_style, state="readonly",
+                                             values=list(studio.VIDEO_STYLES.values())))
+        style_box.pack(side="left", fill="x", expand=True)
+        style_box.bind("<<ComboboxSelected>>", lambda _event: self.update_length())
+        self.field(presentation, "Spielname", self.brand)
+        self.field(presentation, "Hook (Einstieg)", self.hook, ("Hook-Idee", self.suggest_hook))
+        self.field(presentation, "CTA (Abschluss)", self.cta)
+        ttk.Label(presentation, text="Im Social-Stil beginnt direkt das Gameplay. Der Hook, kurze Szenentexte und der Abschluss erscheinen nacheinander.",
+                  wraplength=850).pack(anchor="w", pady=4)
+
+        soundtrack = ttk.LabelFrame(settings, text="Eigene Musik generieren", padding=10)
+        soundtrack.pack(fill="x", pady=10)
+        row = ttk.Frame(soundtrack)
+        row.pack(fill="x")
+        ttk.Label(row, text="Musikstil").pack(side="left", padx=(0, 8))
+        self.control(ttk.Combobox(row, textvariable=self.music_style, state="readonly",
+                                 values=list(music.STYLES.values()))).pack(side="left", fill="x", expand=True)
+        self.button(row, "Musik anhören", self.start_music_preview)
+        self.field(soundtrack, "Melodie-Seed", self.music_seed, ("Neue Melodie", self.new_melody))
+        ttk.Label(soundtrack, text="Der Seed speichert deine Melodie. Der Generator komponiert und synthetisiert die Musik lokal.",
+                  wraplength=850).pack(anchor="w", pady=4)
+
+        publish = ttk.LabelFrame(settings, text="Social-Short", padding=10)
+        publish.pack(fill="x")
+        ttk.Label(publish, text="Empfehlung zum Testen: 12–20 Sekunden, sofort eine sichtbare Aktion, kurze Schriftzüge und eine konkrete Frage. Vergleiche anschließend Wiedergabezeit und Abbrüche.",
+                  wraplength=850).pack(anchor="w")
+        self.button(publish, "Post-Text kopieren", self.copy_post_text)
+
+        git = ttk.LabelFrame(scenes_tab, text="Git-Änderungen", padding=8)
         git.pack(fill="x", pady=8)
         row = ttk.Frame(git)
         row.pack(fill="x")
@@ -66,7 +115,7 @@ class App:
         self.evidence.pack(fill="x")
         self.button(git, "Vorschlag übernehmen", self.accept_proposal)
 
-        body = ttk.Panedwindow(outer, orient="horizontal")
+        body = ttk.Panedwindow(scenes_tab, orient="horizontal")
         body.pack(fill="both", expand=True, pady=4)
         left = ttk.LabelFrame(body, text="Szenenfolge", padding=8)
         right = ttk.LabelFrame(body, text="Szene bearbeiten", padding=8)
@@ -100,10 +149,12 @@ class App:
         self.button(footer, "Beide Videos exportieren", self.start_export)
         self.stop = ttk.Button(footer, text="Abbrechen", command=self.cancel.set, state="disabled")
         self.stop.pack(side="right", padx=4)
+        ttk.Label(footer, textvariable=self.length).pack(side="left", padx=(0, 8))
         self.progress = ttk.Progressbar(footer)
         self.progress.pack(fill="x", expand=True, side="left", padx=(0, 8))
         ttk.Label(outer, textvariable=self.status, wraplength=950).pack(anchor="w")
         self.load(self.project)
+        self.duration.trace_add("write", lambda *_args: self.update_length())
         root.after(100, self.poll)
         root.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -134,6 +185,12 @@ class App:
         studio.validate(project)
         self.project = project
         self.title.set(project["title"])
+        self.video_style.set(studio.VIDEO_STYLES[project.get("style", "classic")])
+        self.brand.set(project.get("brand", studio.DEFAULT_BRAND))
+        self.hook.set(project.get("hook", studio.DEFAULT_HOOK))
+        self.cta.set(project.get("cta", studio.DEFAULT_CTA))
+        self.music_style.set(music.STYLES[project.get("music_style", "off")])
+        self.music_seed.set(str(project.get("music_seed", 0)))
         self.base.set(project.get("base", "HEAD^"))
         self.end.set(project.get("end", "HEAD"))
         self.selected = None
@@ -149,7 +206,43 @@ class App:
                 raise ValueError("Die Dauer muss zwischen 3 und 30 Sekunden liegen.")
             scene = self.project["scenes"][self.selected]
             scene.update(text=self.caption.get("1.0", "end-1c"), seconds=seconds)
-        self.project.update(title=self.title.get(), base=self.base.get(), end=self.end.get())
+        try:
+            seed = int(self.music_seed.get())
+        except ValueError:
+            raise ValueError("Der Musik-Seed muss eine ganze Zahl sein.") from None
+        if not 0 <= seed < 2**32:
+            raise ValueError("Der Musik-Seed muss zwischen 0 und 4294967295 liegen.")
+        self.project.update(title=self.title.get(), base=self.base.get(), end=self.end.get(),
+                            style=next(key for key, label in studio.VIDEO_STYLES.items() if label == self.video_style.get()),
+                            brand=self.brand.get(), hook=self.hook.get(), cta=self.cta.get(),
+                            music_style=next(key for key, label in music.STYLES.items() if label == self.music_style.get()),
+                            music_seed=seed)
+        self.update_length()
+
+    def update_length(self):
+        seconds = sum(scene["seconds"] for scene in self.project["scenes"])
+        if self.video_style.get() == studio.VIDEO_STYLES["classic"]:
+            seconds += 2
+        if self.selected is not None:
+            try:
+                seconds += int(self.duration.get()) - self.project["scenes"][self.selected]["seconds"]
+            except ValueError:
+                pass
+        self.length.set(f"{seconds} s · {studio.FPS} FPS")
+
+    def suggest_hook(self):
+        if self.project["scenes"]:
+            self.hook.set(studio.suggested_hook(self.project["scenes"][0]["id"], self.hook.get()))
+
+    def new_melody(self):
+        self.music_seed.set(str(secrets.randbits(32)))
+
+    def copy_post_text(self):
+        self.commit_edit()
+        studio.validate(self.project)
+        self.root.clipboard_clear()
+        self.root.clipboard_append(studio.post_text(self.project))
+        self.status.set("Post-Text kopiert")
 
     def refresh(self, index):
         self.scene_list.delete(0, "end")
@@ -162,6 +255,7 @@ class App:
             scene = self.project["scenes"][index]
             self.caption.insert("1.0", scene["text"])
             self.duration.set(str(scene["seconds"]))
+        self.update_length()
 
     def select_scene(self, _event):
         choice = self.scene_list.curselection()
@@ -273,12 +367,24 @@ class App:
         self.commit_edit()
         if self.selected is None:
             return
-        scene = copy.deepcopy(self.project["scenes"][self.selected])
+        project = copy.deepcopy(self.project)
+        index = self.selected
+        scene = project["scenes"][index]
         build, fmt = self.build.get(), self.format.get()
         studio.dependencies(build)
         output = Path(self.preview_dir.name) / f"preview-{len(list(Path(self.preview_dir.name).glob('*.mp4')))}.mp4"
-        self.start_worker(lambda: (studio.preview(build, scene, fmt, output, self.cancel), output),
+        self.start_worker(lambda: (studio.preview(build, scene, fmt, output, self.cancel, project, index), output),
                           "preview", f"Vorschau · {fmt}")
+
+    def start_music_preview(self):
+        self.commit_edit()
+        studio.validate(self.project)
+        if self.project["music_style"] == "off":
+            raise ValueError("Bitte einen Musikstil auswählen.")
+        project = copy.deepcopy(self.project)
+        output = Path(self.preview_dir.name) / f"music-{len(list(Path(self.preview_dir.name).glob('*.wav')))}.wav"
+        self.start_worker(lambda: (studio.render_music(project, output, self.cancel), output),
+                          "preview", "Musik wird komponiert")
 
     def start_export(self):
         self.commit_edit()

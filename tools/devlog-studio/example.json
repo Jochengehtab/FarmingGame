@@ -3,26 +3,32 @@
   "base": "HEAD^",
   "end": "HEAD",
   "last_export": "",
+  "style": "social",
+  "brand": "FarmingGame",
+  "hook": "Ich baue meine eigene Pixelwelt",
+  "cta": "Würdest du das spielen?",
+  "music_style": "cozy",
+  "music_seed": 20261219,
   "scenes": [
     {
-      "id": "world",
-      "text": "Ein Blick auf die Weltkarte",
-      "seconds": 5
-    },
-    {
-      "id": "camp",
-      "text": "Das Lager und seine Bewohner",
-      "seconds": 5
-    },
-    {
-      "id": "jump",
-      "text": "Die Sprunganimation in Aktion",
+      "id": "swim",
+      "text": "Vom Ufer direkt ins Wasser",
       "seconds": 4
     },
     {
-      "id": "swim",
-      "text": "Vom Ufer ins Wasser",
-      "seconds": 5
+      "id": "jump",
+      "text": "Handgezeichnete Sprunganimation",
+      "seconds": 3
+    },
+    {
+      "id": "camp",
+      "text": "Ein eigenes Lager voller Leben",
+      "seconds": 4
+    },
+    {
+      "id": "world",
+      "text": "Eine Welt zum Erkunden",
+      "seconds": 3
     }
   ]
 }
