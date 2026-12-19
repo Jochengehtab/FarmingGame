@@ -7,3 +7,7 @@ Alle neuen Sprites und Animationsframes von Hand auf dem Pixelraster zeichnen un
 ## Codeänderungen
 
 Den Git-Diff so klein wie möglich halten. Nur die Zeilen ändern, die für die Aufgabe nötig sind. Bestehende Formatierung, Einrückung und Zeilenenden beibehalten. Umbenennungen, Umstrukturierungen und Formatierungsänderungen nur vornehmen, wenn die Aufgabe sie erfordert. Vor Abschluss den Diff mit `git diff` prüfen und unnötige Zeilenänderungen aus der eigenen Arbeit entfernen.
+
+## Commits
+
+Nach Möglichkeit jeden konkreten Fortschritt in einem eigenen kleinen Commit festhalten. In der Commit-Nachricht das Ergebnis kurz benennen, damit sich daraus Devlogs erstellen lassen.
