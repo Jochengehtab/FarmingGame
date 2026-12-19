@@ -67,7 +67,24 @@ def draw_operations(state, frame, layer, operations):
         try:
             before = pixels.copy()
             kind = operation["op"]
-            if kind == "raster":
+            if kind == "translate":
+                x, y, w, h = operation["region"]
+                dx, dy = operation["offset"]
+                if w < 1 or h < 1:
+                    raise ValueError("Region must have positive width and height")
+                point([x, y])
+                point([x+w-1, y+h-1])
+                point([x+dx, y+dy])
+                point([x+dx+w-1, y+dy+h-1])
+                for py in range(y, y+h):
+                    for px in range(x, x+w):
+                        pixels[py*width+px] = TRANSPARENT
+                for py in range(y, y+h):
+                    for px in range(x, x+w):
+                        key = before[py*width+px]
+                        if key != TRANSPARENT:
+                            pixels[(py+dy)*width+px+dx] = key
+            elif kind == "raster":
                 x, y = point(operation["at"])
                 rows = operation["rows"]
                 if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
@@ -79,7 +96,7 @@ def draw_operations(state, frame, layer, operations):
             else:
                 mask = Image.new("1", (width, height))
                 pen = ImageDraw.Draw(mask)
-                key = TRANSPARENT if kind == "erase" else color(operation["color"])
+                key = TRANSPARENT if kind in ("erase", "erase_rect") else color(operation["color"])
                 if kind in ("pixel", "erase"):
                     pen.point(point(operation["at"]), fill=1)
                 elif kind == "line":
@@ -92,7 +109,7 @@ def draw_operations(state, frame, layer, operations):
                     if len(points) < 3:
                         raise ValueError("Polygon needs at least three points")
                     pen.polygon(points, fill=1)
-                elif kind == "rect":
+                elif kind in ("rect", "erase_rect"):
                     a, b = [point(p) for p in operation["points"]]
                     pen.rectangle((a, b), fill=1)
                 else:

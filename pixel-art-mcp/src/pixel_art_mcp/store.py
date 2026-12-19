@@ -56,7 +56,7 @@ class Store:
         palette_colors(palette)
         state = {"format": 1, "width": width, "height": height, "profile": profile,
                  "anchor": anchor, "palette": palette, "layers": [layer], "frames": {},
-                 "origins": [], "style": {}, "chapters": []}
+                 "origins": [], "style": {}, "chapters": [], "animations": {}}
         state["frames"][frame] = new_frame(state, frame)
         with self.connection(project, create=True) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -90,6 +90,7 @@ class Store:
 
     def describe(self, project, revision=None):
         rev, state = self.state(project, revision)
+        state.setdefault("animations", {})
         for frame in state["frames"].values():
             del frame["pixels"]
         return {"project": project, "revision": rev, **state}
@@ -158,6 +159,60 @@ class Store:
             return {"patches": changes}, {"changed_pixels": len(indices), "bounds": bounds}
         return self.mutate(project, expected_revision, request_id, request, action)
 
+    def edit_frame(self, state, data, create):
+        name = identifier(data["name"])
+        if create:
+            if name in state["frames"]:
+                raise ValueError(f"Frame {name} already exists")
+            item = (copy.deepcopy(frame_for(state, data["copy_from"])) if data.get("copy_from")
+                    else new_frame(state, name))
+            item["name"] = name
+        else:
+            if data.get("copy_from"):
+                raise ValueError("copy_from is only supported when creating frames")
+            item = frame_for(state, name)
+        for key in ("anchor", "row", "column", "duration_ms"):
+            if key in data:
+                item[key] = data[key]
+        self.check_anchor(item["anchor"], state["width"], state["height"])
+        if (any(type(item[k]) is not int or item[k] < 0 for k in ("row", "column"))
+                or type(item["duration_ms"]) is not int or not 1 <= item["duration_ms"] <= 60000):
+            raise ValueError("Invalid frame slot or duration")
+        state["frames"][name] = item
+        return item
+
+    def animation_batch(self, project, expected_revision, request_id, label, frames,
+                        actor="agent", session="default"):
+        if not 1 <= len(frames) <= 64:
+            raise ValueError("Provide 1..64 frame edits per batch")
+        if sum(len(drawing["operations"]) for frame in frames for drawing in frame["drawings"]) > 4096:
+            raise ValueError("Provide at most 4096 drawing operations per animation batch")
+        request = dict(kind="animation_batch", label=label, frames=frames, actor=actor, session=session)
+
+        def action(state, revision):
+            patches = []
+            changed_frames = []
+            for index, data in enumerate(frames):
+                name = data["name"]
+                try:
+                    before = copy.deepcopy(state["frames"].get(name))
+                    item = self.edit_frame(state, data, data["create"])
+                    if before != item:
+                        patches.append({"frame": name, "before_frame": before,
+                                        "after_frame": copy.deepcopy(item)})
+                    for drawing in data["drawings"]:
+                        patches.extend(draw_operations(state, name, drawing["layer"], drawing["operations"]))
+                except (ValueError, KeyError, TypeError) as error:
+                    raise ValueError(f"Frame edit {index} ({name}): {error}") from error
+                if name not in changed_frames:
+                    changed_frames.append(name)
+            changed_pixels = {(patch["frame"], patch["layer"], pixel[0])
+                              for patch in patches if "pixels" in patch for pixel in patch["pixels"]}
+            return {"patches": patches, "affected_frames": changed_frames}, {
+                "frames": changed_frames, "changed_pixels": len(changed_pixels)}
+
+        return self.mutate(project, expected_revision, request_id, request, action)
+
     def edit(self, project, expected_revision, request_id, kind, label, data,
              actor="agent", session="default"):
         request = dict(kind=kind, label=label, data=data, actor=actor, session=session)
@@ -180,30 +235,42 @@ class Store:
                 palette = {**state["palette"], **data["colors"]}
                 palette_colors(palette)
                 state["palette"] = palette
-            elif kind in ("frame_add", "frame_update", "frame_order"):
-                if kind == "frame_order":
-                    order = data["frames"]
-                    if sorted(order) != sorted(state["frames"]):
-                        raise ValueError("Provide every frame exactly once")
-                    state["frames"] = {key: state["frames"][key] for key in order}
-                else:
-                    name = identifier(data["name"])
-                    if kind == "frame_add":
-                        if name in state["frames"]:
-                            raise ValueError("Frame already exists")
-                        item = (copy.deepcopy(frame_for(state, data["copy_from"])) if data.get("copy_from")
-                                else new_frame(state, name))
-                        item["name"] = name
-                    else:
-                        item = frame_for(state, name)
-                    for key in ("anchor", "row", "column", "duration_ms"):
-                        if key in data:
-                            item[key] = data[key]
-                    self.check_anchor(item["anchor"], state["width"], state["height"])
-                    if (any(type(item[k]) is not int or item[k] < 0 for k in ("row", "column"))
-                            or type(item["duration_ms"]) is not int or not 1 <= item["duration_ms"] <= 60000):
-                        raise ValueError("Invalid frame slot or duration")
-                    state["frames"][name] = item
+            elif kind in ("frame_add", "frame_update"):
+                self.edit_frame(state, data, kind == "frame_add")
+            elif kind == "frame_order":
+                order = data["frames"]
+                if sorted(order) != sorted(state["frames"]):
+                    raise ValueError("Provide every frame exactly once")
+                state["frames"] = {key: state["frames"][key] for key in order}
+            elif kind == "frame_remove":
+                name = data["name"]
+                frame_for(state, name)
+                if len(state["frames"]) == 1:
+                    raise ValueError("Keep at least one frame")
+                for clip, animation in state.get("animations", {}).items():
+                    if any(step["frame"] == name for step in animation["steps"]):
+                        raise ValueError(f"Frame {name} is used by animation {clip}; edit the clip first")
+                del state["frames"][name]
+            elif kind == "clip_set":
+                name = identifier(data["name"])
+                steps = data["steps"]
+                if not 1 <= len(steps) <= 256:
+                    raise ValueError("Provide 1..256 animation steps")
+                for step in steps:
+                    frame_for(state, step["frame"])
+                    duration = step.get("duration_ms")
+                    if duration is not None and (type(duration) is not int or not 1 <= duration <= 60000):
+                        raise ValueError("Invalid step duration")
+                playback = data.get("playback", "loop")
+                if playback not in ("loop", "once", "pingpong"):
+                    raise ValueError("Playback must be loop, once or pingpong")
+                state.setdefault("animations", {})[name] = {"steps": steps, "playback": playback}
+            elif kind == "clip_remove":
+                name = data["name"]
+                animations = state.get("animations", {})
+                if name not in animations:
+                    raise ValueError(f"Unknown animation {name}")
+                del animations[name]
             elif kind == "style":
                 state["style"] = data
             elif kind == "origin":

@@ -11,6 +11,7 @@ from mcp.types import ImageContent, TextContent
 from pydantic import BaseModel, Field
 from PIL import Image, ImageChops
 
+from .animation import animation_preview
 from .exports import export_project
 from .raster import inspect_pixels, render
 from .store import Store
@@ -35,13 +36,45 @@ class Erase(BaseModel):
     at: Point
 
 
+class EraseRect(BaseModel):
+    op: Literal["erase_rect"] = "erase_rect"
+    points: tuple[Point, Point]
+
+
+class Translate(BaseModel):
+    op: Literal["translate"] = "translate"
+    region: tuple[int, int, int, int]
+    offset: Point
+
+
 class Raster(BaseModel):
     op: Literal["raster"] = "raster"
     at: Point
     rows: list[list[str]]
 
 
-Operation = Annotated[Pixel | Shape | Erase | Raster, Field(discriminator="op")]
+Operation = Annotated[Pixel | Shape | Erase | EraseRect | Translate | Raster, Field(discriminator="op")]
+
+
+class LayerDrawing(BaseModel):
+    layer: str
+    operations: list[Operation]
+
+
+class FrameEdit(BaseModel):
+    name: str
+    create: bool = True
+    copy_from: str | None = None
+    anchor: Point | None = None
+    row: int | None = None
+    column: int | None = None
+    duration_ms: int | None = None
+    drawings: list[LayerDrawing] = Field(default_factory=list)
+
+
+class ClipStep(BaseModel):
+    frame: str
+    duration_ms: int | None = None
 
 
 def image_content(image):
@@ -56,7 +89,10 @@ def build_server(root):
         "Draw original pixel art using integer coordinates, named palette colors and explicit operations. "
         "Open a project, submit small labeled batches with unique request IDs and current revision, "
         "inspect the preview, correct pixels and export. Origin is upper left. '_' is transparent. "
-        "Every committed edit is recorded for replay. Draw shapes manually; use layers for body parts."))
+        "Every committed edit is recorded for replay. Draw shapes manually; use layers for body parts. "
+        "For animation, use animation_batch to copy poses and edit layers, then animation_edit clip_set "
+        "to define named loops or one-shot sequences. Inspect animation with the clip name and export "
+        "GIF/APNG, atlas or a recording following all edited poses."))
 
     @mcp.tool()
     def project_open(project: str, create: bool = False, width: int = 32, height: int = 32,
@@ -75,7 +111,7 @@ def build_server(root):
     @mcp.tool()
     def draw_batch(project: str, frame: str, layer: str, expected_revision: int, request_id: str,
                    label: str, operations: list[Operation], actor: str = "agent", session: str = "default") -> dict[str, Any]:
-        """Apply ordered pixel, erase, line, polygon, rect or raster operations atomically. Raster rows contain palette keys. Inspect the result after each meaningful batch."""
+        """Apply ordered pixel, erase, erase_rect, line, polygon, rect, raster or translate operations atomically. Raster rows contain palette keys. translate moves opaque pixels in [x,y,width,height] by an integer [dx,dy] and clears their source. All coordinates must fit."""
         return store.draw(project, frame, layer, expected_revision, request_id, label,
                           [op.model_dump(mode="json") for op in operations], actor, session)
 
@@ -84,22 +120,15 @@ def build_server(root):
                 layer: str | None = None, region: tuple[int, int, int, int] | None = None,
                 mode: Literal["preview", "raster", "report", "compare", "onion", "animation"] = "preview",
                 scale: int = 8, compare_revision: int | None = None,
-                neighbor: str | None = None, frames: list[str] | None = None) -> list[TextContent | ImageContent]:
-        """Read exact pixel rows, inspect bounds/anchor/isolated pixels, view native and enlarged PNGs, compare revisions or overlay a neighboring pose. Animation returns a contact sheet with frame durations."""
+                neighbor: str | None = None, frames: list[str] | None = None,
+                clip: str | None = None, preview_offset: int = 0) -> list[TextContent | ImageContent]:
+        """Read exact pixel rows, inspect bounds/anchor/isolated pixels, view PNGs, compare revisions or overlay a neighboring pose. For mode=animation select a named clip or frames. Returns timing, relative bounds, changed-pixel counts and an anchor-aligned contact sheet (24 steps per page)."""
         rev, state = store.state(project, revision)
         if not 1 <= scale <= 16:
             raise ValueError("Scale must be 1..16")
         if mode == "animation":
-            names = frames or list(state["frames"])
-            if not names or len(names) > 24:
-                raise ValueError("Select 1..24 frames for preview")
-            w, h = state["width"], state["height"]
-            sheet = Image.new("RGBA", (w*len(names), h))
-            for i, name in enumerate(names):
-                sheet.paste(render(state, name), (i*w, 0))
-            return [TextContent(type="text", text=json.dumps({"revision": rev, "frames": names,
-                    "durations_ms": [state["frames"][name]["duration_ms"] for name in names]})),
-                    image_content(sheet.resize((sheet.width*min(scale, 4), sheet.height*min(scale, 4)), Image.Resampling.NEAREST))]
+            metadata, sheet = animation_preview(state, clip, frames, scale, preview_offset)
+            return [TextContent(type="text", text=json.dumps({"revision": rev, **metadata})), image_content(sheet)]
         report = inspect_pixels(state, frame, layer, region)
         if mode != "raster":
             del report["rows"]
@@ -141,11 +170,18 @@ def build_server(root):
         for event, _ in store.records(project, end_revision):
             if event["kind"] == "chapter":
                 current_chapter = event["label"]
-            if event["revision"] < start_revision or (frame and event.get("frame") != frame) or (chapter and current_chapter != chapter):
+            affected = event.get("affected_frames", [])
+            if event["kind"] in ("frame_add", "frame_update", "frame_remove"):
+                affected = [event["data"]["name"]]
+            if (event["revision"] < start_revision
+                    or (frame and event.get("frame") != frame and frame not in affected)
+                    or (chapter and current_chapter != chapter)):
                 continue
             if not include_pixels:
                 event.pop("patches", None)
                 event.pop("operations", None)
+                if event["kind"] == "animation_batch":
+                    event.pop("frames", None)
             events.append(event)
         return {"total": len(events), "events": events[offset:offset+limit],
                 "next_offset": offset+limit if offset+limit < len(events) else None}
@@ -163,14 +199,27 @@ def build_server(root):
 
     @mcp.tool()
     def animation_edit(project: str, expected_revision: int, request_id: str,
-                       action: Literal["frame_add", "frame_update", "frame_order"],
+                       action: Literal["frame_add", "frame_update", "frame_order", "frame_remove",
+                                       "clip_set", "clip_remove"],
                        name: str | None = None, copy_from: str | None = None, anchor: Point | None = None,
                        row: int | None = None, column: int | None = None,
-                       duration_ms: int | None = None, frames: list[str] | None = None) -> dict[str, Any]:
-        """Add or duplicate a pose, update anchor, atlas row/column and duration, or reorder all frames."""
+                       duration_ms: int | None = None, frames: list[str] | None = None,
+                       steps: list[ClipStep] | None = None,
+                       playback: Literal["loop", "once", "pingpong"] = "loop") -> dict[str, Any]:
+        """Manage poses and named animation clips. clip_set takes name, ordered steps (frame and optional duration_ms override), and playback loop/once/pingpong. Repeated frames are allowed. frame_remove requires an unused frame."""
         data = {k: v for k, v in dict(name=name, copy_from=copy_from, anchor=list(anchor) if anchor else None,
-                row=row, column=column, duration_ms=duration_ms, frames=frames).items() if v is not None}
+                row=row, column=column, duration_ms=duration_ms, frames=frames,
+                steps=[step.model_dump(exclude_none=True) for step in steps] if steps is not None else None).items() if v is not None}
+        if action == "clip_set":
+            data["playback"] = playback
         return store.edit(project, expected_revision, request_id, action, action, data)
+
+    @mcp.tool()
+    def animation_batch(project: str, expected_revision: int, request_id: str, label: str,
+                        frames: list[FrameEdit], actor: str = "agent", session: str = "default") -> dict[str, Any]:
+        """Create or edit multiple poses atomically. Each frame has name, create (default true), optional copy_from, anchor, row, column, duration_ms and ordered layer drawings. copy_from may refer to an earlier frame in this batch. Use create=false to correct an existing pose. Every frame creation and pixel operation is recorded."""
+        return store.animation_batch(project, expected_revision, request_id, label,
+                                     [frame.model_dump(mode="json", exclude_none=True) for frame in frames], actor, session)
 
     @mcp.tool()
     def project_edit(project: str, expected_revision: int, request_id: str,
@@ -180,25 +229,27 @@ def build_server(root):
         return store.edit(project, expected_revision, request_id, action, label or action, data)
 
     @mcp.tool()
-    def export(project: str, kind: Literal["png", "atlas", "package", "history", "replay", "mp4", "gif"],
+    def export(project: str, kind: Literal["png", "atlas", "package", "history", "replay", "mp4", "gif", "apng"],
                revision: int | None = None, frame: str | None = None, game_profile: bool = False,
                version: str = "0.1.0", license_text: str = "", start_revision: int = 0,
                fps: int = 30, seconds: float = 30, mode: Literal["timelapse", "protocol", "cut"] = "timelapse",
                size: tuple[int, int] = (1080, 1920), grid: bool = False, labels: bool = True,
                chapters: list[str] | None = None, animation_frames: list[str] | None = None,
-               animation_seconds: float = 0, scale: int = 4) -> dict[str, Any]:
-        """Export transparent PNG, atlas and manifest, sales ZIP, JSONL history, animated GIF, numbered recording frames or MP4. Replay uses integer scaling and can include a final animation loop. Package status is draft until license and origin details are provided."""
+               animation_seconds: float = 0, scale: int = 4, clip: str | None = None,
+               follow_frames: bool | None = None) -> dict[str, Any]:
+        """Export transparent PNG, atlas and manifest, sales ZIP, JSONL history, GIF, APNG, recording frames or MP4. clip selects a named animation for playback or atlas/package. APNG preserves RGBA and millisecond timing. For recording, follow_frames tracks all edited poses (default when clip is selected); animation_seconds adds finished playback."""
         options = {}
         if kind in ("atlas", "package"):
-            options = dict(game_profile=game_profile, version=version, license_text=license_text)
-        elif kind == "gif":
-            options = dict(frames=animation_frames, scale=scale)
+            options = dict(game_profile=game_profile, version=version, license_text=license_text, clip=clip)
+        elif kind in ("gif", "apng"):
+            options = dict(frames=animation_frames, scale=scale, clip=clip)
         elif kind in ("replay", "mp4"):
             if any(not 32 <= value <= 3840 for value in size):
                 raise ValueError("Video dimensions must be 32..3840")
             options = dict(start_revision=start_revision, fps=fps, seconds=seconds, mode=mode,
                            size=size, grid=grid, labels=labels, chapters=chapters,
-                           animation_frames=animation_frames, animation_seconds=animation_seconds)
+                           animation_frames=animation_frames, animation_seconds=animation_seconds,
+                           clip=clip, follow_frames=follow_frames if follow_frames is not None else clip is not None)
         return export_project(store, project, revision, kind, frame, options)
 
     return mcp
