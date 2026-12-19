@@ -298,7 +298,7 @@ void TileScene::update(const double dt) {
     }
 }
 
-bool TileScene::prepareCapture(std::string_view scene) {
+bool TileScene::prepareCapture(std::string_view scene, int fps) {
     captureScene = scene;
     if (scene == "camp") {
         if (bases.buildings.empty()) return false;
@@ -327,9 +327,9 @@ bool TileScene::prepareCapture(std::string_view scene) {
                 const float length = std::hypot(wet.x - dry.x, wet.y - dry.y);
                 const SDL_FPoint direction{(wet.x - dry.x) / length, (wet.y - dry.y) / length};
                 bool entered = false;
-                for (int frame = 0; frame < 60; ++frame) {
+                for (int frame = 0; frame < 2 * fps; ++frame) {
                     probe.handleJoystick(direction.x, direction.y);
-                    probe.update(1.0 / 30.0);
+                    probe.update(1.0 / fps);
                     entered |= probe.isEnteringWater();
                 }
                 if (entered && probe.isSwimming() && !probe.isEnteringWater() && player->setFootPosition(dry)) {
@@ -342,11 +342,14 @@ bool TileScene::prepareCapture(std::string_view scene) {
     return false;
 }
 
-void TileScene::captureFrame(int frame, int totalFrames) {
+SDL_FPoint TileScene::captureFrame(int frame, int totalFrames, int fps) {
     captureInput = {};
-    if (captureScene == "jump" && frame == 12) player->jump();
-    if (captureScene == "swim" && frame >= 12 && frame < 72) captureInput = captureDirection;
-    update(1.0 / 30.0);
+    const int actionStart = fps * 2 / 5;
+    if (captureScene == "jump" && frame == actionStart) player->jump();
+    if (captureScene == "swim" && frame >= actionStart && frame < actionStart + 2 * fps)
+        captureInput = captureDirection;
+    const double dt = 1.0 / fps;
+    update(dt);
     if (captureScene == "jump") {
         captureActionSeen |= player->isJumping();
         captureActionFinished |= captureActionSeen && !player->isJumping();
@@ -358,11 +361,26 @@ void TileScene::captureFrame(int frame, int totalFrames) {
     int width, height;
     SDL_GetRenderOutputSize(renderer, &width, &height);
     const bool camp = captureScene == "camp";
-    const auto center = camp ? captureCenter : player->getVisualFootPosition();
+    if (!camp) {
+        const auto foot = player->getVisualFootPosition();
+        if (frame == 0) captureCenter = captureTarget = foot;
+        // Two successive filters damp changes in both position and velocity.
+        // The camera glides into motion and settles after the character stops.
+        const float blend = 1.0f - static_cast<float>(std::exp(-dt / 0.12));
+        captureTarget.x = std::lerp(captureTarget.x, foot.x, blend);
+        captureTarget.y = std::lerp(captureTarget.y, foot.y, blend);
+        captureCenter.x = std::lerp(captureCenter.x, captureTarget.x, blend);
+        captureCenter.y = std::lerp(captureCenter.y, captureTarget.y, blend);
+    }
     const float progress = static_cast<float>(frame) / std::max(1, totalFrames - 1);
-    camera.zoom = std::min(width, height) / (camp ? 440.0f : 250.0f);
-    camera.offsetX = width * 0.5f - center.x * camera.zoom + (camp ? (progress - 0.5f) * width * 0.12f : 0);
-    camera.offsetY = height * 0.49f - center.y * camera.zoom;
+    const float eased = progress * progress * (3.0f - 2.0f * progress);
+    // An integral terrain pixel scale keeps cached ground and decorations
+    // aligned even when the cache is regenerated during a camera pan.
+    const float zoom = std::min(width - 2, height - 2) / (camp ? 440.0f : 250.0f);
+    camera.zoom = std::max(0.5f, std::round(zoom * WaterSurface::worldPixelSize) / WaterSurface::worldPixelSize);
+    camera.offsetX = width * 0.5f - captureCenter.x * camera.zoom + (camp ? (eased - 0.5f) * width * 0.12f : 0);
+    camera.offsetY = height * 0.49f - captureCenter.y * camera.zoom;
+    return camera.snapCaptureOffset();
 }
 
 bool TileScene::captureComplete() const {

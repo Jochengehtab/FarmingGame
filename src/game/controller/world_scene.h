@@ -16,7 +16,7 @@ public:
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
     void render(double fps) override;
-    void captureFrame(double progress);
+    SDL_FPoint captureFrame(double progress, double dt);
 
 private:
     SDL_Renderer* renderer;

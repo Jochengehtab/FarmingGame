@@ -248,5 +248,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     if(Python3_Interpreter_FOUND)
         add_test(NAME character_pixel_source
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_character_sprites.py" --check)
+        add_test(NAME capture_camera
+                COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/capture_camera_test.py" "$<TARGET_FILE:FarmingGame>")
     endif()
 endif()

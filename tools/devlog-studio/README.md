@@ -2,7 +2,7 @@
 
 Lokaler Desktop-Editor für Gameplay-Devlogs und Promo-Videos. Ein Projekt erzeugt
 ein Querformat (1920 × 1080) und ein Hochformat (1080 × 1920), jeweils als MP4
-mit 30 Bildern pro Sekunde.
+mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
 
 ## Start unter Windows
 
@@ -46,14 +46,15 @@ Build-Version sind unabhängig. Bei Bedarf zuerst das Spiel neu bauen.
 Die Aufnahmen sind stumm, werden mit der originalen Spielgrafik gerendert
 und um eine Titelkarte sowie die eigenen Einblendungen ergänzt.
 
-Der Aufnahmemodus verwendet temporär rohe RGBA-Bilder (etwa 1,9 GB bei
+Der Aufnahmemodus verwendet temporär rohe RGBA-Bilder (etwa 15 GB bei
 30 Sekunden pro Szene) und benötigt entsprechenden freien Speicherplatz.
 Das Studio bereinigt seine temporären Dateien nach Export oder Abbruch.
 Eine Aufnahme kann auch direkt über die Spiel-CLI erfolgen:
 
 ```text
-FarmingGame --capture-scene swim 540 960 150 clip.rgba
+FarmingGame --capture-scene swim 1080 1920 300 clip.rgba 60
 ```
 
 Szenenkennungen: `world`, `camp`, `jump`, `swim`. Das Spiel schreibt
-RGBA32-Bilder zeilenweise bei 30 fps. Die CLI unterstützt 90–900 Frames.
+RGBA32-Bilder zeilenweise bei 30 oder 60 fps (Standard: 30). Die CLI
+unterstützt Aufnahmen von 3–30 Sekunden.

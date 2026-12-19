@@ -29,8 +29,8 @@ public:
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
     void render(double fps) override;
-    bool prepareCapture(std::string_view scene);
-    void captureFrame(int frame, int totalFrames);
+    bool prepareCapture(std::string_view scene, int fps);
+    SDL_FPoint captureFrame(int frame, int totalFrames, int fps);
     bool captureComplete() const;
 
 private:
@@ -65,6 +65,7 @@ private:
     std::string_view captureScene;
     SDL_FPoint captureDirection{};
     SDL_FPoint captureCenter{};
+    SDL_FPoint captureTarget{};
     SDL_FPoint captureInput{};
     bool captureActionSeen = false;
     bool captureActionFinished = false;

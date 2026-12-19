@@ -10,8 +10,8 @@ import tempfile
 import textwrap
 
 ROOT = Path(__file__).resolve().parents[2]
-FPS = 30
-FORMATS = {"16x9": (960, 540), "9x16": (540, 960)}
+FPS = 60
+FORMATS = {"16x9": (1920, 1080), "9x16": (1080, 1920)}
 SCENES = {
     "world": ("Weltkarte", "Ein Blick auf die Weltkarte", 5),
     "camp": ("Lager", "Das Lager und seine Bewohner", 5),
@@ -154,15 +154,14 @@ def dependencies(build):
     ffmpeg = str(local_ffmpeg) if local_ffmpeg.is_file() else shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("FFmpeg fehlt. Bitte in den Studio-Ordner bin legen oder zum PATH hinzufügen.")
-    # A freshly built executable rejects an incomplete capture command immediately.
-    # Older builds ignore the option and start their normal game loop.
+    # Old builds either reject the capability probe or start their normal game loop.
     try:
-        probe = subprocess.run([str(build), "--capture-scene"], cwd=build.parent,
+        probe = subprocess.run([str(build), "--capture-scene", "--supports-smooth-capture"], cwd=build.parent,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                timeout=3, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired:
         raise ValueError("Der Spiel-Build unterstützt den Aufnahmemodus noch nicht. Bitte neu bauen.") from None
-    if probe.returncode != 2:
+    if probe.returncode != 0:
         raise ValueError("Der Spiel-Build unterstützt den Aufnahmemodus nicht. Bitte neu bauen.")
     for flag, required in (("-filters", "drawtext"), ("-encoders", "libx264")):
         listing = subprocess.check_output([ffmpeg, "-hide_banner", flag],
@@ -174,7 +173,7 @@ def dependencies(build):
 
 
 def overlay(work, text, format_id, title=False):
-    width, height = (dimension * 2 for dimension in FORMATS[format_id])
+    width, height = FORMATS[format_id]
     size = 72 if title else 56
     max_lines = 5 if title else 4
     while True:
@@ -217,16 +216,16 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel):
     raw = work / "capture.rgba"
     frames = FPS * scene["seconds"]
     try:
-        run_process([build, "--capture-scene", scene["id"], width, height, frames, raw],
+        run_process([build, "--capture-scene", scene["id"], width, height, frames, raw, FPS],
                     build.parent, cancel)
         if raw.stat().st_size != width * height * 4 * frames:
             raise RuntimeError("Die Aufnahme enthält nicht alle erwarteten Bilder.")
-        filters = [f"scale={width*2}:{height*2}:flags=neighbor"]
+        filters = []
         if scene["text"].strip():
             filters.append(overlay(work, scene["text"], format_id))
         run_process([ffmpeg, "-y", "-f", "rawvideo", "-pixel_format", "rgba",
                      "-video_size", f"{width}x{height}", "-framerate", FPS, "-i", raw,
-                     "-vf", ",".join(filters), *encoding(), output], work, cancel)
+                     *(["-vf", ",".join(filters)] if filters else []), *encoding(), output], work, cancel)
     finally:
         raw.unlink(missing_ok=True)
 
@@ -240,7 +239,7 @@ def encode_title(ffmpeg, work, title, format_id, output, cancel):
     width, height = FORMATS[format_id]
     draw = overlay(work, title, format_id, title=True)
     run_process([ffmpeg, "-y", "-f", "lavfi", "-i",
-                 f"color=c=0x131b28:s={width*2}x{height*2}:r={FPS}:d=2",
+                 f"color=c=0x131b28:s={width}x{height}:r={FPS}:d=2",
                  "-vf", draw, *encoding(), output], work, cancel)
 
 
