@@ -5,6 +5,9 @@ The hero and dark hero share a silhouette. All cracks are separately drawn
 on the dark hero's overlay so the renderer can make them appear intermittently.
 """
 from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image
 
 PALETTE = {
     "_": "#00000000", "ink": "#17171b", "deep": "#26262c", "shadow": "#45454b",
@@ -36,6 +39,15 @@ PALETTE = {
     "heroClay4": "#e6aa71", "heroStem0": "#0d0d0d", "heroStem1": "#272727",
     "heroStem2": "#515151", "heroRage": "#e52027",
 }
+
+# The owner confirmed that this is their original artwork. Preserve every
+# opaque source pixel in the side idle pose and reuse its body for movement.
+with Image.open(Path(__file__).resolve().parents[1] / "assets" / "character1_idle.png") as reference:
+    REFERENCE_PIXELS = list(reference.convert("RGBA").getdata())
+for red, green, blue, alpha in REFERENCE_PIXELS:
+    if alpha:
+        key = f"ref_{red:02x}{green:02x}{blue:02x}"
+        PALETTE[key] = f"#{red:02x}{green:02x}{blue:02x}"
 
 
 @dataclass(frozen=True)
@@ -86,7 +98,13 @@ def transform(operations, dx=0, dy=0, mirror=False):
     result = []
     for op in operations:
         item = dict(op)
-        if "points" in item:
+        if item["op"] == "raster":
+            x,y = item["at"]
+            rows = item["rows"]
+            item["at"] = [32-x-len(rows[0])+dx if mirror else x+dx,y+dy]
+            if mirror:
+                item["rows"] = [row[::-1] for row in rows]
+        elif "points" in item:
             item["points"] = [point(p) for p in item["points"]]
             if item["op"] == "rect":
                 a, b = item["points"]
@@ -465,6 +483,24 @@ def original_hero_arm(shoulder,hand,far=False):
             line("heroStem2" if not far else "heroStem1",(sx,sy),(ex,ey)),pixel("heroStem1",hx+1,hy)]
 
 
+def reference_hero_pixels(whole_pose=False, bob=0, evil=False, head_only=False):
+    """Source RGBA, aligned to the native ground line and facing left."""
+    rows = []
+    for y in range(30 if whole_pose else 16 if head_only else 23):
+        row = []
+        for x in range(32):
+            red, green, blue, alpha = REFERENCE_PIXELS[y*32+x]
+            if alpha and (whole_pose or (y <= 22 and (y <= 15 or x <= 20))):
+                row.append(f"ref_{red:02x}{green:02x}{blue:02x}")
+            else:
+                row.append("_")
+        rows.append(row)
+    drawing = [{"op":"raster","at":(0,-2),"rows":rows}]
+    if evil:
+        drawing += [line("heroRage",(16,3),(17,3)),pixel("heroRage",17,4)]
+    return transform(drawing,dy=bob,mirror=True)
+
+
 def original_hero_cracks(direction,bob=0,swim=False):
     # Broad, clean fractures following the user's sketch: branching cap
     # fracture and two separate slashes across the warm clay body.
@@ -488,20 +524,36 @@ def original_hero_land(design,direction,clip,phase=0,mirror=False):
         nearhand,tip,bob=ATTACK[direction][phase]
         farleg,nearleg,_=WALK[direction][(phase+2)%6]
         farhand=(10,20) if not side else (20,19)
+        if design.evil:
+            # The corrupted hero summons roots with bare hands: gather,
+            # raise, reach, release, recoil and lower. No sword is drawn.
+            cast = (((12,12),(21,12),0),((9,9),(22,9),-1),
+                    ((6,12),(25,12),0),((5,18),(26,18),1),
+                    ((8,19),(24,19),0),((10,20),(22,20),0))
+            left,right,bob=cast[phase]
+            farhand,nearhand=(right,left) if side else (left,right)
+            farleg,nearleg=((21,23,22,25),(15,24,14,26)) if side else ((12,23,11,26),(19,23,19,26))
     else:
         # Reference pose: staggered black root legs and a free bent hand.
         bob=0
         farleg,nearleg=((21,23,22,25),(15,24,14,26)) if side else ((12,23,11,26),(19,23,19,26))
         farhand,nearhand=((22,18),(5,19)) if side else ((8,19),(24,19))
+    if direction == 2 and clip == "idle":
+        layers = [("base", reference_hero_pixels(whole_pose=True, evil=design.evil))]
+        if design.evil:
+            layers.append(("cracks",original_hero_cracks(direction)))
+        return [(layer,transform(ops,16,28,mirror)) for layer,ops in layers]
     base=original_hero_leg(farleg,20 if side else 13,bob,True,direction)+original_hero_leg(nearleg,14 if side else 19,bob,False,direction)
     base+=original_hero_arm((20,15+bob) if side else (10,15+bob),farhand,True)
-    base+=original_hero_body(direction,bob)
+    if direction not in (1,2):
+        base+=original_hero_body(direction,bob)
     foreground=original_hero_arm((11,15+bob) if side else (21,15+bob),nearhand)
-    if clip=="attack":
+    if clip=="attack" and not design.evil:
         # The blade is drawn during attacks, leaving the original unarmed
         # reference silhouette clearly visible when walking or standing.
         foreground+=blade(nearhand,(tip[0],min(tip[1],20)),field=True)
-    layers=[("base",base),("head",original_hero_head(direction,design.evil,bob)),("foreground",foreground)]
+    upper = reference_hero_pixels(bob=bob,evil=design.evil) if direction in (1,2) else original_hero_head(direction,design.evil,bob)
+    layers=[("base",base),("head",upper),("foreground",foreground)]
     if design.evil: layers.append(("cracks",original_hero_cracks(direction,bob)))
     return [(layer,transform(ops,16,28,mirror)) for layer,ops in layers]
 
@@ -514,6 +566,8 @@ def original_hero_swim(design,direction,phase):
           poly("heroClay4",(11,22),(20,22),(21,24),(18,25),(11,25),(10,24))]
     base+=original_hero_arm((10,23),left,True)
     foreground=original_hero_arm((21,23),right)
-    layers=[("base",base),("head",transform(original_hero_head(direction,design.evil),dy=8+bob)),("foreground",foreground)]
+    head = (reference_hero_pixels(evil=design.evil,head_only=True) if direction in (1,2)
+            else original_hero_head(direction,design.evil))
+    layers=[("base",base),("head",transform(head,dy=8+bob)),("foreground",foreground)]
     if design.evil: layers.append(("cracks",original_hero_cracks(direction,bob,True)))
     return layers

@@ -68,6 +68,9 @@ async def draw_project(session, design, profile, args):
                "source":"Hand-plotted coordinates in tools/character_art.py"})
     await edit("project_edit", action="origin", data={"source":"Original hand-plotted plant folk, inspired by the user-supplied pixel style",
                "permission":"Original artwork created for this project; final commercial release review pending", "approved":False})
+    if design.name in ("hero", "marshal"):
+        await edit("project_edit", action="origin", data={"source":"assets/character1_idle.png",
+                   "permission":"User confirmed ownership of the original character artwork and requested exact reuse", "approved":True})
     for row, direction in enumerate(DIRECTIONS):
         await chapter(f"{design.name}: {direction.replace('_',' ')} - {profile}")
         poses=[]
