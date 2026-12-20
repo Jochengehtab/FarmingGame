@@ -40,7 +40,7 @@ public:
     }
 
     // One cycle covers two footsteps, matched to the character's rendered stride.
-    static constexpr float walkCycleDistance = 48.0f;
+    static constexpr float walkCycleDistance = 36.0f;
     static constexpr float swimCycleDistance = 48.0f;
     void setSwimming(bool value, bool animateTransition = false) {
         if (!animateTransition) {

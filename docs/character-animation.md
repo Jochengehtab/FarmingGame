@@ -19,7 +19,9 @@ The other directional poses are hand-plotted in `tools/character_art.py`.
 | Dark Marshal | Same reference-style silhouette, a small red mark on the cap and three pulsing black fractures |
 
 Each land atlas uses five 64×64 directional rows with idle, six walking and six
-attack frames. The hero, Blade, Shield and Spark also have six spin frames.
+attack frames. The main hero has a dedicated six-pose walking cycle with
+connected root limbs, alternating planted boots and a 36-world-pixel cycle
+distance matched to his compact stride. The hero, Blade, Shield and Spark also have six spin frames.
 Each swimming atlas uses five 32×32 rows with a floating pose and six strokes.
 The right-facing directions use the existing mirrored poses. The Dark Marshal's
 fractures are an independent recorded layer rendered on land and in water.

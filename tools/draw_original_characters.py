@@ -79,7 +79,8 @@ async def draw_project(session, design, profile, args):
             poses.append(frame(idle,row,0,500,land_pose(design,row,"idle"),create=row!=0))
             walk=[f"walk_{direction}_{i+1}" for i in range(6)]
             attack=[f"attack_{direction}_{i+1}" for i in range(6)]
-            poses.extend(frame(name,row,i+1,100,land_pose(design,row,"walk",i)) for i,name in enumerate(walk))
+            poses.extend(frame(name,row,i+1,63 if design.name == "hero" else 100,
+                               land_pose(design,row,"walk",i)) for i,name in enumerate(walk))
             poses.extend(frame(name,row,i+7,63,land_pose(design,row,"attack",i)) for i,name in enumerate(attack))
             await edit("animation_batch", label=f"Draw {direction} idle, six walk poses and six attack poses", frames=poses)
             await clip(f"idle_{direction}",[idle])

@@ -76,6 +76,22 @@ def poses_for(state,role,profile):
             raise ValueError(f"{role}/{profile}/{name}: blank or incomplete pose")
         if profile=="land" and any(key!="_" for key in pixels[56*width:]):
             raise ValueError(f"{role}/{name}: pixels below foot anchor")
+        if role=="hero" and profile=="land" and slot[0]<5 and 1<=slot[1]<=6:
+            if not any(key!="_" for key in pixels[55*width:56*width]):
+                raise ValueError(f"{name}: no planted foot on the ground line")
+            opaque={(i%width,i//width) for i,key in enumerate(pixels) if key!="_"}
+            visited=set()
+            pending=[next(iter(opaque))]
+            while pending:
+                point=pending.pop()
+                if point in visited:
+                    continue
+                visited.add(point)
+                x,y=point
+                pending.extend((x+dx,y+dy) for dx in (-1,0,1) for dy in (-1,0,1)
+                               if (x+dx,y+dy) in opaque and (x+dx,y+dy) not in visited)
+            if visited!=opaque:
+                raise ValueError(f"{name}: detached pixels in the walking figure")
         frames[slot]=pixels
     if set(frames)!=expected:
         raise ValueError(f"{role}/{profile}: missing {expected-set(frames)} or extra {set(frames)-expected} slots")

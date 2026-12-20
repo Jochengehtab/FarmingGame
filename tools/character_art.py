@@ -483,10 +483,10 @@ def original_hero_arm(shoulder,hand,far=False):
             line("heroStem2" if not far else "heroStem1",(sx,sy),(ex,ey)),pixel("heroStem1",hx+1,hy)]
 
 
-def reference_hero_pixels(whole_pose=False, bob=0, evil=False, head_only=False):
+def reference_hero_pixels(whole_pose=False, bob=0, evil=False, head_only=False, walk_core=False):
     """Source RGBA, aligned to the native ground line and facing left."""
     rows = []
-    for y in range(30 if whole_pose else 16 if head_only else 23):
+    for y in range(30 if whole_pose else 16 if head_only else 22 if walk_core else 23):
         row = []
         for x in range(32):
             red, green, blue, alpha = REFERENCE_PIXELS[y*32+x]
@@ -516,6 +516,8 @@ def original_hero_cracks(direction,bob=0,swim=False):
 
 
 def original_hero_land(design,direction,clip,phase=0,mirror=False):
+    if clip=="walk" and not design.evil:
+        return hero_walk_pose(direction,phase,mirror)
     side=direction in (1,2,3)
     if clip=="walk":
         farleg,nearleg,bob=WALK[direction][phase]
@@ -571,3 +573,107 @@ def original_hero_swim(design,direction,phase):
     layers=[("base",base),("head",transform(head,dy=8+bob)),("foreground",foreground)]
     if design.evil: layers.append(("cracks",original_hero_cracks(direction,bob,True)))
     return layers
+
+# Six hand-plotted steps of the player: contact, compression, passing,
+# contact, compression, passing. A planted boot moves progressively back
+# relative to the torso while the other boot is lifted and brought forward.
+# Knee and ankle coordinates belong to the same leg throughout the cycle.
+HERO_SIDE_FAR = (
+    ((20,23),(21,26)), ((20,22),(20,24)), ((15,22),(14,24)),
+    ((13,23),(10,27)), ((15,24),(13,27)), ((17,23),(16,27)),
+)
+HERO_SIDE_NEAR = HERO_SIDE_FAR[3:] + HERO_SIDE_FAR[:3]
+HERO_DIAGONAL_FAR = (
+    ((19,23),(21,26)), ((19,22),(20,24)), ((16,22),(15,24)),
+    ((13,23),(11,27)), ((15,24),(14,27)), ((17,23),(17,27)),
+)
+HERO_DIAGONAL_NEAR = HERO_DIAGONAL_FAR[3:] + HERO_DIAGONAL_FAR[:3]
+# In foreshortened views the feet travel mainly in screen depth instead
+# of swinging sideways. One foot stays on the contact line at every step.
+HERO_FRONT_FEET = (
+    (((13,23),(12,27)),((19,22),(20,25))),
+    (((13,24),(12,27)),((20,22),(20,23))),
+    (((13,23),(13,26)),((19,24),(19,27))),
+    (((12,22),(12,25)),((19,23),(20,27))),
+    (((12,22),(12,23)),((19,24),(20,27))),
+    (((13,24),(13,27)),((19,23),(19,26))),
+)
+HERO_BACK_FEET = (
+    (((13,22),(12,25)),((19,23),(20,27))),
+    (((13,22),(12,23)),((19,24),(20,27))),
+    (((13,24),(13,27)),((19,23),(19,26))),
+    (((13,23),(12,27)),((19,22),(20,25))),
+    (((13,24),(12,27)),((20,22),(20,23))),
+    (((13,23),(13,26)),((19,24),(19,27))),
+)
+# Elbow and hand positions keep each limb at the edge of the body rather
+# than dragging a black segment across its face and clay front.
+HERO_SIDE_ARMS = (
+    (((20,17),(19,18)),((10,17),(12,20))),
+    (((21,18),(22,20)),((10,18),(10,21))),
+    (((22,18),(24,19)),((9,17),(8,19))),
+    (((23,18),(25,19)),((9,17),(7,18))),
+    (((22,18),(23,20)),((10,18),(9,20))),
+    (((20,18),(20,19)),((11,18),(12,20))),
+)
+HERO_FRONT_ARMS = (
+    (((9,17),(8,19)),((22,18),(22,21))),
+    (((9,18),(8,20)),((22,18),(23,20))),
+    (((9,19),(9,21)),((22,17),(23,19))),
+    (((9,18),(9,21)),((22,17),(23,19))),
+    (((9,18),(8,20)),((22,18),(23,20))),
+    (((9,17),(8,19)),((22,19),(22,21))),
+)
+
+
+def walking_root(points, far=False):
+    """Connected, two-to-three-pixel root limb with a subdued far-side shade."""
+    return [line("heroStem0",*((x-1,y) for x,y in points)),
+            line("heroStem0",*((x+1,y) for x,y in points)),
+            line("heroStem1",*points),
+            line("heroStem1" if far else "heroStem2",*((x,y) for x,y in points[:-1]))]
+
+
+def walking_boot(hip, knee, ankle, far, side):
+    x,y=ankle
+    d=walking_root((hip,knee,(x,y-1)),far)
+    if side:
+        d += [poly("heroStem0",(x,y-2),(x+1,y-1),(x+1,y),(x-3,y),(x-3,y-1),(x-1,y-1)),
+              line("heroStem1",(x-2,y-1),(x,y-1)),pixel("heroStem1" if far else "heroStem2",x,y-2)]
+    else:
+        d += [poly("heroStem0",(x-1,y-2),(x+1,y-2),(x+2,y-1),(x+2,y),(x-2,y),(x-2,y-1)),
+              line("heroStem1",(x-1,y-1),(x+1,y-1)),pixel("heroStem1" if far else "heroStem2",x,y-2)]
+    return d
+
+
+def hero_walk_pose(direction,phase,mirror=False):
+    side=direction in (1,2,3)
+    bob=(0,1,0,0,1,0)[phase]
+    if side:
+        far_steps,near_steps=(HERO_SIDE_FAR,HERO_SIDE_NEAR) if direction==2 else (HERO_DIAGONAL_FAR,HERO_DIAGONAL_NEAR)
+        far_knee,far_ankle=far_steps[phase]
+        near_knee,near_ankle=near_steps[phase]
+        far_hip,near_hip=(19,19+bob),(14,19+bob)
+        far_shoulder,near_shoulder=(21,14+bob),(11,14+bob)
+        (far_elbow,far_hand),(near_elbow,near_hand)=HERO_SIDE_ARMS[phase]
+    else:
+        (far_knee,far_ankle),(near_knee,near_ankle)=(HERO_FRONT_FEET if direction==0 else HERO_BACK_FEET)[phase]
+        far_hip,near_hip=(13,19+bob),(19,19+bob)
+        far_shoulder,near_shoulder=(10,14+bob),(21,14+bob)
+        (far_elbow,far_hand),(near_elbow,near_hand)=HERO_FRONT_ARMS[(phase+3)%6 if direction==4 else phase]
+    far_elbow=(far_elbow[0],far_elbow[1]+bob)
+    far_hand=(far_hand[0],far_hand[1]+bob)
+    near_elbow=(near_elbow[0],near_elbow[1]+bob)
+    near_hand=(near_hand[0],near_hand[1]+bob)
+    d=walking_boot(far_hip,far_knee,far_ankle,True,side)
+    d+=walking_boot(near_hip,near_knee,near_ankle,False,side)
+    d+=walking_root((far_shoulder,far_elbow,far_hand),True)
+    if direction in (1,2):
+        head=reference_hero_pixels(bob=bob,walk_core=True)
+    else:
+        d+=original_hero_body(direction,bob)
+        head=original_hero_head(direction,bob=bob)
+    front=walking_root((near_shoulder,near_elbow,near_hand))
+    front+= [line("heroStem0",(near_hand[0]-1,near_hand[1]),(near_hand[0]+1,near_hand[1])),
+             pixel("heroStem2",*near_hand)]
+    return [(layer,transform(ops,16,28,mirror)) for layer,ops in (("base",d),("head",head),("foreground",front))]
