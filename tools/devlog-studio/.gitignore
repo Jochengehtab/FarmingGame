@@ -5,3 +5,5 @@ __pycache__/
 
 /bin/
 /voice-runtime/
+/history-cache/
+/exports/

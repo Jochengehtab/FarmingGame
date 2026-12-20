@@ -84,6 +84,20 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(studio.video_duration(project), 5)
         self.assertFalse(studio.render_music(project, Path("unused.wav"), threading.Event()))
 
+    def test_world_history_project(self):
+        project = studio.world_history_project("bf5ece4")
+        studio.validate(project)
+        revisions = [scene["revision"][:7] for scene in project["scenes"]]
+        self.assertEqual(revisions, ["bf5ece4", "d13f352", "07bacb0", "97ac3f9", "7b4624a", "61ce545"])
+        self.assertTrue(all(len(scene["revision"]) == 40 for scene in project["scenes"]))
+        self.assertEqual(project["voice_engine"], "dia")
+        self.assertEqual(studio.video_duration(project), 23)
+        narration = studio.narration_scenes(project, only_index=3)
+        self.assertEqual(len(narration), 1)
+        self.assertEqual(narration[0][1]["seconds"], 23)
+        self.assertIn("Perlin noise", narration[0][1]["voice"])
+        self.assertIn("Would you explore this world?", narration[0][1]["voice"])
+
     def test_voice_settings_and_reactions(self):
         self.assertEqual(voice.script("he he he"), "[chuckle]")
         self.assertEqual(voice.script("Ha ha ha!", "dia"), "[S1] (laughs)")

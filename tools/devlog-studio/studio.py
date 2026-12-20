@@ -1,6 +1,7 @@
 """Git suggestions and deterministic gameplay video export."""
 import copy
 from array import array
+from datetime import date
 import json
 import math
 import os
@@ -16,12 +17,14 @@ import wave
 import motion_text
 import music
 import voice
+import history
 
 ROOT = Path(__file__).resolve().parents[2]
 FPS = 60
 FORMATS = {"16x9": (1920, 1080), "9x16": (1080, 1920)}
 SCENES = {
     "world": ("Weltkarte", "Ein Blick auf die Weltkarte", 5),
+    "terrain": ("Isometrisches Terrain", "Die generierte Landschaft", 5),
     "camp": ("Lager", "Das Lager und seine Bewohner", 5),
     "jump": ("Sprung", "Die Sprunganimation in Aktion", 4),
     "swim": ("Ufer und Schwimmen", "Vom Ufer ins Wasser", 5),
@@ -44,6 +47,7 @@ DEFAULT_HOOK = "Ich baue meine eigene Pixelwelt"
 DEFAULT_CTA = "Würdest du das spielen?"
 HOOKS = {
     "world": ("Eine ganze Welt aus Pixeln", "Wo würdest du dein Lager bauen?"),
+    "terrain": ("So entsteht meine Pixelwelt", "Wie sieht die Welt dahinter aus?"),
     "camp": ("So entsteht mein Pixel-Lager", "Was fehlt meinem Lager noch?"),
     "jump": ("So springt mein Pixelheld", "Wie fühlt sich dieser Sprung an?"),
     "swim": ("Kann mein Pixelheld schwimmen?", "Dieses Detail macht Wasser lebendig"),
@@ -96,6 +100,37 @@ def git(*args):
 
 def revision(ref):
     return git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
+
+
+def world_history_project(end="HEAD"):
+    finish = revision(end)
+    milestones = history.world_milestones(git, finish)
+    if not milestones:
+        raise ValueError("In diesem Git-Stand wurde noch keine Weltgenerierung gefunden.")
+    stages = [
+        ("noise", "world", "PERLIN NOISE", "It started with Perlin noise. I turned the height values into oceans, forests, and mountains.", 6),
+        ("tiles", "terrain", "ISOMETRIC TILES", "Next I turned those pixels into an isometric world.", 4),
+        ("seed", "terrain", "EACH TILE A SEED", "Every selected map tile became a seed for its own terrain.", 4),
+        ("rivers", "world", "RIVERS FLOW DOWNHILL", "Then I made rivers flow downhill", 3),
+        ("water", "world", "LIVING WATER", "and lakes ripple. Would you explore this world?", 3),
+    ]
+    project = new_project()
+    project.update(title="How I built my pixel world", base=next(iter(milestones.values())), end=finish,
+                   brand=DEFAULT_BRAND, hook="I BUILT A WORLD FROM MATH!", cta="Would you explore it?",
+                   voice_enabled=True, voice_engine="dia", voice_seed=42, voice_continuous=True, music_seed=20261220,
+                   music_style="adventure", scenes=[])
+    intro_id = "terrain" if "tiles" in milestones else "world"
+    project["scenes"].append({"id": intro_id, "revision": finish, "text": "FROM PIXELS TO A WORLD",
+                             "seconds": 3, "voice": "I made an entire world out of math!"})
+    for key, scene_id, caption, line, seconds in stages:
+        if key not in milestones:
+            continue
+        commit = milestones[key]
+        month = date.fromisoformat(git("show", "-s", "--format=%ad", "--date=short", commit).strip()).strftime("%b %Y").upper()
+        project["scenes"].append({"id": scene_id, "revision": commit, "text": f"{month}\n{caption}",
+                                  "seconds": seconds, "voice": line,
+                                  "evidence": git("show", "-s", "--format=%h %s", commit).strip()})
+    return project
 
 
 def suggestions(base, end):
@@ -171,6 +206,8 @@ def validate(project):
     for scene in project["scenes"]:
         if scene["id"] not in SCENES or not isinstance(scene["text"], str):
             raise ValueError("Ungültige Szene in der Projektdatei.")
+        if not isinstance(scene.get("revision", ""), str):
+            raise ValueError("Ungültiger Git-Stand in der Szene.")
         if not isinstance(scene["seconds"], int) or not 3 <= scene["seconds"] <= 30:
             raise ValueError("Szenendauer muss zwischen 3 und 30 Sekunden liegen.")
     voice.validate(project)
@@ -490,10 +527,22 @@ def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
                  "-c:a", "pcm_s16le", output], work, cancel)
 
 
+def narration_scenes(project, only_index=None):
+    if project.get("voice_continuous", False):
+        text = " ".join(scene.get("voice", "").strip() for scene in project["scenes"] if scene.get("voice", "").strip())
+        if not text:
+            return []
+        seconds = video_duration(project) - title_duration(project)
+        return [(0, {"id": project["scenes"][0]["id"], "voice": text, "seconds": seconds, "voice_hold": seconds - 0.16})]
+    return [(index, scene) for index, scene in enumerate(project["scenes"])
+            if scene.get("voice", "").strip() and (only_index is None or index == only_index)]
+
+
 def voice_preview(project, index, output, cancel):
-    scene = project["scenes"][index]
-    if not scene.get("voice", "").strip():
+    scenes = narration_scenes(project, index)
+    if not scenes:
         raise ValueError("Bitte einen englischen Sprechtext eingeben.")
+    index, scene = scenes[0]
     with tempfile.TemporaryDirectory(prefix="devlog-voice-") as directory:
         work = Path(directory)
         samples = voice.generate([(index, scene)], project.get("voice_seed", 42),
@@ -502,9 +551,7 @@ def voice_preview(project, index, output, cancel):
 
 
 def render_audio(project, output, ffmpeg, work, cancel, progress, only_index=None):
-    scenes = [(index, scene) for index, scene in enumerate(project["scenes"])
-              if project.get("voice_enabled", False) and scene.get("voice", "").strip() and
-              (only_index is None or index == only_index)]
+    scenes = narration_scenes(project, only_index) if project.get("voice_enabled", False) else []
     if not scenes:
         return render_music(project, output, cancel)
     progress(0, 1, "Englisches Voiceover wird lokal generiert")
@@ -558,6 +605,9 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=N
     social = project and project.get("style") == "social"
     preroll = FPS * 2 // 5 if social and scene["id"] in ("jump", "swim") and scene["seconds"] < 30 else 0
     frames = FPS * scene["seconds"] + preroll
+    if scene.get("revision") or scene["id"] == "terrain":
+        commit = revision(scene.get("revision") or (project or {}).get("end", "HEAD"))
+        build = history.capture_build(build, commit, scene["id"], run_process, cancel)
     try:
         run_process([build, "--capture-scene", scene["id"], width, height, frames, raw, FPS],
                     build.parent, cancel)
@@ -610,6 +660,10 @@ def export(build, project, project_path, output_dir, cancel, progress):
     validate(project)
     build, ffmpeg = dependencies(build, project)
     end = revision(project["end"])
+    project = copy.deepcopy(project)
+    for scene in project["scenes"]:
+        if scene.get("revision") or scene["id"] == "terrain":
+            scene["revision"] = revision(scene.get("revision") or end)
     output_dir = Path(output_dir).resolve()
     project_path = Path(project_path).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -633,7 +687,8 @@ def export(build, project, project_path, output_dir, cancel, progress):
                 encode_title(ffmpeg, work, project["title"], fmt, work / "clip-0.mp4", cancel)
                 done += 1
             for index, scene in enumerate(project["scenes"]):
-                progress(done, total, f"{fmt} · {SCENES[scene['id']][0]}")
+                version = f" · Git {scene['revision'][:7]}" if scene.get("revision") else ""
+                progress(done, total, f"{fmt} · {SCENES[scene['id']][0]}{version}")
                 encode_clip(build, ffmpeg, work, scene, fmt, work / f"clip-{index+1}.mp4",
                             cancel, project, index)
                 done += 1

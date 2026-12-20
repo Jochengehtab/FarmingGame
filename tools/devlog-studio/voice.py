@@ -32,7 +32,8 @@ DIA_TAGS = {"[laugh]": "(laughs)", "[chuckle]": "(chuckle)", "[gasp]": "(gasps)"
             "[sigh]": "(sighs)", "[groan]": "(groans)", "[cough]": "(coughs)",
             "[sniff]": "(sniffs)", "[clear throat]": "(clears throat)", "[scream]": "(screams)"}
 SUGGESTIONS = {"swim": "Wait, I can swim now?!", "jump": "Up we go! [chuckle]",
-               "camp": "Look at this little camp!", "world": "There's a whole world to explore!"}
+               "camp": "Look at this little camp!", "world": "There's a whole world to explore!",
+               "terrain": "Look how this terrain comes together!"}
 
 
 def ready(engine="chatterbox"):
@@ -130,6 +131,8 @@ def standalone_scream(text):
 def validate(project):
     if not isinstance(project.get("voice_enabled", False), bool) or project.get("voice_engine", "chatterbox") not in ENGINES:
         raise ValueError("Ungültige Voiceover-Einstellung.")
+    if not isinstance(project.get("voice_continuous", False), bool):
+        raise ValueError("Ungültige Einstellung für den durchgehenden Kommentar.")
     seed = project.get("voice_seed", 42)
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Der Stimmen-Seed muss zwischen 0 und 4294967295 liegen.")
@@ -143,6 +146,10 @@ def validate(project):
         meme = scene.get("voice_meme", 0)
         if type(meme) is not int or not 0 <= meme <= 100:
             raise ValueError("Die Meme-Übersteuerung muss zwischen 0 und 100 Prozent liegen.")
+    if project.get("voice_continuous") and project.get("voice_engine") == "dia":
+        text = " ".join(scene.get("voice", "").strip() for scene in project["scenes"])
+        if len(script(text, "dia").encode("utf-8")) > 1024:
+            raise ValueError("Der durchgehende Dia-Kommentar überschreitet das Textlimit. Bitte kürzen oder szenenweises Voiceover wählen.")
 
 
 def generate(scenes, seed, engine, work, run, cancel):

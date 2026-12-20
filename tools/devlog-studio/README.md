@@ -56,6 +56,28 @@ mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
 - Projekt speichern und „Beide Videos exportieren“ wählen. Ein erfolgreicher
   Export speichert den Git-Endstand als Startpunkt für die nächste Ausgabe.
 
+## Historische Git-Aufnahmen
+
+„Welt-Devlog“ im Reiter „Szenen & Git“ erstellt eine englische Chronologie
+aus dem gewählten Git-Endstand. Das Studio erkennt die ersten Perlin-Noise-Karten,
+die isometrische Tile-Welt, die Auswahl als Terrain-Seed, das Flusssystem und
+die animierten Gewässer anhand der tatsächlichen Versionsinhalte. Jeder Schritt
+enthält die zugehörige Commit-ID. Im Szeneneditor lässt sich der Git-Stand auch
+direkt ändern. Beim Export werden Revisionsnamen einmalig in Commit-IDs aufgelöst.
+Ohne eigenen Git-Stand nutzt die Szene „Isometrisches Terrain“ den Git-Endstand
+des Projekts; die übrigen Szenen verwenden den ausgewählten Spiel-Build.
+
+Die Quellen werden per `git archive` in `history-cache/` ausgecheckt und
+separat kompiliert. Der historische Aufnahmeadapter verwendet die originalen
+Welt- und Terrain-Renderer sowie eine geglättete Kamera. Neuere Stände mit
+dem 60-FPS-Aufnahmemodus können zusätzlich Lager, Sprünge und Schwimmen aus
+dem jeweiligen Spiel-Build aufnehmen. Der aktuelle CMake-Spielbuild stellt
+die SDL-Bibliothek für den Adapter bereit. Beim ersten Export werden die
+historischen Capture-Builds erstellt, danach lassen sie sich wiederverwenden.
+Der Juni-2026-Stand benötigt unter Windows eine explizite Umwandlung des
+Perlin-Seeds in den ursprünglichen Seed-Datentyp. Diese Anpassung erfolgt
+ausschließlich in einem generierten Header des Aufnahmeadapters.
+
 ## Lokales englisches Voiceover
 
 Im Reiter „Voiceover“ das Modell auswählen, gegebenenfalls einmalig installieren
@@ -66,6 +88,11 @@ die gewünschte Dauer gehören jeweils zur Szene, der Seed zum Projekt.
 Die Musik wird automatisch während des Voiceovers abgesenkt. Beide Videoformate
 verwenden dieselbe Sprachaufnahme. Bei einem zu langen Text die Szene verlängern
 oder den Text kürzen.
+
+Mit „Durchgehender Kommentar aus allen Sprechtexten“ entsteht eine gemeinsame
+Sprachaufnahme, deren Tempo an die Videodauer angepasst wird. Der Welt-Devlog
+verwendet dieses Verfahren mit Dia. Für zeitgenaue einzelne Reaktionen,
+Sprechdauern und Meme-Effekte kannst du auf szenenweises Voiceover umschalten.
 
 - **Chatterbox Turbo** (350 Mio. Parameter, MIT) verwendet die offizielle
   quantisierte ONNX-Fassung und läuft auf der CPU. Der einmalige Modelldownload
@@ -112,8 +139,8 @@ py -3 tools/devlog-studio/voice_install.py dia
 Ältere Projekte haben das Voiceover standardmäßig deaktiviert. Die Stimme
 bleibt auch verwendbar, wenn die Hintergrundmusik ausgeschaltet ist.
 
-Die Bilder stammen aus dem ausgewählten lokalen Build. Git-Auswahl und
-Build-Version sind unabhängig. Bei Bedarf zuerst das Spiel neu bauen.
+Szenen mit einem Git-Stand werden aus dem entsprechenden archivierten Quellcode
+aufgenommen. Für aktuelle Gameplay-Aufnahmen bei Bedarf zuerst das Spiel neu bauen.
 `example.json` enthält eine fertige Social-Short-Vorlage. Ältere Projekte
 öffnen sich mit ihren ursprünglichen Einstellungen.
 

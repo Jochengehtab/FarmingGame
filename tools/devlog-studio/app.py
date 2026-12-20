@@ -41,6 +41,7 @@ class App:
         self.music_style = tk.StringVar()
         self.music_seed = tk.StringVar()
         self.voice_enabled = tk.BooleanVar()
+        self.voice_continuous = tk.BooleanVar()
         self.voice_engine = tk.StringVar()
         self.voice_seed = tk.StringVar()
         self.voice_scene = tk.StringVar()
@@ -53,6 +54,7 @@ class App:
         self.end = tk.StringVar()
         self.build = tk.StringVar(value=studio.default_build())
         self.duration = tk.StringVar(value="5")
+        self.scene_revision = tk.StringVar()
         self.scene_type = tk.StringVar(value=next(iter(studio.SCENES.values()))[0])
         self.format = tk.StringVar(value="9x16")
         self.status = tk.StringVar(value="Bereit")
@@ -84,6 +86,8 @@ class App:
         voice_model.pack(fill="x")
         self.control(ttk.Checkbutton(voice_model, text="Voiceover in Videos verwenden",
                                      variable=self.voice_enabled)).pack(anchor="w")
+        self.control(ttk.Checkbutton(voice_model, text="Durchgehender Kommentar aus allen Sprechtexten",
+                                     variable=self.voice_continuous)).pack(anchor="w")
         row = ttk.Frame(voice_model)
         row.pack(fill="x", pady=4)
         engine_box = self.control(ttk.Combobox(row, textvariable=self.voice_engine, state="readonly",
@@ -182,6 +186,7 @@ class App:
         self.evidence = tk.Text(git, height=4, wrap="word", state="disabled")
         self.evidence.pack(fill="x")
         self.button(git, "Vorschlag übernehmen", self.accept_proposal)
+        self.button(git, "Welt-Devlog", self.make_world_history)
 
         body = ttk.Panedwindow(scenes_tab, orient="horizontal")
         body.pack(fill="both", expand=True, pady=4)
@@ -206,6 +211,7 @@ class App:
         self.caption = self.control(tk.Text(right, wrap="word", height=5))
         self.caption.pack(fill="both", expand=True)
         self.field(right, "Dauer (3–30 Sekunden)", self.duration)
+        self.field(right, "Git-Stand (optional)", self.scene_revision)
         formats = ttk.Frame(right)
         formats.pack(fill="x", pady=4)
         self.control(ttk.Combobox(formats, textvariable=self.format, state="readonly",
@@ -262,6 +268,7 @@ class App:
         self.music_style.set(music.STYLES[project.get("music_style", "off")])
         self.music_seed.set(str(project.get("music_seed", 0)))
         self.voice_enabled.set(project.get("voice_enabled", False))
+        self.voice_continuous.set(project.get("voice_continuous", False))
         self.voice_engine.set(voice.ENGINES[project.get("voice_engine", "chatterbox")])
         self.voice_seed.set(str(project.get("voice_seed", 42)))
         self.update_voice_status()
@@ -279,7 +286,8 @@ class App:
             if not 3 <= seconds <= 30:
                 raise ValueError("Die Dauer muss zwischen 3 und 30 Sekunden liegen.")
             scene = self.project["scenes"][self.selected]
-            scene.update(text=self.caption.get("1.0", "end-1c"), seconds=seconds)
+            scene.update(text=self.caption.get("1.0", "end-1c"), seconds=seconds,
+                         revision=self.scene_revision.get().strip())
             hold = float(self.voice_hold.get())
             if not 0 <= hold <= 30:
                 raise ValueError("Die Sprechdauer muss zwischen 0 und 30 Sekunden liegen.")
@@ -296,6 +304,7 @@ class App:
                             brand=self.brand.get(), hook=self.hook.get(), cta=self.cta.get(),
                             music_style=next(key for key, label in music.STYLES.items() if label == self.music_style.get()),
                             music_seed=seed, voice_enabled=self.voice_enabled.get(),
+                            voice_continuous=self.voice_continuous.get(),
                             voice_engine=self.current_voice_engine(), voice_seed=int(self.voice_seed.get()))
         voice.validate(self.project)
         self.update_length()
@@ -329,11 +338,13 @@ class App:
         self.scene_list.delete(0, "end")
         choices = []
         for scene in self.project["scenes"]:
-            self.scene_list.insert("end", f"{studio.SCENES[scene['id']][0]} · {scene['seconds']} s")
+            rev = f" · {scene['revision'][:7]}" if scene.get("revision") else ""
+            self.scene_list.insert("end", f"{studio.SCENES[scene['id']][0]} · {scene['seconds']} s{rev}")
             choices.append(f"{len(choices) + 1}. {studio.SCENES[scene['id']][0]} · {scene['seconds']} s")
         self.voice_scene_box.configure(values=choices)
         self.selected = index if 0 <= index < len(self.project["scenes"]) else None
         self.caption.delete("1.0", "end")
+        self.scene_revision.set("")
         self.voice_text.delete("1.0", "end")
         self.voice_hold.set("0")
         self.voice_meme.set(0)
@@ -344,6 +355,7 @@ class App:
             scene = self.project["scenes"][index]
             self.caption.insert("1.0", scene["text"])
             self.duration.set(str(scene["seconds"]))
+            self.scene_revision.set(scene.get("revision", ""))
             self.voice_text.insert("1.0", scene.get("voice", ""))
             self.voice_hold.set(str(scene.get("voice_hold", 0)))
             self.voice_meme.set(scene.get("voice_meme", 0))
@@ -503,6 +515,12 @@ class App:
         self.set_evidence("Ohne Szenenzuordnung:\n" + "\n".join(unmatched) if unmatched else "Keine weiteren Änderungen.")
         self.unmatched = unmatched
 
+    def make_world_history(self):
+        if messagebox.askyesno("Welt-Devlog", "Neues Projekt aus der Welt-Entwicklung erstellen?", parent=self.root):
+            project = studio.world_history_project(self.end.get())
+            self.path = None
+            self.load(project)
+
     def set_evidence(self, text):
         self.evidence.configure(state="normal")
         self.evidence.delete("1.0", "end")
@@ -524,7 +542,7 @@ class App:
             return
         proposal = self.proposals[selected[0]]
         for index, scene in enumerate(self.project["scenes"]):
-            if scene["id"] == proposal["id"]:
+            if scene["id"] == proposal["id"] and scene.get("revision", "") == proposal.get("revision", ""):
                 scene["evidence"] = proposal["evidence"]
                 self.refresh(index)
                 return
