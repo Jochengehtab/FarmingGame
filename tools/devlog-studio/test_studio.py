@@ -137,6 +137,8 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(voice.script("[scream]", "dia"), "[S1] (screams)")
         self.assertEqual(voice.script("Hey! [chuckle]", "drama"), "<|speaker:0|> Hey! [chuckles]")
         self.assertEqual(voice.script("<|speaker:1|> Hey!", "drama"), "<|speaker:0|> Hey!")
+        self.assertEqual(voice.drama_voice({}), "michael")
+        self.assertEqual(voice.drama_voice({"drama_voice": "eric"}), "eric")
         self.assertTrue(voice.standalone_scream(voice.script("[scream]", "drama")))
         self.assertTrue(voice.standalone_scream("[S1] (screams)"))
         self.assertFalse(voice.standalone_scream("Wait! [scream]"))

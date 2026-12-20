@@ -60,6 +60,7 @@ def new_project():
             "last_export": "", "style": "social", "text_style": "pop", "brand": DEFAULT_BRAND,
             "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
             "voice_enabled": False, "voice_engine": "chatterbox", "voice_seed": 42, "voice_delivery": "natural",
+            "drama_voice": "eric",
             "music_style": "cozy", "music_seed": secrets.randbits(32), "scenes": [
                 {"id": "swim", "text": "Vom Ufer direkt ins Wasser", "seconds": 4, "voice": voice.SUGGESTIONS["swim"]},
                 {"id": "jump", "text": "Handgezeichnete Sprunganimation", "seconds": 3, "voice": voice.SUGGESTIONS["jump"]},
@@ -561,7 +562,8 @@ def voice_preview(project, index, output, cancel):
     with tempfile.TemporaryDirectory(prefix="devlog-voice-") as directory:
         work = Path(directory)
         samples = voice.generate([(index, scene)], project.get("voice_seed", 42),
-                                 project.get("voice_engine", "chatterbox"), work, run_process, cancel, voice.delivery(project))
+                                 project.get("voice_engine", "chatterbox"), work, run_process, cancel,
+                                 voice.delivery(project), voice.drama_voice(project))
         prepare_voice(samples[index], output, scene, find_ffmpeg(), work, cancel, fit_scene=False)
 
 
@@ -571,7 +573,7 @@ def render_audio(project, output, ffmpeg, work, cancel, progress, only_index=Non
         return render_music(project, output, cancel)
     progress(0, 1, "Englisches Voiceover wird lokal generiert")
     samples = voice.generate(scenes, project.get("voice_seed", 42), project.get("voice_engine", "chatterbox"),
-                             work, run_process, cancel, voice.delivery(project))
+                             work, run_process, cancel, voice.delivery(project), voice.drama_voice(project))
     narration = work / "narration.wav"
     rate = 48000
     cursor = 0

@@ -131,14 +131,15 @@ Voiceover umschalten.
   Unter Windows wird die CUDA-Laufzeit eingerichtet; ein Teil der
   Expertengewichte verbleibt im Arbeitsspeicher. Für die RTX 4070 SUPER
   sind 12 GB VRAM und 32 GB RAM vorgesehen. Drama 3 versteht Reaktionen
-  wie `[laughs]`, `[sighs]` und `[screams]`. Für alle Sprechtexte wird
-  dieselbe männliche, synthetische Kokoro-Referenzstimme (Michael) verwendet.
+  wie `[laughs]`, `[sighs]` und `[screams]`. Unter „Drama-3-Stimme“
+  lässt sich eine feste männliche Kokoro-Referenzstimme für das Projekt wählen:
+  Eric (heller), Fenrir (lebhaft) oder Michael (tiefer).
   Die Fish Audio Community
   License gestattet kommerzielle Nutzung unter 500.000 USD Gesamtjahresumsatz
   und weiteren Lizenzbedingungen.
   [GGUF-Modell](https://huggingface.co/ggml-org/drama-3-GGUF),
   [Referenz-Encoder](https://huggingface.co/vladshup/drama3-apex-gguf),
-  [Kokoro-Referenz](https://huggingface.co/onnx-community/Kokoro-82M-ONNX),
+  [Kokoro-Referenzen](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX),
   [Lizenz](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE).
 
 `he he he` erzeugt einen Kicherlaut. Ein langes `Ahhhhhhhhh!` wird als

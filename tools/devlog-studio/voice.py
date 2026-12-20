@@ -28,6 +28,7 @@ DIA_REVISION = "ef2795fcc29c5abe6ffc91fd33808588b49bbc66"
 DAC_REVISION = "c1bc521685adf9cfe247bc39a5ca58917eda1ac4"
 ENGINES = {"chatterbox": "Chatterbox Turbo · CPU", "dia": "Dia 1.6B · NVIDIA GPU",
            "drama": "Fish Audio Drama 3 · GPU + RAM"}
+DRAMA_VOICES = {key: ref["label"] for key, ref in drama.REFERENCES.items()}
 DELIVERIES = {"natural": "Natürlich · Kommentar", "expressive": "Ausdrucksstark · Reaktionen"}
 TAGS = {"Lachen": "[laugh]", "Kichern": "[chuckle]", "Überraschung": "[gasp]",
         "Seufzen": "[sigh]", "Stöhnen": "[groan]", "Husten": "[cough]",
@@ -163,6 +164,10 @@ def delivery(project):
     return project.get("voice_delivery", "natural" if project.get("voice_continuous") else "expressive")
 
 
+def drama_voice(project):
+    return project.get("drama_voice", "michael")
+
+
 def validate(project):
     if not isinstance(project.get("voice_enabled", False), bool) or project.get("voice_engine", "chatterbox") not in ENGINES:
         raise ValueError("Ungültige Voiceover-Einstellung.")
@@ -170,6 +175,8 @@ def validate(project):
         raise ValueError("Ungültige Einstellung für den durchgehenden Kommentar.")
     if delivery(project) not in DELIVERIES:
         raise ValueError("Unbekannter Sprechstil.")
+    if drama_voice(project) not in DRAMA_VOICES:
+        raise ValueError("Unbekannte Drama-3-Stimme.")
     seed = project.get("voice_seed", 42)
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Der Stimmen-Seed muss zwischen 0 und 4294967295 liegen.")
@@ -190,7 +197,7 @@ def validate(project):
             raise ValueError("Der durchgehende Kommentar überschreitet das Textlimit. Bitte kürzen oder szenenweises Voiceover wählen.")
 
 
-def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
+def generate(scenes, seed, engine, work, run, cancel, delivery="expressive", profile="michael"):
     """Generate missing WAVs in one inference process; cache identical requests."""
     if not ready(engine):
         raise ValueError("Bitte im Reiter Voiceover zuerst das gewählte Stimmenmodell installieren.")
@@ -207,7 +214,8 @@ def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
         if engine == "dia" and "[shush]" in text:
             raise ValueError("Psst wird von Chatterbox unterstützt.")
         revision = {"dia": DIA_REVISION, "drama": drama.MODEL_REVISION}.get(engine, MODEL_REVISION)
-        version = {"dia": 5, "drama": [drama.RELEASE, drama.REFERENCE_MODEL_REVISION, drama.REFERENCE_SHA]}.get(engine, 2)
+        version = {"dia": 5, "drama": [drama.RELEASE, drama.REFERENCE_MODEL_REVISION,
+                                      drama.REFERENCES[profile]["sha"]]}.get(engine, 2)
         parameters = [revision, version, seed, text]
         if delivery == "natural":
             parameters.append(delivery)
@@ -221,7 +229,7 @@ def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
         if engine == "drama":
             for job in jobs.values():
                 frames = 150 if standalone_scream(job["text"]) else 1800
-                drama.generate(job["text"], job["seed"], job["output"], frames, run, cancel)
+                drama.generate(job["text"], job["seed"], job["output"], frames, run, cancel, profile)
         elif jobs:
             request = work / "voice-jobs.json"
             request.write_text(json.dumps(list(jobs.values()), ensure_ascii=False), encoding="utf-8")

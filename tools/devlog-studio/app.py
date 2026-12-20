@@ -44,6 +44,7 @@ class App:
         self.voice_continuous = tk.BooleanVar()
         self.voice_engine = tk.StringVar()
         self.voice_delivery = tk.StringVar()
+        self.drama_voice = tk.StringVar()
         self.voice_seed = tk.StringVar()
         self.voice_scene = tk.StringVar()
         self.voice_hold = tk.StringVar()
@@ -101,6 +102,11 @@ class App:
         engine_box.bind("<<ComboboxSelected>>", lambda _event: self.update_voice_status())
         self.button(row, "Modell installieren", self.start_voice_install)
         ttk.Label(voice_model, textvariable=self.voice_status).pack(anchor="w")
+        row = ttk.Frame(voice_model)
+        row.pack(fill="x", pady=3)
+        ttk.Label(row, text="Drama-3-Stimme").pack(side="left", padx=(0, 8))
+        self.control(ttk.Combobox(row, textvariable=self.drama_voice, state="readonly",
+                                 values=list(voice.DRAMA_VOICES.values()))).pack(side="left", fill="x", expand=True)
         row = ttk.Frame(voice_model)
         row.pack(fill="x", pady=3)
         ttk.Label(row, text="Sprechstil").pack(side="left", padx=(0, 8))
@@ -289,6 +295,7 @@ class App:
         self.voice_continuous.set(project.get("voice_continuous", False))
         self.voice_engine.set(voice.ENGINES[project.get("voice_engine", "chatterbox")])
         self.voice_delivery.set(voice.DELIVERIES[voice.delivery(project)])
+        self.drama_voice.set(voice.DRAMA_VOICES[voice.drama_voice(project)])
         self.voice_seed.set(str(project.get("voice_seed", 42)))
         self.update_voice_status()
         self.base.set(project.get("base", "HEAD^"))
@@ -327,6 +334,7 @@ class App:
                             music_seed=seed, voice_enabled=self.voice_enabled.get(),
                             voice_continuous=self.voice_continuous.get(),
                             voice_delivery=next(key for key, label in voice.DELIVERIES.items() if label == self.voice_delivery.get()),
+                            drama_voice=next(key for key, label in voice.DRAMA_VOICES.items() if label == self.drama_voice.get()),
                             voice_engine=self.current_voice_engine(), voice_seed=int(self.voice_seed.get()))
         voice.validate(self.project)
         self.update_length()
