@@ -78,6 +78,22 @@ Der Juni-2026-Stand benötigt unter Windows eine explizite Umwandlung des
 Perlin-Seeds in den ursprünglichen Seed-Datentyp. Diese Anpassung erfolgt
 ausschließlich in einem generierten Header des Aufnahmeadapters.
 
+Mit „Code schreiben animieren“ wechselt das Video kurz vom Gameplay zu
+einer bildfüllenden Editoraufnahme. Unter Windows rendert CLion LightEdit
+die ausgewählten C++-Zeilen in separaten temporären Dokumenten. Das Studio
+schneidet die Editoransicht zu und animiert die Eingabe Zeichen für Zeichen.
+Dafür müssen CLion und Pillow (`py -3 -m pip install Pillow`) installiert
+sein. Bei einer abweichenden CLion-Installation lässt sich der Pfad zur EXE
+über `CLION_PATH` angeben. Ohne diese Voraussetzungen verwendet das Studio
+eine eigene bildfüllende Code-Animation. Die Git-Stände bleiben in der
+lokalen Projektdatei, die exportierten Videos zeigen weder Commit-IDs noch
+die Daten der Entwicklungsschritte.
+
+Die Weltchronologie wählt passende Ausschnitte pro Meilenstein automatisch.
+Du kannst im Szeneneditor eine andere Datei, einen Suchtext und die Anzahl
+der Quellcodezeilen wählen. Bei leerem Dateifeld ermittelt das Studio die
+jüngste relevante C++-Änderung für die Szene.
+
 ## Lokales englisches Voiceover
 
 Im Reiter „Voiceover“ das Modell auswählen, gegebenenfalls einmalig installieren
@@ -90,9 +106,13 @@ verwenden dieselbe Sprachaufnahme. Bei einem zu langen Text die Szene verlänger
 oder den Text kürzen.
 
 Mit „Durchgehender Kommentar aus allen Sprechtexten“ entsteht eine gemeinsame
-Sprachaufnahme, deren Tempo an die Videodauer angepasst wird. Der Welt-Devlog
-verwendet dieses Verfahren mit Dia. Für zeitgenaue einzelne Reaktionen,
-Sprechdauern und Meme-Effekte kannst du auf szenenweises Voiceover umschalten.
+Sprachaufnahme. Der Sprechstil „Natürlich · Kommentar“ verwendet ruhigeres
+Sampling, übernimmt die natürliche Sprechdauer und füllt freie Zeit mit Musik.
+Der Welt-Devlog verwendet dieses Verfahren mit Dia und einem einzelnen
+Kicherlaut zum Abschluss. „Ausdrucksstark · Reaktionen“ erlaubt stärker
+variable Darbietung und eine Anpassung an die Videodauer. Für zeitgenaue
+einzelne Reaktionen, Sprechdauern und Meme-Effekte kannst du auf szenenweises
+Voiceover umschalten.
 
 - **Chatterbox Turbo** (350 Mio. Parameter, MIT) verwendet die offizielle
   quantisierte ONNX-Fassung und läuft auf der CPU. Der einmalige Modelldownload

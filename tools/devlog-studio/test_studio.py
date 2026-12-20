@@ -11,6 +11,7 @@ import wave
 import motion_text
 import studio
 import voice
+import code_motion
 
 
 class StudioTests(unittest.TestCase):
@@ -91,12 +92,42 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(revisions, ["bf5ece4", "d13f352", "07bacb0", "97ac3f9", "7b4624a", "61ce545"])
         self.assertTrue(all(len(scene["revision"]) == 40 for scene in project["scenes"]))
         self.assertEqual(project["voice_engine"], "dia")
-        self.assertEqual(studio.video_duration(project), 23)
+        self.assertEqual(studio.video_duration(project), 24)
+        self.assertEqual([scene["text"] for scene in project["scenes"]],
+                         ["FROM PIXELS TO A WORLD", "PERLIN NOISE", "ISOMETRIC TILES",
+                          "EACH TILE A SEED", "RIVERS FLOW DOWNHILL", "LIVING WATER"])
         narration = studio.narration_scenes(project, only_index=3)
         self.assertEqual(len(narration), 1)
-        self.assertEqual(narration[0][1]["seconds"], 23)
+        self.assertEqual(narration[0][1]["seconds"], 24)
+        self.assertEqual(narration[0][1]["voice_hold"], 0)
+        self.assertEqual(voice.delivery(project), "natural")
         self.assertIn("Perlin noise", narration[0][1]["voice"])
-        self.assertIn("Would you explore this world?", narration[0][1]["voice"])
+        self.assertIn("Where would you build your farm?", narration[0][1]["voice"])
+
+    def test_code_typing_from_historical_commit(self):
+        project = studio.world_history_project("bf5ece4")
+        scene = project["scenes"][3]
+        excerpt = code_motion.snippet(studio.git, scene["revision"], scene)
+        self.assertEqual(excerpt["commit"][:7], "97ac3f9")
+        self.assertIn("selection.x", excerpt["text"])
+        self.assertIn("perlinNoise = siv::PerlinNoise{WORLD_SEED};", excerpt["text"])
+        self.assertIn("perlinNoise = siv::PerlinNoise{WORLD_SEED};", studio.git("show", f"{excerpt['commit']}:{excerpt['path']}"))
+        rows = code_motion.display_rows(excerpt["text"], 42)
+        self.assertTrue(all(len(row) <= 42 for row in rows))
+        self.assertTrue(any("selection.x" in row for row in rows))
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            self.assertEqual(code_motion.overlay(work, excerpt, 1080, 1920, 3), ["ass=filename=code.ass:fontsdir=fonts"])
+            script = (work / "code.ass").read_text(encoding="utf-8")
+            self.assertIn("tile_model.h", script)
+            self.assertNotIn(excerpt["commit"][:7], script)
+            self.assertIn("m 0 0 l 1080 0 l 1080 1920 l 0 1920", script)
+            start, end = code_motion.cutaway(3)
+            self.assertGreater(start, 0)
+            self.assertLess(end, 3)
+            self.assertIn("▌", script)
+            self.assertGreater(script.count("Dialogue:"), 30)
+            self.assertIn("static_cast", script)
 
     def test_voice_settings_and_reactions(self):
         self.assertEqual(voice.script("he he he"), "[chuckle]")

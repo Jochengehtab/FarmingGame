@@ -43,6 +43,7 @@ class App:
         self.voice_enabled = tk.BooleanVar()
         self.voice_continuous = tk.BooleanVar()
         self.voice_engine = tk.StringVar()
+        self.voice_delivery = tk.StringVar()
         self.voice_seed = tk.StringVar()
         self.voice_scene = tk.StringVar()
         self.voice_hold = tk.StringVar()
@@ -55,6 +56,10 @@ class App:
         self.build = tk.StringVar(value=studio.default_build())
         self.duration = tk.StringVar(value="5")
         self.scene_revision = tk.StringVar()
+        self.code_enabled = tk.BooleanVar()
+        self.code_path = tk.StringVar()
+        self.code_anchor = tk.StringVar()
+        self.code_lines = tk.StringVar(value="4")
         self.scene_type = tk.StringVar(value=next(iter(studio.SCENES.values()))[0])
         self.format = tk.StringVar(value="9x16")
         self.status = tk.StringVar(value="Bereit")
@@ -96,6 +101,11 @@ class App:
         engine_box.bind("<<ComboboxSelected>>", lambda _event: self.update_voice_status())
         self.button(row, "Modell installieren", self.start_voice_install)
         ttk.Label(voice_model, textvariable=self.voice_status).pack(anchor="w")
+        row = ttk.Frame(voice_model)
+        row.pack(fill="x", pady=3)
+        ttk.Label(row, text="Sprechstil").pack(side="left", padx=(0, 8))
+        self.control(ttk.Combobox(row, textvariable=self.voice_delivery, state="readonly",
+                                 values=list(voice.DELIVERIES.values()))).pack(side="left", fill="x", expand=True)
         self.field(voice_model, "Stimmen-Seed", self.voice_seed,
                    ("Neue Variante", lambda: self.voice_seed.set(str(secrets.randbits(32)))))
 
@@ -212,6 +222,14 @@ class App:
         self.caption.pack(fill="both", expand=True)
         self.field(right, "Dauer (3–30 Sekunden)", self.duration)
         self.field(right, "Git-Stand (optional)", self.scene_revision)
+        row = ttk.Frame(right)
+        row.pack(fill="x", pady=3)
+        self.control(ttk.Checkbutton(row, text="Code schreiben animieren", variable=self.code_enabled)).pack(side="left")
+        self.control(ttk.Spinbox(row, from_=1, to=8, width=3, state="readonly",
+                                textvariable=self.code_lines)).pack(side="right")
+        ttk.Label(row, text="Zeilen").pack(side="right", padx=(0, 5))
+        self.field(right, "Code-Datei (optional)", self.code_path)
+        self.field(right, "Code-Suchtext (optional)", self.code_anchor)
         formats = ttk.Frame(right)
         formats.pack(fill="x", pady=4)
         self.control(ttk.Combobox(formats, textvariable=self.format, state="readonly",
@@ -270,6 +288,7 @@ class App:
         self.voice_enabled.set(project.get("voice_enabled", False))
         self.voice_continuous.set(project.get("voice_continuous", False))
         self.voice_engine.set(voice.ENGINES[project.get("voice_engine", "chatterbox")])
+        self.voice_delivery.set(voice.DELIVERIES[voice.delivery(project)])
         self.voice_seed.set(str(project.get("voice_seed", 42)))
         self.update_voice_status()
         self.base.set(project.get("base", "HEAD^"))
@@ -287,7 +306,9 @@ class App:
                 raise ValueError("Die Dauer muss zwischen 3 und 30 Sekunden liegen.")
             scene = self.project["scenes"][self.selected]
             scene.update(text=self.caption.get("1.0", "end-1c"), seconds=seconds,
-                         revision=self.scene_revision.get().strip())
+                         revision=self.scene_revision.get().strip(), code_enabled=self.code_enabled.get(),
+                         code_path=self.code_path.get().strip(), code_anchor=self.code_anchor.get().strip(),
+                         code_lines=int(self.code_lines.get()))
             hold = float(self.voice_hold.get())
             if not 0 <= hold <= 30:
                 raise ValueError("Die Sprechdauer muss zwischen 0 und 30 Sekunden liegen.")
@@ -305,6 +326,7 @@ class App:
                             music_style=next(key for key, label in music.STYLES.items() if label == self.music_style.get()),
                             music_seed=seed, voice_enabled=self.voice_enabled.get(),
                             voice_continuous=self.voice_continuous.get(),
+                            voice_delivery=next(key for key, label in voice.DELIVERIES.items() if label == self.voice_delivery.get()),
                             voice_engine=self.current_voice_engine(), voice_seed=int(self.voice_seed.get()))
         voice.validate(self.project)
         self.update_length()
@@ -345,6 +367,10 @@ class App:
         self.selected = index if 0 <= index < len(self.project["scenes"]) else None
         self.caption.delete("1.0", "end")
         self.scene_revision.set("")
+        self.code_enabled.set(False)
+        self.code_path.set("")
+        self.code_anchor.set("")
+        self.code_lines.set("4")
         self.voice_text.delete("1.0", "end")
         self.voice_hold.set("0")
         self.voice_meme.set(0)
@@ -356,6 +382,10 @@ class App:
             self.caption.insert("1.0", scene["text"])
             self.duration.set(str(scene["seconds"]))
             self.scene_revision.set(scene.get("revision", ""))
+            self.code_enabled.set(scene.get("code_enabled", False))
+            self.code_path.set(scene.get("code_path", ""))
+            self.code_anchor.set(scene.get("code_anchor", ""))
+            self.code_lines.set(str(scene.get("code_lines", 4)))
             self.voice_text.insert("1.0", scene.get("voice", ""))
             self.voice_hold.set(str(scene.get("voice_hold", 0)))
             self.voice_meme.set(scene.get("voice_meme", 0))

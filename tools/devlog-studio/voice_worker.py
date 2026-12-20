@@ -54,7 +54,7 @@ class Chatterbox:
                                   np.arange(len(reference)), reference).astype(np.float32)
         self.condition, self.prompt, self.speaker, self.features = encoder.run(None, {"audio_values": reference[None, :]})
 
-    def generate(self, text, seed, output):
+    def generate(self, text, seed, output, delivery="expressive"):
         np = self.np
         # The model's original English tokenizer and audio-token vocabulary.
         text = " ".join(text.split())
@@ -71,6 +71,7 @@ class Chatterbox:
         positions = np.arange(embeds.shape[1], dtype=np.int64)[None, :]
         past = {entry.name: np.zeros((1, 16, 0, 64), dtype=np.float32)
                 for entry in self.language.get_inputs() if "past_key_values" in entry.name}
+        temperature = 0.65 if delivery == "natural" else 0.8
         for _ in range(1024):
             result = self.language.run(None, {"inputs_embeds": embeds, "attention_mask": mask,
                                                "position_ids": positions, **past})
@@ -79,7 +80,7 @@ class Chatterbox:
             previous = np.unique(generated)
             scores[previous] = np.where(scores[previous] < 0, scores[previous] * 1.2, scores[previous] / 1.2)
             best = np.argsort(scores)[-50:]
-            weights = np.exp((scores[best] - scores[best].max()) / 0.8)
+            weights = np.exp((scores[best] - scores[best].max()) / temperature)
             token = int(rng.choice(best, p=weights / weights.sum()))
             if token == 6562:
                 break
@@ -119,15 +120,25 @@ class Dia:
         self.model = DiaForConditionalGeneration.from_pretrained(path, local_files_only=True,
                                                                  dtype=torch.float16).to("cuda").eval()
 
-    def generate(self, text, seed, output):
+    def generate(self, text, seed, output, delivery="expressive"):
         self.torch.manual_seed(seed)
         with self.torch.inference_mode():
             inputs = self.processor(text=[text], padding=True, return_tensors="pt").to("cuda")
             # Dia can continue a reaction as a conversation. A short
             # audio-token budget is enough for a single scream.
-            max_tokens = 350 if voice.standalone_scream(text) else 2800
-            tokens = self.model.generate(**inputs, max_new_tokens=max_tokens)
+            scream = voice.standalone_scream(text)
+            max_tokens = 350 if scream else 2800
+            parameters = {"temperature": 1.15} if delivery == "natural" and not scream else {}
+            tokens = self.model.generate(**inputs, max_new_tokens=max_tokens, **parameters)
             audio = self.processor.batch_decode(tokens)
+            for index, signal in enumerate(audio):
+                signal = signal.float()
+                peak = signal.abs().max().item()
+                if not self.torch.isfinite(signal).all() or peak < 0.001:
+                    raise RuntimeError("Dia hat keinen gültigen Ton erzeugt. Bitte eine andere Stimmenvariante wählen.")
+                # Preserve the waveform before converting it to PCM. Meme
+                # clipping is applied later, deliberately, in the studio.
+                audio[index] = signal * min(1.0, 0.9 / peak)
             self.processor.save_audio(audio, output)
 
 
@@ -140,4 +151,4 @@ if __name__ == "__main__":
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         model = Dia() if engine == "dia" else Chatterbox()
         for job in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
-            model.generate(job["text"], job["seed"], job["output"])
+            model.generate(job["text"], job["seed"], job["output"], job.get("delivery", "expressive"))
