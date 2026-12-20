@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmingGame – Frame-Reviewer</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #17191f; color: #eceef2; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 18px 24px; border-bottom: 1px solid #373b43; background: #20232b; }
+h1 { font-size: 19px; margin: 0 auto 0 0; font-weight: 650; }
+h2 { font-size: 15px; margin: 0 0 12px; }
+label { font-size: 13px; color: #b7becb; display: flex; align-items: center; gap: 7px; }
+button, select, textarea { font: inherit; color: inherit; border: 1px solid #434954; background: #2b303a; border-radius: 6px; }
+button, select { font-size: 13px; padding: 9px 12px; cursor: pointer; }
+button:hover, select:hover { background: #3a424e; }
+button:disabled { opacity: .4; cursor: default; }
+button.active { border-color: #efaa7b; color: #ffcb9c; background: #49382d; }
+button.primary { background: #8edbc0; color: #142a23; border-color: #8edbc0; font-weight: 650; }
+button.primary:hover { background: #b4ebd8; }
+button.danger { color: #ffa3a3; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; max-width: 1500px; margin: 0 auto; padding: 16px; }
+.panel { background: #20232b; border: 1px solid #373b43; border-radius: 10px; min-width: 0; }
+.editor { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.toolbar, .navigation, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.toolbar label { margin-left: auto; }
+.stage { display: grid; place-items: center; background: #101218; border-radius: 6px; padding: 12px; min-height: 260px; }
+canvas { display: block; width: min(100%, 560px, 58vh); height: auto; aspect-ratio: 1; cursor: crosshair; touch-action: none; image-rendering: pixelated; background: repeating-conic-gradient(#39404b 0% 25%, #2f3540 0% 50%) 0 0 / 24px 24px; }
+.navigation { justify-content: center; }
+#position { min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+#frameName { text-align: center; font-size: 12px; color: #abb3c1; overflow-wrap: anywhere; }
+#strip { display: flex; gap: 8px; overflow-x: auto; }
+.thumb { flex: 1 0 68px; min-width: 68px; padding: 6px; position: relative; }
+.thumb img { width: 100%; max-width: 80px; height: auto; aspect-ratio: 1; object-fit: contain; display: block; margin: auto; image-rendering: pixelated; }
+.thumb span { display: block; margin-top: 3px; }
+.thumb .count { position: absolute; top: 3px; right: 3px; background: #efaa7b; color: #272028; border-radius: 10px; padding: 1px 5px; font-size: 10px; }
+aside { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+textarea { width: 100%; resize: vertical; min-height: 128px; padding: 12px; line-height: 1.5; }
+.muted { font-size: 12px; color: #abb3c1; margin: 0; line-height: 1.5; }
+#status { min-height: 18px; font-size: 12px; color: #8edbc0; overflow-wrap: anywhere; }
+#status.error { color: #ff9a9a; }
+.section { border-top: 1px solid #3b414d; padding-top: 14px; }
+#list { overflow: auto; max-height: 360px; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.note { text-align: left; width: 100%; display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.note img { width: 52px; height: 52px; image-rendering: pixelated; border-radius: 3px; }
+.note div { min-width: 0; }
+.note strong { display: block; font-size: 12px; overflow-wrap: anywhere; color: #efaa7b; }
+.note p { margin: 4px 0 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#path { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+@media (max-width: 880px) { main { grid-template-columns: 1fr; } header { gap: 10px; padding: 12px; } h1 { width: 100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>FarmingGame · Frame-Reviewer</h1>
+  <label>Figur <select id="role"></select></label>
+  <label>Animation <select id="action"></select></label>
+  <label>Richtung <select id="direction"></select></label>
+  <label id="cracksLabel" hidden><input id="cracks" type="checkbox" checked> Schwarze Risse</label>
+</header>
+<main>
+<section class="panel editor">
+  <div class="toolbar">
+    <button id="ellipse" class="active">Einkreisen</button>
+    <button id="freehand">Freihand</button>
+    <button id="undo">Letzte Markierung entfernen</button>
+    <label><input id="full" type="checkbox"> Ganze Zelle</label>
+  </div>
+  <div class="stage"><canvas id="canvas" width="512" height="512" aria-label="Vergrößerter Animationsframe zum Markieren"></canvas></div>
+  <div class="navigation">
+    <button id="prev" title="Linke Pfeiltaste">← Zurück</button>
+    <button id="play">▶ Abspielen</button>
+    <span id="position">–</span>
+    <button id="next" title="Rechte Pfeiltaste">Weiter →</button>
+  </div>
+  <div id="frameName"></div>
+  <div id="strip"></div>
+</section>
+<aside class="panel">
+  <div>
+    <h2>Dein Kommentar</h2>
+    <p class="muted">Ziehe mit der Maus einen Kreis oder zeichne frei auf dem Frame. Beschreibe, was ich ändern soll.</p>
+  </div>
+  <textarea id="comment" maxlength="4000" placeholder="Was soll an diesem Frame anders werden?"></textarea>
+  <div class="row">
+    <button id="save" class="primary">Kommentar speichern</button>
+    <button id="new">Neuer Kommentar</button>
+    <button id="delete" class="danger" hidden>Löschen</button>
+  </div>
+  <div role="status" id="status"></div>
+  <section class="section">
+    <div class="row">
+      <h2 style="margin:0 auto 0 0">Gespeichert <span id="total">0</span></h2>
+      <label><input id="onlyFrame" type="checkbox"> Nur dieser Frame</label>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section class="section">
+    <h2>Feedback für Codex</h2>
+    <p class="muted" id="path"></p>
+    <button id="copy" style="margin-top:8px">Dateipfad kopieren</button>
+  </section>
+</aside>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const role = $('role'), action = $('action'), direction = $('direction'), cracks = $('cracks');
+const canvas = $('canvas'), ctx = canvas.getContext('2d'), comment = $('comment');
+let catalog, frames = [], crop = [0,0,64,64], index = 0, image = null, notes = [], feedbackPath = '';
+let mode = 'ellipse', stroke = null, timer = null, playing = false, sequenceToken = 0, imageToken = 0;
+const drafts = new Map();
+let draft = {marks: [], comment:'', id:null, dirty:false};
+let loadedKey = null;
+const labels = {
+  hero:'Dein Held', worker:'Arbeiter', blade:'Klingenkämpfer', shield:'Schildkämpfer',
+  spark:'Magier', guard:'Feindlicher Wächter', archer:'Bogenschütze',
+  enemy_worker:'Feindlicher Arbeiter', marshal:'Böser Held',
+};
+
+function status(message, error=false) {
+  $('status').textContent = message;
+  $('status').classList.toggle('error', error);
+}
+async function request(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || response.statusText);
+  return result;
+}
+function options(select, values, preferred) {
+  select.replaceChildren(...values.map(([value,label]) => new Option(label,value)));
+  if (values.some(([value]) => value === preferred)) select.value = preferred;
+}
+function updateActions(preferred=action.value) {
+  const spin = catalog.roles.find(r => r.id === role.value).spin;
+  options(action, Object.entries(catalog.actions).filter(([id]) => id !== 'spin' || spin), preferred);
+  $('cracksLabel').hidden = role.value !== 'marshal';
+}
+const current = () => frames[index];
+const withCracks = () => role.value === 'marshal' && cracks.checked;
+const key = frame => [frame.id,frame.mirror,withCracks(),frame.version].join('|');
+const blank = () => ({marks:[],comment:'',id:null,dirty:false});
+function storeDraft() {
+  if (loadedKey !== null) drafts.set(loadedKey,draft);
+}
+function setDraft(value) {
+  draft = value;
+  comment.value = value.comment;
+  $('delete').hidden = !value.id;
+  $('undo').disabled = !value.marks.length;
+  draw();
+  renderNotes();
+}
+function changed() {
+  draft.dirty = true;
+  storeDraft();
+  $('undo').disabled = !draft.marks.length;
+}
+function view() {
+  const size = current()?.cell || 64;
+  return $('full').checked ? [0,0,size,size] : crop;
+}
+function drawMark(mark, color='#ff5757') {
+  if (mark.points.length < 2) return;
+  const [x,y,w,h] = view();
+  const points = mark.points.map(([px,py]) => [(px-x)*canvas.width/w,(py-y)*canvas.height/h]);
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2,canvas.width/170);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (mark.type === 'ellipse') {
+    const [[a,b],[c,d]] = points;
+    ctx.ellipse((a+c)/2,(b+d)/2,Math.max(1,Math.abs(a-c)/2),Math.max(1,Math.abs(b-d)/2),0,0,Math.PI*2);
+  } else {
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+  }
+  ctx.stroke();
+}
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  if (image) ctx.drawImage(image,...view(),0,0,canvas.width,canvas.height);
+  for (const mark of draft.marks) drawMark(mark);
+  if (stroke) drawMark(stroke,'#ffb25d');
+}
+async function loadFrame(nextIndex) {
+  if (!frames.length) return;
+  storeDraft();
+  index = (nextIndex + frames.length) % frames.length;
+  const frame = current(), token = ++imageToken;
+  loadedKey = key(frame);
+  image = null;
+  stroke = null;
+  setDraft(drafts.get(loadedKey) || blank());
+  $('position').textContent = (index+1) + ' / ' + frames.length;
+  $('frameName').textContent = frame.name + ' · ' + frame.cell + '×' + frame.cell + ' px' + (frame.mirror?' · gespiegelt':'');
+  if ($('strip').children.length !== frames.length) renderStrip();
+  [...$('strip').children].forEach((button,i)=>button.classList.toggle('active',i===index));
+  const sprite = new Image();
+  sprite.src = frame.url;
+  try {
+    await sprite.decode();
+    if (token === imageToken) { image = sprite; draw(); }
+  } catch (error) {
+    if (token === imageToken) status('Frame konnte nicht geladen werden.',true);
+  }
+}
+async function loadSequence(nextIndex=0) {
+  pause();
+  storeDraft();
+  loadedKey = null;
+  const token = ++sequenceToken;
+  ++imageToken;
+  frames = []; image = null; stroke = null;
+  setDraft(blank());
+  $('strip').replaceChildren();
+  $('position').textContent = '–';
+  $('frameName').textContent = '';
+  $('save').disabled = true;
+  direction.disabled = action.value === 'spin';
+  const query = new URLSearchParams({role:role.value,action:action.value,direction:direction.value,cracks:withCracks()?1:0});
+  try {
+    const result = await request('/api/sequence?'+query);
+    if (token !== sequenceToken) return;
+    frames = result.frames; crop = result.crop;
+    await loadFrame(nextIndex);
+    if (token === sequenceToken) $('save').disabled = false;
+  } catch (error) {
+    if (token === sequenceToken) status(error.message,true);
+  }
+}
+function renderStrip() {
+  $('strip').replaceChildren(...frames.map((frame,i) => {
+    const button = document.createElement('button');
+    button.className = 'thumb' + (i===index?' active':'');
+    button.title = frame.name;
+    const sprite = document.createElement('img');
+    sprite.src = frame.url;
+    sprite.alt = frame.name;
+    const label = document.createElement('span');
+    label.textContent = i+1;
+    button.append(sprite,label);
+    const count = notes.filter(n => n.frame.id === frame.id).length;
+    if (count) {
+      const badge = document.createElement('span');
+      badge.className = 'count'; badge.textContent = count; button.append(badge);
+    }
+    button.onclick = () => { pause(); loadFrame(i); };
+    return button;
+  }));
+}
+function pause() {
+  playing = false; clearTimeout(timer);
+  $('play').textContent = '▶ Abspielen';
+}
+function play() {
+  if (playing) { pause(); return; }
+  if (!frames.length) return;
+  playing = true;
+  $('play').textContent = 'Ⅱ Pause';
+  const tick = async () => {
+    if (!playing) return;
+    await loadFrame(index+1);
+    if (playing) timer = setTimeout(tick,current().duration_ms);
+  };
+  timer = setTimeout(tick,current().duration_ms);
+}
+function nativePoint(event) {
+  const rect = canvas.getBoundingClientRect(), [x,y,w,h] = view();
+  return [x+Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*w,
+          y+Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))*h];
+}
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !image || draft.marks.length >= 30) return;
+  pause(); event.preventDefault();
+  canvas.setPointerCapture(event.pointerId);
+  const point = nativePoint(event);
+  stroke = {type:mode,points:[point,point]};
+});
+canvas.addEventListener('pointermove', event => {
+  if (!stroke) return;
+  const point = nativePoint(event);
+  if (stroke.type==='ellipse') stroke.points[1] = point;
+  else if (stroke.points.length < 1024) {
+    const last = stroke.points.at(-1);
+    if (Math.hypot(point[0]-last[0],point[1]-last[1]) > .12) stroke.points.push(point);
+  }
+  draw();
+});
+canvas.addEventListener('pointerup', event => {
+  if (!stroke) return;
+  if (stroke.type==='ellipse') stroke.points[1] = nativePoint(event);
+  const first = stroke.points[0], last = stroke.points.at(-1);
+  if (stroke.type==='freehand' ? stroke.points.length>2 : Math.hypot(first[0]-last[0],first[1]-last[1])>.2) {
+    draft.marks.push(stroke); changed();
+  }
+  stroke = null; draw();
+});
+canvas.addEventListener('pointercancel',() => { stroke=null; draw(); });
+
+function renderNotes() {
+  $('total').textContent = notes.length;
+  const visible = notes.filter(n => !$('onlyFrame').checked || n.frame.id === current()?.id);
+  $('list').replaceChildren();
+  if (!visible.length) {
+    const hint = document.createElement('p'); hint.className='muted'; hint.textContent='Noch keine Kommentare.';
+    $('list').append(hint); return;
+  }
+  for (const note of [...visible].reverse()) {
+    const button = document.createElement('button');
+    button.className = 'note' + (note.id===draft.id?' active':'');
+    const preview = document.createElement('img');
+    preview.src = '/api/preview?name='+encodeURIComponent(note.preview.split('/').pop())+'&v='+encodeURIComponent(note.updated_at);
+    preview.alt = 'Gespeicherte Markierung';
+    const details = document.createElement('div'), title = document.createElement('strong'), text = document.createElement('p');
+    title.textContent = labels[note.frame.role] + ' · ' + note.frame.name;
+    text.textContent = note.comment;
+    details.append(title,text); button.append(preview,details);
+    button.onclick = () => editNote(note);
+    $('list').append(button);
+  }
+}
+async function refreshNotes() {
+  const result = await request('/api/reviews');
+  notes = result.notes; feedbackPath = result.path;
+  $('path').textContent = feedbackPath;
+  renderNotes(); renderStrip();
+}
+async function editNote(note) {
+  pause();
+  if (draft.dirty && !confirm('Ungespeicherten Kommentar verwerfen?')) return;
+  if (draft.dirty) { draft=blank(); storeDraft(); }
+  role.value = note.frame.role; updateActions(note.frame.action);
+  direction.value = note.frame.direction; cracks.checked = note.cracks;
+  await loadSequence(note.frame.index);
+  if (!current()) return;
+  if (draft.dirty && !confirm("Ungespeicherten Entwurf auf diesem Frame verwerfen?")) return;
+  const frame = current();
+  const marks = note.marks.map(mark => ({
+    type:mark.type, points:mark.points.map(([x,y])=>[frame.mirror?frame.cell-x:x,y])
+  }));
+  setDraft({id:note.id,marks,comment:note.comment,dirty:false});
+  storeDraft();
+  if (frame.version !== note.version) status('Dieser Frame wurde seit dem Kommentar verändert. Die Vorschau zeigt den früheren Stand.',true);
+  else status('Gespeicherten Kommentar bearbeiten.');
+}
+
+$('save').onclick = async () => {
+  pause();
+  const frame = current();
+  if (!frame) return;
+  if (!comment.value.trim()) { status('Bitte beschreibe die gewünschte Änderung.',true); comment.focus(); return; }
+  const saving = draft, savingKey = loadedKey;
+  $('save').disabled = true;
+  try {
+    const note = await request('/api/reviews',{
+      role:frame.role, action:frame.action, direction:frame.direction, index:frame.index,
+      cracks:withCracks(),version:frame.version,comment:comment.value,marks:draft.marks,id:draft.id
+    });
+    saving.id = note.id; saving.dirty = false;
+    drafts.set(savingKey,saving);
+    if (loadedKey===savingKey && draft===saving) setDraft(saving);
+    await refreshNotes();
+    status('Gespeichert. Codex kann dein Feedback direkt lesen.');
+  } catch (error) { status(error.message,true); }
+  finally { $('save').disabled = !current(); }
+};
+$('new').onclick = () => {
+  pause();
+  if (draft.dirty && !confirm('Ungespeicherten Kommentar verwerfen?')) return;
+  setDraft(blank());storeDraft();status('');comment.focus();
+};
+$('delete').onclick = async () => {
+  if (!draft.id || !confirm('Diesen gespeicherten Kommentar löschen?')) return;
+  try {
+    const id = draft.id;
+    await request('/api/delete',{id});
+    for (const [k,value] of drafts) if (value.id===id) drafts.delete(k);
+    setDraft(blank());storeDraft();await refreshNotes();status('Kommentar gelöscht.');
+  } catch (error) { status(error.message,true); }
+};
+comment.addEventListener('focus',pause);
+comment.addEventListener('input',()=>{ draft.comment=comment.value; changed(); });
+for (const name of ['ellipse','freehand']) $(name).onclick = () => {
+  mode=name; $('ellipse').classList.toggle('active',name==='ellipse'); $('freehand').classList.toggle('active',name==='freehand');
+};
+$('undo').onclick = () => { pause();draft.marks.pop();changed();draw(); };
+$('full').onchange = draw;
+$('onlyFrame').onchange = renderNotes;
+$('prev').onclick = () => { pause();loadFrame(index-1); };
+$('next').onclick = () => { pause();loadFrame(index+1); };
+$('play').onclick = play;
+role.onchange = () => { updateActions();loadSequence(); };
+action.onchange = direction.onchange = cracks.onchange = () => loadSequence();
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(feedbackPath);status('Dateipfad kopiert.'); }
+  catch { status(feedbackPath); }
+};
+document.addEventListener('keydown',event => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)) return;
+  if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+    event.preventDefault();pause();loadFrame(index+(event.key==='ArrowLeft'?-1:1));
+  }
+});
+window.addEventListener('beforeunload',event=>{
+  if ([...drafts.values(),draft].some(d=>d.dirty)) { event.preventDefault();event.returnValue=''; }
+});
+async function start() {
+  try {
+    catalog=await request('/api/catalog');
+    options(role,catalog.roles.map(r=>[r.id,labels[r.id]||r.label]),'hero');
+    updateActions('walk');
+    options(direction,catalog.directions.map(d=>[d.id,d.label]),'right');
+    await refreshNotes();
+    await loadSequence();
+  } catch (error) { status(error.message,true); }
+}
+start();
+</script>
+</body>
+</html>

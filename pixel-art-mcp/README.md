@@ -209,3 +209,15 @@ Eine Arbeitsdatei liegt unter `workspace/<projekt>.sqlite3`. Zu jeder Revision s
 `export` mit `kind=replay` schreibt nummerierte PNGs und eine `timeline.json`. `kind=mp4` erzeugt zusätzlich das Video. Mit `seconds`, `fps`, `size`, `grid`, `labels`, `chapters`, `start_revision` und `animation_seconds` lässt sich der Schnitt einstellen. Der Modus `protocol` gewichtet die Anzeigedauer nach den tatsächlich gemessenen Abständen und passt sie an die gewählte Gesamtdauer an. Der Modus `timelapse` verteilt die Dauer auf die Operationen und hält Kapitel länger. Sind mehr Zeichenoperationen als verfügbare Videoframes ausgewählt, meldet der Server die benötigte Mindestdauer. So bleibt jede ausgewählte Operation sichtbar.
 
 Alle Ausgaben landen in `workspace/exports/<projekt>/rev-<revision>/` in einem eigenen Exportordner. Die SQLite-Datei bleibt die editierbare Quelle und kann nach einem Neustart weiterverwendet werden.
+
+## Frames gemeinsam prüfen
+
+Den Frame-Reviewer aus dem Projektstamm starten.
+
+```bash
+uv run --project pixel-art-mcp python -B pixel-art-mcp/scripts/frame_review.py
+```
+
+[Frame-Reviewer öffnen](http://127.0.0.1:8766/). Figur, Animation und Richtung auswählen, die Frames einzeln durchgehen oder abspielen. Mit der Maus einen Kreis oder eine Freihand-Markierung zeichnen, einen Kommentar ergänzen und speichern.
+
+Codex kann die gespeicherten Kommentare unter `pixel-art-mcp/workspace/frame-reviews/feedback.md` und `reviews.json` lesen. Zu jedem Kommentar gehören der ursprüngliche Frame, ein markiertes Vorschaubild, die Atlasposition und die Markierungspunkte im ungespiegelten Pixelraster. Die Dateien bleiben bei einem Neustart erhalten.
