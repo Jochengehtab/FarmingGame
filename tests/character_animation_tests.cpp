@@ -7,6 +7,7 @@
 #include "engine/input/virtual_joystick.h"
 #include "engine/ui/ui_manager.h"
 #include "game/model/entities/player.h"
+#include "game/view/strategy_atlas.h"
 
 uint32_t g_glyphRectsDrawn = 0;
 void checkWorldMovement(SDL_Renderer* renderer);
@@ -32,7 +33,7 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
     SDL_Surface* atlas = IMG_Load(getAssetPath("assets/hero_sprites.png").c_str());
     constexpr int cell = SpriteSequence::cell;
     require(atlas != nullptr && atlas->w == cell * SpriteSequence::columns && atlas->h == cell * SpriteSequence::rowsPerUnit,
-            "Hero atlas contains all original walks, attacks and spin sequences");
+            "Hero atlas contains all walks, attacks and spin sequences");
     for (int direction = 0; direction < SpriteSequence::rowsPerUnit; ++direction) {
         const int first = direction == SpriteSequence::directions ? SpriteSequence::attackStart : 0;
         for (int frame = first; frame < SpriteSequence::columns; ++frame) {
@@ -47,7 +48,7 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
                     ++opaque;
                     require(y < SpriteSequence::ground, "Hero pose is aligned to the ground");
                     require(!(r == 200 && g == 0 && b == 178) && !(r == 247 && g == 255 && b == 0),
-                            "Original background and ground marker are transparent");
+                            "Hero atlas contains no legacy background or ground-marker colors");
                 }
             }
             require(opaque > 100, "Each hero frame contains a figure");
@@ -249,6 +250,41 @@ static void checkTouchControls(SDL_Renderer* renderer) {
     require(!ui.handleEvent(event, 640, 480) && backs == 1, "Synthetic mouse events cannot duplicate touches");
 }
 
+static void checkCorruptionAnimation(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer, StrategyCampaign::DarkMarshal);
+    StrategyCampaign::Entity marshal;
+    marshal.kind = StrategyCampaign::DarkMarshal;
+    marshal.enemy = true;
+    const auto renderAt = [&](Uint64 phase) {
+        constexpr Uint64 period = 2800;
+        SDL_Delay(static_cast<Uint32>((phase + period - SDL_GetTicks() % period) % period));
+        SDL_SetRenderDrawColor(renderer, 70, 90, 80, 255);
+        SDL_RenderClear(renderer);
+        atlas.draw(renderer, marshal, {160, 160}, 4.0f);
+        atlas.draw(renderer, marshal, {350, 160}, 4.0f, {255,255,255,255},
+                   {{0,1}, StrategySprites::UnitClip::SwimIdle, 0});
+        SDL_Surface* image = SDL_RenderReadPixels(renderer, nullptr);
+        require(image != nullptr, "Read dark hero corruption animation");
+        return image;
+    };
+    SDL_Surface* hidden = renderAt(0);
+    SDL_Surface* visible = renderAt(1400);
+    for (int center : {160, 350}) {
+        int changed = 0;
+        for (int y = 24; y < 165; ++y) {
+            for (int x = center - 70; x < center + 70; ++x) {
+                Uint8 r1,g1,b1,a1,r2,g2,b2,a2;
+                require(SDL_ReadSurfacePixel(hidden,x,y,&r1,&g1,&b1,&a1)
+                        && SDL_ReadSurfacePixel(visible,x,y,&r2,&g2,&b2,&a2), "Read fracture pixels");
+                if (r1 != r2 || g1 != g2 || b1 != b2) ++changed;
+            }
+        }
+        require(changed > 10, "Dark hero fractures appear and disappear on land and in water");
+    }
+    SDL_DestroySurface(hidden);
+    SDL_DestroySurface(visible);
+}
+
 static void renderPreview(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
     SDL_SetRenderDrawColor(renderer, 40, 65, 48, 255);
     SDL_RenderClear(renderer);
@@ -290,6 +326,7 @@ int main(int argc, char** argv) {
     SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
     require(renderer != nullptr, "Create software renderer");
     checkWalkFrames(renderer);
+    checkCorruptionAnimation(renderer);
     checkJump(renderer);
     checkMovement(renderer);
     checkWorldMovement(renderer);

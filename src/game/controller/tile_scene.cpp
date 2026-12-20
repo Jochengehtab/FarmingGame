@@ -46,7 +46,8 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         const bool marshalNearStart = skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
         for (std::size_t i = 0; i < bases.enemyPosts.size(); ++i) {
             const auto kind = i == 0 && !marshalNearStart ? StrategyCampaign::DarkMarshal
-                            : i == 1 ? StrategyCampaign::Archer : StrategyCampaign::Guard;
+                            : i == 1 ? StrategyCampaign::Archer
+                            : i == 2 ? StrategyCampaign::Worker : StrategyCampaign::Guard;
             skeleton.addFighter(bases.enemyPosts[i], kind);
         }
         for (const auto& building : bases.buildings)

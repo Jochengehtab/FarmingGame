@@ -34,6 +34,8 @@ private:
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;
     SDL_Texture* swimTexture = nullptr;
+    SDL_Texture* marshalCracks = nullptr;
+    SDL_Texture* marshalSwimCracks = nullptr;
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;

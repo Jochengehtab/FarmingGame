@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from draw_character_sprites import png_bytes
+from pixel_png import png_bytes
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "assets" / "camp_buildings.png"

@@ -41,6 +41,22 @@ static SDL_Texture* bake(SDL_Renderer* renderer, const Sprite& sprite, std::span
     return texture;
 }
 
+static SDL_Texture* loadCracks(SDL_Renderer* renderer, const char* name) {
+    const auto path = getAssetPath(name);
+    auto* texture = IMG_LoadTexture(renderer, path.c_str());
+    if (texture) {
+        SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
+    }
+    return texture;
+}
+
+static Uint8 corruptionAlpha() {
+    // The ink-black fractures fade in briefly, then retreat into the blossom.
+    const float phase = static_cast<float>(SDL_GetTicks() % 2800);
+    return static_cast<Uint8>(255.0f * std::clamp(1.0f - std::abs(phase - 1400.0f) / 650.0f, 0.0f, 1.0f));
+}
+
 Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind) {
     if (onlyKind <= StrategyCampaign::Tower) {
         const auto path = getAssetPath("assets/camp_buildings.png");
@@ -53,6 +69,10 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind) {
         unitTexture = IMG_LoadTexture(renderer, path.c_str());
         if (unitTexture) SDL_SetTextureScaleMode(unitTexture, SDL_SCALEMODE_NEAREST);
         else SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
+    }
+    if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
+        marshalCracks = loadCracks(renderer, "assets/marshal_cracks.png");
+        marshalSwimCracks = loadCracks(renderer, "assets/marshal_swim_cracks.png");
     }
     for (std::size_t faction = 0; faction < textures.size(); ++faction) {
         for (std::size_t kind = 0; kind < sprites.size(); ++kind) {
@@ -68,6 +88,8 @@ Atlas::~Atlas() {
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
     if (swimTexture) SDL_DestroyTexture(swimTexture);
     if (unitTexture) SDL_DestroyTexture(unitTexture);
+    if (marshalCracks) SDL_DestroyTexture(marshalCracks);
+    if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
     for (const auto& faction : textures)
         for (auto* texture : faction) if (texture) SDL_DestroyTexture(texture);
 }
@@ -87,11 +109,18 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     const int column = unitColumn(entity.kind, entity.enemy);
     if (column >= 0) {
         auto direction = SpriteSequence::facing(motion.heading);
-        const float size = entity.kind == StrategyCampaign::DarkMarshal ? 1.45f : 1.0f;
+        const bool corrupted = entity.kind == StrategyCampaign::DarkMarshal;
+        const float size = corrupted ? 1.45f : 1.0f;
+        const Uint8 cracksAlpha = corrupted ? corruptionAlpha() : 0;
         if (swimTexture && (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle)) {
             const int frame = motion.clip == UnitClip::Swim ? SpriteSequence::walkingFrame(motion.phase) : 0;
             SDL_SetTextureColorMod(swimTexture, tint.r, tint.g, tint.b);
             SwimSprites::draw(renderer, swimTexture, column + 1, frame, direction, foot, pixelSize * 0.57f * size);
+            if (marshalSwimCracks && cracksAlpha) {
+                SDL_SetTextureAlphaMod(marshalSwimCracks, cracksAlpha);
+                SDL_SetTextureColorMod(marshalSwimCracks, tint.r, tint.g, tint.b);
+                SwimSprites::draw(renderer, marshalSwimCracks, 0, frame, direction, foot, pixelSize * 0.57f * size);
+            }
             return;
         }
         if (!unitTexture) return;
@@ -102,10 +131,16 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         if (motion.clip == UnitClip::Spin && column >= 1 && column <= 3)
             direction = {SpriteSequence::directions, SDL_FLIP_NONE};
         SDL_SetTextureColorMod(unitTexture, tint.r, tint.g, tint.b);
-        constexpr int unitsPerBlock = 4; // Matches tools/import_sprite_sheets.py.
+        constexpr int unitsPerBlock = 4; // Matches tools/export_original_characters.py.
         SpriteSequence::draw(renderer, unitTexture, column / unitsPerBlock * SpriteSequence::columns + frame,
                              column % unitsPerBlock * SpriteSequence::rowsPerUnit + direction.row,
                              foot, pixelSize * 0.57f * size, direction.flip);
+        if (marshalCracks && cracksAlpha) {
+            SDL_SetTextureAlphaMod(marshalCracks, cracksAlpha);
+            SDL_SetTextureColorMod(marshalCracks, tint.r, tint.g, tint.b);
+            SpriteSequence::draw(renderer, marshalCracks, frame, direction.row,
+                                 foot, pixelSize * 0.57f * size, direction.flip);
+        }
         return;
     }
     auto* texture = textures[entity.enemy][entity.kind];

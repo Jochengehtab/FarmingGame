@@ -381,8 +381,16 @@ int main() {
             for (int y = 0; y < frame->h && !marshalRendered; ++y) {
                 for (int x = 0; x < frame->w && !marshalRendered; ++x) {
                     Uint8 r, g, b, a;
-                    if (SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a))
-                        marshalRendered = r == 200 && g == 168 && b == 0; // Imported marshal's gold blade.
+                    if (!SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a)
+                            || r != 255 || g != 118 || b != 62) continue;
+                    // The corrupted hero has an ember eye underneath his pink blossom.
+                    for (int dy = 1; dy <= 24 && y-dy >= 0 && !marshalRendered; ++dy) {
+                        for (int dx = -10; dx <= 10 && !marshalRendered; ++dx) {
+                            if (x+dx < 0 || x+dx >= frame->w) continue;
+                            if (SDL_ReadSurfacePixel(frame, x+dx, y-dy, &r, &g, &b, &a))
+                                marshalRendered = r == 233 && g == 68 && b == 137;
+                        }
+                    }
                 }
             }
             SDL_DestroySurface(frame);

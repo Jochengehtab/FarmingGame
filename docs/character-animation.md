@@ -1,44 +1,53 @@
 # Character pixel animations
 
-The game loads `assets/hero_sprites.png` and `assets/camp_unit_sprites.png`.
-Each character uses one supplied PNG from `tools/sprite_sheets/`.
+The game loads original flower-folk sprites drawn on the native pixel grid with
+Pixel Art MCP. The uploaded flower idle image informed the bright pink blooms,
+leaf collars, ivory faces, terracotta bodies and dark root limbs. All poses are
+hand-plotted in `tools/character_art.py`; no pixels from the retired game sheets
+are used in the active atlases.
 
-| Character | Source sheet |
+| Character | Design |
 | --- | --- |
-| Main hero | `9.png` |
-| Allied worker | `4.png` |
-| Blade | `8.png` |
-| Shield | `12.png` |
-| Spark | `7.png` |
-| Skeleton guard | `3.png` |
-| Ranged skeleton | `2.png` |
-| Enemy worker | `1.png` |
-| Dark Marshal | `6.png` |
+| Main hero | Pink blossom, emerald leaf collar, terracotta body, field blade |
+| Allied worker | Golden bud with a sprout and pickaxe |
+| Blade | Scarlet sunpetal and sword |
+| Shield | Blue bell and shield |
+| Spark | Violet star and lantern staff |
+| Guard | Thorn blossom with spear |
+| Archer | Midnight blossom with bow |
+| Enemy worker | Moss fungus with rake |
+| Dark Marshal | Pink blossom like the hero, with pulsing black fractures |
 
-`tools/sprite_sheets/frames.json` locates the untouched original poses. The
-importer removes background and ground markers and aligns the poses to the
-feet in transparent 64×64 cells. The runtime draws them with nearest-neighbor
-sampling.
+Each land atlas uses five 64×64 directional rows with idle, six walking and six
+attack frames. The hero, Blade, Shield and Spark also have six spin frames.
+Each swimming atlas uses five 32×32 rows with a floating pose and six strokes.
+The right-facing directions use the existing mirrored poses. The Dark Marshal's
+fractures are an independent recorded layer rendered on land and in water.
 
-Each of the five direction rows has the original idle and six walking frames,
-followed by six attack frames. Diagonal and side frames are mirrored for
-rightward movement. The ranged skeleton's sheet supplies four attack directions,
-so the side attack also covers its adjacent front diagonal. The hero, Blade,
-Shield and Spark have a sixth row with their six original spin frames.
+The 18 compressed SQLite projects in `art/characters/` retain every ordered MCP
+operation, snapshot, frame and animation. They may be decompressed into the MCP
+workspace to reopen the editable projects. The files are development sources;
+the game build copies only the runtime atlases and building sprites.
 
-With Pillow installed, run `python3 tools/import_sprite_sheets.py` to rebuild the
-atlases. Add `--check` to compare the installed atlas pixels with the source
-sheets. CTest checks the packaged hero sequences and renders the swimmer for
-shore collision checks.
+From the repository root, draw a fresh collection with a new run suffix using
+`uv run --project pixel-art-mcp python -B tools/draw_original_characters.py --run plant-v2 --sources /path/to/experiment`.
+The recorded drawing archives can be exported using only Python:
+
+```sh
+python3 -B tools/export_original_characters.py
+python3 -B tools/export_original_characters.py --check
+```
+
+The check validates the complete set of 924 poses, palette, timing clips, anchors,
+crack alignment, distinct motion poses and exact packaged atlas pixels. The
+first flower-style collections use a new source design based on the provided
+visual style reference. Keep the provenance records for release review.
 
 ## Swimming and terrain
 
-All nine characters have hand-drawn 32×32 swimming sprites in
-`assets/swim_sprites.png`. Each has one floating pose and six strokes per
-direction. The faces and helmets reuse pixels from each character's source
-sheet, and the body and arm strokes use hand-plotted pixels in the same colors.
-With Pillow installed, use `python3 -B tools/draw_swim_sprites.py` to export
-the atlas and add `--check` to verify it.
+All nine characters have original 32×32 swimming sprites in
+`assets/swim_sprites.png`. Their blooms and leaf collars use the new on-grid
+head designs. The body and arm strokes are hand-plotted as separate poses.
 
 Water routes slow heroes, allied units and enemies in the playable world and
 the strategy scene. The hero's shore transitions switch between the original

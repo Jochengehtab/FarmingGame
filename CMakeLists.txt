@@ -175,11 +175,19 @@ endif()
 
 # Define the source assets directory
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+set(GAME_ASSETS
+        "${ASSETS_DIR}/camp_buildings.png"
+        "${ASSETS_DIR}/hero_sprites.png"
+        "${ASSETS_DIR}/camp_unit_sprites.png"
+        "${ASSETS_DIR}/swim_sprites.png"
+        "${ASSETS_DIR}/marshal_cracks.png"
+        "${ASSETS_DIR}/marshal_swim_cracks.png"
+)
 
 if(APPLE)
     # macOS/iOS: Gather all files and register them as Apple Bundle resources.
     # This automatically packages them inside FarmingGame.app/Contents/Resources/
-    file(GLOB_RECURSE APPLE_RESOURCES "${ASSETS_DIR}/*")
+    set(APPLE_RESOURCES ${GAME_ASSETS})
 
     # Associate resources with the binary
     target_sources(FarmingGame PRIVATE ${APPLE_RESOURCES})
@@ -199,14 +207,14 @@ if(APPLE)
     endforeach()
 
 elseif(WIN32 OR LINUX)
-    file(GLOB_RECURSE GAME_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/*")
     set(asset_stamp "${CMAKE_CURRENT_BINARY_DIR}/assets-$<CONFIG>.stamp")
     add_custom_command(OUTPUT "${asset_stamp}"
-            COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${ASSETS_DIR}"
-            "$<TARGET_FILE_DIR:FarmingGame>/assets"
+            COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:FarmingGame>/assets"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:FarmingGame>/assets"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${GAME_ASSETS} "$<TARGET_FILE_DIR:FarmingGame>/assets"
             COMMAND ${CMAKE_COMMAND} -E touch "${asset_stamp}"
-            DEPENDS ${GAME_ASSETS}
+            DEPENDS ${GAME_ASSETS} "${CMAKE_CURRENT_LIST_FILE}"
             COMMENT "Deploying assets to build output directory..."
             VERBATIM
     )
@@ -233,8 +241,9 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             add_dependencies(${target} FarmingGameAssets)
         else()
             add_custom_command(TARGET ${target} POST_BUILD
-                    COMMAND ${CMAKE_COMMAND} -E copy_directory
-                    "${ASSETS_DIR}" "$<TARGET_FILE_DIR:${target}>/assets"
+                    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${target}>/assets"
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${GAME_ASSETS} "$<TARGET_FILE_DIR:${target}>/assets"
             )
         endif()
     endforeach()
@@ -247,7 +256,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME character_pixel_source
-                COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_character_sprites.py" --check)
+                COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_original_characters.py" --check)
         add_test(NAME capture_camera
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/capture_camera_test.py" "$<TARGET_FILE:FarmingGame>")
     endif()

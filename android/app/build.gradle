@@ -58,8 +58,9 @@ android {
 }
 
 // Modern Gradle task to copy assets without causing directory conflicts
-tasks.register('copyGameAssets', Copy) {
+tasks.register('copyGameAssets', Sync) {
     from '../../assets'
+    include 'camp_buildings.png', 'hero_sprites.png', 'camp_unit_sprites.png', 'swim_sprites.png', 'marshal_cracks.png', 'marshal_swim_cracks.png'
     into 'src/main/assets/assets'
 }
 
