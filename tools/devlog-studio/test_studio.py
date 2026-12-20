@@ -136,6 +136,7 @@ class StudioTests(unittest.TestCase):
         self.assertGreater(voice.vowel_duration("Ahhhhhhhhh!"), 2)
         self.assertEqual(voice.script("[scream]", "dia"), "[S1] (screams)")
         self.assertEqual(voice.script("Hey! [chuckle]", "drama"), "<|speaker:0|> Hey! [chuckles]")
+        self.assertEqual(voice.script("<|speaker:1|> Hey!", "drama"), "<|speaker:0|> Hey!")
         self.assertTrue(voice.standalone_scream(voice.script("[scream]", "drama")))
         self.assertTrue(voice.standalone_scream("[S1] (screams)"))
         self.assertFalse(voice.standalone_scream("Wait! [scream]"))

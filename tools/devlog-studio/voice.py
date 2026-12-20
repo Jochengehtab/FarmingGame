@@ -60,7 +60,8 @@ def installing(engine):
     try:
         marker = RUNTIME / f"{engine}-install.pid"
         if engine == "drama" and not marker.exists() and not drama.model_ready():
-            marker = RUNTIME / "drama-3-gguf-download.pid"
+            marker = RUNTIME / ("drama-3-reference-download.pid" if (drama.MODEL / "drama-3-Q4_K_M.gguf").is_file()
+                                else "drama-3-gguf-download.pid")
         pid = int(marker.read_text(encoding="ascii"))
         if os.name == "nt":
             kernel = ctypes.windll.kernel32
@@ -100,7 +101,7 @@ def install_runtime(engine, run, cancel, progress):
             if not python.is_file():
                 run([sys.executable, "-m", "venv", python.parent.parent], DIRECTORY, cancel)
             run([python, "-m", "pip", "install", "huggingface_hub>=0.34,<1"], DIRECTORY, cancel)
-            progress(1, 3, "Drama 3 Q4_K_M wird heruntergeladen (23,5 GB)")
+            progress(1, 3, "Drama 3 und Referenz-Encoder werden heruntergeladen (22,7 GB)")
             run([python, WORKER, "--download", engine], DIRECTORY, cancel)
         progress(3, 3, "Lokale Stimme ist bereit")
         return
@@ -141,7 +142,8 @@ def script(text, engine="chatterbox"):
     elif engine == "drama":
         for tag, replacement in DRAMA_TAGS.items():
             text = text.replace(tag, replacement)
-        if text and not text.startswith("<|speaker:"):
+        text = re.sub(r"<\|speaker:\d+\|>\s*", "", text).strip()
+        if text:
             text = "<|speaker:0|> " + text
     return text
 
@@ -205,7 +207,7 @@ def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
         if engine == "dia" and "[shush]" in text:
             raise ValueError("Psst wird von Chatterbox unterstützt.")
         revision = {"dia": DIA_REVISION, "drama": drama.MODEL_REVISION}.get(engine, MODEL_REVISION)
-        version = {"dia": 5, "drama": drama.RELEASE}.get(engine, 2)
+        version = {"dia": 5, "drama": [drama.RELEASE, drama.REFERENCE_MODEL_REVISION, drama.REFERENCE_SHA]}.get(engine, 2)
         parameters = [revision, version, seed, text]
         if delivery == "natural":
             parameters.append(delivery)

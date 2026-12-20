@@ -127,14 +127,18 @@ Voiceover umschalten.
   Dia interpretiert zusätzlich `(screams)` und Dialoge mit `[S1]` und `[S2]`.
   [Modellkarte und Lizenz](https://huggingface.co/nari-labs/Dia-1.6B-0626).
 - **Fish Audio Drama 3** (35B, davon ca. 3B aktiv pro Token) verwendet
-  Q4_K_M-GGUF und den BF16-Audio-Decoder (zusammen 23,5 GB) mit llama.cpp.
+  Q4_K_M-GGUF und einen Q8-Audio-Encoder/Decoder (zusammen 22,7 GB) mit llama.cpp.
   Unter Windows wird die CUDA-Laufzeit eingerichtet; ein Teil der
   Expertengewichte verbleibt im Arbeitsspeicher. Für die RTX 4070 SUPER
   sind 12 GB VRAM und 32 GB RAM vorgesehen. Drama 3 versteht Reaktionen
-  wie `[laughs]`, `[sighs]` und `[screams]`. Die Fish Audio Community
+  wie `[laughs]`, `[sighs]` und `[screams]`. Für alle Sprechtexte wird
+  dieselbe männliche, synthetische Kokoro-Referenzstimme (Michael) verwendet.
+  Die Fish Audio Community
   License gestattet kommerzielle Nutzung unter 500.000 USD Gesamtjahresumsatz
   und weiteren Lizenzbedingungen.
   [GGUF-Modell](https://huggingface.co/ggml-org/drama-3-GGUF),
+  [Referenz-Encoder](https://huggingface.co/vladshup/drama3-apex-gguf),
+  [Kokoro-Referenz](https://huggingface.co/onnx-community/Kokoro-82M-ONNX),
   [Lizenz](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE).
 
 `he he he` erzeugt einen Kicherlaut. Ein langes `Ahhhhhhhhh!` wird als

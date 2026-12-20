@@ -16,7 +16,15 @@ MODEL = RUNTIME / "drama-3-gguf"
 TOOLS = RUNTIME / "drama-llama"
 MODEL_ID = "ggml-org/drama-3-GGUF"
 MODEL_REVISION = "b11e7887a6cca16f1aa06a2555ece8ad38dad37f"
-MODEL_FILES = {"drama-3-Q4_K_M.gguf": 20556053760, "mmproj-drama-3-BF16.gguf": 2942644160}
+MODEL_FILES = {"drama-3-Q4_K_M.gguf": 20556053760}
+REFERENCE_MODEL_ID = "vladshup/drama3-apex-gguf"
+REFERENCE_MODEL_REVISION = "3bcd4c21070c50ba8cf71384b9d5eb145af0651c"
+PROJECTION = "mmproj-drama3-q8_0.gguf"
+PROJECTION_SIZE = 2171976224
+REFERENCE = MODEL / "male-reference.wav"
+REFERENCE_URL = "https://cdn-uploads.huggingface.co/production/uploads/61b253b7ac5ecaae3d1efe0c/EPFciGtTU1YUXu8MAw7DX.wav"
+REFERENCE_SHA = "8fc730c805bccf6f29a0696f287998f3475df5d84fe6b7b4f398783736c59c5c"
+REFERENCE_TEXT = "Life is like a box of chocolates. You never know what you're gonna get."
 RELEASE = "b13549"
 ARCHIVES = {
     f"llama-{RELEASE}-bin-win-cuda-12.4-x64.zip": "beed47fb4fd5e3ed33f53905e8ec192765303f6ac2d5b6b4e04c650534996d4d",
@@ -33,11 +41,11 @@ def executable():
 
 def model_ready():
     return all((MODEL / name).is_file() and (MODEL / name).stat().st_size == size
-               for name, size in MODEL_FILES.items())
+               for name, size in {**MODEL_FILES, PROJECTION: PROJECTION_SIZE}.items())
 
 
 def ready():
-    return bool(executable()) and model_ready() and (
+    return bool(executable()) and model_ready() and REFERENCE.is_file() and REFERENCE.stat().st_size == 487244 and (
         os.name != "nt" or all((TOOLS / "bin" / name).is_file() for name in CUDA_DLLS))
 
 
@@ -85,6 +93,14 @@ def extract_runtime(path):
 
 
 def install_runtime():
+    MODEL.mkdir(parents=True, exist_ok=True)
+    if not REFERENCE.is_file() or sha256(REFERENCE) != REFERENCE_SHA:
+        temporary = REFERENCE.with_suffix(".tmp")
+        with urllib.request.urlopen(REFERENCE_URL, timeout=60) as source, temporary.open("wb") as target:
+            shutil.copyfileobj(source, target)
+        if sha256(temporary) != REFERENCE_SHA:
+            raise RuntimeError("Die Prüfsumme der männlichen Referenzstimme stimmt nicht.")
+        temporary.replace(REFERENCE)
     if os.name != "nt":
         if not executable():
             raise RuntimeError("Bitte eine aktuelle llama.cpp-Version mit llama-tts und Drama-3-Unterstützung installieren.")
@@ -138,7 +154,8 @@ def arguments(text, seed, output, frames=1800, cpu_experts=33):
     # Keep most routed experts of the 35B MoE in system RAM. The attention
     # layers, remaining experts and audio codec can use a 12 GB NVIDIA GPU.
     return [executable(), "-m", MODEL / "drama-3-Q4_K_M.gguf",
-            "-mm", MODEL / "mmproj-drama-3-BF16.gguf", "-p", text, "--seed", seed,
+            "-mm", MODEL / PROJECTION, "--tts-speaker-file", REFERENCE,
+            "--tts-speaker-text", REFERENCE_TEXT, "-p", text, "--seed", seed,
             "-ngl", "all", "--n-cpu-moe", cpu_experts, "-c", 2048, "-b", 128, "-ub", 128,
             "-t", min(12, os.cpu_count() or 1), "-n", frames, "--output", output]
 

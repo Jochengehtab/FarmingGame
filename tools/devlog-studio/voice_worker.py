@@ -18,6 +18,8 @@ def download(engine):
         import drama
         snapshot_download(drama.MODEL_ID, revision=drama.MODEL_REVISION, local_dir=drama.MODEL,
                           allow_patterns=[*drama.MODEL_FILES, "README.md", ".src_sha"], max_workers=2)
+        hf_hub_download(drama.REFERENCE_MODEL_ID, drama.PROJECTION, revision=drama.REFERENCE_MODEL_REVISION,
+                        local_dir=drama.MODEL)
         hf_hub_download("fishaudio/drama-3", "LICENSE", local_dir=drama.MODEL)
     elif engine == "dia":
         for repo, revision, folder in (("nari-labs/Dia-1.6B-0626", voice.DIA_REVISION, "dia"),
