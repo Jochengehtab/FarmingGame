@@ -86,6 +86,17 @@ eine Dauer. Die explizite Sprechdauer überschreibt diesen Wert. Zur Streckung
 bleibt die Tonhöhe erhalten. Ein neuer Seed variiert die Darbietung, und die
 Vorschau lässt sich vor dem Export beliebig prüfen.
 
+„Meme-Übersteuerung“ ist pro Szene einstellbar. Bei 0 % klingt die Stimme
+wie gewohnt, „Meme“ (65 %) erzeugt den übersteuerten TikTok-Mikrofonklang
+und „Extrem“ (100 %) verstärkt den Effekt. Bass, schnelle Kompression und
+absichtliches Clipping werden lokal berechnet. Ein begrenzter Ausgangspegel
+hält die Verzerrung auch im Video kontrollierbar. Der Effekt wird auf die
+bereits generierte Stimme angewendet und ist mit beiden Modellen kombinierbar.
+Für einen überzeichneten Schrei in Dia `[scream]` eingeben, den Regler einstellen
+und „Stimme anhören“ wählen. Ein alleinstehender Schrei dauert automatisch
+bis zu 2,5 Sekunden. Die gewünschte Sprechdauer kann ihn verlängern.
+Der FFmpeg-Build muss `asoftclip` unterstützen.
+
 Für die Sprachmodelle eignet sich Python 3.10–3.13. Die Inferenz läuft
 vollständig lokal in getrennten Python-Umgebungen. Die
 heruntergeladenen Modellgewichte und der Cache liegen in `voice-runtime/`

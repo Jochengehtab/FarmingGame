@@ -402,6 +402,24 @@ def tempo_filters(factor):
     return filters
 
 
+def meme_voice_filters(intensity):
+    if not intensity:
+        return []
+    strength = intensity / 100
+    # Drive a compressed, bass-heavy voice into a hard clipper, then tame
+    # its output level so the distortion remains audible in the final mix.
+    return ["aresample=48000", "aformat=sample_fmts=fltp",
+            f"bass=f=160:g={11 * strength:.3f}",
+            f"equalizer=f=1800:t=o:w=2:g={3 * strength:.3f}",
+            f"acompressor=threshold=0.15:ratio={1 + 11 * strength:.3f}:attack=2:release=65:makeup={1 + 1.5 * strength:.3f}",
+            f"volume={1 + 17 * strength ** 2:.3f}",
+            "asoftclip=type=hard:threshold=0.75:oversample=2",
+            "highpass=f=55",
+            f"lowpass=f={16000 - 8500 * strength:.0f}",
+            f"loudnorm=I={-16 + 4 * strength:.2f}:LRA=7:TP=-3",
+            "aresample=48000", "alimiter=limit=0.78:level=0:latency=1"]
+
+
 def vowel_region(path):
     """Keep the longest voiced part of a standalone exclamation."""
     with wave.open(str(path), "rb") as audio:
@@ -430,18 +448,25 @@ def vowel_region(path):
 def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
     trimmed = work / "voice-trimmed.wav"
     silence = "silenceremove=start_periods=1:start_duration=0.015:start_threshold=-48dB"
-    run_process([ffmpeg, "-y", "-i", source, "-af", f"{silence},areverse,{silence},areverse",
+    scream = voice.standalone_scream(scene.get("voice", ""))
+    # Subsonic offsets should not consume the clipper's available headroom.
+    clean = "highpass=f=55," if scream or scene.get("voice_meme", 0) else ""
+    run_process([ffmpeg, "-y", "-i", source, "-af", f"{clean}{silence},areverse,{silence},areverse",
                  "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", trimmed], work, cancel)
     duration = wav_duration(trimmed)
     if duration < 0.08:
         raise ValueError("Die generierte Stimme war zu leise oder leer. Bitte einen anderen Seed testen.")
     filters = []
     vowel = voice.vowel_duration(scene.get("voice", ""))
-    if vowel:
+    hold = float(scene.get("voice_hold", 0))
+    if vowel or scream:
         start, end = vowel_region(trimmed)
+        if scream:
+            # Keep one reaction at a natural speed before lengthening it.
+            end = min(end, start + (hold or 2.5))
         duration = end - start
         filters += [f"atrim=start={start:.6f}:end={end:.6f}", "asetpts=PTS-STARTPTS"]
-    target = float(scene.get("voice_hold", 0)) or max(duration, vowel)
+    target = hold or max(duration, vowel)
     if fit_scene:
         available = scene["seconds"] - 0.08
         if target > available:
@@ -452,11 +477,13 @@ def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
     if abs(target - duration) > 0.01:
         available_filters = subprocess.check_output([ffmpeg, "-hide_banner", "-filters"], stderr=subprocess.STDOUT,
                                                     text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        if vowel and re.search(r"\brubberband\b", available_filters):
+        if (vowel or scream) and re.search(r"\brubberband\b", available_filters):
             filters.append(f"rubberband=tempo={duration / target:.8f}:transients=smooth:detector=soft:formant=preserved")
         else:
             filters += tempo_filters(duration / target)
-    filters += ["loudnorm=I=-16:LRA=11:TP=-2", "afade=t=in:st=0:d=0.015",
+    filters.append("loudnorm=I=-16:LRA=11:TP=-2")
+    filters += meme_voice_filters(scene.get("voice_meme", 0))
+    filters += ["afade=t=in:st=0:d=0.015",
                 f"afade=t=out:st={max(0, target - 0.045):.6f}:d=0.045",
                 "aresample=48000", f"apad=whole_len={round(target * 48000)}", f"atrim=end_sample={round(target * 48000)}"]
     run_process([ffmpeg, "-y", "-i", trimmed, "-af", ",".join(filters), "-ar", "48000", "-ac", "2",
@@ -499,10 +526,11 @@ def render_audio(project, output, ffmpeg, work, cancel, progress, only_index=Non
         track.writeframesraw(bytes((video_duration(project) * rate - cursor) * 4))
     soundtrack = work / "background-music.wav"
     if render_music(project, soundtrack, cancel):
+        limit = "0.88:level=0" if any(scene.get("voice_meme", 0) for _, scene in scenes) else "0.95"
         run_process([ffmpeg, "-y", "-i", soundtrack, "-i", narration, "-filter_complex",
                      "[1:a]asplit=2[side][speech];[0:a]volume=0.65[music];"
                      "[music][side]sidechaincompress=threshold=0.025:ratio=8:attack=10:release=250[duck];"
-                     "[duck][speech]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95:latency=1,"
+                     f"[duck][speech]amix=inputs=2:duration=longest:normalize=0,alimiter=limit={limit}:latency=1,"
                      f"apad=whole_len={video_duration(project) * rate},atrim=end_sample={video_duration(project) * rate}",
                      "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", output], work, cancel)
     else:

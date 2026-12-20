@@ -90,11 +90,53 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(voice.script("Ahhhhhhhhh!"), "Aaaaaaaaah!")
         self.assertGreater(voice.vowel_duration("Ahhhhhhhhh!"), 2)
         self.assertEqual(voice.script("[scream]", "dia"), "[S1] (screams)")
+        self.assertTrue(voice.standalone_scream("[S1] (screams)"))
+        self.assertFalse(voice.standalone_scream("Wait! [scream]"))
         project = studio.new_project()
         studio.validate(project)
         project["scenes"][0]["voice_hold"] = -1
         with self.assertRaises(ValueError):
             studio.validate(project)
+        project["scenes"][0]["voice_hold"] = 0
+        project["scenes"][0]["voice_meme"] = 101
+        with self.assertRaises(ValueError):
+            studio.validate(project)
+
+    def test_meme_voice_distortion(self):
+        try:
+            ffmpeg = studio.find_ffmpeg()
+        except ValueError:
+            self.skipTest("FFmpeg nicht verfügbar")
+        cancel = threading.Event()
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            source = work / "generated.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+                audio.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(i * 2 * math.pi * 220 / 24000)))
+                                           for i in range(24000)))
+            scene = {"id": "jump", "seconds": 3, "voice": "Test", "voice_hold": 1}
+            original = work / "original.wav"
+            studio.prepare_voice(source, original, scene, ffmpeg, work, cancel)
+            for intensity in (0, 65, 100):
+                output = work / f"meme-{intensity}.wav"
+                studio.prepare_voice(source, output, dict(scene, voice_meme=intensity), ffmpeg, work, cancel)
+                self.assertEqual(studio.wav_duration(output), 1)
+                if intensity == 0:
+                    self.assertEqual(output.read_bytes(), original.read_bytes())
+                else:
+                    with wave.open(str(output), "rb") as audio:
+                        audio.setpos(12000)
+                        samples = struct.unpack("<48000h", audio.readframes(24000))[::2]
+                    self.assertLessEqual(max(map(abs, samples)), 26000)
+                    # The hard clipper generates a third harmonic of the
+                    # test tone, which a mere increase in volume would not.
+                    def amplitude(frequency):
+                        angle = 2 * math.pi * frequency / 48000
+                        return math.hypot(sum(sample * math.sin(i * angle) for i, sample in enumerate(samples)),
+                                          sum(sample * math.cos(i * angle) for i, sample in enumerate(samples)))
+                    harmonic, fundamental = amplitude(660), amplitude(220)
+                    self.assertGreater(harmonic / max(fundamental, 1), 0.05)
 
     def test_voice_timing_and_music_mix(self):
         try:
@@ -123,6 +165,7 @@ class StudioTests(unittest.TestCase):
                     self.assertNotEqual(audio.readframes(48000), bytes(48000 * 4))
                 self.assertAlmostEqual(studio.wav_duration(work / "voice-1.wav"), 2.5, places=2)
                 project["music_style"] = "cozy"
+                project["scenes"][1]["voice_meme"] = 65
                 studio.render_audio(project, output, ffmpeg, work, cancel, lambda *_: None)
                 self.assertAlmostEqual(studio.wav_duration(output), 6, places=2)
 

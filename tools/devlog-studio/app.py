@@ -45,6 +45,7 @@ class App:
         self.voice_seed = tk.StringVar()
         self.voice_scene = tk.StringVar()
         self.voice_hold = tk.StringVar()
+        self.voice_meme = tk.IntVar(value=0)
         self.voice_status = tk.StringVar()
         self.voice_emotion = tk.StringVar(value="Lachen")
         self.length = tk.StringVar()
@@ -110,6 +111,16 @@ class App:
                                  values=[*voice.TAGS, "Schrei (Dia)"])).pack(side="left", fill="x", expand=True)
         self.button(row, "Emotion einfügen", self.insert_emotion)
         self.field(script_box, "Gewünschte Sprechdauer in Sekunden (0 = automatisch)", self.voice_hold)
+        row = ttk.Frame(script_box)
+        row.pack(fill="x", pady=3)
+        ttk.Label(row, text="Meme-Übersteuerung").pack(side="left", padx=(0, 8))
+        self.button(row, "Extrem", lambda: self.voice_meme.set(100))
+        self.button(row, "Meme", lambda: self.voice_meme.set(65))
+        self.button(row, "Aus", lambda: self.voice_meme.set(0))
+        ttk.Label(row, text="%").pack(side="right")
+        ttk.Label(row, textvariable=self.voice_meme, width=3).pack(side="right")
+        self.control(ttk.Scale(row, from_=0, to=100, variable=self.voice_meme,
+                               command=lambda value: self.voice_meme.set(round(float(value))))).pack(side="left", fill="x", expand=True)
         ttk.Label(script_box, text="Beispiel: Ahhhhhhh! · he he he · Wait, what?! [gasp]. "
                   "Die Dauer wird bei Bedarf mit erhaltener Tonhöhe angepasst. Dia unterstützt zusätzlich Schreie.",
                   wraplength=850).pack(anchor="w", pady=3)
@@ -272,7 +283,7 @@ class App:
             hold = float(self.voice_hold.get())
             if not 0 <= hold <= 30:
                 raise ValueError("Die Sprechdauer muss zwischen 0 und 30 Sekunden liegen.")
-            scene.update(voice=self.voice_text.get("1.0", "end-1c"), voice_hold=hold)
+            scene.update(voice=self.voice_text.get("1.0", "end-1c"), voice_hold=hold, voice_meme=self.voice_meme.get())
         try:
             seed = int(self.music_seed.get())
         except ValueError:
@@ -325,6 +336,7 @@ class App:
         self.caption.delete("1.0", "end")
         self.voice_text.delete("1.0", "end")
         self.voice_hold.set("0")
+        self.voice_meme.set(0)
         self.voice_scene.set("")
         if self.selected is not None:
             self.scene_list.selection_set(index)
@@ -334,6 +346,7 @@ class App:
             self.duration.set(str(scene["seconds"]))
             self.voice_text.insert("1.0", scene.get("voice", ""))
             self.voice_hold.set(str(scene.get("voice_hold", 0)))
+            self.voice_meme.set(scene.get("voice_meme", 0))
         self.update_length()
 
     def select_scene(self, _event):

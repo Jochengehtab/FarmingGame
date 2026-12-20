@@ -123,6 +123,10 @@ def vowel_duration(text):
     return 0
 
 
+def standalone_scream(text):
+    return bool(re.fullmatch(r"(?:\[S[12]\]\s*)?(?:\[scream\]|\(screams\))[!?.]*", text.strip(), flags=re.I))
+
+
 def validate(project):
     if not isinstance(project.get("voice_enabled", False), bool) or project.get("voice_engine", "chatterbox") not in ENGINES:
         raise ValueError("Ungültige Voiceover-Einstellung.")
@@ -136,6 +140,9 @@ def validate(project):
         hold = scene.get("voice_hold", 0)
         if type(hold) not in (int, float) or not 0 <= hold <= 30:
             raise ValueError("Die gewünschte Sprechdauer muss zwischen 0 und 30 Sekunden liegen.")
+        meme = scene.get("voice_meme", 0)
+        if type(meme) is not int or not 0 <= meme <= 100:
+            raise ValueError("Die Meme-Übersteuerung muss zwischen 0 und 100 Prozent liegen.")
 
 
 def generate(scenes, seed, engine, work, run, cancel):
@@ -155,7 +162,8 @@ def generate(scenes, seed, engine, work, run, cancel):
         if engine == "dia" and "[shush]" in text:
             raise ValueError("Psst wird von Chatterbox unterstützt.")
         revision = DIA_REVISION if engine == "dia" else MODEL_REVISION
-        key = hashlib.sha256(json.dumps([revision, 2, seed, text], ensure_ascii=False).encode()).hexdigest()
+        version = 4 if engine == "dia" and standalone_scream(text) else 2
+        key = hashlib.sha256(json.dumps([revision, version, seed, text], ensure_ascii=False).encode()).hexdigest()
         path = cache / f"{key}.wav"
         outputs[index] = path
         if not path.is_file() and key not in jobs:

@@ -123,7 +123,10 @@ class Dia:
         self.torch.manual_seed(seed)
         with self.torch.inference_mode():
             inputs = self.processor(text=[text], padding=True, return_tensors="pt").to("cuda")
-            tokens = self.model.generate(**inputs, max_new_tokens=2800)
+            # Dia can continue a reaction as a conversation. A short
+            # audio-token budget is enough for a single scream.
+            max_tokens = 350 if voice.standalone_scream(text) else 2800
+            tokens = self.model.generate(**inputs, max_new_tokens=max_tokens)
             audio = self.processor.batch_decode(tokens)
             self.processor.save_audio(audio, output)
 
