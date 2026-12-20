@@ -117,14 +117,15 @@ def build(sources):
     swim=[["_"]*(7*32) for _ in range(45*32)]
     marshal_land=[["_"]*(13*64) for _ in range(6*64)]
     marshal_swim=[["_"]*(7*32) for _ in range(5*32)]
-    palette=None
+    palette={}
     count=0
     for i,role in enumerate(ROLES):
         for profile in ("land","swim"):
             frames,current_palette,overlays=poses_for(load_project(sources/f"{role}-{profile}.sqlite3.gz"),role,profile)
-            if palette is not None and current_palette!=palette:
-                raise ValueError(f"{role}/{profile}: palette differs from shared collection")
-            palette=current_palette
+            for key, color in current_palette.items():
+                if key in palette and palette[key] != color:
+                    raise ValueError(f"{role}/{profile}: shared color {key} differs")
+                palette[key] = color
             count+=len(frames)
             if profile=="swim":
                 place(swim,frames,32,0,i*5)

@@ -8,7 +8,7 @@ are used in the active atlases.
 
 | Character | Design |
 | --- | --- |
-| Main hero | Pink blossom, emerald leaf collar, terracotta body, field blade |
+| Main hero | Reference-style pink cap, opaque white face, bright leaf border, tan body and long black root limbs |
 | Allied worker | Golden bud with a sprout and pickaxe |
 | Blade | Scarlet sunpetal and sword |
 | Shield | Blue bell and shield |
@@ -16,7 +16,7 @@ are used in the active atlases.
 | Guard | Thorn blossom with spear |
 | Archer | Midnight blossom with bow |
 | Enemy worker | Moss fungus with rake |
-| Dark Marshal | Pink blossom like the hero, with pulsing black fractures |
+| Dark Marshal | Same reference-style silhouette, a small red mark on the cap and three pulsing black fractures |
 
 Each land atlas uses five 64×64 directional rows with idle, six walking and six
 attack frames. The hero, Blade, Shield and Spark also have six spin frames.

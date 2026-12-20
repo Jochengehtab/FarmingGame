@@ -25,6 +25,16 @@ PALETTE = {
     "moss0": "#3e5324", "moss": "#7b9637", "moss2": "#b2c95a", "moss3": "#e4f29a",
     "slate0": "#343046", "slate": "#67617d", "slate2": "#aca3b6",
     "crack": "#08070d", "crackEdge": "#652257", "ember": "#ff763e", "mana": "#a8ffe1",
+    # The two heroes retain the softer pink, vivid leaf and clay ramps of
+    # the user's 32-pixel reference.
+    "heroRose0": "#9f2d57", "heroRose": "#c23468", "heroRose2": "#ee7eaa",
+    "heroRose3": "#f992b8", "heroRose4": "#fdd5e5",
+    "heroLeaf0": "#0d511c", "heroLeaf1": "#136a25", "heroLeaf2": "#228632",
+    "heroLeaf3": "#45a83c", "heroLeaf4": "#68c74d",
+    "heroWhite": "#fefefe", "heroIce": "#c8d7d9", "heroClay0": "#3f2313",
+    "heroClay1": "#8e4e2d", "heroClay2": "#ae6840", "heroClay3": "#d38d59",
+    "heroClay4": "#e6aa71", "heroStem0": "#0d0d0d", "heroStem1": "#272727",
+    "heroStem2": "#515151", "heroRage": "#e52027",
 }
 
 
@@ -327,24 +337,9 @@ def arm(shoulder,hand,far=False):
             line("ink",(hx-1,hy),(hx+1,hy)),pixel("shadow",hx,hy)]
 
 
-def cracks(direction,bob=0,swim=False):
-    # Branches are explicitly drawn inside the magenta bloom, pale face and
-    # planter. The exporter checks that none of these pixels float outside it.
-    cap = [line("crack",(17,2),(16,3),(18,5),(17,7)),
-           line("crack",(18,5),(20,4)),pixel("crackEdge",18,6),pixel("crackEdge",16,2)]
-    if direction in (1,2):
-        face=[line("crack",(12,11),(14,12),(13,14)),pixel("crackEdge",14,13)]
-    elif direction==0:
-        face=[line("crack",(18,11),(17,12),(18,14)),pixel("crackEdge",19,13)]
-    else:
-        face=[line("crack",(16,11),(15,13),(17,14)),pixel("crackEdge",16,13)]
-    if swim:
-        return transform(cap+face,dy=8+bob)+[line("crack",(16,22),(18,23),(17,25)),pixel("crackEdge",18,24)]
-    pot=[line("crack",(16,18),(14,19),(15,21)),line("crack",(14,19),(12,19)),pixel("crackEdge",16,20)]
-    return transform(cap+face+pot,dy=bob)
-
-
 def land_pose(design, direction, clip, phase=0, mirror=False):
+    if design.name in ("hero", "marshal"):
+        return original_hero_land(design,direction,clip,phase,mirror)
     if clip=="walk":
         farleg,nearleg,bob=WALK[direction][phase]
         farhand,nearhand=SWING[direction][phase]
@@ -371,11 +366,12 @@ def land_pose(design, direction, clip, phase=0, mirror=False):
     if direction<3: front+=held
     front+=[pixel("shadow",nearhand[0],nearhand[1])]
     layers=[("base",base),("head",head(design,direction,bob)),("foreground",front)]
-    if design.name=="marshal": layers.append(("cracks",cracks(direction,bob)))
     return [(layer,transform(ops,16,28,mirror)) for layer,ops in layers]
 
 
 def swim_pose(design,direction,phase):
+    if design.name in ("hero", "marshal"):
+        return original_hero_swim(design,direction,phase)
     left,right=SWIM_HANDS[direction][phase]
     bob=(0,-1,0,1,0,-1,0)[phase]
     c0,c,c2=("pot0","pot","pot2") if design.name in ("hero","marshal","worker","blade") else ("slate0","slate","slate2")
@@ -386,5 +382,138 @@ def swim_pose(design,direction,phase):
     base+=arm((10,23),left,True)
     front=arm((21,23),right)
     layers=[("base",base),("head",transform(head(design,direction),dy=8+bob)),("foreground",front)]
-    if design.name=="marshal": layers.append(("cracks",cracks(direction,bob,True)))
+    return layers
+
+# The hero pair uses a separate, more faithful set of on-grid silhouettes.
+# Coordinates are authored facing right and mirrored for the engine's left rows.
+# The pink cap deliberately retains the large white highlight, and the face
+# stays a solid ivory shape within the green leaf frame.
+def original_hero_head(direction, evil=False, bob=0):
+    side = direction in (1, 2, 3)
+    rear = direction >= 3
+    d = [
+        poly("heroRose0", (14,0),(19,0),(22,2),(23,3),(23,8),(21,10),(12,9),(12,5),(13,3)),
+        poly("heroRose", (14,1),(19,0),(21,2),(22,4),(22,8),(20,9),(13,8),(13,5)),
+        poly("heroRose2", (15,1),(20,1),(21,3),(21,7),(19,8),(14,7),(14,4)),
+        poly("heroRose3", (15,2),(20,2),(21,4),(20,7),(15,7),(15,4)),
+        line("heroRose4", (15,2),(20,2)),
+    ]
+    if not rear:
+        d += [poly("heroWhite", (16,3),(19,3),(20,4),(20,8),(15,8),(15,5)),
+              pixel("heroRose4",15,3)]
+    else:
+        d += [line("heroRose4",(15,3),(18,3),(20,4)),line("heroRose",(19,5),(21,6),(21,8))]
+    cap_end = len(d)
+    if side:
+        d += [poly("heroLeaf0",(9,6),(13,6),(13,7),(18,7),(18,8),(23,8),(23,9),(26,9),(26,12),(24,12),(24,14),(22,15),(21,17),(12,17),(11,15),(10,15),(10,10),(8,10),(8,8)),
+              poly("heroIce",(11,10),(20,10),(20,11),(23,11),(23,13),(21,15),(20,16),(12,16),(10,14),(10,11)),
+              poly("heroWhite",(12,10),(19,10),(19,11),(22,11),(22,13),(20,15),(13,16),(12,15),(11,14),(11,11)),
+              poly("heroLeaf2",(9,7),(13,7),(14,8),(19,8),(20,9),(24,9),(25,10),(25,11),(23,11),(22,10),(19,10),(18,9),(12,9),(10,10),(10,15),(9,14)),
+              line("heroLeaf3",(9,8),(12,8),(15,9),(19,9)),line("heroLeaf4",(10,8),(12,8),(13,9)),
+              line("heroLeaf3",(21,10),(24,10)),pixel("heroLeaf4",24,10),
+              line("heroLeaf1",(23,12),(23,14),(22,15))]
+        if rear:
+            d += [poly("heroLeaf1",(10,10),(14,10),(16,11),(21,11),(22,13),(20,16),(12,16),(10,14)),
+                  line("heroLeaf2",(12,11),(13,14),(17,15),(20,14)),line("heroLeaf3",(13,11),(16,12),(20,12))]
+    else:
+        # Front and rear views open the leaf collar across the white oval.
+        d += [poly("heroLeaf0",(8,8),(11,6),(14,7),(19,7),(21,6),(24,8),(26,9),(25,12),(23,12),(23,14),(21,17),(12,17),(10,15),(9,12),(7,11),(7,9)),
+              poly("heroIce",(11,10),(21,10),(23,12),(22,14),(20,16),(13,16),(10,14),(10,11)),
+              poly("heroWhite",(12,10),(20,10),(22,12),(21,14),(19,15),(13,15),(11,14),(11,11)),
+              poly("heroLeaf2",(8,9),(11,7),(14,8),(19,8),(21,7),(25,9),(25,10),(23,11),(20,9),(14,9),(11,10),(9,11)),
+              line("heroLeaf3",(9,9),(11,8),(14,9)),line("heroLeaf4",(10,8),(12,8)),line("heroLeaf3",(20,9),(23,9),(24,10))]
+        if rear:
+            d += [poly("heroLeaf1",(10,11),(13,10),(20,10),(23,11),(22,14),(20,16),(13,16),(10,14)),
+                  line("heroLeaf2",(12,11),(16,12),(21,11)),line("heroLeaf3",(14,11),(16,12),(18,11))]
+    # Keep the leaf band and ivory face high, with the longer bare root
+    # legs and broad tan torso visible in the reference.
+    d = d[:cap_end] + transform(d[cap_end:],dy=-2)
+    if evil and not rear:
+        # A tiny red mark in the cap, as in the marked-up reference image.
+        d += [line("heroRage",(16,3),(17,3)),pixel("heroRage",17,4)]
+    return transform(d,dy=bob,mirror=side)
+
+
+def original_hero_body(direction,bob=0):
+    d=[poly("heroClay0",(10,14),(14,13),(20,14),(22,16),(22,20),(20,22),(11,22),(8,20),(8,17),(9,16)),
+       poly("heroClay1",(10,15),(14,14),(20,15),(21,17),(21,20),(19,21),(11,21),(9,19),(9,17)),
+       poly("heroClay2",(11,15),(19,15),(20,17),(20,20),(16,21),(11,20),(10,19)),
+       poly("heroClay3",(12,16),(18,16),(20,17),(19,19),(16,20),(11,19),(11,17)),
+       poly("heroClay4",(12,16),(18,16),(19,17),(19,18),(16,19),(12,18)),
+       line("heroClay0",(10,14),(13,14)),line("heroClay2",(10,15),(16,15)),
+       line("heroClay1",(10,20),(12,21),(19,21)),pixel("heroClay3",10,18)]
+    if direction>=3:
+        d += [line("heroClay2",(13,16),(13,19),(15,20)),line("heroClay1",(18,16),(18,19))]
+    return transform(d,dy=bob-2,mirror=direction in (1,2,3))
+
+
+def original_hero_leg(pose,hip,bob,far,direction):
+    kx,ky,bx,by=pose
+    side=-1 if direction in (1,2,3) else 1
+    d=[poly("heroStem0",(hip-2,18+bob),(hip+1,18+bob),(kx+1,ky),(bx+1,by-1),(bx+side*2,by),(bx+side,by+1),(bx-2,by+1),(bx-2,by-1),(kx-1,ky),(hip-2,21+bob)),
+       line("heroStem1",(hip,20+bob),(kx,ky),(bx,by-1)),line("heroStem2",(kx,ky),(bx,by-1)),
+       line("heroStem1",(bx-1,by),(bx+side,by))]
+    return d
+
+
+def original_hero_arm(shoulder,hand,far=False):
+    sx,sy=shoulder; hx,hy=hand
+    ex,ey=(sx+hx)//2,(sy+hy)//2+1
+    return [poly("heroStem0",(sx-1,sy-1),(sx+1,sy-1),(ex+1,ey-1),(hx+1,hy-1),
+                 (hx+1,hy+1),(hx-1,hy+1),(ex-1,ey+1),(sx-1,sy+1)),
+            line("heroStem1",(sx,sy),(ex,ey),(hx,hy)),
+            line("heroStem2" if not far else "heroStem1",(sx,sy),(ex,ey)),pixel("heroStem1",hx+1,hy)]
+
+
+def original_hero_cracks(direction,bob=0,swim=False):
+    # Broad, clean fractures following the user's sketch: branching cap
+    # fracture and two separate slashes across the warm clay body.
+    cap=[line("crack",(21,2),(21,4),(20,5),(20,6),(19,8)),
+         line("crack",(21,4),(22,2)),pixel("crack",20,4)]
+    clay=[line("crack",(14,16),(13,17),(11,18)),
+          line("crack",(20,16),(19,17),(17,19),(16,20))]
+    mirror=direction in (1,2,3)
+    if swim:
+        return transform(cap,dy=8+bob,mirror=mirror)+transform([
+            line("crack",(13,23),(11,24)),line("crack",(20,23),(17,25))],mirror=mirror)
+    return transform(cap,dy=bob,mirror=mirror)+transform(clay,dy=bob-2,mirror=mirror)
+
+
+def original_hero_land(design,direction,clip,phase=0,mirror=False):
+    side=direction in (1,2,3)
+    if clip=="walk":
+        farleg,nearleg,bob=WALK[direction][phase]
+        farhand,nearhand=SWING[direction][phase]
+    elif clip=="attack":
+        nearhand,tip,bob=ATTACK[direction][phase]
+        farleg,nearleg,_=WALK[direction][(phase+2)%6]
+        farhand=(10,20) if not side else (20,19)
+    else:
+        # Reference pose: staggered black root legs and a free bent hand.
+        bob=0
+        farleg,nearleg=((21,23,22,25),(15,24,14,26)) if side else ((12,23,11,26),(19,23,19,26))
+        farhand,nearhand=((22,18),(5,19)) if side else ((8,19),(24,19))
+    base=original_hero_leg(farleg,20 if side else 13,bob,True,direction)+original_hero_leg(nearleg,14 if side else 19,bob,False,direction)
+    base+=original_hero_arm((20,15+bob) if side else (10,15+bob),farhand,True)
+    base+=original_hero_body(direction,bob)
+    foreground=original_hero_arm((11,15+bob) if side else (21,15+bob),nearhand)
+    if clip=="attack":
+        # The blade is drawn during attacks, leaving the original unarmed
+        # reference silhouette clearly visible when walking or standing.
+        foreground+=blade(nearhand,(tip[0],min(tip[1],20)),field=True)
+    layers=[("base",base),("head",original_hero_head(direction,design.evil,bob)),("foreground",foreground)]
+    if design.evil: layers.append(("cracks",original_hero_cracks(direction,bob)))
+    return [(layer,transform(ops,16,28,mirror)) for layer,ops in layers]
+
+
+def original_hero_swim(design,direction,phase):
+    left,right=SWIM_HANDS[direction][phase]
+    bob=(0,-1,0,1,0,-1,0)[phase]
+    base=[poly("heroClay0",(10,21),(21,21),(23,24),(21,27),(10,27),(8,24)),
+          poly("heroClay2",(10,22),(21,22),(22,24),(20,26),(10,26),(9,24)),
+          poly("heroClay4",(11,22),(20,22),(21,24),(18,25),(11,25),(10,24))]
+    base+=original_hero_arm((10,23),left,True)
+    foreground=original_hero_arm((21,23),right)
+    layers=[("base",base),("head",transform(original_hero_head(direction,design.evil),dy=8+bob)),("foreground",foreground)]
+    if design.evil: layers.append(("cracks",original_hero_cracks(direction,bob,True)))
     return layers
