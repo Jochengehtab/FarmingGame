@@ -122,7 +122,7 @@ class App:
         row = ttk.Frame(script_box)
         row.pack(fill="x")
         self.control(ttk.Combobox(row, textvariable=self.voice_emotion, state="readonly",
-                                 values=[*voice.TAGS, "Schrei (Dia)"])).pack(side="left", fill="x", expand=True)
+                                 values=[*voice.TAGS, "Schrei (Dia/Drama 3)"])).pack(side="left", fill="x", expand=True)
         self.button(row, "Emotion einfügen", self.insert_emotion)
         self.field(script_box, "Gewünschte Sprechdauer in Sekunden (0 = automatisch)", self.voice_hold)
         row = ttk.Frame(script_box)
@@ -136,7 +136,7 @@ class App:
         self.control(ttk.Scale(row, from_=0, to=100, variable=self.voice_meme,
                                command=lambda value: self.voice_meme.set(round(float(value))))).pack(side="left", fill="x", expand=True)
         ttk.Label(script_box, text="Beispiel: Ahhhhhhh! · he he he · Wait, what?! [gasp]. "
-                  "Die Dauer wird bei Bedarf mit erhaltener Tonhöhe angepasst. Dia unterstützt zusätzlich Schreie.",
+                  "Die Dauer wird bei Bedarf mit erhaltener Tonhöhe angepasst. Dia und Drama 3 unterstützen Schreie.",
                   wraplength=850).pack(anchor="w", pady=3)
         row = ttk.Frame(script_box)
         row.pack(fill="x")
@@ -442,11 +442,11 @@ class App:
             return
         emotion = self.voice_emotion.get()
         engine = self.current_voice_engine()
-        if emotion == "Schrei (Dia)" and engine != "dia":
-            raise ValueError("Bitte für Schreie das Dia-Modell auswählen.")
+        if emotion == "Schrei (Dia/Drama 3)" and engine == "chatterbox":
+            raise ValueError("Bitte für Schreie Dia oder Drama 3 auswählen.")
         if emotion == "Psst" and engine == "dia":
             raise ValueError("Psst wird von Chatterbox unterstützt.")
-        tag = "[scream]" if emotion == "Schrei (Dia)" else voice.TAGS[emotion]
+        tag = "[scream]" if emotion == "Schrei (Dia/Drama 3)" else voice.TAGS[emotion]
         self.voice_text.insert("insert", f" {tag} ")
         self.voice_text.focus_set()
 

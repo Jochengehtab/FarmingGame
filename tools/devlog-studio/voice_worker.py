@@ -8,9 +8,18 @@ import voice
 
 
 def download(engine):
+    if engine == "drama":
+        os.environ["HF_HUB_DISABLE_XET"] = "1"
+        os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
+        os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "120")
     from huggingface_hub import hf_hub_download, snapshot_download
 
-    if engine == "dia":
+    if engine == "drama":
+        import drama
+        snapshot_download(drama.MODEL_ID, revision=drama.MODEL_REVISION, local_dir=drama.MODEL,
+                          allow_patterns=[*drama.MODEL_FILES, "README.md", ".src_sha"], max_workers=2)
+        hf_hub_download("fishaudio/drama-3", "LICENSE", local_dir=drama.MODEL)
+    elif engine == "dia":
         for repo, revision, folder in (("nari-labs/Dia-1.6B-0626", voice.DIA_REVISION, "dia"),
                                        ("descript/dac_44khz", voice.DAC_REVISION, "dac")):
             snapshot_download(repo, revision=revision, local_dir=voice.RUNTIME / folder,

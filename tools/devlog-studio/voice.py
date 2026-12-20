@@ -1,5 +1,6 @@
 """Local expressive voice settings and isolated inference runtimes."""
 import ctypes
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
+import drama
 
 
 DIRECTORY = Path(__file__).resolve().parent
@@ -24,7 +26,8 @@ REQUIREMENTS = ("onnxruntime==1.23.2", "tokenizers==0.22.1", "huggingface_hub[hf
 DIA_PYTHON = RUNTIME / "dia-venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 DIA_REVISION = "ef2795fcc29c5abe6ffc91fd33808588b49bbc66"
 DAC_REVISION = "c1bc521685adf9cfe247bc39a5ca58917eda1ac4"
-ENGINES = {"chatterbox": "Chatterbox Turbo · CPU", "dia": "Dia 1.6B · NVIDIA GPU"}
+ENGINES = {"chatterbox": "Chatterbox Turbo · CPU", "dia": "Dia 1.6B · NVIDIA GPU",
+           "drama": "Fish Audio Drama 3 · GPU + RAM"}
 DELIVERIES = {"natural": "Natürlich · Kommentar", "expressive": "Ausdrucksstark · Reaktionen"}
 TAGS = {"Lachen": "[laugh]", "Kichern": "[chuckle]", "Überraschung": "[gasp]",
         "Seufzen": "[sigh]", "Stöhnen": "[groan]", "Husten": "[cough]",
@@ -32,12 +35,17 @@ TAGS = {"Lachen": "[laugh]", "Kichern": "[chuckle]", "Überraschung": "[gasp]",
 DIA_TAGS = {"[laugh]": "(laughs)", "[chuckle]": "(chuckle)", "[gasp]": "(gasps)",
             "[sigh]": "(sighs)", "[groan]": "(groans)", "[cough]": "(coughs)",
             "[sniff]": "(sniffs)", "[clear throat]": "(clears throat)", "[scream]": "(screams)"}
+DRAMA_TAGS = {"[laugh]": "[laughs]", "[chuckle]": "[chuckles]", "[gasp]": "[gasps]",
+              "[sigh]": "[sighs]", "[groan]": "[groans]", "[cough]": "[coughs]",
+              "[sniff]": "[sniffs]", "[clear throat]": "[clears throat]", "[scream]": "[screams]"}
 SUGGESTIONS = {"swim": "Wait, I can swim now?!", "jump": "Up we go! [chuckle]",
                "camp": "Look at this little camp!", "world": "There's a whole world to explore!",
                "terrain": "Look how this terrain comes together!"}
 
 
 def ready(engine="chatterbox"):
+    if engine == "drama":
+        return drama.ready()
     if engine == "dia":
         return (DIA_PYTHON.is_file() and (RUNTIME / "dia-ready").is_file() and
                 all((RUNTIME / "dia" / f"model-0000{i}-of-00002.safetensors").is_file() for i in (1, 2)) and
@@ -50,7 +58,10 @@ def ready(engine="chatterbox"):
 
 def installing(engine):
     try:
-        pid = int((RUNTIME / f"{engine}-install.pid").read_text(encoding="ascii"))
+        marker = RUNTIME / f"{engine}-install.pid"
+        if engine == "drama" and not marker.exists() and not drama.model_ready():
+            marker = RUNTIME / "drama-3-gguf-download.pid"
+        pid = int(marker.read_text(encoding="ascii"))
         if os.name == "nt":
             kernel = ctypes.windll.kernel32
             kernel.OpenProcess.restype = ctypes.c_void_p
@@ -81,6 +92,18 @@ def install(engine, run, cancel, progress):
 
 
 def install_runtime(engine, run, cancel, progress):
+    if engine == "drama":
+        progress(0, 3, "Lokale llama.cpp-Laufzeit wird eingerichtet")
+        run([sys.executable, Path(drama.__file__)], DIRECTORY, cancel)
+        if not drama.model_ready():
+            python = DIA_PYTHON if DIA_PYTHON.is_file() else PYTHON
+            if not python.is_file():
+                run([sys.executable, "-m", "venv", python.parent.parent], DIRECTORY, cancel)
+            run([python, "-m", "pip", "install", "huggingface_hub>=0.34,<1"], DIRECTORY, cancel)
+            progress(1, 3, "Drama 3 Q4_K_M wird heruntergeladen (23,5 GB)")
+            run([python, WORKER, "--download", engine], DIRECTORY, cancel)
+        progress(3, 3, "Lokale Stimme ist bereit")
+        return
     python = DIA_PYTHON if engine == "dia" else PYTHON
     if not python.is_file():
         progress(0, 3, "Lokale Python-Umgebung wird eingerichtet")
@@ -115,6 +138,11 @@ def script(text, engine="chatterbox"):
             text = text.replace(tag, replacement)
         if text and not text.startswith(("[S1]", "[S2]")):
             text = "[S1] " + text
+    elif engine == "drama":
+        for tag, replacement in DRAMA_TAGS.items():
+            text = text.replace(tag, replacement)
+        if text and not text.startswith("<|speaker:"):
+            text = "<|speaker:0|> " + text
     return text
 
 
@@ -126,7 +154,7 @@ def vowel_duration(text):
 
 
 def standalone_scream(text):
-    return bool(re.fullmatch(r"(?:\[S[12]\]\s*)?(?:\[scream\]|\(screams\))[!?.]*", text.strip(), flags=re.I))
+    return bool(re.fullmatch(r"(?:(?:\[S[12]\]|<\|speaker:\d+\|>)\s*)?(?:\[screams?\]|\(screams\))[!?.]*", text.strip(), flags=re.I))
 
 
 def delivery(project):
@@ -153,10 +181,11 @@ def validate(project):
         meme = scene.get("voice_meme", 0)
         if type(meme) is not int or not 0 <= meme <= 100:
             raise ValueError("Die Meme-Übersteuerung muss zwischen 0 und 100 Prozent liegen.")
-    if project.get("voice_continuous") and project.get("voice_engine") == "dia":
+    if project.get("voice_continuous") and project.get("voice_engine") in ("dia", "drama"):
+        engine = project["voice_engine"]
         text = " ".join(scene.get("voice", "").strip() for scene in project["scenes"])
-        if len(script(text, "dia").encode("utf-8")) > 1024:
-            raise ValueError("Der durchgehende Dia-Kommentar überschreitet das Textlimit. Bitte kürzen oder szenenweises Voiceover wählen.")
+        if len(script(text, engine).encode("utf-8")) > 1024:
+            raise ValueError("Der durchgehende Kommentar überschreitet das Textlimit. Bitte kürzen oder szenenweises Voiceover wählen.")
 
 
 def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
@@ -172,11 +201,11 @@ def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
         if not text:
             continue
         if engine == "chatterbox" and ("[scream]" in text or "(screams)" in text):
-            raise ValueError("Bitte für Schreie das Dia-Modell auswählen.")
+            raise ValueError("Bitte für Schreie Dia oder Drama 3 auswählen.")
         if engine == "dia" and "[shush]" in text:
             raise ValueError("Psst wird von Chatterbox unterstützt.")
-        revision = DIA_REVISION if engine == "dia" else MODEL_REVISION
-        version = 5 if engine == "dia" else 2
+        revision = {"dia": DIA_REVISION, "drama": drama.MODEL_REVISION}.get(engine, MODEL_REVISION)
+        version = {"dia": 5, "drama": drama.RELEASE}.get(engine, 2)
         parameters = [revision, version, seed, text]
         if delivery == "natural":
             parameters.append(delivery)
@@ -185,10 +214,16 @@ def generate(scenes, seed, engine, work, run, cancel, delivery="expressive"):
         outputs[index] = path
         if not path.is_file() and key not in jobs:
             jobs[key] = {"text": text, "seed": seed, "delivery": delivery, "output": str(work / f"{key}.wav")}
-    if jobs:
-        request = work / "voice-jobs.json"
-        request.write_text(json.dumps(list(jobs.values()), ensure_ascii=False), encoding="utf-8")
-        run([DIA_PYTHON if engine == "dia" else PYTHON, WORKER, request, engine], DIRECTORY, cancel)
+    with drama.generation_lock(cancel) if engine == "drama" and jobs else nullcontext():
+        jobs = {key: job for key, job in jobs.items() if not (cache / f"{key}.wav").is_file()}
+        if engine == "drama":
+            for job in jobs.values():
+                frames = 150 if standalone_scream(job["text"]) else 1800
+                drama.generate(job["text"], job["seed"], job["output"], frames, run, cancel)
+        elif jobs:
+            request = work / "voice-jobs.json"
+            request.write_text(json.dumps(list(jobs.values()), ensure_ascii=False), encoding="utf-8")
+            run([DIA_PYTHON if engine == "dia" else PYTHON, WORKER, request, engine], DIRECTORY, cancel)
         for key, job in jobs.items():
             destination = cache / f"{key}.wav"
             if destination.is_file():

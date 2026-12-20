@@ -126,6 +126,16 @@ Voiceover umschalten.
   einmaligen Download von ca. 6,8 GB für Modelle und ca. 3,3 GB für PyTorch/CUDA.
   Dia interpretiert zusätzlich `(screams)` und Dialoge mit `[S1]` und `[S2]`.
   [Modellkarte und Lizenz](https://huggingface.co/nari-labs/Dia-1.6B-0626).
+- **Fish Audio Drama 3** (35B, davon ca. 3B aktiv pro Token) verwendet
+  Q4_K_M-GGUF und den BF16-Audio-Decoder (zusammen 23,5 GB) mit llama.cpp.
+  Unter Windows wird die CUDA-Laufzeit eingerichtet; ein Teil der
+  Expertengewichte verbleibt im Arbeitsspeicher. Für die RTX 4070 SUPER
+  sind 12 GB VRAM und 32 GB RAM vorgesehen. Drama 3 versteht Reaktionen
+  wie `[laughs]`, `[sighs]` und `[screams]`. Die Fish Audio Community
+  License gestattet kommerzielle Nutzung unter 500.000 USD Gesamtjahresumsatz
+  und weiteren Lizenzbedingungen.
+  [GGUF-Modell](https://huggingface.co/ggml-org/drama-3-GGUF),
+  [Lizenz](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE).
 
 `he he he` erzeugt einen Kicherlaut. Ein langes `Ahhhhhhhhh!` wird als
 ausgedehnte Vokalisation behandelt und erhält anhand der Buchstabenanzahl
@@ -138,14 +148,14 @@ wie gewohnt, „Meme“ (65 %) erzeugt den übersteuerten TikTok-Mikrofonklang
 und „Extrem“ (100 %) verstärkt den Effekt. Bass, schnelle Kompression und
 absichtliches Clipping werden lokal berechnet. Ein begrenzter Ausgangspegel
 hält die Verzerrung auch im Video kontrollierbar. Der Effekt wird auf die
-bereits generierte Stimme angewendet und ist mit beiden Modellen kombinierbar.
-Für einen überzeichneten Schrei in Dia `[scream]` eingeben, den Regler einstellen
+bereits generierte Stimme angewendet und ist mit allen Modellen kombinierbar.
+Für einen überzeichneten Schrei in Dia oder Drama 3 `[scream]` eingeben, den Regler einstellen
 und „Stimme anhören“ wählen. Ein alleinstehender Schrei dauert automatisch
 bis zu 2,5 Sekunden. Die gewünschte Sprechdauer kann ihn verlängern.
 Der FFmpeg-Build muss `asoftclip` unterstützen.
 
 Für die Sprachmodelle eignet sich Python 3.10–3.13. Die Inferenz läuft
-vollständig lokal in getrennten Python-Umgebungen. Die
+vollständig lokal in getrennten Python-Umgebungen bzw. mit llama.cpp. Die
 heruntergeladenen Modellgewichte und der Cache liegen in `voice-runtime/`
 und werden nicht eingecheckt. Bei normalen Generierungen findet kein
 Netzwerkzugriff statt. Die einmalige Installation kann auch außerhalb des
@@ -154,6 +164,7 @@ Studios gestartet werden, unter Windows zum Beispiel mit
 ```powershell
 py -3 tools/devlog-studio/voice_install.py chatterbox
 py -3 tools/devlog-studio/voice_install.py dia
+py -3 tools/devlog-studio/voice_install.py drama
 ```
 
 Ältere Projekte haben das Voiceover standardmäßig deaktiviert. Die Stimme

@@ -1,0 +1,157 @@
+"""Fish Audio Drama 3 through the local llama.cpp TTS executable."""
+import hashlib
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import urllib.error
+import urllib.request
+import zipfile
+
+
+RUNTIME = Path(__file__).resolve().parent / "voice-runtime"
+MODEL = RUNTIME / "drama-3-gguf"
+TOOLS = RUNTIME / "drama-llama"
+MODEL_ID = "ggml-org/drama-3-GGUF"
+MODEL_REVISION = "b11e7887a6cca16f1aa06a2555ece8ad38dad37f"
+MODEL_FILES = {"drama-3-Q4_K_M.gguf": 20556053760, "mmproj-drama-3-BF16.gguf": 2942644160}
+RELEASE = "b13549"
+ARCHIVES = {
+    f"llama-{RELEASE}-bin-win-cuda-12.4-x64.zip": "beed47fb4fd5e3ed33f53905e8ec192765303f6ac2d5b6b4e04c650534996d4d",
+    "cudart-llama-bin-win-cuda-12.4-x64.zip": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+}
+CUDA_DLLS = ("cudart64_12.dll", "cublas64_12.dll", "cublasLt64_12.dll")
+
+
+def executable():
+    name = "llama-tts.exe" if os.name == "nt" else "llama-tts"
+    local = TOOLS / "bin" / name
+    return local if local.is_file() else shutil.which(name)
+
+
+def model_ready():
+    return all((MODEL / name).is_file() and (MODEL / name).stat().st_size == size
+               for name, size in MODEL_FILES.items())
+
+
+def ready():
+    return bool(executable()) and model_ready() and (
+        os.name != "nt" or all((TOOLS / "bin" / name).is_file() for name in CUDA_DLLS))
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download_archive(name):
+    TOOLS.mkdir(parents=True, exist_ok=True)
+    path = TOOLS / name
+    if path.is_file() and sha256(path) == ARCHIVES[name]:
+        return path
+    # Resume partially downloaded release archives as well.
+    offset = path.stat().st_size if path.is_file() else 0
+    url = f"https://github.com/ggml-org/llama.cpp/releases/download/{RELEASE}/{name}"
+    request = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            append = offset and response.status == 206
+            with path.open("ab" if append else "wb") as target:
+                shutil.copyfileobj(response, target, 1024 * 1024)
+    except urllib.error.HTTPError as error:
+        if error.code == 416 and offset:
+            path.unlink()
+            return download_archive(name)
+        raise
+    if sha256(path) != ARCHIVES[name]:
+        raise RuntimeError(f"Prüfsumme der llama.cpp-Datei stimmt nicht: {name}")
+    return path
+
+
+def extract_runtime(path):
+    target = TOOLS / "bin"
+    target.mkdir(exist_ok=True)
+    with zipfile.ZipFile(path) as archive:
+        for member in archive.infolist():
+            filename = Path(member.filename).name
+            if filename == "llama-tts.exe" or filename.lower().endswith(".dll") or filename.startswith("LICENSE"):
+                with archive.open(member) as source, (target / filename).open("wb") as dest:
+                    shutil.copyfileobj(source, dest)
+
+
+def install_runtime():
+    if os.name != "nt":
+        if not executable():
+            raise RuntimeError("Bitte eine aktuelle llama.cpp-Version mit llama-tts und Drama-3-Unterstützung installieren.")
+        return
+    if not (TOOLS / "bin" / "llama-tts.exe").is_file():
+        extract_runtime(download_archive(next(iter(ARCHIVES))))
+    # Reuse the CUDA libraries already installed for Dia, if available.
+    target = TOOLS / "bin"
+    torch_lib = RUNTIME / "dia-venv" / "Lib" / "site-packages" / "torch" / "lib"
+    for name in CUDA_DLLS:
+        if not (target / name).is_file() and (torch_lib / name).is_file():
+            try:
+                os.link(torch_lib / name, target / name)
+            except OSError:
+                shutil.copyfile(torch_lib / name, target / name)
+    if not all((target / name).is_file() for name in CUDA_DLLS):
+        extract_runtime(download_archive("cudart-llama-bin-win-cuda-12.4-x64.zip"))
+    subprocess.run([str(executable()), "--list-devices"], cwd=target, check=True,
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+@contextmanager
+def generation_lock(cancel):
+    """Avoid loading two copies of the large model simultaneously."""
+    TOOLS.mkdir(parents=True, exist_ok=True)
+    with (TOOLS / "generation.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            acquire = lambda: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            release = lambda: msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            acquire = lambda: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            release = lambda: fcntl.flock(lock, fcntl.LOCK_UN)
+        while True:
+            try:
+                lock.seek(0)
+                acquire()
+                break
+            except OSError:
+                if cancel.wait(0.25):
+                    raise InterruptedError("Drama-3-Generierung abgebrochen.")
+        try:
+            yield
+        finally:
+            lock.seek(0)
+            release()
+
+
+def arguments(text, seed, output, frames=1800, cpu_experts=33):
+    # Keep most routed experts of the 35B MoE in system RAM. The attention
+    # layers, remaining experts and audio codec can use a 12 GB NVIDIA GPU.
+    return [executable(), "-m", MODEL / "drama-3-Q4_K_M.gguf",
+            "-mm", MODEL / "mmproj-drama-3-BF16.gguf", "-p", text, "--seed", seed,
+            "-ngl", "all", "--n-cpu-moe", cpu_experts, "-c", 2048, "-b", 128, "-ub", 128,
+            "-t", min(12, os.cpu_count() or 1), "-n", frames, "--output", output]
+
+
+def generate(text, seed, output, frames, run, cancel):
+    for layers in (33, 36, 40):
+        try:
+            run(arguments(text, seed, output, frames, layers), Path(executable()).resolve().parent, cancel)
+            return
+        except RuntimeError as error:
+            if layers == 40 or not re.search(r"out of memory|failed to allocat|allocat.*failed|cudaMalloc", str(error), re.I):
+                raise
+
+
+if __name__ == "__main__":
+    install_runtime()
