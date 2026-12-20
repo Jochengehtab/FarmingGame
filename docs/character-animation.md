@@ -1,10 +1,10 @@
 # Character pixel animations
 
 The game loads original flower-folk sprites drawn on the native pixel grid with
-Pixel Art MCP. The uploaded flower idle image informed the bright pink blooms,
-leaf collars, ivory faces, terracotta bodies and dark root limbs. All poses are
-hand-plotted in `tools/character_art.py`; no pixels from the retired game sheets
-are used in the active atlases.
+Pixel Art MCP. The user confirmed ownership of `assets/character1_idle.png`.
+Its exact visible pixels are retained in the hero's side idle pose and its
+head and body are reused for the corresponding movement and attack poses.
+The other directional poses are hand-plotted in `tools/character_art.py`.
 
 | Character | Design |
 | --- | --- |
@@ -23,6 +23,11 @@ attack frames. The hero, Blade, Shield and Spark also have six spin frames.
 Each swimming atlas uses five 32×32 rows with a floating pose and six strokes.
 The right-facing directions use the existing mirrored poses. The Dark Marshal's
 fractures are an independent recorded layer rendered on land and in water.
+The marshal raises both arms to summon three thorn vines at the target's marked
+ground position. After 0.65 seconds the strike hits a target still in the area.
+The hero can evade by stepping away or jumping. The seven readable effect
+frames are drawn by `tools/draw_marshal_vines.py` and exported to
+`assets/marshal_vines.png`. The attack also works in the strategy scene.
 
 The 18 compressed SQLite projects in `art/characters/` retain every ordered MCP
 operation, snapshot, frame and animation. They may be decompressed into the MCP

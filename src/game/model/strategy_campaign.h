@@ -18,6 +18,10 @@ public:
     static constexpr int size = 49;
     static constexpr int heroId = 4;
     static constexpr float attackAnimationTime = 0.38f;
+    static constexpr float vineWindup = 0.65f;
+    static constexpr float vineRecovery = 0.35f;
+    static constexpr float vineDuration = vineWindup + vineRecovery;
+    static constexpr float vineCooldown = 1.65f;
     static constexpr float abilityCooldown = 14.0f;
     enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal };
     enum Action { Idle, Move, Attack, Gather, Build, Repair };
@@ -54,8 +58,10 @@ public:
         {{40,24},"OST"}, {{24,40},"SUED"}, {{8,24},"WEST"}
     }};
     struct Shot { float x, y, targetX, targetY, remaining; };
+    struct VineStrike { int caster, target; float x, y, remaining; };
     std::vector<Entity> entities;
     std::vector<Shot> shots;
+    std::vector<VineStrike> vines;
     int ore = 100, tier = 1, record = 0, victories = 0;
     Expedition expedition;
     std::string notice = "ARBEITER WAHLEN UND MINE AUF ERZADER BAUEN";
@@ -110,6 +116,7 @@ public:
 
     void reset() {
         entities.reserve(128);
+        vines.clear();
         add(Hall,{24,24},false);
         add(Worker,{22,24},false);
         add(Worker,{24,22},false);
@@ -302,6 +309,19 @@ public:
     bool tick(float dt) {
         for (auto& shot:shots) shot.remaining-=dt;
         std::erase_if(shots,[](const Shot& shot){return shot.remaining<=0;});
+        for (auto& vine:vines) {
+            auto* caster=find(vine.caster);
+            if (!caster || reserved(caster->id)) { vine.remaining=0; continue; }
+            const float previous=vine.remaining;
+            vine.remaining-=dt;
+            if (previous>vineRecovery && vine.remaining<=vineRecovery) {
+                auto* target=find(vine.target);
+                if (target && !reserved(target->id) && !swimming(*target)
+                    && distance(target->x,target->y,vine.x,vine.y)<=0.65f)
+                    damage(*target,17+(caster->enemy ? threat() : 0));
+            }
+        }
+        std::erase_if(vines,[](const VineStrike& vine){return vine.remaining<=0;});
         for (auto& e:entities) {
             if (e.hp<=0 || reserved(e.id)) continue;
             e.cooldown=std::max(0.0f,e.cooldown-dt);
@@ -575,6 +595,7 @@ private:
         e.spriteAttack=attackAnimationTime;
     }
     void runOrder(Entity& e,float dt) {
+        if (e.kind==DarkMarshal && e.spriteAttack>0) return;
         auto* target=find(e.target);
         if (target && reserved(target->id)) target=nullptr;
         if (e.action==Move) {
@@ -583,15 +604,25 @@ private:
             return;
         }
         if (e.action==Attack || (e.action==Idle && e.kind!=Worker)) {
-            const float range=e.kind==Archer || e.kind==Spark ? 4.0f : 1.35f;
+            const float range=e.kind==DarkMarshal ? 2.8f : e.kind==Archer || e.kind==Spark ? 4.0f : 1.35f;
+            if (e.kind==DarkMarshal && e.enemy) {
+                auto* hero=find(heroId);
+                if (hero && !reserved(heroId) && distance(e.x,e.y,hero->x,hero->y)<=5.0f) target=hero;
+            }
             if (!target) target=nearestEnemy(e,e.enemy ? 5.0f : range);
             if (!target) { e.action=Idle; return; }
             if (swimming(e) || distance(e.x,e.y,target->x,target->y)>range) walk(e,tile(*target),dt);
             else if (e.cooldown<=0) {
                 animateAttack(e,*target);
-                damage(*target,(e.kind==DarkMarshal ? 17 : e.kind==Worker ? 3 : 9)+(e.enemy ? threat() : 0));
-                if (e.kind==Archer || e.kind==Spark) shots.push_back({e.x,e.y,target->x,target->y,0.27f});
-                e.cooldown=e.kind==Blade ? 0.58f : 0.95f;
+                if (e.kind==DarkMarshal) {
+                    vines.push_back({e.id,target->id,target->x,target->y,vineDuration});
+                    e.spriteAttack=vineDuration;
+                    e.cooldown=vineCooldown;
+                } else {
+                    damage(*target,(e.kind==Worker ? 3 : 9)+(e.enemy ? threat() : 0));
+                    if (e.kind==Archer || e.kind==Spark) shots.push_back({e.x,e.y,target->x,target->y,0.27f});
+                    e.cooldown=e.kind==Blade ? 0.58f : 0.95f;
+                }
             }
             return;
         }

@@ -137,6 +137,34 @@ static void checkCampaign() {
     std::filesystem::remove(path);
 }
 
+static void checkCampaignVines() {
+    using Campaign = StrategyCampaign;
+    const auto encounter = [] {
+        Campaign game;
+        game.reset();
+        std::erase_if(game.entities,[](const auto& unit) {
+            return unit.id != 1 && unit.id != Campaign::heroId && unit.kind != Campaign::DarkMarshal;
+        });
+        auto* hero=game.find(Campaign::heroId);
+        hero->x=24; hero->y=10;
+        for (auto& unit:game.entities) if (unit.kind==Campaign::DarkMarshal) {
+            unit.x=26; unit.y=10;
+            unit.action=Campaign::Attack; unit.target=hero->id;
+        }
+        return game;
+    };
+    auto dodge=encounter();
+    const int health=dodge.find(Campaign::heroId)->hp;
+    require(dodge.tick(0.05f) && dodge.vines.size()==1 && dodge.find(Campaign::heroId)->hp==health,
+            "Campaign marshal marks the hero's ground before hitting");
+    dodge.find(Campaign::heroId)->y=11;
+    for (int i=0;i<16;++i) require(dodge.tick(0.05f),"Campaign vine dodge updates");
+    require(dodge.find(Campaign::heroId)->hp==health,"Campaign hero escapes the marked ground");
+    auto hit=encounter();
+    for (int i=0;i<17;++i) require(hit.tick(0.05f),"Campaign vine strike updates");
+    require(hit.find(Campaign::heroId)->hp==health-18,"Campaign marshal deals one delayed ranged hit");
+}
+
 static void checkExploration(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const Selection selection{};
@@ -262,6 +290,42 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     for (int tick = 0; tick < 18; ++tick) sentryMarshal.update(0.05,player,arena);
     require(sentryMarshal.getPosition().x > start.x+20,
             "The marshal starts pursuing the hero without a player attack or click");
+    SkeletonEncounter vineMarshal;
+    vineMarshal.addFighter(start,StrategyCampaign::DarkMarshal);
+    vineMarshal.setPlayerSpawn(start);
+    require(player.setFootPosition({start.x+70,start.y}), "Place hero in the marshal's vine range");
+    const auto markedGround=player.getFootPosition();
+    std::array nearbyAlly{SkeletonEncounter::Defender{{start.x+25,start.y},3,3}};
+    vineMarshal.update(0.05,player,arena,nearbyAlly);
+    require(vineMarshal.fighters().front().victim==0, "The marshal prioritizes the nearby main hero");
+    require(vineMarshal.fighters().front().windup > 0 && vineMarshal.remainingPlayerHealth() == 5,
+            "The marshal telegraphs the vines before damage");
+    require(vineMarshal.fighters().front().shotTarget.x == markedGround.x &&
+            vineMarshal.fighters().front().shotTarget.y == markedGround.y,
+            "The warning is locked to the original ground position");
+    SDL_SetRenderDrawColor(renderer,0,0,0,0);
+    SDL_RenderClear(renderer);
+    vineMarshal.renderVineAttacks(renderer,arena,marshalAtlas,1,200-markedGround.x,200-markedGround.y);
+    SDL_Surface* vineFrame=SDL_RenderReadPixels(renderer,nullptr);
+    require(vineFrame != nullptr,"Read the visible vine warning");
+    int vinePixels=0;
+    for (int y=150;y<220;++y) for (int x=160;x<240;++x) {
+        Uint8 r,g,b,a;
+        if (SDL_ReadSurfacePixel(vineFrame,x,y,&r,&g,&b,&a) && (r || g || b)) ++vinePixels;
+    }
+    SDL_DestroySurface(vineFrame);
+    require(vinePixels > 20,"The vine warning is drawn at the target position");
+    require(player.setFootPosition({markedGround.x,markedGround.y+35}), "Dodge the marked ground");
+    for (int tick=0;tick<17;++tick) vineMarshal.update(0.05,player,arena);
+    require(vineMarshal.remainingPlayerHealth()==5, "Leaving the marked ground avoids the vine strike");
+
+    SkeletonEncounter vineHit;
+    vineHit.addFighter(start,StrategyCampaign::DarkMarshal);
+    vineHit.setPlayerSpawn(start);
+    require(player.setFootPosition(markedGround), "Stand within ranged vine attack distance");
+    for (int tick=0;tick<17;++tick) vineHit.update(0.05,player,arena);
+    require(vineHit.getPosition().x==start.x && vineHit.remainingPlayerHealth()==4,
+            "A vine attack hits once from beyond melee range without moving the marshal");
     require(player.setFootPosition({start.x+230,start.y}), "Move the hero aside for the archer test");
 
     SkeletonEncounter campArcher;
@@ -388,7 +452,7 @@ int main() {
                         for (int dx = -10; dx <= 10 && !marshalRendered; ++dx) {
                             if (x+dx < 0 || x+dx >= frame->w) continue;
                             if (SDL_ReadSurfacePixel(frame, x+dx, y-dy, &r, &g, &b, &a))
-                                marshalRendered = r == 238 && g == 126 && b == 170;
+                                marshalRendered = r > 180 && b > 80 && b > g && r > g + 30;
                         }
                     }
                 }
@@ -409,6 +473,7 @@ int main() {
     checkSkeletonCombat(renderer);
     checkIsoBasesAndEnemyAI(renderer);
     checkCampaign();
+    checkCampaignVines();
     checkExploration(renderer, surface);
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);

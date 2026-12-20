@@ -446,6 +446,7 @@ void TileScene::render(const double fps) {
             player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         }
     }
+    skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,camera.zoom,camera.offsetX,camera.offsetY);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));

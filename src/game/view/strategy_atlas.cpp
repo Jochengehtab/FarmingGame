@@ -73,6 +73,7 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind) {
     if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
         marshalCracks = loadCracks(renderer, "assets/marshal_cracks.png");
         marshalSwimCracks = loadCracks(renderer, "assets/marshal_swim_cracks.png");
+        marshalVines = loadCracks(renderer, "assets/marshal_vines.png");
     }
     for (std::size_t faction = 0; faction < textures.size(); ++faction) {
         for (std::size_t kind = 0; kind < sprites.size(); ++kind) {
@@ -90,8 +91,19 @@ Atlas::~Atlas() {
     if (unitTexture) SDL_DestroyTexture(unitTexture);
     if (marshalCracks) SDL_DestroyTexture(marshalCracks);
     if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
+    if (marshalVines) SDL_DestroyTexture(marshalVines);
     for (const auto& faction : textures)
         for (auto* texture : faction) if (texture) SDL_DestroyTexture(texture);
+}
+
+void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const {
+    if (!marshalVines || zoom <= 0) return;
+    constexpr float cell = 48.0f;
+    const auto frame = std::min(6, static_cast<int>(std::clamp(progress,0.0f,1.0f)*7));
+    const float scale = 1.15f * zoom;
+    const SDL_FRect source{frame*cell,0,cell,cell};
+    const SDL_FRect target{std::round(foot.x-24*scale),std::round(foot.y-36*scale),cell*scale,cell*scale};
+    SDL_RenderTexture(renderer,marshalVines,&source,&target);
 }
 
 SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const {

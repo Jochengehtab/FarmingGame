@@ -84,6 +84,8 @@ public:
     void renderEnemy(const Fighter& enemy, SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                      float zoom, float ox, float oy, bool marked = false) const;
 
+    void renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
+                           float zoom, float ox, float oy) const;
     void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, float zoom, float ox, float oy) const;
 
     static void healthBar(SDL_Renderer* renderer, float x, float bottom, float zoom, int health, int max, SDL_Color color);
@@ -91,6 +93,15 @@ public:
 private:
     enum class Attack { Slash, Spin };
     static constexpr float strikeRange = 34.0f;
+    static constexpr float vineRange = 82.0f;
+    static constexpr float vineHitRadius = 20.0f;
+    static constexpr float windupDuration(StrategyCampaign::Kind kind) {
+        return kind == StrategyCampaign::DarkMarshal ? StrategyCampaign::vineWindup
+             : kind == StrategyCampaign::Archer ? 0.55f : 0.4f;
+    }
+    static constexpr float recoveryDuration(StrategyCampaign::Kind kind) {
+        return kind == StrategyCampaign::DarkMarshal ? StrategyCampaign::vineRecovery : 0.24f;
+    }
     static constexpr float spinRange = 53.0f;
     static constexpr float detectionRange(StrategyCampaign::Kind kind) {
         return kind == StrategyCampaign::DarkMarshal ? 156.0f : 136.0f;

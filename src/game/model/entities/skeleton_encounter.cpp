@@ -94,7 +94,8 @@ void SkeletonEncounter::assist(Player& player, TileModel* terrain) const {
 std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy, SDL_FPoint hero,
                                                            bool heroAvailable, std::span<const Defender> allies) {
     const auto available = [&](std::size_t index) {
-        if (index == 0) return heroAvailable;
+        if (index == 0) return heroAvailable ||
+            (enemy.kind == StrategyCampaign::DarkMarshal && enemy.windup > 0 && enemy.victim == 0);
         return index <= allies.size() && allies[index - 1].health > 0;
     };
     const auto position = [&](std::size_t index) { return index == 0 ? hero : allies[index - 1].position; };
@@ -104,6 +105,9 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
         return std::nullopt;
     }
     if (enemy.retreating) return std::nullopt;
+    if (enemy.kind == StrategyCampaign::DarkMarshal && heroAvailable
+        && distance(enemy.position,hero) < detectionRange(enemy.kind) && distance(enemy.home,hero) <= 175.0f)
+        return 0;
     std::optional<std::size_t> closest;
     float nearest = detectionRange(enemy.kind);
     for (std::size_t i = 0; i <= allies.size(); ++i) {
@@ -192,10 +196,9 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         motion = {enemy.heading, enemy.walking ? UnitClip::Swim : UnitClip::SwimIdle,
                   std::fmod(enemy.walkTime, 1.0f)};
     } else if (enemy.windup > 0.0f) {
-        const float windupDuration = enemy.kind == StrategyCampaign::Archer ? 0.55f : 0.4f;
-        motion = {enemy.heading, UnitClip::Attack, 0.5f * (1.0f - enemy.windup / windupDuration)};
+        motion = {enemy.heading, UnitClip::Attack, 0.5f * (1.0f - enemy.windup / windupDuration(enemy.kind))};
     } else if (enemy.strikeAnimation > 0.0f) {
-        motion = {enemy.heading, UnitClip::Attack, 1.0f - 0.5f * enemy.strikeAnimation / 0.24f};
+        motion = {enemy.heading, UnitClip::Attack, 1.0f - 0.5f * enemy.strikeAnimation / recoveryDuration(enemy.kind)};
     } else if (enemy.walking) {
         motion = {enemy.heading, UnitClip::Walk, std::fmod(enemy.walkTime / 0.72f, 1.0f)};
     }
@@ -219,6 +222,19 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     }
     const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale);
     healthBar(renderer, x, bounds.y - 3.0f * zoom, zoom, enemy.health, enemy.maxHealth(), barColor);
+}
+
+void SkeletonEncounter::renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
+                                          float zoom, float ox, float oy) const {
+    for (const auto& enemy : enemies) {
+        if (enemy.health <= 0 || enemy.kind != StrategyCampaign::DarkMarshal ||
+            (enemy.windup <= 0 && enemy.strikeAnimation <= 0)) continue;
+        const auto p = enemy.shotTarget;
+        const float remaining = enemy.windup > 0 ? enemy.windup + StrategyCampaign::vineRecovery : enemy.strikeAnimation;
+        atlas.drawVines(renderer, {p.x * zoom + ox,
+            (p.y - terrain.getElevationAtWorld(p.x,p.y)) * zoom + oy}, zoom,
+            1.0f - remaining / StrategyCampaign::vineDuration);
+    }
 }
 
 void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player& player, float zoom, float ox, float oy) const {
@@ -263,7 +279,8 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     enemy.strikeAnimation = std::max(0.0f,enemy.strikeAnimation-elapsed);
     const bool swimming = terrain.isWaterAt(enemy.position);
     const float gap = distance(foot,enemy.position);
-    const float range = enemy.kind == StrategyCampaign::Archer ? 92.0f : strikeRange;
+    const bool marshal = enemy.kind == StrategyCampaign::DarkMarshal;
+    const float range = marshal ? vineRange : enemy.kind == StrategyCampaign::Archer ? 92.0f : strikeRange;
     // A guard that hits its leash must return home before it can aggro again.
     if (distance(enemy.home,enemy.position) >= 155 || !canPursue || gap >= 170)
         enemy.retreating = true;
@@ -271,15 +288,16 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     const bool engaging = !enemy.retreating && canPursue && gap < detectionRange(enemy.kind)
         && distance(enemy.home,foot) <= 175;
     if (enemy.windup > 0) {
-        if (!engaging || !grounded || swimming) {
+        if (!engaging || (!grounded && !marshal) || swimming) {
             enemy.windup = 0;
             return false;
         }
         enemy.windup = std::max(0.0f,enemy.windup-elapsed);
         if (enemy.windup > 0) return false;
-        enemy.cooldown = enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
-        enemy.strikeAnimation = 0.24f;
-        const bool hit = gap <= range && clearPath(terrain,enemy.position,foot);
+        enemy.cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
+        enemy.strikeAnimation = recoveryDuration(enemy.kind);
+        const bool hit = grounded && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius : gap <= range)
+            && clearPath(terrain,enemy.position,foot);
         if (enemy.kind == StrategyCampaign::Archer) {
             enemy.shotTarget=foot;
             enemy.shotTime=0.18f;
@@ -288,7 +306,10 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     }
     if (engaging && grounded && !swimming && gap <= range && clearPath(terrain,enemy.position,foot)) {
         enemy.heading = {foot.x - enemy.position.x, foot.y - enemy.position.y};
-        if (enemy.cooldown == 0) enemy.windup = enemy.kind == StrategyCampaign::Archer ? 0.55f : 0.4f;
+        if (enemy.cooldown == 0) {
+            enemy.windup = windupDuration(enemy.kind);
+            if (marshal) enemy.shotTarget = foot;
+        }
         return false;
     }
     const auto destination = engaging ? foot : enemy.home;

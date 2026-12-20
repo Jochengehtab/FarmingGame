@@ -182,6 +182,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/swim_sprites.png"
         "${ASSETS_DIR}/marshal_cracks.png"
         "${ASSETS_DIR}/marshal_swim_cracks.png"
+        "${ASSETS_DIR}/marshal_vines.png"
 )
 
 if(APPLE)
@@ -257,6 +258,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     if(Python3_Interpreter_FOUND)
         add_test(NAME character_pixel_source
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_original_characters.py" --check)
+        add_test(NAME marshal_vine_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_marshal_vines.py" --check)
         add_test(NAME capture_camera
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/capture_camera_test.py" "$<TARGET_FILE:FarmingGame>")
     endif()

@@ -24,6 +24,8 @@ public:
 
     ~Atlas();
 
+    void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
+
     SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const;
 
     void draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
@@ -36,6 +38,7 @@ private:
     SDL_Texture* swimTexture = nullptr;
     SDL_Texture* marshalCracks = nullptr;
     SDL_Texture* marshalSwimCracks = nullptr;
+    SDL_Texture* marshalVines = nullptr;
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
