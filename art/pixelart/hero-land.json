@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "id": "hero-land",
+  "width": 64,
+  "height": 64,
+  "palette": {
+    "I": "20202b"
+  },
+  "layers": [],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle_front": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "walk_front": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "walk_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "walk_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "walk_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "walk_front",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "attack_front": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "attack_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "attack_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "attack_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "attack_front",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_front_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "walk_front_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "walk_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "walk_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "walk_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "walk_front_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "attack_front_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "attack_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "attack_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "attack_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "attack_front_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "walk_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "walk_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "walk_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "walk_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "walk_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "attack_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "attack_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "attack_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "attack_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "attack_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_back_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "walk_back_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "walk_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "walk_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "walk_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "walk_back_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "attack_back_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "attack_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "attack_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "attack_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "attack_back_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_back": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "walk_back": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "walk_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "walk_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "walk_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "walk_back",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "attack_back": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "attack_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "attack_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "attack_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "attack_back",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "spin": {
+      "durations": [
+        140,
+        140,
+        150,
+        140,
+        140,
+        140
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-land-palette-1",
+          "animation": "spin",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-2",
+          "animation": "spin",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-3",
+          "animation": "spin",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-land-palette-4",
+          "animation": "spin",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    }
+  }
+}

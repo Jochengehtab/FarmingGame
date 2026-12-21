@@ -1,0 +1,592 @@
+{
+  "version": 1,
+  "id": "hero-land-palette-4",
+  "width": 64,
+  "height": 64,
+  "palette": {
+    "A": "d38d59",
+    "B": "d3dee0",
+    "C": "d48c57",
+    "D": "d48d57",
+    "E": "d48e58",
+    "F": "d4dfe2",
+    "G": "da9560",
+    "H": "e4a86f",
+    "I": "e4a870",
+    "J": "e4a970",
+    "K": "e55f90",
+    "L": "e5a870",
+    "M": "e5a970",
+    "N": "e5aa71",
+    "O": "e6a970",
+    "P": "e6aa70",
+    "Q": "e6aa71",
+    "R": "e6aa72",
+    "S": "e6ab71",
+    "T": "e6ab72",
+    "U": "e6ac73",
+    "V": "e7ac73",
+    "W": "e9ad74",
+    "X": "ee7eaa",
+    "Y": "f2bb79",
+    "Z": "f483ab",
+    "a": "f485ae",
+    "b": "f583ac",
+    "c": "f585ad",
+    "d": "f58cb3",
+    "e": "f68cb3",
+    "f": "f691b6",
+    "g": "f78eb4",
+    "h": "f793b8",
+    "i": "f795ba",
+    "j": "f891b6",
+    "k": "f992b8",
+    "l": "f993b9",
+    "m": "f995ba",
+    "n": "f997bc",
+    "o": "f999bc",
+    "p": "f99dbf",
+    "q": "f99dc0",
+    "r": "f99ec0",
+    "s": "fa96bb",
+    "t": "fa99be",
+    "u": "fdc6db",
+    "v": "fdcee1",
+    "w": "fdd4e5",
+    "x": "fdd5e5",
+    "y": "fed4e5",
+    "z": "fefefe"
+  },
+  "layers": [
+    {
+      "name": "pixels",
+      "ops": [
+        "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle_front": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ]
+        }
+      }
+    },
+    "walk_front": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ]
+        }
+      }
+    },
+    "attack_front": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzz./.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A..........Y/AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 28 .....XX...X../.....xxx...../....Xxzz...../....Xkzz...../............./............./............./..zzzzzz...../.zzzzzzz...../.zzzzzz....zz/.zzzzzz...zz./.zzzzzz..z.z./...zzzz.zz.Y./............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./.......zzzz../........zzzz./.z.......zzzz/.z........zz./.zz......zzz./...z....zz.../............./.A.......Y.../AAQQQQQQ...../.AAAAAQAA..../......A......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQ.Q.../.AAA....A..../............./............./........Y...."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A....../............./............Y"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzzz/.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A.........../AAQQQQQQQQ.../.AAAAAQAAA.../......A.....Y"
+          ]
+        }
+      }
+    },
+    "idle_front_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ]
+        }
+      }
+    },
+    "walk_front_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 29 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 29 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ]
+        }
+      }
+    },
+    "attack_front_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../..........Y/.........../.....NHNPWV/....POPORG."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 27 .bZac......./Kyxxxwu...../phfdekq...../rizzztns..../gzzzzzlm..../jzzzzzvo..../kvz........./............/.......zz.../..zzzzzzz.../Bzzzzzzzz.../.zzzzzzzz.../..zzzzzF...Y/.....CE...../........SIQ./......JMTUT./...LMNHNPWV./....POPORG.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../.....zzzz../.......zz../......zzz../.....zzF.../......E..../......Y.SIQ/........TUT/...LMNHNPWV/....POPORG."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 29 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG./.........../Y.........."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/....HHJMTUT/....M.HNPWV/.....OPORG./.........../.........../.....Y....."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/.........../..........V/.........G./.........../..........Y"
+          ]
+        }
+      }
+    },
+    "idle_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ]
+        }
+      }
+    },
+    "walk_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 29 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 29 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG."
+          ]
+        }
+      }
+    },
+    "attack_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac......./Kyxxxwu...../phfdekq...../rizzztns..../gzzzzzlm..../jzzzzzvo..../kvz........./............/.......zz.../..zzzzzzz.../Bzzzzzzzz.../.zzzzzzzz.../..zzzzzF..../.....CED..../...........Y/............/......HNPWV./....POPORG.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 27 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF..Y/.....C...../........SIQ/.....HJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../....zzzzz../...zzzzzz../..zzzzzF.../.....CED.../...Y....SIQ/.....HJMTUT/...LMNHNPWV/....POPORG."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 29 ...bZac....../..Kyxxxwu..../..phfdekq..../..rizzztns.../..gzzzzzlm.../..jzzzzzvo.../..kvz......../............./.........zz../....zzzzzzz../..Bzzzzzzzz../...zzzzzzzz../....zzzzzF.../.......CED.../..........SIQ/.....MHHJMTUT/.....LMNHNPWV/......POPORG./Y............"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/...MHHJMTUT/...LMNHNPWV/....POPORG./.........../.........../.........../..Y........"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 28 .bZac....../Kyxxxwu..../phfdekq..../rizzztns.../gzzzzzlm.../jzzzzzvo.../kvz......../.........../.......zz../..zzzzzzz../Bzzzzzzzz../.zzzzzzzz../..zzzzzF.../.....CED.../........SIQ/..........T/.........WV/........RG./.........../.........Y."
+          ]
+        }
+      }
+    },
+    "idle_back_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ]
+        }
+      }
+    },
+    "walk_back_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 25 30 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 30 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./.....QQQQ.QAA/.....AQAA.AA./......A......"
+          ]
+        }
+      }
+    },
+    "attack_back_left": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./............Y/............./...A.A.AA.AA./......A......"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 25 28 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./...........Y./............./............./...........A./...Q.QQQQ.QAA/...A.AQAA.AA./......A......"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 29 .XXXXXX...../.xxxxxx...../XkkxxxxX..../kxxkkkkX..../kk........../............/............/.....zz...../............/............/............/....Y......./............/............/..........A./..Q.QQQQ.QAA/..A.AQAA.AA./.....A......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 30 ...XXXXXX...../...xxxxxx...../..XkkxxxxX..../..kxxkkkkX..../..kk........../............../............../.....zzzz...../.z............/.z............/............../............../............../Y............./............A./....Q.QQQQ.QAA/....A.AQAA.AA./.......A......"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./.....QQQQ.QAA/.....AQAA.AA./...Y..A......"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 29 ..XXXXXX...../..xxxxxx...../.XkkxxxxX..../.kxxkkkkX..../.kk........../............./............./....zzzz...../z............/z............/............./............./............./............./...........A./..........QAA/..........AA./............./..........Y.."
+          ]
+        }
+      }
+    },
+    "idle_back": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ]
+        }
+      }
+    },
+    "walk_back": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ]
+        }
+      }
+    },
+    "attack_back": {
+      "durations": [
+        60,
+        70,
+        60,
+        60,
+        70,
+        60
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxxxxkkX./....Xkkkkxx../............./............./............./..z........../............./............./............./............./............./............./.A..........Y/AAQ.QQQQ.Q.../.AA.AAQA.A.../......A......"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 28 .....XXXXXX./.....xxxxx../....Xxxxxk../....Xkkkkx../............/............/............/..z........./............/............/............/...........Y/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/.....kkkkxx./............/............/............/............/............/............/......Y...../............/............/............/.A........../AAQ.QQQQ.Q../.AA.AAQA.A../......A....."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/............/............/............/............/............/...Y......../............/.A........../AAQ.QQ....../.AA.AAQA.A../......A....."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/..z........./............/............/............/............/............/............/.A........../AAQ..Q.Q..../.AA.AAQY...."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxxxxkkX./....Xkkkkxx../............./............./............./..z........../............./............./............./............./............./............./.A.........../AAQ.QQQQ.Q.../.AA.AAQA.A.../......A.....Y"
+          ]
+        }
+      }
+    },
+    "spin": {
+      "durations": [
+        140,
+        140,
+        150,
+        140,
+        140,
+        140
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxzzzzkX./....Xkzzzzz../............./............./............./..zzzzzzzzz../.zzzzzzzzzzz./.zzzzzzzzzzz./.zzzzzzzzzzz./.zzzzzzzzzzz./...zzzzzzz.../............./.A..........Y/AAQQQQQQQQ.../.AAAAAQAAA.../......A......"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 27 .bZac......./Kyxxxwu...../phfdekq...../rizzztns..../gzzzzzlm..../jzzzzzvo..../kvz........./............/.......zz.../..zzzzzzz.../Bzzzzzzzz.../.zzzzzzzz.../..zzzzzF...Y/.....CE...../........SIQ./......JMTUT./...LMNHNPWV./....POPORG.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 29 .XXXXXX...../.xxxxxx...../XkkxxxxX..../kxxkkkkX..../kk........../............/............/.....zz...../............/............/............/....Y......./............/............/..........A./..Q.QQQQ.QAA/..A.AQAA.AA./.....A......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 30 .....XXXXXX./.....xxxxxx./....XxxxxkkX/....Xkkkkxx./............/............/............/............/............/............/............/............/...Y......../............/.A........../AAQ.QQ....../.AA.AAQA.A../......A....."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 29 .....XXXXXX../.....xxxxxx../....XxxxxkkX./....Xkkkkxxk./..........kk./............./............./.....zzzz..../............z/............z/............./............./............./............./.A.........../AAQ.QQQQ...../.AA.AAQA...../......A..Y..."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 27 28 ......caZb./....uwxxxyK/....qkedfhp/...sntzzzir/...mlzzzzzg/...ovzzzzzj/........zvk/.........../..zz......./..zzzzzzz../..zzzzzzzzB/..zzzzzzzz./...Fzzzzz../...DEC...../QIS......../.........../V........../.G........./.........../Y.........."
+          ]
+        }
+      }
+    }
+  }
+}

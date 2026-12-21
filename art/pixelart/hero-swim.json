@@ -1,0 +1,314 @@
+{
+  "version": 1,
+  "id": "hero-swim",
+  "width": 32,
+  "height": 32,
+  "palette": {
+    "I": "20202b"
+  },
+  "layers": [],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle_front": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "idle_front",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "swim_front": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "swim_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "swim_front",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "swim_front",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_front_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "idle_front_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "swim_front_left": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "swim_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "swim_front_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "swim_front_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "idle_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "swim_left": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "swim_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "swim_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "swim_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_back_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "idle_back_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "swim_back_left": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "swim_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "swim_back_left",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "swim_back_left",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "idle_back": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "idle_back",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "swim_back": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "actors": [
+        {
+          "project": "hero-swim-palette-1",
+          "animation": "swim_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-2",
+          "animation": "swim_back",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "project": "hero-swim-palette-3",
+          "animation": "swim_back",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    }
+  }
+}

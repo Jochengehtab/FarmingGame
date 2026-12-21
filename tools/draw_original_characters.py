@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the hand-plotted collection with Python and record editable frame snapshots."""
+"""Rebuild the earlier flower-folk reference collection from its hand-plotted source."""
 import argparse
 import gzip
 import json
@@ -153,7 +153,7 @@ def draw_project(design, profile, args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, default=DEFAULT_WORKSPACE)
-    parser.add_argument("--sources", type=Path, default=ROOT/"art"/"characters")
+    parser.add_argument("--sources", type=Path, default=DEFAULT_WORKSPACE/"sources")
     parser.add_argument("--roles", nargs="+", choices=[d.name for d in DESIGNS], default=[d.name for d in DESIGNS])
     parser.add_argument("--run", default="plant-v1", help="Unique project suffix for a new drawing run")
     args = parser.parse_args()

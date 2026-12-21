@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "id": "marshal-swim-palette-1",
+  "width": 32,
+  "height": 32,
+  "palette": {
+    "0": "5bbe48",
+    "1": "5cbf49",
+    "2": "5ec04c",
+    "3": "66c64d",
+    "4": "66c74d",
+    "5": "68c74d",
+    "6": "69ca50",
+    "7": "6aca50",
+    "8": "6acb4f",
+    "9": "6bcb51",
+    "A": "0b4a1a",
+    "B": "0b4c1b",
+    "C": "0b4d1b",
+    "D": "0c3915",
+    "E": "0c4c1b",
+    "F": "0d0d0d",
+    "G": "0d4e1c",
+    "H": "0d501b",
+    "I": "0d511c",
+    "J": "0d511d",
+    "K": "0e511d",
+    "L": "0e521d",
+    "M": "0e531d",
+    "N": "0f541f",
+    "O": "136925",
+    "P": "136a25",
+    "Q": "141414",
+    "R": "146c27",
+    "S": "176f27",
+    "T": "177029",
+    "U": "177329",
+    "V": "177729",
+    "W": "1a7b2c",
+    "X": "1a7d2c",
+    "Y": "1c7e2d",
+    "Z": "1c7f2c",
+    "a": "1c822c",
+    "b": "1d7f2c",
+    "c": "1d802e",
+    "d": "1d832f",
+    "e": "1e842f",
+    "f": "1f8430",
+    "g": "20822f",
+    "h": "20842f",
+    "i": "218630",
+    "j": "218631",
+    "k": "228632",
+    "l": "242424",
+    "m": "272727",
+    "n": "3e2313",
+    "o": "3f2313",
+    "p": "45a83c",
+    "q": "48aa41",
+    "r": "4bb041",
+    "s": "4bb140",
+    "t": "4eb244",
+    "u": "50b244",
+    "v": "515151",
+    "w": "54b843",
+    "x": "55b946",
+    "y": "58bb44",
+    "z": "59be45"
+  },
+  "layers": [
+    {
+      "name": "pixels",
+      "ops": [
+        "grid 7 12 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk..........kkpkI/IIk.............kII./..I..............II./..I.............I.../................I.../...II..........I..../..FFII.......FFF..../..Fm.IIIIIIIIFvF..../.omF.........FFvFF../.mm...........Fvmm../FFF...........FFFF../...oooooooooooo....."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle_front": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 12 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk..........kkpkI/IIk.............kII./..I..............II./..I.............I.../................I.../...II..........I..../..FFII.......FFF..../..Fm.IIIIIIIIFvF..../.omF.........FFvFF../.mm...........Fvmm../FFF...........FFFF../...oooooooooooo....."
+          ]
+        }
+      }
+    },
+    "swim_front": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 11 ......I.........I...../.....IkIIIIIIIIIkI..../...II555kkkkkkkkkkkI../..IkpkkkppkkkkkppppkkI/..IIkkk..........kkpkI/..IIk.............kII./....I..............IIF/....I.............I.mm/..................ImFF/.....II..........IFm../.....oII........IIv.../..F.FFFIIIIIIIIFFv..../.mmFFm.........Fvo..../FFFmm..........F..o.../..F.o............o..../....o...........oo..../.....oooooooooooo....."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 6 12 .....I.........I....../....IkIIIIIIIIIkI...../..II555kkkkkkkkkkkI.../.IkpkkkppkkkkkppppkkI./.IIkkk..........kkpkI./.IIk.............kII../...I..............II../...I.............I..../.................I...F/....II..........I...mm/...FFII.......FFFFmmFF/...Fm.IIIIIIIIFvvv..../..omF.........FFFo..../..Fm............o...../..mo...........oo...../.mm.oooooooooooo....../FFF..................."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 7 13 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk..........kkpkI/IIk.............kII./..I..............II./..I.............I.../................I.../..FII........FFF..../..FmII.......FvFF.../.oFmFIIIIIIIIFFvFFFF/..FmFF........FFvmmm/..FFmm........oFFFFF/...FFFooooooooo....."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 12 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk..........kkpkI/IIk.............kII./..I..............II./.mI.............I.../FmF.............I.../FFmII..........I..../.FmFII.......FFF..../.FFm.IIIIIIIIFvF..../.oF..........FvFo.../..o..........FvF..../..o..........FvFF.../...ooooooooooFFmm.../..............FFF..."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 4 11 .......I.........I...../......IkIIIIIIIIIkI..../....II555kkkkkkkkkkkI../...IkpkkkppkkkkkppppkkI/...IIkkk..........kkpkI/...IIk.............kII./.....I..............II./.....I.............I.../...................I.../..F...II..........I..../.mmF..oII........II..../FFmFFFFFIIIIIIIIFFF..../.FFmmmm.........FvF..../..FFFF..........FFvF.../.....o...........FvFF../.....o...........FFmm../......ooooooooooooFFF.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 6 12 .....I.........I...../....IkIIIIIIIIIkI..../..II555kkkkkkkkkkkI../.IkpkkkppkkkkkppppkkI/.IIkkk..........kkpkI/.IIk.............kII./...I..............II./...I.............I.../.................I.../....II..........I...F/...FFII.......FFFFmmm/...Fm.IIIIIIIIFvvvFFF/..Fm..........FFFo.../.mmo............o..../FFFo...........oo..../....oooooooooooo....."
+          ]
+        }
+      }
+    },
+    "idle_front_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 13 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.Gh..........ZE../.Ag..........XB../..Dai.........o../..Qle..........n./..FFF........FFF./..Fm.........FvF./.omF.........FvFF/.mm..........Fvmm/FFF..........FFFF/...oooooooooooo.."
+          ]
+        }
+      }
+    },
+    "swim_front_left": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 12 ..............MHI..../.........utrq76.2N.../..LLI.Sw89.xUVWY0J.../..L134sOPRPT...cyJ.../..Kzjdf........bC..../...Gh..........ZE..../..FAg..........XB..../.mmFDai.........o..../FFmFQle..........n.../.FmFFoooooooooooo..../.FFmmFF........FFF.../..FFFm.........FvF.../...oF..........FFvFFF/....o...........Fvmmm/....o...........FFFFF/.....oooooooooooo...."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 3 13 ................MHI.../...........utrq76.2N../....LLI.Sw89.xUVWY0J../....L134sOPRPT...cyJ../....Kzjdf........bC.../.....Gh..........ZE.../.....Ag..........XB.../......Dai.........o.../..F...Qle..........n../.mmFFFFFF........FFF../FFFmmmmm.........FvF../...FFFF..........FFvF./......o...........FvFF/......o...........FFmm/.......ooooooooooooFFF"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 6 14 .............MHI../........utrq76.2N./.LLI.Sw89.xUVWY0J./.L134sOPRPT...cyJ./.Kzjdf........bC../..Gh..........ZE../..Ag..........XB../...Dai.........o../...Qle........FFF./...Fm.........FvF./..om..........Fvmo/..mo..........FFF./.mmo...........oo./FFF.oooooooooooo.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 13 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.Gh..........ZE../.Ag..........XB../..Dai.....F...o../..Qle....mmF...n./..FFF...FFmFFFFF./..FmF....FFvvvvo./.oFmF.....FFFF..o/..FmF..........o./..FmFF........oo./..FFmmooooooooo../...FFF..........."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 7 12 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.GF..........ZE../.mmFF........XB../FFFmmFF.......o../..FFFmmFF......n./...oFFFvvFFFooo../..FFF.FFFvvvvFFF./..FmFF....FFFvvo./.oFFmFF......F..o/..oFFmFFF......o./..o.FFmmm.....oo./...oooFFFoooooo.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 5 13 ..............MHI../.........utrq76.2N./..LLI.Sw89.xUVWY0J./..L134sOPRPT...cyJ./..Kzjdf........bC../...Gh..........ZE../...Ag..........XB../....Dai.........o../..F.Qle..........n./.mmmmFFFFFFFFFFFFF./FFFFFmmmvvvvvvvvvo./...omF.FFFFFFFFF..o/....mm...........o./...FFF..........oo./.....oooooooooooo.."
+          ]
+        }
+      }
+    },
+    "idle_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 13 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.Gh..........ZE../.Ag..........XB../..Dai.........o../..Qle..........n./..FFF........FFF./..FmF........FvF./.oFmFF.......FvFo/..Fmmm.......Fvm./..FFFF.......FFF./...oooooooooooo.."
+          ]
+        }
+      }
+    },
+    "swim_left": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 6 12 .............MHI../........utrq76.2N./.LLI.Sw89.xUVWY0J./.L134sOPRPT...cyJ./.Kzjdf........bC../..Fh..........ZE../.mmFF.........XB../FFFmmFFF.......o../..FFFmmFFF......n./....oFFmvvFFFooo../...FFF.FFFvvvvFFF./...Fm......FFFvvo./..mm..........F..o/.FFF............o./...o...........oo./....oooooooooooo.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 3 13 ................MHI../...........utrq76.2N./....LLI.Sw89.xUVWY0J./....L134sOPRPT...cyJ./....Kzjdf........bC../.....Gh..........ZE../.....Ag..........XB../......Dai.........o../..F...Qle..........n./.mmmmmFFFFFFFFFFFFFF./FFFFFFmmmvvvvvvvvvvo./..mmmmF.FFFFFFFFFF..o/.FFF..o............o./......o...........oo./.......oooooooooooo.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 7 14 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.Gh..........ZE../.Ag..........XB../..Dai.........o../..Qle........FFF./..FmF.......Fvvo./.oFmF...FvvvvF..o/..FFFmmvvF.....o./.mmmmFF.......oo./FFFFFoooooooooo.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 13 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.Gh..........ZE../.Ag..........XB../..Dai.........o../..Qle..........n./..FFF........FFF./..FmmFF......Fvo./.oFFFmmFFFFFmmF.o/..o..FFmmmmFFFmo./..o....FFFFFFFFo./...oooooooooooo.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 7 12 ............MHI..../.......utrq76.2N.../LLI.Sw89.xUVWY0J.../L134sOPRPT...cyJ.../Kzjdf........bC..../.Gh..........ZE..../.Ag..........XB..../..Dai.........o..../..Qle..........n.../...ooooooommmoo...F/..FFFFFFmmFFFFFFmmm/..FmmmmmF....FvvFFF/.oFFFFF......FF.o../..o............o.../..o...........oo.../...oooooooooooo...."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 7 13 ............MHI../.......utrq76.2N./LLI.Sw89.xUVWY0J./L134sOPRPT...cyJ./Kzjdf........bC../.Gh..........ZE../.Ag..........XB../..DFi.........o../..mmFFF........n./.FFFmmmFFFFFFFFF./..FmFFFmvvvvvvvo./.oFFmFFFFFFFFF..o/..oFmmm........o./..oFFFF.......oo./...oooooooooooo.."
+          ]
+        }
+      }
+    },
+    "idle_back_left": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 12 .............IIIII./........IIIIIkkkkk./...IIIIkkkkkkp555pI/IIkkkkkpppppp5kkkkI/Ik5pppkk....PPPPPkI/Ikkk.PPPPPPPppkPPk./IIIP.PppppppPPkPPk./..IPPPPPPPPPPkPPPk./..IP.PkkPPPPkkPPPk./....PPPPkkkkPPPPk../....FIPPPPPPPPPFFF./....FIIIIIIIIIIFvF./...oFmF........FvFF/....Fmm........Fvmm/....FFF........FFFF/.....oooooooooooo.."
+          ]
+        }
+      }
+    },
+    "swim_back_left": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 11 .............IIIII./........IIIIIkkkkk./...IIIIkkkkkkp555pI/IIkkkkkpppppp5kkkkI/Ik5pppkk....PPPPPkI/Ikkk.PPPPPPPppkPPk./IIFP.PppppppPPkPPk./.mmFFPPPPPPPPkPPPk./FFFmmFFFPPPPkkPPPk./..FFFmmFFFkkPPPPk../.....FFmvvvFFFPoo../....FIIFFFFvvvvFFF./..FFFm.....FFFFvvo./.mmmm..........F..o/FFF.o............o./....o...........oo./.....oooooooooooo.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 4 12 ..............IIIII./.........IIIIIkkkkk./....IIIIkkkkkkp555pI/.IIkkkkkpppppp5kkkkI/.Ik5pppkk....PPPPPkI/.Ikkk.PPPPPPPppkPPk./.IIIP.PppppppPPkPPk./..FIPPPPPPPPPPkPPPk./.mmIP.PkkPPPPkkPPPk./FFmFFPPPPkkkkPPPPk../.FFmmFIPPPPPPPPPFFF./..FFFmIIIIIIIIIFvvo./....oF......FvvvF..o/.....oFFFmmvvF....o./.....mmmmFF......oo./....FFFooooooooooo.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 5 13 .............IIIII./........IIIIIkkkkk./...IIIIkkkkkkp555pI/IIkkkkkpppppp5kkkkI/Ik5pppkk....PPPPPkI/Ikkk.PPPPPPPppkPPk./IIIP.PppppppPPkPPk./..IPPPPPPPPPPkPPPk./..IP.PkkPPPPkkPPPk./....PPPPkkkkPPPFFF./....FIPPPPPPPPPFvo./...oFIIIIIIIIIFv..o/....Fmm......vv..o./....FFF...Fmv...oo./.....oooommFooooo../........FFF........"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 5 12 .............IIIII../........IIIIIkkkkk../...IIIIkkkkkkp555pI./IIkkkkkpppppp5kkkkI./Ik5pppkk....PPPPPkI./Ikkk.PPPPPPPppkPPk../IIIP.PppppppPPkPPk../..IPPPPPPPPPPkPPPk../..IP.PkkPPPPkkPPPk../....PPPPkkkkPPPPk.../....FIPPPPPPPPPFFF../....FIIIIIIIIIIFvFFF/...oFFmmFF.....FFvmm/....o.FFmmFFFF..FFFF/....o..FFFmmmm..oo../.....ooooooFFFooo..."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 5 11 .............IIIII.../........IIIIIkkkkk.../...IIIIkkkkkkp555pI../IIkkkkkpppppp5kkkkI../Ik5pppkk....PPPPPkI../Ikkk.PPPPPPPppkPPk.../IIIP.PppppppPPkPPk.../..IPPPPPPPPPPkPPPk.../..IP.PkkPPPPkkPPPk.F./....PPPPkkkkPPPPkmmm./.....IPPPPPPPPPmmFFF./....FIIIIIIIIIIFFF..F/....FmmmFFF....FvFmmm/...oF..........FFvFFF/....o...........Fo.../....o...........oo.../.....oooooooooooo...."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 5 12 .............IIIII./........IIIIIkkkkk./...IIIIkkkkkkp555pI/IIkkkkkpppppp5kkkkI/Ik5pppkk....PPPPPkI/Ikkk.PPPPPPPppkPPk./IIIP.PppppppPPkPPk./..IPPPPPPPPPPkPPPk./..IPFPkkPPPPkkPPPk./...mmFFFkkkkPPPPk../..FFFmmmFFFFFFFFFF./....FFFFmvvvvvvvvo./...oFmmmFFFFFFFF..o/....FFFF.........o./....o...........oo./.....oooooooooooo.."
+          ]
+        }
+      }
+    },
+    "idle_back": {
+      "durations": [
+        500
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 12 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk.PPPPPPPP.kkpkI/IIkPPkkpPPppkkkPPII./..IPPPPkppkkPPPPPII./..IPPPPPPPPPPPPPI.../...PPPPPPPPPPPPPI.../...IIPPPPPPPPPPI..../..FFIIPPPPPPPFFF..../..Fm.IIIIIIIIFvF..../.omF.........FFvFF../.mm...........Fvmm../FFF...........FFFF../...oooooooooooo....."
+          ]
+        }
+      }
+    },
+    "swim_back": {
+      "durations": [
+        130,
+        120,
+        130,
+        120,
+        130,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "pixels": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 11 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk.PPPPPPPP.kkpkI/IIkPPkkpPPppkkkPPIF./..IPPPPkppkkPPPPPmm./..IPPPPPPPPPPPPPFmF./...PPPPPPPPPPPPPm.../...IIPPPPPPPPPPFm.../...oIIPPPPPPPPIv..../..FFFIIIIIIIIFFv..../.mmm.........Fvo..../FFm..........F..o.../.Fo............o..../..o...........oo..../...oooooooooooo....."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 5 12 ......I.........I....../.....IkIIIIIIIIIkI...../...II555kkkkkkkkkkkI.../..IkpkkkppkkkkkppppkkI./..IIkkk.PPPPPPPP.kkpkI./..IIkPPkkpPPppkkkPPII../....IPPPPkppkkPPPPPII../....IPPPPPPPPPPPPPI...F/.....PPPPPPPPPPPPPI..mm/.....IIPPPPPPPPPPI.mmFF/....FFIIPPPPPPPFFvv..../....Fm.IIIIIIIIFvF...../...om..........F..o..../..Fmo............o...../.mm.o...........oo...../FFF..oooooooooooo......"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 7 13 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk.PPPPPPPP.kkpkI/IIkPPkkpPPppkkkPPII./..IPPPPkppkkPPPPPII./..IPPPPPPPPPPPPPI.../...PPPPPPPPPPPPPI.../..FIIPPPPPPPPFFF..../..FmIIPPPPPPPFvFF.../.omF.IIIIIIIIFFvFFFF/..mF..........FFvmmm/.Fmm..........oFFFFF/.FFFooooooooooo....."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 12 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk.PPPPPPPP.kkpkI/IIkPPkkpPPppkkkPPII./.mIPPPPkppkkPPPPPII./FmIPPPPPPPPPPPPPI.../FFmPPPPPPPPPPPPPI.../.FmIIPPPPPPPPPPI..../.FmFIIPPPPPPPFFF..../..Fm.IIIIIIIIFvF..../.oF..........FvFo.../..o..........FvF..../..o..........FvFF.../...ooooooooooFFmm.../..............FFF..."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 4 11 .......I.........I...../......IkIIIIIIIIIkI..../....II555kkkkkkkkkkkI../...IkpkkkppkkkkkppppkkI/...IIkkk.PPPPPPPP.kkpkI/...IIkPPkkpPPppkkkPPII./.....IPPPPkppkkPPPPPII./.....IPPPPPPPPPPPPPI.../......PPPPPPPPPPPPPI.../..F...IIPPPPPPPPPPI..../.mmF..oIIPPPPPPPPII..../FFmFFFFFIIIIIIIIFFF..../.FFmmmm.........FvF..../..FFFF..........FFvF.../.....o...........FvFF../.....o...........FFmm../......ooooooooooooFFF.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 7 12 ....I.........I...../...IkIIIIIIIIIkI..../.II555kkkkkkkkkkkI../IkpkkkppkkkkkppppkkI/IIkkk.PPPPPPPP.kkpkI/IIkPPkkpPPppkkkPPII./..IPPPPkppkkPPPPPII./..IPPPPPPPPPPPPPI.../...PPPPPPPPPPPPPI.../...IIPPPPPPPPPPI...F/..FFIIPPPPPPPFFFFmmm/..Fm.IIIIIIIIFvvvFFF/.omF.........FFFo.../.mm............o..../FFF...........oo..../...oooooooooooo....."
+          ]
+        }
+      }
+    }
+  }
+}

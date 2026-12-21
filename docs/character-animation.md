@@ -1,21 +1,22 @@
 # Character pixel animations
 
-The game loads original flower-folk sprites drawn on the native pixel grid.
+The game loads the original flower-folk heroes and seven hand-drawn fantasy units.
 The user confirmed ownership of `assets/character1_idle.png`.
 Its exact visible pixels are retained in the hero's side idle pose and its
 head and body are reused for the corresponding movement and attack poses.
-The other directional poses are hand-plotted in `tools/character_art.py`.
+The hero poses are hand-plotted in `tools/character_art.py`; the new units
+are hand-plotted in `tools/pixelart_unit_designs.py` and drawn through pixelart MCP.
 
 | Character | Design |
 | --- | --- |
 | Main hero | Reference-style pink cap, opaque white face, bright leaf border, tan body and long black root limbs |
-| Allied worker | Golden bud with a sprout and pickaxe |
-| Blade | Scarlet sunpetal and sword |
-| Shield | Blue bell and shield |
-| Spark | Violet star and lantern staff |
-| Guard | Thorn blossom with spear |
-| Archer | Midnight blossom with bow |
-| Enemy worker | Moss fungus with rake |
+| Allied worker | Wide straw hat, teal work clothes and pickaxe |
+| Blade | Scarlet crested helmet, plated coat and sword |
+| Shield | Blue plate armor and gold-rimmed kite shield |
+| Spark | Violet pointed hat, robe and luminous staff |
+| Guard | Horned dark helmet, bone face and spear |
+| Archer | Forest hood, bone face, diagonal leather sash and bow |
+| Enemy worker | Rust mushroom cap, weathered work clothes and spade |
 | Dark Marshal | Same reference-style silhouette, a small red mark on the cap and three pulsing black fractures |
 
 Each land atlas uses five 64×64 directional rows with idle, six walking and six
@@ -31,32 +32,55 @@ The hero can evade by stepping away or jumping. The seven readable effect
 frames are drawn by `tools/draw_marshal_vines.py` and exported to
 `assets/marshal_vines.png`. The attack also works in the strategy scene.
 
-The 18 compressed SQLite projects in `art/characters/` retain the original
-recorded drawing operations, snapshots, frames and animations. The former local
-workspace is preserved in `art/legacy-workspace/`. The new pixelart MCP stores
-its own JSON projects in `mcp/artwork/`. The game build copies only runtime
-atlases and building sprites.
+## Editable pixelart projects
 
-From the repository root, draw a fresh collection and record its Python drawing
-operations with a new run suffix using
-`uv run --with pillow python -B tools/draw_original_characters.py --run plant-v2 --sources /path/to/experiment`.
-The recorded drawing archives can be exported using only Python:
+The editable MCP projects are versioned in `art/pixelart/`. Each character
+has a land and swim project with separate head, torso, limbs and equipment
+layers. All 718 new unit poses were manually blocked on the pixel grid,
+reviewed and exported through the MCP server. The remaining 206 hero poses
+and the Marshal's independent corruption mask retain their exact pixels.
+For each hero profile, disjoint palette pages are combined in a scene
+because the upstream project palette is limited to 62 symbols. Select an
+animation such as `idle_front` or `walk_left` on the main hero project.
+The Marshal also has `cracked_*` clips for previewing the combined overlay.
+
+The ordered drawing and animation calls are recorded in
+`art/pixelart/recording.jsonl.gz`. The original hero recordings and the
+previous collection are preserved in `art/characters/` (hero pair),
+`art/legacy-workspace/` (local archives), and Git history.
+
+The MCP installer points Codex at `art/pixelart/`. To redraw the unit
+designs from their explicit Python drawing commands, use
 
 ```sh
+uv run --with pillow python -B tools/draw_pixelart_characters.py --roles worker blade shield spark guard archer enemy_worker
+```
+
+After directly editing a character in MCP, review and package its current
+project with the export-only option.
+
+```sh
+uv run --with pillow python -B tools/draw_pixelart_characters.py --export-only --roles blade
 python3 -B tools/export_original_characters.py
 python3 -B tools/export_original_characters.py --check
 ```
 
-The check validates the complete set of 924 poses, palette, timing clips, anchors,
-crack alignment, distinct motion poses and exact packaged atlas pixels. The
-first flower-style collections use a new source design based on the provided
-visual style reference. Keep the provenance records for release review.
+The Python packaging step preserves the runtime atlas layout and game
+timing. It uses the reviewed native PNG frames and the 18 compressed SQLite
+sources in `art/characters/`. The game build needs only Python's standard
+library for its 924-pose source check. Local GIFs, contact sheets and offline
+animation players are under `art/pixelart/exports/`; open `index.html` to
+view the full collection.
+
+The previous flower-folk artwork can also be regenerated independently
+with `tools/draw_original_characters.py`, which defaults to the reference
+workspace `art/character-draws/`.
 
 ## Swimming and terrain
 
 All nine characters have original 32×32 swimming sprites in
-`assets/swim_sprites.png`. Their blooms and leaf collars use the new on-grid
-head designs. The body and arm strokes are hand-plotted as separate poses.
+`assets/swim_sprites.png`. Their head designs are shared with their corresponding land figures. The
+body and arm strokes are hand-plotted as separate poses.
 
 Water routes slow heroes, allied units and enemies in the playable world and
 the strategy scene. The hero's shore transitions switch between the original

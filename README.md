@@ -37,8 +37,9 @@ python3 -B tools/setup_pixelart_mcp.py --test
 
 The installer checks out the upstream repository in the local `mcp/` directory,
 builds it and registers `pixelart` in Codex (including Windows Codex from WSL).
-Open a new Codex session to use the tools. New projects and exports live in
-`mcp/artwork/`. See the upstream README and BONES.md for drawing and animation.
+Open a new Codex session to use the tools. The editable game projects and exports live in
+`art/pixelart/`. See the upstream README and BONES.md for drawing and animation.
 
-The archived original character sources are stored in `art/characters/`. See
-[character animation](docs/character-animation.md) for the Python atlas build.
+The game includes seven new hand-drawn animated fantasy units and the two
+original heroes. See [character animation](docs/character-animation.md) for
+the editable projects, reviewed exports and Python atlas build.
