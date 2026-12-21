@@ -5,6 +5,7 @@
 #include "game/model/strategy_campaign.h"
 #include "game/view/tile_renderer.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/electric_bee.h"
 #include "engine/input/mouse.h"
 #include "engine/view/character_animation.h"
 #include "engine/ui/text.h"
@@ -27,6 +28,7 @@ private:
     TileRenderer ground;
     StrategySprites::Atlas spriteAtlas;
     CharacterAnimation heroAnimation;
+    ElectricBee bee;
     Camera camera;
     Mouse mouse{camera};
     Text text;

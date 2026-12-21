@@ -10,6 +10,7 @@
 #include "game/view/exploration_clouds.h"
 #include "game/model/iso_bases.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/electric_bee.h"
 
 uint32_t g_tilesRendered = 0;
 uint32_t g_glyphRectsDrawn = 0;
@@ -34,6 +35,43 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     scenes.handleEvent(event);
     event.type = touch ? SDL_EVENT_FINGER_UP : SDL_EVENT_MOUSE_BUTTON_UP;
     scenes.handleEvent(event);
+}
+
+static void checkElectricBee(SDL_Renderer* renderer) {
+    ElectricBee bee(renderer);
+    constexpr SDL_FPoint owner{150,150};
+    bee.update(0,owner);
+    require(bee.ready(), "The companion is available to attack");
+    bee.strike({220,100},1);
+    require(!bee.ready() && bee.target() == 1, "The electrical discharge starts its cooldown and tracks its victim");
+    auto render = [&] {
+        SDL_SetRenderDrawColor(renderer,0,0,0,255);
+        SDL_RenderClear(renderer);
+        bee.renderLightning(renderer,1,0,0);
+        auto* image=SDL_RenderReadPixels(renderer,nullptr);
+        require(image != nullptr, "Read the electrical discharge");
+        return image;
+    };
+    SDL_Surface* first=render();
+    bee.update(0.1f,owner);
+    SDL_Surface* second=render();
+    int bright=0, changed=0;
+    for (int y=50;y<150;++y) {
+        for (int x=100;x<240;++x) {
+            Uint8 r,g,b,a,otherR,otherG,otherB,otherA;
+            SDL_ReadSurfacePixel(first,x,y,&r,&g,&b,&a);
+            SDL_ReadSurfacePixel(second,x,y,&otherR,&otherG,&otherB,&otherA);
+            if (r==237 && g==255 && b==255) ++bright;
+            if (r!=otherR || g!=otherG || b!=otherB) ++changed;
+        }
+    }
+    SDL_DestroySurface(first);
+    SDL_DestroySurface(second);
+    require(bright>50 && changed>50, "Visible branching lightning changes during a discharge");
+    for (int i=0;i<8;++i) bee.update(0.25f,owner);
+    require(bee.ready(), "The companion recharges for another attack");
+    bee.dismiss();
+    require(!bee.ready(), "The companion disappears with its owner");
 }
 
 static void checkSkeletonCombat(SDL_Renderer* renderer) {
@@ -470,6 +508,7 @@ int main() {
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);
     }
+    checkElectricBee(renderer);
     checkSkeletonCombat(renderer);
     checkIsoBasesAndEnemyAI(renderer);
     checkCampaign();

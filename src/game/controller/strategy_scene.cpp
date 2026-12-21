@@ -13,7 +13,7 @@ bool contains(SDL_FRect r,float x,float y) {
 }
 
 StrategyScene::StrategyScene(SDL_Renderer* r)
-    : renderer(r),ground(r,terrain,Campaign::size),spriteAtlas(r),heroAnimation(r),text(2,paper,1,r) {
+    : renderer(r),ground(r,terrain,Campaign::size),spriteAtlas(r),heroAnimation(r),bee(r),text(2,paper,1,r) {
     SDL_GetRenderOutputSize(renderer,&width,&height);
     if (char* path=SDL_GetPrefPath("Jochengehtab","FarmingGame")) {
         savePath=std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(path)))/"campaign-v1.sav";
@@ -306,6 +306,34 @@ void StrategyScene::update(double dt) {
                 heroAnimation.playAttack(false,current->spriteHeading);
         }
     }
+    if (const auto* hero=game.find(Campaign::heroId); hero && !game.reserved(hero->id)) {
+        const auto owner=TileModel::tileToWorld(hero->x,hero->y);
+        bee.update(elapsed,{owner.x,owner.y-terrain.getElevationAtWorld(owner.x,owner.y)});
+        const auto enemyCenter = [&](const Campaign::Entity& enemy) {
+            const auto p=TileModel::tileToWorld(enemy.x,enemy.y);
+            const float height=Campaign::swimming(enemy) ? 12.0f :
+                               enemy.kind==Campaign::DarkMarshal ? 37.0f : 25.0f;
+            return SDL_FPoint{p.x,p.y-terrain.getElevationAtWorld(p.x,p.y)-height};
+        };
+        if (const auto id=bee.target()) {
+            if (const auto* enemy=game.find(static_cast<int>(*id)))
+                bee.trackImpact(enemyCenter(*enemy));
+        }
+        if (bee.ready()) {
+            Campaign::Entity* nearest=nullptr;
+            float range=ElectricBee::attackRange;
+            for (auto& enemy:game.entities) {
+                if (!enemy.enemy || enemy.hp<=0 || Campaign::structure(enemy.kind) || !game.isKnown(enemy)) continue;
+                const auto p=TileModel::tileToWorld(enemy.x,enemy.y);
+                const float distance=std::hypot(p.x-owner.x,p.y-owner.y);
+                if (distance<range) { range=distance; nearest=&enemy; }
+            }
+            if (nearest) {
+                bee.strike(enemyCenter(*nearest),nearest->id);
+                nearest->hp=std::max(0,nearest->hp-8);
+            }
+        }
+    } else bee.dismiss();
     if (game.resolve(std::time(nullptr))) save();
     autosave+=elapsed;
     if (autosave>=3.0f) { autosave=0; save(); }
@@ -425,6 +453,8 @@ void StrategyScene::render(double) {
         }
         std::stable_sort(visible.begin(),visible.end(),[](auto* a,auto* b){return a->x+a->y<b->x+b->y;});
         for (auto* e:visible) drawUnit(*e,project(e->x,e->y));
+        bee.render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
+        bee.renderLightning(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         for (const auto& vine:game.vines) {
             const auto* caster=game.find(vine.caster);
             if (caster && game.isKnown(*caster))

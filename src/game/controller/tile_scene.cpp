@@ -11,6 +11,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
       tileModel(selection),
       tileRenderer(renderer, tileModel),
       campArt(renderer),
+      bee(renderer),
       dummyEvent(),
       mouse(camera),
       ui(renderer),
@@ -66,6 +67,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     const auto foot = player->getVisualFootPosition();
     camera.offsetX = width * 0.43f - foot.x;
     camera.offsetY = height * 0.55f - foot.y;
+    bee.update(0,foot);
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
@@ -258,6 +260,31 @@ void TileScene::update(const double dt) {
     player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
+    const auto owner = player->getFootPosition();
+    bee.update(static_cast<float>(std::clamp(dt,0.0,0.25)),
+               {owner.x,owner.y-tileModel.getElevationAtWorld(owner.x,owner.y)});
+    const auto enemyCenter = [&](const SkeletonEncounter::Fighter& enemy) {
+        const auto p = enemy.position;
+        const float height = tileModel.isWaterAt(p) ? 12.0f :
+                             enemy.kind == StrategyCampaign::DarkMarshal ? 37.0f : 25.0f;
+        return SDL_FPoint{p.x,p.y-tileModel.getElevationAtWorld(p.x,p.y)-height};
+    };
+    if (const auto target = bee.target(); target && skeleton.fighters()[*target].health > 0)
+        bee.trackImpact(enemyCenter(skeleton.fighters()[*target]));
+    if (bee.ready()) {
+        std::optional<std::size_t> nearest;
+        float range = ElectricBee::attackRange;
+        for (std::size_t i=0; i<skeleton.fighters().size(); ++i) {
+            const auto& enemy = skeleton.fighters()[i];
+            if (enemy.health <= 0 || enemy.isBuilding()) continue;
+            const float distance = std::hypot(enemy.position.x-owner.x,enemy.position.y-owner.y);
+            if (distance < range) { range = distance; nearest = i; }
+        }
+        if (nearest) {
+            bee.strike(enemyCenter(skeleton.fighters()[*nearest]),*nearest);
+            skeleton.strike(*nearest,1,tileModel);
+        }
+    }
     if (selectedUnit && defenders[selectedUnit - 1].health <= 0) selectedUnit = 0;
     tileRenderer.update(dt);
 
@@ -447,6 +474,8 @@ void TileScene::render(const double fps) {
             player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         }
     }
+    bee.render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
+    bee.renderLightning(renderer,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,camera.zoom,camera.offsetX,camera.offsetY);
 #if GAME_MOBILE

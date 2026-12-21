@@ -8,6 +8,7 @@
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/electric_bee.h"
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
@@ -43,6 +44,7 @@ private:
     IsoBases bases;
     SkeletonEncounter skeleton;
     StrategySprites::Atlas campArt;
+    ElectricBee bee;
 
     struct UnitOrder {
         std::optional<SDL_FPoint> destination;
