@@ -31,7 +31,7 @@ def main():
                 actual = stream.read(FRAME_BYTES)
                 total_error = samples = 0
                 for y in range(12, 94, 4):
-                    for x in range(150, 270, 2):
+                    for x in range(430, 550, 2):
                         source = y * ROW_BYTES + (x - whole) * 4
                         target = y * ROW_BYTES + x * 4
                         for channel in range(3):

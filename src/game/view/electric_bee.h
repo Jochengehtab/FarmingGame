@@ -27,7 +27,7 @@ public:
 
     // Follow the owner's projected ground position, independent of walkability.
     void update(float dt, SDL_FPoint owner) {
-        const SDL_FPoint goal{owner.x - 49, owner.y - 43};
+        const SDL_FPoint goal{owner.x - 55, owner.y - 46};
         const float gap = std::hypot(goal.x - position.x, goal.y - position.y);
         if (!active || gap > 220) {
             position = goal;
@@ -71,13 +71,17 @@ public:
     void render(SDL_Renderer* renderer, float zoom, float ox, float oy) const {
         if (!active || !atlas) return;
         const auto center = hoveringCenter();
-        const SDL_FRect destination{std::round((center.x - 24)*zoom + ox),
-                                    std::round((center.y - 20)*zoom + oy),48*zoom,40*zoom};
+        const SDL_FRect destination{std::round((center.x - spriteWidth/2)*zoom + ox),
+                                    std::round((center.y - spriteHeight/2)*zoom + oy),
+                                    spriteWidth*zoom,spriteHeight*zoom};
         constexpr std::array wingFrames{0,1,2,3,2,1};
         const int wing = wingFrames[static_cast<int>(flightTime*24) % wingFrames.size()];
-        const SDL_FRect body{48.0f*wing,0,48,40};
-        const SDL_FRect sparks{48.0f*arcFrame,40,48,40};
+        const int legPose = static_cast<int>(flightTime*8) % 4;
+        const SDL_FRect body{spriteWidth*wing,0,spriteWidth,spriteHeight};
+        const SDL_FRect sparks{spriteWidth*arcFrame,spriteHeight,spriteWidth,spriteHeight};
+        const SDL_FRect legs{spriteWidth*legPose,2*spriteHeight,spriteWidth,spriteHeight};
         const auto flip = facingLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        SDL_RenderTextureRotated(renderer, atlas, &legs, &destination, 0, nullptr, flip);
         SDL_RenderTextureRotated(renderer, atlas, &body, &destination, 0, nullptr, flip);
         SDL_RenderTextureRotated(renderer, atlas, &sparks, &destination, 0, nullptr, flip);
     }
@@ -87,8 +91,9 @@ public:
         const auto center = hoveringCenter();
         // Both terminals on the backpack can emit independently.
         for (std::size_t i = 0; i < bolts.size(); ++i) {
-            const float socket = i % 2 == 0 ? 3.0f : -5.0f;
-            const SDL_FPoint start{center.x + (facingLeft ? -socket-1 : socket), center.y-16};
+            const float socket = i % 2 == 0 ? 32.0f : 19.0f;
+            const float terminalX = facingLeft ? spriteWidth-1-socket : socket;
+            const SDL_FPoint start{center.x+terminalX-spriteWidth/2,center.y+3-spriteHeight/2};
             const SDL_FPoint end{impact.x + bolts[i].end.x, impact.y + bolts[i].end.y};
             const SDL_FPoint direction{end.x-start.x,end.y-start.y};
             const float length = std::max(1.0f,std::hypot(direction.x,direction.y));
@@ -120,6 +125,8 @@ public:
     }
 
 private:
+    static constexpr float spriteWidth = 56, spriteHeight = 48;
+
     struct Bolt {
         std::array<float,6> bends{};
         SDL_FPoint end{};
