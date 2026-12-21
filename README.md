@@ -26,3 +26,19 @@ ctest --test-dir build --output-on-failure
 ```
 
 Release packaging can enable link-time optimization with `-DFARMINGGAME_RELEASE_LTO=ON`.
+
+## Pixel-art MCP
+
+Install the pinned [pixelart MCP](https://github.com/SeniorVibeEngineer01/mcp) with Node.js 20+ and npm.
+
+```sh
+python3 -B tools/setup_pixelart_mcp.py --test
+```
+
+The installer checks out the upstream repository in the local `mcp/` directory,
+builds it and registers `pixelart` in Codex (including Windows Codex from WSL).
+Open a new Codex session to use the tools. New projects and exports live in
+`mcp/artwork/`. See the upstream README and BONES.md for drawing and animation.
+
+The archived original character sources are stored in `art/characters/`. See
+[character animation](docs/character-animation.md) for the Python atlas build.

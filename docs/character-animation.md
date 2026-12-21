@@ -1,7 +1,7 @@
 # Character pixel animations
 
-The game loads original flower-folk sprites drawn on the native pixel grid with
-Pixel Art MCP. The user confirmed ownership of `assets/character1_idle.png`.
+The game loads original flower-folk sprites drawn on the native pixel grid.
+The user confirmed ownership of `assets/character1_idle.png`.
 Its exact visible pixels are retained in the hero's side idle pose and its
 head and body are reused for the corresponding movement and attack poses.
 The other directional poses are hand-plotted in `tools/character_art.py`.
@@ -31,13 +31,15 @@ The hero can evade by stepping away or jumping. The seven readable effect
 frames are drawn by `tools/draw_marshal_vines.py` and exported to
 `assets/marshal_vines.png`. The attack also works in the strategy scene.
 
-The 18 compressed SQLite projects in `art/characters/` retain every ordered MCP
-operation, snapshot, frame and animation. They may be decompressed into the MCP
-workspace to reopen the editable projects. The files are development sources;
-the game build copies only the runtime atlases and building sprites.
+The 18 compressed SQLite projects in `art/characters/` retain the original
+recorded drawing operations, snapshots, frames and animations. The former local
+workspace is preserved in `art/legacy-workspace/`. The new pixelart MCP stores
+its own JSON projects in `mcp/artwork/`. The game build copies only runtime
+atlases and building sprites.
 
-From the repository root, draw a fresh collection with a new run suffix using
-`uv run --project pixel-art-mcp python -B tools/draw_original_characters.py --run plant-v2 --sources /path/to/experiment`.
+From the repository root, draw a fresh collection and record its Python drawing
+operations with a new run suffix using
+`uv run --with pillow python -B tools/draw_original_characters.py --run plant-v2 --sources /path/to/experiment`.
 The recorded drawing archives can be exported using only Python:
 
 ```sh

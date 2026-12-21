@@ -42,3 +42,8 @@ cmake-build-release
 
 # debug information files
 *.dwo
+
+# Local pixelart MCP checkout and drawing workspaces
+/mcp/
+/art/legacy-workspace/
+/art/character-draws/
