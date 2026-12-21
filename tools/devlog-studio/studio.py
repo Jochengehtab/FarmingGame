@@ -401,10 +401,12 @@ def social_overlay(work, scene, format_id, project, index):
     brand_top = int(height * (0.15 if portrait else 0.06))
     main_top = int(height * (0.205 if portrait else 0.66))
     seconds = scene["seconds"]
+    timed = any(item.get("subtitles") for item in project["scenes"])
     first = index == 0
     last = index == len(project["scenes"]) - 1
-    hook = project.get("hook", DEFAULT_HOOK) if first else ""
-    cta = project.get("cta", DEFAULT_CTA) if last else ""
+    hook = project.get("hook", DEFAULT_HOOK) if first and not timed else ""
+    cta = project.get("cta", DEFAULT_CTA) if last and not timed else ""
+    headline = "" if timed else scene["text"]
     each_end = seconds / 3 if first and last and hook.strip() and cta.strip() else seconds * 0.6
     style = project.get("text_style", "pop")
     if style != "static":
@@ -415,7 +417,7 @@ def social_overlay(work, scene, format_id, project, index):
         slots = [
             ("brand", project.get("brand", DEFAULT_BRAND), 0, seconds),
             ("hook", hook, 0, hook_end),
-            ("scene", scene["text"], hook_end, cta_start),
+            ("scene", headline, hook_end, cta_start),
             ("cta", cta, cta_start, seconds),
         ]
         return motion_text.overlay(work, slots, width, height, style)
@@ -425,7 +427,7 @@ def social_overlay(work, scene, format_id, project, index):
                           brand_top, 44, 1, "0xffd26d", 0, seconds)
     filters += social_text(work, hook, "hook", safe_width, center, main_top,
                            84, 3, "white", 0, hook_end)
-    filters += social_text(work, scene["text"], "scene", safe_width, center, main_top,
+    filters += social_text(work, headline, "scene", safe_width, center, main_top,
                            68, 3, "white", hook_end, cta_start)
     filters += social_text(work, cta, "cta", safe_width, center, main_top,
                            76, 3, "0xffd26d", cta_start, seconds)
@@ -511,6 +513,11 @@ def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
     trimmed = work / "voice-trimmed.wav"
     silence = "silenceremove=start_periods=1:start_duration=0.015:start_threshold=-48dB"
     scream = voice.standalone_scream(scene.get("voice", ""))
+    vowel = voice.vowel_duration(scene.get("voice", ""))
+    natural = scene.get("voice_natural") and not (scream or vowel or scene.get("voice_meme", 0))
+    if natural:
+        # Preserve quiet syllables, breaths and a short lead-in to the first word.
+        silence = "silenceremove=start_periods=1:start_duration=0.015:start_threshold=-60dB:start_silence=0.07"
     # Subsonic offsets should not consume the clipper's available headroom.
     clean = "highpass=f=55," if scream or scene.get("voice_meme", 0) or scene.get("voice_natural") else ""
     run_process([ffmpeg, "-y", "-i", source, "-af", f"{clean}{silence},areverse,{silence},areverse",
@@ -519,7 +526,6 @@ def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
     if duration < 0.08:
         raise ValueError("Die generierte Stimme war zu leise oder leer. Bitte einen anderen Seed testen.")
     filters = []
-    vowel = voice.vowel_duration(scene.get("voice", ""))
     hold = float(scene.get("voice_hold", 0))
     if vowel or scream:
         start, end = vowel_region(trimmed)
@@ -544,9 +550,25 @@ def prepare_voice(source, output, scene, ffmpeg, work, cancel, fit_scene=True):
             filters.append(f"rubberband=tempo={duration / target:.8f}:transients=smooth:detector=soft:formant=preserved")
         else:
             filters += tempo_filters(duration / target)
-    filters.append("loudnorm=I=-16:LRA=11:TP=-2")
+    if natural:
+        # Adjust the entire recording by one gain, retaining its original dynamics.
+        with wave.open(str(trimmed), "rb") as audio:
+            peak = 1
+            levels = []
+            while samples := audio.readframes(audio.getframerate() // 50):
+                values = array("h", samples)
+                peak = max(peak, max(map(abs, values)))
+                levels.append(sum(value * value for value in values) / len(values))
+        threshold = max(levels, default=0) * 0.01
+        active = [level for level in levels if level >= threshold]
+        rms = math.sqrt(sum(active) / len(active)) if active else 1
+        gain = min(32768 * 10 ** (-19 / 20) / max(rms, 1),
+                   32768 * 10 ** (-2 / 20) / peak, 4)
+        filters.append(f"volume={gain:.6f}")
+    else:
+        filters.append("loudnorm=I=-16:LRA=11:TP=-2")
     filters += meme_voice_filters(scene.get("voice_meme", 0))
-    filters += ["afade=t=in:st=0:d=0.015",
+    filters += [f"afade=t=in:st=0:d={0.005 if natural else 0.015}",
                 f"afade=t=out:st={max(0, target - 0.045):.6f}:d=0.045",
                 "aresample=48000", f"apad=whole_len={round(target * 48000)}", f"atrim=end_sample={round(target * 48000)}"]
     run_process([ffmpeg, "-y", "-i", trimmed, "-af", ",".join(filters), "-ar", "48000", "-ac", "2",
@@ -603,8 +625,9 @@ def render_audio(project, output, ffmpeg, work, cancel, progress, only_index=Non
     soundtrack = work / "background-music.wav"
     if render_music(project, soundtrack, cancel):
         limit = "0.88:level=0" if any(scene.get("voice_meme", 0) for _, scene in scenes) else "0.95"
+        music_fade = ",afade=t=in:st=0:d=0.3" if voice.delivery(project) == "natural" else ""
         run_process([ffmpeg, "-y", "-i", soundtrack, "-i", narration, "-filter_complex",
-                     "[1:a]asplit=2[side][speech];[0:a]volume=0.65[music];"
+                     f"[1:a]asplit=2[side][speech];[0:a]volume=0.65{music_fade}[music];"
                      "[music][side]sidechaincompress=threshold=0.025:ratio=8:attack=10:release=250[duck];"
                      f"[duck][speech]amix=inputs=2:duration=longest:normalize=0,alimiter=limit={limit}:latency=1,"
                      f"apad=whole_len={video_duration(project) * rate},atrim=end_sample={video_duration(project) * rate}",
@@ -650,7 +673,7 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=N
         filters = []
         if social:
             filters = social_overlay(work, scene, format_id, project, index)
-        elif scene["text"].strip():
+        elif scene["text"].strip() and not any(item.get("subtitles") for item in (project or {"scenes": [scene]})["scenes"]):
             filters.append(overlay(work, scene["text"], format_id))
         subtitle_filter = motion_text.subtitles(work, scene.get("subtitles", []), width, height)
         extra_inputs = []

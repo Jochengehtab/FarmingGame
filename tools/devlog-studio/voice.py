@@ -128,7 +128,7 @@ def install_runtime(engine, run, cancel, progress):
     progress(3, 3, "Lokale Stimme ist bereit")
 
 
-def script(text, engine="chatterbox"):
+def script(text, engine="chatterbox", delivery="expressive"):
     text = text.strip()
     if re.fullmatch(r"(?:h[aei]+[\s,!.?]*){2,}", text, flags=re.I):
         text = "[chuckle]" if text.lower().startswith("he") else "[laugh]"
@@ -145,6 +145,8 @@ def script(text, engine="chatterbox"):
             text = text.replace(tag, replacement)
         text = re.sub(r"<\|speaker:\d+\|>\s*", "", text).strip()
         if text:
+            if delivery == "natural" and not text.startswith("[") and not vowel_duration(text):
+                text = "[casual conversational tone, natural pacing] " + text
             text = "<|speaker:0|> " + text
     return text
 
@@ -161,7 +163,7 @@ def standalone_scream(text):
 
 
 def delivery(project):
-    return project.get("voice_delivery", "natural" if project.get("voice_continuous") else "expressive")
+    return project.get("voice_delivery", "natural")
 
 
 def drama_voice(project):
@@ -193,7 +195,7 @@ def validate(project):
     if project.get("voice_continuous") and project.get("voice_engine") in ("dia", "drama"):
         engine = project["voice_engine"]
         text = " ".join(scene.get("voice", "").strip() for scene in project["scenes"])
-        if len(script(text, engine).encode("utf-8")) > 1024:
+        if len(script(text, engine, delivery(project)).encode("utf-8")) > 1024:
             raise ValueError("Der durchgehende Kommentar überschreitet das Textlimit. Bitte kürzen oder szenenweises Voiceover wählen.")
 
 
@@ -206,7 +208,8 @@ def generate(scenes, seed, engine, work, run, cancel, delivery="expressive", pro
     jobs = {}
     outputs = {}
     for index, scene in scenes:
-        text = script(scene.get("voice", ""), engine)
+        text = script(scene.get("voice", ""), engine,
+                      "expressive" if scene.get("voice_meme", 0) else delivery)
         if not text:
             continue
         if engine == "chatterbox" and ("[scream]" in text or "(screams)" in text):

@@ -26,19 +26,20 @@ def executable():
     return next(iter(sorted(installs, reverse=True)), None)
 
 
-def capture(exe, rows, suffix, cancel):
+def capture(exe, rows, filename, cancel):
     from PIL import Image, ImageGrab
 
-    key = hashlib.sha256(json.dumps([1, str(exe), rows, suffix]).encode()).hexdigest()
+    key = hashlib.sha256(json.dumps([3, str(exe), rows, filename]).encode()).hexdigest()
     directory = CACHE / key
     directory.mkdir(parents=True, exist_ok=True)
     saved = directory / "editor.png"
-    if saved.is_file():
-        with Image.open(saved) as image:
-            return image.convert("RGB")
+    saved_header = directory / "header.png"
+    if saved.is_file() and saved_header.is_file():
+        with Image.open(saved) as image, Image.open(saved_header) as header:
+            return image.convert("RGB"), header.convert("RGB")
     # Open an independent LightEdit document containing only the selected lines.
     # No keyboard events, clipboard data or existing project files are needed.
-    source = directory / ("DevlogSnippet" + suffix)
+    source = directory / filename
     source.write_text("\n" + "\n".join(rows) + "\n", encoding="utf-8")
     user32 = ctypes.windll.user32
     hwnd = None
@@ -75,11 +76,39 @@ def capture(exe, rows, suffix, cancel):
     if hwnd != selected:
         raise RuntimeError("Das für die Aufnahme ausgewählte CLion-Dokument ist nicht mehr aktiv.")
     image = ImageGrab.grab(window=hwnd).convert("RGB")
+    header = safe_header(image, dpi)
     editor = image.crop((0, round(68 * dpi), image.width, image.height - round(27 * dpi)))
     # Validate that the editor actually contains all expected lines before caching.
     layout(editor, rows)
     editor.save(saved)
-    return editor
+    header.save(saved_header)
+    return editor, header
+
+
+def safe_header(image, dpi):
+    """Keep actual CLion chrome and the scratch tab, without local paths."""
+    from PIL import ImageDraw, ImageFont
+
+    top = round(40 * dpi)
+    bottom = round(68 * dpi)
+    header = image.crop((0, 0, image.width, bottom))
+    blank = header.crop((header.width - 15, 0, header.width - 14, bottom))
+    # The window title contains the cache directory. Preserve only the logo
+    # and menu, and the first tab of the isolated scratch document.
+    gap = round(12 * dpi)
+    tab_end = next((x for x in range(round(50 * dpi), header.width - gap)
+                    if all(header.getpixel((column, y)) == blank.getpixel((0, y))
+                           for column in range(x, x + gap) for y in range(top, bottom))), header.width)
+    menu_end = round(75 * dpi)
+    header.paste(blank.crop((0, 0, 1, top)).resize((header.width - menu_end, top)), (menu_end, 0))
+    if tab_end < header.width:
+        header.paste(blank.crop((0, top, 1, bottom)).resize((header.width - tab_end, bottom - top)),
+                     (tab_end, top))
+    font = ImageFont.truetype(str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "segoeui.ttf"),
+                              round(14 * dpi))
+    ImageDraw.Draw(header).text((round(86 * dpi), top // 2), "CLion", font=font,
+                                fill="#d0d4da", anchor="lm")
+    return header
 
 
 def layout(editor, rows):
@@ -128,19 +157,25 @@ def render(exe, excerpt, width, height, seconds, ffmpeg, work, run_process, canc
 
     # Keep code comfortably inside the portrait feed's right-side controls.
     rows = code_motion.display_rows(excerpt["text"], 40)
-    editor = capture(exe, rows, Path(excerpt["path"]).suffix, cancel)
+    editor, header = capture(exe, rows, Path(excerpt["path"]).name, cancel)
     first, line_height, origin, advance, right = layout(editor, rows)
     strip = editor.crop((0, first, editor.width, first + line_height * len(rows)))
     gutter = round(48 * editor.width / 934)
     # Extend the editor's empty background above and below the captured snippet.
     background = strip.getpixel((strip.width - 30, 0))
     canvas_width = max(round(right / 0.81), round(line_height * (20 if height > width else 29)),
-                       round((strip.height + line_height * 4) * width / height))
+                       round((strip.height + header.height + line_height * 5) * width / height))
     canvas_height = round(canvas_width * height / width)
     canvas = Image.new("RGB", (canvas_width, canvas_height), background)
     blank = editor.crop((0, editor.height - 2, min(editor.width, canvas_width), editor.height - 1))
     canvas.paste(blank.resize((blank.width, canvas_height)), (0, 0))
-    top = round((canvas_height - strip.height) * 0.44)
+    header_top = round(canvas_height * (0.13 if height > width else 0.04))
+    header_width = min(header.width, canvas_width)
+    canvas.paste(header.crop((0, 0, header_width, header.height)), (0, header_top))
+    if header_width < canvas_width:
+        canvas.paste(header.crop((header.width - 1, 0, header.width, header.height)).resize(
+            (canvas_width - header_width, header.height)), (header_width, header_top))
+    top = max(round((canvas_height - strip.height) * 0.44), header_top + header.height + line_height)
     canvas.paste(strip.crop((0, 0, min(strip.width, canvas_width), strip.height)), (0, top))
     total = sum(len(row) + 1 for row in rows)
     frames = round(seconds * 30)

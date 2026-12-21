@@ -215,7 +215,14 @@ Style: Subtitle,{font},65,&H00FFFFFF,&H00FFFFFF,&H00392810,&H00392810,0,0,0,0,10
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     events = []
-    for start, end, text in captions:
+    ordered = sorted(captions, key=lambda caption: caption[0])
+    for index, (start, end, text) in enumerate(ordered):
+        # A newer caption replaces the previous one, even with overlapping
+        # word timings from a transcription.
+        if index + 1 < len(ordered):
+            end = min(end, ordered[index + 1][0])
+        if timestamp(start) == timestamp(end) or not text.strip():
+            continue
         lines, size = layout(text, "pop", 65 if portrait else 57, safe_width, 160, 2)
         content = r"\N".join(escape_text(line) for line in lines)
         events.append(f"Dialogue: 0,{timestamp(start)},{timestamp(end)},Subtitle,,0,0,0,,"

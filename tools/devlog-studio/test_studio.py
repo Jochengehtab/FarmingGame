@@ -102,6 +102,26 @@ class StudioTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             studio.validate(project)
 
+    def test_timed_subtitles_replace_social_headlines(self):
+        project = studio.new_project()
+        project["scenes"][1]["subtitles"] = [[0, 2, "First"], [1, 3, "Second"]]
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            for style in ("pop", "cozy", "static"):
+                project["text_style"] = style
+                studio.social_overlay(work, project["scenes"][0], "9x16", project, 0)
+                if style == "static":
+                    self.assertFalse(list(work.glob("hook-*.txt")))
+                    self.assertFalse(list(work.glob("scene-*.txt")))
+                else:
+                    captions = (work / "captions.ass").read_text(encoding="utf-8")
+                    self.assertNotIn(project["hook"], captions)
+                    self.assertNotIn(project["scenes"][0]["text"], captions)
+            motion_text.subtitles(work, project["scenes"][1]["subtitles"], 1080, 1920)
+            script = (work / "subtitles.ass").read_text(encoding="utf-8")
+            self.assertIn("0:00:00.00,0:00:01.00", script)
+            self.assertIn("0:00:01.00,0:00:03.00", script)
+
     def test_world_history_project(self):
         project = studio.world_history_project("bf5ece4")
         studio.validate(project)
@@ -153,6 +173,10 @@ class StudioTests(unittest.TestCase):
         self.assertGreater(voice.vowel_duration("Ahhhhhhhhh!"), 2)
         self.assertEqual(voice.script("[scream]", "dia"), "[S1] (screams)")
         self.assertEqual(voice.script("Hey! [chuckle]", "drama"), "<|speaker:0|> Hey! [chuckles]")
+        self.assertIn("[casual conversational tone, natural pacing]", voice.script("Hey!", "drama", "natural"))
+        self.assertEqual(voice.script("[scream]", "drama", "natural"), "<|speaker:0|> [screams]")
+        self.assertEqual(voice.script("Ahhhhhhhhh!", "drama", "natural"),
+                         voice.script("Ahhhhhhhhh!", "drama"))
         self.assertEqual(voice.script("<|speaker:1|> Hey!", "drama"), "<|speaker:0|> Hey!")
         self.assertEqual(voice.drama_voice({}), "michael")
         self.assertEqual(voice.drama_voice({"drama_voice": "eric"}), "eric")
@@ -235,6 +259,30 @@ class StudioTests(unittest.TestCase):
                 project["scenes"][1]["voice_meme"] = 65
                 studio.render_audio(project, output, ffmpeg, work, cancel, lambda *_: None)
                 self.assertAlmostEqual(studio.wav_duration(output), 6, places=2)
+
+    def test_natural_voice_keeps_dynamics(self):
+        try:
+            ffmpeg = studio.find_ffmpeg()
+        except ValueError:
+            self.skipTest("FFmpeg nicht verfügbar")
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            source = work / "generated.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+                audio.writeframes(b"".join(struct.pack("<h", int((1600 if i < 12000 else 8000) *
+                                                               math.sin(i * 2 * math.pi * 220 / 24000)))
+                                           for i in range(24000)))
+            scene = {"id": "world", "seconds": 3, "voice": "A test.", "voice_natural": True}
+            output = work / "natural.wav"
+            studio.prepare_voice(source, output, scene, ffmpeg, work, threading.Event())
+            with wave.open(str(output), "rb") as audio:
+                audio.setpos(4800)
+                quiet = struct.unpack("<9600h", audio.readframes(4800))
+                audio.setpos(33600)
+                loud = struct.unpack("<9600h", audio.readframes(4800))
+            ratio = math.sqrt(sum(x * x for x in loud) / sum(x * x for x in quiet))
+            self.assertAlmostEqual(ratio, 5, delta=0.1)
 
 
 if __name__ == "__main__":

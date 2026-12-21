@@ -81,7 +81,8 @@ ausschließlich in einem generierten Header des Aufnahmeadapters.
 Mit „Code schreiben animieren“ wechselt das Video kurz vom Gameplay zu
 einer bildfüllenden Editoraufnahme. Unter Windows rendert CLion LightEdit
 die ausgewählten C++-Zeilen in separaten temporären Dokumenten. Das Studio
-schneidet die Editoransicht zu und animiert die Eingabe Zeichen für Zeichen.
+schneidet die Editoransicht mit dem echten CLion-Logo, Menü und Dateitab zu
+und animiert die Eingabe Zeichen für Zeichen. Lokale Pfade werden ausgeblendet.
 Dafür müssen CLion und Pillow (`py -3 -m pip install Pillow`) installiert
 sein. Bei einer abweichenden CLion-Installation lässt sich der Pfad zur EXE
 über `CLION_PATH` angeben. Ohne diese Voraussetzungen verwendet das Studio
@@ -99,6 +100,9 @@ gespeicherten Perlin-Höhenwerte, die Einfärbung anhand der Geländegrenzen
 oder eine Übersicht mit vergrößertem Kartenausschnitt zeigen. Optionale
 `subtitles`-Zeitmarken in der Projektdatei enthalten Startzeit, Endzeit und
 Text relativ zur Szene und bleiben auch während der Code-Aufnahme sichtbar.
+Sind zeitgesteuerte Untertitel vorhanden, entfallen die zusätzlichen
+Hook-, Szenen- und CTA-Schriftzüge im gesamten Video. Überlappende
+Untertitel-Zeitmarken werden zugunsten des neueren Texts gekürzt.
 
 ## Lokales englisches Voiceover
 
@@ -112,8 +116,10 @@ verwenden dieselbe Sprachaufnahme. Bei einem zu langen Text die Szene verlänger
 oder den Text kürzen.
 
 Mit „Durchgehender Kommentar aus allen Sprechtexten“ entsteht eine gemeinsame
-Sprachaufnahme. Der Sprechstil „Natürlich · Kommentar“ verwendet ruhigeres
-Sampling, übernimmt die natürliche Sprechdauer und füllt freie Zeit mit Musik.
+Sprachaufnahme. Der standardmäßige Sprechstil „Natürlich · Kommentar“
+weist Drama 3 zu einer lockeren, gesprächigen Darbietung an, übernimmt die
+natürliche Sprechdauer und erhält leise Atemgeräusche und Lautstärkeunterschiede.
+Freie Zeit wird mit Musik gefüllt.
 Der Welt-Devlog verwendet dieses Verfahren mit Dia und einem einzelnen
 Kicherlaut zum Abschluss. „Ausdrucksstark · Reaktionen“ erlaubt stärker
 variable Darbietung und eine Anpassung an die Videodauer. Für zeitgenaue
