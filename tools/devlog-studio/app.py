@@ -57,6 +57,7 @@ class App:
         self.build = tk.StringVar(value=studio.default_build())
         self.duration = tk.StringVar(value="5")
         self.scene_revision = tk.StringVar()
+        self.map_view = tk.StringVar(value=studio.MAP_VIEWS["color"])
         self.code_enabled = tk.BooleanVar()
         self.code_path = tk.StringVar()
         self.code_anchor = tk.StringVar()
@@ -230,6 +231,11 @@ class App:
         self.field(right, "Git-Stand (optional)", self.scene_revision)
         row = ttk.Frame(right)
         row.pack(fill="x", pady=3)
+        ttk.Label(row, text="Ansicht der Weltkarte").pack(side="left", padx=(0, 5))
+        self.control(ttk.Combobox(row, textvariable=self.map_view, state="readonly",
+                                 values=list(studio.MAP_VIEWS.values()))).pack(side="left", fill="x", expand=True)
+        row = ttk.Frame(right)
+        row.pack(fill="x", pady=3)
         self.control(ttk.Checkbutton(row, text="Code schreiben animieren", variable=self.code_enabled)).pack(side="left")
         self.control(ttk.Spinbox(row, from_=1, to=8, width=3, state="readonly",
                                 textvariable=self.code_lines)).pack(side="right")
@@ -316,6 +322,8 @@ class App:
                          revision=self.scene_revision.get().strip(), code_enabled=self.code_enabled.get(),
                          code_path=self.code_path.get().strip(), code_anchor=self.code_anchor.get().strip(),
                          code_lines=int(self.code_lines.get()))
+            if scene["id"] == "world":
+                scene["map_view"] = next(key for key, label in studio.MAP_VIEWS.items() if label == self.map_view.get())
             hold = float(self.voice_hold.get())
             if not 0 <= hold <= 30:
                 raise ValueError("Die Sprechdauer muss zwischen 0 und 30 Sekunden liegen.")
@@ -375,6 +383,7 @@ class App:
         self.selected = index if 0 <= index < len(self.project["scenes"]) else None
         self.caption.delete("1.0", "end")
         self.scene_revision.set("")
+        self.map_view.set(studio.MAP_VIEWS["color"])
         self.code_enabled.set(False)
         self.code_path.set("")
         self.code_anchor.set("")
@@ -390,6 +399,7 @@ class App:
             self.caption.insert("1.0", scene["text"])
             self.duration.set(str(scene["seconds"]))
             self.scene_revision.set(scene.get("revision", ""))
+            self.map_view.set(studio.MAP_VIEWS[scene.get("map_view", "color")])
             self.code_enabled.set(scene.get("code_enabled", False))
             self.code_path.set(scene.get("code_path", ""))
             self.code_anchor.set(scene.get("code_anchor", ""))

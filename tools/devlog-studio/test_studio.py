@@ -85,6 +85,23 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(studio.video_duration(project), 5)
         self.assertFalse(studio.render_music(project, Path("unused.wav"), threading.Event()))
 
+    def test_world_visualization_and_subtitles(self):
+        project = studio.new_project()
+        scene = {"id": "world", "text": "PERLIN NOISE", "seconds": 4,
+                 "map_view": "height", "subtitles": [[0.25, 2.5, "Every pixel gets a height."]]}
+        project["scenes"] = [scene]
+        studio.validate(project)
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            self.assertEqual(motion_text.subtitles(work, scene["subtitles"], 1080, 1920),
+                             ["ass=filename=subtitles.ass:fontsdir=fonts"])
+            script = (work / "subtitles.ass").read_text(encoding="utf-8")
+            self.assertIn("0:00:00.25,0:00:02.50", script)
+            self.assertIn("Every pixel gets a height.", script)
+        scene["id"] = "terrain"
+        with self.assertRaises(ValueError):
+            studio.validate(project)
+
     def test_world_history_project(self):
         project = studio.world_history_project("bf5ece4")
         studio.validate(project)

@@ -94,6 +94,12 @@ Du kannst im Szeneneditor eine andere Datei, einen Suchtext und die Anzahl
 der Quellcodezeilen wählen. Bei leerem Dateifeld ermittelt das Studio die
 jüngste relevante C++-Änderung für die Szene.
 
+Für den ursprünglichen Map-Stand kann „Ansicht der Weltkarte“ auch die
+gespeicherten Perlin-Höhenwerte, die Einfärbung anhand der Geländegrenzen
+oder eine Übersicht mit vergrößertem Kartenausschnitt zeigen. Optionale
+`subtitles`-Zeitmarken in der Projektdatei enthalten Startzeit, Endzeit und
+Text relativ zur Szene und bleiben auch während der Code-Aufnahme sichtbar.
+
 ## Lokales englisches Voiceover
 
 Im Reiter „Voiceover“ das Modell auswählen, gegebenenfalls einmalig installieren

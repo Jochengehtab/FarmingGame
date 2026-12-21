@@ -30,6 +30,7 @@ SCENES = {
     "jump": ("Sprung", "Die Sprunganimation in Aktion", 4),
     "swim": ("Ufer und Schwimmen", "Vom Ufer ins Wasser", 5),
 }
+MAP_VIEWS = {"color": "Karte", "height": "Höhenwerte", "reveal": "Regionen einfärben", "overview": "Übersicht und Detail"}
 RULES = {
     "world": (r"world_(model|renderer|scene)|water_surface|tile_renderer",
               r"world map|terrain|river|water|wasser|landscape"),
@@ -215,6 +216,9 @@ def validate(project):
             raise ValueError("Ungültige Szene in der Projektdatei.")
         if not isinstance(scene.get("revision", ""), str):
             raise ValueError("Ungültiger Git-Stand in der Szene.")
+        if scene.get("map_view", "color") not in MAP_VIEWS or (
+                scene.get("map_view", "color") != "color" and scene["id"] != "world"):
+            raise ValueError("Ungültige Weltkartenansicht.")
         if not isinstance(scene.get("code_enabled", False), bool) or any(
                 not isinstance(scene.get(key, ""), str) for key in ("code_path", "code_anchor")):
             raise ValueError("Ungültige Einstellungen für die Code-Animation.")
@@ -222,6 +226,14 @@ def validate(project):
             raise ValueError("Code-Animationen können 1 bis 8 Quellcodezeilen enthalten.")
         if not isinstance(scene["seconds"], int) or not 3 <= scene["seconds"] <= 30:
             raise ValueError("Szenendauer muss zwischen 3 und 30 Sekunden liegen.")
+        captions = scene.get("subtitles", [])
+        if not isinstance(captions, list):
+            raise ValueError("Ungültige Untertitel.")
+        for caption in captions:
+            if (not isinstance(caption, (list, tuple)) or len(caption) != 3 or
+                    any(type(value) not in (int, float) for value in caption[:2]) or
+                    not 0 <= caption[0] < caption[1] <= scene["seconds"] or not isinstance(caption[2], str)):
+                raise ValueError("Ungültige Untertitel-Zeitmarke.")
     voice.validate(project)
 
 
@@ -295,7 +307,7 @@ def dependencies(build, project=None):
         raise ValueError("Der Spiel-Build unterstützt den Aufnahmemodus nicht. Bitte neu bauen.")
     filters = ["drawtext"]
     if project and ((project.get("style") == "social" and project.get("text_style", "pop") != "static") or
-                    any(scene.get("code_enabled", False) for scene in project["scenes"])):
+                    any(scene.get("code_enabled", False) or scene.get("subtitles") for scene in project["scenes"])):
         filters.append("ass")
     encoders = ["libx264"]
     if project and (project.get("music_style", "off") != "off" or project.get("voice_enabled", False)):
@@ -623,11 +635,15 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=N
     preroll = FPS * 2 // 5 if social and scene["id"] in ("jump", "swim") and scene["seconds"] < 30 else 0
     frames = FPS * scene["seconds"] + preroll
     commit = None
-    if scene.get("revision") or scene["id"] == "terrain":
+    map_view = scene.get("map_view", "color")
+    capture_scene = scene["id"] if map_view == "color" else f"world-{map_view}"
+    if scene.get("revision") or scene["id"] == "terrain" or map_view != "color":
         commit = revision(scene.get("revision") or (project or {}).get("end", "HEAD"))
+        if map_view != "color" and "heightLevel" not in history.file_at(git, commit, "map.h"):
+            raise ValueError("Diese Ansicht benötigt den ursprünglichen Map-Stand mit gespeicherten Höhenwerten.")
         build = history.capture_build(build, commit, scene["id"], run_process, cancel)
     try:
-        run_process([build, "--capture-scene", scene["id"], width, height, frames, raw, FPS],
+        run_process([build, "--capture-scene", capture_scene, width, height, frames, raw, FPS],
                     build.parent, cancel)
         if raw.stat().st_size != width * height * 4 * frames:
             raise RuntimeError("Die Aufnahme enthält nicht alle erwarteten Bilder.")
@@ -636,8 +652,9 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=N
             filters = social_overlay(work, scene, format_id, project, index)
         elif scene["text"].strip():
             filters.append(overlay(work, scene["text"], format_id))
+        subtitle_filter = motion_text.subtitles(work, scene.get("subtitles", []), width, height)
         extra_inputs = []
-        video_filter = ["-vf", ",".join(filters)] if filters else []
+        video_filter = ["-vf", ",".join(filters + subtitle_filter)] if filters or subtitle_filter else []
         if scene.get("code_enabled", False):
             code_commit = commit or revision((project or {}).get("end", "HEAD"))
             excerpt = code_motion.snippet(git, code_commit, scene)
@@ -651,13 +668,14 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=N
                     raise Cancelled() from None
                 extra_inputs = ["-i", editor]
                 game_filters = ",".join(filters) or "null"
+                subtitles = "," + ",".join(subtitle_filter) if subtitle_filter else ""
                 video_filter = ["-filter_complex", f"[0:v]{game_filters}[game];"
                                 f"[1:v]setpts=PTS+{start}/TB[editor];"
                                 f"[game][editor]overlay=0:0:enable='gte(t,{start})*lt(t,{end})':"
-                                "eof_action=pass:repeatlast=0[out]", "-map", "[out]"]
+                                f"eof_action=pass:repeatlast=0{subtitles}[out]", "-map", "[out]"]
             else:
                 filters += code_motion.overlay(work, excerpt, width, height, scene["seconds"])
-                video_filter = ["-vf", ",".join(filters)]
+                video_filter = ["-vf", ",".join(filters + subtitle_filter)]
         run_process([ffmpeg, "-y", "-f", "rawvideo", "-pixel_format", "rgba",
                      "-video_size", f"{width}x{height}", "-framerate", FPS,
                      *(["-ss", str(preroll / FPS)] if preroll else []), "-i", raw,

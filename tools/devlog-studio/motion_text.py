@@ -189,3 +189,36 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         return []
     (work / "captions.ass").write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return ["ass=filename=captions.ass:fontsdir=fonts"]
+
+
+def subtitles(work, captions, width, height):
+    if not captions:
+        return []
+    prepare_font(work, "pop")
+    portrait = height > width
+    center = round(width * (0.46 if portrait else 0.5))
+    bottom = round(height * (0.68 if portrait else 0.91))
+    safe_width = round(width * (0.71 if portrait else 0.80))
+    _file, font = FONTS["pop"]
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {width}
+PlayResY: {height}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Subtitle,{font},65,&H00FFFFFF,&H00FFFFFF,&H00392810,&H00392810,0,0,0,0,100,100,0,0,3,7,0,2,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    events = []
+    for start, end, text in captions:
+        lines, size = layout(text, "pop", 65 if portrait else 57, safe_width, 160, 2)
+        content = r"\N".join(escape_text(line) for line in lines)
+        events.append(f"Dialogue: 0,{timestamp(start)},{timestamp(end)},Subtitle,,0,0,0,,"
+                      rf"{{\an2\pos({center},{bottom})\fs{size}\q2}}{content}")
+    (work / "subtitles.ass").write_text(header + "\n".join(events) + "\n", encoding="utf-8")
+    return ["ass=filename=subtitles.ass:fontsdir=fonts"]
