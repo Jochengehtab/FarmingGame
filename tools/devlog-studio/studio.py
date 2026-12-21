@@ -58,7 +58,7 @@ HOOKS = {
 
 def new_project():
     return {"title": "FarmingGame – Devlog", "base": "HEAD^", "end": "HEAD",
-            "last_export": "", "style": "social", "text_style": "pop", "brand": DEFAULT_BRAND,
+            "last_export": "", "style": "social", "text_style": "smooth", "brand": DEFAULT_BRAND,
             "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
             "voice_enabled": False, "voice_engine": "chatterbox", "voice_seed": 42, "voice_delivery": "natural",
             "drama_voice": "eric",
@@ -200,7 +200,7 @@ def validate(project):
         raise ValueError("Bitte einen Titel eingeben.")
     if project.get("style", "classic") not in VIDEO_STYLES:
         raise ValueError("Unbekannter Video-Stil.")
-    if project.get("text_style", "pop") not in motion_text.STYLES:
+    if project.get("text_style", "smooth") not in motion_text.STYLES:
         raise ValueError("Unbekannter Schriftstil.")
     if project.get("music_style", "off") not in music.STYLES:
         raise ValueError("Unbekannter Musikstil.")
@@ -277,10 +277,10 @@ def find_font(bold=False):
 def prepare_fonts(work, project):
     if project.get("style") != "social":
         shutil.copyfile(find_font(), work / "font.ttf")
-    elif project.get("text_style", "pop") == "static":
+    elif project.get("text_style", "smooth") == "static":
         shutil.copyfile(find_font(bold=True), work / "bold.ttf")
     else:
-        motion_text.prepare_font(work, project.get("text_style", "pop"))
+        motion_text.prepare_font(work, project.get("text_style", "smooth"))
 
 
 def find_ffmpeg():
@@ -306,7 +306,7 @@ def dependencies(build, project=None):
     if probe.returncode != 0:
         raise ValueError("Der Spiel-Build unterstützt den Aufnahmemodus nicht. Bitte neu bauen.")
     filters = ["drawtext"]
-    if project and ((project.get("style") == "social" and project.get("text_style", "pop") != "static") or
+    if project and ((project.get("style") == "social" and project.get("text_style", "smooth") != "static") or
                     any(scene.get("code_enabled", False) or scene.get("subtitles") for scene in project["scenes"])):
         filters.append("ass")
     encoders = ["libx264"]
@@ -408,7 +408,7 @@ def social_overlay(work, scene, format_id, project, index):
     cta = project.get("cta", DEFAULT_CTA) if last and not timed else ""
     headline = "" if timed else scene["text"]
     each_end = seconds / 3 if first and last and hook.strip() and cta.strip() else seconds * 0.6
-    style = project.get("text_style", "pop")
+    style = project.get("text_style", "smooth")
     if style != "static":
         # Match the half-second beat grid of the studio soundtrack.
         each_end = int(each_end * 2) / 2
@@ -675,7 +675,9 @@ def encode_clip(build, ffmpeg, work, scene, format_id, output, cancel, project=N
             filters = social_overlay(work, scene, format_id, project, index)
         elif scene["text"].strip() and not any(item.get("subtitles") for item in (project or {"scenes": [scene]})["scenes"]):
             filters.append(overlay(work, scene["text"], format_id))
-        subtitle_filter = motion_text.subtitles(work, scene.get("subtitles", []), width, height)
+        previous = project["scenes"][index - 1] if project and index > 0 else None
+        subtitle_filter = motion_text.subtitles(work, scene.get("subtitles", []), width, height,
+                                                (project or {}).get("text_style", "smooth"), previous)
         extra_inputs = []
         video_filter = ["-vf", ",".join(filters + subtitle_filter)] if filters or subtitle_filter else []
         if scene.get("code_enabled", False):

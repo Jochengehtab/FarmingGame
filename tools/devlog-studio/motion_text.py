@@ -6,12 +6,14 @@ import shutil
 import unicodedata
 
 STYLES = {
+    "smooth": "Smooth · transparent einfliegende Schrift",
     "pop": "Pop · kräftig, kurze Textabschnitte",
     "cozy": "Cozy · Serifenschrift, sanftes Einfliegen",
     "static": "Ruhig · klassische Einblendung",
 }
 FONT_ROOT = Path(__file__).resolve().parent / "fonts"
 FONTS = {
+    "smooth": (FONT_ROOT / "inter" / "Inter-Bold.ttf", "Inter"),
     "pop": (FONT_ROOT / "barlow" / "BarlowCondensed-ExtraBold.ttf", "Barlow Condensed ExtraBold"),
     "cozy": (FONT_ROOT / "bree" / "BreeSerif-Regular.ttf", "Bree Serif"),
 }
@@ -27,7 +29,7 @@ def prepare_font(work, style):
 
 
 def estimated_width(text, style):
-    # Conservative advances for the two bundled faces, in em units.
+    # Conservative advances for the bundled faces, in em units.
     condensed = style == "pop"
     width = 0.0
     for char in unicodedata.normalize("NFD", text):
@@ -137,6 +139,13 @@ def timestamp(seconds):
     return f"{hours}:{minutes:02d}:{secs:02d}.{fraction:02d}"
 
 
+def smooth_entry(x, y, start, end):
+    # Adapt the entrance to short captions so there is time to read them.
+    milliseconds = max(1, min(180, round((end - start) * 400)))
+    distance = round(28 * milliseconds / 180)
+    return rf"\move({x},{y + distance},{x},{y},0,{milliseconds})\fad({milliseconds},0)"
+
+
 def event(role, text, start, end, style, center, top, safe_width, available_height):
     is_brand = role == "brand"
     size = {"brand": 54, "hook": 136, "scene": 112, "cta": 120}[role] if style == "pop" else {
@@ -145,6 +154,8 @@ def event(role, text, start, end, style, center, top, safe_width, available_heig
     tags = rf"\an8\q2\fs{size}"
     if is_brand:
         tags += rf"\pos({center},{top})\c{GOLD}"
+    elif style == "smooth":
+        tags += smooth_entry(center, top, start, end)
     elif style == "pop":
         tags += (rf"\move({center},{top + 24},{center},{top},0,180)"
                  r"\fscx82\fscy82\t(0,100,0.65,\fscx108\fscy108)\t(100,220,\fscx100\fscy100)")
@@ -166,6 +177,7 @@ def overlay(work, slots, width, height, style):
     main_height = int(height * (0.18 if portrait else 0.27))
     _file, font = FONTS[style]
     outline = 6 if style == "pop" else 4
+    bold = -1 if style == "smooth" else 0
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {width}
@@ -175,7 +187,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{font},80,&H00FFFFFF,&H006DD2FF,&H00281B13,&H00281B13,0,0,0,0,100,100,0,0,1,{outline},3,8,0,0,0,1
+Style: Caption,{font},80,&H00FFFFFF,&H006DD2FF,&H00281B13,&H00281B13,{bold},0,0,0,100,100,0,0,1,{outline},3,8,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -191,15 +203,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return ["ass=filename=captions.ass:fontsdir=fonts"]
 
 
-def subtitles(work, captions, width, height):
+def subtitles(work, captions, width, height, style="smooth", previous=None):
     if not captions:
         return []
-    prepare_font(work, "pop")
+    smooth = style == "smooth"
+    font_style = "smooth" if smooth else "pop"
+    prepare_font(work, font_style)
     portrait = height > width
     center = round(width * (0.46 if portrait else 0.5))
     bottom = round(height * (0.68 if portrait else 0.91))
     safe_width = round(width * (0.71 if portrait else 0.80))
-    _file, font = FONTS["pop"]
+    _file, font = FONTS[font_style]
+    bold = -1 if smooth else 0
+    border = "1,4,2" if smooth else "3,7,0"
+    outline_color = "&H26000000" if smooth else "&H00392810"
+    shadow_color = "&H60000000" if smooth else "&H00392810"
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {width}
@@ -209,7 +227,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Subtitle,{font},65,&H00FFFFFF,&H00FFFFFF,&H00392810,&H00392810,0,0,0,0,100,100,0,0,3,7,0,2,0,0,0,1
+Style: Subtitle,{font},65,&H00FFFFFF,&H00FFFFFF,{outline_color},{shadow_color},{bold},0,0,0,100,100,0,0,{border},2,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -223,9 +241,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             end = min(end, ordered[index + 1][0])
         if timestamp(start) == timestamp(end) or not text.strip():
             continue
-        lines, size = layout(text, "pop", 65 if portrait else 57, safe_width, 160, 2)
+        size = (72 if portrait else 64) if smooth else (65 if portrait else 57)
+        lines, size = layout(text, font_style, size, safe_width, 160, 2)
         content = r"\N".join(escape_text(line) for line in lines)
+        position = rf"\pos({center},{bottom})"
+        # A phrase spanning two gameplay cuts stays in place at the cut.
+        continued = previous and start == 0 and any(
+            caption[1] == previous["seconds"] and caption[2] == text for caption in previous.get("subtitles", []))
+        if smooth and not continued:
+            position = smooth_entry(center, bottom, start, end)
         events.append(f"Dialogue: 0,{timestamp(start)},{timestamp(end)},Subtitle,,0,0,0,,"
-                      rf"{{\an2\pos({center},{bottom})\fs{size}\q2}}{content}")
+                      rf"{{\an2{position}\fs{size}\q2}}{content}")
     (work / "subtitles.ass").write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return ["ass=filename=subtitles.ass:fontsdir=fonts"]

@@ -34,7 +34,7 @@ class StudioTests(unittest.TestCase):
         scene = project["scenes"][0]
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            for style in ("pop", "cozy"):
+            for style in ("smooth", "pop", "cozy"):
                 project["text_style"] = style
                 studio.prepare_fonts(work, project)
                 filters = studio.social_overlay(work, scene, "9x16", project, 0)
@@ -48,8 +48,11 @@ class StudioTests(unittest.TestCase):
                     self.assertIn(r"\fscx108", script)
                     self.assertIn("0:00:02.00,0:00:03.00", script)
                     self.assertIn("0:00:03.00,0:00:04.00", script)
-                else:
+                elif style == "cozy":
                     self.assertIn(r"\alpha&H38&", script)
+                    self.assertIn("0:00:02.00,0:00:04.00", script)
+                else:
+                    self.assertIn(r"\fad(180,0)", script)
                     self.assertIn("0:00:02.00,0:00:04.00", script)
             lines, _size = motion_text.layout("Handgezeichnete Sprunganimation", "pop", 112, 800, 346, 3)
             self.assertEqual(" ".join(lines), "Handgezeichnete Sprunganimation")
@@ -97,7 +100,7 @@ class StudioTests(unittest.TestCase):
                              ["ass=filename=subtitles.ass:fontsdir=fonts"])
             script = (work / "subtitles.ass").read_text(encoding="utf-8")
             self.assertIn("0:00:00.25,0:00:02.50", script)
-            self.assertIn("Every pixel gets a height.", script)
+            self.assertIn("Every pixel gets a height.", script.replace(r"\N", " "))
         scene["id"] = "terrain"
         with self.assertRaises(ValueError):
             studio.validate(project)
@@ -107,7 +110,7 @@ class StudioTests(unittest.TestCase):
         project["scenes"][1]["subtitles"] = [[0, 2, "First"], [1, 3, "Second"]]
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            for style in ("pop", "cozy", "static"):
+            for style in ("smooth", "pop", "cozy", "static"):
                 project["text_style"] = style
                 studio.social_overlay(work, project["scenes"][0], "9x16", project, 0)
                 if style == "static":
@@ -121,6 +124,25 @@ class StudioTests(unittest.TestCase):
             script = (work / "subtitles.ass").read_text(encoding="utf-8")
             self.assertIn("0:00:00.00,0:00:01.00", script)
             self.assertIn("0:00:01.00,0:00:03.00", script)
+
+    def test_smooth_caption_fades_in_without_a_box(self):
+        project = studio.new_project()
+        self.assertEqual(project["text_style"], "smooth")
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            captions = [[0, 1, "This is a world."], [1, 1.2, "Wow!"]]
+            motion_text.subtitles(work, captions, 1080, 1920)
+            script = (work / "subtitles.ass").read_text(encoding="utf-8")
+            self.assertIn("Style: Subtitle,Inter,", script)
+            self.assertIn(",1,4,2,2,", script)
+            self.assertIn(r"\fad(180,0)", script)
+            self.assertIn(r"\fad(80,0)", script)
+            self.assertTrue((work / "fonts" / "Inter-Bold.ttf").is_file())
+            previous = {"seconds": 1, "subtitles": [[0, 1, "This is a world."]]}
+            motion_text.subtitles(work, captions, 1080, 1920, previous=previous)
+            first = (work / "subtitles.ass").read_text(encoding="utf-8").split("Dialogue:")[1]
+            self.assertIn(r"\pos(", first)
+            self.assertNotIn(r"\fad(", first)
 
     def test_world_history_project(self):
         project = studio.world_history_project("bf5ece4")

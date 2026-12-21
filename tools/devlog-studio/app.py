@@ -291,7 +291,7 @@ class App:
         self.project = project
         self.title.set(project["title"])
         self.video_style.set(studio.VIDEO_STYLES[project.get("style", "classic")])
-        self.text_style.set(motion_text.STYLES[project.get("text_style", "pop")])
+        self.text_style.set(motion_text.STYLES[project.get("text_style", "smooth")])
         self.brand.set(project.get("brand", studio.DEFAULT_BRAND))
         self.hook.set(project.get("hook", studio.DEFAULT_HOOK))
         self.cta.set(project.get("cta", studio.DEFAULT_CTA))

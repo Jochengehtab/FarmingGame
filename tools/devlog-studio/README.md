@@ -34,10 +34,11 @@ mit 60 Bildern pro Sekunde und geglätteten Kamerafahrten.
   Spielname, kurze Szenentexte und eine Abschlussfrage. Der klassische Stil
   behält die Titelkarte. Beide Formate werden in 60 FPS exportiert.
 - „Hook-Idee“ erzeugt einen bearbeitbaren Einstieg passend zur ersten Szene.
-  Unter „Schrift & Animation“ stehen Pop (Barlow Condensed ExtraBold mit
+  Unter „Schrift & Animation“ ist Smooth (Inter Bold mit transparenter
+  Aufwärtsbewegung) der Standard. Außerdem stehen Pop (Barlow Condensed ExtraBold mit
   kurzen Textabschnitten und einem schnellen Größenimpuls), Cozy (Bree
   Serif mit sanftem Einfliegen) und Ruhig (statische Einblendung) zur Wahl.
-  Beide animierten Stile betonen einzelne Wörter in Gold. Im Pop-Stil
+  Die animierten Szenentexte betonen einzelne Wörter in Gold. Im Pop-Stil
   wechseln längere Szenentexte im Halbe-Sekunden-Takt zur eigenen Musik.
   „Post-Text kopieren“ kopiert den Spielnamen, die Szenentexte und passende
   Hashtags zur manuellen Veröffentlichung.
@@ -103,6 +104,10 @@ Text relativ zur Szene und bleiben auch während der Code-Aufnahme sichtbar.
 Sind zeitgesteuerte Untertitel vorhanden, entfallen die zusätzlichen
 Hook-, Szenen- und CTA-Schriftzüge im gesamten Video. Überlappende
 Untertitel-Zeitmarken werden zugunsten des neueren Texts gekürzt.
+Smooth blendet jede Phrase in maximal 180 ms von transparent zu deckend ein,
+während sie nach oben gleitet. Die weiße Schrift erhält eine dunkle Kontur
+und einen leichten Schatten. Über einen Szenenschnitt laufende Phrasen
+bleiben an ihrer Position.
 
 ## Lokales englisches Voiceover
 
@@ -221,6 +226,11 @@ Aufruf. Teste unterschiedliche Einstiege und Längen mit deiner Zielgruppe.
 
 ### Beobachtungen aus Beispielvideos
 
+- **Smooth Style Captions**: Matt Loui verwendet Inter Bold, eine dezente
+  Aufwärtsbewegung und eine animierte Deckkraft für seine minimalistische
+  Untertitelgestaltung. Der Smooth-Stil übernimmt diese Gestaltung mit
+  kurzen, an die Sprechdauer angepassten Einblendungen.
+  [Video-Tutorial](https://www.youtube.com/watch?v=YddyvmAFxnY).
 - **Woodo – Then vs Now** (0–2,5 s): kräftige Serifenschrift, ein
   schrittweise aufgebauter Einstieg und goldene Hervorhebung beim
   Vorher-Nachher-Wechsel um 1,5 s. Danach folgen längere freigehaltene
@@ -245,6 +255,7 @@ Aufruf. Teste unterschiedliche Einstiege und Längen mit deiner Zielgruppe.
 
 Diese verschiedenen Gestaltungsansätze lassen sich testen, ohne Kamera und
 Gameplay künstlich zu beschleunigen. Die mitgelieferten Schriften sind
+[Inter](https://rsms.me/inter/),
 [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed)
 und [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif).
 Die zugehörigen SIL-Open-Font-Lizenzen liegen in `fonts/`.
