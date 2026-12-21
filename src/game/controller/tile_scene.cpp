@@ -215,7 +215,8 @@ void TileScene::updateAllies(float elapsed) {
             }
             ally.position = step;
             const bool swimming = tileModel.isWaterAt(ally.position);
-            order.walkPhase = std::fmod(order.walkPhase+elapsed/(swimming ? 1.0f : 0.72f),1.0f);
+            const float advance = swimming ? elapsed : SpriteSequence::unitWalkAdvance({dx*fraction,dy*fraction});
+            order.walkPhase = std::fmod(order.walkPhase+advance,1.0f);
             order.motion = {{dx,dy},swimming ? UnitClip::Swim : UnitClip::Walk,order.walkPhase};
         } else {
             order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;

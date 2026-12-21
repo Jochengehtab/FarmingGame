@@ -200,7 +200,8 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     } else if (enemy.strikeAnimation > 0.0f) {
         motion = {enemy.heading, UnitClip::Attack, 1.0f - 0.5f * enemy.strikeAnimation / recoveryDuration(enemy.kind)};
     } else if (enemy.walking) {
-        motion = {enemy.heading, UnitClip::Walk, std::fmod(enemy.walkTime / 0.72f, 1.0f)};
+        motion = {enemy.heading, UnitClip::Walk, enemy.kind == StrategyCampaign::DarkMarshal ?
+                  std::fmod(enemy.walkTime / 0.72f, 1.0f) : enemy.walkPhase};
     }
 
     StrategyCampaign::Entity guard;
@@ -323,6 +324,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         enemy.heading = {next.x - enemy.position.x, next.y - enemy.position.y};
         enemy.position = next;
         enemy.walkTime += elapsed;
+        enemy.walkPhase = std::fmod(enemy.walkPhase + SpriteSequence::unitWalkAdvance(enemy.heading), 1.0f);
         enemy.walking = true;
     }
     return false;

@@ -15,6 +15,7 @@ inline constexpr int attackStart = steps + 1;
 inline constexpr int columns = attackStart + steps;
 inline constexpr float slashDuration = 0.38f;
 inline constexpr float spinDuration = 0.85f;
+inline constexpr float unitSpriteScale = 0.57f;
 
 struct Facing {
     int row = 2;
@@ -29,6 +30,16 @@ inline Facing facing(SDL_FPoint heading) {
     const auto flip = heading.x > 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
     if (y <= x * diagonal) return {2, flip};
     return {heading.y < 0 ? 3 : 1, flip};
+}
+
+// The rigged side and diagonal cycles advance four and three native pixels
+// per frame respectively. World-space units are rendered at twice the base scale.
+inline float unitWalkAdvance(SDL_FPoint movement) {
+    constexpr float pixelScale = 2.0f * unitSpriteScale;
+    const auto row = facing(movement).row;
+    if (row == 0 || row == 4) return std::abs(movement.y) / (steps * 4.0f * pixelScale);
+    const float stride = row == 2 ? 4.0f : 3.0f;
+    return std::abs(movement.x) / (steps * stride * pixelScale);
 }
 
 inline int walkingFrame(float phase) {

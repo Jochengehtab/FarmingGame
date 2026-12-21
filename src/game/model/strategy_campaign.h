@@ -12,6 +12,7 @@
 #include <unordered_map>
 #include <vector>
 #include "game/core/types.h"
+#include "engine/view/sprite_sequence.h"
 
 class StrategyCampaign {
 public:
@@ -37,7 +38,7 @@ public:
         int target = 0;
         Point destination{};
         SDL_FPoint spriteHeading{1,0};
-        float spriteWalk = 0, spriteAttack = 0;
+        float spriteWalk = 0, spriteAttack = 0, spriteWalkRate = 0;
         bool spriteMoving = false;
     };
     struct Region {
@@ -338,7 +339,11 @@ public:
                 runOrder(e,dt);
                 const float dx=e.x-before.x,dy=e.y-before.y;
                 e.spriteMoving=std::hypot(dx,dy)>0.001f;
-                e.spriteWalk=e.spriteMoving ? std::fmod(e.spriteWalk+dt/(swimming(e) ? 1.0f : 0.72f),1.0f) : 0.0f;
+                const bool timed=swimming(e) || e.kind==DarkMarshal || e.id==heroId;
+                const float advance=timed ? dt/(swimming(e) ? 1.0f : 0.72f) :
+                    SpriteSequence::unitWalkAdvance({(dx-dy)*TILE_WIDTH*0.5f,(dx+dy)*TILE_HEIGHT*0.5f});
+                e.spriteWalkRate=e.spriteMoving && dt>0 ? advance/dt : 0.0f;
+                e.spriteWalk=e.spriteMoving ? std::fmod(e.spriteWalk+advance,1.0f) : 0.0f;
                 if (e.spriteMoving) e.spriteHeading={dx-dy,(dx+dy)*0.5f};
             }
         }

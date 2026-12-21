@@ -337,13 +337,13 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
         const float skillAge=Campaign::abilityCooldown-e.skill+tickRemainder;
         if (swimming)
             motion={e.spriteHeading,e.spriteMoving ? UnitClip::Swim : UnitClip::SwimIdle,
-                    std::fmod(e.spriteWalk+tickRemainder,1.0f)};
+                    std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
         else if (!e.enemy && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
             motion={e.spriteHeading,UnitClip::Spin,skillAge/SpriteSequence::spinDuration};
         else if (e.spriteAttack>tickRemainder)
             motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackAnimationTime)};
         else if (e.spriteMoving)
-            motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder/0.72f,1.0f)};
+            motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
         spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},motion);
     }
 

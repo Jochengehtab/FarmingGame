@@ -15,7 +15,8 @@ import tempfile
 from PIL import Image
 
 from export_original_characters import ROOT, ROLES, SPIN, DIRECTIONS, load_project, poses_for
-from pixelart_unit_designs import LAYERS, UNITS, pose
+from pixelart_unit_designs import UNITS
+from pixelart_unit_rig import build_rigged_unit
 
 PROJECTS = ROOT / "art" / "pixelart"
 SOURCES = ROOT / "art" / "characters"
@@ -41,7 +42,12 @@ class Pixelart:
         self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
                                 "clientInfo": {"name": "FarmingGame Python sprite pipeline", "version": "1.0"}})
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-        self.recording = (workspace/"recording.jsonl").open("a", encoding="utf-8")
+        recording=workspace/"recording.jsonl"
+        archive=workspace/"recording.jsonl.gz"
+        if not recording.exists() and archive.is_file():
+            with gzip.open(archive,"rb") as source, recording.open("wb") as target:
+                shutil.copyfileobj(source,target)
+        self.recording = recording.open("a", encoding="utf-8")
 
     def send(self, message):
         self.process.stdin.write(json.dumps(message, separators=(",",":"))+"\n")
@@ -65,7 +71,7 @@ class Pixelart:
         data = json.loads(result["content"][0]["text"])
         if result.get("isError"):
             raise RuntimeError(f"{tool} {params.get('project')} {params.get('animation')}: {data}")
-        if tool in ("create_project","draw","animate","compose_scene"):
+        if tool in ("create_project","draw","animate","compose_scene","rig","gait","save_pose","pose_plan","retarget","transition","edit","compress","undo"):
             self.recording.write(json.dumps({"tool":tool,"arguments":params},separators=(",",":"))+"\n")
             self.recording.flush()
         return data, [base64.b64decode(item["data"]) for item in result["content"] if item["type"]=="image"]
@@ -120,18 +126,7 @@ def animate(mcp, project, name, size, items, layers):
 
 
 def new_unit(mcp, design, profile):
-    role=design.name
-    size=64 if profile=="land" else 32
-    project=f"{role}-{profile}"
-    base=pose(design,0,"idle",0,profile)
-    create(mcp,project,size,design.palette,[{"name":layer,"ops":base[layer]} for layer in LAYERS])
-    for name,items in clips(role,profile):
-        if name=="spin":
-            frames=[pose(design,item[4],"attack",i,profile,item[5]) for i,item in enumerate(items)]
-        else:
-            frames=[pose(design,item[0],item[3],item[4],profile) for item in items]
-        animate(mcp,project,name,size,items,{layer:[frame[layer] for frame in frames] for layer in LAYERS})
-    return project
+    return build_rigged_unit(mcp,design,profile,create,clips,durations)
 
 
 def grid_ops(pixels, symbols, size):
@@ -184,7 +179,7 @@ def hero_projects(mcp, role, profile):
     return project, rgba, {slot:[palette[key] for key in values] for slot,values in cracks.items()}
 
 
-def export_clips(mcp, project, names):
+def export_clips(mcp, project, names, verify_rig=False):
     # Complete the MCP review in the same session, then export its native PNGs
     # and offline HTML player. Python packages those exact pixel buffers.
     for start in range(0,len(names),4):
@@ -196,6 +191,28 @@ def export_clips(mcp, project, names):
                 raise ValueError(f"{project}/{name}: empty or clipped frames {data}")
         previews=mcp.workspace/"reviews"/project
         previews.mkdir(parents=True,exist_ok=True)
+        for name in group:
+            data=report[name]
+            (previews/(name+"-analysis.json")).write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
+            if verify_rig:
+                motion=data.get("motion",{})
+                expected={"near_arm","far_arm"}
+                if project.endswith("-land"):
+                    expected.update(("near_leg","far_leg"))
+                limbs=motion.get("limbs",{})
+                if set(limbs)!=expected:
+                    raise ValueError(f"{project}/{name}: missing active rig limbs")
+                errors={limb:{key:values for key,values in checks.items()
+                              if values and key not in ("contacts","occluded","hidden")}
+                        for limb,checks in limbs.items()}
+                errors={limb:checks for limb,checks in errors.items() if checks}
+                if errors or motion.get("boneLimits") or motion.get("airborne"):
+                    raise ValueError(f"{project}/{name}: motion errors {errors}, "
+                                     f"bone limits {motion.get('boneLimits')}, airborne {motion.get('airborne')}")
+                if not name.startswith("idle_"):
+                    _,trails=mcp.call("motion_trails",project=project,animation=name,
+                                      limbs=list(limbs),points=["joint","end"],space="scene")
+                    (previews/(name+"-motion-trails.png")).write_bytes(trails[0])
         sheets=iter(images)
         for name in group:
             for kind in report[name]["images"]:
@@ -346,7 +363,7 @@ def main():
                     verify_hero(role,profile,folder,expected,cracks)
                 else:
                     project=new_unit(mcp,next(unit for unit in UNITS if unit.name==role),profile)
-                    folder=export_clips(mcp,project,names)
+                    folder=export_clips(mcp,project,names,verify_rig=True)
                     archive_unit(role,profile,folder,args.sources)
                 print(f"{project}: {len(names)} reviewed and exported clips",flush=True)
     finally:

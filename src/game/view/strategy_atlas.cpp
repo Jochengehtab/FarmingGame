@@ -127,11 +127,11 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         if (swimTexture && (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle)) {
             const int frame = motion.clip == UnitClip::Swim ? SpriteSequence::walkingFrame(motion.phase) : 0;
             SDL_SetTextureColorMod(swimTexture, tint.r, tint.g, tint.b);
-            SwimSprites::draw(renderer, swimTexture, column + 1, frame, direction, foot, pixelSize * 0.57f * size);
+            SwimSprites::draw(renderer, swimTexture, column + 1, frame, direction, foot, pixelSize * SpriteSequence::unitSpriteScale * size);
             if (marshalSwimCracks && cracksAlpha) {
                 SDL_SetTextureAlphaMod(marshalSwimCracks, cracksAlpha);
                 SDL_SetTextureColorMod(marshalSwimCracks, tint.r, tint.g, tint.b);
-                SwimSprites::draw(renderer, marshalSwimCracks, 0, frame, direction, foot, pixelSize * 0.57f * size);
+                SwimSprites::draw(renderer, marshalSwimCracks, 0, frame, direction, foot, pixelSize * SpriteSequence::unitSpriteScale * size);
             }
             return;
         }
@@ -146,12 +146,12 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         constexpr int unitsPerBlock = 4; // Matches tools/export_original_characters.py.
         SpriteSequence::draw(renderer, unitTexture, column / unitsPerBlock * SpriteSequence::columns + frame,
                              column % unitsPerBlock * SpriteSequence::rowsPerUnit + direction.row,
-                             foot, pixelSize * 0.57f * size, direction.flip);
+                             foot, pixelSize * SpriteSequence::unitSpriteScale * size, direction.flip);
         if (marshalCracks && cracksAlpha) {
             SDL_SetTextureAlphaMod(marshalCracks, cracksAlpha);
             SDL_SetTextureColorMod(marshalCracks, tint.r, tint.g, tint.b);
             SpriteSequence::draw(renderer, marshalCracks, frame, direction.row,
-                                 foot, pixelSize * 0.57f * size, direction.flip);
+                                 foot, pixelSize * SpriteSequence::unitSpriteScale * size, direction.flip);
         }
         return;
     }

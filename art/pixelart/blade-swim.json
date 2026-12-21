@@ -29,7 +29,8 @@
   "layers": [
     {
       "name": "cape",
-      "ops": []
+      "ops": [],
+      "rotation": "stable"
     },
     {
       "name": "far_leg",
@@ -37,15 +38,7 @@
     },
     {
       "name": "far_arm",
-      "ops": [
-        "line I 10 20 9 22 8 24",
-        "line I 12 20 11 22 10 24",
-        "line I 11 19 10 22 9 25",
-        "line S 11 20 10 22",
-        "line K 10 22 9 24",
-        "box I 8 23 3 3",
-        "dot G 9 24"
-      ]
+      "ops": []
     },
     {
       "name": "near_leg",
@@ -64,7 +57,8 @@
         "poly H 10 19 13 19 12 21 10 21",
         "line T 13 21 20 25",
         "dot U 13 21"
-      ]
+      ],
+      "rotation": "stable"
     },
     {
       "name": "head",
@@ -81,32 +75,163 @@
         "box I 9 14 13 2",
         "box W 10 14 10 1",
         "dot D 12 16 18 16"
-      ]
+      ],
+      "rotation": "stable"
     },
     {
       "name": "gear",
-      "ops": []
+      "pivot": [
+        22,
+        20
+      ],
+      "ops": [],
+      "rotation": "stable",
+      "onlyIn": [
+        "base"
+      ]
     },
     {
       "name": "near_arm",
-      "ops": [
-        "line I 19 20 20 22 21 24",
-        "line I 21 20 22 22 23 24",
-        "line I 20 19 21 22 22 25",
-        "line M 20 20 21 22",
-        "line B 21 22 22 24",
-        "box I 21 23 3 3",
-        "dot F 22 24"
-      ]
+      "ops": []
     }
   ],
+  "rig": {
+    "near_arm": {
+      "correctives": [
+        {
+          "flex": [
+            75,
+            155
+          ],
+          "at": "joint",
+          "grid": ".I./IMI/.I."
+        }
+      ],
+      "parent": "body",
+      "kind": "arm",
+      "root": [
+        20,
+        20
+      ],
+      "upper": 4,
+      "lower": 5,
+      "bend": "right",
+      "width": 3,
+      "colors": "ISMH",
+      "tip": ".I./IFI/.I.",
+      "socket": "near_shoulder"
+    },
+    "far_arm": {
+      "correctives": [
+        {
+          "flex": [
+            75,
+            155
+          ],
+          "at": "joint",
+          "grid": ".I./IMI/.I."
+        }
+      ],
+      "parent": "body",
+      "kind": "arm",
+      "root": [
+        11,
+        20
+      ],
+      "upper": 4,
+      "lower": 5,
+      "bend": "left",
+      "width": 3,
+      "colors": "ISSM",
+      "tip": ".I./IFI/.I.",
+      "socket": "far_shoulder"
+    }
+  },
+  "bones": {
+    "pelvis": {
+      "pivot": [
+        16,
+        26
+      ]
+    },
+    "spine": {
+      "pivot": [
+        16,
+        22
+      ],
+      "parent": "pelvis",
+      "layers": [
+        "body"
+      ],
+      "limit": [
+        -20,
+        20
+      ]
+    },
+    "neck": {
+      "pivot": [
+        16,
+        18
+      ],
+      "parent": "spine",
+      "layers": [
+        "head"
+      ],
+      "limit": [
+        -12,
+        12
+      ]
+    },
+    "mantle": {
+      "pivot": [
+        16,
+        19
+      ],
+      "parent": "spine",
+      "layers": [
+        "cape"
+      ],
+      "limit": [
+        -18,
+        18
+      ]
+    },
+    "near_shoulder": {
+      "pivot": [
+        20,
+        20
+      ],
+      "parent": "spine"
+    },
+    "far_shoulder": {
+      "pivot": [
+        11,
+        20
+      ],
+      "parent": "spine"
+    }
+  },
   "animations": {
     "base": {
       "durations": [
         100
       ],
       "tracks": {},
-      "cels": {}
+      "cels": {},
+      "targets": {
+        "near_arm": [
+          [
+            22,
+            24
+          ]
+        ],
+        "far_arm": [
+          [
+            9,
+            24
+          ]
+        ]
+      }
     },
     "idle_front": {
       "durations": [
@@ -115,48 +240,6 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
-        "cape": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "poly I 9 19 13 18 14 21 10 23",
-            "poly H 10 19 13 19 12 21 10 21",
-            "line T 13 21 20 25",
-            "dot U 13 21"
-          ]
-        },
         "head": {
           "0": [
             "box - 0 0 32 32",
@@ -174,21 +257,69 @@
             "dot D 12 16 18 16"
           ]
         },
-        "gear": {
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ]
+        },
+        "cape": {
           "0": [
             "box - 0 0 32 32"
           ]
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
         },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 24",
-            "line I 21 20 22 22 23 24",
-            "line I 20 19 21 22 22 25",
-            "line M 20 20 21 22",
-            "line B 21 22 22 24",
-            "box I 21 23 3 3",
-            "dot F 22 24"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              22,
+              24,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              9,
+              24
+            ]
           ]
         }
       }
@@ -205,6 +336,178 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
+        "head": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "box I 9 14 13 2",
+            "box W 10 14 10 1",
+            "dot D 12 16 18 16"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "box I 9 14 13 2",
+            "box W 10 14 10 1",
+            "dot D 12 16 18 16"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "box I 9 14 13 2",
+            "box W 10 14 10 1",
+            "dot D 12 16 18 16"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "box I 9 14 13 2",
+            "box W 10 14 10 1",
+            "dot D 12 16 18 16"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "box I 9 14 13 2",
+            "box W 10 14 10 1",
+            "dot D 12 16 18 16"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
+            "box I 9 14 13 2",
+            "box W 10 14 10 1",
+            "dot D 12 16 18 16"
+          ]
+        },
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "poly I 9 19 13 18 14 21 10 23",
+            "poly H 10 19 13 19 12 21 10 21",
+            "line T 13 21 20 25",
+            "dot U 13 21"
+          ]
+        },
         "cape": {
           "0": [
             "box - 0 0 32 32"
@@ -224,361 +527,135 @@
           "5": [
             "box - 0 0 32 32"
           ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32"
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              -3
+            ],
+            [
+              3,
+              0,
+              0,
+              3
+            ]
           ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
           ]
         },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 9 26",
-            "line I 12 19 11 22 11 26",
-            "line I 11 18 10 22 10 27",
-            "line S 11 19 10 22",
-            "line K 10 22 10 26",
-            "box I 9 25 3 3",
-            "dot G 10 26"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              23,
+              19
+            ],
+            [
+              1,
+              24,
+              17
+            ],
+            [
+              2,
+              24,
+              22
+            ],
+            [
+              3,
+              22,
+              25
+            ],
+            [
+              4,
+              19,
+              24
+            ],
+            [
+              5,
+              21,
+              22
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 11 24",
-            "line I 12 20 11 22 13 24",
-            "line I 11 19 10 22 12 25",
-            "line S 11 20 10 22",
-            "line K 10 22 12 24",
-            "box I 11 23 3 3",
-            "dot G 12 24"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 10 21 9 22 8 22",
-            "line I 12 21 11 22 10 22",
-            "line I 11 20 10 22 9 23",
-            "line S 11 21 10 22",
-            "line K 10 22 9 22",
-            "box I 8 21 3 3",
-            "dot G 9 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 6 18",
-            "line I 12 20 11 22 8 18",
-            "line I 11 19 10 22 7 19",
-            "line S 11 20 10 22",
-            "line K 10 22 7 18",
-            "box I 6 17 3 3",
-            "dot G 7 18"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 7 20",
-            "line I 12 19 11 22 9 20",
-            "line I 11 18 10 22 8 21",
-            "line S 11 19 10 22",
-            "line K 10 22 8 20",
-            "box I 7 19 3 3",
-            "dot G 8 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 11 17 20 17 23 20 21 25 10 25 8 20",
-            "poly S 11 18 20 18 22 20 20 24 10 24 9 20",
-            "poly M 11 18 19 18 20 21 19 23 10 23",
-            "line H 10 20 13 18 18 18",
-            "box B 10 23 12 2",
-            "line N 11 23 19 23",
-            "poly I 9 18 13 17 14 20 10 22",
-            "poly H 10 18 13 18 12 20 10 20",
-            "line T 13 20 20 24",
-            "dot U 13 20"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "poly I 9 19 13 18 14 21 10 23",
-            "poly H 10 19 13 19 12 21 10 21",
-            "line T 13 21 20 25",
-            "dot U 13 21"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 11 19 20 19 23 22 21 27 10 27 8 22",
-            "poly S 11 20 20 20 22 22 20 26 10 26 9 22",
-            "poly M 11 20 19 20 20 23 19 25 10 25",
-            "line H 10 22 13 20 18 20",
-            "box B 10 25 12 2",
-            "line N 11 25 19 25",
-            "poly I 9 20 13 19 14 22 10 24",
-            "poly H 10 20 13 20 12 22 10 22",
-            "line T 13 22 20 26",
-            "dot U 13 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "poly I 9 19 13 18 14 21 10 23",
-            "poly H 10 19 13 19 12 21 10 21",
-            "line T 13 21 20 25",
-            "dot U 13 21"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 11 17 20 17 23 20 21 25 10 25 8 20",
-            "poly S 11 18 20 18 22 20 20 24 10 24 9 20",
-            "poly M 11 18 19 18 20 21 19 23 10 23",
-            "line H 10 20 13 18 18 18",
-            "box B 10 23 12 2",
-            "line N 11 23 19 23",
-            "poly I 9 18 13 17 14 20 10 22",
-            "poly H 10 18 13 18 12 20 10 20",
-            "line T 13 20 20 24",
-            "dot U 13 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "poly I 9 19 13 18 14 21 10 23",
-            "poly H 10 19 13 19 12 21 10 21",
-            "line T 13 21 20 25",
-            "dot U 13 21"
-          ]
-        },
-        "head": {
-          "0": [
-            "box - 0 0 32 32",
-            "grid 9 13 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "grid 9 13 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "box I 9 13 13 2",
-            "box W 10 13 10 1",
-            "dot D 12 15 18 15"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "box I 9 14 13 2",
-            "box W 10 14 10 1",
-            "dot D 12 16 18 16"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "grid 9 15 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 8 13 11 10 15 9 20 10 23 13 24 17 21 20 10 20 7 17",
-            "poly S 9 13 12 11 20 11 22 14 23 17 20 19 10 19 8 16",
-            "poly M 9 13 12 11 17 11 20 13 19 16 10 16",
-            "line H 10 13 13 11 16 11",
-            "box I 14 8 6 4",
-            "grid 14 7 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 17 21 17",
-            "grid 9 15 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "box I 9 15 13 2",
-            "box W 10 15 10 1",
-            "dot D 12 17 18 17"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "box I 9 14 13 2",
-            "box W 10 14 10 1",
-            "dot D 12 16 18 16"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "grid 9 13 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "grid 9 13 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "box I 9 13 13 2",
-            "box W 10 13 10 1",
-            "dot D 12 15 18 15"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 9 14 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "box I 9 14 13 2",
-            "box W 10 14 10 1",
-            "dot D 12 16 18 16"
-          ]
-        },
-        "gear": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 23 19",
-            "line I 21 19 22 22 25 19",
-            "line I 20 18 21 22 24 20",
-            "line M 20 19 21 22",
-            "line B 21 22 24 19",
-            "box I 23 18 3 3",
-            "dot F 24 19"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 22 17",
-            "line I 21 20 22 22 24 17",
-            "line I 20 19 21 22 23 18",
-            "line M 20 20 21 22",
-            "line B 21 22 23 17",
-            "box I 22 16 3 3",
-            "dot F 23 17"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 19 21 20 22 23 22",
-            "line I 21 21 22 22 25 22",
-            "line I 20 20 21 22 24 23",
-            "line M 20 21 21 22",
-            "line B 21 22 24 22",
-            "box I 23 21 3 3",
-            "dot F 24 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 26",
-            "line I 21 20 22 22 23 26",
-            "line I 20 19 21 22 22 27",
-            "line M 20 20 21 22",
-            "line B 21 22 22 26",
-            "box I 21 25 3 3",
-            "dot F 22 26"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 18 24",
-            "line I 21 19 22 22 20 24",
-            "line I 20 18 21 22 19 25",
-            "line M 20 19 21 22",
-            "line B 21 22 19 24",
-            "box I 18 23 3 3",
-            "dot F 19 24"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 20 22",
-            "line I 21 20 22 22 22 22",
-            "line I 20 19 21 22 21 23",
-            "line M 20 20 21 22",
-            "line B 21 22 21 22",
-            "box I 20 21 3 3",
-            "dot F 21 22"
+          "far_arm": [
+            [
+              0,
+              9,
+              25
+            ],
+            [
+              1,
+              12,
+              24
+            ],
+            [
+              2,
+              8,
+              23
+            ],
+            [
+              3,
+              7,
+              18
+            ],
+            [
+              4,
+              8,
+              20
+            ],
+            [
+              5,
+              9,
+              23
+            ]
           ]
         }
       }
@@ -590,48 +667,6 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
-        "cape": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ]
-        },
         "head": {
           "0": [
             "box - 0 0 32 32",
@@ -649,21 +684,69 @@
             "dot D 12 16 15 16"
           ]
         },
-        "gear": {
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ]
+        },
+        "cape": {
           "0": [
             "box - 0 0 32 32"
           ]
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
         },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 24",
-            "line I 21 20 22 22 23 24",
-            "line I 20 19 21 22 22 25",
-            "line M 20 20 21 22",
-            "line B 21 22 22 24",
-            "box I 21 23 3 3",
-            "dot F 22 24"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              22,
+              24,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              9,
+              24
+            ]
           ]
         }
       }
@@ -680,6 +763,178 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
+        "head": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ]
+        },
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ]
+        },
         "cape": {
           "0": [
             "box - 0 0 32 32"
@@ -699,361 +954,135 @@
           "5": [
             "box - 0 0 32 32"
           ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32"
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              -3
+            ],
+            [
+              3,
+              0,
+              0,
+              3
+            ]
           ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
           ]
         },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 9 26",
-            "line I 12 19 11 22 11 26",
-            "line I 11 18 10 22 10 27",
-            "line S 11 19 10 22",
-            "line K 10 22 10 26",
-            "box I 9 25 3 3",
-            "dot G 10 26"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              23,
+              19
+            ],
+            [
+              1,
+              24,
+              17
+            ],
+            [
+              2,
+              24,
+              22
+            ],
+            [
+              3,
+              22,
+              25
+            ],
+            [
+              4,
+              19,
+              24
+            ],
+            [
+              5,
+              21,
+              22
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 11 24",
-            "line I 12 20 11 22 13 24",
-            "line I 11 19 10 22 12 25",
-            "line S 11 20 10 22",
-            "line K 10 22 12 24",
-            "box I 11 23 3 3",
-            "dot G 12 24"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 10 21 9 22 8 22",
-            "line I 12 21 11 22 10 22",
-            "line I 11 20 10 22 9 23",
-            "line S 11 21 10 22",
-            "line K 10 22 9 22",
-            "box I 8 21 3 3",
-            "dot G 9 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 6 18",
-            "line I 12 20 11 22 8 18",
-            "line I 11 19 10 22 7 19",
-            "line S 11 20 10 22",
-            "line K 10 22 7 18",
-            "box I 6 17 3 3",
-            "dot G 7 18"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 7 20",
-            "line I 12 19 11 22 9 20",
-            "line I 11 18 10 22 8 21",
-            "line S 11 19 10 22",
-            "line K 10 22 8 20",
-            "box I 7 19 3 3",
-            "dot G 8 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 13 17 19 17 22 20 20 25 12 25 10 20",
-            "poly S 13 18 19 18 21 20 19 24 12 24 11 20",
-            "poly M 13 18 18 18 19 21 18 23 12 23",
-            "line H 12 20 15 18 17 18",
-            "box B 12 23 9 2",
-            "line N 13 23 18 23",
-            "poly I 11 18 15 17 16 20 12 22",
-            "poly H 12 18 15 18 14 20 12 20",
-            "line T 15 20 19 24",
-            "dot U 15 20"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 13 19 19 19 22 22 20 27 12 27 10 22",
-            "poly S 13 20 19 20 21 22 19 26 12 26 11 22",
-            "poly M 13 20 18 20 19 23 18 25 12 25",
-            "line H 12 22 15 20 17 20",
-            "box B 12 25 9 2",
-            "line N 13 25 18 25",
-            "poly I 11 20 15 19 16 22 12 24",
-            "poly H 12 20 15 20 14 22 12 22",
-            "line T 15 22 19 26",
-            "dot U 15 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 13 17 19 17 22 20 20 25 12 25 10 20",
-            "poly S 13 18 19 18 21 20 19 24 12 24 11 20",
-            "poly M 13 18 18 18 19 21 18 23 12 23",
-            "line H 12 20 15 18 17 18",
-            "box B 12 23 9 2",
-            "line N 13 23 18 23",
-            "poly I 11 18 15 17 16 20 12 22",
-            "poly H 12 18 15 18 14 20 12 20",
-            "line T 15 20 19 24",
-            "dot U 15 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ]
-        },
-        "head": {
-          "0": [
-            "box - 0 0 32 32",
-            "grid 9 13 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "grid 9 13 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "box I 9 13 9 2",
-            "box W 10 13 6 1",
-            "dot D 12 15 15 15"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "box I 9 14 9 2",
-            "box W 10 14 6 1",
-            "dot D 12 16 15 16"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "grid 9 15 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 8 13 11 10 15 9 20 10 23 13 24 17 21 20 10 20 7 17",
-            "poly S 9 13 12 11 20 11 22 14 23 17 20 19 10 19 8 16",
-            "poly M 9 13 12 11 17 11 20 13 19 16 10 16",
-            "line H 10 13 13 11 16 11",
-            "box I 14 8 6 4",
-            "grid 14 7 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 17 21 17",
-            "grid 9 15 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "box I 9 15 9 2",
-            "box W 10 15 6 1",
-            "dot D 12 17 15 17"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "box I 9 14 9 2",
-            "box W 10 14 6 1",
-            "dot D 12 16 15 16"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "grid 9 13 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "grid 9 13 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "box I 9 13 9 2",
-            "box W 10 13 6 1",
-            "dot D 12 15 15 15"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 9 14 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "box I 9 14 9 2",
-            "box W 10 14 6 1",
-            "dot D 12 16 15 16"
-          ]
-        },
-        "gear": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 23 19",
-            "line I 21 19 22 22 25 19",
-            "line I 20 18 21 22 24 20",
-            "line M 20 19 21 22",
-            "line B 21 22 24 19",
-            "box I 23 18 3 3",
-            "dot F 24 19"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 22 17",
-            "line I 21 20 22 22 24 17",
-            "line I 20 19 21 22 23 18",
-            "line M 20 20 21 22",
-            "line B 21 22 23 17",
-            "box I 22 16 3 3",
-            "dot F 23 17"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 19 21 20 22 23 22",
-            "line I 21 21 22 22 25 22",
-            "line I 20 20 21 22 24 23",
-            "line M 20 21 21 22",
-            "line B 21 22 24 22",
-            "box I 23 21 3 3",
-            "dot F 24 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 26",
-            "line I 21 20 22 22 23 26",
-            "line I 20 19 21 22 22 27",
-            "line M 20 20 21 22",
-            "line B 21 22 22 26",
-            "box I 21 25 3 3",
-            "dot F 22 26"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 18 24",
-            "line I 21 19 22 22 20 24",
-            "line I 20 18 21 22 19 25",
-            "line M 20 19 21 22",
-            "line B 21 22 19 24",
-            "box I 18 23 3 3",
-            "dot F 19 24"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 20 22",
-            "line I 21 20 22 22 22 22",
-            "line I 20 19 21 22 21 23",
-            "line M 20 20 21 22",
-            "line B 21 22 21 22",
-            "box I 20 21 3 3",
-            "dot F 21 22"
+          "far_arm": [
+            [
+              0,
+              9,
+              25
+            ],
+            [
+              1,
+              12,
+              24
+            ],
+            [
+              2,
+              8,
+              23
+            ],
+            [
+              3,
+              7,
+              18
+            ],
+            [
+              4,
+              8,
+              20
+            ],
+            [
+              5,
+              9,
+              23
+            ]
           ]
         }
       }
@@ -1065,48 +1094,6 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
-        "cape": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ]
-        },
         "head": {
           "0": [
             "box - 0 0 32 32",
@@ -1128,21 +1115,69 @@
             "dot D 12 16 15 16"
           ]
         },
-        "gear": {
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ]
+        },
+        "cape": {
           "0": [
             "box - 0 0 32 32"
           ]
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
         },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 24",
-            "line I 21 20 22 22 23 24",
-            "line I 20 19 21 22 22 25",
-            "line M 20 20 21 22",
-            "line B 21 22 22 24",
-            "box I 21 23 3 3",
-            "dot F 22 24"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              22,
+              24,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              9,
+              24
+            ]
           ]
         }
       }
@@ -1159,6 +1194,202 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
+        "head": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 10 14",
+            "dot D 12 15",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 9 14",
+            "dot D 11 15",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 10 14",
+            "dot D 12 15",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 9 14",
+            "dot D 11 15",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 10 14",
+            "dot D 12 15",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 9 14",
+            "dot D 11 15",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 10 14",
+            "dot D 12 15",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 9 14",
+            "dot D 11 15",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 10 14",
+            "dot D 12 15",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 9 14",
+            "dot D 11 15",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 10 14",
+            "dot D 12 15",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
+            "dot E 9 14",
+            "dot D 11 15",
+            "box I 9 14 9 2",
+            "box W 10 14 6 1",
+            "dot D 12 16 15 16"
+          ]
+        },
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "poly I 11 19 15 18 16 21 12 23",
+            "poly H 12 19 15 19 14 21 12 21",
+            "line T 15 21 19 25",
+            "dot U 15 21"
+          ]
+        },
         "cape": {
           "0": [
             "box - 0 0 32 32"
@@ -1178,385 +1409,135 @@
           "5": [
             "box - 0 0 32 32"
           ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32"
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              -3
+            ],
+            [
+              3,
+              0,
+              0,
+              3
+            ]
           ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
           ]
         },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 9 26",
-            "line I 12 19 11 22 11 26",
-            "line I 11 18 10 22 10 27",
-            "line S 11 19 10 22",
-            "line K 10 22 10 26",
-            "box I 9 25 3 3",
-            "dot G 10 26"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              23,
+              19
+            ],
+            [
+              1,
+              24,
+              17
+            ],
+            [
+              2,
+              24,
+              22
+            ],
+            [
+              3,
+              22,
+              25
+            ],
+            [
+              4,
+              19,
+              24
+            ],
+            [
+              5,
+              21,
+              22
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 11 24",
-            "line I 12 20 11 22 13 24",
-            "line I 11 19 10 22 12 25",
-            "line S 11 20 10 22",
-            "line K 10 22 12 24",
-            "box I 11 23 3 3",
-            "dot G 12 24"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 10 21 9 22 8 22",
-            "line I 12 21 11 22 10 22",
-            "line I 11 20 10 22 9 23",
-            "line S 11 21 10 22",
-            "line K 10 22 9 22",
-            "box I 8 21 3 3",
-            "dot G 9 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 6 18",
-            "line I 12 20 11 22 8 18",
-            "line I 11 19 10 22 7 19",
-            "line S 11 20 10 22",
-            "line K 10 22 7 18",
-            "box I 6 17 3 3",
-            "dot G 7 18"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 7 20",
-            "line I 12 19 11 22 9 20",
-            "line I 11 18 10 22 8 21",
-            "line S 11 19 10 22",
-            "line K 10 22 8 20",
-            "box I 7 19 3 3",
-            "dot G 8 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 13 17 19 17 22 20 20 25 12 25 10 20",
-            "poly S 13 18 19 18 21 20 19 24 12 24 11 20",
-            "poly M 13 18 18 18 19 21 18 23 12 23",
-            "line H 12 20 15 18 17 18",
-            "box B 12 23 9 2",
-            "line N 13 23 18 23",
-            "poly I 11 18 15 17 16 20 12 22",
-            "poly H 12 18 15 18 14 20 12 20",
-            "line T 15 20 19 24",
-            "dot U 15 20"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 13 19 19 19 22 22 20 27 12 27 10 22",
-            "poly S 13 20 19 20 21 22 19 26 12 26 11 22",
-            "poly M 13 20 18 20 19 23 18 25 12 25",
-            "line H 12 22 15 20 17 20",
-            "box B 12 25 9 2",
-            "line N 13 25 18 25",
-            "poly I 11 20 15 19 16 22 12 24",
-            "poly H 12 20 15 20 14 22 12 22",
-            "line T 15 22 19 26",
-            "dot U 15 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 13 17 19 17 22 20 20 25 12 25 10 20",
-            "poly S 13 18 19 18 21 20 19 24 12 24 11 20",
-            "poly M 13 18 18 18 19 21 18 23 12 23",
-            "line H 12 20 15 18 17 18",
-            "box B 12 23 9 2",
-            "line N 13 23 18 23",
-            "poly I 11 18 15 17 16 20 12 22",
-            "poly H 12 18 15 18 14 20 12 20",
-            "line T 15 20 19 24",
-            "dot U 15 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "poly I 11 19 15 18 16 21 12 23",
-            "poly H 12 19 15 19 14 21 12 21",
-            "line T 15 21 19 25",
-            "dot U 15 21"
-          ]
-        },
-        "head": {
-          "0": [
-            "box - 0 0 32 32",
-            "grid 9 13 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 10 13",
-            "dot D 12 14",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "grid 8 13 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 9 13",
-            "dot D 11 14",
-            "box I 9 13 9 2",
-            "box W 10 13 6 1",
-            "dot D 12 15 15 15"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 10 14",
-            "dot D 12 15",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 9 14",
-            "dot D 11 15",
-            "box I 9 14 9 2",
-            "box W 10 14 6 1",
-            "dot D 12 16 15 16"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "grid 9 15 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 10 15",
-            "dot D 12 16",
-            "poly I 8 13 11 10 15 9 20 10 23 13 24 17 21 20 10 20 7 17",
-            "poly S 9 13 12 11 20 11 22 14 23 17 20 19 10 19 8 16",
-            "poly M 9 13 12 11 17 11 20 13 19 16 10 16",
-            "line H 10 13 13 11 16 11",
-            "box I 14 8 6 4",
-            "grid 14 7 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 17 21 17",
-            "grid 8 15 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 9 15",
-            "dot D 11 16",
-            "box I 9 15 9 2",
-            "box W 10 15 6 1",
-            "dot D 12 17 15 17"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 10 14",
-            "dot D 12 15",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 9 14",
-            "dot D 11 15",
-            "box I 9 14 9 2",
-            "box W 10 14 6 1",
-            "dot D 12 16 15 16"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "grid 9 13 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 10 13",
-            "dot D 12 14",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "grid 8 13 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 9 13",
-            "dot D 11 14",
-            "box I 9 13 9 2",
-            "box W 10 13 6 1",
-            "dot D 12 15 15 15"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "grid 9 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 10 14",
-            "dot D 12 15",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "grid 8 14 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 9 14",
-            "dot D 11 15",
-            "box I 9 14 9 2",
-            "box W 10 14 6 1",
-            "dot D 12 16 15 16"
-          ]
-        },
-        "gear": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 23 19",
-            "line I 21 19 22 22 25 19",
-            "line I 20 18 21 22 24 20",
-            "line M 20 19 21 22",
-            "line B 21 22 24 19",
-            "box I 23 18 3 3",
-            "dot F 24 19"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 22 17",
-            "line I 21 20 22 22 24 17",
-            "line I 20 19 21 22 23 18",
-            "line M 20 20 21 22",
-            "line B 21 22 23 17",
-            "box I 22 16 3 3",
-            "dot F 23 17"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 19 21 20 22 23 22",
-            "line I 21 21 22 22 25 22",
-            "line I 20 20 21 22 24 23",
-            "line M 20 21 21 22",
-            "line B 21 22 24 22",
-            "box I 23 21 3 3",
-            "dot F 24 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 26",
-            "line I 21 20 22 22 23 26",
-            "line I 20 19 21 22 22 27",
-            "line M 20 20 21 22",
-            "line B 21 22 22 26",
-            "box I 21 25 3 3",
-            "dot F 22 26"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 18 24",
-            "line I 21 19 22 22 20 24",
-            "line I 20 18 21 22 19 25",
-            "line M 20 19 21 22",
-            "line B 21 22 19 24",
-            "box I 18 23 3 3",
-            "dot F 19 24"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 20 22",
-            "line I 21 20 22 22 22 22",
-            "line I 20 19 21 22 21 23",
-            "line M 20 20 21 22",
-            "line B 21 22 21 22",
-            "box I 20 21 3 3",
-            "dot F 21 22"
+          "far_arm": [
+            [
+              0,
+              9,
+              25
+            ],
+            [
+              1,
+              12,
+              24
+            ],
+            [
+              2,
+              8,
+              23
+            ],
+            [
+              3,
+              7,
+              18
+            ],
+            [
+              4,
+              8,
+              20
+            ],
+            [
+              5,
+              9,
+              23
+            ]
           ]
         }
       }
@@ -1568,47 +1549,6 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
-        "cape": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "box C 14 20 6 5",
-            "line H 14 20 14 23",
-            "dot T 18 21"
-          ]
-        },
         "head": {
           "0": [
             "box - 0 0 32 32",
@@ -1629,21 +1569,68 @@
             "dot F 11 15 12 15 11 16"
           ]
         },
-        "gear": {
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ]
+        },
+        "cape": {
           "0": [
             "box - 0 0 32 32"
           ]
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
         },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 24",
-            "line I 21 20 22 22 23 24",
-            "line I 20 19 21 22 22 25",
-            "line M 20 20 21 22",
-            "line B 21 22 22 24",
-            "box I 21 23 3 3",
-            "dot F 22 24"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              22,
+              24,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              9,
+              24
+            ]
           ]
         }
       }
@@ -1660,6 +1647,190 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
+        "head": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19",
+            "box I 10 14 7 5",
+            "box G 11 14 5 4",
+            "dot F 11 15 12 15 11 16"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19",
+            "box I 10 14 7 5",
+            "box G 11 14 5 4",
+            "dot F 11 15 12 15 11 16"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19",
+            "box I 10 14 7 5",
+            "box G 11 14 5 4",
+            "dot F 11 15 12 15 11 16"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19",
+            "box I 10 14 7 5",
+            "box G 11 14 5 4",
+            "dot F 11 15 12 15 11 16"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19",
+            "box I 10 14 7 5",
+            "box G 11 14 5 4",
+            "dot F 11 15 12 15 11 16"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19",
+            "box I 10 14 7 5",
+            "box G 11 14 5 4",
+            "dot F 11 15 12 15 11 16"
+          ]
+        },
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
+            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
+            "poly M 13 19 18 19 19 22 18 24 12 24",
+            "line H 12 21 15 19 17 19",
+            "box B 12 24 9 2",
+            "line N 13 24 18 24",
+            "box C 14 20 6 5",
+            "line H 14 20 14 23",
+            "dot T 18 21"
+          ]
+        },
         "cape": {
           "0": [
             "box - 0 0 32 32"
@@ -1679,373 +1850,135 @@
           "5": [
             "box - 0 0 32 32"
           ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32"
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              -3
+            ],
+            [
+              3,
+              0,
+              0,
+              3
+            ]
           ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
           ]
         },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 9 26",
-            "line I 12 19 11 22 11 26",
-            "line I 11 18 10 22 10 27",
-            "line S 11 19 10 22",
-            "line K 10 22 10 26",
-            "box I 9 25 3 3",
-            "dot G 10 26"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              23,
+              19
+            ],
+            [
+              1,
+              24,
+              17
+            ],
+            [
+              2,
+              24,
+              22
+            ],
+            [
+              3,
+              22,
+              25
+            ],
+            [
+              4,
+              19,
+              24
+            ],
+            [
+              5,
+              21,
+              22
+            ]
           ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 11 24",
-            "line I 12 20 11 22 13 24",
-            "line I 11 19 10 22 12 25",
-            "line S 11 20 10 22",
-            "line K 10 22 12 24",
-            "box I 11 23 3 3",
-            "dot G 12 24"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 10 21 9 22 8 22",
-            "line I 12 21 11 22 10 22",
-            "line I 11 20 10 22 9 23",
-            "line S 11 21 10 22",
-            "line K 10 22 9 22",
-            "box I 8 21 3 3",
-            "dot G 9 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 6 18",
-            "line I 12 20 11 22 8 18",
-            "line I 11 19 10 22 7 19",
-            "line S 11 20 10 22",
-            "line K 10 22 7 18",
-            "box I 6 17 3 3",
-            "dot G 7 18"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 7 20",
-            "line I 12 19 11 22 9 20",
-            "line I 11 18 10 22 8 21",
-            "line S 11 19 10 22",
-            "line K 10 22 8 20",
-            "box I 7 19 3 3",
-            "dot G 8 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 13 17 19 17 22 20 20 25 12 25 10 20",
-            "poly S 13 18 19 18 21 20 19 24 12 24 11 20",
-            "poly M 13 18 18 18 19 21 18 23 12 23",
-            "line H 12 20 15 18 17 18",
-            "box B 12 23 9 2",
-            "line N 13 23 18 23",
-            "box C 14 19 6 5",
-            "line H 14 19 14 22",
-            "dot T 18 20"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "box C 14 20 6 5",
-            "line H 14 20 14 23",
-            "dot T 18 21"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 13 19 19 19 22 22 20 27 12 27 10 22",
-            "poly S 13 20 19 20 21 22 19 26 12 26 11 22",
-            "poly M 13 20 18 20 19 23 18 25 12 25",
-            "line H 12 22 15 20 17 20",
-            "box B 12 25 9 2",
-            "line N 13 25 18 25",
-            "box C 14 21 6 5",
-            "line H 14 21 14 24",
-            "dot T 18 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "box C 14 20 6 5",
-            "line H 14 20 14 23",
-            "dot T 18 21"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 13 17 19 17 22 20 20 25 12 25 10 20",
-            "poly S 13 18 19 18 21 20 19 24 12 24 11 20",
-            "poly M 13 18 18 18 19 21 18 23 12 23",
-            "line H 12 20 15 18 17 18",
-            "box B 12 23 9 2",
-            "line N 13 23 18 23",
-            "box C 14 19 6 5",
-            "line H 14 19 14 22",
-            "dot T 18 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 13 18 19 18 22 21 20 26 12 26 10 21",
-            "poly S 13 19 19 19 21 21 19 25 12 25 11 21",
-            "poly M 13 19 18 19 19 22 18 24 12 24",
-            "line H 12 21 15 19 17 19",
-            "box B 12 24 9 2",
-            "line N 13 24 18 24",
-            "box C 14 20 6 5",
-            "line H 14 20 14 23",
-            "dot T 18 21"
-          ]
-        },
-        "head": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "poly I 10 13 21 13 22 17 19 19 12 19 9 17",
-            "poly S 11 14 20 14 21 17 18 18 12 18",
-            "line M 12 14 19 14",
-            "box H 11 15 2 2",
-            "line T 12 18 19 18",
-            "box I 10 13 7 5",
-            "box G 11 13 5 4",
-            "dot F 11 14 12 14 11 15"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
-            "poly S 11 15 20 15 21 18 18 19 12 19",
-            "line M 12 15 19 15",
-            "box H 11 16 2 2",
-            "line T 12 19 19 19",
-            "box I 10 14 7 5",
-            "box G 11 14 5 4",
-            "dot F 11 15 12 15 11 16"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 8 13 11 10 15 9 20 10 23 13 24 17 21 20 10 20 7 17",
-            "poly S 9 13 12 11 20 11 22 14 23 17 20 19 10 19 8 16",
-            "poly M 9 13 12 11 17 11 20 13 19 16 10 16",
-            "line H 10 13 13 11 16 11",
-            "box I 14 8 6 4",
-            "grid 14 7 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 17 21 17",
-            "poly I 10 15 21 15 22 19 19 21 12 21 9 19",
-            "poly S 11 16 20 16 21 19 18 20 12 20",
-            "line M 12 16 19 16",
-            "box H 11 17 2 2",
-            "line T 12 20 19 20",
-            "box I 10 15 7 5",
-            "box G 11 15 5 4",
-            "dot F 11 16 12 16 11 17"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
-            "poly S 11 15 20 15 21 18 18 19 12 19",
-            "line M 12 15 19 15",
-            "box H 11 16 2 2",
-            "line T 12 19 19 19",
-            "box I 10 14 7 5",
-            "box G 11 14 5 4",
-            "dot F 11 15 12 15 11 16"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "poly I 10 13 21 13 22 17 19 19 12 19 9 17",
-            "poly S 11 14 20 14 21 17 18 18 12 18",
-            "line M 12 14 19 14",
-            "box H 11 15 2 2",
-            "line T 12 18 19 18",
-            "box I 10 13 7 5",
-            "box G 11 13 5 4",
-            "dot F 11 14 12 14 11 15"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
-            "poly S 11 15 20 15 21 18 18 19 12 19",
-            "line M 12 15 19 15",
-            "box H 11 16 2 2",
-            "line T 12 19 19 19",
-            "box I 10 14 7 5",
-            "box G 11 14 5 4",
-            "dot F 11 15 12 15 11 16"
-          ]
-        },
-        "gear": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 23 19",
-            "line I 21 19 22 22 25 19",
-            "line I 20 18 21 22 24 20",
-            "line M 20 19 21 22",
-            "line B 21 22 24 19",
-            "box I 23 18 3 3",
-            "dot F 24 19"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 22 17",
-            "line I 21 20 22 22 24 17",
-            "line I 20 19 21 22 23 18",
-            "line M 20 20 21 22",
-            "line B 21 22 23 17",
-            "box I 22 16 3 3",
-            "dot F 23 17"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 19 21 20 22 23 22",
-            "line I 21 21 22 22 25 22",
-            "line I 20 20 21 22 24 23",
-            "line M 20 21 21 22",
-            "line B 21 22 24 22",
-            "box I 23 21 3 3",
-            "dot F 24 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 26",
-            "line I 21 20 22 22 23 26",
-            "line I 20 19 21 22 22 27",
-            "line M 20 20 21 22",
-            "line B 21 22 22 26",
-            "box I 21 25 3 3",
-            "dot F 22 26"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 18 24",
-            "line I 21 19 22 22 20 24",
-            "line I 20 18 21 22 19 25",
-            "line M 20 19 21 22",
-            "line B 21 22 19 24",
-            "box I 18 23 3 3",
-            "dot F 19 24"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 20 22",
-            "line I 21 20 22 22 22 22",
-            "line I 20 19 21 22 21 23",
-            "line M 20 20 21 22",
-            "line B 21 22 21 22",
-            "box I 20 21 3 3",
-            "dot F 21 22"
+          "far_arm": [
+            [
+              0,
+              9,
+              25
+            ],
+            [
+              1,
+              12,
+              24
+            ],
+            [
+              2,
+              8,
+              23
+            ],
+            [
+              3,
+              7,
+              18
+            ],
+            [
+              4,
+              8,
+              20
+            ],
+            [
+              5,
+              9,
+              23
+            ]
           ]
         }
       }
@@ -2057,47 +1990,6 @@
       "tracks": {},
       "cels": {},
       "layerCels": {
-        "cape": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "box C 12 20 9 5",
-            "line H 12 20 12 23",
-            "dot T 19 21"
-          ]
-        },
         "head": {
           "0": [
             "box - 0 0 32 32",
@@ -2115,21 +2007,68 @@
             "line T 12 19 19 19"
           ]
         },
-        "gear": {
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ]
+        },
+        "cape": {
           "0": [
             "box - 0 0 32 32"
           ]
+        }
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
         },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 24",
-            "line I 21 20 22 22 23 24",
-            "line I 20 19 21 22 22 25",
-            "line M 20 20 21 22",
-            "line B 21 22 22 24",
-            "box I 21 23 3 3",
-            "dot F 22 24"
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              22,
+              24,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              9,
+              24
+            ]
           ]
         }
       }
@@ -2145,7 +2084,303 @@
       ],
       "tracks": {},
       "cels": {},
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              -3
+            ],
+            [
+              3,
+              0,
+              0,
+              3
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              23,
+              19
+            ],
+            [
+              1,
+              24,
+              17
+            ],
+            [
+              2,
+              24,
+              22
+            ],
+            [
+              3,
+              22,
+              25
+            ],
+            [
+              4,
+              19,
+              24
+            ],
+            [
+              5,
+              21,
+              22
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              9,
+              25
+            ],
+            [
+              1,
+              12,
+              24
+            ],
+            [
+              2,
+              8,
+              23
+            ],
+            [
+              3,
+              7,
+              18
+            ],
+            [
+              4,
+              8,
+              20
+            ],
+            [
+              5,
+              9,
+              23
+            ]
+          ]
+        }
+      },
       "layerCels": {
+        "head": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
+            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
+            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
+            "line H 10 12 13 10 16 10",
+            "box I 14 7 6 4",
+            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
+            "line T 10 16 21 16",
+            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
+            "poly S 11 15 20 15 21 18 18 19 12 19",
+            "line M 12 15 19 15",
+            "box H 11 16 2 2",
+            "line T 12 19 19 19"
+          ]
+        },
+        "body": {
+          "0": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
+            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
+            "poly M 11 19 19 19 20 22 19 24 10 24",
+            "line H 10 21 13 19 18 19",
+            "box B 10 24 12 2",
+            "line N 11 24 19 24",
+            "box C 12 20 9 5",
+            "line H 12 20 12 23",
+            "dot T 19 21"
+          ]
+        },
         "cape": {
           "0": [
             "box - 0 0 32 32"
@@ -2164,356 +2399,6 @@
           ],
           "5": [
             "box - 0 0 32 32"
-          ]
-        },
-        "far_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "far_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 9 26",
-            "line I 12 19 11 22 11 26",
-            "line I 11 18 10 22 10 27",
-            "line S 11 19 10 22",
-            "line K 10 22 10 26",
-            "box I 9 25 3 3",
-            "dot G 10 26"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 11 24",
-            "line I 12 20 11 22 13 24",
-            "line I 11 19 10 22 12 25",
-            "line S 11 20 10 22",
-            "line K 10 22 12 24",
-            "box I 11 23 3 3",
-            "dot G 12 24"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 10 21 9 22 8 22",
-            "line I 12 21 11 22 10 22",
-            "line I 11 20 10 22 9 23",
-            "line S 11 21 10 22",
-            "line K 10 22 9 22",
-            "box I 8 21 3 3",
-            "dot G 9 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 6 18",
-            "line I 12 20 11 22 8 18",
-            "line I 11 19 10 22 7 19",
-            "line S 11 20 10 22",
-            "line K 10 22 7 18",
-            "box I 6 17 3 3",
-            "dot G 7 18"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 10 19 9 22 7 20",
-            "line I 12 19 11 22 9 20",
-            "line I 11 18 10 22 8 21",
-            "line S 11 19 10 22",
-            "line K 10 22 8 20",
-            "box I 7 19 3 3",
-            "dot G 8 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 10 20 9 22 8 24",
-            "line I 12 20 11 22 10 24",
-            "line I 11 19 10 22 9 25",
-            "line S 11 20 10 22",
-            "line K 10 22 9 24",
-            "box I 8 23 3 3",
-            "dot G 9 24"
-          ]
-        },
-        "near_leg": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "body": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 11 17 20 17 23 20 21 25 10 25 8 20",
-            "poly S 11 18 20 18 22 20 20 24 10 24 9 20",
-            "poly M 11 18 19 18 20 21 19 23 10 23",
-            "line H 10 20 13 18 18 18",
-            "box B 10 23 12 2",
-            "line N 11 23 19 23",
-            "box C 12 19 9 5",
-            "line H 12 19 12 22",
-            "dot T 19 20"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "box C 12 20 9 5",
-            "line H 12 20 12 23",
-            "dot T 19 21"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 11 19 20 19 23 22 21 27 10 27 8 22",
-            "poly S 11 20 20 20 22 22 20 26 10 26 9 22",
-            "poly M 11 20 19 20 20 23 19 25 10 25",
-            "line H 10 22 13 20 18 20",
-            "box B 10 25 12 2",
-            "line N 11 25 19 25",
-            "box C 12 21 9 5",
-            "line H 12 21 12 24",
-            "dot T 19 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "box C 12 20 9 5",
-            "line H 12 20 12 23",
-            "dot T 19 21"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 11 17 20 17 23 20 21 25 10 25 8 20",
-            "poly S 11 18 20 18 22 20 20 24 10 24 9 20",
-            "poly M 11 18 19 18 20 21 19 23 10 23",
-            "line H 10 20 13 18 18 18",
-            "box B 10 23 12 2",
-            "line N 11 23 19 23",
-            "box C 12 19 9 5",
-            "line H 12 19 12 22",
-            "dot T 19 20"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 11 18 20 18 23 21 21 26 10 26 8 21",
-            "poly S 11 19 20 19 22 21 20 25 10 25 9 21",
-            "poly M 11 19 19 19 20 22 19 24 10 24",
-            "line H 10 21 13 19 18 19",
-            "box B 10 24 12 2",
-            "line N 11 24 19 24",
-            "box C 12 20 9 5",
-            "line H 12 20 12 23",
-            "dot T 19 21"
-          ]
-        },
-        "head": {
-          "0": [
-            "box - 0 0 32 32",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "poly I 10 13 21 13 22 17 19 19 12 19 9 17",
-            "poly S 11 14 20 14 21 17 18 18 12 18",
-            "line M 12 14 19 14",
-            "box H 11 15 2 2",
-            "line T 12 18 19 18"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
-            "poly S 11 15 20 15 21 18 18 19 12 19",
-            "line M 12 15 19 15",
-            "box H 11 16 2 2",
-            "line T 12 19 19 19"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "poly I 8 13 11 10 15 9 20 10 23 13 24 17 21 20 10 20 7 17",
-            "poly S 9 13 12 11 20 11 22 14 23 17 20 19 10 19 8 16",
-            "poly M 9 13 12 11 17 11 20 13 19 16 10 16",
-            "line H 10 13 13 11 16 11",
-            "box I 14 8 6 4",
-            "grid 14 7 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 17 21 17",
-            "poly I 10 15 21 15 22 19 19 21 12 21 9 19",
-            "poly S 11 16 20 16 21 19 18 20 12 20",
-            "line M 12 16 19 16",
-            "box H 11 17 2 2",
-            "line T 12 20 19 20"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
-            "poly S 11 15 20 15 21 18 18 19 12 19",
-            "line M 12 15 19 15",
-            "box H 11 16 2 2",
-            "line T 12 19 19 19"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "poly I 8 11 11 8 15 7 20 8 23 11 24 15 21 18 10 18 7 15",
-            "poly S 9 11 12 9 20 9 22 12 23 15 20 17 10 17 8 14",
-            "poly M 9 11 12 9 17 9 20 11 19 14 10 14",
-            "line H 10 11 13 9 16 9",
-            "box I 14 6 6 4",
-            "grid 14 5 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 15 21 15",
-            "poly I 10 13 21 13 22 17 19 19 12 19 9 17",
-            "poly S 11 14 20 14 21 17 18 18 12 18",
-            "line M 12 14 19 14",
-            "box H 11 15 2 2",
-            "line T 12 18 19 18"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "poly I 8 12 11 9 15 8 20 9 23 12 24 16 21 19 10 19 7 16",
-            "poly S 9 12 12 10 20 10 22 13 23 16 20 18 10 18 8 15",
-            "poly M 9 12 12 10 17 10 20 12 19 15 10 15",
-            "line H 10 12 13 10 16 10",
-            "box I 14 7 6 4",
-            "grid 14 6 .TTTT./TUUUTT/TUUUTT/TTTT..",
-            "line T 10 16 21 16",
-            "poly I 10 14 21 14 22 18 19 20 12 20 9 18",
-            "poly S 11 15 20 15 21 18 18 19 12 19",
-            "line M 12 15 19 15",
-            "box H 11 16 2 2",
-            "line T 12 19 19 19"
-          ]
-        },
-        "gear": {
-          "0": [
-            "box - 0 0 32 32"
-          ],
-          "1": [
-            "box - 0 0 32 32"
-          ],
-          "2": [
-            "box - 0 0 32 32"
-          ],
-          "3": [
-            "box - 0 0 32 32"
-          ],
-          "4": [
-            "box - 0 0 32 32"
-          ],
-          "5": [
-            "box - 0 0 32 32"
-          ]
-        },
-        "near_arm": {
-          "0": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 23 19",
-            "line I 21 19 22 22 25 19",
-            "line I 20 18 21 22 24 20",
-            "line M 20 19 21 22",
-            "line B 21 22 24 19",
-            "box I 23 18 3 3",
-            "dot F 24 19"
-          ],
-          "1": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 22 17",
-            "line I 21 20 22 22 24 17",
-            "line I 20 19 21 22 23 18",
-            "line M 20 20 21 22",
-            "line B 21 22 23 17",
-            "box I 22 16 3 3",
-            "dot F 23 17"
-          ],
-          "2": [
-            "box - 0 0 32 32",
-            "line I 19 21 20 22 23 22",
-            "line I 21 21 22 22 25 22",
-            "line I 20 20 21 22 24 23",
-            "line M 20 21 21 22",
-            "line B 21 22 24 22",
-            "box I 23 21 3 3",
-            "dot F 24 22"
-          ],
-          "3": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 21 26",
-            "line I 21 20 22 22 23 26",
-            "line I 20 19 21 22 22 27",
-            "line M 20 20 21 22",
-            "line B 21 22 22 26",
-            "box I 21 25 3 3",
-            "dot F 22 26"
-          ],
-          "4": [
-            "box - 0 0 32 32",
-            "line I 19 19 20 22 18 24",
-            "line I 21 19 22 22 20 24",
-            "line I 20 18 21 22 19 25",
-            "line M 20 19 21 22",
-            "line B 21 22 19 24",
-            "box I 18 23 3 3",
-            "dot F 19 24"
-          ],
-          "5": [
-            "box - 0 0 32 32",
-            "line I 19 20 20 22 20 22",
-            "line I 21 20 22 22 22 22",
-            "line I 20 19 21 22 21 23",
-            "line M 20 20 21 22",
-            "line B 21 22 21 22",
-            "box I 20 21 3 3",
-            "dot F 21 22"
           ]
         }
       }

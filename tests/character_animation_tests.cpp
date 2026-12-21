@@ -30,6 +30,11 @@ static SDL_Event finger(Uint32 type, SDL_FingerID id, float x, float y) {
 }
 
 static void checkWalkFrames(SDL_Renderer* renderer) {
+    constexpr float pixelScale = 2.0f * SpriteSequence::unitSpriteScale;
+    require(std::abs(SpriteSequence::unitWalkAdvance({-4.0f*pixelScale,0})-1.0f/6.0f)<0.0001f,
+            "Side unit gait advances one frame per four native pixels");
+    require(std::abs(SpriteSequence::unitWalkAdvance({3.0f*pixelScale,3.0f*pixelScale})-1.0f/6.0f)<0.0001f,
+            "Diagonal unit gait advances one frame per three horizontal pixels");
     SDL_Surface* atlas = IMG_Load(getAssetPath("assets/hero_sprites.png").c_str());
     constexpr int cell = SpriteSequence::cell;
     require(atlas != nullptr && atlas->w == cell * SpriteSequence::columns && atlas->h == cell * SpriteSequence::rowsPerUnit,

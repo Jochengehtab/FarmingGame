@@ -23,7 +23,7 @@ public:
         bool retreating = false, walking = false;
         SDL_FPoint heading{1,0};
         float strikeAnimation = 0;
-        float cooldown = 0, hitFlash = 0, windup = 0, walkTime = 0;
+        float cooldown = 0, hitFlash = 0, windup = 0, walkTime = 0, walkPhase = 0;
         SDL_FPoint shotTarget{};
         float shotTime = 0;
         float buildingHalfWidth = 0;

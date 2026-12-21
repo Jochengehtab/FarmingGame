@@ -4,8 +4,9 @@ The game loads the original flower-folk heroes and seven hand-drawn fantasy unit
 The user confirmed ownership of `assets/character1_idle.png`.
 Its exact visible pixels are retained in the hero's side idle pose and its
 head and body are reused for the corresponding movement and attack poses.
-The hero poses are hand-plotted in `tools/character_art.py`; the new units
-are hand-plotted in `tools/pixelart_unit_designs.py` and drawn through pixelart MCP.
+The hero poses are hand-plotted in `tools/character_art.py`; the unit artwork
+is hand-plotted in `tools/pixelart_unit_designs.py` and its skeletons and
+key poses are defined in `tools/pixelart_unit_rig.py` through pixelart MCP.
 
 | Character | Design |
 | --- | --- |
@@ -24,7 +25,10 @@ attack frames. The main hero has a dedicated six-pose walking cycle with
 connected root limbs, alternating planted boots and a 36-world-pixel cycle
 distance matched to his compact stride. The hero, Blade, Shield and Spark also have six spin frames.
 Each swimming atlas uses five 32×32 rows with a floating pose and six strokes.
-The right-facing directions use the existing mirrored poses. The Dark Marshal's
+The right-facing directions use the existing mirrored poses. The rigged side
+and diagonal walks advance four and three native horizontal pixels per frame.
+The game advances unit walk phases from actual world displacement at the
+corresponding sprite scale. The Dark Marshal's
 fractures are an independent recorded layer rendered on land and in water.
 The marshal raises both arms to summon three thorn vines at the target's marked
 ground position. After 0.65 seconds the strike hits a target still in the area.
@@ -34,11 +38,22 @@ frames are drawn by `tools/draw_marshal_vines.py` and exported to
 
 ## Editable pixelart projects
 
-The editable MCP projects are versioned in `art/pixelart/`. Each character
-has a land and swim project with separate head, torso, limbs and equipment
-layers. All 718 new unit poses were manually blocked on the pixel grid,
-reviewed and exported through the MCP server. The remaining 206 hero poses
-and the Marshal's independent corruption mask retain their exact pixels.
+The editable MCP projects are versioned in `art/pixelart/`. Each unit has
+a land and swim project with a pelvis, spine, neck, shoulder attachments
+and a hand-drawn equipment layer. Land rigs have two arm and two leg
+chains, boot grids, foot roll and a held prop pivot. Swimming rigs have
+two submerged arm chains and a keyed floating torso.
+
+The seven units use MCP gait planning for side and diagonal walks,
+inverse kinematics and planted feet for front/rear steps, forward
+kinematics for swung tools, hand-keyed swimming strokes and attack pose
+plans. The enemy worker inherits the allied worker's side walk through
+`retarget`, with its own artwork. The 718 exported unit frames are
+reviewed with normal and skeleton sheets, motion trails and analysis.
+All 178 unit clips pass joint-reach, foot-contact, grip and clipping checks.
+A separate moving-scene review verifies the fourteen feet across their
+stance phases. The remaining 206 hero poses and the Marshal's independent
+corruption mask retain their exact pixels.
 For each hero profile, disjoint palette pages are combined in a scene
 because the upstream project palette is limited to 62 symbols. Select an
 animation such as `idle_front` or `walk_left` on the main hero project.
@@ -70,7 +85,8 @@ timing. It uses the reviewed native PNG frames and the 18 compressed SQLite
 sources in `art/characters/`. The game build needs only Python's standard
 library for its 924-pose source check. Local GIFs, contact sheets and offline
 animation players are under `art/pixelart/exports/`; open `index.html` to
-view the full collection.
+view the full collection. The per-clip offline players support the skeleton
+overlay, and `reviews/` contains the analysis and motion-trail images.
 
 The previous flower-folk artwork can also be regenerated independently
 with `tools/draw_original_characters.py`, which defaults to the reference
@@ -80,7 +96,7 @@ workspace `art/character-draws/`.
 
 All nine characters have original 32×32 swimming sprites in
 `assets/swim_sprites.png`. Their head designs are shared with their corresponding land figures. The
-body and arm strokes are hand-plotted as separate poses.
+rigged body and arm strokes follow hand-keyed swimming poses.
 
 Water routes slow heroes, allied units and enemies in the playable world and
 the strategy scene. The hero's shore transitions switch between the original
