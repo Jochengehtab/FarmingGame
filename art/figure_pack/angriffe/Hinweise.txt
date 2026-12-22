@@ -1,0 +1,13 @@
+﻿FarmingGame · Drei Angriffe je Figur
+
+Das Paket enthält die bisherigen neun Angriffe und 18 neue Angriffe. Die fünf gezeichneten Ansichten ergeben zusammen 135 Clips mit 2.350 Bildern. Die Ansichten nach rechts entstehen wie im Spiel durch Spiegelung. Die Basis ist der lokale Grafikentwurf zu FarmingGame 61f792d.
+
+Pro Figur gibt es folgende Dateien.
+
+• atlas.png und clips.json enthalten alle drei Angriffe. Eine Zelle misst 64 × 64 Pixel. Der Fußpunkt liegt bei (32, 56). Das Feld start zählt ab null zeilenweise in 18 Spalten. durations gibt die Bilddauer in Millisekunden an. Die Felder keyframe und source zählen innerhalb des Clips ab null. Das Schlüsselbild dient der visuellen Orientierung.
+• attack-6.png, attack2-6.png und attack3-6.png bieten je sechs ausgewählte Bilder für die 380 ms des bisherigen Angriffs. Die Zeilenfolge steht in compact.rows. Die leichten Rundungsunterschiede zwischen den Bildzeiten ergeben insgesamt 380 ms.
+• gif enthält 15 Vorschauen der vollständigen Bewegungen. Die Effekte und Geschosse sind mitgezeichnet.
+• mcp enthält fünf bearbeitbare Pixel-Art-Projekte mit den drei Angriffen und den fünf bisherigen Ruhebewegungen. attack ist der bisherige Angriff. attack2 und attack3 sind die neuen Clips.
+• Pruefung.json fasst die Prüfungen der 90 neuen Clips zusammen. changes markiert starke Bildwechsel. colorHints enthält die gestalterischen Hinweise des MCP, etwa zu Einzelpixeln und Funkeneffekten. Sie werden bei der visuellen Kontrolle berücksichtigt.
+
+Das erste und letzte Bild jedes vollständigen Angriffs entspricht der bisherigen Ruhepose. Die Spielintegration einschließlich Auswahl der Angriffe, Flugbahnen und Trefferlogik ist separat möglich. Die Dateien in diesem Ordner sind eigenständige Entwürfe.

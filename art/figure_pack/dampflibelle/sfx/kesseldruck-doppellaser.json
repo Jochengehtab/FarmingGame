@@ -1,0 +1,508 @@
+{
+  "title": "Dampflibelle · Doppellaser",
+  "seed": 7280,
+  "loop": true,
+  "clip": {
+    "project": "schilfbucht",
+    "animation": "doppellaser",
+    "surface": "off",
+    "effects": false
+  },
+  "events": [
+    {
+      "id": "kanal",
+      "kind": "stream",
+      "frame": 0,
+      "durationMs": 3360,
+      "gainDb": -18,
+      "pan": 0,
+      "pitch": -7
+    },
+    {
+      "id": "trieb0",
+      "kind": "click",
+      "frame": 0,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel0",
+      "kind": "whoosh",
+      "frame": 0,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb4",
+      "kind": "click",
+      "frame": 4,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel4",
+      "kind": "whoosh",
+      "frame": 4,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb8",
+      "kind": "click",
+      "frame": 8,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel8",
+      "kind": "whoosh",
+      "frame": 8,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb12",
+      "kind": "click",
+      "frame": 12,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel12",
+      "kind": "whoosh",
+      "frame": 12,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb16",
+      "kind": "click",
+      "frame": 16,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel16",
+      "kind": "whoosh",
+      "frame": 16,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb20",
+      "kind": "click",
+      "frame": 20,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel20",
+      "kind": "whoosh",
+      "frame": 20,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb24",
+      "kind": "click",
+      "frame": 24,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel24",
+      "kind": "whoosh",
+      "frame": 24,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb28",
+      "kind": "click",
+      "frame": 28,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel28",
+      "kind": "whoosh",
+      "frame": 28,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb32",
+      "kind": "click",
+      "frame": 32,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel32",
+      "kind": "whoosh",
+      "frame": 32,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb36",
+      "kind": "click",
+      "frame": 36,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel36",
+      "kind": "whoosh",
+      "frame": 36,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb40",
+      "kind": "click",
+      "frame": 40,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel40",
+      "kind": "whoosh",
+      "frame": 40,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb44",
+      "kind": "click",
+      "frame": 44,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel44",
+      "kind": "whoosh",
+      "frame": 44,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb48",
+      "kind": "click",
+      "frame": 48,
+      "durationMs": 105,
+      "gainDb": -18,
+      "pan": -0.38,
+      "pitch": -21
+    },
+    {
+      "id": "fluegel48",
+      "kind": "whoosh",
+      "frame": 48,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "trieb52",
+      "kind": "click",
+      "frame": 52,
+      "durationMs": 105,
+      "gainDb": -20,
+      "pan": -0.38,
+      "pitch": -16
+    },
+    {
+      "id": "fluegel52",
+      "kind": "whoosh",
+      "frame": 52,
+      "durationMs": 210,
+      "gainDb": -21,
+      "pan": -0.4,
+      "pitch": -8
+    },
+    {
+      "id": "zylinder0",
+      "kind": "whoosh",
+      "frame": 0,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "zylinder8",
+      "kind": "whoosh",
+      "frame": 8,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "zylinder16",
+      "kind": "whoosh",
+      "frame": 16,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "zylinder24",
+      "kind": "whoosh",
+      "frame": 24,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "zylinder32",
+      "kind": "whoosh",
+      "frame": 32,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "zylinder40",
+      "kind": "whoosh",
+      "frame": 40,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "zylinder48",
+      "kind": "whoosh",
+      "frame": 48,
+      "durationMs": 340,
+      "gainDb": -17,
+      "pan": -0.35,
+      "pitch": 9
+    },
+    {
+      "id": "druck",
+      "kind": "jump",
+      "frame": 6,
+      "durationMs": 720,
+      "gainDb": -11,
+      "pan": -0.37,
+      "pitch": -13
+    },
+    {
+      "id": "spule",
+      "kind": "jump",
+      "frame": 12,
+      "durationMs": 360,
+      "gainDb": -14,
+      "pan": -0.28,
+      "pitch": -2
+    },
+    {
+      "id": "schieber",
+      "kind": "click",
+      "frame": 16,
+      "durationMs": 150,
+      "gainDb": -11,
+      "pan": -0.3,
+      "pitch": -10
+    },
+    {
+      "id": "strahl0",
+      "kind": "click",
+      "frame": 18,
+      "durationMs": 450,
+      "gainDb": -3,
+      "pan": -0.14,
+      "pitch": 8
+    },
+    {
+      "id": "zischen0",
+      "kind": "whoosh",
+      "frame": 18,
+      "durationMs": 560,
+      "gainDb": -14,
+      "pan": 0.08,
+      "pitch": 8
+    },
+    {
+      "id": "kontakt0",
+      "kind": "hit",
+      "frame": 19,
+      "durationMs": 310,
+      "gainDb": -9,
+      "pan": 0.52,
+      "pitch": 9
+    },
+    {
+      "id": "kern0",
+      "kind": "whoosh",
+      "frame": 18,
+      "durationMs": 1020,
+      "gainDb": -13,
+      "pan": -0.08,
+      "pitch": -5
+    },
+    {
+      "id": "strahl1",
+      "kind": "click",
+      "frame": 20,
+      "durationMs": 450,
+      "gainDb": -3,
+      "pan": 0.03999999999999998,
+      "pitch": 4
+    },
+    {
+      "id": "zischen1",
+      "kind": "whoosh",
+      "frame": 20,
+      "durationMs": 560,
+      "gainDb": -14,
+      "pan": 0.08,
+      "pitch": 12
+    },
+    {
+      "id": "kontakt1",
+      "kind": "hit",
+      "frame": 21,
+      "durationMs": 310,
+      "gainDb": -9,
+      "pan": 0.52,
+      "pitch": 6
+    },
+    {
+      "id": "kern1",
+      "kind": "whoosh",
+      "frame": 20,
+      "durationMs": 1020,
+      "gainDb": -13,
+      "pan": -0.08,
+      "pitch": -2
+    },
+    {
+      "id": "glut0",
+      "kind": "click",
+      "frame": 23,
+      "durationMs": 330,
+      "gainDb": -13,
+      "pan": 0.35,
+      "pitch": 1
+    },
+    {
+      "id": "glut1",
+      "kind": "click",
+      "frame": 26,
+      "durationMs": 330,
+      "gainDb": -13,
+      "pan": 0.35,
+      "pitch": -1
+    },
+    {
+      "id": "glut2",
+      "kind": "click",
+      "frame": 29,
+      "durationMs": 330,
+      "gainDb": -13,
+      "pan": 0.35,
+      "pitch": -3
+    },
+    {
+      "id": "glut3",
+      "kind": "click",
+      "frame": 32,
+      "durationMs": 330,
+      "gainDb": -13,
+      "pan": 0.35,
+      "pitch": -5
+    },
+    {
+      "id": "glut4",
+      "kind": "click",
+      "frame": 35,
+      "durationMs": 330,
+      "gainDb": -13,
+      "pan": 0.35,
+      "pitch": -7
+    },
+    {
+      "id": "ventil",
+      "kind": "click",
+      "frame": 38,
+      "durationMs": 170,
+      "gainDb": -9,
+      "pan": -0.4,
+      "pitch": -16
+    },
+    {
+      "id": "dampf",
+      "kind": "whoosh",
+      "frame": 38,
+      "durationMs": 780,
+      "gainDb": -8,
+      "pan": -0.47,
+      "pitch": 14
+    },
+    {
+      "id": "abfall",
+      "kind": "whoosh",
+      "frame": 41,
+      "durationMs": 630,
+      "gainDb": -10,
+      "pan": -0.52,
+      "pitch": 6
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+﻿FarmingGame · Figuren und Animationen
+
+Entpacke den gesamten Ordner und öffne index.html im Browser. Alle sieben Vorschauen funktionieren offline.
+
+Das Figurenbuch zeigt elf Figuren mit 47 Ruheanimationen und 32 Angriffen. Die neun Bodenfiguren besitzen je fünf Ruhegesten und drei Angriffe. Der Dunkle Marschall hat zwei weitere Angriffe. Die Elektrobiene besitzt zwei Angriffe und die Dampflibelle einen Doppellaser. Die beiden Insekten haben je einen eigenen Schwebeflug.
+
+entwurf/ enthält die Grafikentwürfe mit Lauf- und Schwimmbildern, den Kundschafter, Gebäude, Umgebungsbilder und App-Symbole. In entwurf/art liegen die bearbeitbaren Pixel-Art-Projekte und Figurenarchive. Die eingebetteten Pixelraster sind in entwurf/src enthalten. Die zugehörigen PNGs liegen in raster/.
+
+bewegungen/ enthält die Ruhegesten und die erste Angriffsserie. Die fünf gezeichneten Blickrichtungen lassen sich auf acht Ansichten spiegeln.
+
+angriffe/ enthält die drei Angriffsfolgen pro Bodenfigur. In jedem Figurenordner liegen die PNG-Bögen und clips.json mit den Koordinaten und Bildzeiten. gif/ enthält die einzelnen Animationen. In mcp/ liegen die bearbeitbaren Projekte.
+
+sonderangriffe/ enthält Sonnenbruch und Klingenregen für den Dunklen Marschall sowie Funkensturz und Donnerwabe für die Elektrobiene. In sonderangriffe/mcp liegen die erweiterten Marschallprojekte und die Kampfszenen.
+
+dampflibelle/ enthält die Figur in 64 × 64 Pixeln, beide Laser, die Schilfbucht, eine Vorschau als GIF sowie Geräusche und einzelne Tonspuren.
+
+Zum Bearbeiten die zusammengehörigen Dateien aus dem jeweiligen mcp-Ordner gemeinsam öffnen. Verschiedene Entwurfsstände in getrennten Arbeitsverzeichnissen behalten. Die Datei Hinweise.txt in jedem Hauptordner beschreibt den Aufbau. SHA256SUMS.txt enthält die Prüfsummen aller anderen Dateien.
+
+Die Entwürfe basieren auf dem FarmingGame-Spielstand 61f792d. Das Paket dient zur Vorschau und Weiterbearbeitung. Die Einbindung ins Spiel erfolgt separat.

@@ -1,0 +1,14 @@
+﻿FarmingGame · Dampflibelle
+
+schweben dauert 1,92 Sekunden, doppellaser 3,36 Sekunden. Die Blickrichtung ist rechts. Alle Clips haben 60 ms pro Bild. Das Bild 0 der beiden Animationen ist identisch. Der Doppellaser kann am Ende eines Schwebeflugs beginnen.
+
+dampflibelle enthält den transparenten Körper in 64 × 64 Pixeln, einschließlich Bewegung, Dampf und Linsen. Die Strahlen sind wegen der Reichweite separat in der Szene gezeichnet.
+rubinstrahl zeigt die Libelle mit dem vollständigen Angriff und transparentem Hintergrund in 224 × 112 Pixeln.
+abendsteg ist die Kulisse mit beweglicher Zielscheibe. Sie liegt als eigenständiger Bogen bei.
+schilfbucht zeigt die vollständige Spielvorschau mit Kulisse. Die Figur und die Lichtspuren sind dieselben wie in rubinstrahl.
+
+sheet.png und sheet.json liefern die Bilder und Zeiten. frames enthält die verlustfreien PNG-Einzelbilder der Figur, des Angriffs und der fertigen Szene. GIFs dienen zur Vorschau. Die Koordinaten in clips.json zählen ab null, xy bezeichnet die linke obere Ecke des 64er-Sprites. Die beiden roten Laser starten bei 1,08 und 1,20 Sekunden. Die Koordinaten der aktiven Strahlen stehen unter lasers. Beim Abschalten läuft das Restlicht bis zur Scheibe.
+
+Die vier Projekte aus mcp zusammen im Arbeitsverzeichnis des Pixel-Art-Servers öffnen. Die beiden SFX-Projekte in sfx verweisen auf schilfbucht. ton enthält die synchronisierte Mischung mit 48 kHz, getrennte Spuren und die Startzeiten der Geräusche.
+
+Alle Bewegungsphasen sind als Pixelzeichnungen auf Ebenen aufgebaut. Die Dateien sind lokale Entwürfe. Der Spielcode und die Trefferlogik sind unverändert.

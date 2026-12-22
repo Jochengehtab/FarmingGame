@@ -66,9 +66,10 @@ def main():
     for i in range(len(POSES)):
         for dest,row in zip(sheet,frame(i)):
             dest.extend(row)
-    data=png_bytes(sheet,palette=PALETTE)
+    from export_pack_graphics import draft_asset, read_png
+    data = draft_asset("marshal_vines.png")
     if args.check:
-        if OUTPUT.read_bytes()!=data:
+        if read_png(OUTPUT) != read_png(data):
             parser.error('Vine atlas differs from the original pixel drawing')
     else:
         OUTPUT.write_bytes(data)

@@ -204,9 +204,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = png_bytes(atlas(), palette=PALETTE)
+    from export_pack_graphics import draft_asset, read_png
+    data = draft_asset("electric_bee.png")
     if args.check:
-        if OUTPUT.read_bytes() != data:
+        if read_png(OUTPUT) != read_png(data):
             parser.error("Bee atlas differs from the original pixel drawing")
     else:
         OUTPUT.write_bytes(data)

@@ -25,17 +25,17 @@ inline constexpr auto hall = pixels(
     ".............O...............",
     "...........OOgOO.............",
     ".........OOFhhhFOO...........",
-    ".......OOFhhFFFFFfOO.........",
-    ".....OOFhhFFFFFFfffOOO.......",
-    "...OOFhhFFFFFOOffffffOO......",
-    "..OOhhFFFFFFOLLOffffffOO.....",
+    ".......OOFhhOggOFfOO.........",
+    ".....OOFhhFOhEEgOffOOO.......",
+    "...OOFhhFFFOggggOffffOO......",
+    "..OOhhFFFFFFOffOffffffOO.....",
     ".OOhhFFFFFffOLSOffffffffOO...",
     "OOFFFFFFFFffOOOOffffffffffOO.",
     ".OOOFFFFffffOOOOOffffffOOOO..",
     "...OOOOOOOOOOwWwOOOOOOOO.....",
-    "....OLLLssLsLwWwLssSSSO......",
-    "....OLLOOLssLwWwLsSOOSO......",
-    "....OLLOgOLsLwWwLsSOgSO......",
+    "....OLOggOLsLwWwLssOggO......",
+    "....OLOEEOssLwWwLsSOEEO......",
+    "....OLOwwOLsLwWwLsSOwwO......",
     "....OLLOOOssLwWwLsSOOSO......",
     "....OLssLsLsOOgOOsSSSSO......",
     "....OLssLsLOwWWwOSSSSsO......",
@@ -48,18 +48,18 @@ inline constexpr auto hall = pixels(
 
 inline constexpr auto barracks = pixels(
     "...........OO..........",
-    "...........OhhOO.......",
-    "...........OFFfO.......",
-    ".........OOO...........",
-    ".......OOFFfOO.........",
+    "...........OhhOOOO.....",
+    "...........OFFfOLSO....",
+    ".........OOO...OLsO....",
+    ".......OOFFfOO.OSSO....",
     ".....OOhFFFfffOO.......",
     "...OOhFFffFfffOOO......",
     ".OOhFFFFfFfffffffOO....",
-    "OOFFFffFfffffffOOOO....",
-    "..OOOOOOOOOOOOOOO......",
-    "...OLssLssLSssOO.......",
-    "...OLiILwWwLSsFO.......",
-    "...OLIiLwWwLsSFO.......",
+    "OOFFhhfFfffffffOOOO....",
+    "..OOOOhhhhOOOOOOO......",
+    "...OggsLsshhhsOO.......",
+    "...OLiggggwLSsFO.......",
+    "...OLIiLwWgggSFO.......",
     "...OLiILwWwSsSfO.......",
     "...OLssOOOOOSSSO.......",
     "...OLsOWwWwOSSSO.......",
@@ -72,15 +72,15 @@ inline constexpr auto mine = pixels(
     ".........OO............",
     ".......OOLLIOO.........",
     "......OLLLsSiSO........",
-    "....OOLsLsssSsiOO......",
-    "...OLssssLsSSSSSsO.....",
-    "..OLssLssSSSgSSsSSO....",
-    ".OLssSWWWWSgSsSSSSSO...",
+    "....OOLsLsssSsiOI......",
+    "...OLssssLsSSShIhO.....",
+    "..OLssLssSSSgSFhFhO....",
+    ".OLssSWWWWSgSsfFFfSO...",
     ".OssSWwwwwWOOSSSSSSO...",
     ".OsSWwOWwOOOwwOSSSsO...",
     ".OSSWwO.....OwOSSSSO...",
-    ".OSSWwO.....OwOSSSSO...",
-    ".OSSWwO.....OwOSSSsO...",
+    ".OSSWwOgE...OwOSSSSO...",
+    ".OSSWwOEW...OwOSSSsO...",
     ".OSSWwO..ww.OwOSSSSO...",
     "..OOWwOwwiwwOwOSSOO....",
     "..OOWwO.iigO.wO........",
@@ -90,9 +90,9 @@ inline constexpr auto mine = pixels(
 );
 
 inline constexpr auto tower = pixels(
-    ".........O........",
+    ".........g........",
     ".........OhhOO....",
-    ".........OFFFO....",
+    ".........OgFFO....",
     ".........OffOO....",
     "..OO..OO.O..OO....",
     "..OLL.OLLO..OLO...",
@@ -100,11 +100,11 @@ inline constexpr auto tower = pixels(
     ".OLsLsssLSSsSSO...",
     ".OLLLLssLSSSSSO...",
     "..OSSSssSSSSSO....",
-    "...OLsLssSSSO.....",
-    "...OLsOLSSSsO.....",
-    "...OLsOgSSSsO.....",
-    "...OLsOLSSSsO.....",
-    "...OLssSSSSsO.....",
+    "...OLOfFFfOSO.....",
+    "...OLOFggFOsO.....",
+    "...OLOFgEFOsO.....",
+    "...OLsOfgOSsO.....",
+    "...OLssOfSSsO.....",
     "...OLsLsSSSsO.....",
     "...OLssSSsSSO.....",
     "...OLsOLSSSsO.....",
@@ -117,17 +117,17 @@ inline constexpr auto tower = pixels(
 
 inline constexpr auto depot = pixels(
     "......OO..............",
-    "....OOWWOO............",
-    "..OOWWwwwwOO..........",
-    ".OWWwwWwwwwwOO........",
-    "OWWwwWwwwwwwwwOO......",
-    "OOOOOOOOOOOOOOOO......",
+    "....OOggOO............",
+    "..OOhFFFFfOO..........",
+    ".OhFFfhhFFFfOO........",
+    "OhFFfFFfFFffffOO......",
+    "OggggggggggggggO......",
     ".OW..OW..OW..OwO......",
     ".OW..Og..OW..OwO......",
     ".OW.OOOOOOW..OwO......",
-    ".OW.OwWwOOWWWOwO......",
-    ".OW.OWwwOOWWwOOOO.....",
-    ".OW.OWwwOOwWwOWWwO....",
+    ".OW.OgWwOOgggOwO......",
+    ".OW.OWWgOOWWwOOOO.....",
+    ".OW.OwWWOOwWwOgWwO....",
     ".Ow.OOOOOOwWwOwWwO....",
     ".OOOOOOOOOOOOOOOOO....",
     "..OOOOOOOOOOOOOOOO...."
@@ -135,15 +135,15 @@ inline constexpr auto depot = pixels(
 
 inline constexpr auto worker = pixels(
     "......OOO........",
-    ".....OgggO....OO.",
-    "....OWWWWWO..OIiO",
-    "...OOOOOOOO..OiO.",
-    "....OpLpiO...wO..",
+    ".....OgEgO....OO.",
+    "....OgggggO..OIiO",
+    "..OgFFhFFFgO.OiO.",
+    "....OOOOOO...wO..",
     "....OpppOO..wO...",
     ".....OOO...wO....",
     "...OOfffO.wO.....",
-    "..OFhFFOOwO......",
-    "..OFgFOpOWO......",
+    "..OFhFEOOwO......",
+    "..OFgFOEOWO......",
     "..OOffOOwO.......",
     "...OwwwwO........",
     "...OWOOWO........",
@@ -151,15 +151,15 @@ inline constexpr auto worker = pixels(
 );
 
 inline constexpr auto blade = pixels(
-    ".....OOO.........",
-    "....OhFFO........",
-    "...OhFFFFO.....I.",
+    ".....OOgggO......",
+    "....OgcCCOO......",
+    "...OOcccCO.....I.",
     "...OpIOppO....Ii.",
     "...OfffffO...Ii..",
     "....OOOOO...Ii...",
-    "..OOhFFFFO.Ii....",
-    ".OFhFfFFpOOgO....",
-    "..OffFfOOOwO.....",
+    "..OOgFFFFO.Ii....",
+    ".OFhFggFpOOgO....",
+    "..OffFfgOOwO.....",
     "...OgggOO........",
     "...OfFfO.........",
     "..OFOOFO.........",
@@ -168,27 +168,27 @@ inline constexpr auto blade = pixels(
 );
 
 inline constexpr auto shield = pixels(
-    ".....OOOOO.......",
-    "....OIIIIiO......",
-    "...OIIiiiiO......",
+    ".....OOgOO.......",
+    "....OIIEgiO......",
+    "...OIIigiiO......",
     "...OipOpOiiO.....",
     "...OiipiiiO......",
     "....OiiiiO.......",
     "...OOhFfiOOgOO...",
-    "..OifFFOiIgggIO..",
+    "..OifFFOiggggIO..",
     "..OiFfOIIgFFgIO..",
-    "..OOggOIIgFhgIO..",
-    "...OiOiIigggiiO..",
+    "..OOggOIIgEhgIO..",
+    "...OiOiIifggOiO..",
     "...OiOOiiIgiOO...",
     "..OiiOOOiiiO.....",
     "..OOOOOOOOO......"
 );
 
 inline constexpr auto spark = pixels(
-    ".......E.........",
-    "......EE.........",
-    "....OOO.O...E....",
-    "...OrFFFO..EIE...",
+    ".......EEgO......",
+    "......EOrO.......",
+    "....OOOrrO..E.h..",
+    "...OrOrrgrOEIE...",
     "...OFrhFO...E....",
     "...OpOpOO...w....",
     "....OppO....w....",
@@ -204,21 +204,21 @@ inline constexpr auto spark = pixels(
 // The camp's enforcers wear riveted copper and a broken horned helmet.
 inline constexpr auto guard = pixels(
     "....OI........I........",
-    "....ObO......ObO.......",
-    ".....ObO....ObO........",
-    ".....OIOOOOOOIO........",
-    ".....OiiIIiiiO.........",
-    "....OiIiicgiiiO........",
+    "....ObO.I....ObI.......",
+    ".....ObIbO..ObObI......",
+    ".....OIOObOffObO.......",
+    ".....OiiIOggggO........",
+    "....OiIiicOggOO........",
     "....OibLLLbbbiO.....I..",
-    "....ObLObObbbiO....IiO.",
+    "....ObLEbOEbbiO....IiO.",
     "....ObLOhOObbiO...OIiO.",
     ".....ObbObbbO....OIiO..",
     ".....OObObbO....OIiO...",
     "...OOcCCOOgOO...IiiO...",
-    "..OgcCOfFfOcCO.OiiO....",
-    ".OgcCOFhFfOgcOOgOO.....",
-    ".OcCOOfffObcCObwO......",
-    "..OO.ObObObOOwO.......",
+    "..OgccOfFfOcCO.OiiO....",
+    ".OgcCOccFfOgcOOgOO.....",
+    ".OcCOOffccbcCObwO......",
+    "..OO.ObObObOOwO........",
     "....ObbObbObOO.........",
     "....OffcCffO...........",
     "....OibOObiO...........",
@@ -230,18 +230,18 @@ inline constexpr auto guard = pixels(
 // The archer's stitched hood, amber eye and recurved bow read at a glance.
 inline constexpr auto archer = pixels(
     "........OOO............",
-    "......OOFhfOO..........",
-    ".....OFhFFFffO.........",
-    "....OFhFFFfffO....O....",
-    "....OhFObLbbfO...OWO...",
-    "....OfObOgObfO..OWwO...",
-    "....OffObObfO...Ow.O...",
+    "......OOOfFhO.g........",
+    ".....OFOFhFFfgE........",
+    "....OFOhFFffgO....O....",
+    "....OOFffOgggO...OWO...",
+    "....OffffOOOfO..OWwO...",
+    "....OfEObEbfO...Ow.O...",
     ".....OffOObO...Ow..O...",
     "......OObOO....Ow..i...",
     "....OOFfOO.....Ow..i...",
-    "...OfFhfObO...Ow...i...",
-    "..OfFFfOObbObOIgggIiI..",
-    "..OffFObbOOO...Ow..i...",
+    "...OfghfObO...Ow...i...",
+    "..OfFFggObbObOIgggIiI..",
+    "..OffFObggOO...Ow..i...",
     "...OObObbcO....Ow..i...",
     ".....ObOOgO.....Ow.O...",
     "....OfCgfOO......OwO...",
@@ -253,15 +253,15 @@ inline constexpr auto archer = pixels(
 );
 
 inline constexpr auto boneWorker = pixels(
-    ".......OOO............",
-    ".....OOcggOO..........",
-    "....OcggEEgcO.........",
-    "....OOOOOOOOO.....II..",
+    ".....OOOOOO...........",
+    "....OccEEccO..........",
+    "...OcEcccccCO.........",
+    "...OCCCggCCCO.....II..",
     ".....ObLbbbO.....IiO..",
-    ".....ObObObO.....wO...",
+    ".....OgObObO.....wO...",
     ".....ObbbObO....wO....",
     "......ObOOO....wO.....",
-    "....OOFffO....wO......",
+    "....OOFgfO....wO......",
     "...OffcCCfO..wO.......",
     "...OfCCgObbOwO........",
     "...OfCffOObwO.........",
@@ -281,23 +281,23 @@ inline const Sprite& design(StrategyCampaign::Kind kind, bool enemy) {
 
 inline SDL_Color color(char pixel, bool enemy) {
     switch (pixel) {
-        case 'S': return {74, 80, 95, 255};
-        case 's': return {129, 132, 136, 255};
-        case 'L': return {186, 182, 164, 255};
-        case 'w': return {111, 69, 53, 255};
-        case 'W': return {182, 119, 71, 255};
-        case 'f': return enemy ? SDL_Color{106, 47, 74, 255} : SDL_Color{29, 91, 101, 255};
-        case 'F': return enemy ? SDL_Color{193, 73, 93, 255} : SDL_Color{45, 151, 151, 255};
-        case 'h': return enemy ? SDL_Color{251, 141, 116, 255} : SDL_Color{118, 220, 191, 255};
-        case 'g': return {246, 183, 86, 255};
-        case 'p': return enemy ? SDL_Color{216, 209, 173, 255} : SDL_Color{222, 170, 119, 255};
-        case 'b': return {216, 209, 173, 255};
-        case 'r': return {124, 83, 151, 255};
-        case 'i': return {128, 163, 183, 255};
-        case 'I': return {226, 237, 235, 255};
-        case 'E': return {249, 239, 158, 255};
-        case 'C': return {103, 61, 57, 255};
-        case 'c': return {185, 110, 71, 255};
+        case 'S': return {72, 68, 101, 255};
+        case 's': return {149, 121, 120, 255};
+        case 'L': return {242, 197, 133, 255};
+        case 'w': return {83, 40, 59, 255};
+        case 'W': return {186, 90, 49, 255};
+        case 'f': return enemy ? SDL_Color{85, 25, 57, 255} : SDL_Color{18, 58, 83, 255};
+        case 'F': return enemy ? SDL_Color{217, 54, 70, 255} : SDL_Color{18, 160, 151, 255};
+        case 'h': return enemy ? SDL_Color{255, 129, 89, 255} : SDL_Color{119, 227, 177, 255};
+        case 'g': return {255, 193, 70, 255};
+        case 'p': return enemy ? SDL_Color{255, 222, 173, 255} : SDL_Color{246, 174, 111, 255};
+        case 'b': return {255, 222, 173, 255};
+        case 'r': return {153, 62, 181, 255};
+        case 'i': return {86, 131, 180, 255};
+        case 'I': return {220, 255, 255, 255};
+        case 'E': return {255, 243, 174, 255};
+        case 'C': return {118, 42, 66, 255};
+        case 'c': return {237, 99, 66, 255};
         case 'k': return {83, 87, 96, 255};
         case 'm': return {245, 238, 206, 255};
         case 'n': return {157, 144, 121, 255};
@@ -307,7 +307,7 @@ inline SDL_Color color(char pixel, bool enemy) {
         case 't': return {255, 222, 138, 255};
         case 'u': return enemy ? SDL_Color{128, 51, 76, 255} : SDL_Color{33, 110, 124, 255};
         case 'j': return enemy ? SDL_Color{255, 167, 135, 255} : SDL_Color{176, 240, 210, 255};
-        default: return {27, 28, 42, 255};
+        default: return {33, 27, 54, 255};
     }
 }
 

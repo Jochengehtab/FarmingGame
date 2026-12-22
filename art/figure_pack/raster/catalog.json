@@ -1,0 +1,219 @@
+[
+  {
+    "name": "ripple",
+    "path": "src/engine/view/water_sprites.h",
+    "w": 9,
+    "h": 5,
+    "n": 4
+  },
+  {
+    "name": "splash",
+    "path": "src/engine/view/water_sprites.h",
+    "w": 9,
+    "h": 7,
+    "n": 4
+  },
+  {
+    "name": "foam",
+    "path": "src/engine/view/water_sprites.h",
+    "w": 3,
+    "h": 3,
+    "n": 1
+  },
+  {
+    "name": "droplet",
+    "path": "src/engine/view/water_sprites.h",
+    "w": 3,
+    "h": 3,
+    "n": 1
+  },
+  {
+    "name": "crests",
+    "path": "src/game/view/water_surface.h",
+    "w": 13,
+    "h": 5,
+    "n": 3
+  },
+  {
+    "name": "streaks",
+    "path": "src/game/view/water_surface.cpp",
+    "w": 13,
+    "h": 5,
+    "n": 3
+  },
+  {
+    "name": "soil",
+    "path": "src/game/view/terrain_art.h",
+    "w": 32,
+    "h": 16,
+    "n": 1
+  },
+  {
+    "name": "rock",
+    "path": "src/game/view/terrain_art.h",
+    "w": 32,
+    "h": 16,
+    "n": 1
+  },
+  {
+    "name": "pine",
+    "path": "src/game/view/terrain_art.h",
+    "w": 15,
+    "h": 17,
+    "n": 1
+  },
+  {
+    "name": "flowers",
+    "path": "src/game/view/terrain_art.h",
+    "w": 10,
+    "h": 7,
+    "n": 1
+  },
+  {
+    "name": "stone",
+    "path": "src/game/view/terrain_art.h",
+    "w": 10,
+    "h": 5,
+    "n": 1
+  },
+  {
+    "name": "bank",
+    "path": "src/game/view/exploration_clouds.h",
+    "w": 28,
+    "h": 13,
+    "n": 1
+  },
+  {
+    "name": "tuft",
+    "path": "src/game/view/exploration_clouds.h",
+    "w": 17,
+    "h": 9,
+    "n": 1
+  },
+  {
+    "name": "hall",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 29,
+    "h": 26,
+    "n": 1
+  },
+  {
+    "name": "barracks",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 23,
+    "h": 19,
+    "n": 1
+  },
+  {
+    "name": "mine",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 23,
+    "h": 18,
+    "n": 1
+  },
+  {
+    "name": "tower",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 18,
+    "h": 23,
+    "n": 1
+  },
+  {
+    "name": "depot",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 22,
+    "h": 15,
+    "n": 1
+  },
+  {
+    "name": "worker",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 17,
+    "h": 14,
+    "n": 1
+  },
+  {
+    "name": "blade",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 17,
+    "h": 14,
+    "n": 1
+  },
+  {
+    "name": "shield",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 17,
+    "h": 14,
+    "n": 1
+  },
+  {
+    "name": "spark",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 17,
+    "h": 14,
+    "n": 1
+  },
+  {
+    "name": "guard",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 23,
+    "h": 22,
+    "n": 1
+  },
+  {
+    "name": "archer",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 23,
+    "h": 21,
+    "n": 1
+  },
+  {
+    "name": "boneWorker",
+    "path": "src/game/view/strategy_sprites.h",
+    "w": 22,
+    "h": 17,
+    "n": 1
+  },
+  {
+    "name": "guardStride",
+    "path": "src/game/view/skeleton_poses.h",
+    "w": 23,
+    "h": 22,
+    "n": 1
+  },
+  {
+    "name": "guardReady",
+    "path": "src/game/view/skeleton_poses.h",
+    "w": 23,
+    "h": 22,
+    "n": 1
+  },
+  {
+    "name": "guardStrike",
+    "path": "src/game/view/skeleton_poses.h",
+    "w": 23,
+    "h": 22,
+    "n": 1
+  },
+  {
+    "name": "archerStride",
+    "path": "src/game/view/skeleton_poses.h",
+    "w": 23,
+    "h": 21,
+    "n": 1
+  },
+  {
+    "name": "archerReady",
+    "path": "src/game/view/skeleton_poses.h",
+    "w": 23,
+    "h": 21,
+    "n": 1
+  },
+  {
+    "name": "archerStrike",
+    "path": "src/game/view/skeleton_poses.h",
+    "w": 23,
+    "h": 21,
+    "n": 1
+  }
+]

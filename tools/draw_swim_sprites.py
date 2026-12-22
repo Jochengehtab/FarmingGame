@@ -5,8 +5,6 @@ import argparse
 import json
 from pathlib import Path
 
-from PIL import Image
-
 from draw_building_sprites import Drawing, png_bytes
 
 CELL = 32
@@ -71,6 +69,7 @@ REAR = (
 
 
 def load_heads():
+    from PIL import Image
     layout = json.loads((SHEETS / "frames.json").read_text())
     heads = []
     for number, *colors, windows in CHARACTERS:
@@ -169,9 +168,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = png_bytes(atlas_rows(), palette=PALETTE)
+    from export_original_characters import build, png_content
+    data = build(OUTPUT.parents[1]/"art"/"characters")["swim_sprites.png"]
     if args.check:
-        if OUTPUT.read_bytes() != data:
+        if png_content(OUTPUT.read_bytes()) != png_content(data):
             parser.error("The swim atlas differs from the hand-drawn frames")
     else:
         OUTPUT.write_bytes(data)

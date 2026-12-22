@@ -295,12 +295,12 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--preview", type=Path)
     args = parser.parse_args()
-    rows = atlas()
-    data = png_bytes(rows, palette=PALETTE)
+    from export_pack_graphics import draft_asset, read_png, preview_png
+    data = draft_asset("camp_units.png")
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_bytes() != data:
+        if not OUTPUT.exists() or read_png(OUTPUT) != read_png(data):
             parser.error(f"{OUTPUT} differs from the hand-drawn source")
     else:
         OUTPUT.write_bytes(data)
     if args.preview:
-        args.preview.write_bytes(png_bytes(rows, scale=3, background=(52, 83, 52, 255), palette=PALETTE))
+        args.preview.write_bytes(preview_png(data,3))

@@ -1,0 +1,592 @@
+{
+  "version": 1,
+  "id": "red-scout",
+  "width": 32,
+  "height": 32,
+  "palette": {
+    "A": "d93735",
+    "B": "f7ae48",
+    "C": "ab2642",
+    "D": "a5442c",
+    "E": "60bbcb",
+    "F": "3c1f37",
+    "G": "bd6850",
+    "H": "ffcb51",
+    "I": "ffab58",
+    "J": "ff6338",
+    "K": "fff8d8",
+    "L": "d93744",
+    "M": "7d2141",
+    "O": "562246",
+    "P": "301832",
+    "Q": "663147",
+    "R": "2b1d3e",
+    "S": "171935",
+    "U": "f5ffff",
+    "T": "165274",
+    "Y": "1c3271",
+    "V": "1cbfbe",
+    "Z": "ffefa0"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "ops": [
+        "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSSS......./......SSRSSJJJJJJJJCSSRRSS....../......SRSSCJJJMLJJJCPSSQQS....../......SQQSCMLJCJJJCMP..QQS....../.......QQSMLMMMMLCCMP..SSS....../.......SSSPPPMMMMMMR............/.........SGS.RRSSSSS............/........SGGS.....RGS............/........SQR.....SGR............./........SQQS....SQR............./........SRRRQ...SRQR............/................SQQQ............/.................QQ............./................................/................................",
+        "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+        "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+        "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+        "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+        "dot U 16 12",
+        "grid 12 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "row_0": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSSS......./......SSRSSJJJJJJJJCSSRRSS....../......SRSSCJJJMLJJJCPSSQQS....../......SQQSCMLJCJJJCMP..QQS....../.......QQSMLMMMMLCCMP..SSS....../.......SSSPPPMMMMMMR............/.........SGS.RRSSSSS............/........SGGS.....RGS............/........SQR.....SGR............./........SQQS....SQR............./........SRRRQ...SRQR............/................SQQQ............/.................QQ............./................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12",
+            "grid 12 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./.........PCCCCLLLLEED.........../........SPCJJJMMMMMMPSS........./.......SSRSJJJJJJJJCSRSS......../.......SRSSJJJJJJJJCSSRS......../......SSRSMMLJMLJJCMPSRSS......./......SRSSCMMMCMLCCMPSSQQS....../......SQQSPLPMMMMMMR..SQQS....../.......QQSGS.RRSSSSS...SSS....../.......SSSGS.....SGS............/........SGGS.....RGS............/........SQR.....SGR............./........SQQS....SQR............./........SRRRQ...SRQR............/................SQQQ............/.................QQ............./................................/................................",
+            "grid 14 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 7 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 4 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 10 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 11",
+            "grid 12 15 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKDDF........./..........PMMMEKKKKKD.........../.........PCCCCLLLLEED.........../........SPCJJJMMMMMMPSS........./........SRSJJJJJJJJCSRSS......../.......SSRSJJJJJJJJCSSRS......../.......SRSSMLJMLJJCMPSRSS......./.......SQQSMMMCMLCCMPSQQS......./.......SQQSLPMMMMMMR..QQS......./........SSSS.RRSSSSS..SSS......./.........SGS.....SGS............/........SGGS.....RGS............/........SQR.....SGR............./........SQQS....SQR............./........SRRRQ...SRQR............/................SQQQ............/.................QQ............./................................/................................",
+            "grid 14 1 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 6 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 3 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 9 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 10",
+            "grid 12 14 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./.........PCCCCLLLLEED.........../........SPCJJJMMMMMMPSS........./.......SSRSJJJJJJJJCSRSS......../.......SRSSJJJJJJJJCSSRS......../......SSRSMMLJMLJJCMPSRSS......./......SRSSCMMMCMLCCMPSSQQS....../......SQQSPLPMMMMMMR..SQQS....../.......QQSGS.RRSSSSS...SSS....../.......SSSGS.....SGS............/........SGGS.....RGS............/........SQR.....SGR............./........SQQS....SQR............./........SRRRQ...SRQR............/................SQQQ............/.................QQ............./................................/................................",
+            "grid 14 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 7 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 4 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 10 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 11",
+            "grid 12 15 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ]
+        }
+      }
+    },
+    "row_1": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRS........./........SRSJJJJJJJJQQSS........./........SQQSJJMLJJJQQSS........./........SQQSLJCJJJCSSS........../........PSSSMMMMLCCMP.........../.........SPPPMMMMMMRS.........../..........SRSS...SSGS.........../..........SSRS....SGSS........../..........SSQS....SSQSS........./..........SQSS.....SSQS........./.........RQRR.......SRGRR......./.........RRRR.......SRRRQ......./.........SSSSS.......SSSSS....../................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12",
+            "grid 12 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRSS......../.......SSRSJJJJJJJJCSSRS......../.......SRSSJJJMLJJJCSSRS......../.......SQQSMLJCJJJCMQQSS......../.......SQQSLMMMMLCCMQQS........./........SSSPPMMMMMMRSSS........./..........SQSS...SGS............/..........SSRQRR.SQS............/...........SRRRR.SQSS.........../............SSSSSSRGRR........../..................RRRQ........../..................SSSSS........./................................/................................",
+            "grid 14 4 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 9 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 6 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 12 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 13",
+            "grid 12 17 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSS......../.......SRSSJJJJJJJJCSSRS......../......SSRSCJJJMLJJJCPSRSS......./......SRSSCMLJCJJJCMPSQQS......./......QQSPMLMMMMLCCMP.QQS......./......QQSSPPPMMMMMMR..SSS......./......SSS.SSSRQSSGSS............/............SSSSSGS............./..............SSQSS............./...............SQSSS............/...............RGRR............./...............RRRQ............./...............SSSSS............/................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12",
+            "grid 12 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSSS......./......SSRSSJJJJJJJJCSSRRSS....../.....SSRSSCJJJMLJJJCPSSQQS....../.....QQSSMCMLJCJJJCMP..QQS....../.....QQSPPMLMMMMLCCMP..SSS....../.....SSS.SPPPMMMMMMR............/..........SSSRRSSGSS............/............SSSSGSSS............/.............SSGSSQS............/.............SQSSSQSS.........../............SSQS.SRQRR........../............RGRR..RRRR........../............RRRQ..SSSSS........./............SSSSS.............../................................/................................",
+            "grid 14 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 7 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 4 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 10 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 11",
+            "grid 12 15 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ]
+        }
+      }
+    },
+    "row_2": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSSS......../.......SSRSJJJMMMMMMSRRSSS....../......SSRSSJJJJJJJJCSSSRQQS...../.....QQSSSCJJJMLJJJCP.SSQQS...../.....QQSSMCMLJCJJJCMP...SSS...../.....SSSPPMLMMMMLCCMP.........../.........SPPPMMMMMMR............/..........SSSSSSGGSS............/...........SSSGGSSSSSS........../..........SSQGSSSSSRQSS........./..........SQSSS...SSSQS........./.........RGRR.......SRQRR......./.........RRRQ.......SRRRR......./.........SSSSS.......SSSSS....../................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12",
+            "grid 12 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSS......../......SSRSSJJJJJJJJCSSRSS......./.....SSRSSCJJJMLJJJCPSSQQS....../.....QQSSMCMLJCJJJCMP.SQQS....../.....QQSPPMLMMMMLCCMP..SSS....../.....SSS.SPPPMMMMMMR............/..........SQGGGSSSSS............/..........SSRGRRSRQS............/...........SRRRQSSQSS.........../............SSSSSSRQRR........../..................RRRR........../..................SSSSS........./................................/................................",
+            "grid 14 4 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 9 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 6 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 12 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 13",
+            "grid 12 17 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRS........./.......SSRSJJJJJJJJCSRSS......../.......SRSSJJJMLJJJCSSRS......../......SSRSCMLJCJJJCMPQQS......../......QQSSMLMMMMLCCMPQQS......../......QQSSPPPMMMMMMR.SSS......../......SSS.SSRSQGGSSS............/...........SSSSRGRR............./.............SSRRRQ............./...............SSSSS............/...............RQRR............./...............RRRR............./...............SSSSS............/................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12",
+            "grid 12 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRS........./........SRSJJJJJJJJCSRS........./........SRSJJJMLJJJCQQS........./........QQSMLJCJJJCMQQS........./........QQSLMMMMLCCMSSS........./........SSSPPMMMMMMR............/..........SSRSS..SGS............/...........SSRS..SGS............/............SRSS.SQS............/............SSQS.SQSS.........../............SSQS.SRGRR........../............RQRR..RRRQ........../............RRRR..SSSSS........./............SSSSS.............../................................/................................",
+            "grid 14 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 7 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 4 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 10 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 11",
+            "grid 12 15 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ]
+        }
+      }
+    },
+    "row_3": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRSS......../........SRSSJJJJJJJCSSRSS......./........SSRSJJMLJJJCPSSRSS....../........PSRSLJCJJJCMP.SSRS....../........PQQSMMMMLCCMP.QQSS....../.........QQSPMMMMMMRSSQQS......./.........SSSS....SSSGGSSS......./..........SQSS.....SSSGQS......./..........SRQRR......RGRR......./...........RRRR......RRRQ......./...........SSSSS.....SSSSS....../................................/................................",
+            "grid 14 5 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 10 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 7 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 13 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 14"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../.....QQS..PMMMEKKKKKDDF...QQS.../.....QQSSPCCCCLLLLEEDSSS.SQQS.../.....SSSSRSJJJMMMMMMSRRSSSSSS.../......SSRSSJJJJJJJJCSSSRRRSS..../.......SSSCJJJMLJJJCP.SSSSS...../........PMCMLJCJJJCMP.........../........PPMLMMMMLCCMP.........../.........SPPPMMMMMMRSS........../..........SRSS...SSGGSSS......../..........SSRS....SSSGGSS......./...........SQRQRR...RGRRS......./...........SSRRRR...RRRQS......./............SSSSSS..SSSSS......./................................/................................/................................/................................/................................",
+            "grid 14 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 7 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 4 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 10 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 11"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSSS......./.......SRSSJJJJJJJJCSSRRSS....../.....QQSRSCJJJMLJJJCPSSSRQQS..../.....QQSSSCMLJCJJJCMP..SSQQS..../.....SSSSPMLMMMMLCCMP...SSSS..../.........SPPPMMMMMMRS.........../..........SSRSS..SSGSS........../...........SSRSS..SSGSS........./............SSQS...SSQSS......../............RQRR....SRGRR......./............RRRR.....RRRQ......./............SSSSS....SSSSS....../................................/................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSSJJMMMMMMSRSSS......./........SSRSSJJJJJJCSSRRSS....../........PSSRSJMLJJJCPSSSRSS...../........PQQSSJCJJJCMP..SQQS...../........PQQSMMMMLCCMP...QQS...../.........SSSPMMMMMMRSSSSSSS...../..........SRS....SSSGGGSSS....../..........SQSS.....SSSSGQS....../..........SRQRR.......RGRR....../...........RRRR.......RRRQ....../...........SSSSS......SSSSS...../................................/................................",
+            "grid 14 5 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 10 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 7 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 13 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 14"
+          ]
+        }
+      }
+    },
+    "row_4": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSSJJCMSRSSS......./.......PMCJJSRRSSSSPSSRRSSS...../.......PMMMLSSSRRRSQQSSSRRQQS.../.......PPMMMMMSSSSRQQS.SSSQQS.../........SPPPMMMMMSSSSS...SSSS.../................................/................................/................................/................................/................................",
+            "grid 16 6 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 11 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 8 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 14 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 15"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSJJJCMSRSS......../.......PMCJJSRSSJJCPSSRSSS....../.......PMMMLSSRSSCMP.SSRRSS...../.......PPMMMMSSRSSSP..SSSRQQS.../........SPPPMMSSRQQS....SSQQS.../...............SSQQS.....SSSS.../.................SSS............/................................/................................/................................",
+            "grid 16 6 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 11 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 8 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 14 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 15"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSJJJCMSRSS......../.......PMCJSSRSJJJCPSSRSS......./.......PMMMSRSSJJCMP.SSRS......./.......PPMSSRSMLCCMP..SRSQQS..../........QQSRSS........SSRQQS..../........QQSSS..........SSSSS..../........SSSS..................../................................/................................",
+            "grid 16 7 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 12 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 9 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 15 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 16"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSJJJCMSRS........./.......PMCSSSRSJJJCPSRSS......../.......PMSSRRSSJJCMPSSRS......../.......QQSRSSSMLCCMP.SQQS......./.......QQSSS.........SQQS......./.......SSSS..........SSSS......./................................/................................/................................",
+            "grid 16 7 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 12 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 9 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 15 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 16"
+          ]
+        }
+      }
+    },
+    "row_5": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSJJJCMSRS........./.......PMCSSSRSJJJCPSRS........./.......PMMSRRSSJJCMPSRS........./.......PPMQQSSMLCCMPSRS........./........SPQQSMMMMMR.QQS........./..........SSS.......QQS........./....................SSS........./................................/................................/................................",
+            "grid 16 6 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 11 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 8 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 14 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 15"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSJJJCMSRSS......../.......PMCJJSRSJJJCPSSRS......../.......PMMMLSQQSJCMP.SRSS......./.......PPMMMSQQSCCMP.SQQS......./........SPPPMSSSMMR...QQS......./......................SSS......./................................/................................/................................/................................",
+            "grid 16 6 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 11 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 8 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 14 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 15"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSJJJCMSRSSS......./.......PMCJJSRSSSJCPSSRRSS....../.......PMMMLSSRRQQSP.SSSQQS...../.......PPMMMMSSSQQSP...SQQS...../........SPPPMMMSSSS.....SSS...../................................/................................/................................/................................/................................/................................",
+            "grid 16 5 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 10 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 7 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 13 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 14"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSSJJCMSRSSS......./.......PMCJJSRRSSSSPSSRRSSS...../.......PMMMLSSSRRRSQQSSSRRQQS.../.......PPMMMMMSSSSRQQS.SSSQQS.../........SPPPMMMMMSSSSS...SSSS.../................................/................................/................................/................................/................................/................................",
+            "grid 16 5 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 10 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 7 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 13 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 14"
+          ]
+        }
+      }
+    },
+    "row_6": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRS........./........SRSJJJJJJJJQQSS........./........SQQSJJJJJJJQQSS........./........SQQSLJJJJJCSSS........../........PSSSMMMMLCCMP.........../.........SPPPMMMMMMRS.........../..........SRSS...SSGS.........../..........SSRS....SGSS........../..........SSQS....SSQSS........./..........SQSS.....SSQS........./.........RQRR.......SRGRR......./.........RRRR.......SRRRQ......./................................/................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRSS......../.......SSRSJJJJJJJJCSSRS......../.......SRSSJJJJJJJJCSSRS......../.......SQQSMLJJJJJCMQQSS......../.......SQQSMMMMMLCCMQQS........./........SSSPPMMMMMMRSSS........./..........SRS....SGS............/..........SQSS...SGS............/..........SSRQRR.SQS............/...........SRRRR.SQSS.........../............SSSSSSRGRR........../................................/................................/................................",
+            "grid 14 4 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 9 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 6 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 12 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 13"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSS......../.......SRSSJJJJJJJJCSSRS......../......SSRSCJJJJJJJJCPSRSS......./......SRSSMMLJJJJJCMPSQQS......./......QQSPMMMMMMLCCMP.QQS......./......QQSSPPPMMMMMMR..SSS......./......SSS.SSSRQSSGSS............/............SSSSSGS............./..............SSQSS............./...............SQSSS............/................................/................................/................................",
+            "grid 14 5 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 10 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 7 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 13 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 14"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSSJJCMSRSSS......./.......PMCJJSRRSSSSPSSRRSSS...../.......PMMMLSSSRRRSQQSSSRRQQS.../.......PPMMMMMSSSSRQQS.SSSQQS.../........SPPPMMMMMSSSSS...SSSS.../................................/................................/................................/................................/................................",
+            "grid 16 6 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 11 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 8 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 14 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 15"
+          ]
+        }
+      }
+    },
+    "row_7": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/................................/.................OOAAAA........./................OIIIIIIA......../................OAAAAAAAO......./...............OAAAKKKAAO......./...............OAAKKKKKAO......./............FFFOAIKKKKKAO......./...........FHHHHBHHHEKIAO......./...........FHDDDDHHHHHDOFFF...../...........FHDEKKDDDDDHHHHF...../............FDEKERRRREDDDHF...../............FDEKKKKKKKKEDF....../............FDEKKKKKKKKEDF....../............PMMMEKKKKKDDF......./.........PMPCCCCLLLLEED........./........PCCCCLLLL.............../........PCJJJMMMMMMPSSS........./........PCJJSSSSJJCMSRSSS......./.......PMCJJSRRSSSSPSSRRSSS...../.......PMMMLSSSRRRSQQSSSRRQQS.../.......PPMMMMMSSSSRQQS.SSSQQS.../........SPPPMMMMMSSSSS...SSSS.../................................/................................/................................/................................/................................",
+            "grid 16 6 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 15 11 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 13 8 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 21 14 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 18 15"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./.......SSRSJJJMMMMMMSRSS......../.......SRSSJJJJJJJJCSSRS......../......SSRSCJJJJJJJJCPSRSS......./......SRSSMMLJJJJJCMPSQQS......./......QQSPMMMMMMLCCMP.QQS......./......QQSSPPPMMMMMMR..SSS......./......SSS.SSSRQSSGSS............/............SSSSSGS............./..............SSQSS............./...............SQSSS............/................................/................................/................................",
+            "grid 14 5 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 10 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 7 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 13 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 14"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRSS......../.......SSRSJJJJJJJJCSSRS......../.......SRSSJJJJJJJJCSSRS......../.......SQQSMLJJJJJCMQQSS......../.......SQQSMMMMMLCCMQQS........./........SSSPPMMMMMMRSSS........./..........SRS....SGS............/..........SQSS...SGS............/..........SSRQRR.SQS............/...........SRRRR.SQSS.........../............SSSSSSRGRR........../................................/................................/................................",
+            "grid 14 4 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 9 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 6 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 12 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 13"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/...............OOAAAA.........../..............OIIIIIIA........../..............OAAAAAAAO........./.............OAAAKKKAAO........./.............OAAKKKKKAO........./..........FFFOAIKKKKKAO........./.........FHHHHBHHHEKIAO........./.........FHDDDDHHHHHDOFFF......./.........FHDEKKDDDDDHHHHF......./..........FDEKERRRREDDDHF......./..........FDEKKKKKKKKEDF......../..........FDEKKKKKKKKEDF......../..........PMMMEKKKKKDDF........./........SPCCCCLLLLEEDSS........./........SRSJJJMMMMMMSRS........./........SRSJJJJJJJJQQSS........./........SQQSJJJJJJJQQSS........./........SQQSLJJJJJCSSS........../........PSSSMMMMLCCMP.........../.........SPPPMMMMMMRS.........../..........SRSS...SSGS.........../..........SSRS....SGSS........../..........SSQS....SSQSS........./..........SQSS.....SSQS........./.........RQRR.......SRGRR......./.........RRRR.......SRRRQ......./................................/................................/................................",
+            "grid 14 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 13 8 .FFFBBHBFF.../FHZHHZHHHHBF./.FDDDHHBDDDFF/..FTTTDDDDHHF/..FTVEKYTTTTF/..FTVKSTTTVF./...FTEEEEFF..",
+            "grid 11 5 .V./.EH/VHZ/ZEH/VV./.T.",
+            "grid 19 11 YYTT./YYYV./YTTV./KKEE.",
+            "dot U 16 12"
+          ]
+        }
+      }
+    },
+    "row_8": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./.......SSSPCJJCJLLLMMSSSS......./......SSRSPCJCHJLLLMMSRRSS....../......SRSSPCMMMMMMLMPSSQQS....../......SQQSPMLLLLCCMMP..QQS....../.......QQSSPPMMMMMPPS..SSS....../.......SSSSSPPPPPPSS............/..........SRSS...SGS............/..........SSRS...SGS............/...........SQS...SQS............/...........SQS...SQS............/...........RQRR..RGRR.........../...........RRRR..RRRQ.........../...........SSSSS.SSSSS........../................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./.......SSSPCJJCJLLLMMSSS......../.......SRSPCJCHJLLLMMSRS......../......SSRSPCMMMMMMLMPSRSS......./......SRSSPMLLLLCCMMPSSQQS....../......SQQSSPPMMMMMPPS.SQQS....../.......QQSSSPPPPPPSS...SSS....../.......SSSSRSS...SGS............/..........SSRS...SGS............/...........SQS...SQS............/...........SQS...SQS............/...........RQRR..RGRR.........../...........RRRR..RRRQ.........../...........SSSSS.SSSSS........../................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./........SSPCJJCJLLLMMSSS......../.......SSSPCJCHJLLLMMSRS......../.......SRSPCMMMMMMLMPSRSS......./.......SQQPMLLLLCCMMPSQQS......./.......SQQSPPMMMMMPPS.QQS......./........SSSSPPPPPPSS..SSS......./..........SRSS...SGS............/..........SSRS...SGS............/...........SQS...SQS............/...........SQS...SQS............/...........RQRR..RGRR.........../...........RRRR..RRRQ.........../...........SSSSS.SSSSS........../................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./.......SSSPCJJCJLLLMMSSS......../.......SRSPCJCHJLLLMMSRS......../......SSRSPCMMMMMMLMPSRSS......./......SRSSPMLLLLCCMMPSSQQS....../......SQQSSPPMMMMMPPS.SQQS....../.......QQSSSPPPPPPSS...SSS....../.......SSSSRSS...SGS............/..........SSRS...SGS............/...........SQS...SQS............/...........SQS...SQS............/...........RQRR..RGRR.........../...........RRRR..RRRQ.........../...........SSSSS.SSSSS........../................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ]
+        }
+      }
+    },
+    "row_9": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./........SSPCJJCJLLLMMSS........./........SSPCJCHJLLLMMSS........./........SSPCMMMMMMLMPSS........./........SQPMLLLLCCMMPS........../.........SSPPMMMMMPPS.........../..........SSPPPPPPSSS.........../..........SRSS...SSGS.........../..........SSRS....SGSS........../..........SSQS....SSQSS........./..........SQSS.....SSQS........./.........RQRR.......SRGRR......./.........RRRR.......SRRRQ......./.........SSSSS.......SSSSS....../................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./........SSPCJJCJLLLMMSSS......../.......SSSPCJCHJLLLMMSRS......../.......SRSPCMMMMMMLMPSRS......../.......SQQPMLLLLCCMMPQSS......../.......SQQSPPMMMMMPPSQS........./........SSSSPPPPPPSSSSS........./..........SQSS...SGS............/..........SSRQRR.SQS............/...........SRRRR.SQSS.........../............SSSSSSRGRR........../..................RRRQ........../..................SSSSS........./................................/................................",
+            "grid 12 4 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 9 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 17 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./.......SSSPCJJCJLLLMMSSS......../.......SRSPCJCHJLLLMMSRS......../......SSRSPCMMMMMMLMPSRSS......./......SRSSPMLLLLCCMMPSQQS......./......QQS.SPPMMMMMPPS.QQS......./......QQS.SSPPPPPPSS..SSS......./......SSS.SSSRQSSGSS............/............SSSSSGS............./..............SSQSS............./...............SQSSS............/...............RGRR............./...............RRRQ............./...............SSSSS............/................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./.......SSSPCJJCJLLLMMSSSS......./......SSRSPCJCHJLLLMMSRRSS....../.....SSRSSPCMMMMMMLMPSSQQS....../.....QQSS.PMLLLLCCMMP..QQS....../.....QQS..SPPMMMMMPPS..SSS....../.....SSS..SSPPPPPPSS............/..........SSSRRSSGSS............/............SSSSGSSS............/.............SSGSSQS............/.............SQSSSQSS.........../............SSQS.SRQRR........../............RGRR..RRRR........../............RRRQ..SSSSS........./............SSSSS.............../................................/................................",
+            "grid 12 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 7 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 15 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ]
+        }
+      }
+    },
+    "row_10": {
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSSS......../.......SSSPCJJCJLLLMMSRSSS....../......SSRSPCJCHJLLLMMSSRQQS...../.....QQSSSPCMMMMMMLMPSSSQQS...../.....QQSS.PMLLLLCCMMP...SSS...../.....SSS..SPPMMMMMPPS.........../..........SSPPPPPPSS............/..........SSSSSSGGSS............/...........SSSGGSSSSSS........../..........SSQGSSSSSRQSS........./..........SQSSS...SSSQS........./.........RGRR.......SRQRR......./.........RRRQ.......SRRRR......./.........SSSSS.......SSSSS....../................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./.......SSSPCJJCJLLLMMSSS......../......SSRSPCJCHJLLLMMSRSS......./.....SSRSSPCMMMMMMLMPSSQQS....../.....QQSS.PMLLLLCCMMP.SQQS....../.....QQS..SPPMMMMMPPS..SSS....../.....SSS..SSPPPPPPSS............/..........SQGGGSSSSS............/..........SSRGRRSRQS............/...........SRRRQSSQSS.........../............SSSSSSRQRR........../..................RRRR........../..................SSSSS........./................................/................................",
+            "grid 12 4 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 9 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 17 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./........SSPCJJCJLLLMMSS........./.......SSSPCJCHJLLLMMSSS......../.......SRSPCMMMMMMLMPSRS......../......SSRSPMLLLLCCMMPQQS......../......QQSSSPPMMMMMPPSQQS......../......QQS.SSPPPPPPSS.SSS......../......SSS.SSRSQGGSSS............/...........SSSSRGRR............./.............SSRRRQ............./...............SSSSS............/...............RQRR............./...............RRRR............./...............SSSSS............/................................/................................",
+            "grid 12 3 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 8 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 16 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 0 0 ................................/................................/.............OOAAAA............./............OAIIIIAO............/...........OAAAAAAAAO.........../...........OIAAAAAOAO.........../...........OIAAAAAOOAO........../...........OAAAAAOOOAO........../..........FFHHHHHHHFFF........../.........FHHBDDDDDDDDFF........./.........FHDDDDDDDDDFHF........./..........FDDFFFFFFDDF........../...........PMKKEEPMMP.........../..........SPMKKKEEPMSS........../..........PMCCCCLCCMMS........../........SSPCJJJJJJLMMSS........./........SSPCJJCJLLLMMSS........./........SSPCJCHJLLLMMSS........./........SSPCMMMMMMLMPSS........./........QQPMLLLLCCMMPQS........./........QQSPPMMMMMPPSSS........./........SSSSPPPPPPSS............/..........SSRSS..SGS............/...........SSRS..SGS............/............SRSS.SQS............/............SSQS.SQSS.........../............SSQS.SRGRR........../............RQRR..RRRQ........../............RRRR..SSSSS........./............SSSSS.............../................................/................................",
+            "grid 12 2 ..OOAAA../.OIIIJJA./OIJAACCCO/OJAACCAAM/OJAACHHAM/OAAACHHCM",
+            "grid 11 7 .OAAAACAM./OHZHHHHHHO/.FDDDDDDO./..FTYTTF../...FVVF...",
+            "grid 10 15 .TTVVTTT./TCCHHCCYT/TJBZBAMYT/TJMHMCMYT/.TDMDMTT."
+          ]
+        }
+      }
+    }
+  }
+}

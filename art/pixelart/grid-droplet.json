@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "grid-droplet",
+  "width": 3,
+  "height": 3,
+  "palette": {
+    "1": "306c92",
+    "2": "6ddaca",
+    "3": "fffbe1"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "ops": [
+        "grid 0 0 .3./332/12."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "view": {
+      "durations": [
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 3 3",
+            "grid 0 0 .3./332/12."
+          ]
+        }
+      }
+    }
+  }
+}

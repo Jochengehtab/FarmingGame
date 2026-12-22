@@ -1,0 +1,8 @@
+﻿FarmingGame · Grafikentwurf zum lokalen Vergleich
+Spielstand 61f792d
+
+Der Ordner entwurf enthält die 30 PNGs, 18 Figurenarchive, die bearbeitbaren Pixel-Art-MCP-Projekte, die Pixeldateien des Kundschafters und Entwürfe für sieben C++-Dateien mit 31 Pixelrastern.
+Die neun Bögen in tools/sprite_sheets enthalten neue Figuren und gehören zur mitgelieferten frames.json. Die alten Fremdvorlagen sind im Archiv nicht enthalten.
+village-preview.json ist der gemeinsame Hintergrund der Montage im HTML-Bericht.
+
+Diese Arbeitskopie dient zur Sichtung. Sie ist kein Installationspaket. Vor einer Übernahme müssen die vorhandenen Zeichenskripte an die neuen Quellen angepasst und die Grafiken im kompilierten Spiel geprüft werden. Der Ordner enthält keine Änderungen an den vorhandenen Exportskripten.

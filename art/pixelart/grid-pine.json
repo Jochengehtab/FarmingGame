@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "grid-pine",
+  "width": 15,
+  "height": 17,
+  "palette": {
+    "o": "102e3a",
+    "g": "20835f",
+    "l": "9bcb54",
+    "d": "155841",
+    "t": "a85135",
+    "p": "ffad36",
+    "w": "fff3d5"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "ops": [
+        "grid 0 0 .......o......./......olo....../.....ollgo...../.....olggdo..../....olgdddo..../..olllddggdo.../...oolgdooo..../....ollgddo..../...olglggddo.../..olggddgdodo../.ooggolgdoodo../...ollgggdo..../..ollglggddo.../.olgggdggdddo../oogdoogddoddoo./...oootttoo..../......ttt......"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "view": {
+      "durations": [
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 15 17",
+            "grid 0 0 .......o......./......olo....../.....ollgo...../.....olggdo..../....olgdddo..../..olllddggdo.../...oolgdooo..../....ollgddo..../...olglggddo.../..olggddgdodo../.ooggolgdoodo../...ollgggdo..../..ollglggddo.../.olgggdggdddo../oogdoogddoddoo./...oootttoo..../......ttt......"
+          ]
+        }
+      }
+    }
+  }
+}

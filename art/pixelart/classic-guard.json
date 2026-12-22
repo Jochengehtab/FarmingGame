@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "classic-guard",
+  "width": 48,
+  "height": 48,
+  "palette": {
+    "I": "211d38",
+    "D": "14162d",
+    "W": "7196aa",
+    "X": "ddf6f2",
+    "Y": "834533",
+    "Z": "e9a55a",
+    "B": "6b3f42",
+    "K": "38283e",
+    "N": "b56549",
+    "F": "e0d1a2",
+    "G": "948073",
+    "E": "fff2ca",
+    "A": "fff3bf",
+    "R": "dc4058",
+    "S": "29274e",
+    "M": "493f70",
+    "H": "7f689e",
+    "L": "c9b1d6",
+    "T": "9a4356",
+    "U": "ff7651",
+    "C": "312143",
+    "a": "354352",
+    "b": "095151",
+    "c": "98fbdc",
+    "d": "3ec9c8",
+    "e": "e63d51",
+    "f": "851747",
+    "g": "ffba64",
+    "h": "c2835d",
+    "i": "97533a",
+    "j": "573345"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "ops": [
+        "grid 0 0 ................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/.........III.......................III........../........IEII.......................IEEI........./........IEII.......................IEEI........./........IEFFI....................IIGFFI........./........IGEEFII......IIIIII.....IGGFFFI........./.........IGGFFFII..IIHHHMMMIIIIIGFFGII........../.........IGGFFFII..IIHHHMMMIIIIIGFFGII........../..........IIGFFFGIIHLMMHMMMSIGGGGGGI............/............IIIGGIIHMMMMSMMSIGGGIII............./.............IIIIMMMSSSSSSSSSIIICII............./.............IIIIMMMSSSSSSSSSIIICII............./.............IIHTTTTTMMMMSSTTTTTSII............./............IIISSSSSSUUTSSSSSSSCCIII..I........./.............IIIIIIIIeeUIIIIHTTIIII.IIXI......../.............IIIIIIIIeeUIIIIHTTIIII.IIXI......../...............IDDDFFDDDGIIIHSSII...IIXW......../...............IDeeFGDDeGIIIMCCII..IXXWWII....../...............IDeeFGDDeGIIIMCCII..IXXWWII....../...............IFFFDFFFGISSISIII.IIWaaaWWWI...../...............IIFFGFGGICCCIIIIII..IUUTUII....../..........IIIIIMSIIIGIIIIIITIMMMMIIIIISI......../..........IIIIIMSIIIGIIIIIITIMMMMIIIIISI......../..........IIMIISIHHMSSSSUeeSIIIISIIMII........../..........IIISSIIWWWWMMSTAAWWaaSIHHIII........../............ISSI.SSSSSSSTSSSSSSCIMMI............/............ISSI.SSSSSSSTSSSSSSCIMMI............/............ISSI.HHHMMMUTUUMSSSCISSI............/............ISSIISSTTUUUUTTTTTTIISSI............/.............IIFIIIBBTTBgTTBBBBIFII............./.............IIFIIIBBTTBgTTBBBBIFII............./.............IIII..IITTTTTTIIIIIIII............./...................IKIIIBKK...................../...................IKIIIBIII..................../...................IKIIIBIII..................../.................IIBKIIIIBBII.................../.................IIII...IIIBIII................./.................NNBBII..IINBBBI................/.................NNBBII..IINBBBI................/................IIIIIII..IIIIIII................"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "view": {
+      "durations": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/.........III.......................III........../........IEII.......................IEEI........./........IEII.......................IEEI........./........IEFFI....................IIGFFI........./........IGEEFII......IIIIII.....IGGFFFI........./.........IGGFFFII..IIHHHMMMIIIIIGFFGII........../.........IGGFFFII..IIHHHMMMIIIIIGFFGII........../..........IIGFFFGIIHLMMHMMMSIGGGGGGI............/............IIIGGIIHMMMMSMMSIGGGIII............./.............IIIIMMMSSSSSSSSSIIICII............./.............IIIIMMMSSSSSSSSSIIICII............./.............IIHTTTTTMMMMSSTTTTTSII............./............IIISSSSSSUUTSSSSSSSCCIII..I........./.............IIIIIIIIeeUIIIIHTTIIII.IIXI......../.............IIIIIIIIeeUIIIIHTTIIII.IIXI......../...............IDDDFFDDDGIIIHSSII...IIXW......../...............IDeeFGDDeGIIIMCCII..IXXWWII....../...............IDeeFGDDeGIIIMCCII..IXXWWII....../...............IFFFDFFFGISSISIII.IIWaaaWWWI...../...............IIFFGFGGICCCIIIIII..IUUTUII....../..........IIIIIMSIIIGIIIIIITIMMMMIIIIISI......../..........IIIIIMSIIIGIIIIIITIMMMMIIIIISI......../..........IIMIISIHHMSSSSUeeSIIIISIIMII........../..........IIISSIIWWWWMMSTAAWWaaSIHHIII........../............ISSI.SSSSSSSTSSSSSSCIMMI............/............ISSI.SSSSSSSTSSSSSSCIMMI............/............ISSI.HHHMMMUTUUMSSSCISSI............/............ISSIISSTTUUUUTTTTTTIISSI............/.............IIFIIIBBTTBgTTBBBBIFII............./.............IIFIIIBBTTBgTTBBBBIFII............./.............IIII..IITTTTTTIIIIIIII............./...................IKIIIBKK...................../...................IKIIIBIII..................../...................IKIIIBIII..................../.................IIBKIIIIBBII.................../.................IIII...IIIBIII................./.................NNBBII..IINBBBI................/.................NNBBII..IINBBBI................/................IIIIIII..IIIIIII................"
+          ],
+          "1": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/...................................IIII........./...................................IIII........./.........III.......................IEEI........./........IEIII....................IIGFFI........./........IEFFFII......IIIIII.....IGGFFF........../........IEFFFII......IIIIII.....IGGFFF........../........IGEEFFFII..IIHHHMMMIIIIIGFFGII........../.........IGGGFFFGIIHLMMHMMMSIGGGGGGI............/..........IIIIIGGIIHMMMMSMMSIGGGIII............./..........IIIIIGGIIHMMMMSMMSIGGGIII............./.............IIIIMMMSSSSSSSSSIIICII............./.............IIHTTTTTMMMMSSTTTTTSII............./............IIISSSSSSUUTSSSSSSSCCIII............/............IIISSSSSSUUTSSSSSSSCCIII............/.............IIIIIIIIeeUIIIIHTTIIII............./.............IIFDDDDGIIMSSSIHSSII.............../.............IIFDDDDGIIMSSSIHSSII.............../.............IIFDeeDGIISSSSIMCCIXII............./.............IIGFDDFGIISSSSISIIIXWW............./...............IGFFGICCCCCCIIIIIWWWI............/...............IGFFGICCCCCCIIIIIWWWI............/................IIIIIIIIIIITIMMIaWWWII........../...............IIHHMSSSSUeeSIMMITUUI............/.............IIMIWWWWMMSTAAWIMMSIIII............/.............IIMIWWWWMMSTAAWIMMSIIII............/.............IISISSSSSSSTSSSSIIMIII............./.............IISSHHHMMMUTUUMSIIMIII............./...............ISSSTTUUUUTTTIMMSIII............./...............ISSSTTUUUUTTTIMMSIII............./...............ISIIBBTTBgTTIMSSIKII............./...............ISIIIITTTTIIISIIII.............../................IFFIIIIBIIIFI.................../................IFFIIIIBIIIFI.................../................IIIIIIIBBIIII.................../....................IIIIBIII..................../........................NBBBI.................../........................NBBBI.................../.......................IIIIII..................."
+          ],
+          "2": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/.............................II.I.............../.............................II.I.............../...............................IXWWI............/...............................IXWWWII........../.............................IIXWWWUII........../.............................IIXWWWUII........../.............................WWaaTTI............/.........III.................IIIIUUSII........../........IEII.....................IIIEEI........./........IEII.....................IIIEEI........./........IEFFI...................YIIGFFI........./........IGEEFII......IIIIII.....IYYYFFI........./.........IGGFFFII..IIHHHMMMIIIIIGYYGII........../.........IGGFFFII..IIHHHMMMIIIIIGYYGII........../..........IIGFFFGIIHLMMHMMMSIGGGGYYI............/............IIIGGIIHMMMMSMMSIGGGIIIIII........../.............IIIIMMMSSSSSSSSSIIICIIFII........../.............IIIIMMMSSSSSSSSSIIICIIFII........../.............IIHTTTTTMMMMSSTTTTTIMMIII........../............IIISSSSSSUUTSSSSSSSIMSSI............/.............IIIIIIIIeeUIIIIHIIHSII............./.............IIIIIIIIeeUIIIIHIIHSII............./...............IDDDFFDDDGIIIHIIMI.............../...............IDeeFGDDeGIIIMIISI.............../...............IDeeFGDDeGIIIMIISI.............../..........IIIIIIFFFDFFFGISSIIHHSI.............../..........IIMIISIFFGFGGICCCIIMMII.............../..........IIISSSSIIIGIIIIIITIMMISII............./..........IIISSSSIIIGIIIIIITIMMISII............./............ISSSIHHMSSSSUeeSIIIISCCI............/.............IISIWWWWMMSTAAWWaaSSCCI............/...............IFSSSSSSSTSSSSSSCCII............./...............IFSSSSSSSTSSSSSSCCII............./...............IIHHHMMMUTUUMSSSCCII............./.................SSTTUUUUTTTTTTCKII............./.................IIBBTTBgTTBBBBKKII............./.................IIBBTTBgTTBBBBKKII............./...................IITTTTTTIIIIII.............../...................IKIIIBKK...................../...................IKIIIBIII..................../...................IKIIIBIII..................../.................IIBKIIIIBBII.................../.................IIII...IIIBIII................./.................NNBBII..IINBBBI................/.................NNBBII..IINBBBI................/................IIIIIII..IIIIIII................"
+          ],
+          "3": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................IIII............/......III.......................IEEI............/......III.......................IEEI............/.....IIIWI.....................IGFFI............/.....IWWWUII.......IIIII.....IIGFFF............./....IWWWaTSSIII.IIIHHMMMIIIIIGGFGII............./....IWWWaTSSIII.IIIHHMMMIIIIIGGFGII............./....IXXXXaUUIGGIHLLMHMMMSIIGGGGGI.............../.....IIIIWIIGYYYHYYIIIIMSIIGGIII................/.........IIIIIIMYSSIFIISSSSIICCI................/.........IIIIIIMYSSIFIISSSSIICCI................/..........IIHTTTTTTIIMMITTTTTSSI................/.........IIISSSSSSSUIMMMISSSCCCII.............../..........IIIIIIIIIeUIIMMIITIIII................/..........IIIIIIIIIeUIIMMIITIIII................/............IDDDFFFDDGGIMIIIIII................./............IDDeFGGDeGGIIMMIIII................./............IDDeFGGDeGGIIMMIIII................./............IFFFDFFFGIISIIIMIIII................/.........IIIIIIFGFFGICCCIIIIMIISI.............../.........IMMISSIIGGIIIIIeTTIIIISCII............./.........IMMISSIIGGIIIIIeTTIIIISCII............./.........IIISSSSTMMSSSSUeSSSSSSSCII............./..........IISSSIHWWWMSSTAWWWaCCCI.............../............ISSIWSSSSSSTSSSSSCCCI.............../............ISSIWSSSSSSTSSSSSCCCI.............../.............IIFSHHMMUUTUMMSSCCKI.............../.............IIIHTTTUUUUTTTTTKKKI.............../................SBBBTBBgTBBBBIII................/................SBBBTBBgTBBBBIII................/................IIIITTTTTIIII.................../.................IIKIIIIBII...................../.................IIKI..IBIII..................../.................IIKI..IBIII..................../.................IIKI..IIBBII.................../.................IIII...IIIBIII................./.................NNBBII..IINBBBI................/.................NNBBII..IINBBBI................/................IIIIIII..IIIIIII................"
+          ]
+        }
+      }
+    },
+    "stride": {
+      "durations": [
+        180
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/...................................IIII........./...................................IIII........./.........III.......................IEEI........./........IEIII....................IIGFFI........./........IEFFFII......IIIIII.....IGGFFF........../........IEFFFII......IIIIII.....IGGFFF........../........IGEEFFFII..IIHHHMMMIIIIIGFFGII........../.........IGGGFFFGIIHLMMHMMMSIGGGGGGI............/..........IIIIIGGIIHMMMMSMMSIGGGIII............./..........IIIIIGGIIHMMMMSMMSIGGGIII............./.............IIIIMMMSSSSSSSSSIIICII............./.............IIHTTTTTMMMMSSTTTTTSII............./............IIISSSSSSUUTSSSSSSSCCIII............/............IIISSSSSSUUTSSSSSSSCCIII............/.............IIIIIIIIeeUIIIIHTTIIII............./.............IIFDDDDGIIMSSSIHSSII.............../.............IIFDDDDGIIMSSSIHSSII.............../.............IIFDeeDGIISSSSIMCCIXII............./.............IIGFDDFGIISSSSISIIIXWW............./...............IGFFGICCCCCCIIIIIWWWI............/...............IGFFGICCCCCCIIIIIWWWI............/................IIIIIIIIIIITIMMIaWWWII........../...............IIHHMSSSSUeeSIMMITUUI............/.............IIMIWWWWMMSTAAWIMMSIIII............/.............IIMIWWWWMMSTAAWIMMSIIII............/.............IISISSSSSSSTSSSSIIMIII............./.............IISSHHHMMMUTUUMSIIMIII............./...............ISSSTTUUUUTTTIMMSIII............./...............ISSSTTUUUUTTTIMMSIII............./...............ISIIBBTTBgTTIMSSIKII............./...............ISIIIITTTTIIISIIII.............../................IFFIIIIBIIIFI.................../................IFFIIIIBIIIFI.................../................IIIIIIIBBIIII.................../....................IIIIBIII..................../........................NBBBI.................../........................NBBBI.................../.......................IIIIII..................."
+          ]
+        }
+      }
+    },
+    "ready": {
+      "durations": [
+        180
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/.............................II.I.............../.............................II.I.............../...............................IXWWI............/...............................IXWWWII........../.............................IIXWWWUII........../.............................IIXWWWUII........../.............................WWaaTTI............/.........III.................IIIIUUSII........../........IEII.....................IIIEEI........./........IEII.....................IIIEEI........./........IEFFI...................YIIGFFI........./........IGEEFII......IIIIII.....IYYYFFI........./.........IGGFFFII..IIHHHMMMIIIIIGYYGII........../.........IGGFFFII..IIHHHMMMIIIIIGYYGII........../..........IIGFFFGIIHLMMHMMMSIGGGGYYI............/............IIIGGIIHMMMMSMMSIGGGIIIIII........../.............IIIIMMMSSSSSSSSSIIICIIFII........../.............IIIIMMMSSSSSSSSSIIICIIFII........../.............IIHTTTTTMMMMSSTTTTTIMMIII........../............IIISSSSSSUUTSSSSSSSIMSSI............/.............IIIIIIIIeeUIIIIHIIHSII............./.............IIIIIIIIeeUIIIIHIIHSII............./...............IDDDFFDDDGIIIHIIMI.............../...............IDeeFGDDeGIIIMIISI.............../...............IDeeFGDDeGIIIMIISI.............../..........IIIIIIFFFDFFFGISSIIHHSI.............../..........IIMIISIFFGFGGICCCIIMMII.............../..........IIISSSSIIIGIIIIIITIMMISII............./..........IIISSSSIIIGIIIIIITIMMISII............./............ISSSIHHMSSSSUeeSIIIISCCI............/.............IISIWWWWMMSTAAWWaaSSCCI............/...............IFSSSSSSSTSSSSSSCCII............./...............IFSSSSSSSTSSSSSSCCII............./...............IIHHHMMMUTUUMSSSCCII............./.................SSTTUUUUTTTTTTCKII............./.................IIBBTTBgTTBBBBKKII............./.................IIBBTTBgTTBBBBKKII............./...................IITTTTTTIIIIII.............../...................IKIIIBKK...................../...................IKIIIBIII..................../...................IKIIIBIII..................../.................IIBKIIIIBBII.................../.................IIII...IIIBIII................./.................NNBBII..IINBBBI................/.................NNBBII..IINBBBI................/................IIIIIII..IIIIIII................"
+          ]
+        }
+      }
+    },
+    "strike": {
+      "durations": [
+        180
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 48 48",
+            "grid 0 0 ................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................................/................................IIII............/......III.......................IEEI............/......III.......................IEEI............/.....IIIWI.....................IGFFI............/.....IWWWUII.......IIIII.....IIGFFF............./....IWWWaTSSIII.IIIHHMMMIIIIIGGFGII............./....IWWWaTSSIII.IIIHHMMMIIIIIGGFGII............./....IXXXXaUUIGGIHLLMHMMMSIIGGGGGI.............../.....IIIIWIIGYYYHYYIIIIMSIIGGIII................/.........IIIIIIMYSSIFIISSSSIICCI................/.........IIIIIIMYSSIFIISSSSIICCI................/..........IIHTTTTTTIIMMITTTTTSSI................/.........IIISSSSSSSUIMMMISSSCCCII.............../..........IIIIIIIIIeUIIMMIITIIII................/..........IIIIIIIIIeUIIMMIITIIII................/............IDDDFFFDDGGIMIIIIII................./............IDDeFGGDeGGIIMMIIII................./............IDDeFGGDeGGIIMMIIII................./............IFFFDFFFGIISIIIMIIII................/.........IIIIIIFGFFGICCCIIIIMIISI.............../.........IMMISSIIGGIIIIIeTTIIIISCII............./.........IMMISSIIGGIIIIIeTTIIIISCII............./.........IIISSSSTMMSSSSUeSSSSSSSCII............./..........IISSSIHWWWMSSTAWWWaCCCI.............../............ISSIWSSSSSSTSSSSSCCCI.............../............ISSIWSSSSSSTSSSSSCCCI.............../.............IIFSHHMMUUTUMMSSCCKI.............../.............IIIHTTTUUUUTTTTTKKKI.............../................SBBBTBBgTBBBBIII................/................SBBBTBBgTBBBBIII................/................IIIITTTTTIIII.................../.................IIKIIIIBII...................../.................IIKI..IBIII..................../.................IIKI..IBIII..................../.................IIKI..IIBBII.................../.................IIII...IIIBIII................./.................NNBBII..IINBBBI................/.................NNBBII..IINBBBI................/................IIIIIII..IIIIIII................"
+          ]
+        }
+      }
+    }
+  }
+}

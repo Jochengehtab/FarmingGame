@@ -92,7 +92,8 @@ def main():
     atlas = atlas_for(frames)
     data = png_bytes(atlas)
     if args.check:
-        if not args.output.exists() or args.output.read_bytes() != data:
+        from export_pack_graphics import read_png
+        if not args.output.exists() or read_png(args.output) != read_png(data):
             parser.error(f'{args.output} does not match the pixel source; regenerate it')
         print('Pixel atlas is reproducible; all 44 poses are connected and within their cells.')
     else:

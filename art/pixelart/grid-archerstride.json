@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "grid-archerstride",
+  "width": 23,
+  "height": 21,
+  "palette": {
+    "O": "211b36",
+    "S": "484465",
+    "s": "957978",
+    "L": "f2c585",
+    "w": "53283b",
+    "W": "ba5a31",
+    "f": "123a53",
+    "F": "12a097",
+    "h": "77e3b1",
+    "g": "ffc146",
+    "p": "f6ae6f",
+    "b": "ffdead",
+    "r": "993eb5",
+    "i": "5683b4",
+    "I": "dcffff",
+    "E": "fff3ae",
+    "C": "762a42",
+    "c": "ed6342"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "ops": [
+        "grid 0 0 ........OOO............/......OOFhfOO........../.....OFhFFFffO........./....OFhFFFfffO....O..../....OhFObLbbfO...OWO.../....OfObOgObfO..OWwO.../....OffObObfO...Ow.O.../.....OffOObO...Ow..O.../......OObOO....Ow..i.../....OOFfOO.....Ow..i.../...OfFhfObO...Ow...i.../..OfFFfOObbObOIgggIiI../..OffFObbOOO...Ow..i.../...OObObbcO....Ow..i.../.....ObOOgO.....Ow.O.../....OfCgfOO......OwO.../....OfrFbbO.......O..../....ObOObbiO.........../...ObbO...ObiO........./..ObbO.....ObbiO......./..OOOO.....OOOOO.......",
+        "grid 5 1 ...OfFh..g/..OFhFFfgE/.OhFFffgO./OFffOgggO./.fffOOOf..",
+        "dot E 6 6 9 6",
+        "line g 5 10 9 12"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "view": {
+      "durations": [
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 23 21",
+            "grid 0 0 ........OOO............/......OOFhfOO........../.....OFhFFFffO........./....OFhFFFfffO....O..../....OhFObLbbfO...OWO.../....OfObOgObfO..OWwO.../....OffObObfO...Ow.O.../.....OffOObO...Ow..O.../......OObOO....Ow..i.../....OOFfOO.....Ow..i.../...OfFhfObO...Ow...i.../..OfFFfOObbObOIgggIiI../..OffFObbOOO...Ow..i.../...OObObbcO....Ow..i.../.....ObOOgO.....Ow.O.../....OfCgfOO......OwO.../....OfrFbbO.......O..../....ObOObbiO.........../...ObbO...ObiO........./..ObbO.....ObbiO......./..OOOO.....OOOOO.......",
+            "grid 5 1 ...OfFh..g/..OFhFFfgE/.OhFFffgO./OFffOgggO./.fffOOOf..",
+            "dot E 6 6 9 6",
+            "line g 5 10 9 12"
+          ]
+        }
+      }
+    }
+  }
+}

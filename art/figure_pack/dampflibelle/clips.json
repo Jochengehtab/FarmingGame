@@ -1,0 +1,1262 @@
+{
+  "dampflibelle/schweben": {
+    "width": 64,
+    "height": 64,
+    "frameMs": 60,
+    "frames": 32
+  },
+  "dampflibelle/doppellaser": {
+    "width": 64,
+    "height": 64,
+    "frameMs": 60,
+    "frames": 56
+  },
+  "rubinstrahl/schweben": {
+    "width": 224,
+    "height": 112,
+    "frameMs": 60,
+    "frames": 32,
+    "timeline": [
+      {
+        "frame": 0,
+        "timeMs": 0,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 1,
+        "timeMs": 60,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 2,
+        "timeMs": 120,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 3,
+        "timeMs": 180,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 4,
+        "timeMs": 240,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 5,
+        "timeMs": 300,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 6,
+        "timeMs": 360,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 7,
+        "timeMs": 420,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 8,
+        "timeMs": 480,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 9,
+        "timeMs": 540,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 10,
+        "timeMs": 600,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 11,
+        "timeMs": 660,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 12,
+        "timeMs": 720,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 13,
+        "timeMs": 780,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 14,
+        "timeMs": 840,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 15,
+        "timeMs": 900,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 16,
+        "timeMs": 960,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 17,
+        "timeMs": 1020,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 18,
+        "timeMs": 1080,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 19,
+        "timeMs": 1140,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 20,
+        "timeMs": 1200,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 21,
+        "timeMs": 1260,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 22,
+        "timeMs": 1320,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 23,
+        "timeMs": 1380,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 24,
+        "timeMs": 1440,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 25,
+        "timeMs": 1500,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 26,
+        "timeMs": 1560,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 27,
+        "timeMs": 1620,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 28,
+        "timeMs": 1680,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 29,
+        "timeMs": 1740,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 30,
+        "timeMs": 1800,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 31,
+        "timeMs": 1860,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      }
+    ]
+  },
+  "rubinstrahl/doppellaser": {
+    "width": 224,
+    "height": 112,
+    "frameMs": 60,
+    "frames": 56,
+    "timeline": [
+      {
+        "frame": 0,
+        "timeMs": 0,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 1,
+        "timeMs": 60,
+        "xy": [
+          22,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 2,
+        "timeMs": 120,
+        "xy": [
+          22,
+          21
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 3,
+        "timeMs": 180,
+        "xy": [
+          21,
+          21
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 4,
+        "timeMs": 240,
+        "xy": [
+          20,
+          20
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 5,
+        "timeMs": 300,
+        "xy": [
+          19,
+          19
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 6,
+        "timeMs": 360,
+        "xy": [
+          18,
+          18
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 7,
+        "timeMs": 420,
+        "xy": [
+          17,
+          17
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 8,
+        "timeMs": 480,
+        "xy": [
+          16,
+          16
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 9,
+        "timeMs": 540,
+        "xy": [
+          15,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 10,
+        "timeMs": 600,
+        "xy": [
+          15,
+          14
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 11,
+        "timeMs": 660,
+        "xy": [
+          14,
+          13
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 12,
+        "timeMs": 720,
+        "xy": [
+          13,
+          12
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 13,
+        "timeMs": 780,
+        "xy": [
+          13,
+          12
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 14,
+        "timeMs": 840,
+        "xy": [
+          12,
+          11
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 15,
+        "timeMs": 900,
+        "xy": [
+          12,
+          11
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 16,
+        "timeMs": 960,
+        "xy": [
+          15,
+          12
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 17,
+        "timeMs": 1020,
+        "xy": [
+          18,
+          12
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 18,
+        "timeMs": 1080,
+        "xy": [
+          25,
+          13
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              83,
+              41
+            ],
+            "end": [
+              150,
+              50
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 19,
+        "timeMs": 1140,
+        "xy": [
+          21,
+          12
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              79,
+              40
+            ],
+            "end": [
+              183,
+              54
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 20,
+        "timeMs": 1200,
+        "xy": [
+          19,
+          12
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              77,
+              40
+            ],
+            "end": [
+              184,
+              54
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              73,
+              51
+            ],
+            "end": [
+              148,
+              61
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 21,
+        "timeMs": 1260,
+        "xy": [
+          15,
+          12
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              73,
+              40
+            ],
+            "end": [
+              185,
+              55
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              69,
+              51
+            ],
+            "end": [
+              185,
+              66
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 22,
+        "timeMs": 1320,
+        "xy": [
+          14,
+          12
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              72,
+              39
+            ],
+            "end": [
+              186,
+              55
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              68,
+              50
+            ],
+            "end": [
+              186,
+              66
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 23,
+        "timeMs": 1380,
+        "xy": [
+          13,
+          13
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              71,
+              40
+            ],
+            "end": [
+              185,
+              56
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              67,
+              51
+            ],
+            "end": [
+              185,
+              67
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 24,
+        "timeMs": 1440,
+        "xy": [
+          14,
+          13
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              72,
+              40
+            ],
+            "end": [
+              184,
+              57
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              68,
+              51
+            ],
+            "end": [
+              184,
+              68
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 25,
+        "timeMs": 1500,
+        "xy": [
+          15,
+          14
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              73,
+              42
+            ],
+            "end": [
+              183,
+              57
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              69,
+              53
+            ],
+            "end": [
+              183,
+              68
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 26,
+        "timeMs": 1560,
+        "xy": [
+          16,
+          14
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              74,
+              42
+            ],
+            "end": [
+              183,
+              58
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              70,
+              53
+            ],
+            "end": [
+              183,
+              69
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 27,
+        "timeMs": 1620,
+        "xy": [
+          16,
+          14
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              74,
+              42
+            ],
+            "end": [
+              183,
+              58
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              70,
+              53
+            ],
+            "end": [
+              183,
+              69
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 28,
+        "timeMs": 1680,
+        "xy": [
+          16,
+          14
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              74,
+              42
+            ],
+            "end": [
+              184,
+              59
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              70,
+              53
+            ],
+            "end": [
+              184,
+              70
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 29,
+        "timeMs": 1740,
+        "xy": [
+          17,
+          15
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              75,
+              43
+            ],
+            "end": [
+              184,
+              60
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              71,
+              54
+            ],
+            "end": [
+              184,
+              71
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 30,
+        "timeMs": 1800,
+        "xy": [
+          17,
+          15
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              75,
+              44
+            ],
+            "end": [
+              184,
+              60
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              71,
+              55
+            ],
+            "end": [
+              184,
+              71
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 31,
+        "timeMs": 1860,
+        "xy": [
+          18,
+          15
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              76,
+              44
+            ],
+            "end": [
+              185,
+              61
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              72,
+              55
+            ],
+            "end": [
+              185,
+              72
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 32,
+        "timeMs": 1920,
+        "xy": [
+          18,
+          15
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              76,
+              44
+            ],
+            "end": [
+              185,
+              61
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              72,
+              55
+            ],
+            "end": [
+              185,
+              72
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 33,
+        "timeMs": 1980,
+        "xy": [
+          19,
+          16
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              77,
+              45
+            ],
+            "end": [
+              184,
+              62
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              73,
+              56
+            ],
+            "end": [
+              184,
+              73
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 34,
+        "timeMs": 2040,
+        "xy": [
+          19,
+          16
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              77,
+              45
+            ],
+            "end": [
+              184,
+              63
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              73,
+              56
+            ],
+            "end": [
+              184,
+              74
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 35,
+        "timeMs": 2100,
+        "xy": [
+          20,
+          16
+        ],
+        "lasers": [
+          {
+            "eye": 0,
+            "start": [
+              78,
+              45
+            ],
+            "end": [
+              184,
+              63
+            ]
+          },
+          {
+            "eye": 1,
+            "start": [
+              74,
+              56
+            ],
+            "end": [
+              184,
+              74
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 36,
+        "timeMs": 2160,
+        "xy": [
+          20,
+          16
+        ],
+        "lasers": [
+          {
+            "eye": 1,
+            "start": [
+              74,
+              56
+            ],
+            "end": [
+              183,
+              75
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 37,
+        "timeMs": 2220,
+        "xy": [
+          19,
+          15
+        ],
+        "lasers": [
+          {
+            "eye": 1,
+            "start": [
+              73,
+              55
+            ],
+            "end": [
+              183,
+              75
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 38,
+        "timeMs": 2280,
+        "xy": [
+          19,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 39,
+        "timeMs": 2340,
+        "xy": [
+          18,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 40,
+        "timeMs": 2400,
+        "xy": [
+          18,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 41,
+        "timeMs": 2460,
+        "xy": [
+          18,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 42,
+        "timeMs": 2520,
+        "xy": [
+          17,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 43,
+        "timeMs": 2580,
+        "xy": [
+          18,
+          15
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 44,
+        "timeMs": 2640,
+        "xy": [
+          18,
+          16
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 45,
+        "timeMs": 2700,
+        "xy": [
+          19,
+          16
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 46,
+        "timeMs": 2760,
+        "xy": [
+          20,
+          17
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 47,
+        "timeMs": 2820,
+        "xy": [
+          21,
+          18
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 48,
+        "timeMs": 2880,
+        "xy": [
+          23,
+          18
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 49,
+        "timeMs": 2940,
+        "xy": [
+          24,
+          19
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 50,
+        "timeMs": 3000,
+        "xy": [
+          25,
+          20
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 51,
+        "timeMs": 3060,
+        "xy": [
+          25,
+          20
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 52,
+        "timeMs": 3120,
+        "xy": [
+          24,
+          21
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 53,
+        "timeMs": 3180,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 54,
+        "timeMs": 3240,
+        "xy": [
+          24,
+          22
+        ],
+        "lasers": []
+      },
+      {
+        "frame": 55,
+        "timeMs": 3300,
+        "xy": [
+          23,
+          22
+        ],
+        "lasers": []
+      }
+    ]
+  },
+  "abendsteg/schweben": {
+    "width": 224,
+    "height": 112,
+    "frameMs": 60,
+    "frames": 32
+  },
+  "abendsteg/doppellaser": {
+    "width": 224,
+    "height": 112,
+    "frameMs": 60,
+    "frames": 56
+  },
+  "schilfbucht/schweben": {
+    "width": 224,
+    "height": 112,
+    "frameMs": 60,
+    "frames": 32
+  },
+  "schilfbucht/doppellaser": {
+    "width": 224,
+    "height": 112,
+    "frameMs": 60,
+    "frames": 56
+  }
+}

@@ -1,0 +1,10 @@
+﻿FarmingGame · Angriffe und Ruheanimationen
+Lokaler Entwurf auf Basis der ersten Grafikfassung zum Spielstand 61f792d.
+
+Die neun Figuren haben je einen eigenen Angriff, zwei besondere Gesten und drei ruhige Bewegungen. Die fünf gezeichneten Ansichten ergeben 270 Clips mit 3550 Einzelbildern. Für rechts werden die drei seitlichen Ansichten gespiegelt.
+
+Jeder Figurenordner enthält einen verlustfreien atlas.png mit 20 Spalten und clips.json. Das Feld start zählt ab null zeilenweise. durations enthält alle Bildzeiten in Millisekunden. Der Fußpunkt liegt in der 64 × 64 Pixel großen Zelle bei (32, 56). mcp enthält die fünf bearbeitbaren Pixel-Art-MCP-Projekte. gif enthält alle 30 Vorschauen dieser Figur.
+
+Für die Übernahme ins Spiel steht zusätzlich attack-6.png bereit. Seine fünf Zeilen entsprechen den fünf Richtungen in compact.rows. Die sechs Spalten sind eine handverlesene Auswahl für die bisherige Angriffsdauer von 380 ms. Im Spiel werden diese Bilder in die Angriffsspalten 7 bis 12 des jeweiligen Figurenblocks eingeordnet. Diese separaten Bögen enthalten die Figur und ihre Effekte gemeinsam. Sie ersetzen keinen vollständigen Spielatlas.
+
+Das erste und letzte Bild jedes ungekürzten Clips entspricht exakt der bisherigen Standpose. Die Vorschau mischt kurze Gesten mit längeren ruhigen Phasen. Der Zeitpunkt unter keyframe dient der visuellen Orientierung. Treffer, Projektile und Schadenswirkungen sind hier als Bilder dargestellt. Spielmechanik, Spezialebenen für Wachstum und Risse sowie die Auswahl der Ruhegesten im Spiel gehören zur späteren Integration.

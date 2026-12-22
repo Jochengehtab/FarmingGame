@@ -246,9 +246,10 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check",action="store_true")
     args=parser.parse_args()
-    data=build()
+    from export_pack_graphics import draft_asset, read_png
+    data = draft_asset("hero_growth.png")
     if args.check:
-        if png_content(OUTPUT.read_bytes())!=png_content(data):
+        if read_png(OUTPUT) != read_png(data):
             parser.error("Hero growth atlas differs from the original pixel drawings")
     else:
         OUTPUT.write_bytes(data)

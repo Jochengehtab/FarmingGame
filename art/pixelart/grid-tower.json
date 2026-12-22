@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "grid-tower",
+  "width": 18,
+  "height": 23,
+  "palette": {
+    "O": "211b36",
+    "S": "484465",
+    "s": "957978",
+    "L": "f2c585",
+    "w": "53283b",
+    "W": "ba5a31",
+    "f": "123a53",
+    "F": "12a097",
+    "h": "77e3b1",
+    "g": "ffc146",
+    "p": "f6ae6f",
+    "b": "ffdead",
+    "r": "993eb5",
+    "i": "5683b4",
+    "I": "dcffff",
+    "E": "fff3ae",
+    "C": "762a42",
+    "c": "ed6342"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "ops": [
+        "grid 0 0 .........O......../.........OhhOO..../.........OFFFO..../.........OffOO..../..OO..OO.O..OO..../..OLL.OLLO..OLO.../.OLsOOOLsOOOOLO.../.OLsLsssLSSsSSO.../.OLLLLssLSSSSSO.../..OSSSssSSSSSO..../...OLsLssSSSO...../...OLsOLSSSsO...../...OLsOgSSSsO...../...OLsOLSSSsO...../...OLssSSSSsO...../...OLsLsSSSsO...../...OLssSSsSSO...../...OLsOLSSSsO...../...OLsOwSSSsO...../...OLsOwSSSsO...../..OOLsOwSSSsOO..../.OOLLLwwSSSSSOO.../..OOOOOOOOOOOO....",
+        "grid 5 10 OfFFfO/OFggFO/OFgEFO/.OfgO./..Of..",
+        "dot g 9 0 10 2"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "view": {
+      "durations": [
+        120
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "art": {
+          "0": [
+            "box - 0 0 18 23",
+            "grid 0 0 .........O......../.........OhhOO..../.........OFFFO..../.........OffOO..../..OO..OO.O..OO..../..OLL.OLLO..OLO.../.OLsOOOLsOOOOLO.../.OLsLsssLSSsSSO.../.OLLLLssLSSSSSO.../..OSSSssSSSSSO..../...OLsLssSSSO...../...OLsOLSSSsO...../...OLsOgSSSsO...../...OLsOLSSSsO...../...OLssSSSSsO...../...OLsLsSSSsO...../...OLssSSsSSO...../...OLsOLSSSsO...../...OLsOwSSSsO...../...OLsOwSSSsO...../..OOLsOwSSSsOO..../.OOLLLwwSSSSSOO.../..OOOOOOOOOOOO....",
+            "grid 5 10 OfFFfO/OFggFO/OFgEFO/.OfgO./..Of..",
+            "dot g 9 0 10 2"
+          ]
+        }
+      }
+    }
+  }
+}

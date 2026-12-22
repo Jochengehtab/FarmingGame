@@ -1,0 +1,679 @@
+{
+  "role": "worker",
+  "name": "Arbeiter",
+  "actions": {
+    "attack": "Erdspalter",
+    "special": "Besuch eines Rotkehlchens",
+    "habit": "Hut lüften",
+    "breath": "Atmen",
+    "look": "Umschauen",
+    "shift": "Gewicht verlagern"
+  },
+  "cell": [
+    64,
+    64
+  ],
+  "pivot": [
+    32,
+    56
+  ],
+  "columns": 20,
+  "texture": "atlas.png",
+  "frames": 395,
+  "mirror": {
+    "right": "left",
+    "front_right": "front_left",
+    "back_right": "back_left"
+  },
+  "directions": {
+    "front": {
+      "attack": {
+        "start": 0,
+        "durations": [
+          90,
+          70,
+          70,
+          80,
+          90,
+          120,
+          50,
+          40,
+          40,
+          80,
+          50,
+          80,
+          110,
+          110,
+          90,
+          140
+        ],
+        "loop": false,
+        "gif": "gif/front-attack.gif",
+        "keyframe": 9
+      },
+      "special": {
+        "start": 16,
+        "durations": [
+          240,
+          130,
+          100,
+          80,
+          80,
+          100,
+          180,
+          360,
+          120,
+          240,
+          90,
+          90,
+          90,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/front-special.gif"
+      },
+      "habit": {
+        "start": 30,
+        "durations": [
+          180,
+          120,
+          100,
+          110,
+          120,
+          140,
+          200,
+          180,
+          160,
+          140,
+          120,
+          100,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/front-habit.gif"
+      },
+      "breath": {
+        "start": 43,
+        "durations": [
+          280,
+          190,
+          240,
+          240,
+          110,
+          80,
+          110,
+          230,
+          230,
+          260,
+          260,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/front-breath.gif"
+      },
+      "look": {
+        "start": 55,
+        "durations": [
+          140,
+          80,
+          90,
+          110,
+          190,
+          370,
+          180,
+          140,
+          110,
+          100,
+          100,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/front-look.gif"
+      },
+      "shift": {
+        "start": 67,
+        "durations": [
+          210,
+          130,
+          120,
+          140,
+          150,
+          180,
+          440,
+          210,
+          140,
+          140,
+          170,
+          140
+        ],
+        "loop": true,
+        "gif": "gif/front-shift.gif"
+      }
+    },
+    "front_left": {
+      "attack": {
+        "start": 79,
+        "durations": [
+          90,
+          70,
+          70,
+          80,
+          90,
+          120,
+          50,
+          40,
+          40,
+          80,
+          50,
+          80,
+          110,
+          110,
+          90,
+          140
+        ],
+        "loop": false,
+        "gif": "gif/front_left-attack.gif",
+        "keyframe": 9
+      },
+      "special": {
+        "start": 95,
+        "durations": [
+          240,
+          130,
+          100,
+          80,
+          80,
+          100,
+          180,
+          360,
+          120,
+          240,
+          90,
+          90,
+          90,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/front_left-special.gif"
+      },
+      "habit": {
+        "start": 109,
+        "durations": [
+          180,
+          120,
+          100,
+          110,
+          120,
+          140,
+          200,
+          180,
+          160,
+          140,
+          120,
+          100,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/front_left-habit.gif"
+      },
+      "breath": {
+        "start": 122,
+        "durations": [
+          280,
+          190,
+          240,
+          240,
+          110,
+          80,
+          110,
+          230,
+          230,
+          260,
+          260,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/front_left-breath.gif"
+      },
+      "look": {
+        "start": 134,
+        "durations": [
+          140,
+          80,
+          90,
+          110,
+          190,
+          370,
+          180,
+          140,
+          110,
+          100,
+          100,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/front_left-look.gif"
+      },
+      "shift": {
+        "start": 146,
+        "durations": [
+          210,
+          130,
+          120,
+          140,
+          150,
+          180,
+          440,
+          210,
+          140,
+          140,
+          170,
+          140
+        ],
+        "loop": true,
+        "gif": "gif/front_left-shift.gif"
+      }
+    },
+    "left": {
+      "attack": {
+        "start": 158,
+        "durations": [
+          90,
+          70,
+          70,
+          80,
+          90,
+          120,
+          50,
+          40,
+          40,
+          80,
+          50,
+          80,
+          110,
+          110,
+          90,
+          140
+        ],
+        "loop": false,
+        "gif": "gif/left-attack.gif",
+        "keyframe": 9
+      },
+      "special": {
+        "start": 174,
+        "durations": [
+          240,
+          130,
+          100,
+          80,
+          80,
+          100,
+          180,
+          360,
+          120,
+          240,
+          90,
+          90,
+          90,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/left-special.gif"
+      },
+      "habit": {
+        "start": 188,
+        "durations": [
+          180,
+          120,
+          100,
+          110,
+          120,
+          140,
+          200,
+          180,
+          160,
+          140,
+          120,
+          100,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/left-habit.gif"
+      },
+      "breath": {
+        "start": 201,
+        "durations": [
+          280,
+          190,
+          240,
+          240,
+          110,
+          80,
+          110,
+          230,
+          230,
+          260,
+          260,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/left-breath.gif"
+      },
+      "look": {
+        "start": 213,
+        "durations": [
+          140,
+          80,
+          90,
+          110,
+          190,
+          370,
+          180,
+          140,
+          110,
+          100,
+          100,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/left-look.gif"
+      },
+      "shift": {
+        "start": 225,
+        "durations": [
+          210,
+          130,
+          120,
+          140,
+          150,
+          180,
+          440,
+          210,
+          140,
+          140,
+          170,
+          140
+        ],
+        "loop": true,
+        "gif": "gif/left-shift.gif"
+      }
+    },
+    "back_left": {
+      "attack": {
+        "start": 237,
+        "durations": [
+          90,
+          70,
+          70,
+          80,
+          90,
+          120,
+          50,
+          40,
+          40,
+          80,
+          50,
+          80,
+          110,
+          110,
+          90,
+          140
+        ],
+        "loop": false,
+        "gif": "gif/back_left-attack.gif",
+        "keyframe": 9
+      },
+      "special": {
+        "start": 253,
+        "durations": [
+          240,
+          130,
+          100,
+          80,
+          80,
+          100,
+          180,
+          360,
+          120,
+          240,
+          90,
+          90,
+          90,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/back_left-special.gif"
+      },
+      "habit": {
+        "start": 267,
+        "durations": [
+          180,
+          120,
+          100,
+          110,
+          120,
+          140,
+          200,
+          180,
+          160,
+          140,
+          120,
+          100,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/back_left-habit.gif"
+      },
+      "breath": {
+        "start": 280,
+        "durations": [
+          280,
+          190,
+          240,
+          240,
+          110,
+          80,
+          110,
+          230,
+          230,
+          260,
+          260,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/back_left-breath.gif"
+      },
+      "look": {
+        "start": 292,
+        "durations": [
+          140,
+          80,
+          90,
+          110,
+          190,
+          370,
+          180,
+          140,
+          110,
+          100,
+          100,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/back_left-look.gif"
+      },
+      "shift": {
+        "start": 304,
+        "durations": [
+          210,
+          130,
+          120,
+          140,
+          150,
+          180,
+          440,
+          210,
+          140,
+          140,
+          170,
+          140
+        ],
+        "loop": true,
+        "gif": "gif/back_left-shift.gif"
+      }
+    },
+    "back": {
+      "attack": {
+        "start": 316,
+        "durations": [
+          90,
+          70,
+          70,
+          80,
+          90,
+          120,
+          50,
+          40,
+          40,
+          80,
+          50,
+          80,
+          110,
+          110,
+          90,
+          140
+        ],
+        "loop": false,
+        "gif": "gif/back-attack.gif",
+        "keyframe": 9
+      },
+      "special": {
+        "start": 332,
+        "durations": [
+          240,
+          130,
+          100,
+          80,
+          80,
+          100,
+          180,
+          360,
+          120,
+          240,
+          90,
+          90,
+          90,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/back-special.gif"
+      },
+      "habit": {
+        "start": 346,
+        "durations": [
+          180,
+          120,
+          100,
+          110,
+          120,
+          140,
+          200,
+          180,
+          160,
+          140,
+          120,
+          100,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/back-habit.gif"
+      },
+      "breath": {
+        "start": 359,
+        "durations": [
+          280,
+          190,
+          240,
+          240,
+          110,
+          80,
+          110,
+          230,
+          230,
+          260,
+          260,
+          210
+        ],
+        "loop": true,
+        "gif": "gif/back-breath.gif"
+      },
+      "look": {
+        "start": 371,
+        "durations": [
+          140,
+          80,
+          90,
+          110,
+          190,
+          370,
+          180,
+          140,
+          110,
+          100,
+          100,
+          180
+        ],
+        "loop": true,
+        "gif": "gif/back-look.gif"
+      },
+      "shift": {
+        "start": 383,
+        "durations": [
+          210,
+          130,
+          120,
+          140,
+          150,
+          180,
+          440,
+          210,
+          140,
+          140,
+          170,
+          140
+        ],
+        "loop": true,
+        "gif": "gif/back-shift.gif"
+      }
+    }
+  },
+  "compact": {
+    "texture": "attack-6.png",
+    "columns": 6,
+    "rows": [
+      "front",
+      "front_left",
+      "left",
+      "back_left",
+      "back"
+    ],
+    "source": [
+      1,
+      5,
+      7,
+      9,
+      10,
+      13
+    ],
+    "durations": [
+      63,
+      64,
+      63,
+      63,
+      64,
+      63
+    ],
+    "durationMs": 380,
+    "keyframe": 3
+  }
+}

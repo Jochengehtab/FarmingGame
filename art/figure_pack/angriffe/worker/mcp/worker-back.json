@@ -1,0 +1,5133 @@
+{
+  "version": 1,
+  "id": "worker-back",
+  "width": 64,
+  "height": 64,
+  "palette": {
+    "I": "211d38",
+    "D": "14162d",
+    "W": "7196aa",
+    "X": "ddf6f2",
+    "Y": "834533",
+    "Z": "e9a55a",
+    "B": "6b3f42",
+    "K": "38283e",
+    "N": "b56549",
+    "F": "f4ae72",
+    "G": "c16552",
+    "E": "ffe2a0",
+    "A": "fff3bf",
+    "R": "dc4058",
+    "S": "125259",
+    "M": "16847c",
+    "H": "45c18d",
+    "L": "acec9d",
+    "T": "b55627",
+    "U": "f8b442",
+    "C": "16354b",
+    "a": "354352",
+    "b": "095151",
+    "c": "98fbdc",
+    "d": "3ec9c8",
+    "e": "e63d51",
+    "f": "851747",
+    "g": "ffba64",
+    "h": "c2835d",
+    "i": "97533a",
+    "j": "573345"
+  },
+  "layers": [
+    {
+      "name": "cape",
+      "ops": [],
+      "rotation": "stable"
+    },
+    {
+      "name": "far_leg",
+      "ops": []
+    },
+    {
+      "name": "far_arm",
+      "ops": []
+    },
+    {
+      "name": "near_leg",
+      "ops": []
+    },
+    {
+      "name": "body",
+      "ops": [
+        "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+        "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "head",
+      "ops": [
+        "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+        "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+        "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+        "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+        "grid 34 32 .II./IUXI/.TI."
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "gear",
+      "pivot": [
+        38,
+        48
+      ],
+      "ops": [
+        "line I 38 48 41 41",
+        "line Y 38 48 41 41",
+        "line I 38 42 41 40 44 42",
+        "line W 39 41 41 40 43 41",
+        "dot X 40 40",
+        "grid 37 39 ..IIIII../.IXWWWWI./IWaaIIIWI/II..U..II"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "base",
+        "attack",
+        "special",
+        "habit",
+        "breath",
+        "look",
+        "shift",
+        "attack2",
+        "attack3"
+      ]
+    },
+    {
+      "name": "near_arm",
+      "ops": []
+    },
+    {
+      "name": "fx",
+      "ops": []
+    }
+  ],
+  "rig": {
+    "near_arm": {
+      "correctives": [
+        {
+          "flex": [
+            75,
+            155
+          ],
+          "at": "joint",
+          "grid": ".I./IMI/.I."
+        }
+      ],
+      "parent": "body",
+      "kind": "arm",
+      "root": [
+        36,
+        42
+      ],
+      "upper": 4,
+      "lower": 5,
+      "bend": "right",
+      "width": 3,
+      "colors": "ISMH",
+      "tip": ".I./IFI/.I.",
+      "held": "gear",
+      "socket": "near_shoulder"
+    },
+    "far_arm": {
+      "correctives": [
+        {
+          "flex": [
+            75,
+            155
+          ],
+          "at": "joint",
+          "grid": ".I./IMI/.I."
+        }
+      ],
+      "parent": "body",
+      "kind": "arm",
+      "root": [
+        27,
+        42
+      ],
+      "upper": 4,
+      "lower": 5,
+      "bend": "left",
+      "width": 3,
+      "colors": "ISSM",
+      "tip": ".I./IFI/.I.",
+      "socket": "far_shoulder"
+    },
+    "near_leg": {
+      "parent": "body",
+      "kind": "leg",
+      "root": [
+        33,
+        48
+      ],
+      "upper": 3,
+      "lower": 4,
+      "bend": "left",
+      "width": 3,
+      "colors": "IKBN",
+      "tip": "..II./.NBBI/IIIII",
+      "socket": "near_hip",
+      "flex": [
+        0,
+        165
+      ]
+    },
+    "far_leg": {
+      "parent": "body",
+      "kind": "leg",
+      "root": [
+        31,
+        48
+      ],
+      "upper": 3,
+      "lower": 4,
+      "bend": "left",
+      "width": 3,
+      "colors": "IKKB",
+      "tip": "..II./.NBBI/IIIII",
+      "socket": "far_hip",
+      "flex": [
+        0,
+        165
+      ]
+    }
+  },
+  "bones": {
+    "pelvis": {
+      "pivot": [
+        32,
+        48
+      ]
+    },
+    "spine": {
+      "pivot": [
+        32,
+        44
+      ],
+      "parent": "pelvis",
+      "layers": [
+        "body"
+      ],
+      "limit": [
+        -20,
+        20
+      ]
+    },
+    "neck": {
+      "pivot": [
+        32,
+        40
+      ],
+      "parent": "spine",
+      "layers": [
+        "head"
+      ],
+      "limit": [
+        -12,
+        12
+      ]
+    },
+    "mantle": {
+      "pivot": [
+        32,
+        41
+      ],
+      "parent": "spine",
+      "layers": [
+        "cape"
+      ],
+      "limit": [
+        -18,
+        18
+      ]
+    },
+    "near_shoulder": {
+      "pivot": [
+        36,
+        42
+      ],
+      "parent": "spine"
+    },
+    "far_shoulder": {
+      "pivot": [
+        27,
+        42
+      ],
+      "parent": "spine"
+    },
+    "near_hip": {
+      "pivot": [
+        33,
+        48
+      ],
+      "parent": "pelvis"
+    },
+    "far_hip": {
+      "pivot": [
+        31,
+        48
+      ],
+      "parent": "pelvis"
+    }
+  },
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {},
+      "targets": {
+        "near_arm": [
+          [
+            38,
+            48
+          ]
+        ],
+        "far_arm": [
+          [
+            25,
+            48
+          ]
+        ],
+        "near_leg": [
+          [
+            36,
+            54
+          ]
+        ],
+        "far_leg": [
+          [
+            27,
+            54
+          ]
+        ]
+      }
+    },
+    "attack": {
+      "durations": [
+        90,
+        70,
+        70,
+        80,
+        90,
+        120,
+        50,
+        40,
+        40,
+        80,
+        50,
+        80,
+        110,
+        110,
+        90,
+        140
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "gear": {
+          "4": [
+            "dot X 39 40 40 40 41 40"
+          ],
+          "5": [
+            "dot X 39 40 40 40 41 40"
+          ],
+          "6": [
+            "dot X 39 40 40 40 41 40"
+          ]
+        },
+        "fx": {
+          "7": [
+            "line A 41 26 45 28 50 33",
+            "dot U 39 25"
+          ],
+          "8": [
+            "line U 38 52 42 53 44 54 47 52",
+            "dot A 49 51 40 50",
+            "line Z 50 33 53 37 54 42",
+            "line A 50 33 52 37 53 41 52 46"
+          ],
+          "9": [
+            "poly U 36 54 42 52 40 48 44 50 45 46 46 51 50 49 48 53 52 54 45 55",
+            "poly A 39 54 44 52 45 49 46 53 49 54 45 55",
+            "line X 43 54 45 52 45 54"
+          ],
+          "10": [
+            "grid 35 48 .hY/hYB/.B.",
+            "dot h 40 47",
+            "grid 46 48 .hY/hYB/.B.",
+            "dot h 51 50",
+            "grid 41 50 .hY/hYB/.B.",
+            "line Z 38 54 39 53 42 53",
+            "dot Y 36 54 51 54",
+            "line h 46 54 48 53 49 54"
+          ],
+          "11": [
+            "grid 33 47 .hY/hYB/.B.",
+            "dot h 38 45",
+            "grid 49 47 .hY/hYB/.B.",
+            "dot h 53 49",
+            "grid 43 48 .hY/hYB/.B.",
+            "line Z 36 54 37 53 40 53",
+            "dot Y 34 54 53 54",
+            "line h 48 54 50 53 51 54"
+          ],
+          "12": [
+            "dot Y 33 49",
+            "dot h 37 46",
+            "dot Y 52 49",
+            "dot h 55 50",
+            "dot Y 45 50",
+            "line Z 34 54 35 53 38 53",
+            "dot Y 32 54 55 54",
+            "line h 50 54 52 53 53 54"
+          ],
+          "13": [
+            "dot Y 32 52",
+            "dot h 35 49",
+            "dot Y 53 51",
+            "dot h 56 53",
+            "dot Y 46 52"
+          ]
+        }
+      },
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              -1,
+              0,
+              0
+            ],
+            [
+              4,
+              -1,
+              0,
+              0
+            ],
+            [
+              5,
+              -1,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              1,
+              1,
+              0
+            ],
+            [
+              9,
+              1,
+              2,
+              0
+            ],
+            [
+              10,
+              1,
+              2,
+              0
+            ],
+            [
+              11,
+              1,
+              2,
+              0
+            ],
+            [
+              12,
+              1,
+              1,
+              0
+            ],
+            [
+              13,
+              0,
+              1,
+              0
+            ],
+            [
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              -5
+            ],
+            [
+              5,
+              0,
+              0,
+              -6
+            ],
+            [
+              6,
+              0,
+              0,
+              -3
+            ],
+            [
+              7,
+              0,
+              0,
+              2
+            ],
+            [
+              8,
+              0,
+              0,
+              5
+            ],
+            [
+              9,
+              0,
+              0,
+              7
+            ],
+            [
+              10,
+              0,
+              0,
+              5
+            ],
+            [
+              11,
+              0,
+              0,
+              4
+            ],
+            [
+              12,
+              0,
+              0,
+              4
+            ],
+            [
+              13,
+              0,
+              0,
+              1
+            ],
+            [
+              14,
+              0,
+              0,
+              -1
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              0,
+              3
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              -3
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -2
+            ],
+            [
+              7,
+              0,
+              0,
+              2
+            ],
+            [
+              8,
+              0,
+              0,
+              4
+            ],
+            [
+              9,
+              0,
+              0,
+              8
+            ],
+            [
+              10,
+              0,
+              0,
+              7
+            ],
+            [
+              11,
+              0,
+              0,
+              5
+            ],
+            [
+              12,
+              0,
+              0,
+              5
+            ],
+            [
+              13,
+              0,
+              0,
+              3
+            ],
+            [
+              14,
+              0,
+              0,
+              1
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              40,
+              49,
+              11
+            ],
+            [
+              2,
+              42,
+              46,
+              9
+            ],
+            [
+              3,
+              41,
+              40,
+              -10
+            ],
+            [
+              4,
+              39,
+              37,
+              -26
+            ],
+            [
+              5,
+              36,
+              35,
+              -43
+            ],
+            [
+              6,
+              39,
+              35,
+              -12
+            ],
+            [
+              7,
+              42,
+              38,
+              40
+            ],
+            [
+              8,
+              43,
+              43,
+              88
+            ],
+            [
+              9,
+              42,
+              45,
+              133
+            ],
+            [
+              10,
+              42,
+              44,
+              129
+            ],
+            [
+              11,
+              42,
+              44,
+              124
+            ],
+            [
+              12,
+              42,
+              46,
+              96
+            ],
+            [
+              13,
+              41,
+              48,
+              60
+            ],
+            [
+              14,
+              40,
+              48,
+              23
+            ],
+            [
+              15,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              25,
+              48
+            ],
+            [
+              2,
+              24,
+              47
+            ],
+            [
+              3,
+              23,
+              45
+            ],
+            [
+              4,
+              23,
+              44
+            ],
+            [
+              5,
+              22,
+              44
+            ],
+            [
+              6,
+              23,
+              44
+            ],
+            [
+              7,
+              22,
+              45
+            ],
+            [
+              8,
+              22,
+              46
+            ],
+            [
+              9,
+              21,
+              46
+            ],
+            [
+              10,
+              22,
+              48
+            ],
+            [
+              11,
+              23,
+              48
+            ],
+            [
+              12,
+              24,
+              48
+            ],
+            [
+              13,
+              24,
+              48
+            ],
+            [
+              14,
+              25,
+              48
+            ],
+            [
+              15,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 15,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 15,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "special": {
+      "durations": [
+        240,
+        130,
+        100,
+        80,
+        80,
+        100,
+        180,
+        360,
+        120,
+        240,
+        90,
+        90,
+        90,
+        180
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "fx": {
+          "2": [
+            "grid 1 19 .....III.../....IhUAI../...IhhXDIU./.IIIhFeeeI./IYZZGeeUI../..IYheeI.../...IIYI..../....Y.Y....",
+            "grid 1 16 II..../IHI.../.IHI../.IHHI./..IMHI/..ISMI/...II."
+          ],
+          "3": [
+            "grid 5 25 .....III.../....IhUAI../...IhhXDIU./.IIIhFeeeI./IYZZGeeUI../..IYheeI.../...IIYI..../....Y.Y....",
+            "grid 5 27 ..IHHI/.IHHMI/IHMMSI/IMSI../ISI.../II...."
+          ],
+          "4": [
+            "grid 8 32 .....III.../....IhUAI../...IhhXDIU./.IIIhFeeeI./IYZZGeeUI../..IYheeI.../...IIYI..../....Y.Y....",
+            "grid 8 29 II..../IHI.../.IHI../.IHHI./..IMHI/..ISMI/...II."
+          ],
+          "5": [
+            "grid 12 38 .....III.../....IhUAI../...IhhXDIU./.IIIhFeeeI./IYZZGeeUI../..IYheeI.../...IIYI..../....Y.Y....",
+            "grid 12 40 ..IHHI/.IHHMI/IHMMSI/IMSI../ISI.../II...."
+          ],
+          "6": [
+            "grid 12 37 .....III.../....IhUAI../...IhhXDIU./..IIZFeeeI./IYIZhIeUI../..IYYeeI.../...IIYI..../....Y.Y...."
+          ],
+          "7": [
+            "grid 12 38 .....III.../....IhUAI../...IhhXDIU./.IIIhFeeeI./IYZZGeeUI../..IYheeI.../...IIYI..../....Y.Y....",
+            "grid 9 28 .e.e./eeeee/feeef/.fef./..f.."
+          ],
+          "8": [
+            "grid 12 37 .....III.../....IhUAI../...IhhXDIU./..IIZFeeeI./IYIZhIeUI../..IYYeeI.../...IIYI..../....Y.Y....",
+            "grid 8 25 e.e/eee/.e."
+          ],
+          "9": [
+            "grid 12 38 .....III.../....IhUAI../...IhhXDIU./.IIIhFeeeI./IYZZGeeUI../..IYheeI.../...IIYI..../....Y.Y....",
+            "dot e 9 23"
+          ],
+          "10": [
+            "grid 9 32 ...III...../..IAUhI..../.UIDXhhI.../.IeeeFhIII./..IUeeGZZYI/...IeehYI../....IYII.../....Y.Y....",
+            "grid 14 29 ....II/...IHI/..IHI./.IHHI./IHMI../IMSI../.II..."
+          ],
+          "11": [
+            "grid 6 25 ...III...../..IAUhI..../.UIDXhhI.../.IeeeFhIII./..IUeeGZZYI/...IeehYI../....IYII.../....Y.Y....",
+            "grid 11 27 IHHI../IMHHI./ISMMHI/..ISMI/...ISI/....II"
+          ],
+          "12": [
+            "grid 1 18 ...III...../..IAUhI..../.UIDXhhI.../.IeeeFhIII./..IUeeGZZYI/...IeehYI../....IYII.../....Y.Y....",
+            "grid 6 15 ....II/...IHI/..IHI./.IHHI./IHMI../IMSI../.II..."
+          ]
+        }
+      },
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              -1,
+              1,
+              0
+            ],
+            [
+              5,
+              -1,
+              1,
+              0
+            ],
+            [
+              6,
+              -1,
+              1,
+              0
+            ],
+            [
+              7,
+              -1,
+              1,
+              0
+            ],
+            [
+              8,
+              -1,
+              1,
+              0
+            ],
+            [
+              9,
+              -1,
+              1,
+              0
+            ],
+            [
+              10,
+              -1,
+              1,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              0,
+              0,
+              -2
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              -4
+            ],
+            [
+              5,
+              0,
+              0,
+              -3
+            ],
+            [
+              6,
+              0,
+              0,
+              -2
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ],
+            [
+              8,
+              0,
+              0,
+              -4
+            ],
+            [
+              9,
+              0,
+              0,
+              -5
+            ],
+            [
+              10,
+              0,
+              0,
+              -4
+            ],
+            [
+              11,
+              0,
+              0,
+              -4
+            ],
+            [
+              12,
+              0,
+              0,
+              -2
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              0,
+              7
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              7
+            ],
+            [
+              5,
+              0,
+              0,
+              3
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              -2
+            ],
+            [
+              8,
+              0,
+              0,
+              -4
+            ],
+            [
+              9,
+              0,
+              0,
+              -1
+            ],
+            [
+              10,
+              0,
+              0,
+              3
+            ],
+            [
+              11,
+              0,
+              0,
+              6
+            ],
+            [
+              12,
+              0,
+              0,
+              4
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              38,
+              48,
+              2
+            ],
+            [
+              2,
+              39,
+              48,
+              5
+            ],
+            [
+              3,
+              39,
+              48,
+              8
+            ],
+            [
+              4,
+              38,
+              49,
+              11
+            ],
+            [
+              5,
+              37,
+              49,
+              10
+            ],
+            [
+              6,
+              37,
+              49,
+              9
+            ],
+            [
+              7,
+              38,
+              49,
+              9
+            ],
+            [
+              8,
+              38,
+              49,
+              9
+            ],
+            [
+              9,
+              38,
+              49,
+              8
+            ],
+            [
+              10,
+              38,
+              49,
+              7
+            ],
+            [
+              11,
+              39,
+              48,
+              4
+            ],
+            [
+              12,
+              38,
+              48,
+              2
+            ],
+            [
+              13,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              24,
+              48
+            ],
+            [
+              2,
+              23,
+              47
+            ],
+            [
+              3,
+              22,
+              46
+            ],
+            [
+              4,
+              19,
+              47
+            ],
+            [
+              5,
+              18,
+              46
+            ],
+            [
+              6,
+              18,
+              45
+            ],
+            [
+              7,
+              18,
+              46
+            ],
+            [
+              8,
+              18,
+              45
+            ],
+            [
+              9,
+              18,
+              46
+            ],
+            [
+              10,
+              18,
+              44
+            ],
+            [
+              11,
+              21,
+              44
+            ],
+            [
+              12,
+              23,
+              47
+            ],
+            [
+              13,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 13,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 13,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "habit": {
+      "durations": [
+        180,
+        120,
+        100,
+        110,
+        120,
+        140,
+        200,
+        180,
+        160,
+        140,
+        120,
+        100,
+        210
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "head": {
+          "3": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 27 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 28 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 31 .II./IUXI/.TI."
+          ],
+          "6": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 26 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 27 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 30 .II./IUXI/.TI."
+          ],
+          "7": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 26 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 27 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 30 .II./IUXI/.TI."
+          ],
+          "8": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 27 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 28 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 31 .II./IUXI/.TI."
+          ],
+          "9": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ]
+        },
+        "fx": {
+          "3": [
+            "line I 21 41 21 40 24 43",
+            "line S 22 41 22 40 24 42",
+            "line I 23 41 23 40 25 42",
+            "grid 20 39 .II./IFFI/IGGI/.II."
+          ],
+          "4": [
+            "line I 22 38 21 40 24 43",
+            "line S 23 38 22 40 24 42",
+            "line I 24 38 23 40 25 42",
+            "grid 21 36 .II./IFFI/IGGI/.II."
+          ],
+          "5": [
+            "line I 22 37 21 40 24 43",
+            "line S 23 37 22 40 24 42",
+            "line I 24 37 23 40 25 42",
+            "grid 21 35 .II./IFFI/IGGI/.II.",
+            "grid 42 34 .d./dcX/bc."
+          ],
+          "6": [
+            "line I 23 36 21 40 24 43",
+            "line S 24 36 22 40 24 42",
+            "line I 25 36 23 40 25 42",
+            "grid 22 34 .II./IFFI/IGGI/.II.",
+            "grid 44 35 .d./dcX/bc."
+          ],
+          "7": [
+            "line I 23 36 21 40 24 43",
+            "line S 24 36 22 40 24 42",
+            "line I 25 36 23 40 25 42",
+            "grid 22 34 .II./IFFI/IGGI/.II.",
+            "grid 46 38 .d./dcX/bc."
+          ],
+          "8": [
+            "line I 22 37 21 40 24 43",
+            "line S 23 37 22 40 24 42",
+            "line I 24 37 23 40 25 42",
+            "grid 21 35 .II./IFFI/IGGI/.II.",
+            "grid 46 41 .d./dcX/bc."
+          ],
+          "9": [
+            "line I 22 38 21 40 24 43",
+            "line S 23 38 22 40 24 42",
+            "line I 24 38 23 40 25 42",
+            "grid 21 36 .II./IFFI/IGGI/.II.",
+            "dot d 46 44"
+          ]
+        }
+      },
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              1,
+              0
+            ],
+            [
+              11,
+              0,
+              1,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              0,
+              0,
+              -2
+            ],
+            [
+              3,
+              0,
+              0,
+              -2
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              -1
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              0,
+              0,
+              -1
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              -1
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              39,
+              49,
+              4
+            ],
+            [
+              2,
+              40,
+              49,
+              8
+            ],
+            [
+              3,
+              40,
+              49,
+              13
+            ],
+            [
+              4,
+              40,
+              48,
+              16
+            ],
+            [
+              5,
+              40,
+              48,
+              18
+            ],
+            [
+              6,
+              39,
+              49,
+              18
+            ],
+            [
+              7,
+              39,
+              49,
+              17
+            ],
+            [
+              8,
+              40,
+              48,
+              17
+            ],
+            [
+              9,
+              40,
+              48,
+              14
+            ],
+            [
+              10,
+              40,
+              49,
+              8
+            ],
+            [
+              11,
+              39,
+              49,
+              3
+            ],
+            [
+              12,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              22,
+              47
+            ],
+            [
+              2,
+              21,
+              44
+            ],
+            [
+              3,
+              21,
+              40
+            ],
+            [
+              4,
+              22,
+              37
+            ],
+            [
+              5,
+              22,
+              36
+            ],
+            [
+              6,
+              23,
+              35
+            ],
+            [
+              7,
+              23,
+              35
+            ],
+            [
+              8,
+              22,
+              36
+            ],
+            [
+              9,
+              22,
+              37
+            ],
+            [
+              10,
+              21,
+              41
+            ],
+            [
+              11,
+              22,
+              46
+            ],
+            [
+              12,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 12,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 12,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "breath": {
+      "durations": [
+        280,
+        190,
+        240,
+        240,
+        110,
+        80,
+        110,
+        230,
+        230,
+        260,
+        260,
+        210
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "head": {
+          "4": [
+            "dot H 36 30"
+          ],
+          "5": [
+            "dot L 37 30"
+          ],
+          "6": [
+            "dot H 36 30"
+          ]
+        }
+      },
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              2
+            ],
+            [
+              2,
+              0,
+              -1,
+              1
+            ],
+            [
+              3,
+              0,
+              -1,
+              2
+            ],
+            [
+              4,
+              0,
+              -1,
+              2
+            ],
+            [
+              5,
+              0,
+              -1,
+              2
+            ],
+            [
+              6,
+              0,
+              -1,
+              1
+            ],
+            [
+              7,
+              0,
+              -1,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              -1
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              0,
+              2
+            ],
+            [
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              0,
+              0,
+              -1
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              1
+            ],
+            [
+              8,
+              0,
+              -1,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              1,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              38,
+              48,
+              3
+            ],
+            [
+              2,
+              38,
+              47,
+              3
+            ],
+            [
+              3,
+              38,
+              47,
+              5
+            ],
+            [
+              4,
+              38,
+              46,
+              6
+            ],
+            [
+              5,
+              38,
+              46,
+              6
+            ],
+            [
+              6,
+              38,
+              47,
+              3
+            ],
+            [
+              7,
+              38,
+              47,
+              2
+            ],
+            [
+              8,
+              38,
+              48,
+              2
+            ],
+            [
+              9,
+              38,
+              48,
+              -3
+            ],
+            [
+              10,
+              38,
+              48,
+              -2
+            ],
+            [
+              11,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              25,
+              48
+            ],
+            [
+              2,
+              25,
+              47
+            ],
+            [
+              3,
+              25,
+              47
+            ],
+            [
+              4,
+              25,
+              47
+            ],
+            [
+              5,
+              25,
+              47
+            ],
+            [
+              6,
+              25,
+              47
+            ],
+            [
+              7,
+              25,
+              47
+            ],
+            [
+              8,
+              25,
+              48
+            ],
+            [
+              9,
+              25,
+              48
+            ],
+            [
+              10,
+              25,
+              48
+            ],
+            [
+              11,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 11,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 11,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "look": {
+      "durations": [
+        140,
+        80,
+        90,
+        110,
+        190,
+        370,
+        180,
+        140,
+        110,
+        100,
+        100,
+        180
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "head": {
+          "2": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "6": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "7": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ],
+          "8": [
+            "box - 0 0 64 64",
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 20 28 .........IIIIII........./.......IIUUUUUTII......./......ITUAUUUUUUTI....../.....ITUUUUUgUTTTTI...../.....ISMMHHMMMSSSCI...../....IITSSSSSSSCCTTII..../..IITUUAAAAUUUUUggTII.../.ITUAAUUUUUUUgUUUUTTTII./IUUUUUTUTTTTTTTTTTTTiiTI/.IIIIIIIIIIIIIIIIIIIIII.",
+            "grid 34 29 .....b../...bHb../.bHHb.../bHLHb.../.bHb..../..b.....",
+            "grid 34 32 .II./IUXI/.TI."
+          ]
+        }
+      },
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              -2
+            ],
+            [
+              3,
+              0,
+              0,
+              -3
+            ],
+            [
+              4,
+              0,
+              0,
+              -3
+            ],
+            [
+              5,
+              0,
+              0,
+              -4
+            ],
+            [
+              6,
+              0,
+              0,
+              -3
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ],
+            [
+              8,
+              0,
+              0,
+              -4
+            ],
+            [
+              9,
+              0,
+              0,
+              -2
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              -1,
+              0,
+              -2
+            ],
+            [
+              3,
+              -1,
+              0,
+              -3
+            ],
+            [
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              0,
+              -1,
+              4
+            ],
+            [
+              6,
+              0,
+              -1,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              1,
+              0
+            ],
+            [
+              9,
+              -1,
+              0,
+              -1
+            ],
+            [
+              10,
+              0,
+              0,
+              2
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              38,
+              48,
+              0
+            ],
+            [
+              2,
+              38,
+              47,
+              0
+            ],
+            [
+              3,
+              37,
+              47,
+              -4
+            ],
+            [
+              4,
+              37,
+              46,
+              -6
+            ],
+            [
+              5,
+              37,
+              46,
+              -8
+            ],
+            [
+              6,
+              38,
+              46,
+              -5
+            ],
+            [
+              7,
+              38,
+              47,
+              -4
+            ],
+            [
+              8,
+              38,
+              47,
+              -3
+            ],
+            [
+              9,
+              38,
+              48,
+              2
+            ],
+            [
+              10,
+              38,
+              48,
+              4
+            ],
+            [
+              11,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              25,
+              48
+            ],
+            [
+              2,
+              25,
+              48
+            ],
+            [
+              3,
+              25,
+              47
+            ],
+            [
+              4,
+              25,
+              47
+            ],
+            [
+              5,
+              25,
+              46
+            ],
+            [
+              6,
+              25,
+              47
+            ],
+            [
+              7,
+              25,
+              47
+            ],
+            [
+              8,
+              25,
+              47
+            ],
+            [
+              9,
+              25,
+              48
+            ],
+            [
+              10,
+              25,
+              48
+            ],
+            [
+              11,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 11,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 11,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "shift": {
+      "durations": [
+        210,
+        130,
+        120,
+        140,
+        150,
+        180,
+        440,
+        210,
+        140,
+        140,
+        170,
+        140
+      ],
+      "tracks": {},
+      "cels": {},
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              1,
+              1,
+              0
+            ],
+            [
+              4,
+              1,
+              1,
+              0
+            ],
+            [
+              5,
+              1,
+              0,
+              0
+            ],
+            [
+              6,
+              1,
+              0,
+              0
+            ],
+            [
+              7,
+              1,
+              0,
+              0
+            ],
+            [
+              8,
+              1,
+              1,
+              0
+            ],
+            [
+              9,
+              0,
+              1,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              2
+            ],
+            [
+              4,
+              0,
+              0,
+              3
+            ],
+            [
+              5,
+              0,
+              0,
+              3
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3
+            ],
+            [
+              8,
+              0,
+              0,
+              3
+            ],
+            [
+              9,
+              0,
+              0,
+              -1
+            ],
+            [
+              10,
+              0,
+              0,
+              -2
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              0,
+              3
+            ],
+            [
+              3,
+              0,
+              0,
+              1
+            ],
+            [
+              4,
+              0,
+              0,
+              -1
+            ],
+            [
+              5,
+              0,
+              0,
+              -3
+            ],
+            [
+              6,
+              0,
+              0,
+              -4
+            ],
+            [
+              7,
+              0,
+              0,
+              -2
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              3
+            ],
+            [
+              10,
+              0,
+              0,
+              -2
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              38,
+              47,
+              4
+            ],
+            [
+              2,
+              38,
+              47,
+              7
+            ],
+            [
+              3,
+              39,
+              47,
+              10
+            ],
+            [
+              4,
+              39,
+              46,
+              12
+            ],
+            [
+              5,
+              38,
+              45,
+              14
+            ],
+            [
+              6,
+              38,
+              45,
+              16
+            ],
+            [
+              7,
+              39,
+              46,
+              9
+            ],
+            [
+              8,
+              39,
+              47,
+              3
+            ],
+            [
+              9,
+              38,
+              48,
+              -3
+            ],
+            [
+              10,
+              38,
+              48,
+              -5
+            ],
+            [
+              11,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              25,
+              47
+            ],
+            [
+              2,
+              26,
+              47
+            ],
+            [
+              3,
+              28,
+              47
+            ],
+            [
+              4,
+              29,
+              47
+            ],
+            [
+              5,
+              29,
+              46
+            ],
+            [
+              6,
+              29,
+              46
+            ],
+            [
+              7,
+              29,
+              46
+            ],
+            [
+              8,
+              28,
+              47
+            ],
+            [
+              9,
+              26,
+              47
+            ],
+            [
+              10,
+              25,
+              48
+            ],
+            [
+              11,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 11,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 11,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "attack2": {
+      "durations": [
+        70,
+        80,
+        70,
+        80,
+        100,
+        80,
+        40,
+        40,
+        60,
+        60,
+        60,
+        80,
+        90,
+        90,
+        110,
+        110
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "fx": {
+          "4": [
+            "line h 50 52 52 52",
+            "dot A 50 52",
+            "line h 49 52 50 53",
+            "dot A 49 52",
+            "line h 49 53 49 54",
+            "dot A 49 53",
+            "line h 49 52 48 53",
+            "dot A 49 52",
+            "line h 48 52 46 52",
+            "dot A 48 52",
+            "line h 49 52 48 51",
+            "dot A 49 52",
+            "line h 49 51 49 50",
+            "dot A 49 51",
+            "line h 49 52 50 51",
+            "dot A 49 52"
+          ],
+          "5": [
+            "line h 51 52 55 52",
+            "dot A 51 52",
+            "line h 50 53 52 54",
+            "dot A 50 53",
+            "line h 49 54 49 56",
+            "dot A 49 54",
+            "line h 48 53 46 54",
+            "dot A 48 53",
+            "line h 47 52 43 52",
+            "dot A 47 52",
+            "line h 48 51 46 50",
+            "dot A 48 51",
+            "line h 49 50 49 48",
+            "dot A 49 50",
+            "line h 50 51 52 50",
+            "dot A 50 51",
+            "grid 47 50 .III./IaWWI/IYhaI/.YII."
+          ],
+          "6": [
+            "line Z 53 52 56 52",
+            "dot A 53 52",
+            "line Z 51 54 53 55",
+            "dot A 51 54",
+            "line Z 49 55 49 57",
+            "dot A 49 55",
+            "line Z 47 54 45 55",
+            "dot A 47 54",
+            "line Z 45 52 42 52",
+            "dot A 45 52",
+            "line Z 47 50 45 49",
+            "dot A 47 50",
+            "line Z 49 49 49 47",
+            "dot A 49 49",
+            "line Z 51 50 53 49",
+            "dot A 51 50",
+            "line Y 49 52 49 52 51 47",
+            "line g 49 53 51 48",
+            "line A 49 54 51 49",
+            "line Z 49 52 43 40",
+            "dot g 45 43 46 38",
+            "grid 41 38 ..II./.IhWI/IaWiI/.IYI.",
+            "grid 49 45 ..II./.IhWI/IaWiI/.IYI."
+          ],
+          "7": [
+            "line Z 55 52 57 52",
+            "line Z 52 55 53 55",
+            "line Z 49 57 49 58",
+            "line Z 46 55 45 55",
+            "line Z 43 52 41 52",
+            "line Z 46 49 45 49",
+            "line Z 49 47 49 46",
+            "line Z 52 49 53 49",
+            "line Y 49 52 51 47 51 40",
+            "line g 51 48 51 41",
+            "line A 51 49 51 42",
+            "line Z 43 40 37 30",
+            "dot g 39 33 40 28",
+            "grid 35 28 .III./IhhWI/IWaaI/..II.",
+            "line Z 51 47 50 34",
+            "dot g 52 37 53 32",
+            "grid 48 32 .III./IhhWI/IWaaI/..II.",
+            "grid 49 38 .III./IhhWI/IWaaI/..II."
+          ],
+          "8": [
+            "line Y 51 47 51 40 46 30",
+            "line g 51 41 46 31",
+            "line A 51 42 46 32",
+            "line Z 37 30 32 23",
+            "dot g 34 26 35 21",
+            "grid 30 21 .III./IaWWI/IYhaI/.YII.",
+            "line Z 50 34 48 23",
+            "dot g 50 26 51 21",
+            "grid 46 21 .III./IaWWI/IYhaI/.YII.",
+            "line Z 51 40 52 28",
+            "dot g 54 31 55 26",
+            "grid 50 26 .III./IaWWI/IYhaI/.YII."
+          ],
+          "9": [
+            "line Z 32 23 26 21",
+            "dot g 28 24 29 19",
+            "grid 24 19 ..II./.IhWI/IaWiI/.IYI.",
+            "line Z 48 23 47 16",
+            "dot g 49 19 50 14",
+            "grid 45 14 ..II./.IhWI/IaWiI/.IYI.",
+            "line Z 52 28 53 20",
+            "dot g 55 23 56 18",
+            "grid 51 18 ..II./.IhWI/IaWiI/.IYI."
+          ],
+          "10": [
+            "line Z 26 21 20 19",
+            "dot g 22 22 23 17",
+            "grid 19 18 .X./XXX/.X.",
+            "line Z 47 16 45 13",
+            "dot g 47 16 48 11",
+            "grid 43 11 .III./IhhWI/IWaaI/..II.",
+            "line Z 53 20 53 16",
+            "dot g 55 19 56 14",
+            "grid 51 14 .III./IhhWI/IWaaI/..II."
+          ],
+          "11": [
+            "line Z 45 13 44 12",
+            "dot g 46 15 47 10",
+            "grid 43 11 .X./XXX/.X.",
+            "line Z 53 16 54 16",
+            "dot g 56 19 57 14",
+            "grid 52 14 .III./IaWWI/IYhaI/.YII."
+          ],
+          "12": [
+            "line Z 54 16 55 20",
+            "dot g 57 23 58 18",
+            "grid 54 19 .X./XXX/.X."
+          ]
+        }
+      },
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              2,
+              0
+            ],
+            [
+              3,
+              0,
+              2,
+              0
+            ],
+            [
+              4,
+              1,
+              2,
+              0
+            ],
+            [
+              5,
+              1,
+              2,
+              0
+            ],
+            [
+              6,
+              1,
+              1,
+              0
+            ],
+            [
+              7,
+              1,
+              1,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              -1,
+              1,
+              0
+            ],
+            [
+              11,
+              0,
+              1,
+              0
+            ],
+            [
+              12,
+              0,
+              1,
+              0
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              2
+            ],
+            [
+              4,
+              0,
+              0,
+              7
+            ],
+            [
+              5,
+              0,
+              0,
+              7
+            ],
+            [
+              6,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              0,
+              0,
+              7
+            ],
+            [
+              8,
+              0,
+              0,
+              1
+            ],
+            [
+              9,
+              0,
+              0,
+              -2
+            ],
+            [
+              10,
+              0,
+              0,
+              -5
+            ],
+            [
+              11,
+              0,
+              0,
+              -4
+            ],
+            [
+              12,
+              0,
+              0,
+              -4
+            ],
+            [
+              13,
+              0,
+              0,
+              -2
+            ],
+            [
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              -1
+            ],
+            [
+              4,
+              0,
+              0,
+              -3
+            ],
+            [
+              5,
+              0,
+              0,
+              -3
+            ],
+            [
+              6,
+              0,
+              0,
+              -3
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              1
+            ],
+            [
+              10,
+              0,
+              0,
+              2
+            ],
+            [
+              11,
+              0,
+              0,
+              2
+            ],
+            [
+              12,
+              0,
+              0,
+              2
+            ],
+            [
+              13,
+              0,
+              0,
+              1
+            ],
+            [
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ],
+          "mantle": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              4
+            ],
+            [
+              2,
+              0,
+              0,
+              -4
+            ],
+            [
+              3,
+              0,
+              0,
+              -3
+            ],
+            [
+              4,
+              0,
+              0,
+              -6
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              -1
+            ],
+            [
+              8,
+              0,
+              0,
+              8
+            ],
+            [
+              9,
+              0,
+              0,
+              4
+            ],
+            [
+              10,
+              0,
+              0,
+              4
+            ],
+            [
+              11,
+              0,
+              0,
+              -1
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              0,
+              0,
+              -3
+            ],
+            [
+              14,
+              0,
+              0,
+              -3
+            ],
+            [
+              15,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              39,
+              48,
+              24
+            ],
+            [
+              2,
+              40,
+              48,
+              63
+            ],
+            [
+              3,
+              41,
+              47,
+              102
+            ],
+            [
+              4,
+              41,
+              49,
+              90
+            ],
+            [
+              5,
+              41,
+              49,
+              87
+            ],
+            [
+              6,
+              43,
+              44,
+              90
+            ],
+            [
+              7,
+              43,
+              42,
+              53
+            ],
+            [
+              8,
+              40,
+              36,
+              24
+            ],
+            [
+              9,
+              38,
+              36,
+              0
+            ],
+            [
+              10,
+              36,
+              36,
+              -23
+            ],
+            [
+              11,
+              40,
+              39,
+              -14
+            ],
+            [
+              12,
+              42,
+              41,
+              -5
+            ],
+            [
+              13,
+              41,
+              43,
+              0
+            ],
+            [
+              14,
+              40,
+              46,
+              6
+            ],
+            [
+              15,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              24,
+              48
+            ],
+            [
+              2,
+              23,
+              49
+            ],
+            [
+              3,
+              23,
+              49
+            ],
+            [
+              4,
+              22,
+              46
+            ],
+            [
+              5,
+              22,
+              45
+            ],
+            [
+              6,
+              22,
+              43
+            ],
+            [
+              7,
+              23,
+              46
+            ],
+            [
+              8,
+              23,
+              48
+            ],
+            [
+              9,
+              24,
+              48
+            ],
+            [
+              10,
+              24,
+              49
+            ],
+            [
+              11,
+              25,
+              49
+            ],
+            [
+              12,
+              25,
+              48
+            ],
+            [
+              13,
+              25,
+              47
+            ],
+            [
+              14,
+              25,
+              47
+            ],
+            [
+              15,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 15,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 15,
+              "x": 27
+            }
+          ]
+        }
+      }
+    },
+    "attack3": {
+      "durations": [
+        80,
+        60,
+        70,
+        90,
+        80,
+        120,
+        60,
+        40,
+        50,
+        60,
+        60,
+        70,
+        60,
+        80,
+        50,
+        70,
+        90,
+        100,
+        90,
+        120,
+        110
+      ],
+      "tracks": {},
+      "cels": {},
+      "ground": {
+        "y": 55,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "pelvis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              1,
+              0
+            ],
+            [
+              3,
+              1,
+              1,
+              0
+            ],
+            [
+              4,
+              1,
+              2,
+              0
+            ],
+            [
+              5,
+              1,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              -1,
+              1,
+              0
+            ],
+            [
+              8,
+              -1,
+              1,
+              0
+            ],
+            [
+              9,
+              -1,
+              1,
+              0
+            ],
+            [
+              10,
+              -1,
+              1,
+              0
+            ],
+            [
+              11,
+              0,
+              1,
+              0
+            ],
+            [
+              12,
+              0,
+              1,
+              0
+            ],
+            [
+              13,
+              1,
+              2,
+              0
+            ],
+            [
+              14,
+              1,
+              2,
+              0
+            ],
+            [
+              15,
+              1,
+              2,
+              0
+            ],
+            [
+              16,
+              1,
+              2,
+              0
+            ],
+            [
+              17,
+              0,
+              2,
+              0
+            ],
+            [
+              18,
+              0,
+              1,
+              0
+            ],
+            [
+              19,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ]
+          ],
+          "spine": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              2
+            ],
+            [
+              2,
+              0,
+              0,
+              4
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              6
+            ],
+            [
+              5,
+              0,
+              0,
+              6
+            ],
+            [
+              6,
+              0,
+              0,
+              3
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ],
+            [
+              8,
+              0,
+              0,
+              -3
+            ],
+            [
+              9,
+              0,
+              0,
+              -4
+            ],
+            [
+              10,
+              0,
+              0,
+              -5
+            ],
+            [
+              11,
+              0,
+              0,
+              -2
+            ],
+            [
+              12,
+              0,
+              0,
+              2
+            ],
+            [
+              13,
+              0,
+              0,
+              12
+            ],
+            [
+              14,
+              0,
+              0,
+              14
+            ],
+            [
+              15,
+              0,
+              0,
+              10
+            ],
+            [
+              16,
+              0,
+              0,
+              7
+            ],
+            [
+              17,
+              0,
+              0,
+              4
+            ],
+            [
+              18,
+              0,
+              0,
+              2
+            ],
+            [
+              19,
+              0,
+              0,
+              1
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ]
+          ],
+          "neck": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              0,
+              0,
+              -2
+            ],
+            [
+              3,
+              0,
+              0,
+              -2
+            ],
+            [
+              4,
+              0,
+              0,
+              -3
+            ],
+            [
+              5,
+              0,
+              0,
+              -3
+            ],
+            [
+              6,
+              0,
+              0,
+              -1
+            ],
+            [
+              7,
+              0,
+              0,
+              1
+            ],
+            [
+              8,
+              0,
+              0,
+              1
+            ],
+            [
+              9,
+              0,
+              0,
+              2
+            ],
+            [
+              10,
+              0,
+              0,
+              2
+            ],
+            [
+              11,
+              0,
+              0,
+              1
+            ],
+            [
+              12,
+              0,
+              0,
+              -1
+            ],
+            [
+              13,
+              0,
+              0,
+              -6
+            ],
+            [
+              14,
+              0,
+              0,
+              -7
+            ],
+            [
+              15,
+              0,
+              0,
+              -5
+            ],
+            [
+              16,
+              0,
+              0,
+              -3
+            ],
+            [
+              17,
+              0,
+              0,
+              -2
+            ],
+            [
+              18,
+              0,
+              0,
+              -1
+            ],
+            [
+              19,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ]
+          ],
+          "near_hip": [
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "far_hip": [
+            [
+              0,
+              -2,
+              0,
+              0
+            ]
+          ],
+          "mantle": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -3
+            ],
+            [
+              3,
+              0,
+              0,
+              -1
+            ],
+            [
+              4,
+              0,
+              0,
+              -1
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              8
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              1
+            ],
+            [
+              10,
+              0,
+              0,
+              1
+            ],
+            [
+              11,
+              0,
+              0,
+              -4
+            ],
+            [
+              12,
+              0,
+              0,
+              -5
+            ],
+            [
+              13,
+              0,
+              0,
+              -13
+            ],
+            [
+              14,
+              0,
+              0,
+              -3
+            ],
+            [
+              15,
+              0,
+              0,
+              5
+            ],
+            [
+              16,
+              0,
+              0,
+              4
+            ],
+            [
+              17,
+              0,
+              0,
+              4
+            ],
+            [
+              18,
+              0,
+              0,
+              3
+            ],
+            [
+              19,
+              0,
+              0,
+              1
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "ik": {
+          "near_arm": [
+            [
+              0,
+              38,
+              48,
+              0
+            ],
+            [
+              1,
+              39,
+              48,
+              3
+            ],
+            [
+              2,
+              41,
+              48,
+              6
+            ],
+            [
+              3,
+              42,
+              47,
+              11
+            ],
+            [
+              4,
+              42,
+              47,
+              15
+            ],
+            [
+              5,
+              42,
+              46,
+              20
+            ],
+            [
+              6,
+              41,
+              46,
+              20
+            ],
+            [
+              7,
+              40,
+              47,
+              12
+            ],
+            [
+              8,
+              40,
+              47,
+              8
+            ],
+            [
+              9,
+              40,
+              47,
+              8
+            ],
+            [
+              10,
+              40,
+              47,
+              9
+            ],
+            [
+              11,
+              40,
+              47,
+              8
+            ],
+            [
+              12,
+              40,
+              47,
+              6
+            ],
+            [
+              13,
+              42,
+              46,
+              25
+            ],
+            [
+              14,
+              43,
+              45,
+              27
+            ],
+            [
+              15,
+              43,
+              47,
+              18
+            ],
+            [
+              16,
+              42,
+              48,
+              10
+            ],
+            [
+              17,
+              40,
+              48,
+              8
+            ],
+            [
+              18,
+              39,
+              48,
+              5
+            ],
+            [
+              19,
+              38,
+              48,
+              2
+            ],
+            [
+              20,
+              38,
+              48,
+              0
+            ]
+          ],
+          "far_arm": [
+            [
+              0,
+              25,
+              48
+            ],
+            [
+              1,
+              26,
+              48
+            ],
+            [
+              2,
+              28,
+              49
+            ],
+            [
+              3,
+              24,
+              47
+            ],
+            [
+              4,
+              23,
+              42
+            ],
+            [
+              5,
+              23,
+              38
+            ],
+            [
+              6,
+              21,
+              41
+            ],
+            [
+              7,
+              19,
+              41
+            ],
+            [
+              8,
+              20,
+              47
+            ],
+            [
+              9,
+              21,
+              47
+            ],
+            [
+              10,
+              22,
+              48
+            ],
+            [
+              11,
+              23,
+              47
+            ],
+            [
+              12,
+              24,
+              46
+            ],
+            [
+              13,
+              24,
+              41
+            ],
+            [
+              14,
+              24,
+              40
+            ],
+            [
+              15,
+              24,
+              42
+            ],
+            [
+              16,
+              24,
+              44
+            ],
+            [
+              17,
+              24,
+              46
+            ],
+            [
+              18,
+              25,
+              47
+            ],
+            [
+              19,
+              25,
+              47
+            ],
+            [
+              20,
+              25,
+              48
+            ]
+          ]
+        },
+        "locks": {
+          "near_leg": [
+            {
+              "start": 0,
+              "end": 20,
+              "x": 36
+            }
+          ],
+          "far_leg": [
+            {
+              "start": 0,
+              "end": 20,
+              "x": 27
+            }
+          ]
+        }
+      },
+      "layerCels": {
+        "fx": {
+          "2": [
+            "grid 26 44 .III./IhhWI/IWaaI/..II."
+          ],
+          "3": [
+            "grid 19 38 ..IIIIII../.IWHHHHWI./IWTYYZZYWI/IWaaWWWWaI/IiYTYZTZYI/IiYeAeeAYI/IiYeeAeeYI/IiYeAeZAYI/IWaaWWWWaI/IYYTYZTYhI/..IaaaWWI./...IIIII..",
+            "line I 24 38 25 36 27 36",
+            "grid 25 32 ..U../..U../.UXU./UXXXU/.UXU./..U../..U.."
+          ],
+          "4": [
+            "grid 18 33 ..IIIIII../.IWHHHHWI./IWYZZYYTWI/IaWWWWaaWI/IYZTZYTYiI/IYAeeAeYiI/IYeeAeeYiI/IYAZeAeYiI/IaWWWWaaWI/IhYTZYTYYI/.IWWaaaI../..IIIII...",
+            "line I 23 33 24 31 26 31",
+            "grid 25 29 .U./UXU/.U."
+          ],
+          "5": [
+            "grid 18 29 ..IIIIII../.IWHHHHWI./IWTYYZZYWI/IWaaWWWWaI/IiYTYZTZYI/IiYeAeeAYI/IiYeeAeeYI/IiYeAeZAYI/IWaaWWWWaI/IYYTYZTYhI/..IaaaWWI./...IIIII..",
+            "line I 23 29 24 27 26 27",
+            "grid 25 25 .U./UXU/.U."
+          ],
+          "6": [
+            "grid 16 32 ..IIIIII../.IWHHHHWI./IWYZZYYTWI/IaWWWWaaWI/IYZTZYTYiI/IYAeeAeYiI/IYeeAeeYiI/IYAZeAeYiI/IaWWWWaaWI/IhYTZYTYYI/.IWWaaaI../..IIIII...",
+            "line I 21 32 22 30 24 30",
+            "grid 22 26 ..U../..U../.UXU./UXXXU/.UXU./..U../..U.."
+          ],
+          "7": [
+            "grid 15 27 ..IIIIII../.IWHHHHWI./IWTYYZZYWI/IWaaWWWWaI/IiYTYZTZYI/IiYeAeeAYI/IiYeeAeeYI/IiYeAeZAYI/IWaaWWWWaI/IYYTYZTYhI/..IaaaWWI./...IIIII..",
+            "line I 20 27 21 25 23 25",
+            "grid 22 23 .U./UXU/.U.",
+            "dot A 26 26 27 30"
+          ],
+          "8": [
+            "grid 15 20 ..IIIIII../.IWHHHHWI./IWYZZYYTWI/IaWWWWaaWI/IYZTZYTYiI/IYAeeAeYiI/IYeeAeeYiI/IYAZeAeYiI/IaWWWWaaWI/IhYTZYTYYI/.IWWaaaI../..IIIII...",
+            "line I 20 20 21 18 23 18",
+            "grid 22 16 .U./UXU/.U.",
+            "dot A 26 19 27 23"
+          ],
+          "9": [
+            "grid 15 16 ..IIIIII../.IWHHHHWI./IWTYYZZYWI/IWaaWWWWaI/IiYTYZTZYI/IiYeAeeAYI/IiYeeAeeYI/IiYeAeZAYI/IWaaWWWWaI/IYYTYZTYhI/..IaaaWWI./...IIIII..",
+            "line I 20 16 21 14 23 14",
+            "grid 21 10 ..U../..U../.UXU./UXXXU/.UXU./..U../..U..",
+            "dot A 26 15 27 19"
+          ],
+          "10": [
+            "grid 14 17 ..IIIIII../.IWHHHHWI./IWYZZYYTWI/IaWWWWaaWI/IYZTZYTYiI/IYAeeAeYiI/IYeeAeeYiI/IYAZeAeYiI/IaWWWWaaWI/IhYTZYTYYI/.IWWaaaI../..IIIII...",
+            "line I 19 17 20 15 22 15",
+            "grid 21 13 .U./UXU/.U.",
+            "dot A 25 16 26 20"
+          ],
+          "11": [
+            "grid 13 21 ..IIIIII../.IWHHHHWI./IWTYYZZYWI/IWaaWWWWaI/IiYTYZTZYI/IiYeAeeAYI/IiYeeAeeYI/IiYeAeZAYI/IWaaWWWWaI/IYYTYZTYhI/..IaaaWWI./...IIIII..",
+            "line I 18 21 19 19 21 19",
+            "grid 20 17 .U./UXU/.U.",
+            "dot A 24 20 25 24"
+          ],
+          "12": [
+            "grid 13 26 ..IIIIII../.IWHHHHWI./IWYZZYYTWI/IaWWWWaaWI/IYZTZYTYiI/IYAeeAeYiI/IYeeAeeYiI/IYAZeAeYiI/IaWWWWaaWI/IhYTZYTYYI/.IWWaaaI../..IIIII...",
+            "line I 18 26 19 24 21 24",
+            "grid 19 20 ..U../..U../.UXU./UXXXU/.UXU./..U../..U.."
+          ],
+          "13": [
+            "line e 19 32 22 33",
+            "dot X 19 32",
+            "line e 19 33 20 34",
+            "dot X 19 33",
+            "line e 18 33 19 36",
+            "dot X 18 33",
+            "line e 18 33 17 35",
+            "dot X 18 33",
+            "line e 17 33 15 35",
+            "dot X 17 33",
+            "line e 17 32 15 33",
+            "dot X 17 32",
+            "line e 17 32 13 31",
+            "dot X 17 32",
+            "line e 17 32 15 30",
+            "dot X 17 32",
+            "line e 18 31 16 29",
+            "dot X 18 31",
+            "line e 18 31 18 29",
+            "dot X 18 31",
+            "line e 19 31 20 29",
+            "dot X 19 31",
+            "line e 19 32 21 30",
+            "dot X 19 32",
+            "line e 19 32 23 32",
+            "dot X 19 32",
+            "grid 17 29 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 13 31 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 16 26 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 16 32 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 13 27 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee.."
+          ],
+          "14": [
+            "line e 21 33 26 35",
+            "dot X 21 33",
+            "line e 19 33 22 36",
+            "dot X 19 33",
+            "line e 19 34 20 39",
+            "dot X 19 34",
+            "line e 17 34 16 37",
+            "dot X 17 34",
+            "line e 16 34 12 37",
+            "dot X 16 34",
+            "line e 16 33 11 34",
+            "dot X 16 33",
+            "line e 15 32 9 31",
+            "dot X 15 32",
+            "line e 16 31 12 29",
+            "dot X 16 31",
+            "line e 17 30 14 25",
+            "dot X 17 30",
+            "line e 18 30 18 26",
+            "dot X 18 30",
+            "line e 20 30 23 26",
+            "dot X 20 30",
+            "line e 20 31 24 29",
+            "dot X 20 31",
+            "line e 21 32 27 31",
+            "dot X 21 32",
+            "grid 19 30 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 11 31 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 17 26 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 15 33 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 12 26 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 16 29 ..A../..A../.AXA./AXXXA/.AXA./..A../..A.."
+          ],
+          "15": [
+            "line U 24 34 28 35",
+            "dot X 24 34",
+            "line U 21 35 23 37",
+            "dot X 21 35",
+            "line U 19 37 20 41",
+            "dot X 19 37",
+            "line U 17 36 16 38",
+            "dot X 17 36",
+            "line U 13 36 10 38",
+            "dot X 13 36",
+            "line U 13 33 10 34",
+            "dot X 13 33",
+            "line U 11 31 7 31",
+            "dot X 11 31",
+            "line U 14 30 11 28",
+            "dot X 14 30",
+            "line U 15 27 13 24",
+            "dot X 15 27",
+            "line U 18 28 18 25",
+            "dot X 18 28",
+            "line U 21 27 24 24",
+            "dot X 21 27",
+            "line U 22 30 25 28",
+            "dot X 22 30",
+            "line U 25 32 29 31",
+            "dot X 25 32",
+            "grid 20 29 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 9 28 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 19 23 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 14 32 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 12 23 ..eee../.eUUUe./eUAXAUe/eUXXXUe/.eUAAUe/.eeUUe./...ee..",
+            "grid 16 29 ..A../..A../.AXA./AXXXA/.AXA./..A../..A.."
+          ],
+          "16": [
+            "line U 27 35 30 36",
+            "line U 23 37 24 38",
+            "line U 20 40 21 42",
+            "line U 16 38 15 39",
+            "line U 11 38 9 39",
+            "line U 11 34 9 34",
+            "line U 8 31 5 30",
+            "line U 12 28 10 27",
+            "line U 14 25 12 23",
+            "line U 18 26 18 24",
+            "line U 23 25 24 23",
+            "line U 24 29 26 28",
+            "line U 28 31 31 31",
+            "grid 22 30 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 8 26 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 23 23 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 13 32 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 14 20 .WWW./WXWWa/WWaaa/.aaa."
+          ],
+          "17": [
+            "dot e 30 36",
+            "dot e 24 38",
+            "dot e 21 42",
+            "dot e 15 39",
+            "dot e 9 40",
+            "dot e 9 34",
+            "dot e 5 30",
+            "dot e 10 27",
+            "dot e 12 23",
+            "dot e 18 24",
+            "dot e 24 23",
+            "dot e 26 28",
+            "dot e 31 31",
+            "grid 22 29 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 7 22 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 24 21 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 11 30 .WWW./WXWWa/WWaaa/.aaa.",
+            "grid 15 17 .WWW./WXWWa/WWaaa/.aaa."
+          ],
+          "18": [
+            "dot W 22 31 20 30",
+            "dot W 10 20 8 19",
+            "dot W 27 23 25 22",
+            "dot W 12 30 10 29",
+            "dot W 19 16 17 15"
+          ]
+        }
+      }
+    }
+  }
+}

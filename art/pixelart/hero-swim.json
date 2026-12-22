@@ -4,9 +4,73 @@
   "width": 32,
   "height": 32,
   "palette": {
-    "I": "20202b"
+    "I": "201934",
+    "K": "342037",
+    "B": "654144",
+    "N": "af6147",
+    "Y": "e98142",
+    "W": "ffc56c",
+    "X": "fff1a6",
+    "Z": "fdf6e4",
+    "q": "fffefa",
+    "D": "771e47",
+    "P": "b82353",
+    "p": "ec3d67",
+    "R": "ff7182",
+    "r": "ffb1a5",
+    "s": "ffe3c4",
+    "S": "0e3939",
+    "g": "146851",
+    "u": "28a756",
+    "v": "82d84b",
+    "h": "e5fc76",
+    "F": "99bfbc",
+    "f": "cedcc5",
+    "e": "fff8d8",
+    "m": "f7886b",
+    "A": "126177",
+    "t": "2bb9a5",
+    "i": "37537a",
+    "b": "85d3e2",
+    "d": "dffff4"
   },
-  "layers": [],
+  "layers": [
+    {
+      "name": "roots",
+      "ops": [
+        "grid 7 22 ..III/..IB./..BI./.BB../III.."
+      ]
+    },
+    {
+      "name": "clay",
+      "ops": [
+        "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+        "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+        "grid 14 21 .II./IXWI/IWYI/.II.",
+        "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+      ]
+    },
+    {
+      "name": "blossom",
+      "ops": [
+        "grid 8 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+        "grid 12 18 II/KI/II",
+        "grid 19 18 II/KI/II",
+        "box m 10 21 2 1",
+        "box m 20 21 2 1",
+        "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+        "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+        "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+        "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+      ]
+    },
+    {
+      "name": "hands",
+      "ops": [
+        "grid 20 22 III../INI../IINII/.INBB/.IIII"
+      ]
+    }
+  ],
   "animations": {
     "base": {
       "durations": [
@@ -21,26 +85,43 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 22 ..III/..IB./..BI./.BB../III.."
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 18 II/KI/II",
+            "grid 19 18 II/KI/II",
+            "box m 10 21 2 1",
+            "box m 20 21 2 1",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 22 III../INI../IINII/.INBB/.IIII"
+          ]
         }
-      ]
+      }
     },
     "swim_front": {
       "durations": [
@@ -53,26 +134,178 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "swim_front",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 22 ..I.III/.BBIIB./IIIBB../..I...."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 6 22 ...III/...IB./...BI./..IB../..B.../.BB.../III..."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 9 22 III./IBI./IBI./IBII/IIBB/.III"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 18 ..I../.BB../IBII./IIBI./.IBII/.IIB./..I.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 4 20 ..I...../.BBI..../IIBIIIII/.IIBBBB./..IIII.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 6 22 ...III/...IB./..IB../.BB.../III..."
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "swim_front",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 14 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "swim_front",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 14 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 17 II/KI/II",
+            "grid 19 17 II/KI/II",
+            "box m 10 20 2 1",
+            "box m 20 20 2 1",
+            "grid 6 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 18 II/KI/II",
+            "grid 19 18 II/KI/II",
+            "box m 10 21 2 1",
+            "box m 20 21 2 1",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 16 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 19 II/KI/II",
+            "grid 19 19 II/KI/II",
+            "box m 10 22 2 1",
+            "box m 20 22 2 1",
+            "grid 6 12 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 8 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 14 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 12 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 18 II/KI/II",
+            "grid 19 18 II/KI/II",
+            "box m 10 21 2 1",
+            "box m 20 21 2 1",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 14 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 17 II/KI/II",
+            "grid 19 17 II/KI/II",
+            "box m 10 20 2 1",
+            "box m 20 20 2 1",
+            "grid 6 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 12 18 II/KI/II",
+            "grid 19 18 II/KI/II",
+            "box m 10 21 2 1",
+            "box m 20 21 2 1",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 17 ......I/.....BB/....BII/...IB../...N.../IIN..../IN...../I......"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 20 20 .......I/......BB/IIIIBBII/INNN..../III....."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 20 22 III..../INII.../IINIIII/.IINBBB/..IIIII"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 20 22 III./INI./INI./INI./INII/IIBB/.III"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 20 22 III../INI../IINI./.INII/.IIBB/..III"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 20 21 ......I/IIIIBBB/INNNIII/III...."
+          ]
         }
-      ]
+      }
     },
     "idle_front_left": {
       "durations": [
@@ -80,26 +313,43 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 22 ..III/..IB./..BI./.BB../III.."
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 18 II/KI/II",
+            "grid 16 18 II/KI/II",
+            "box m 9 21 2 1",
+            "box m 17 21 2 1",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 22 III./INI./INII/INBB/IIII"
+          ]
         }
-      ]
+      }
     },
     "swim_front_left": {
       "durations": [
@@ -112,26 +362,178 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "swim_front_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 18 ..I..../.BBI.../IIBI.../.IBII../.IIBBII/..IIIB./....I.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 3 21 ..I....../.BBIIIIII/IIIBBBBB./...IIII.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 6 22 ...III/...IB./...B../..B.../.BB.../III..."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 9 22 III./IBI./IBI./IBI./IBII/IIBB/.III"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 9 22 III..../IBII.../IIBII../.IIBIII/..IIBBB/....III"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 22 .III/.IB./.BI./.BB./III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "swim_front_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "swim_front_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 14 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 17 II/KI/II",
+            "grid 16 17 II/KI/II",
+            "box m 9 20 2 1",
+            "box m 17 20 2 1",
+            "grid 5 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 18 II/KI/II",
+            "grid 16 18 II/KI/II",
+            "box m 9 21 2 1",
+            "box m 17 21 2 1",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 7 16 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 19 II/KI/II",
+            "grid 16 19 II/KI/II",
+            "box m 9 22 2 1",
+            "box m 17 22 2 1",
+            "grid 5 12 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 8 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 14 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 12 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 18 II/KI/II",
+            "grid 16 18 II/KI/II",
+            "box m 9 21 2 1",
+            "box m 17 21 2 1",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 7 14 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 17 II/KI/II",
+            "grid 16 17 II/KI/II",
+            "box m 9 20 2 1",
+            "box m 17 20 2 1",
+            "grid 5 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 10 18 II/KI/II",
+            "grid 16 18 II/KI/II",
+            "box m 9 21 2 1",
+            "box m 17 21 2 1",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 22 III.../INI.../IINIII/.INBBB/.IIIII"
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 20 22 III../INI../IINI./.INII/.IIBB/..III"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 20 22 III/INI/INB/III"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 15 20 ..I...../.BBI..../IIBIIIII/.IINNNN./..IIII.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 7 17 ..I............./.BBII.........../IIIBBII........./..IIIBBII......./....IIINNIII..../......IIINNNNIII/..........IIINN./.............I.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 5 21 ..I.............../.BBBBIIIIIIIIIIIII/IIIIIBBBNNNNNNNNN./.......IIIIIIIII.."
+          ]
         }
-      ]
+      }
     },
     "idle_left": {
       "durations": [
@@ -139,26 +541,42 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 9 22 III./IBI./IBII/IBBB/IIII"
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 6 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 18 II/KI/II",
+            "grid 13 17 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 21 2 1",
+            "grid 4 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 22 III/INI/INI/INB/III"
+          ]
         }
-      ]
+      }
     },
     "swim_left": {
       "durations": [
@@ -171,26 +589,172 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "swim_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 22 ..III/..IB./.BB../III.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 4 22 .....III/..IIIBB./.BBBBI../III....."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 9 22 III/IBI/IBI/IBI/IBB/III"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 9 22 III........../IBBII......../IIIBBIIIIIIII/...IIBBBBBBBB/.....IIIIIIII"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 9 20 ..........I/........BBB/IIIIIIBBIII/IBBBBBI..../IIIII......"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 9 22 III../IBI../IIBII/.IBBB/.IIII"
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "swim_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 8 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 11 21 .II./IXWI/IWYI/.II.",
+            "grid 20 22 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "swim_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 6 14 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 17 II/KI/II",
+            "grid 13 16 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 20 2 1",
+            "grid 4 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 6 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 18 II/KI/II",
+            "grid 13 17 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 21 2 1",
+            "grid 4 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 6 16 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 19 II/KI/II",
+            "grid 13 18 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 22 2 1",
+            "grid 4 12 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 8 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 14 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 12 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 6 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 18 II/KI/II",
+            "grid 13 17 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 21 2 1",
+            "grid 4 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 6 14 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 17 II/KI/II",
+            "grid 13 16 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 20 2 1",
+            "grid 4 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 6 15 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 9 18 II/KI/II",
+            "grid 13 17 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 11 21 2 1",
+            "grid 4 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 7 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 8 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 18 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 6 17 ..I............../.BBII............/IIIBBIII........./..IIIBBIII......./.....IIBNNIII..../.......IIINNNNIII/...........IIINN./..............I.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 3 21 ..I................./.BBBBBIIIIIIIIIIIIII/IIIIIIBBBNNNNNNNNNN./........IIIIIIIIII.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 7 22 .............III/............INN./........INNNNI../..IIIBBNNI....../.BBBBII........./III............."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 18 22 ..III/..IN./.BB../III.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 20 21 .....I/IIIBBB/INNIII/II...."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 20 ..I............/.BBIII........./IIIBBBIIIIIIIII/...IIIBNNNNNNN./......IIIIIII.."
+          ]
         }
-      ]
+      }
     },
     "idle_back_left": {
       "durations": [
@@ -198,26 +762,39 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 9 22 III/IBI/IBI/IBB/III"
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 17 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 22 III./INI./INII/INBB/IIII"
+          ]
         }
-      ]
+      }
     },
     "swim_back_left": {
       "durations": [
@@ -230,26 +807,154 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "swim_back_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 22 ....III/..IIIB./.BBBB../III...."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 4 19 ..I...../.BBI..../IIBII.../.IIBBIII/..IIIBB./.....I.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 9 22 III/IBI/IBI/IBB/III"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 9 22 III......./IBII....../IIBBII..../..IIBBIIII/...IIIBBBB/.......III"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 9 19 ...............I/............IBBB/........IBBBBIII/IIIIBBBBBI....../IBBBIII........./I..............."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 9 22 III./IBII/IBBB/IIII"
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "swim_back_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "swim_back_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 14 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 16 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 17 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 7 16 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 18 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 12 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 8 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 14 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 12 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 17 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 7 14 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 16 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 7 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 7 17 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 5 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 8 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 9 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 19 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 5 17 ..I.............../.BBII............./IIIBBIII........../..IIIBBIII......../.....IIBNNNIII..../.......IIIINNNNIII/...........IIIINN./...............I.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 22 ............III/...........INN./........INNNI../..IIIBBNNI...../.BBBBII......../III............"
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 13 22 .......III/.......IN./......IN../.....NN.../..IBN...../.BBI....../III......."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 20 22 III../INIII/IINBB/.IIII"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 20 22 III..I/INIBBB/IINIII/.I...."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 7 20 ..I............./.BBIII........../IIIBBBIIIIIIIIII/...IIIBNNNNNNNN./......IIIIIIII.."
+          ]
         }
-      ]
+      }
     },
     "idle_back": {
       "durations": [
@@ -257,26 +962,38 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 22 ..III/..IB./..BI./.BB../III.."
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 22 III../INI../IINII/.INBB/.IIII"
+          ]
         }
-      ]
+      }
     },
     "swim_back": {
       "durations": [
@@ -289,26 +1006,148 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "hero-swim-palette-1",
-          "animation": "swim_back",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 7 22 ..III/.BBB./IIB../.I..."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 5 22 ....III/....IB./....B../..IB.../.BB..../III...."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 22 .III/.IB./.BI./.BI./IBB./III."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 7 17 ..I../.BB../IBII./IIBI./.IBI./.IBII/..IB./..I.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 4 20 ..I...../.BBI..../IIBIIIII/.IIBBBB./..IIII.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 7 22 ..III/..IB./..BI./.BB../III.."
+          ]
         },
-        {
-          "project": "hero-swim-palette-2",
-          "animation": "swim_back",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 20 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../..IIIIIIIIIII...",
+            "grid 9 20 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 12 22 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "hero-swim-palette-3",
-          "animation": "swim_back",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 8 14 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 8 16 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 12 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 8 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 14 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 12 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 8 14 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 10 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 6 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 12 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 10 ..X../.XZX./XZqWX/.XWX./..X.."
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 8 15 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 6 11 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 9 7 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 10 13 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 11 ..X../.XZX./XZqWX/.XWX./..X.."
+          ]
+        },
+        "hands": {
+          "0": [
+            "box - 0 0 32 32",
+            "grid 20 16 .....I/....BB/...IBI/...B../..IB../..N.../IIN.../IN..../I....."
+          ],
+          "1": [
+            "box - 0 0 32 32",
+            "grid 20 19 .......I/......BB/....BBII/IINN..../INI...../I......."
+          ],
+          "2": [
+            "box - 0 0 32 32",
+            "grid 20 22 III..../INII.../IINIIII/.IINBBB/..IIIII"
+          ],
+          "3": [
+            "box - 0 0 32 32",
+            "grid 20 22 III./INI./INI./INI./INII/IIBB/.III"
+          ],
+          "4": [
+            "box - 0 0 32 32",
+            "grid 20 22 III../INI../IINI./.INII/.IIBB/..III"
+          ],
+          "5": [
+            "box - 0 0 32 32",
+            "grid 20 21 ......I/IIIIBBB/INNNIII/III...."
+          ]
         }
-      ]
+      }
     }
   }
 }

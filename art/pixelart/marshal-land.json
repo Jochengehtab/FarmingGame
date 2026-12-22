@@ -4,9 +4,76 @@
   "width": 64,
   "height": 64,
   "palette": {
-    "I": "20202b"
+    "I": "18142c",
+    "K": "241731",
+    "B": "392444",
+    "N": "843758",
+    "Y": "be4854",
+    "W": "eb8261",
+    "X": "ffd173",
+    "Z": "fff2b0",
+    "q": "ffde7b",
+    "D": "381539",
+    "P": "731e50",
+    "p": "b52954",
+    "R": "f3475b",
+    "r": "ff825d",
+    "s": "ffbc80",
+    "S": "201131",
+    "g": "49235c",
+    "u": "713877",
+    "v": "ad5796",
+    "h": "f68da0",
+    "F": "22213c",
+    "f": "323051",
+    "e": "493660",
+    "m": "f2384e",
+    "A": "72264f",
+    "t": "e25561",
+    "i": "553366",
+    "b": "b57293",
+    "d": "f1767c"
   },
-  "layers": [],
+  "layers": [
+    {
+      "name": "roots",
+      "ops": [
+        "grid 23 47 .BB............/III............/....IIB...IIBI./....IBI....IBI./....INI....INI./...INI.....INI./..IINI....IINI./..IBBBI...IBBBI/..IIII....IIII."
+      ]
+    },
+    {
+      "name": "clay",
+      "ops": [
+        "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+        "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+        "grid 30 42 .II./IXWI/IWYI/.II.",
+        "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+      ]
+    },
+    {
+      "name": "blossom",
+      "ops": [
+        "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+        "grid 28 38 Wq/XX/W.",
+        "grid 35 38 Wq/XX/W.",
+        "box m 26 41 2 1",
+        "box m 36 41 2 1",
+        "line K 26 37 29 38",
+        "line K 36 37 33 38",
+        "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+        "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+        "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+        "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+        "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+      ]
+    },
+    {
+      "name": "hands",
+      "ops": [
+        "grid 36 42 III.../INI.../INII../IINI../.INIII/.IIBBB/...III"
+      ]
+    }
+  ],
   "animations": {
     "base": {
       "durations": [
@@ -21,71 +88,46 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 47 .BB............/III............/....IIB...IIBI./....IBI....IBI./....INI....INI./...INI.....INI./..IINI....IINI./..IBBBI...IBBBI/..IIII....IIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 36 42 III.../INI.../INII../IINI../.INIII/.IIBBB/...III"
+          ]
         }
-      ]
-    },
-    "cracked_idle_front": {
-      "durations": [
-        500
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "idle_front",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "walk_front": {
       "durations": [
@@ -98,76 +140,196 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 47 I............./IB............/IIIIB...IIBI../..IBI....IBI../..INI....INI../.INI.....IINI./IINI.....IBBBI/IBBBI....IIII./IIII.........."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 25 48 I............/II.........../..IIB...IIBI./..IBI....IBI./..INI...IINI./.IINI...IBBBI/.IBBBI..IIII./.IIII........"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 25 46 I.........../.I........../.IIIBI..IIB./..IIBI..IBI./...IBI..IBI./...INI..INI./..IINI..INI./..IBBBIIINI./..IIII.IBBBI/.......IIII."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 25 47 I............./............../..IIB...IIBI../..IBI....IBI../..INI....INI../IINI.....IIN../IBBBI....IINI./IIII.....IBBBI/.........IIII."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 48 I............/............./..IIB...IIBI./..IBI....IBI./.IINI....INI./.IBBBI..IINI./.IIII...IBBBI/........IIII."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 46 I.........../II........../.IBBBI..IIB./.IIIBI..IBI./...IBI..IBI./...INI..INI./...INI.IINI./..IINI.IBBBI/..IBBBIIIII./..IIII......"
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 39 Wq/XX/W.",
+            "grid 35 39 Wq/XX/W.",
+            "box m 26 42 2 1",
+            "box m 36 42 2 1",
+            "line K 26 38 29 39",
+            "line K 36 38 33 39",
+            "grid 22 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 37 Wq/XX/W.",
+            "grid 35 37 Wq/XX/W.",
+            "box m 26 40 2 1",
+            "box m 36 40 2 1",
+            "line K 26 36 29 37",
+            "line K 36 36 33 37",
+            "grid 22 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 39 Wq/XX/W.",
+            "grid 35 39 Wq/XX/W.",
+            "box m 26 42 2 1",
+            "box m 36 42 2 1",
+            "line K 26 38 29 39",
+            "line K 36 38 33 39",
+            "grid 22 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 37 Wq/XX/W.",
+            "grid 35 37 Wq/XX/W.",
+            "box m 26 40 2 1",
+            "box m 36 40 2 1",
+            "line K 26 36 29 37",
+            "line K 36 36 33 37",
+            "grid 22 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 36 42 III./INI./INI./INII/IIBB/.III"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 36 43 III./INI./INI./INII/IIBB/.III"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 36 41 III/INI/INI/INI/INI/INI/IBI/IBB/III"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 36 42 III./INI./INI./INI./INI./INI./IIBI/.IBB/.III"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 36 43 III./INI./INI./INI./INI./IIBI/.IBB/.III"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 36 41 III/INI/INI/INI/INI/IBI/IBB/III"
+          ]
         }
-      ]
-    },
-    "cracked_walk_front": {
-      "durations": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "walk_front",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "attack_front": {
       "durations": [
@@ -180,76 +342,196 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 39 ....I......../............./............./............./............./............./............./............./............./............./..IIB...IIBI./..IBI....IBI./..INI....INI./.INI.....INI./IINI....IINI./IBBBI...IBBBI/IIII....IIII."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ..I.........../.BB.........../IBI.........../IB............/IB............/I............./............../............../............../............../............../............../...IIB...IIBI./...IBI...IIBI./...IBI....IBI./...INI....INI./..INI.....INI./.IINI....IINI./.IBBBI...IBBBI/.IIII....IIII."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 21 39 ..I............../.BBI............./IIBII............/.IIB............./..I............../................./................./................./................./................./......IIB...IIBI./......IBI....IBI./......INI....INI./.....INI.....INI./....IINI....IINI./....IBBBI...IBBBI/....IIII....IIII."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 20 45 ..II............../.BBB............../III.............../................../................../.......IBI...IIBI./.......INI....INI./......INI.....INI./.....IINI....IINI./.....IBBBI...IBBBI/.....IIII....IIII."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 47 .BB............/III............/....IIB...IIBI./....IBI....IBI./....INI....INI./...INI.....INI./..IINI....IINI./..IBBBI...IBBBI/..IIII....IIII."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 47 I............/IB.........../IIIIB...IIBI./..IBI....IBI./..INI....INI./.INI.....INI./IINI....IINI./IBBBI...IBBBI/IIII....IIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 30 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 37 Wq/XX/W.",
+            "grid 35 37 Wq/XX/W.",
+            "box m 26 40 2 1",
+            "box m 36 40 2 1",
+            "line K 26 36 29 37",
+            "line K 36 36 33 37",
+            "grid 22 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 39 Wq/XX/W.",
+            "grid 35 39 Wq/XX/W.",
+            "box m 26 42 2 1",
+            "box m 36 42 2 1",
+            "line K 26 38 29 39",
+            "line K 36 38 33 39",
+            "grid 22 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 28 38 Wq/XX/W.",
+            "grid 35 38 Wq/XX/W.",
+            "box m 26 41 2 1",
+            "box m 36 41 2 1",
+            "line K 26 37 29 38",
+            "line K 36 37 33 38",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 36 39 ..I/.BB/IBI/INI/IN./I.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 36 36 ...I/..BB/.IBI/.BI./INI./INI./IN../I..."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 36 39 ......I/.....BB/....BII/IINN.../INI..../I......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 36 43 III...../INII..../IINIIIII/.IINBBBB/..IIIIII"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 36 42 III.../INI.../INII../IINI../.INIII/.IIBBB/...III"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 36 42 III./INI./INI./INI./INI./IIBI/.IBB/.III"
+          ]
         }
-      ]
-    },
-    "cracked_attack_front": {
-      "durations": [
-        60,
-        70,
-        60,
-        60,
-        70,
-        60
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "attack_front",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "idle_front_left": {
       "durations": [
@@ -257,71 +539,46 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 28 42 .......III../.......IBI../.......IIBI./........IBII/IIII..IIIIBB/IIII..IIIIII/IIBI..IIBI../IIBI..IIBII./.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II.........."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 20 42 ......III/......IN./......N../.....N.../..IBN..../.BBI...../III......"
+          ]
         }
-      ]
-    },
-    "cracked_idle_front_left": {
-      "durations": [
-        500
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "idle_front_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "walk_front_left": {
       "durations": [
@@ -334,76 +591,196 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 22 42 .............III./.............BB../.....IIIIIIBBI.../....BBBBBBB....../...IIIIIII..IIII./......IIIII.II.../......IIBIIIIBB../......IIIBBII..../.......BBIIBBI.../....INB.....INNNI/..INN........IB../IINI.........II../IB.............../II..............."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 43 ...........III/...........BB./...IIIIIIBBI../..BBBBBBB...../.IIIIIII..IIII/....IIIII.II../....IIBIIIIBB./....IIIBBII.../......BBBBNI../...INB....INNI/IINN......IB../IB........II../II............"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 27 41 ........III/........IB./.......IB../......BB.../.IIIIB.IIII/.IIBB..III./.BBBII.IIB./IIIIBI.BB../..IIIBI..../....IBI..../..INNINI.../..IBINI..../..IIINI..../...IB....../...II......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 23 42 ............III/............IB./............B../...........B.../.....IIII.BIIII/.....IIIIB.III./.....IIBB..IIB./.....IBB...IB../.....III..IBI../....INI..INNNNI/..INN......IB../IINI.......II../IB............./II............."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 43 ..........III/..........IB./.........IB../........BB.../...IIIBB.IIII/...BBBI..III./..IIIBI..IIB./...IIB...BB../...IBI.INI.../...INI..INNI./IINN....IB.../IB......II.../II..........."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 41 .........III/.........IB./........BB../......BB..../..IIIBI.IIII/..IBBI..III./.BBIBII.IIB./IIIIIBI.IB../...IIIBIB.../.....IBI..../....IIINI.../...INIB...../..IINII...../..IB......../..II........"
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 23 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 39 Wq/XX/W.",
+            "grid 32 39 Wq/XX/W.",
+            "box m 25 42 2 1",
+            "box m 33 42 2 1",
+            "line K 25 38 28 39",
+            "line K 35 38 32 39",
+            "grid 21 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 23 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 37 Wq/XX/W.",
+            "grid 32 37 Wq/XX/W.",
+            "box m 25 40 2 1",
+            "box m 33 40 2 1",
+            "line K 25 36 28 37",
+            "line K 35 36 32 37",
+            "grid 21 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 39 Wq/XX/W.",
+            "grid 32 39 Wq/XX/W.",
+            "box m 25 42 2 1",
+            "box m 33 42 2 1",
+            "line K 25 38 28 39",
+            "line K 35 38 32 39",
+            "grid 21 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 23 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 37 Wq/XX/W.",
+            "grid 32 37 Wq/XX/W.",
+            "box m 25 40 2 1",
+            "box m 33 40 2 1",
+            "line K 25 36 28 37",
+            "line K 35 36 32 37",
+            "grid 21 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 42 III.........../INII........../IINII........./.IINNII......./...IINII....../....IINBIII.../.....IIIBBBIII/........IIIBBB/...........III"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 43 III........../INIII......../IINNII......./..IINNII...../...IIINBBIIII/.....IIIIBBBB/..........III"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 41 III........./INII......../IINIII....../.IINNII...../...IINBII.../....IIIBBIII/.......IIBBB/.........III"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 42 III...../INIIIIII/IINNBBBB/..IIIIII"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 43 III....../INNIIIIII/IIINNBBBB/...IIIIII"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 41 III........./INII......../IINIII....../.IINNII...../...IINBII.../....IIIBBIII/.......IIBBB/.........III"
+          ]
         }
-      ]
-    },
-    "cracked_walk_front_left": {
-      "durations": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "walk_front_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "attack_front_left": {
       "durations": [
@@ -416,76 +793,274 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 28 39 ..........I./.........BB./........IBI./.......IBI../.......IB.../.......I..../............/IIII..IIII../IIII..IIII../IIBI..IIBI../IIBI..IIBII./.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 28 51 29 53",
+            "line I 31 47 30 51 31 53",
+            "line I 30 48 29 52 30 54",
+            "line I 30 46 29 50 30 52",
+            "line N 30 47 29 51 30 53",
+            "grid 27 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 28 36 ...........I/..........BB/.........IBI/.........BI./........IB../.......IIB../.......IB.../.......I..../............/IIII..IIII../IIII..IIII../IIBI..IIBI../IIBI..IIBI../.IBII..IIBI./.IIBI..IIBI./..IBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 35 51 35 53",
+            "line I 35 47 37 51 37 53",
+            "line I 34 48 36 52 36 54",
+            "line I 34 46 36 50 36 52",
+            "line B 34 47 36 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 26 50 28 52",
+            "line I 31 47 28 50 30 52",
+            "line I 30 48 27 51 29 53",
+            "line I 30 46 27 49 29 51",
+            "line N 30 47 27 50 29 52",
+            "grid 26 51 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 28 39 ..............I/.............BB/...........BBII/.......IIBB..../.......IBI...../.......I......./.............../IIII..IIII...../IIII..IIII...../IIBI..IIBI...../IIBI..IIBII..../.IIBI..IIBI..../.IIBI...INI..../..INI...IINI.../IINI....IB...../IB......II...../II.............",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 25 50 25 52",
+            "line I 31 47 27 50 27 52",
+            "line I 30 48 26 51 26 53",
+            "line I 30 46 26 49 26 51",
+            "line N 30 47 26 50 26 52",
+            "grid 23 51 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 28 43 .......III....../.......IBII...../.......IIBBIIIII/.........IIBBBBB/IIII..IIIIIIIIII/IIII..IIII....../IIBI..IIBI....../IIBII.IIIBI...../.IIBI...INI...../..INI...IINI..../IINI....IB....../IB......II....../II..............",
+            "box - 19 49 26 7",
+            "line I 33 47 33 52 35 53",
+            "line I 35 47 35 52 37 53",
+            "line I 34 48 34 53 36 54",
+            "line I 34 46 34 51 36 52",
+            "line B 34 47 34 52 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 23 51 23 53",
+            "line I 31 47 25 51 25 53",
+            "line I 30 48 24 52 24 54",
+            "line I 30 46 24 50 24 52",
+            "line N 30 47 24 51 24 53",
+            "grid 21 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 28 42 .......III..../.......IBII.../.......IIBI.../........IBII../IIII..IIIIBIII/IIII..IIIIIBBB/IIBI..IIBI.III/IIBI..IIBII.../.IIBI..IIBI.../.IIBI...INI.../..INI...IINI../IINI....IB..../IB......II..../II............",
+            "box - 19 49 26 7",
+            "line I 33 47 33 51 35 53",
+            "line I 35 47 35 51 37 53",
+            "line I 34 48 34 52 36 54",
+            "line I 34 46 34 50 36 52",
+            "line B 34 47 34 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 24 51 23 53",
+            "line I 31 47 26 51 25 53",
+            "line I 30 48 25 52 24 54",
+            "line I 30 46 25 50 24 52",
+            "line N 30 47 25 51 24 53",
+            "grid 21 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 28 42 .......III../.......IBI../.......IBII./.......IIBI./IIII..IIIBI./IIII..IIIIBI/IIBI..IIBIBB/IIBI..IIBIII/.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 26 51 26 53",
+            "line I 31 47 28 51 28 53",
+            "line I 30 48 27 52 27 54",
+            "line I 30 46 27 50 27 52",
+            "line N 30 47 27 51 27 53",
+            "grid 24 52 ...II./..IBBI/.INBBI/IIIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 23 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 37 Wq/XX/W.",
+            "grid 32 37 Wq/XX/W.",
+            "box m 25 40 2 1",
+            "box m 33 40 2 1",
+            "line K 25 36 28 37",
+            "line K 35 36 32 37",
+            "grid 21 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 23 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 39 Wq/XX/W.",
+            "grid 32 39 Wq/XX/W.",
+            "box m 25 42 2 1",
+            "box m 33 42 2 1",
+            "line K 25 38 28 39",
+            "line K 35 38 32 39",
+            "grid 21 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 26 38 Wq/XX/W.",
+            "grid 32 38 Wq/XX/W.",
+            "box m 25 41 2 1",
+            "box m 33 41 2 1",
+            "line K 25 37 28 38",
+            "line K 35 37 32 38",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 39 ...I/..BB/.IBI/INI./IN../I..."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ..I../.BB../IBII./IIBI./.INI./.INII/..IN./..I.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 21 39 ..I...../.BBI..../IIBII.../.IINNIII/..IIINN./.....I.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 20 43 ......III/......IN./..IIINN../.BBBN..../IIII....."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 42 ...III/...IN./...NI./..IN../..N.../.BB.../III..."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 42 .III/.INI/.IN./.NI./INI./IBI./IBB./III."
+          ]
         }
-      ]
-    },
-    "cracked_attack_front_left": {
-      "durations": [
-        60,
-        70,
-        60,
-        60,
-        70,
-        60
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "attack_front_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "idle_left": {
       "durations": [
@@ -493,71 +1068,43 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 21 41 ....IB............./...INI............./...INI............./.IINNI............./INNNI............../.III.............../.................I./.......IIIIIB..INI./.......INI.....INI./.......INI.....INNI/........INI.....IBI/........IBI....IBBI/.......BBII...BBBBI/.......BBBI......../........BB........."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64"
+          ]
         }
-      ]
-    },
-    "cracked_idle_left": {
-      "durations": [
-        500
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "idle_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "walk_left": {
       "durations": [
@@ -570,76 +1117,184 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 21 42 ..............III.../......IIIIIIIBBB..../.....BBBBBBBBII...../....IIIIII........../.......IIII..IIII.../.......IIIII.II...../.......IIBIIIIBB..../.......IIIBBII....../.........BIIBBI...../......NNB....INN..../...INN..........NNNI/IINN............IB../IB..............II../II.................."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 23 43 ............III./............BB../....IIIIIIBBI.../...BBBBBBB....../..IIIIIII..IIII./.....IIIII.II.../.....IIBBIIIBB../.....IIIIBBII.../.......BBB.BNNNI/....NNB.....IB../IINN........II../IB............../II.............."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 28 41 .......III/.......IB./......IB../.....BB.../IIIIB.IIII/IIBB..III./IBBII.IIB./IIIBI.IB../.IIBIBB.../..IIBI..../..IINI..../..INI...../.IINI...../.IB......./.II......."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 21 42 ..............III.../..............IBI.../..............IBI.../..............IBI.../.......IIII..IIBI.../.......IIII..IIBI.../.......IIB...IIBB.../.......IBI...IIII.../.......IB....IBI..../......NNI....INN..../...INN..........NNNI/IINN............IB../IB..............II../II.................."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 43 ............III./............IBI./............IBI./............IBI./.....IIII..IIBB./.....IIII..IIII./.....IIB...IIB../.....IBI...IBI../.....IB....INNNI/....NNI.....IB../IINN........II../IB............../II.............."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 28 41 .......III/.......IB./.......B../......B.../IIIIIBIIII/IIIBB.III./IIIII.IIB./IIBI..IB../.IIBIIB.../.IIBIBI.../..INNI..../..IBI...../.IIII...../.IB......./.II......."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 22 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 39 Wq/XX/W.",
+            "grid 29 38 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 42 2 1",
+            "line K 23 38 27 39",
+            "grid 20 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 22 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 37 Wq/XX/W.",
+            "grid 29 36 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 40 2 1",
+            "line K 23 36 27 37",
+            "grid 20 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 22 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 39 Wq/XX/W.",
+            "grid 29 38 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 42 2 1",
+            "line K 23 38 27 39",
+            "grid 20 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 22 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 37 Wq/XX/W.",
+            "grid 29 36 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 40 2 1",
+            "line K 23 36 27 37",
+            "grid 20 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 42 III.........../INII........../IINII........./.IINNII......./...IINII....../....IINBIII.../.....IIIBBBIII/........IIIBBB/...........III"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 43 III........../INIII......../IINNII......./..IINNII...../...IIINBBIIII/.....IIIIBBBB/..........III"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 41 III......./INII....../IINII...../.IINII..../..IINIII../...IIBBIII/.....IIBBB/.......III"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 42 ..III/..IN./..NI./.BB../III.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 43 III/INI/INI/INB/III"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 41 III....../INII...../IINI...../.IINI..../..INII.../..IINII../...IIBBII/.....IIBB/......III"
+          ]
         }
-      ]
-    },
-    "cracked_walk_left": {
-      "durations": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "walk_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "attack_left": {
       "durations": [
@@ -652,76 +1307,262 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 28 39 ..........I./.........BB./........IBI./.......IBI../.......IB.../.......I..../............/IIII..IIII../IIII..IIII../IIBI..IIBI../IIBI..IIBII./.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 28 51 28 53",
+            "line I 31 47 30 51 30 53",
+            "line I 30 48 29 52 29 54",
+            "line I 30 46 29 50 29 52",
+            "line N 30 47 29 51 29 53",
+            "grid 26 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 28 36 ...........I/..........BB/.........IBI/.........BI./........IB../.......IIB../.......IB.../.......I..../............/IIII..IIII../IIII..IIII../IIBI..IIBI../IIBI..IIBI../.IBII..IIBI./.IIBI..IIBI./..IBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 35 51 35 53",
+            "line I 35 47 37 51 37 53",
+            "line I 34 48 36 52 36 54",
+            "line I 34 46 36 50 36 52",
+            "line B 34 47 36 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 26 50 27 52",
+            "line I 31 47 28 50 29 52",
+            "line I 30 48 27 51 28 53",
+            "line I 30 46 27 49 28 51",
+            "line N 30 47 27 50 28 52",
+            "grid 25 51 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 28 39 ..............I/.............BB/...........BBII/.......IIBB..../.......IBI...../.......I......./.............../IIII..IIII...../IIII..IIII...../IIBI..IIBI...../IIBI..IIBII..../.IIBI..IIBI..../.IIBI...INI..../..INI...IINI.../IINI....IB...../IB......II...../II.............",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 25 50 24 52",
+            "line I 31 47 27 50 26 52",
+            "line I 30 48 26 51 25 53",
+            "line I 30 46 26 49 25 51",
+            "line N 30 47 26 50 25 52",
+            "grid 22 51 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 28 43 .......III....../.......IBII...../.......IIBBIIIII/.........IIBBBBB/IIII..IIIIIIIIII/IIII..IIII....../IIBI..IIBI....../IIBII.IIIBI...../.IIBI...INI...../..INI...IINI..../IINI....IB....../IB......II....../II..............",
+            "box - 19 49 26 7",
+            "line I 33 47 33 52 35 53",
+            "line I 35 47 35 52 37 53",
+            "line I 34 48 34 53 36 54",
+            "line I 34 46 34 51 36 52",
+            "line B 34 47 34 52 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 23 51 22 53",
+            "line I 31 47 25 51 24 53",
+            "line I 30 48 24 52 23 54",
+            "line I 30 46 24 50 23 52",
+            "line N 30 47 24 51 23 53",
+            "grid 20 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 28 42 .......III..../.......IBII.../.......IIBI.../........IBII../IIII..IIIIBIII/IIII..IIIIIBBB/IIBI..IIBI.III/IIBI..IIBII.../.IIBI..IIBI.../.IIBI...INI.../..INI...IINI../IINI....IB..../IB......II..../II............",
+            "box - 19 49 26 7",
+            "line I 33 47 33 51 35 53",
+            "line I 35 47 35 51 37 53",
+            "line I 34 48 34 52 36 54",
+            "line I 34 46 34 50 36 52",
+            "line B 34 47 34 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 24 51 22 53",
+            "line I 31 47 26 51 24 53",
+            "line I 30 48 25 52 23 54",
+            "line I 30 46 25 50 23 52",
+            "line N 30 47 25 51 23 53",
+            "grid 20 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 28 42 .......III../.......IBI../.......IBII./.......IIBI./IIII..IIIBI./IIII..IIIIBI/IIBI..IIBIBB/IIBI..IIBIII/.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 26 51 25 53",
+            "line I 31 47 28 51 27 53",
+            "line I 30 48 27 52 26 54",
+            "line I 30 46 27 50 26 52",
+            "line N 30 47 27 51 26 53",
+            "grid 23 52 ...II./..IBBI/.INBBI/IIIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 41 .II./IXWI/IWYI/.II.",
+            "grid 36 42 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 43 .II./IXWI/IWYI/.II.",
+            "grid 36 44 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 24 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 27 42 .II./IXWI/IWYI/.II.",
+            "grid 36 43 IttAI../.ItAAI./..IAttI/...III."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 22 34 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 37 Wq/XX/W.",
+            "grid 29 36 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 40 2 1",
+            "line K 23 36 27 37",
+            "grid 20 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 22 36 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 39 Wq/XX/W.",
+            "grid 29 38 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 42 2 1",
+            "line K 23 38 27 39",
+            "grid 20 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 22 35 ...IIIIIIIIII.../..IffffffffffI../.IfeeeeeeeeefFI./IfeeeeeeeeeefFFI/IeeeeeeeeeeeefFI/IFeeeeeeeeeeefFI/.IFeeeeeeeeefFI./..IFffeeeefFFI../....IIIIIIII....",
+            "grid 25 38 Wq/XX/W.",
+            "grid 29 37 ...ISguI/..ISuvuI/..IuvugI/.ISuugSI/..IggSI./...ISI..",
+            "box m 27 41 2 1",
+            "line K 23 37 27 38",
+            "grid 20 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 23 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 24 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 20 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 28 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 39 ...I/..BB/.IBI/INI./IN../I..."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ..I../.BB../IBII./IIBI./.INI./.INII/..IN./..I.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 21 39 ..I...../.BBI..../IIBII.../.IINNIII/..IIINN./.....I.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 20 43 ......III/......IN./..IIINN../.BBBN..../IIII....."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 42 ...III/...IN./...NI./..IN../..N.../.BB.../III..."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 42 .III/.INI/.IN./.NI./INI./IBI./IBB./III."
+          ]
         }
-      ]
-    },
-    "cracked_attack_left": {
-      "durations": [
-        60,
-        70,
-        60,
-        60,
-        70,
-        60
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "attack_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "idle_back_left": {
       "durations": [
@@ -729,71 +1570,40 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 28 47 ..........II/.........I../IIBI..IIBII./.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II.........."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 20 42 ......III/......IN./......N../.....N.../..IBN..../.BBI...../III......"
+          ]
         }
-      ]
-    },
-    "cracked_idle_back_left": {
-      "durations": [
-        500
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "idle_back_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "walk_back_left": {
       "durations": [
@@ -806,76 +1616,160 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 48 ..............I./.....IBI...IIB../.....IB....IBI../....INI....INI../..INN.......INNI/IINI........IB../IB..........II../II.............."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 25 50 ...IB....IBI./..INI....IB../.INI....INNNI/IINI.....IB../IB.......II../II..........."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 27 48 .IIBI..BB/.IIBI.III/..IBI.IB./IINNIINI./IB...INI./II..IINI./....IB.../....II..."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 23 49 ....BBIIBBII..../...III.BIIBBI.../....INB....INI../..INN.......INNI/IINI........IB../IB..........II../II.............."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 49 .I.........../...IIIBBII.../.....BBBBNI../..INB....INNI/IINI.....IB../IB.......II../II..........."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 27 48 .IIIII.BB/..IIIBI../....IBI../IINNIINI./IB...INI./II..IINI./....IB.../....II..."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 44 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 42 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 44 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 42 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 23 36 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 38 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 23 34 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 36 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 36 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 38 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 23 34 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 36 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 42 .III/.INI/.IN./.NI./.NI./INI./IBI./IBB./III."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 26 43 III/INI/INI/INI/INI/IBB/III"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 26 41 III../INI../INII./IINI./.INI./.IIBI/..IBB/..III"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 26 42 III......../INIII....../IINNIIIIIII/..IINNBBBBB/....IIIIIII"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 26 43 III......./INII....../IINNIIIIII/..IINBBBBB/...IIIIIII"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 26 41 III..../INII.../IINI.../.INII../.IINII./..IIBII/...IIBB/....III"
+          ]
         }
-      ]
-    },
-    "cracked_walk_back_left": {
-      "durations": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "walk_back_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "attack_back_left": {
       "durations": [
@@ -888,76 +1782,238 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 28 39 ..........I./..........B./..........I./............/............/............/............/............/............/.........I../IIBI..IIBII./.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 28 51 29 53",
+            "line I 31 47 30 51 31 53",
+            "line I 30 48 29 52 30 54",
+            "line I 30 46 29 50 30 52",
+            "line N 30 47 29 51 30 53",
+            "grid 27 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 28 36 ...........I/..........BB/.........IBI/..........I./............/............/............/............/............/............/............/.........I../IIBI..IIBI../.IBII..IIBI./.IIBI..IIBI./..IBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 35 51 35 53",
+            "line I 35 47 37 51 37 53",
+            "line I 34 48 36 52 36 54",
+            "line I 34 46 36 50 36 52",
+            "line B 34 47 36 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 26 50 28 52",
+            "line I 31 47 28 50 30 52",
+            "line I 30 48 27 51 29 53",
+            "line I 30 46 27 49 29 51",
+            "line N 30 47 27 50 29 52",
+            "grid 26 51 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 28 39 ..............I/.............BB/...........BBII/.............../.............../.............../.............../.............../.............../.........I...../IIBI..IIBII..../.IIBI..IIBI..../.IIBI...INI..../..INI...IINI.../IINI....IB...../IB......II...../II.............",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 25 50 25 52",
+            "line I 31 47 27 50 27 52",
+            "line I 30 48 26 51 26 53",
+            "line I 30 46 26 49 26 51",
+            "line N 30 47 26 50 26 52",
+            "grid 23 51 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 28 45 ............IIII/............BBBB/............IIII/................/.........I....../IIBII.IIIBI...../.IIBI...INI...../..INI...IINI..../IINI....IB....../IB......II....../II..............",
+            "box - 19 49 26 7",
+            "line I 33 47 33 52 35 53",
+            "line I 35 47 35 52 37 53",
+            "line I 34 48 34 53 36 54",
+            "line I 34 46 34 51 36 52",
+            "line B 34 47 34 52 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 23 51 23 53",
+            "line I 31 47 25 51 25 53",
+            "line I 30 48 24 52 24 54",
+            "line I 30 46 24 50 24 52",
+            "line N 30 47 24 51 24 53",
+            "grid 21 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 28 46 ............II/..........IBBB/.........I.III/IIBI..IIBII.../.IIBI..IIBI.../.IIBI...INI.../..INI...IINI../IINI....IB..../IB......II..../II............",
+            "box - 19 49 26 7",
+            "line I 33 47 33 51 35 53",
+            "line I 35 47 35 51 37 53",
+            "line I 34 48 34 52 36 54",
+            "line I 34 46 34 50 36 52",
+            "line B 34 47 34 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 24 51 23 53",
+            "line I 31 47 26 51 25 53",
+            "line I 30 48 25 52 24 54",
+            "line I 30 46 25 50 24 52",
+            "line N 30 47 25 51 24 53",
+            "grid 21 52 ...II./..IBBI/.INBBI/IIIII."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 28 47 ..........BI/.........IBB/IIBI..IIBIII/.IIBI..IIBI./.IIBI...INI./..INI...IINI/IINI....IB../IB......II../II..........",
+            "box - 19 49 26 7",
+            "line I 33 47 34 51 35 53",
+            "line I 35 47 36 51 37 53",
+            "line I 34 48 35 52 36 54",
+            "line I 34 46 35 50 36 52",
+            "line B 34 47 35 51 36 53",
+            "grid 33 52 ...II./.IIBBI/IBBBBI/IIIIII",
+            "line I 29 47 26 51 26 53",
+            "line I 31 47 28 51 28 53",
+            "line I 30 48 27 52 27 54",
+            "line I 30 46 27 50 27 52",
+            "line N 30 47 27 51 27 53",
+            "grid 24 52 ...II./..IBBI/.INBBI/IIIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 42 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 44 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 23 34 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 36 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 23 36 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 38 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 23 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 23 37 .Sgg../IefgS./IeffgS/IFfgSI/.IFSI.",
+            "grid 21 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 24 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 25 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 21 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 29 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 26 39 ...I/..BB/.IBI/INI./IN../I..."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ..I../.BB../IBII./IIBI./.INI./.INII/..IN./..I.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 21 39 ..I...../.BBI..../IIBII.../.IINNIII/..IIINN./.....I.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 20 43 ......III/......IN./..IIINN../.BBBN..../IIII....."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 42 ...III/...IN./...NI./..IN../..N.../.BB.../III..."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 42 .III/.INI/.IN./.NI./INI./IBI./IBB./III."
+          ]
         }
-      ]
-    },
-    "cracked_attack_back_left": {
-      "durations": [
-        60,
-        70,
-        60,
-        60,
-        70,
-        60
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "attack_back_left",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "idle_back": {
       "durations": [
@@ -965,71 +2021,39 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 23 47 .BB............/III............/....IIB...IIBI./....IBI....IBI./....INI....INI./...INI.....INI./..IINI....IINI./..IBBBI...IBBBI/..IIII....IIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 36 42 III.../INI.../INII../IINI../.INIII/.IIBBB/...III"
+          ]
         }
-      ]
-    },
-    "cracked_idle_back": {
-      "durations": [
-        500
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "idle_back",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "walk_back": {
       "durations": [
@@ -1042,76 +2066,154 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 47 I............./............../..IIB...IIBI../..IBI....IBI../..INI....INI../.IINI....IIN../.IBBBI...IINI./.IIII....IBBBI/.........IIII."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 25 48 I............/............./..IIB...IIBI./..IBI....IBI./.IINI....INI./.IBBBI..IINI./.IIII...IBBBI/........IIII."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 25 46 I.........../II........../.IBBBI..IIB./.IIIBI..IBI./...IBI..IBI./...INI..INI./...INI.IINI./..IINI.IBBBI/..IBBBIIIII./..IIII......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 25 47 I............./IB............/IBBIB...IIBI../IIIBI....IBI../..INI....INI../.INI.....IINI./IINI.....IBBBI/IBBBI....IIII./IIII.........."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 25 48 I............/II.........../..IIB...IIBI./..IBI....IBI./..INI...IINI./.IINI...IBBBI/.IBBBI..IIII./.IIII........"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 46 I.........../.I........../.IIIBI..IIB./..IIBI..IBI./...IBI..IBI./...INI..INI./..IINI..INI./..IBBBIIINI./..IIII.IBBBI/.......IIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 44 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 42 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 44 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 42 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 34 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 36 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 34 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 36 42 III./INI./INI./INI./INI./INI./IIBI/.IBB/.III"
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 36 43 III./INI./INI./INI./INII/IIBB/.III"
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 36 41 III/INI/INI/INI/INI/IBI/IBB/III"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 36 42 III./INI./INI./INII/IIBB/.III"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 36 43 III./INI./INI./INII/IIBB/.III"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 36 41 III/INI/INI/INI/INI/INI/IBI/IBB/III"
+          ]
         }
-      ]
-    },
-    "cracked_walk_back": {
-      "durations": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "walk_back",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     },
     "attack_back": {
       "durations": [
@@ -1124,76 +2226,154 @@
       ],
       "tracks": {},
       "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
+      "layerCels": {
+        "roots": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 25 39 ....I......../............./............./............./............./............./............./............./............./............./..IIB...IIBI./..IBI....IBI./..INI....INI./.INI.....INI./IINI....IINI./IBBBI...IBBBI/IIII....IIII."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 36 ..I.........../.BB.........../IBI.........../IB............/IB............/I............./............../............../............../............../............../............../...IIB...IIBI./...IBI...IIBI./...IBI....IBI./...INI....INI./..INI.....INI./.IINI....IINI./.IBBBI...IBBBI/.IIII....IIII."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 21 39 ..I............../.BBI............./IIBII............/.IIB............./..I............../................./................./................./................./................./......IIB...IIBI./......IBI....IBI./......INI....INI./.....INI.....INI./....IINI....IINI./....IBBBI...IBBBI/....IIII....IIII."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 20 45 ..II............../.BBB............../III.............../................../................../.......IBI...IIBI./.......INI....INI./......INI.....INI./.....IINI....IINI./.....IBBBI...IBBBI/.....IIII....IIII."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 23 47 .BB............/III............/....IIB...IIBI./....IBI....IBI./....INI....INI./...INI.....INI./..IINI....IINI./..IBBBI...IBBBI/..IIII....IIII."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 25 47 I............/IB.........../IIIIB...IIBI./..IBI....IBI./..INI....INI./.INI.....INI./IINI....IINI./IBBBI...IBBBI/IIII....IIII."
+          ]
         },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
+        "clay": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 40 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 40 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 42 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 42 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 42 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 44 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 41 .IIIIIIIIIIIIII./IBWXXWWWYYYYYNBI/IWNWYYYYYNNNNBBI/IBBNNNNNNBBBBBKI/.IYYWWYYYYYNNBI./.IBYYYYYYYNNBBI./..INYYYYNNNBBI../...IBBNNNBBBI.../....IIIIIIII....",
+            "grid 25 41 IIIIIIIIIIIIII/IAttttttttttAI/.IAttAttAAAI../..IAAAAAAAI...",
+            "grid 28 43 ..IIII../.IWAAtI./IWYIIAtI/.II..II."
+          ]
         },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
+        "blossom": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 24 34 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 30 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 26 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 32 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 27 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 30 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 24 36 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 32 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 28 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 34 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 29 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 32 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 24 35 ...IIIIIIIIII.../..ISgggggggSSI../.ISuuvuuuggugSI./ISuvhuuuggghugSI/ISuuuvuuugguugSI/ISgguuuvuuuuggSI/.ISggggggggggSI./..ISgguuuggSSI../....IIIIIIII....",
+            "grid 22 31 .II..............II./.IhII..........IIvI./..IvuII.....IIIuvuI./..ISuuI.II.IuvuugI../.IIggSggSSSgggggII../IhvvvuuuggguuuuuugI./IugggggSSSSSgguuuugI/ISgSIII.....IIISSggI/.II..............II.",
+            "grid 25 27 .....DDDDD...../...DDssssRDD.../..DRsqqrrrRRD../.DRsqrRpPpRpPD./.DrqrPpRRPRppD./DPRrPRRsRPPpPPD/DpRRppRrpRppPPD/.DPppRpRpppPPD./..DDPppppPPDD../....DDDDDDD....",
+            "grid 26 33 SS.........S./IuvII....ISuI/ISuvvISSuvugI/.ISguvuvuggI./..ISgguggSI../....ISSSI....",
+            "grid 22 28 II.................II/ISII.............IISI/.IuSI...........ISuI./.ISugI.........IguSI./..ISSI.........ISSI..",
+            "grid 30 31 ..X../.WpW./WpXpW/.WpW./..W.."
+          ]
         },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
+        "hands": {
+          "0": [
+            "box - 0 0 64 64",
+            "grid 36 39 ..I/.BB/IBI/INI/IN./I.."
+          ],
+          "1": [
+            "box - 0 0 64 64",
+            "grid 36 36 ...I/..BB/.IBI/.BI./INI./INI./IN../I..."
+          ],
+          "2": [
+            "box - 0 0 64 64",
+            "grid 36 39 ......I/.....BB/....BII/IINN.../INI..../I......"
+          ],
+          "3": [
+            "box - 0 0 64 64",
+            "grid 36 43 III...../INII..../IINIIIII/.IINBBBB/..IIIIII"
+          ],
+          "4": [
+            "box - 0 0 64 64",
+            "grid 36 42 III.../INI.../INII../IINI../.INIII/.IIBBB/...III"
+          ],
+          "5": [
+            "box - 0 0 64 64",
+            "grid 36 42 III./INI./INI./INI./INI./IIBI/.IBB/.III"
+          ]
         }
-      ]
-    },
-    "cracked_attack_back": {
-      "durations": [
-        60,
-        70,
-        60,
-        60,
-        70,
-        60
-      ],
-      "tracks": {},
-      "cels": {},
-      "actors": [
-        {
-          "project": "marshal-land-palette-1",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-2",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-3",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-palette-4",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
-        },
-        {
-          "project": "marshal-land-cracks",
-          "animation": "attack_back",
-          "x": 0,
-          "y": 0
-        }
-      ]
+      }
     }
   }
 }

@@ -1,0 +1,562 @@
+{
+  "role": "shield",
+  "name": "Schildritter",
+  "actions": {
+    "attack": "Schildstoß",
+    "attack2": "Schildwurf",
+    "attack3": "Eiswall"
+  },
+  "texture": "atlas.png",
+  "columns": 18,
+  "cell": [
+    64,
+    64
+  ],
+  "pivot": [
+    32,
+    56
+  ],
+  "mirror": {
+    "right": "left",
+    "front_right": "front_left",
+    "back_right": "back_left"
+  },
+  "directions": {
+    "front": {
+      "attack": {
+        "start": 0,
+        "durations": [
+          90,
+          100,
+          90,
+          80,
+          100,
+          50,
+          40,
+          90,
+          50,
+          100,
+          100,
+          120,
+          130
+        ],
+        "loop": false,
+        "keyframe": 7,
+        "source": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          10
+        ],
+        "compact": "attack-6.png",
+        "gif": "gif/front-attack.gif"
+      },
+      "attack2": {
+        "start": 13,
+        "durations": [
+          90,
+          70,
+          70,
+          70,
+          100,
+          50,
+          40,
+          50,
+          70,
+          60,
+          60,
+          50,
+          50,
+          90,
+          60,
+          80,
+          90,
+          110
+        ],
+        "loop": false,
+        "keyframe": 8,
+        "source": [
+          2,
+          4,
+          6,
+          8,
+          11,
+          14
+        ],
+        "compact": "attack2-6.png",
+        "gif": "gif/front-attack2.gif"
+      },
+      "attack3": {
+        "start": 31,
+        "durations": [
+          80,
+          60,
+          70,
+          70,
+          80,
+          100,
+          50,
+          70,
+          50,
+          60,
+          90,
+          60,
+          60,
+          60,
+          80,
+          100,
+          100,
+          130,
+          110
+        ],
+        "loop": false,
+        "keyframe": 10,
+        "source": [
+          2,
+          5,
+          7,
+          10,
+          13,
+          16
+        ],
+        "compact": "attack3-6.png",
+        "gif": "gif/front-attack3.gif"
+      }
+    },
+    "front_left": {
+      "attack": {
+        "start": 50,
+        "durations": [
+          90,
+          100,
+          90,
+          80,
+          100,
+          50,
+          40,
+          90,
+          50,
+          100,
+          100,
+          120,
+          130
+        ],
+        "loop": false,
+        "keyframe": 7,
+        "source": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          10
+        ],
+        "compact": "attack-6.png",
+        "gif": "gif/front_left-attack.gif"
+      },
+      "attack2": {
+        "start": 63,
+        "durations": [
+          90,
+          70,
+          70,
+          70,
+          100,
+          50,
+          40,
+          50,
+          70,
+          60,
+          60,
+          50,
+          50,
+          90,
+          60,
+          80,
+          90,
+          110
+        ],
+        "loop": false,
+        "keyframe": 8,
+        "source": [
+          2,
+          4,
+          6,
+          8,
+          11,
+          14
+        ],
+        "compact": "attack2-6.png",
+        "gif": "gif/front_left-attack2.gif"
+      },
+      "attack3": {
+        "start": 81,
+        "durations": [
+          80,
+          60,
+          70,
+          70,
+          80,
+          100,
+          50,
+          70,
+          50,
+          60,
+          90,
+          60,
+          60,
+          60,
+          80,
+          100,
+          100,
+          130,
+          110
+        ],
+        "loop": false,
+        "keyframe": 10,
+        "source": [
+          2,
+          5,
+          7,
+          10,
+          13,
+          16
+        ],
+        "compact": "attack3-6.png",
+        "gif": "gif/front_left-attack3.gif"
+      }
+    },
+    "left": {
+      "attack": {
+        "start": 100,
+        "durations": [
+          90,
+          100,
+          90,
+          80,
+          100,
+          50,
+          40,
+          90,
+          50,
+          100,
+          100,
+          120,
+          130
+        ],
+        "loop": false,
+        "keyframe": 7,
+        "source": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          10
+        ],
+        "compact": "attack-6.png",
+        "gif": "gif/left-attack.gif"
+      },
+      "attack2": {
+        "start": 113,
+        "durations": [
+          90,
+          70,
+          70,
+          70,
+          100,
+          50,
+          40,
+          50,
+          70,
+          60,
+          60,
+          50,
+          50,
+          90,
+          60,
+          80,
+          90,
+          110
+        ],
+        "loop": false,
+        "keyframe": 8,
+        "source": [
+          2,
+          4,
+          6,
+          8,
+          11,
+          14
+        ],
+        "compact": "attack2-6.png",
+        "gif": "gif/left-attack2.gif"
+      },
+      "attack3": {
+        "start": 131,
+        "durations": [
+          80,
+          60,
+          70,
+          70,
+          80,
+          100,
+          50,
+          70,
+          50,
+          60,
+          90,
+          60,
+          60,
+          60,
+          80,
+          100,
+          100,
+          130,
+          110
+        ],
+        "loop": false,
+        "keyframe": 10,
+        "source": [
+          2,
+          5,
+          7,
+          10,
+          13,
+          16
+        ],
+        "compact": "attack3-6.png",
+        "gif": "gif/left-attack3.gif"
+      }
+    },
+    "back_left": {
+      "attack": {
+        "start": 150,
+        "durations": [
+          90,
+          100,
+          90,
+          80,
+          100,
+          50,
+          40,
+          90,
+          50,
+          100,
+          100,
+          120,
+          130
+        ],
+        "loop": false,
+        "keyframe": 7,
+        "source": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          10
+        ],
+        "compact": "attack-6.png",
+        "gif": "gif/back_left-attack.gif"
+      },
+      "attack2": {
+        "start": 163,
+        "durations": [
+          90,
+          70,
+          70,
+          70,
+          100,
+          50,
+          40,
+          50,
+          70,
+          60,
+          60,
+          50,
+          50,
+          90,
+          60,
+          80,
+          90,
+          110
+        ],
+        "loop": false,
+        "keyframe": 8,
+        "source": [
+          2,
+          4,
+          6,
+          8,
+          11,
+          14
+        ],
+        "compact": "attack2-6.png",
+        "gif": "gif/back_left-attack2.gif"
+      },
+      "attack3": {
+        "start": 181,
+        "durations": [
+          80,
+          60,
+          70,
+          70,
+          80,
+          100,
+          50,
+          70,
+          50,
+          60,
+          90,
+          60,
+          60,
+          60,
+          80,
+          100,
+          100,
+          130,
+          110
+        ],
+        "loop": false,
+        "keyframe": 10,
+        "source": [
+          2,
+          5,
+          7,
+          10,
+          13,
+          16
+        ],
+        "compact": "attack3-6.png",
+        "gif": "gif/back_left-attack3.gif"
+      }
+    },
+    "back": {
+      "attack": {
+        "start": 200,
+        "durations": [
+          90,
+          100,
+          90,
+          80,
+          100,
+          50,
+          40,
+          90,
+          50,
+          100,
+          100,
+          120,
+          130
+        ],
+        "loop": false,
+        "keyframe": 7,
+        "source": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          10
+        ],
+        "compact": "attack-6.png",
+        "gif": "gif/back-attack.gif"
+      },
+      "attack2": {
+        "start": 213,
+        "durations": [
+          90,
+          70,
+          70,
+          70,
+          100,
+          50,
+          40,
+          50,
+          70,
+          60,
+          60,
+          50,
+          50,
+          90,
+          60,
+          80,
+          90,
+          110
+        ],
+        "loop": false,
+        "keyframe": 8,
+        "source": [
+          2,
+          4,
+          6,
+          8,
+          11,
+          14
+        ],
+        "compact": "attack2-6.png",
+        "gif": "gif/back-attack2.gif"
+      },
+      "attack3": {
+        "start": 231,
+        "durations": [
+          80,
+          60,
+          70,
+          70,
+          80,
+          100,
+          50,
+          70,
+          50,
+          60,
+          90,
+          60,
+          60,
+          60,
+          80,
+          100,
+          100,
+          130,
+          110
+        ],
+        "loop": false,
+        "keyframe": 10,
+        "source": [
+          2,
+          5,
+          7,
+          10,
+          13,
+          16
+        ],
+        "compact": "attack3-6.png",
+        "gif": "gif/back-attack3.gif"
+      }
+    }
+  },
+  "compact": {
+    "durations": [
+      63,
+      64,
+      63,
+      63,
+      64,
+      63
+    ],
+    "columns": 6,
+    "rows": [
+      "front",
+      "front_left",
+      "left",
+      "back_left",
+      "back"
+    ],
+    "durationMs": 380,
+    "keyframe": 3
+  },
+  "frames": 250
+}

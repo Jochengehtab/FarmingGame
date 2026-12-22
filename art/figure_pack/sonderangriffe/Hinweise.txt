@@ -1,0 +1,13 @@
+﻿FarmingGame · Sonnenbruch, Klingenregen, Funkensturz und Donnerwabe
+
+Für die vollständigen Angriffe mit Effekten verwende die Ordner marschall und biene. Alle Clips haben einen transparenten Hintergrund. In den 160 × 128 Pixel großen Zellen bleibt die Pixeldichte der Figuren erhalten. Die Fuß- beziehungsweise Flugpunkte stehen pro Clip in clips.json unter pivot. Die Ausrichtung wird einmal pro Angriff gesetzt.
+
+Beim Sonnenbruch leuchten Blüte und Körper auf, bevor der Strahl austritt. Beim Klingenregen treffen vier kurze Klingen vor der großen ein. Fünf Ansichten sind gezeichnet. Vorne rechts, rechts und hinten rechts ergeben sich durch horizontale Spiegelung der drei Ansichten nach links. Im Ordner figuren liegen zusätzlich die Animationen des Marschalls als 64 × 64 Pixel große Sprites. Die Fernwirkung gehört zur jeweils verknüpften Szene. Zum Bearbeiten alle Dateien aus mcp im selben Arbeitsverzeichnis des Pixel-Art-Servers belassen.
+
+Die Elektrobiene fliegt nach rechts. Für links wird sie gespiegelt. Ihr bekannter Körper ist 56 × 48 Pixel groß. Seine Bewegungsfläche schließt Anflug, Stromspuren und Treffer ein. Funkensturz und Donnerwabe sind neue eigenständige Angriffsclips. flight enthält zum Vergleich den bisherigen Schwebeflug.
+
+Jeder Ordner enthält die Originalzeiten in sheet.json, den PNG-Bogen sheet.png, die verlustfreien Einzelbilder unter frames und eine GIF-Vorschau. Für jeden Angriff gibt es außerdem sechs.png mit ausgewählten Schlüsselbildern. Das ist eine Kurzfassung für die Vorschau. Die Felder source und keyframe in clips.json zählen ab null.
+
+Die bisherigen fünf Marschallprojekte wurden um die Angriffe attack4 und attack5 ergänzt. An Anfang und Ende wird die vorhandene gezeichnete Ruhepose eingeblendet. In den übrigen Bildern bewegt die inverse Kinematik die Arme. Die Beine sind wie in der Standgrafik gezeichnet. Zum Prüfen stehen Skelett- und Bewegungsbahnbilder in pruefung zur Verfügung. Pruefung.json dokumentiert den verwendeten MCP-Stand, Vergleiche, Bildzeiten, Gelenkprüfungen und gestalterische Hinweise.
+
+Alle Animationen sind lokale Entwürfe. Der Spielcode, die Auswahl der Attacken und die Spiellogik wurden nicht verändert.

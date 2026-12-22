@@ -4,27 +4,37 @@
   "width": 64,
   "height": 64,
   "palette": {
-    "I": "20202B",
-    "D": "161821",
-    "W": "8E9BAA",
-    "X": "E3E7E4",
-    "Y": "765039",
-    "Z": "B88B57",
-    "B": "493B36",
-    "K": "342A31",
-    "N": "645459",
-    "F": "BFC2A8",
-    "G": "838B76",
-    "E": "E1E2C7",
-    "A": "F7E5AC",
-    "R": "B44742",
-    "S": "503D42",
-    "M": "87544D",
-    "H": "B8775D",
-    "L": "DDA17A",
-    "T": "9F7B4C",
-    "U": "D8B27C",
-    "C": "63474A"
+    "I": "211d38",
+    "D": "14162d",
+    "W": "7196aa",
+    "X": "ddf6f2",
+    "Y": "834533",
+    "Z": "e9a55a",
+    "B": "6b3f42",
+    "K": "38283e",
+    "N": "b56549",
+    "F": "e0d1a2",
+    "G": "948073",
+    "E": "fff2ca",
+    "A": "fff3bf",
+    "R": "dc4058",
+    "S": "711d3e",
+    "M": "b7313e",
+    "H": "f76336",
+    "L": "ffb052",
+    "T": "be612b",
+    "U": "ffbd49",
+    "C": "50304a",
+    "a": "354352",
+    "b": "095151",
+    "c": "98fbdc",
+    "d": "3ec9c8",
+    "e": "e63d51",
+    "f": "851747",
+    "g": "ffba64",
+    "h": "c2835d",
+    "i": "97533a",
+    "j": "573345"
   },
   "layers": [
     {
@@ -47,32 +57,19 @@
     {
       "name": "body",
       "ops": [
-        "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-        "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-        "poly M 27 41 35 41 36 44 35 47 26 47",
-        "line H 26 43 29 41 34 41",
-        "box B 26 47 12 2",
-        "line N 27 47 35 47",
-        "box T 28 44 8 3",
-        "line U 28 44 35 44",
-        "dot E 29 45",
-        "box B 34 47 3 2"
+        "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+        "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+        "dot E 28 42 35 42",
+        "grid 30 47 UUUT/TBgT/TTTT"
       ],
       "rotation": "stable"
     },
     {
       "name": "head",
       "ops": [
-        "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-        "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-        "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-        "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-        "line H 26 32 30 31 34 31",
-        "box H 28 32 3 1",
-        "dot L 34 32 37 34 25 34",
-        "box T 24 35 16 1",
-        "dot U 25 35 32 35",
-        "line G 27 40 36 40"
+        "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+        "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+        "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
       ],
       "rotation": "stable"
     },
@@ -87,7 +84,8 @@
         "line Y 38 48 40 42",
         "poly I 38 40 42 40 42 43 40 45 38 43",
         "poly W 39 41 41 41 41 43 40 44 39 43",
-        "dot X 39 42"
+        "dot X 39 42",
+        "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
       ],
       "rotation": "stable",
       "onlyIn": [
@@ -779,31 +777,18 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -818,7 +803,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -919,161 +905,83 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -1103,7 +1011,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -1111,7 +1020,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -1119,7 +1029,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -1127,7 +1038,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -1135,7 +1047,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -1143,7 +1056,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -1399,161 +1313,83 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIIIIII./IEEEEEFFFFFGI/IEEDEFFFDFFGI/IEFFFFFFFFFGI/IGGFFGGFFGGGI/.IIIIIIIIIII.",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 36 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 36 IGFFFFFFGGI/IFEFFFEEFGI/IFDDFFDDFFI/IFDeFGDeFGI/IGFFDDFFGI./.IGFFFGGI../..IIGIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box T 28 44 8 3",
-            "line U 28 44 35 44",
-            "dot E 29 45",
-            "box B 34 47 3 2"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -1583,7 +1419,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -1591,7 +1428,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -1599,7 +1437,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -1607,7 +1446,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -1615,7 +1455,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -1623,7 +1464,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -1864,31 +1706,18 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -1903,7 +1732,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -1988,161 +1818,83 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -2172,7 +1924,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -2180,7 +1933,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -2188,7 +1942,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -2196,7 +1951,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -2204,7 +1960,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -2212,7 +1969,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -2430,161 +2188,83 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIIIII../IEEEEFFFGI./IEDEFFDFGI./IEFFFFFGGI./IGFFFFGGGI./.IIIIIIII..",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 25 36 IGGFFFGGI/IEEFEFFGI/IDDFFDDGI/IDeFGDeGI/IFFDFFGI./.IFGFGI../..IIGI...",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -2614,7 +2294,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -2622,7 +2303,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -2630,7 +2312,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -2638,7 +2321,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -2646,7 +2330,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -2654,7 +2339,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -2881,33 +2567,18 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -2922,7 +2593,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -3007,173 +2679,83 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -3203,7 +2785,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -3211,7 +2794,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -3219,7 +2803,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -3227,7 +2812,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -3235,7 +2821,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -3243,7 +2830,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -3502,173 +3090,83 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "grid 25 36 .IIIIII./IEFFGGI./IEFDGGI./IFFFGGI./IGGFFI../.IIII...",
-            "dot E 26 36",
-            "dot D 28 37",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "line G 27 40 34 40"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 24 36 .IGGFGI/IEEFFGI/IFDDDGI/IFDeDGI/IGFDFGI/.IGFGI./..III..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box T 30 44 5 3",
-            "line U 30 44 34 44",
-            "dot E 31 45",
-            "box B 33 47 3 2"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 42 T.MMMM.T/U.MMMS.T/ZYYYYYYT/YZAUZZYi/YZBBBYBi/YZZgZYYi/BYYYYYiB",
+            "dot E 28 42 35 42",
+            "grid 30 47 UUUT/TBgT/TTTT"
           ]
         },
         "cape": {
@@ -3698,7 +3196,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -3706,7 +3205,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -3714,7 +3214,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -3722,7 +3223,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -3730,7 +3232,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -3738,7 +3241,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -4238,36 +3742,17 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ]
         },
         "cape": {
@@ -4282,7 +3767,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -4367,191 +3853,77 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ]
         },
         "cape": {
@@ -4581,7 +3953,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -4589,7 +3962,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -4597,7 +3971,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -4605,7 +3980,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -4613,7 +3989,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -4621,7 +3998,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -4839,191 +4217,77 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41",
-            "box I 26 36 7 5",
-            "box G 27 36 5 4",
-            "dot F 27 37 28 37 27 38"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 24 37 .II../IGFI./IFFGI/.IGGI/..II.",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 29 40 35 40 38 43 36 49 28 49 26 43",
-            "poly S 29 41 35 41 37 43 35 48 28 48 27 43",
-            "poly M 29 41 34 41 35 44 34 47 28 47",
-            "line H 28 43 31 41 33 41",
-            "box B 28 47 9 2",
-            "line N 29 47 34 47",
-            "box C 30 42 6 6",
-            "line H 30 42 30 46",
-            "dot T 34 43"
+            "grid 26 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ]
         },
         "cape": {
@@ -5053,7 +4317,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -5061,7 +4326,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -5069,7 +4335,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -5077,7 +4344,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -5085,7 +4353,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -5093,7 +4362,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -5320,33 +4590,16 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ]
         },
         "cape": {
@@ -5361,7 +4614,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -5462,173 +4716,71 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ]
         },
         "cape": {
@@ -5658,7 +4810,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -5666,7 +4819,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -5674,7 +4828,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -5682,7 +4837,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -5690,7 +4846,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -5698,7 +4855,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       },
@@ -6180,173 +5338,71 @@
         "head": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 21 35 24 31 28 29 35 29 39 31 42 35 41 37 22 37",
-            "poly S 22 35 25 32 29 30 35 30 38 32 41 35 40 36 23 36",
-            "poly M 24 34 26 32 30 30 35 30 38 33 39 35 24 35",
-            "line H 26 32 30 31 34 31",
-            "box H 28 32 3 1",
-            "dot L 34 32 37 34 25 34",
-            "box T 24 35 16 1",
-            "dot U 25 35 32 35",
-            "poly I 26 36 37 36 38 40 35 42 28 42 25 40",
-            "poly S 27 37 36 37 37 40 34 41 28 41",
-            "line M 28 37 35 37",
-            "box H 27 38 2 2",
-            "line T 28 41 35 41"
+            "grid 25 34 ..IIIIIIIIII../.ICSSSSSSSSCI./ICMMSSSMSSSSCI/ISMHMMMSMSSSCI/ISMMSSMSSSSSCI/ICMMSSSSSSSCCI/.ICSSSSSSCCCI./..IICCCCCIII../....IIIII.....",
+            "grid 26 37 CMMMHMMMSSCC/ICMMHMMSSCCI/.ISMMMMSSCCI/..ISSSSSCCI./...ICCCIII..",
+            "grid 19 28 .........IIIIIIII........./......IIIHLHHHMMMII......./.....IHLHAAHHHHMMSSII...../....ILHHAAAHMMMSMSSSCI..../...IHLHHHHHMMMMMFFGSSCI.../..IHAAHHMMMMMSMMGGSCCCSI../.IHLFHHMMMSMMSSSSSSSCCSCI./IHHHHHHHMMMMMMSMSSSSSSSCCI/IGFFFGGGFGGFGGGFGGGGGGGGGI/.IIIIIIIIIIIIIIIIIIIIIIII."
           ]
         },
         "body": {
           "0": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "1": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "2": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "3": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "4": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ],
           "5": [
             "box - 0 0 64 64",
-            "poly I 27 40 36 40 39 43 37 49 26 49 24 43",
-            "poly S 27 41 36 41 38 43 36 48 26 48 25 43",
-            "poly M 27 41 35 41 36 44 35 47 26 47",
-            "line H 26 43 29 41 34 41",
-            "box B 26 47 12 2",
-            "line N 27 47 35 47",
-            "box C 28 42 9 6",
-            "line H 28 42 28 46",
-            "dot T 35 43"
+            "grid 25 40 ...IIIIIIIII.../..IHHLHMHMSCI../.IHXHHMMMMMSSI./IHHLHMMMMSMSSCI/IHHMMHMMSSSSSCI/.IHMMSMMSSSSCI./.IMMSSMMSSSCCI./.IYZZYYBYYYBKI./.IBBBBKBBBBKKI./..IIIIIIIIIII..",
+            "grid 28 41 IIIIIIIII/IYZZZYYBI/IZZZYYYBI/IBBBZBBKI/IYYBABYBI/IYYBBBYBI/IBBBBBBKI/IIIIIIIII"
           ]
         },
         "cape": {
@@ -6376,7 +5432,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "1": [
             "box - 0 0 64 64",
@@ -6384,7 +5441,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "2": [
             "box - 0 0 64 64",
@@ -6392,7 +5450,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "3": [
             "box - 0 0 64 64",
@@ -6400,7 +5459,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "4": [
             "box - 0 0 64 64",
@@ -6408,7 +5468,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ],
           "5": [
             "box - 0 0 64 64",
@@ -6416,7 +5477,8 @@
             "line Y 38 48 41 41",
             "poly I 39 39 43 39 43 42 41 44 39 42",
             "poly W 40 40 42 40 42 42 41 43 40 42",
-            "dot X 40 41"
+            "dot X 40 41",
+            "grid 38 38 ..III../.IXWWI./IXWWWaI/IXWWWaI/.IaWaI./..III.."
           ]
         }
       }
