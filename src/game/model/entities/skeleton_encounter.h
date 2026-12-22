@@ -28,6 +28,7 @@ public:
         float shotTime = 0;
         float buildingHalfWidth = 0;
         std::optional<std::size_t> victim = std::nullopt;
+        int attackVariant = -1;
 
         bool isBuilding() const { return buildingHalfWidth > 0; }
         int maxHealth() const {

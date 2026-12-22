@@ -40,6 +40,7 @@ public:
         SDL_FPoint spriteHeading{1,0};
         float spriteWalk = 0, spriteAttack = 0, spriteWalkRate = 0;
         bool spriteMoving = false;
+        int spriteAttackVariant = -1;
     };
     struct Region {
         Point center;
@@ -597,6 +598,7 @@ private:
     static void animateAttack(Entity& e,const Entity& target) {
         const float dx=target.x-e.x,dy=target.y-e.y;
         e.spriteHeading={dx-dy,(dx+dy)*0.5f};
+        e.spriteAttackVariant=(e.spriteAttackVariant+1)%(e.kind==DarkMarshal?5:3);
         e.spriteAttack=attackAnimationTime;
     }
     void runOrder(Entity& e,float dt) {

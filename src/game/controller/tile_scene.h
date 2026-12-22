@@ -51,6 +51,7 @@ private:
         std::optional<std::size_t> enemy;
         StrategySprites::UnitMotion motion;
         float walkPhase = 0, attackTime = 0, cooldown = 0;
+        int attackVariant = -1;
     };
 
     void handleWorldClick(SDL_FPoint screen, bool forceOrder = false);

@@ -7,10 +7,11 @@
 #include <cmath>
 #include "game/core/consts.h"
 #include "engine/view/swim_sprites.h"
+#include "engine/view/figure_animations.h"
 
 class CharacterAnimation {
 public:
-    explicit CharacterAnimation(SDL_Renderer* renderer) : swimAtlas(SwimSprites::load(renderer)) {
+    explicit CharacterAnimation(SDL_Renderer* renderer) : swimAtlas(SwimSprites::load(renderer)), gestures(renderer,true) {
         const auto path = getAssetPath("assets/hero_sprites.png");
         atlas = IMG_LoadTexture(renderer, path.c_str());
         if (atlas) {
@@ -157,6 +158,7 @@ public:
     void playAttack(bool spin, SDL_FPoint heading = {}) {
         if (!spin && spinning && attackRemaining > 0.0f) return;
         spinning = spin;
+        if (!spin) attackVariant=(attackVariant+1)%3;
         attackRemaining = spin ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
         attackFacing = std::hypot(heading.x, heading.y) > 0.01f ? SpriteSequence::facing(heading) : direction;
     }
@@ -182,6 +184,8 @@ public:
         }
         const float amount = std::hypot(movementX, movementY);
         walking = amount > 0.01f && distanceTravelled > 0.0f;
+        idleGestureTime = walking || isJumping() || swimming || isWaterTransitioning() || attackRemaining>0
+            ? 0.0f : std::fmod(idleGestureTime+static_cast<float>(dt),120.0f);
         if (std::abs(movementX) > 0.01f) facingLeft = movementX < 0.0f;
         if (walking) direction = SpriteSequence::facing({movementX, movementY});
         if (walking && jumpStage == JumpStage::Grounded && !isWaterTransitioning()) {
@@ -243,7 +247,10 @@ public:
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
             const float duration = spinning ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
-            frame = SpriteSequence::attackFrame(1.0f - (attackRemaining - timeOffset) / duration);
+            const float progress=1.0f-(attackRemaining-timeOffset)/duration;
+            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,landScale*sourceScale,progress))
+                return;
+            frame = SpriteSequence::attackFrame(progress);
         } else {
             if (pose >= 16) {
                 constexpr std::array<int, 16> submersion{9,9,10,10,10,9,9,9, 0,3,6,9,9,6,3,0};
@@ -262,6 +269,9 @@ public:
                 frame = SpriteSequence::walkingFrame(static_cast<float>(std::fmod(walkDistance + walkOffset, walkCycleDistance) / walkCycleDistance));
             }
         }
+        if (pose<4 && attackRemaining<=timeOffset &&
+            gestures.drawIdle(renderer,0,facing,foot,landScale*sourceScale,idleGestureTime+timeOffset))
+            return;
         if (growthAtlas) {
             const float visible = growthHeight - 2*crop;
             drawGrowth(renderer, facing.row*SpriteSequence::columns+frame, facing.flip,
@@ -294,6 +304,9 @@ private:
     SDL_Texture* atlas = nullptr;
     SDL_Texture* swimAtlas = nullptr;
     SDL_Texture* growthAtlas = nullptr;
+    FigureAnimations::Library gestures;
+    int attackVariant = -1;
+    float idleGestureTime = 0;
     SpriteSequence::Facing direction, attackFacing;
     float attackRemaining = 0.0f;
     bool spinning = false;

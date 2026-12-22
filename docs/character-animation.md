@@ -1,5 +1,16 @@
 # Character pixel animations
 
+The current artwork comes from the December 22 FarmingGame figure pack. Its
+editable drawings and source sheets are in `art/pixelart/` and
+`art/figure_pack/`. `python3 -B tools/export_pack_graphics.py` rebuilds the
+new gesture, attack, special-effect and standalone dragonfly atlases.
+`python3 -B tools/export_original_characters.py` rebuilds the nine land and swim
+figures from the imported archives. The dragonfly has its own body and laser
+clipping data, ready for a later gameplay role.
+
+The following sections describe the original animation layout still used by
+the runtime and its prior artwork.
+
 The game loads the original flower-folk heroes and seven hand-drawn fantasy units.
 The user confirmed ownership of `assets/character1_idle.png`.
 Its exact visible pixels are retained in the hero's side idle pose and its

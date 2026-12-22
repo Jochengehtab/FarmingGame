@@ -4,6 +4,7 @@
 #include <array>
 #include "game/model/strategy_campaign.h"
 #include "engine/view/sprite_sequence.h"
+#include "engine/view/figure_animations.h"
 
 namespace StrategySprites {
 
@@ -13,6 +14,7 @@ struct UnitMotion {
     SDL_FPoint heading{1,0};
     UnitClip clip = UnitClip::Idle;
     float phase = 0;
+    int attackVariant = 0;
 };
 
 class Atlas {
@@ -24,6 +26,8 @@ public:
 
     ~Atlas();
 
+    void update(float elapsed) { idleClock=std::fmod(idleClock+elapsed,120.0f); }
+
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
     SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const;
@@ -33,6 +37,8 @@ public:
 
 private:
     const int onlyKind;
+    FigureAnimations::Library gestures;
+    float idleClock = 0;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;
     SDL_Texture* swimTexture = nullptr;

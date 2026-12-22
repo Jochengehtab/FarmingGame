@@ -484,13 +484,14 @@ int main() {
                 for (int x = 0; x < frame->w && !marshalRendered; ++x) {
                     Uint8 r, g, b, a;
                     if (!SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a)
-                            || r != 229 || g != 32 || b != 39) continue;
-                    // The corrupted hero has a red mark in his pink blossom.
-                    for (int dy = 1; dy <= 24 && y-dy >= 0 && !marshalRendered; ++dy) {
-                        for (int dx = -10; dx <= 10 && !marshalRendered; ++dx) {
+                            || r != 243 || g != 71 || b != 91) continue;
+                    // The new dark marshal combines his red blossom with a violet hood.
+                    for (int dy = -24; dy <= 24 && !marshalRendered; ++dy) {
+                        if (y+dy < 0 || y+dy >= frame->h) continue;
+                        for (int dx = -16; dx <= 16 && !marshalRendered; ++dx) {
                             if (x+dx < 0 || x+dx >= frame->w) continue;
-                            if (SDL_ReadSurfacePixel(frame, x+dx, y-dy, &r, &g, &b, &a))
-                                marshalRendered = r > 180 && b > 80 && b > g && r > g + 30;
+                            if (SDL_ReadSurfacePixel(frame, x+dx, y+dy, &r, &g, &b, &a))
+                                marshalRendered = r == 113 && g == 56 && b == 119;
                         }
                     }
                 }

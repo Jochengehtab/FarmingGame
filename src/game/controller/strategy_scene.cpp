@@ -280,6 +280,7 @@ void StrategyScene::update(double dt) {
     const float elapsed=static_cast<float>(std::clamp(dt,0.0,0.25));
     tickRemainder+=elapsed;
     ground.update(elapsed);
+    spriteAtlas.update(elapsed);
     while (tickRemainder>=0.1f) {
         tickRemainder-=0.1f;
         if (game.impendingRaid(0.1f)) {
@@ -372,6 +373,7 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
             motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackAnimationTime)};
         else if (e.spriteMoving)
             motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
+        motion.attackVariant=e.spriteAttackVariant;
         spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},motion);
     }
 

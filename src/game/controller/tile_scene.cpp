@@ -192,6 +192,7 @@ void TileScene::updateAllies(float elapsed) {
                     const auto target = skeleton.fighters()[index].position;
                     order.motion.heading = {target.x-ally.position.x,target.y-ally.position.y};
                     skeleton.strike(index,1,tileModel);
+                    order.attackVariant=(order.attackVariant+1)%3;
                     order.attackTime = SpriteSequence::slashDuration;
                     order.cooldown = 0.65f;
                 }
@@ -207,6 +208,7 @@ void TileScene::updateAllies(float elapsed) {
         if (!wasSwimming && order.attackTime > 0) {
             order.motion.clip = UnitClip::Attack;
             order.motion.phase = 1.0f-order.attackTime/SpriteSequence::slashDuration;
+            order.motion.attackVariant = order.attackVariant;
         } else if (gap > 0.01f) {
             const float fraction = std::min(1.0f,elapsed*(wasSwimming ? 41.0f : 74.0f)/gap);
             const SDL_FPoint step{ally.position.x+dx*fraction,ally.position.y+dy*fraction};
@@ -287,6 +289,7 @@ void TileScene::update(const double dt) {
     }
     if (selectedUnit && defenders[selectedUnit - 1].health <= 0) selectedUnit = 0;
     tileRenderer.update(dt);
+    campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
 
     // If dragging or pinching is active, unlock the camera follow constraints
     if (mouse.isDragging() || mouse.isPinching()) {

@@ -204,6 +204,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
                   std::fmod(enemy.walkTime / 0.72f, 1.0f) : enemy.walkPhase};
     }
 
+    motion.attackVariant=enemy.attackVariant;
     StrategyCampaign::Entity guard;
     guard.kind = enemy.kind;
     guard.enemy = true;
@@ -308,6 +309,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     if (engaging && grounded && !swimming && gap <= range && clearPath(terrain,enemy.position,foot)) {
         enemy.heading = {foot.x - enemy.position.x, foot.y - enemy.position.y};
         if (enemy.cooldown == 0) {
+            enemy.attackVariant=(enemy.attackVariant+1)%(marshal?5:3);
             enemy.windup = windupDuration(enemy.kind);
             if (marshal) enemy.shotTarget = foot;
         }

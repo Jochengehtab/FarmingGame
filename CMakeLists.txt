@@ -185,6 +185,15 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/marshal_swim_cracks.png"
         "${ASSETS_DIR}/marshal_vines.png"
         "${ASSETS_DIR}/electric_bee.png"
+        "${ASSETS_DIR}/hero_gestures.png"
+        "${ASSETS_DIR}/camp_gestures.png"
+        "${ASSETS_DIR}/hero_attacks.png"
+        "${ASSETS_DIR}/camp_attacks.png"
+        "${ASSETS_DIR}/marshal_specials.png"
+        "${ASSETS_DIR}/bee_specials.png"
+        "${ASSETS_DIR}/dragonfly_sprites.png"
+        "${ASSETS_DIR}/dragonfly_laser.png"
+        "${ASSETS_DIR}/dragonfly_clips.json"
 )
 
 if(APPLE)
@@ -266,6 +275,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_hero_growth.py" --check)
         add_test(NAME electric_bee_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_electric_bee.py" --check)
+        add_test(NAME figure_pack_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_pack_graphics.py" --check)
         add_test(NAME capture_camera
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/capture_camera_test.py" "$<TARGET_FILE:FarmingGame>")
     endif()

@@ -150,6 +150,38 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
     require(coarse.getFrameIndex() == 16, "Queued transition finishes smoothly after releasing movement");
 }
 
+static void checkImportedFigures(SDL_Renderer* renderer) {
+    FigureAnimations::Library hero(renderer,true), camp(renderer,false);
+    const SpriteSequence::Facing front{0,SDL_FLIP_NONE};
+    const SDL_FPoint foot{160,160};
+    for (int role=0;role<9;++role) {
+        const auto& library=role==0?hero:camp;
+        float offset=0;
+        for (int gesture=0;gesture<5;++gesture) {
+            const auto& clip=FigureTiming::idle[role*25+gesture];
+            require(library.drawIdle(renderer,role,front,foot,1,offset+1.5f),
+                    "Every imported idle gesture can be drawn");
+            offset+=1.4f+clip.duration/1000.0f;
+        }
+        for (int variant=0;variant<(role==8?5:3);++variant) {
+            SDL_SetRenderDrawColor(renderer,0,0,0,255);
+            SDL_RenderClear(renderer);
+            require(library.drawAttack(renderer,role,variant,front,foot,1,0.5f),
+                    "Every imported attack variant can be drawn");
+            SDL_Surface* image=SDL_RenderReadPixels(renderer,nullptr);
+            require(image!=nullptr,"Read imported attack artwork");
+            int visible=0;
+            for (int y=40;y<220;++y) for (int x=50;x<270;++x) {
+                Uint8 r,g,b,a;
+                require(SDL_ReadSurfacePixel(image,x,y,&r,&g,&b,&a),"Read attack pixels");
+                visible+=r!=0 || g!=0 || b!=0;
+            }
+            SDL_DestroySurface(image);
+            require(visible>30,"Imported attack contains visible artwork");
+        }
+    }
+}
+
 static void checkHeroGrowth(SDL_Renderer* renderer) {
     CharacterAnimation animation(renderer);
     for (bool swimming : {false,true}) {
@@ -362,6 +394,7 @@ int main(int argc, char** argv) {
     require(renderer != nullptr, "Create software renderer");
     checkWalkFrames(renderer);
     checkHeroGrowth(renderer);
+    checkImportedFigures(renderer);
     checkCorruptionAnimation(renderer);
     checkJump(renderer);
     checkMovement(renderer);

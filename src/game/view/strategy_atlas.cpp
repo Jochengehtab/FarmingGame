@@ -57,7 +57,8 @@ static Uint8 corruptionAlpha() {
     return static_cast<Uint8>(255.0f * std::clamp(1.0f - std::abs(phase - 1400.0f) / 650.0f, 0.0f, 1.0f));
 }
 
-Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind) {
+Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
+    gestures(renderer,false,onlyKind<0 || onlyKind>=StrategyCampaign::Worker) {
     if (onlyKind <= StrategyCampaign::Tower) {
         const auto path = getAssetPath("assets/camp_buildings.png");
         buildingTexture = IMG_LoadTexture(renderer, path.c_str());
@@ -135,6 +136,25 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             }
             return;
         }
+        const float gestureScale=pixelSize*SpriteSequence::unitSpriteScale*size;
+        const auto drawCracks = [&](int frame) {
+            if (marshalCracks && cracksAlpha) {
+                SDL_SetTextureAlphaMod(marshalCracks,cracksAlpha);
+                SDL_SetTextureColorMod(marshalCracks,tint.r,tint.g,tint.b);
+                SpriteSequence::draw(renderer,marshalCracks,frame,direction.row,foot,gestureScale,direction.flip);
+            }
+        };
+        if (motion.clip==UnitClip::Idle &&
+            gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,
+                              idleClock+column*0.37f+entity.id*0.11f,tint)) {
+            drawCracks(0);
+            return;
+        }
+        if (motion.clip==UnitClip::Attack &&
+            gestures.drawAttack(renderer,column+1,motion.attackVariant,direction,foot,gestureScale,motion.phase,tint)) {
+            if (motion.attackVariant<3) drawCracks(SpriteSequence::attackFrame(motion.phase));
+            return;
+        }
         if (!unitTexture) return;
         int frame = 0;
         if (motion.clip == UnitClip::Walk) frame = SpriteSequence::walkingFrame(motion.phase);
@@ -147,12 +167,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         SpriteSequence::draw(renderer, unitTexture, column / unitsPerBlock * SpriteSequence::columns + frame,
                              column % unitsPerBlock * SpriteSequence::rowsPerUnit + direction.row,
                              foot, pixelSize * SpriteSequence::unitSpriteScale * size, direction.flip);
-        if (marshalCracks && cracksAlpha) {
-            SDL_SetTextureAlphaMod(marshalCracks, cracksAlpha);
-            SDL_SetTextureColorMod(marshalCracks, tint.r, tint.g, tint.b);
-            SpriteSequence::draw(renderer, marshalCracks, frame, direction.row,
-                                 foot, pixelSize * SpriteSequence::unitSpriteScale * size, direction.flip);
-        }
+        drawCracks(frame);
         return;
     }
     auto* texture = textures[entity.enemy][entity.kind];
