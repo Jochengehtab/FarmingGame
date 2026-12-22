@@ -28,6 +28,7 @@ DIA_REVISION = "ef2795fcc29c5abe6ffc91fd33808588b49bbc66"
 DAC_REVISION = "c1bc521685adf9cfe247bc39a5ca58917eda1ac4"
 ENGINES = {"chatterbox": "Chatterbox Turbo · CPU", "dia": "Dia 1.6B · NVIDIA GPU",
            "drama": "Fish Audio Drama 3 · GPU + RAM"}
+DEFAULT_ENGINE = "drama"
 DRAMA_VOICES = {key: ref["label"] for key, ref in drama.REFERENCES.items()}
 DELIVERIES = {"natural": "Natürlich · spontaner Kommentar", "expressive": "Ausdrucksstark · Reaktionen"}
 TAGS = {"Lachen": "[laugh]", "Kichern": "[chuckle]", "Überraschung": "[gasp]",
@@ -47,7 +48,7 @@ SUGGESTIONS = {"swim": "Wait, I can swim now?!", "jump": "Up we go! [chuckle]",
                "terrain": "Look how this terrain comes together!"}
 
 
-def ready(engine="chatterbox", profile="michael"):
+def ready(engine=DEFAULT_ENGINE, profile=drama.DEFAULT_PROFILE):
     if engine == "drama":
         return drama.ready(profile)
     if engine == "dia":
@@ -173,11 +174,12 @@ def delivery(project):
 
 
 def drama_voice(project):
-    return project.get("drama_voice", "michael")
+    return project.get("drama_voice", drama.DEFAULT_PROFILE)
 
 
 def validate(project):
-    if not isinstance(project.get("voice_enabled", False), bool) or project.get("voice_engine", "chatterbox") not in ENGINES:
+    engine = project.get("voice_engine", DEFAULT_ENGINE)
+    if not isinstance(project.get("voice_enabled", False), bool) or engine not in ENGINES:
         raise ValueError("Ungültige Voiceover-Einstellung.")
     if not isinstance(project.get("voice_continuous", False), bool):
         raise ValueError("Ungültige Einstellung für den durchgehenden Kommentar.")
@@ -198,14 +200,13 @@ def validate(project):
         meme = scene.get("voice_meme", 0)
         if type(meme) is not int or not 0 <= meme <= 100:
             raise ValueError("Die Meme-Übersteuerung muss zwischen 0 und 100 Prozent liegen.")
-    if project.get("voice_continuous") and project.get("voice_engine") in ("dia", "drama"):
-        engine = project["voice_engine"]
+    if project.get("voice_continuous") and engine in ("dia", "drama"):
         text = " ".join(scene.get("voice", "").strip() for scene in project["scenes"])
         if len(script(text, engine, delivery(project)).encode("utf-8")) > 1024:
             raise ValueError("Der durchgehende Kommentar überschreitet das Textlimit. Bitte kürzen oder szenenweises Voiceover wählen.")
 
 
-def generate(scenes, seed, engine, work, run, cancel, delivery="expressive", profile="michael"):
+def generate(scenes, seed, engine, work, run, cancel, delivery="expressive", profile=drama.DEFAULT_PROFILE):
     """Generate missing WAVs in one inference process; cache identical requests."""
     if not ready(engine, profile):
         raise ValueError("Bitte im Reiter Voiceover zuerst das gewählte Stimmenmodell installieren.")

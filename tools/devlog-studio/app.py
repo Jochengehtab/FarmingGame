@@ -299,7 +299,7 @@ class App:
         self.music_seed.set(str(project.get("music_seed", 0)))
         self.voice_enabled.set(project.get("voice_enabled", False))
         self.voice_continuous.set(project.get("voice_continuous", False))
-        self.voice_engine.set(voice.ENGINES[project.get("voice_engine", "chatterbox")])
+        self.voice_engine.set(voice.ENGINES[project.get("voice_engine", voice.DEFAULT_ENGINE)])
         self.voice_delivery.set(voice.DELIVERIES[voice.delivery(project)])
         self.drama_voice.set(voice.DRAMA_VOICES[voice.drama_voice(project)])
         self.voice_seed.set(str(project.get("voice_seed", 42)))

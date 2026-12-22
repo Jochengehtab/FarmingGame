@@ -38,6 +38,7 @@ REFERENCES = {
                  "text": "So the thing about this game is that it looks simple at first, but once you get into the later levels, it becomes this really deep strategy game where every decision matters."},
 }
 REFERENCE_TEXT = "Life is like a box of chocolates. You never know what you're gonna get."
+DEFAULT_PROFILE = "streamer"
 RELEASE = "b13549"
 ARCHIVES = {
     f"llama-{RELEASE}-bin-win-cuda-12.4-x64.zip": "beed47fb4fd5e3ed33f53905e8ec192765303f6ac2d5b6b4e04c650534996d4d",
@@ -57,7 +58,7 @@ def model_ready():
                for name, size in {**MODEL_FILES, PROJECTION: PROJECTION_SIZE}.items())
 
 
-def ready(profile="michael"):
+def ready(profile=DEFAULT_PROFILE):
     ref = REFERENCES[profile]
     return bool(executable()) and model_ready() and ref["path"].is_file() and ref["path"].stat().st_size == ref["size"] and (
         os.name != "nt" or all((TOOLS / "bin" / name).is_file() for name in CUDA_DLLS))
@@ -168,7 +169,7 @@ def generation_lock(cancel):
             release()
 
 
-def arguments(text, seed, output, frames=1800, cpu_experts=33, profile="michael"):
+def arguments(text, seed, output, frames=1800, cpu_experts=33, profile=DEFAULT_PROFILE):
     # Keep most routed experts of the 35B MoE in system RAM. The attention
     # layers, remaining experts and audio codec can use a 12 GB NVIDIA GPU.
     return [executable(), "-m", MODEL / "drama-3-Q4_K_M.gguf",
@@ -178,7 +179,7 @@ def arguments(text, seed, output, frames=1800, cpu_experts=33, profile="michael"
             "-t", min(12, os.cpu_count() or 1), "-n", frames, "--output", output]
 
 
-def generate(text, seed, output, frames, run, cancel, profile="michael"):
+def generate(text, seed, output, frames, run, cancel, profile=DEFAULT_PROFILE):
     for layers in (33, 36, 40):
         try:
             run(arguments(text, seed, output, frames, layers, profile), Path(executable()).resolve().parent, cancel)

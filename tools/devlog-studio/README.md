@@ -126,7 +126,7 @@ weist Drama 3 zu einer improvisierten, gesprächigen Darbietung mit sanftem
 Einstieg, wechselndem Tempo und kleinen Denkpausen an, übernimmt die
 natürliche Sprechdauer und erhält leise Atemgeräusche und Lautstärkeunterschiede.
 Freie Zeit wird mit Musik gefüllt.
-Der Welt-Devlog verwendet dieses Verfahren mit Dia und einem einzelnen
+Der Welt-Devlog verwendet dieses Verfahren mit Drama 3 und einem einzelnen
 Kicherlaut zum Abschluss. „Ausdrucksstark · Reaktionen“ erlaubt stärker
 variable Darbietung und eine Anpassung an die Videodauer. Für zeitgenaue
 einzelne Reaktionen, Sprechdauern und Meme-Effekte kannst du auf szenenweises
@@ -152,6 +152,7 @@ Voiceover umschalten.
   wie `[laughs]`, `[sighs]` und `[screams]`. Unter „Drama-3-Stimme“
   lassen sich Eric (heller), Fenrir (lebhaft) und Michael (tiefer) als
   synthetische Kokoro-Referenzen oder „Streamer · echte Referenz“ auswählen.
+  Drama 3 mit der Streamer-Stimme ist die Voreinstellung für neue Projekte.
   Letztere verwendet eine 9 Sekunden lange englische Aufnahme aus der
   AlephTTS-Sprachsammlung (CC0, vom Sprecher selbst für Sprachsynthese
   veröffentlicht). Die Kennzeichnung als KI-generiertes Voiceover steht

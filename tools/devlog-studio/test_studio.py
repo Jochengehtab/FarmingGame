@@ -151,14 +151,15 @@ class StudioTests(unittest.TestCase):
         revisions = [scene["revision"][:7] for scene in project["scenes"]]
         self.assertEqual(revisions, ["bf5ece4", "d13f352", "07bacb0", "97ac3f9", "7b4624a", "61ce545"])
         self.assertTrue(all(len(scene["revision"]) == 40 for scene in project["scenes"]))
-        self.assertEqual(project["voice_engine"], "dia")
-        self.assertEqual(studio.video_duration(project), 24)
+        self.assertEqual(project["voice_engine"], "drama")
+        self.assertEqual(project["drama_voice"], "streamer")
+        self.assertEqual(studio.video_duration(project), 28)
         self.assertEqual([scene["text"] for scene in project["scenes"]],
                          ["FROM PIXELS TO A WORLD", "PERLIN NOISE", "ISOMETRIC TILES",
                           "EACH TILE A SEED", "RIVERS FLOW DOWNHILL", "LIVING WATER"])
         narration = studio.narration_scenes(project, only_index=3)
         self.assertEqual(len(narration), 1)
-        self.assertEqual(narration[0][1]["seconds"], 24)
+        self.assertEqual(narration[0][1]["seconds"], 28)
         self.assertEqual(narration[0][1]["voice_hold"], 0)
         self.assertEqual(voice.delivery(project), "natural")
         self.assertIn("Perlin noise", narration[0][1]["voice"])
@@ -205,7 +206,7 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(voice.script("Ahhhhhhhhh!", "drama", "natural"),
                          voice.script("Ahhhhhhhhh!", "drama"))
         self.assertEqual(voice.script("<|speaker:1|> Hey!", "drama"), "<|speaker:0|> Hey!")
-        self.assertEqual(voice.drama_voice({}), "michael")
+        self.assertEqual(voice.drama_voice({}), "streamer")
         self.assertEqual(voice.drama_voice({"drama_voice": "eric"}), "eric")
         self.assertIn("streamer", voice.DRAMA_VOICES)
         with patch.object(drama, "executable", return_value="llama-tts"):
@@ -215,7 +216,9 @@ class StudioTests(unittest.TestCase):
         self.assertTrue(voice.standalone_scream("[S1] (screams)"))
         self.assertFalse(voice.standalone_scream("Wait! [scream]"))
         project = studio.new_project()
-        project.update(voice_enabled=True, voice_engine="drama", drama_voice="streamer")
+        self.assertEqual(project["voice_engine"], "drama")
+        self.assertEqual(project["drama_voice"], "streamer")
+        project["voice_enabled"] = True
         self.assertIn("AI-generated narration", studio.post_text(project))
         studio.validate(project)
         project["scenes"][0]["voice_hold"] = -1

@@ -60,8 +60,8 @@ def new_project():
     return {"title": "FarmingGame – Devlog", "base": "HEAD^", "end": "HEAD",
             "last_export": "", "style": "social", "text_style": "smooth", "brand": DEFAULT_BRAND,
             "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
-            "voice_enabled": False, "voice_engine": "chatterbox", "voice_seed": 42, "voice_delivery": "natural",
-            "drama_voice": "eric",
+            "voice_enabled": False, "voice_engine": voice.DEFAULT_ENGINE, "voice_seed": 42, "voice_delivery": "natural",
+            "drama_voice": voice.drama_voice({}),
             "music_style": "cozy", "music_seed": secrets.randbits(32), "scenes": [
                 {"id": "swim", "text": "Vom Ufer direkt ins Wasser", "seconds": 4, "voice": voice.SUGGESTIONS["swim"]},
                 {"id": "jump", "text": "Handgezeichnete Sprunganimation", "seconds": 3, "voice": voice.SUGGESTIONS["jump"]},
@@ -93,7 +93,7 @@ def post_text(project):
     captions = [scene["text"].strip() for scene in project["scenes"] if scene["text"].strip()]
     parts = [lead, brand, " · ".join(captions), project.get("cta", "").strip(),
              "#gamedev #indiegame #pixelart #devlog #farminggame"]
-    if project.get("voice_enabled") and project.get("voice_engine") == "drama" and voice.drama_voice(project) == "streamer":
+    if project.get("voice_enabled") and project.get("voice_engine", voice.DEFAULT_ENGINE) == "drama" and voice.drama_voice(project) == "streamer":
         parts.insert(-1, "AI-generated narration · voice reference: AlephTTS-data")
     return "\n\n".join(part for part in parts if part)
 
@@ -113,11 +113,11 @@ def world_history_project(end="HEAD"):
     if not milestones:
         raise ValueError("In diesem Git-Stand wurde noch keine Weltgenerierung gefunden.")
     stages = [
-        ("noise", "world", "PERLIN NOISE", "It all started with a noise map. I used Perlin noise to turn different heights into oceans, forests, and mountains.", 5,
+        ("noise", "world", "PERLIN NOISE", "It all started with a noise map. I used Perlin noise to turn different heights into oceans, forests, and mountains.", 7,
          "map.h", "double height = perlin.normalizedOctave2D_01", 1),
-        ("tiles", "terrain", "ISOMETRIC TILES", "Next, I made those pixels into isometric tiles.", 3,
+        ("tiles", "terrain", "ISOMETRIC TILES", "Next, I made those pixels into isometric tiles.", 4,
          "src/game/view/tile_renderer.h", "float worldX = (tx - ty)", 2),
-        ("seed", "terrain", "EACH TILE A SEED", "Every selected map tile became a seed for its own terrain.", 3,
+        ("seed", "terrain", "EACH TILE A SEED", "Every selected map tile became a seed for its own terrain.", 4,
          "src/game/model/tile_model.h", "WORLD_SEED |= (static_cast<std::uint64_t>(selection.x)", 3),
         ("rivers", "world", "RIVERS FLOW DOWNHILL", "I added rivers that follow the slope of the land,", 3,
          "src/game/model/world_model.h", "downstream[next] = cell;", 2),
@@ -127,7 +127,7 @@ def world_history_project(end="HEAD"):
     project = new_project()
     project.update(title="How I built my pixel world", base=next(iter(milestones.values())), end=finish,
                    brand=DEFAULT_BRAND, hook="HOW MY PIXEL WORLD BEGAN", cta="Where would you build?",
-                   voice_enabled=True, voice_engine="dia", voice_seed=2026, voice_continuous=True, voice_delivery="natural",
+                   voice_enabled=True, voice_seed=2026, voice_continuous=True, voice_delivery="natural",
                    music_seed=571390, music_style="cozy", scenes=[])
     intro_id = "terrain" if "tiles" in milestones else "world"
     project["scenes"].append({"id": intro_id, "revision": finish, "text": "FROM PIXELS TO A WORLD",
@@ -598,7 +598,7 @@ def voice_preview(project, index, output, cancel):
     with tempfile.TemporaryDirectory(prefix="devlog-voice-") as directory:
         work = Path(directory)
         samples = voice.generate([(index, scene)], project.get("voice_seed", 42),
-                                 project.get("voice_engine", "chatterbox"), work, run_process, cancel,
+                                 project.get("voice_engine", voice.DEFAULT_ENGINE), work, run_process, cancel,
                                  voice.delivery(project), voice.drama_voice(project))
         prepare_voice(samples[index], output, scene, find_ffmpeg(), work, cancel, fit_scene=False)
 
@@ -608,7 +608,7 @@ def render_audio(project, output, ffmpeg, work, cancel, progress, only_index=Non
     if not scenes:
         return render_music(project, output, cancel)
     progress(0, 1, "Englisches Voiceover wird lokal generiert")
-    samples = voice.generate(scenes, project.get("voice_seed", 42), project.get("voice_engine", "chatterbox"),
+    samples = voice.generate(scenes, project.get("voice_seed", 42), project.get("voice_engine", voice.DEFAULT_ENGINE),
                              work, run_process, cancel, voice.delivery(project), voice.drama_voice(project))
     narration = work / "narration.wav"
     rate = 48000
@@ -645,8 +645,9 @@ def audio_arguments(soundtrack, project, offset=0):
     inputs = (["-ss", str(offset)] if offset else []) + ["-i", soundtrack]
     metadata = f"Locally synthesized music; style={project.get('music_style', 'off')}; seed={project.get('music_seed', 0)}"
     if project.get("voice_enabled"):
-        metadata += f"; AI-generated local voiceover={project.get('voice_engine', 'chatterbox')}"
-        if project.get("voice_engine") == "drama" and voice.drama_voice(project) == "streamer":
+        engine = project.get("voice_engine", voice.DEFAULT_ENGINE)
+        metadata += f"; AI-generated local voiceover={engine}"
+        if engine == "drama" and voice.drama_voice(project) == "streamer":
             metadata += "; Reference: AlephTTS-data (CC0)"
     return [*inputs, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-shortest",

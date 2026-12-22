@@ -11,7 +11,8 @@
   "music_style": "cozy",
   "music_seed": 20261219,
   "voice_enabled": false,
-  "voice_engine": "chatterbox",
+  "voice_engine": "drama",
+  "drama_voice": "streamer",
   "voice_seed": 42,
   "scenes": [
     {
