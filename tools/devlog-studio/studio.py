@@ -93,6 +93,8 @@ def post_text(project):
     captions = [scene["text"].strip() for scene in project["scenes"] if scene["text"].strip()]
     parts = [lead, brand, " · ".join(captions), project.get("cta", "").strip(),
              "#gamedev #indiegame #pixelart #devlog #farminggame"]
+    if project.get("voice_enabled") and project.get("voice_engine") == "drama" and voice.drama_voice(project) == "streamer":
+        parts.insert(-1, "AI-generated narration · voice reference: AlephTTS-data")
     return "\n\n".join(part for part in parts if part)
 
 
@@ -643,7 +645,9 @@ def audio_arguments(soundtrack, project, offset=0):
     inputs = (["-ss", str(offset)] if offset else []) + ["-i", soundtrack]
     metadata = f"Locally synthesized music; style={project.get('music_style', 'off')}; seed={project.get('music_seed', 0)}"
     if project.get("voice_enabled"):
-        metadata += f"; Local voiceover={project.get('voice_engine', 'chatterbox')}"
+        metadata += f"; AI-generated local voiceover={project.get('voice_engine', 'chatterbox')}"
+        if project.get("voice_engine") == "drama" and voice.drama_voice(project) == "streamer":
+            metadata += "; Reference: AlephTTS-data (CC0)"
     return [*inputs, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-shortest",
             "-metadata", f"comment={metadata}"]

@@ -29,7 +29,7 @@ DAC_REVISION = "c1bc521685adf9cfe247bc39a5ca58917eda1ac4"
 ENGINES = {"chatterbox": "Chatterbox Turbo · CPU", "dia": "Dia 1.6B · NVIDIA GPU",
            "drama": "Fish Audio Drama 3 · GPU + RAM"}
 DRAMA_VOICES = {key: ref["label"] for key, ref in drama.REFERENCES.items()}
-DELIVERIES = {"natural": "Natürlich · Kommentar", "expressive": "Ausdrucksstark · Reaktionen"}
+DELIVERIES = {"natural": "Natürlich · spontaner Kommentar", "expressive": "Ausdrucksstark · Reaktionen"}
 TAGS = {"Lachen": "[laugh]", "Kichern": "[chuckle]", "Überraschung": "[gasp]",
         "Seufzen": "[sigh]", "Stöhnen": "[groan]", "Husten": "[cough]",
         "Schniefen": "[sniff]", "Psst": "[shush]", "Räuspern": "[clear throat]"}
@@ -39,14 +39,17 @@ DIA_TAGS = {"[laugh]": "(laughs)", "[chuckle]": "(chuckle)", "[gasp]": "(gasps)"
 DRAMA_TAGS = {"[laugh]": "[laughs]", "[chuckle]": "[chuckles]", "[gasp]": "[gasps]",
               "[sigh]": "[sighs]", "[groan]": "[groans]", "[cough]": "[coughs]",
               "[sniff]": "[sniffs]", "[clear throat]": "[clears throat]", "[scream]": "[screams]"}
+DRAMA_DIRECTIONS = {"Leise einatmen (Drama 3)": "[soft breath]",
+                    "Kurze Denkpause (Drama 3)": "[short pause]"}
+NATURAL_DIRECTION = "[speaking off the cuff to a friend, soft relaxed onset, varied conversational pace, small natural hesitations]"
 SUGGESTIONS = {"swim": "Wait, I can swim now?!", "jump": "Up we go! [chuckle]",
                "camp": "Look at this little camp!", "world": "There's a whole world to explore!",
                "terrain": "Look how this terrain comes together!"}
 
 
-def ready(engine="chatterbox"):
+def ready(engine="chatterbox", profile="michael"):
     if engine == "drama":
-        return drama.ready()
+        return drama.ready(profile)
     if engine == "dia":
         return (DIA_PYTHON.is_file() and (RUNTIME / "dia-ready").is_file() and
                 all((RUNTIME / "dia" / f"model-0000{i}-of-00002.safetensors").is_file() for i in (1, 2)) and
@@ -81,22 +84,22 @@ def installing(engine):
         return False
 
 
-def install(engine, run, cancel, progress):
+def install(engine, run, cancel, progress, profile=None):
     RUNTIME.mkdir(exist_ok=True)
     if installing(engine):
         raise ValueError("Dieses Stimmenmodell wird bereits installiert.")
     marker = RUNTIME / f"{engine}-install.pid"
     marker.write_text(str(os.getpid()), encoding="ascii")
     try:
-        install_runtime(engine, run, cancel, progress)
+        install_runtime(engine, run, cancel, progress, profile)
     finally:
         marker.unlink(missing_ok=True)
 
 
-def install_runtime(engine, run, cancel, progress):
+def install_runtime(engine, run, cancel, progress, profile=None):
     if engine == "drama":
         progress(0, 3, "Lokale llama.cpp-Laufzeit wird eingerichtet")
-        run([sys.executable, Path(drama.__file__)], DIRECTORY, cancel)
+        run([sys.executable, Path(drama.__file__), *([profile] if profile else [])], DIRECTORY, cancel)
         if not drama.model_ready():
             python = DIA_PYTHON if DIA_PYTHON.is_file() else PYTHON
             if not python.is_file():
@@ -145,8 +148,11 @@ def script(text, engine="chatterbox", delivery="expressive"):
             text = text.replace(tag, replacement)
         text = re.sub(r"<\|speaker:\d+\|>\s*", "", text).strip()
         if text:
-            if delivery == "natural" and not text.startswith("[") and not vowel_duration(text):
-                text = "[casual conversational tone, natural pacing] " + text
+            spoken = re.sub(r"\[[^\]]+\]", "", text).strip(" .!?")
+            sound_tags = tuple(DRAMA_TAGS.values()) + tuple(DRAMA_DIRECTIONS.values())
+            if (delivery == "natural" and spoken and not vowel_duration(spoken) and
+                    (not text.startswith("[") or text.startswith(sound_tags))):
+                text = NATURAL_DIRECTION + " " + text
             text = "<|speaker:0|> " + text
     return text
 
@@ -201,7 +207,7 @@ def validate(project):
 
 def generate(scenes, seed, engine, work, run, cancel, delivery="expressive", profile="michael"):
     """Generate missing WAVs in one inference process; cache identical requests."""
-    if not ready(engine):
+    if not ready(engine, profile):
         raise ValueError("Bitte im Reiter Voiceover zuerst das gewählte Stimmenmodell installieren.")
     cache = RUNTIME / "cache"
     cache.mkdir(exist_ok=True)

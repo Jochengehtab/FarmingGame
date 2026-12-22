@@ -11,6 +11,7 @@ import wave
 import motion_text
 import studio
 import voice
+import drama
 import code_motion
 
 
@@ -195,17 +196,27 @@ class StudioTests(unittest.TestCase):
         self.assertGreater(voice.vowel_duration("Ahhhhhhhhh!"), 2)
         self.assertEqual(voice.script("[scream]", "dia"), "[S1] (screams)")
         self.assertEqual(voice.script("Hey! [chuckle]", "drama"), "<|speaker:0|> Hey! [chuckles]")
-        self.assertIn("[casual conversational tone, natural pacing]", voice.script("Hey!", "drama", "natural"))
+        self.assertIn(voice.NATURAL_DIRECTION, voice.script("Hey!", "drama", "natural"))
+        self.assertEqual(voice.script("[soft breath] So, uh... here we go.", "drama", "natural"),
+                         f"<|speaker:0|> {voice.NATURAL_DIRECTION} [soft breath] So, uh... here we go.")
+        self.assertEqual(voice.script("[short pause]", "drama", "natural"), "<|speaker:0|> [short pause]")
+        self.assertEqual(voice.script("[softly] Hello.", "drama", "natural"), "<|speaker:0|> [softly] Hello.")
         self.assertEqual(voice.script("[scream]", "drama", "natural"), "<|speaker:0|> [screams]")
         self.assertEqual(voice.script("Ahhhhhhhhh!", "drama", "natural"),
                          voice.script("Ahhhhhhhhh!", "drama"))
         self.assertEqual(voice.script("<|speaker:1|> Hey!", "drama"), "<|speaker:0|> Hey!")
         self.assertEqual(voice.drama_voice({}), "michael")
         self.assertEqual(voice.drama_voice({"drama_voice": "eric"}), "eric")
+        self.assertIn("streamer", voice.DRAMA_VOICES)
+        with patch.object(drama, "executable", return_value="llama-tts"):
+            arguments = drama.arguments("Hello", 42, Path("test.wav"), profile="streamer")
+            self.assertEqual(arguments[arguments.index("--tts-speaker-text") + 1], drama.REFERENCES["streamer"]["text"])
         self.assertTrue(voice.standalone_scream(voice.script("[scream]", "drama")))
         self.assertTrue(voice.standalone_scream("[S1] (screams)"))
         self.assertFalse(voice.standalone_scream("Wait! [scream]"))
         project = studio.new_project()
+        project.update(voice_enabled=True, voice_engine="drama", drama_voice="streamer")
+        self.assertIn("AI-generated narration", studio.post_text(project))
         studio.validate(project)
         project["scenes"][0]["voice_hold"] = -1
         with self.assertRaises(ValueError):

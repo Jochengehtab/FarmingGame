@@ -129,7 +129,7 @@ class App:
         row = ttk.Frame(script_box)
         row.pack(fill="x")
         self.control(ttk.Combobox(row, textvariable=self.voice_emotion, state="readonly",
-                                 values=[*voice.TAGS, "Schrei (Dia/Drama 3)"])).pack(side="left", fill="x", expand=True)
+                                 values=[*voice.TAGS, *voice.DRAMA_DIRECTIONS, "Schrei (Dia/Drama 3)"])).pack(side="left", fill="x", expand=True)
         self.button(row, "Emotion einfügen", self.insert_emotion)
         self.field(script_box, "Gewünschte Sprechdauer in Sekunden (0 = automatisch)", self.voice_hold)
         row = ttk.Frame(script_box)
@@ -342,7 +342,7 @@ class App:
                             music_seed=seed, voice_enabled=self.voice_enabled.get(),
                             voice_continuous=self.voice_continuous.get(),
                             voice_delivery=next(key for key, label in voice.DELIVERIES.items() if label == self.voice_delivery.get()),
-                            drama_voice=next(key for key, label in voice.DRAMA_VOICES.items() if label == self.drama_voice.get()),
+                            drama_voice=self.current_drama_voice(),
                             voice_engine=self.current_voice_engine(), voice_seed=int(self.voice_seed.get()))
         voice.validate(self.project)
         self.update_length()
@@ -438,9 +438,12 @@ class App:
     def current_voice_engine(self):
         return next(key for key, label in voice.ENGINES.items() if label == self.voice_engine.get())
 
+    def current_drama_voice(self):
+        return next(key for key, label in voice.DRAMA_VOICES.items() if label == self.drama_voice.get())
+
     def update_voice_status(self):
         engine = self.current_voice_engine()
-        self.voice_status.set("Installiert · Generierung offline" if voice.ready(engine) else
+        self.voice_status.set("Installiert · Generierung offline" if voice.ready(engine, self.current_drama_voice()) else
                               "Installation läuft · Modelldownload" if voice.installing(engine) else
                               "Installation erforderlich · einmaliger Modelldownload")
 
@@ -464,20 +467,23 @@ class App:
             raise ValueError("Bitte für Schreie Dia oder Drama 3 auswählen.")
         if emotion == "Psst" and engine == "dia":
             raise ValueError("Psst wird von Chatterbox unterstützt.")
-        tag = "[scream]" if emotion == "Schrei (Dia/Drama 3)" else voice.TAGS[emotion]
+        if emotion in voice.DRAMA_DIRECTIONS and engine != "drama":
+            raise ValueError("Diese Sprechregie wird von Drama 3 unterstützt.")
+        tag = "[scream]" if emotion == "Schrei (Dia/Drama 3)" else (voice.TAGS | voice.DRAMA_DIRECTIONS)[emotion]
         self.voice_text.insert("insert", f" {tag} ")
         self.voice_text.focus_set()
 
     def start_voice_install(self):
         engine = self.current_voice_engine()
-        if voice.ready(engine):
+        profile = self.current_drama_voice()
+        if voice.ready(engine, profile):
             self.update_voice_status()
             return
         if voice.installing(engine):
             self.status.set("Das Stimmenmodell wird bereits im Hintergrund installiert.")
             return
         self.start_worker(lambda: voice.install(engine, studio.run_process, self.cancel,
-                                                lambda *args: self.events.put(("progress", args))),
+                                                lambda *args: self.events.put(("progress", args)), profile),
                           "voice-installed", "Sprachmodell wird eingerichtet")
 
     def start_voice_preview(self, save=False):

@@ -121,8 +121,9 @@ verwenden dieselbe Sprachaufnahme. Bei einem zu langen Text die Szene verlänger
 oder den Text kürzen.
 
 Mit „Durchgehender Kommentar aus allen Sprechtexten“ entsteht eine gemeinsame
-Sprachaufnahme. Der standardmäßige Sprechstil „Natürlich · Kommentar“
-weist Drama 3 zu einer lockeren, gesprächigen Darbietung an, übernimmt die
+Sprachaufnahme. Der standardmäßige Sprechstil „Natürlich · spontaner Kommentar“
+weist Drama 3 zu einer improvisierten, gesprächigen Darbietung mit sanftem
+Einstieg, wechselndem Tempo und kleinen Denkpausen an, übernimmt die
 natürliche Sprechdauer und erhält leise Atemgeräusche und Lautstärkeunterschiede.
 Freie Zeit wird mit Musik gefüllt.
 Der Welt-Devlog verwendet dieses Verfahren mit Dia und einem einzelnen
@@ -149,14 +150,21 @@ Voiceover umschalten.
   Expertengewichte verbleibt im Arbeitsspeicher. Für die RTX 4070 SUPER
   sind 12 GB VRAM und 32 GB RAM vorgesehen. Drama 3 versteht Reaktionen
   wie `[laughs]`, `[sighs]` und `[screams]`. Unter „Drama-3-Stimme“
-  lässt sich eine feste männliche Kokoro-Referenzstimme für das Projekt wählen:
-  Eric (heller), Fenrir (lebhaft) oder Michael (tiefer).
+  lassen sich Eric (heller), Fenrir (lebhaft) und Michael (tiefer) als
+  synthetische Kokoro-Referenzen oder „Streamer · echte Referenz“ auswählen.
+  Letztere verwendet eine 9 Sekunden lange englische Aufnahme aus der
+  AlephTTS-Sprachsammlung (CC0, vom Sprecher selbst für Sprachsynthese
+  veröffentlicht). Die Kennzeichnung als KI-generiertes Voiceover steht
+  im MP4-Kommentar und beim Kopieren des Post-Texts für diese Stimme.
+  Der Sprecher bittet darum, die synthetische Sprache auch bei der
+  Veröffentlichung zu kennzeichnen.
   Die Fish Audio Community
   License gestattet kommerzielle Nutzung unter 500.000 USD Gesamtjahresumsatz
   und weiteren Lizenzbedingungen.
   [GGUF-Modell](https://huggingface.co/ggml-org/drama-3-GGUF),
   [Referenz-Encoder](https://huggingface.co/vladshup/drama3-apex-gguf),
   [Kokoro-Referenzen](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX),
+  [AlephTTS-Sprachsammlung](https://huggingface.co/datasets/alejandro-hp/AlephTTS-data),
   [Lizenz](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE).
 
 `he he he` erzeugt einen Kicherlaut. Ein langes `Ahhhhhhhhh!` wird als
@@ -164,6 +172,19 @@ ausgedehnte Vokalisation behandelt und erhält anhand der Buchstabenanzahl
 eine Dauer. Die explizite Sprechdauer überschreibt diesen Wert. Zur Streckung
 bleibt die Tonhöhe erhalten. Ein neuer Seed variiert die Darbietung, und die
 Vorschau lässt sich vor dem Export beliebig prüfen.
+
+Für Drama 3 lassen sich zusätzlich „Leise einatmen“ (`[soft breath]`)
+und „Kurze Denkpause“ (`[short pause]`) gezielt im Sprechtext einfügen.
+Kleine Wiederholungen und vereinzelte Füllwörter können an den Stellen
+stehen, an denen ein Mensch kurz nachdenken würde, etwa
+`So, this... this whole map started as numbers. [soft breath] I used Perlin noise.`
+Füllwörter und Wiederholungen gehören in den Sprechtext. Nach einer neuen
+Sprachaufnahme lassen sich die Zeitmarken der Untertitel anpassen. Forschung
+zu spontaner Sprachsynthese untersucht insbesondere die Position von Füllwörtern
+und die Koordination von Atmung und Sprechtempo.
+[Drama-3-Regie](https://docs.fish.audio/features/text-to-speech/drama-3),
+[Filled Pauses](https://arxiv.org/abs/2210.07559),
+[Breathing and speech planning](https://people.kth.se/~ghe/pubs/pdf/szekely2020breathing.pdf).
 
 „Meme-Übersteuerung“ ist pro Szene einstellbar. Bei 0 % klingt die Stimme
 wie gewohnt, „Meme“ (65 %) erzeugt den übersteuerten TikTok-Mikrofonklang

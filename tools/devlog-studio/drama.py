@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 import zipfile
@@ -31,6 +32,10 @@ REFERENCES = {
     "fenrir": {"label": "Fenrir · lebhaft", "path": MODEL / "male-reference-fenrir.wav",
                "url": "https://cdn-uploads.huggingface.co/production/uploads/61b253b7ac5ecaae3d1efe0c/c0R9caBdBiNjGUUalI_DQ.wav",
                "sha": "489a7418f3ba9376d0eada53e2ad03e40a24fe148d9361150ef61f9693aec918", "size": 420044},
+    "streamer": {"label": "Streamer · echte Referenz", "path": MODEL / "male-reference-streamer.flac",
+                 "url": "https://huggingface.co/datasets/alejandro-hp/AlephTTS-data/resolve/b81bae9c4d7fbfd0d5988e6a844af60bd50c7bc3/train/stream_0183.flac",
+                 "sha": "63e1d724efa67273cc84f4b12f6d74abe345982a0266e06eef3103c5e19fa750", "size": 780964,
+                 "text": "So the thing about this game is that it looks simple at first, but once you get into the later levels, it becomes this really deep strategy game where every decision matters."},
 }
 REFERENCE_TEXT = "Life is like a box of chocolates. You never know what you're gonna get."
 RELEASE = "b13549"
@@ -52,9 +57,9 @@ def model_ready():
                for name, size in {**MODEL_FILES, PROJECTION: PROJECTION_SIZE}.items())
 
 
-def ready():
-    return bool(executable()) and model_ready() and all(
-        ref["path"].is_file() and ref["path"].stat().st_size == ref["size"] for ref in REFERENCES.values()) and (
+def ready(profile="michael"):
+    ref = REFERENCES[profile]
+    return bool(executable()) and model_ready() and ref["path"].is_file() and ref["path"].stat().st_size == ref["size"] and (
         os.name != "nt" or all((TOOLS / "bin" / name).is_file() for name in CUDA_DLLS))
 
 
@@ -101,9 +106,10 @@ def extract_runtime(path):
                     shutil.copyfileobj(source, dest)
 
 
-def install_runtime():
+def install_runtime(profile=None):
     MODEL.mkdir(parents=True, exist_ok=True)
-    for ref in REFERENCES.values():
+    references = (REFERENCES[profile],) if profile else REFERENCES.values()
+    for ref in references:
         path = ref["path"]
         if path.is_file() and sha256(path) == ref["sha"]:
             continue
@@ -167,7 +173,7 @@ def arguments(text, seed, output, frames=1800, cpu_experts=33, profile="michael"
     # layers, remaining experts and audio codec can use a 12 GB NVIDIA GPU.
     return [executable(), "-m", MODEL / "drama-3-Q4_K_M.gguf",
             "-mm", MODEL / PROJECTION, "--tts-speaker-file", REFERENCES[profile]["path"],
-            "--tts-speaker-text", REFERENCE_TEXT, "-p", text, "--seed", seed,
+            "--tts-speaker-text", REFERENCES[profile].get("text", REFERENCE_TEXT), "-p", text, "--seed", seed,
             "-ngl", "all", "--n-cpu-moe", cpu_experts, "-c", 2048, "-b", 128, "-ub", 128,
             "-t", min(12, os.cpu_count() or 1), "-n", frames, "--output", output]
 
@@ -183,4 +189,4 @@ def generate(text, seed, output, frames, run, cancel, profile="michael"):
 
 
 if __name__ == "__main__":
-    install_runtime()
+    install_runtime(sys.argv[1] if len(sys.argv) > 1 else None)
