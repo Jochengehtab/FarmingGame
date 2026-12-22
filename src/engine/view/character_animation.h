@@ -19,9 +19,15 @@ public:
         } else {
             SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
         }
+        const auto growthPath = getAssetPath("assets/hero_growth.png");
+        growthAtlas = IMG_LoadTexture(renderer, growthPath.c_str());
+        if (growthAtlas) {
+            SDL_SetTextureScaleMode(growthAtlas, SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(growthAtlas, SDL_BLENDMODE_BLEND);
+        } else SDL_Log("Failed to load %s: %s", growthPath.c_str(), SDL_GetError());
     }
 
-    ~CharacterAnimation() { SDL_DestroyTexture(swimAtlas); SDL_DestroyTexture(atlas); }
+    ~CharacterAnimation() { SDL_DestroyTexture(growthAtlas); SDL_DestroyTexture(swimAtlas); SDL_DestroyTexture(atlas); }
 
     CharacterAnimation(const CharacterAnimation&) = delete;
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
@@ -39,8 +45,14 @@ public:
         }
     }
 
+    static constexpr float heroScale = 1.35f;
+    static SDL_FRect heroBounds(SDL_FPoint foot, float zoom) {
+        const float size = heroScale * zoom;
+        return {foot.x-25*size,foot.y-60*size,50*size,64*size};
+    }
+
     // One cycle covers two footsteps, matched to the character's rendered stride.
-    static constexpr float walkCycleDistance = 36.0f;
+    static constexpr float walkCycleDistance = 36.0f * heroScale;
     static constexpr float swimCycleDistance = 48.0f;
     void setSwimming(bool value, bool animateTransition = false) {
         if (!animateTransition) {
@@ -152,6 +164,7 @@ public:
     void update(double dt, float movementX, float movementY, float distanceTravelled) {
         dt = std::max(0.0, dt);
         idleTime = std::fmod(idleTime + dt, 1.0);
+        growthTime = std::fmod(growthTime + dt, growthPeriod);
         attackRemaining = std::max(0.0f, attackRemaining - static_cast<float>(dt));
         double movementTime = dt;
         while (waterTransition != WaterTransition::None && movementTime > 0.0) {
@@ -204,7 +217,7 @@ public:
         const float height = getJumpHeight();
         SDL_FPoint foot{x + 16.0f * scale, y + 29.0f * scale};
         if (!swimming && waterTransition == WaterTransition::None)
-            renderShadow(renderer, foot.x, foot.y, scale, height);
+            renderShadow(renderer, foot.x, foot.y, scale * heroScale, height);
         foot.y -= height * scale * 0.5f;
         constexpr float sourceScale = 0.875f;
         auto facing = direction;
@@ -212,13 +225,21 @@ public:
         int crop = 0;
         const int pose = getFrameIndex();
         const bool swimPose = (pose >= 16 && pose < 24) || (pose >= 26 && pose <= 29) || isDiving();
-        if (swimAtlas && swimPose) {
+        if ((growthAtlas || swimAtlas) && swimPose) {
             if (isWaterTransitioning()) frame = 1 + (pose - 16) % SpriteSequence::steps;
             else if (walking) frame = SpriteSequence::walkingFrame(static_cast<float>(walkDistance / swimCycleDistance));
-            SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, scale, getDiveDepth());
+            const float depth = getDiveDepth();
+            if (growthAtlas) {
+                foot.y += depth * scale;
+                const float visible = depth > 0 ? growthGround - 2*depth : growthHeight;
+                const int slot = SpriteSequence::columns*SpriteSequence::rowsPerUnit
+                                 + facing.row*(SpriteSequence::steps+1)+frame;
+                drawGrowth(renderer, slot, facing.flip, foot, scale/2, visible, timeOffset);
+            } else SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, scale, depth);
             return;
         }
-        if (!atlas) return;
+        if (!atlas && !growthAtlas) return;
+        const float landScale = scale * heroScale;
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
             const float duration = spinning ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
@@ -227,7 +248,7 @@ public:
             if (pose >= 16) {
                 constexpr std::array<int, 16> submersion{9,9,10,10,10,9,9,9, 0,3,6,9,9,6,3,0};
                 const float depth = static_cast<float>(submersion[pose - 16]) + getDiveDepth();
-                foot.y += depth * scale;
+                foot.y += depth * landScale;
                 crop = depth > 0 ? SpriteSequence::cell - SpriteSequence::ground
                     + static_cast<int>(std::ceil((depth + 2) / sourceScale)) : 0;
                 if (isWaterTransitioning())
@@ -241,7 +262,11 @@ public:
                 frame = SpriteSequence::walkingFrame(static_cast<float>(std::fmod(walkDistance + walkOffset, walkCycleDistance) / walkCycleDistance));
             }
         }
-        SpriteSequence::draw(renderer, atlas, frame, facing.row, foot, scale * sourceScale, facing.flip, crop);
+        if (growthAtlas) {
+            const float visible = growthHeight - 2*crop;
+            drawGrowth(renderer, facing.row*SpriteSequence::columns+frame, facing.flip,
+                       foot, landScale*sourceScale/2, visible, timeOffset);
+        } else SpriteSequence::draw(renderer, atlas, frame, facing.row, foot, landScale*sourceScale, facing.flip, crop);
     }
 
 private:
@@ -262,18 +287,38 @@ private:
     static constexpr double flightDuration = 0.60;
     static constexpr double landingDuration = 0.14;
     static constexpr float jumpHeight = 48.0f;
+    // Matches the hand-drawn atlas exported by tools/draw_hero_growth.py.
+    static constexpr float growthWidth = 96, growthHeight = 88, growthGround = 80;
+    static constexpr int growthColumns = 32, growthPhases = 8;
+    static constexpr double growthPeriod = 1.92;
     SDL_Texture* atlas = nullptr;
     SDL_Texture* swimAtlas = nullptr;
+    SDL_Texture* growthAtlas = nullptr;
     SpriteSequence::Facing direction, attackFacing;
     float attackRemaining = 0.0f;
     bool spinning = false;
     double idleTime = 0.0;
+    double growthTime = 0.0;
     double walkDistance = 0.0;
     double jumpTime = 0.0;
     bool walking = false;
     bool swimming = false;
     bool facingLeft = false;
     JumpStage jumpStage = JumpStage::Grounded;
+
+    void drawGrowth(SDL_Renderer* renderer, int slot, SDL_FlipMode flip, SDL_FPoint foot,
+                    float pixelScale, float visible, float timeOffset) const {
+        if (visible <= 0) return;
+        const int phase = static_cast<int>(std::fmod(growthTime + timeOffset, growthPeriod)
+                                          / growthPeriod * growthPhases) % growthPhases;
+        const int index = slot*growthPhases+phase;
+        const SDL_FRect source{growthWidth*(index%growthColumns),growthHeight*(index/growthColumns),
+                               growthWidth,visible};
+        const SDL_FRect target{std::round(foot.x-growthWidth*pixelScale/2),
+                               std::round(foot.y-growthGround*pixelScale),
+                               growthWidth*pixelScale,visible*pixelScale};
+        SDL_RenderTextureRotated(renderer,growthAtlas,&source,&target,0,nullptr,flip);
+    }
 
     [[nodiscard]] double stageDuration() const {
         switch (jumpStage) {

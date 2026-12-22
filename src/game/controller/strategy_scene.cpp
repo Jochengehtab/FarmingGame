@@ -171,7 +171,7 @@ void StrategyScene::click(float x,float y,bool forceOrder) {
         if (e.hp<=0 || game.reserved(e.id) || !game.isKnown(e)) continue;
         const auto p=project(e.x,e.y);
         auto box=e.id==Campaign::heroId
-            ? SDL_FRect{p.x-25*camera.zoom,p.y-56*camera.zoom,50*camera.zoom,58*camera.zoom}
+            ? CharacterAnimation::heroBounds(p,camera.zoom)
             : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*camera.zoom);
         const float padding=std::max(3.0f,5*camera.zoom);
         box={box.x-padding,box.y-padding,box.w+2*padding,box.h+2*padding};
@@ -353,11 +353,11 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const bool building=Campaign::structure(e.kind);
     const bool mainHero=e.id==Campaign::heroId;
     const bool swimming=Campaign::swimming(e);
-    const auto bounds=mainHero ? SDL_FRect{p.x-32*s,p.y-58*s,64*s,58*s}
+    const auto bounds=mainHero ? CharacterAnimation::heroBounds(p,s)
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
     const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
     if (!swimming || selected) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
-    if (mainHero) heroAnimation.render(renderer,std::round(bounds.x),std::round(bounds.y),2*s,
+    if (mainHero) heroAnimation.render(renderer,std::round(p.x-32*s),std::round(p.y-58*s),2*s,
                                        tickRemainder,heroSpeed*tickRemainder);
     else {
         using StrategySprites::UnitClip;

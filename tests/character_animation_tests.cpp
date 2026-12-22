@@ -150,6 +150,36 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
     require(coarse.getFrameIndex() == 16, "Queued transition finishes smoothly after releasing movement");
 }
 
+static void checkHeroGrowth(SDL_Renderer* renderer) {
+    CharacterAnimation animation(renderer);
+    for (bool swimming : {false,true}) {
+        animation.setSwimming(swimming);
+        auto draw = [&] {
+            SDL_SetRenderDrawColor(renderer, 40, 65, 48, 255);
+            SDL_RenderClear(renderer);
+            animation.render(renderer, 70, 60, 2);
+            const SDL_Rect region{60,30,85,100};
+            auto* image = SDL_RenderReadPixels(renderer,&region);
+            require(image != nullptr,"Read the hero's growing vegetation");
+            return image;
+        };
+        SDL_Surface* before=draw();
+        animation.update(0.49,0,0,0);
+        SDL_Surface* after=draw();
+        int changed=0;
+        for (int y=0;y<before->h;++y) for (int x=0;x<before->w;++x) {
+            Uint8 r1,g1,b1,a1,r2,g2,b2,a2;
+            require(SDL_ReadSurfacePixel(before,x,y,&r1,&g1,&b1,&a1) &&
+                    SDL_ReadSurfacePixel(after,x,y,&r2,&g2,&b2,&a2),
+                    "Read growth animation pixels");
+            if (r1!=r2 || g1!=g2 || b1!=b2) ++changed;
+        }
+        SDL_DestroySurface(before);
+        SDL_DestroySurface(after);
+        require(changed>25,"Vegetation grows independently of movement on land and in water");
+    }
+}
+
 static void checkJump(SDL_Renderer* renderer) {
     CharacterAnimation animation(renderer);
     require(!animation.isJumping(), "Starts grounded");
@@ -331,6 +361,7 @@ int main(int argc, char** argv) {
     SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
     require(renderer != nullptr, "Create software renderer");
     checkWalkFrames(renderer);
+    checkHeroGrowth(renderer);
     checkCorruptionAnimation(renderer);
     checkJump(renderer);
     checkMovement(renderer);

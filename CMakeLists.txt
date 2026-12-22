@@ -178,6 +178,7 @@ set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
 set(GAME_ASSETS
         "${ASSETS_DIR}/camp_buildings.png"
         "${ASSETS_DIR}/hero_sprites.png"
+        "${ASSETS_DIR}/hero_growth.png"
         "${ASSETS_DIR}/camp_unit_sprites.png"
         "${ASSETS_DIR}/swim_sprites.png"
         "${ASSETS_DIR}/marshal_cracks.png"
@@ -261,6 +262,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_original_characters.py" --check)
         add_test(NAME marshal_vine_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_marshal_vines.py" --check)
+        add_test(NAME hero_growth_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_hero_growth.py" --check)
         add_test(NAME electric_bee_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_electric_bee.py" --check)
         add_test(NAME capture_camera

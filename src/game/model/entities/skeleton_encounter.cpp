@@ -242,7 +242,7 @@ void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player
     const auto foot = player.getVisualFootPosition();
     const float x = foot.x * zoom + ox, y = foot.y * zoom + oy;
     if (playerHealth < playerMaxHealth)
-        healthBar(renderer, x, y - 63.0f * zoom, zoom, playerHealth, playerMaxHealth, {120, 218, 153, 255});
+        healthBar(renderer, x, y - 63.0f * CharacterAnimation::heroScale * zoom, zoom, playerHealth, playerMaxHealth, {120, 218, 153, 255});
 }
 
 void SkeletonEncounter::performStrike(TileModel& terrain, Player& player, SDL_FPoint foot) {

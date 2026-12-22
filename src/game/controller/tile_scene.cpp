@@ -147,7 +147,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder) {
             if (gap < best) { best = gap; own = index; depth = foot.y; }
         };
         const auto hero = player->getVisualFootPosition();
-        pick(0,hero,{hero.x-23,hero.y-58,46,64});
+        pick(0,hero,CharacterAnimation::heroBounds(hero,1));
         for (std::size_t i = 0; i < bases.allies.size(); ++i) {
             if (defenders[i].health <= 0) continue;
             const auto& ally = bases.allies[i];
