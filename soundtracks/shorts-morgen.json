@@ -1,0 +1,354 @@
+{
+  "style": "cozy",
+  "seed": 31802,
+  "key": "G",
+  "bpm": 100,
+  "ending": "resolve",
+  "energy": 0.46,
+  "voiceover": true,
+  "progression": [
+    1,
+    4,
+    1,
+    5,
+    6,
+    4,
+    2,
+    5,
+    1,
+    4,
+    2,
+    5
+  ],
+  "cues": [
+    {
+      "atMs": 28800,
+      "kind": "resolve",
+      "label": "Schluss"
+    }
+  ],
+  "overrides": {
+    "melody": [
+      {
+        "atMs": 0,
+        "midi": 71,
+        "lengthMs": 810,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 900,
+        "midi": 74,
+        "lengthMs": 270,
+        "velocity": 0.3675,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1200,
+        "midi": 76,
+        "lengthMs": 510,
+        "velocity": 0.4165,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1800,
+        "midi": 74,
+        "lengthMs": 540,
+        "velocity": 0.3528,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 2400,
+        "midi": 76,
+        "lengthMs": 450,
+        "velocity": 0.441,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 3000,
+        "midi": 72,
+        "lengthMs": 900,
+        "velocity": 0.3675,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 4200,
+        "midi": 74,
+        "lengthMs": 450,
+        "velocity": 0.3185,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 4800,
+        "midi": 67,
+        "lengthMs": 480,
+        "velocity": 0.4165,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 5400,
+        "midi": 71,
+        "lengthMs": 480,
+        "velocity": 0.392,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 6000,
+        "midi": 74,
+        "lengthMs": 990,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 7200,
+        "midi": 78,
+        "lengthMs": 780,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 8100,
+        "midi": 76,
+        "lengthMs": 240,
+        "velocity": 0.34299999999999997,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 8400,
+        "midi": 74,
+        "lengthMs": 960,
+        "velocity": 0.392,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 9600,
+        "midi": 79,
+        "lengthMs": 810,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 10500,
+        "midi": 83,
+        "lengthMs": 270,
+        "velocity": 0.3675,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 10800,
+        "midi": 84,
+        "lengthMs": 510,
+        "velocity": 0.4165,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 11400,
+        "midi": 83,
+        "lengthMs": 540,
+        "velocity": 0.3528,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12000,
+        "midi": 76,
+        "lengthMs": 450,
+        "velocity": 0.441,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12600,
+        "midi": 72,
+        "lengthMs": 900,
+        "velocity": 0.3675,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 13800,
+        "midi": 74,
+        "lengthMs": 450,
+        "velocity": 0.3185,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 14400,
+        "midi": 69,
+        "lengthMs": 480,
+        "velocity": 0.4165,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15000,
+        "midi": 72,
+        "lengthMs": 480,
+        "velocity": 0.392,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15600,
+        "midi": 76,
+        "lengthMs": 990,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 16800,
+        "midi": 78,
+        "lengthMs": 780,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 17700,
+        "midi": 76,
+        "lengthMs": 240,
+        "velocity": 0.34299999999999997,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 18000,
+        "midi": 74,
+        "lengthMs": 960,
+        "velocity": 0.392,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 19200,
+        "midi": 71,
+        "lengthMs": 810,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 20100,
+        "midi": 74,
+        "lengthMs": 270,
+        "velocity": 0.3675,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 20400,
+        "midi": 76,
+        "lengthMs": 510,
+        "velocity": 0.4165,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21000,
+        "midi": 74,
+        "lengthMs": 540,
+        "velocity": 0.3528,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21600,
+        "midi": 76,
+        "lengthMs": 450,
+        "velocity": 0.441,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 22200,
+        "midi": 72,
+        "lengthMs": 900,
+        "velocity": 0.3675,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 23400,
+        "midi": 74,
+        "lengthMs": 450,
+        "velocity": 0.3185,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24000,
+        "midi": 69,
+        "lengthMs": 480,
+        "velocity": 0.4165,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24600,
+        "midi": 72,
+        "lengthMs": 480,
+        "velocity": 0.392,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 25200,
+        "midi": 76,
+        "lengthMs": 990,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 26400,
+        "midi": 78,
+        "lengthMs": 780,
+        "velocity": 0.49,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27300,
+        "midi": 76,
+        "lengthMs": 240,
+        "velocity": 0.34299999999999997,
+        "voice": "harp",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27600,
+        "midi": 74,
+        "lengthMs": 960,
+        "velocity": 0.392,
+        "voice": "harp",
+        "pan": 0.06
+      }
+    ]
+  },
+  "levels": {
+    "bass": -2,
+    "drums": -5,
+    "accents": -2
+  },
+  "durationMs": 30000,
+  "source": "custom",
+  "title": "Sonnenaufgang am Hof"
+}

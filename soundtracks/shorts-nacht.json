@@ -1,0 +1,984 @@
+{
+  "style": "cozy",
+  "seed": 67220,
+  "key": "Em",
+  "bpm": 84,
+  "ending": "resolve",
+  "energy": 0.14,
+  "voiceover": true,
+  "progression": [
+    1,
+    6,
+    3,
+    7,
+    1,
+    4,
+    6,
+    3,
+    4,
+    7
+  ],
+  "cues": [
+    {
+      "atMs": 28571,
+      "kind": "resolve",
+      "label": "Schluss"
+    }
+  ],
+  "overrides": {
+    "melody": [
+      {
+        "atMs": 0,
+        "midi": 71,
+        "lengthMs": 1143,
+        "velocity": 0.3315,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 1429,
+        "midi": 67,
+        "lengthMs": 571,
+        "velocity": 0.24960000000000002,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 2143,
+        "midi": 64,
+        "lengthMs": 607,
+        "velocity": 0.2964,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 3214,
+        "midi": 76,
+        "lengthMs": 1000,
+        "velocity": 0.31200000000000006,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 4643,
+        "midi": 79,
+        "lengthMs": 893,
+        "velocity": 0.3042,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 5714,
+        "midi": 74,
+        "lengthMs": 1714,
+        "velocity": 0.35100000000000003,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 7857,
+        "midi": 71,
+        "lengthMs": 536,
+        "velocity": 0.2379,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 8571,
+        "midi": 78,
+        "lengthMs": 1071,
+        "velocity": 0.2886,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 10000,
+        "midi": 76,
+        "lengthMs": 500,
+        "velocity": 0.24180000000000001,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 10714,
+        "midi": 74,
+        "lengthMs": 643,
+        "velocity": 0.31200000000000006,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 11429,
+        "midi": 71,
+        "lengthMs": 1143,
+        "velocity": 0.3315,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 12857,
+        "midi": 67,
+        "lengthMs": 571,
+        "velocity": 0.24960000000000002,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 13571,
+        "midi": 64,
+        "lengthMs": 607,
+        "velocity": 0.2964,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 14643,
+        "midi": 72,
+        "lengthMs": 1000,
+        "velocity": 0.31200000000000006,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 16071,
+        "midi": 76,
+        "lengthMs": 893,
+        "velocity": 0.3042,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 17143,
+        "midi": 79,
+        "lengthMs": 1714,
+        "velocity": 0.35100000000000003,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 19286,
+        "midi": 76,
+        "lengthMs": 536,
+        "velocity": 0.2379,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 20000,
+        "midi": 71,
+        "lengthMs": 1071,
+        "velocity": 0.2886,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 21429,
+        "midi": 69,
+        "lengthMs": 500,
+        "velocity": 0.24180000000000001,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 22143,
+        "midi": 67,
+        "lengthMs": 643,
+        "velocity": 0.31200000000000006,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 22857,
+        "midi": 76,
+        "lengthMs": 1143,
+        "velocity": 0.3315,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 24286,
+        "midi": 72,
+        "lengthMs": 571,
+        "velocity": 0.24960000000000002,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 25000,
+        "midi": 69,
+        "lengthMs": 607,
+        "velocity": 0.2964,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 26071,
+        "midi": 78,
+        "lengthMs": 1000,
+        "velocity": 0.31200000000000006,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 27500,
+        "midi": 81,
+        "lengthMs": 893,
+        "velocity": 0.3042,
+        "voice": "piano",
+        "pan": 0.12
+      },
+      {
+        "atMs": 28571,
+        "midi": 64,
+        "lengthMs": 1179,
+        "velocity": 0.36,
+        "voice": "piano",
+        "pan": 0
+      }
+    ],
+    "harmony": [
+      {
+        "atMs": 0,
+        "midi": 52,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 0,
+        "midi": 55,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 0,
+        "midi": 59,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 0,
+        "midi": 52,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 1071,
+        "midi": 59,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 1786,
+        "midi": 55,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 2500,
+        "midi": 59,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 2857,
+        "midi": 60,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 2857,
+        "midi": 64,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 2857,
+        "midi": 67,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 2857,
+        "midi": 60,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 3929,
+        "midi": 67,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 4643,
+        "midi": 64,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 5357,
+        "midi": 67,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 5714,
+        "midi": 55,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 5714,
+        "midi": 59,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 5714,
+        "midi": 62,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 5714,
+        "midi": 55,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 6786,
+        "midi": 62,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 7500,
+        "midi": 59,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 8214,
+        "midi": 62,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 8571,
+        "midi": 62,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 8571,
+        "midi": 66,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 8571,
+        "midi": 69,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 8571,
+        "midi": 62,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 9643,
+        "midi": 69,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 10357,
+        "midi": 66,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 11071,
+        "midi": 69,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 11429,
+        "midi": 52,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 11429,
+        "midi": 55,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 11429,
+        "midi": 59,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 11429,
+        "midi": 52,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 12500,
+        "midi": 59,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 13214,
+        "midi": 55,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 13929,
+        "midi": 59,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 14286,
+        "midi": 57,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 14286,
+        "midi": 60,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 14286,
+        "midi": 64,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 14286,
+        "midi": 57,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 15357,
+        "midi": 64,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 16071,
+        "midi": 60,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 16786,
+        "midi": 64,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 17143,
+        "midi": 60,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 17143,
+        "midi": 64,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 17143,
+        "midi": 67,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 17143,
+        "midi": 60,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 18214,
+        "midi": 67,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 18929,
+        "midi": 64,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 19643,
+        "midi": 67,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 20000,
+        "midi": 55,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 20000,
+        "midi": 59,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 20000,
+        "midi": 62,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 20000,
+        "midi": 55,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 21071,
+        "midi": 62,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 21786,
+        "midi": 59,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 22500,
+        "midi": 62,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 22857,
+        "midi": 57,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 22857,
+        "midi": 60,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 22857,
+        "midi": 64,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 22857,
+        "midi": 57,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 23929,
+        "midi": 64,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 24643,
+        "midi": 60,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 25357,
+        "midi": 64,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 25714,
+        "midi": 62,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": -0.5
+      },
+      {
+        "atMs": 25714,
+        "midi": 66,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 25714,
+        "midi": 69,
+        "lengthMs": 2893,
+        "velocity": 0.165,
+        "voice": "pad",
+        "pan": 0.5
+      },
+      {
+        "atMs": 25714,
+        "midi": 62,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 26786,
+        "midi": 69,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 27500,
+        "midi": 66,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 28214,
+        "midi": 69,
+        "lengthMs": 857,
+        "velocity": 0.21,
+        "voice": "piano",
+        "pan": -0.24
+      },
+      {
+        "atMs": 28571,
+        "midi": 52,
+        "lengthMs": 1286,
+        "velocity": 0.18,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 28571,
+        "midi": 55,
+        "lengthMs": 1286,
+        "velocity": 0.18,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 28571,
+        "midi": 59,
+        "lengthMs": 1286,
+        "velocity": 0.18,
+        "voice": "pad",
+        "pan": 0
+      },
+      {
+        "atMs": 28571,
+        "midi": 64,
+        "lengthMs": 1286,
+        "velocity": 0.18,
+        "voice": "pad",
+        "pan": 0
+      }
+    ],
+    "bass": [
+      {
+        "atMs": 0,
+        "midi": 40,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 2857,
+        "midi": 48,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 5714,
+        "midi": 43,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 8571,
+        "midi": 50,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 11429,
+        "midi": 40,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 14286,
+        "midi": 45,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 17143,
+        "midi": 48,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 20000,
+        "midi": 43,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 22857,
+        "midi": 45,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 25714,
+        "midi": 50,
+        "lengthMs": 2643,
+        "velocity": 0.29,
+        "voice": "bass",
+        "pan": 0
+      },
+      {
+        "atMs": 28571,
+        "midi": 40,
+        "lengthMs": 1214,
+        "velocity": 0.3,
+        "voice": "bass",
+        "pan": 0
+      }
+    ],
+    "drums": [],
+    "accents": [
+      {
+        "atMs": 1607,
+        "midi": 83,
+        "lengthMs": 929,
+        "velocity": 0.14,
+        "voice": "bell",
+        "pan": 0.36
+      },
+      {
+        "atMs": 7321,
+        "midi": 86,
+        "lengthMs": 929,
+        "velocity": 0.14,
+        "voice": "bell",
+        "pan": 0.36
+      },
+      {
+        "atMs": 13036,
+        "midi": 83,
+        "lengthMs": 929,
+        "velocity": 0.14,
+        "voice": "bell",
+        "pan": 0.36
+      },
+      {
+        "atMs": 18750,
+        "midi": 91,
+        "lengthMs": 929,
+        "velocity": 0.14,
+        "voice": "bell",
+        "pan": 0.36
+      },
+      {
+        "atMs": 24464,
+        "midi": 88,
+        "lengthMs": 929,
+        "velocity": 0.14,
+        "voice": "bell",
+        "pan": 0.36
+      },
+      {
+        "atMs": 28929,
+        "midi": 76,
+        "lengthMs": 964,
+        "velocity": 0.19,
+        "voice": "bell",
+        "pan": 0.25
+      }
+    ]
+  },
+  "levels": {
+    "melody": 0,
+    "harmony": -1,
+    "bass": -3,
+    "accents": -2
+  },
+  "durationMs": 30000,
+  "source": "custom",
+  "title": "Nachtlichter"
+}

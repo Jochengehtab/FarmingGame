@@ -1,0 +1,1047 @@
+{
+  "style": "chip",
+  "seed": 46151,
+  "key": "D",
+  "bpm": 160,
+  "ending": "resolve",
+  "energy": 0.87,
+  "voiceover": false,
+  "progression": [
+    1,
+    1,
+    6,
+    4,
+    1,
+    5,
+    6,
+    5,
+    4,
+    4,
+    1,
+    1,
+    6,
+    4,
+    2,
+    5,
+    1,
+    4,
+    5
+  ],
+  "cues": [
+    {
+      "atMs": 12000,
+      "kind": "lift",
+      "label": "Level up"
+    },
+    {
+      "atMs": 28500,
+      "kind": "resolve",
+      "label": "Finish"
+    }
+  ],
+  "overrides": {
+    "melody": [
+      {
+        "atMs": 0,
+        "midi": 74,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 188,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 375,
+        "midi": 81,
+        "lengthMs": 263,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 750,
+        "midi": 78,
+        "lengthMs": 113,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 938,
+        "midi": 74,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1125,
+        "midi": 81,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1313,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1500,
+        "midi": 86,
+        "lengthMs": 244,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1781,
+        "midi": 81,
+        "lengthMs": 75,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 1875,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 2063,
+        "midi": 81,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 2250,
+        "midi": 83,
+        "lengthMs": 244,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 2625,
+        "midi": 81,
+        "lengthMs": 150,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 2813,
+        "midi": 78,
+        "lengthMs": 113,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 3000,
+        "midi": 90,
+        "lengthMs": 124,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 3188,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 3375,
+        "midi": 83,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 3750,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 3938,
+        "midi": 90,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 4125,
+        "midi": 91,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 4500,
+        "midi": 91,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 4875,
+        "midi": 86,
+        "lengthMs": 143,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 5063,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 5250,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 5438,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 5625,
+        "midi": 79,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 6000,
+        "midi": 74,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 6188,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 6375,
+        "midi": 81,
+        "lengthMs": 263,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 6750,
+        "midi": 78,
+        "lengthMs": 113,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 6938,
+        "midi": 74,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 7125,
+        "midi": 81,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 7313,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 7500,
+        "midi": 93,
+        "lengthMs": 244,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 7781,
+        "midi": 88,
+        "lengthMs": 75,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 7875,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 8063,
+        "midi": 88,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 8250,
+        "midi": 90,
+        "lengthMs": 244,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 8625,
+        "midi": 88,
+        "lengthMs": 150,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 8813,
+        "midi": 85,
+        "lengthMs": 113,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 9000,
+        "midi": 90,
+        "lengthMs": 124,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 9188,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 9375,
+        "midi": 83,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 9750,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 9938,
+        "midi": 90,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 10125,
+        "midi": 91,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 10500,
+        "midi": 93,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 10875,
+        "midi": 88,
+        "lengthMs": 143,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 11063,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 11250,
+        "midi": 88,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 11438,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 11625,
+        "midi": 81,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12000,
+        "midi": 79,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12188,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12375,
+        "midi": 86,
+        "lengthMs": 263,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12750,
+        "midi": 83,
+        "lengthMs": 113,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 12938,
+        "midi": 79,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 13125,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 13313,
+        "midi": 88,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 13500,
+        "midi": 91,
+        "lengthMs": 244,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 13781,
+        "midi": 86,
+        "lengthMs": 75,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 13875,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 14063,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 14250,
+        "midi": 88,
+        "lengthMs": 244,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 14625,
+        "midi": 86,
+        "lengthMs": 150,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 14813,
+        "midi": 83,
+        "lengthMs": 113,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15000,
+        "midi": 81,
+        "lengthMs": 124,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15188,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15375,
+        "midi": 74,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15750,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 15938,
+        "midi": 81,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 16125,
+        "midi": 83,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 16500,
+        "midi": 86,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 16875,
+        "midi": 81,
+        "lengthMs": 143,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 17063,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 17250,
+        "midi": 81,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 17438,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 17625,
+        "midi": 74,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 18000,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 18188,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 18375,
+        "midi": 90,
+        "lengthMs": 263,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 18750,
+        "midi": 86,
+        "lengthMs": 113,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 18938,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 19125,
+        "midi": 90,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 19313,
+        "midi": 91,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 19500,
+        "midi": 91,
+        "lengthMs": 244,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 19781,
+        "midi": 86,
+        "lengthMs": 75,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 19875,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 20063,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 20250,
+        "midi": 88,
+        "lengthMs": 244,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 20625,
+        "midi": 86,
+        "lengthMs": 150,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 20813,
+        "midi": 83,
+        "lengthMs": 113,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21000,
+        "midi": 83,
+        "lengthMs": 124,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21188,
+        "midi": 79,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21375,
+        "midi": 76,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21750,
+        "midi": 79,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 21938,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 22125,
+        "midi": 85,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 22500,
+        "midi": 93,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 22875,
+        "midi": 88,
+        "lengthMs": 143,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 23063,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 23250,
+        "midi": 88,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 23438,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 23625,
+        "midi": 81,
+        "lengthMs": 300,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24000,
+        "midi": 74,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24188,
+        "midi": 78,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24375,
+        "midi": 81,
+        "lengthMs": 263,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24750,
+        "midi": 78,
+        "lengthMs": 113,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 24938,
+        "midi": 74,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 25125,
+        "midi": 81,
+        "lengthMs": 131,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 25313,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 25500,
+        "midi": 91,
+        "lengthMs": 244,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 25781,
+        "midi": 86,
+        "lengthMs": 75,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 25875,
+        "midi": 83,
+        "lengthMs": 131,
+        "velocity": 0.47600000000000003,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 26063,
+        "midi": 86,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 26250,
+        "midi": 88,
+        "lengthMs": 244,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 26625,
+        "midi": 86,
+        "lengthMs": 150,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 26813,
+        "midi": 83,
+        "lengthMs": 113,
+        "velocity": 0.392,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27000,
+        "midi": 88,
+        "lengthMs": 124,
+        "velocity": 0.56,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27188,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27375,
+        "midi": 81,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27750,
+        "midi": 85,
+        "lengthMs": 131,
+        "velocity": 0.44800000000000006,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 27938,
+        "midi": 88,
+        "lengthMs": 131,
+        "velocity": 0.5040000000000001,
+        "voice": "pulse",
+        "pan": 0.06
+      },
+      {
+        "atMs": 28125,
+        "midi": 90,
+        "lengthMs": 300,
+        "velocity": 0.532,
+        "voice": "pulse",
+        "pan": 0.06
+      }
+    ]
+  },
+  "levels": {
+    "melody": -2,
+    "harmony": 0,
+    "bass": 1,
+    "drums": -2
+  },
+  "durationMs": 30000,
+  "source": "custom",
+  "title": "Pixel Sprint"
+}
