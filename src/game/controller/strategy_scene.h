@@ -5,7 +5,6 @@
 #include "game/model/strategy_campaign.h"
 #include "game/view/tile_renderer.h"
 #include "game/view/strategy_atlas.h"
-#include "game/view/electric_bee.h"
 #include "engine/input/mouse.h"
 #include "engine/view/character_animation.h"
 #include "engine/ui/text.h"
@@ -21,14 +20,13 @@ public:
 private:
     struct ControlButton { SDL_FRect rect; std::string label; int command; bool active; };
     enum Command { Map, Home, Group, Skill, Save, BuildMine, BuildTower, BuildDepot, BuildWorkshop,
-                   NewWorker, NewBlade, NewShield, NewSpark, Upgrade, SlowTower, HeavyTower, Dispatch, FocusRegion, RecallHero };
+                   NewWorker, NewBlade, NewShield, NewSpark, NewScout, NewBee, NewDragonfly, Upgrade, SlowTower, HeavyTower, Dispatch, FocusRegion, RecallHero };
     SDL_Renderer* renderer;
     StrategyCampaign game;
     TileModel terrain{Selection{}, StrategyCampaign::terrain};
     TileRenderer ground;
     StrategySprites::Atlas spriteAtlas;
     CharacterAnimation heroAnimation;
-    ElectricBee bee;
     Camera camera;
     Mouse mouse{camera};
     Text text;

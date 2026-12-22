@@ -24,7 +24,7 @@ public:
     static constexpr float vineDuration = vineWindup + vineRecovery;
     static constexpr float vineCooldown = 1.65f;
     static constexpr float abilityCooldown = 14.0f;
-    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal };
+    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal, Scout, Bee, Dragonfly };
     enum Action { Idle, Move, Attack, Gather, Build, Repair };
     enum Control { Hostile, Contested, Owned };
     struct Entity {
@@ -41,6 +41,9 @@ public:
         float spriteWalk = 0, spriteAttack = 0, spriteWalkRate = 0;
         bool spriteMoving = false;
         int spriteAttackVariant = -1;
+        unsigned spriteAttackCount = 0;
+        int spriteTargetId = 0;
+        SDL_FPoint spriteTarget{};
     };
     struct Region {
         Point center;
@@ -81,9 +84,17 @@ public:
     }
 
     static bool structure(Kind kind) { return kind <= Depot; }
-    static bool fighter(Kind kind) { return kind >= Blade && kind <= Spark; }
+    static bool extraFighter(Kind kind) { return kind >= Scout && kind <= Dragonfly; }
+    static bool flying(Kind kind) { return kind == Bee || kind == Dragonfly; }
+    static bool fighter(Kind kind) { return (kind >= Blade && kind <= Spark) || extraFighter(kind); }
+    static float attackDuration(Kind kind) {
+        return kind==Bee ? 0.68f : kind==Dragonfly ? 0.85f : attackAnimationTime;
+    }
+    static int attackVariants(Kind kind) {
+        return kind==DarkMarshal ? 5 : kind==Bee ? 2 : kind==Dragonfly || kind==Scout ? 1 : 3;
+    }
     static int maxHealth(Kind kind) {
-        constexpr std::array<int, 12> health{220,105,85,125,80,38,74,112,62,45,38,165};
+        constexpr std::array<int, Dragonfly+1> health{220,105,85,125,80,38,74,112,62,45,38,165,74,62,62};
         return health.at(kind);
     }
     static int buildPrice(Kind kind) {
@@ -101,7 +112,7 @@ public:
     static bool swimming(const Entity& e) {
         const auto p=tile(e);
         const auto biome=terrain(p.x,p.y);
-        return !structure(e.kind) && (biome==Biome::SHALLOW_WATER || biome==Biome::DEEP_WATER);
+        return !structure(e.kind) && !flying(e.kind) && (biome==Biome::SHALLOW_WATER || biome==Biome::DEEP_WATER);
     }
     static float distance(float ax, float ay, float bx, float by) { return std::hypot(ax-bx,ay-by); }
     int regionAt(Point p) const {
@@ -381,7 +392,7 @@ public:
         auto temporary=path;
         temporary+=".tmp";
         std::ofstream out(temporary,std::ios::trunc);
-        out << "STRATEGY 2\n" << std::setprecision(9)
+        out << "STRATEGY 3\n" << std::setprecision(9)
             << ore << ' ' << tier << ' ' << record << ' ' << victories << ' ' << nextId << ' '
             << raidTimer << ' ' << incomeTimer << ' ' << warning << ' ' << nextRaid << '\n';
         for (const auto& r:regions)
@@ -405,7 +416,7 @@ public:
         std::string tag;
         int version=0;
         StrategyCampaign loaded;
-        if (!(in>>tag>>version) || tag!="STRATEGY" || (version!=1 && version!=2)
+        if (!(in>>tag>>version) || tag!="STRATEGY" || (version<1 || version>3)
             || !(in>>loaded.ore>>loaded.tier>>loaded.record>>loaded.victories>>loaded.nextId
                    >>loaded.raidTimer>>loaded.incomeTimer>>loaded.warning>>loaded.nextRaid)
             || loaded.tier<1 || loaded.tier>3 || loaded.nextRaid<1 || loaded.nextRaid>4
@@ -424,7 +435,7 @@ public:
             int kind, action;
             if (!(in>>e.id>>e.region>>kind>>e.enemy>>e.x>>e.y>>e.hp>>e.progress>>e.upgrade
                     >>e.cargo>>e.cooldown>>e.skill>>action>>e.target>>e.destination.x>>e.destination.y)
-                || kind<Hall || kind>(version==1 ? Archer : DarkMarshal) || (kind==DarkMarshal && !e.enemy) || action<Idle || action>Repair || e.region<0 || e.region>4
+                || kind<Hall || kind>(version==1 ? Archer : version==2 ? DarkMarshal : Dragonfly) || (kind==DarkMarshal && !e.enemy) || action<Idle || action>Repair || e.region<0 || e.region>4
                 || e.id<=0 || e.id>=loaded.nextId || loaded.find(e.id) || !std::isfinite(e.x) || !std::isfinite(e.y)
                 || e.x<0 || e.y<0 || e.x>=size || e.y>=size || e.progress<0 || e.progress>100) return false;
             e.kind=static_cast<Kind>(kind);
@@ -598,8 +609,11 @@ private:
     static void animateAttack(Entity& e,const Entity& target) {
         const float dx=target.x-e.x,dy=target.y-e.y;
         e.spriteHeading={dx-dy,(dx+dy)*0.5f};
-        e.spriteAttackVariant=(e.spriteAttackVariant+1)%(e.kind==DarkMarshal?5:3);
-        e.spriteAttack=attackAnimationTime;
+        e.spriteAttackVariant=(e.spriteAttackVariant+1)%attackVariants(e.kind);
+        ++e.spriteAttackCount;
+        e.spriteTargetId=target.id;
+        e.spriteTarget={target.x,target.y};
+        e.spriteAttack=attackDuration(e.kind);
     }
     void runOrder(Entity& e,float dt) {
         if (e.kind==DarkMarshal && e.spriteAttack>0) return;
@@ -611,7 +625,7 @@ private:
             return;
         }
         if (e.action==Attack || (e.action==Idle && e.kind!=Worker)) {
-            const float range=e.kind==DarkMarshal ? 2.8f : e.kind==Archer || e.kind==Spark ? 4.0f : 1.35f;
+            const float range=e.kind==DarkMarshal || flying(e.kind) ? 2.8f : e.kind==Archer || e.kind==Spark ? 4.0f : 1.35f;
             if (e.kind==DarkMarshal && e.enemy) {
                 auto* hero=find(heroId);
                 if (hero && !reserved(heroId) && distance(e.x,e.y,hero->x,hero->y)<=5.0f) target=hero;

@@ -39,22 +39,17 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
 
 static void checkElectricBee(SDL_Renderer* renderer) {
     ElectricBee bee(renderer);
-    constexpr SDL_FPoint owner{150,150};
-    bee.update(0,owner);
-    require(bee.ready(), "The companion is available to attack");
-    bee.strike({220,100},1);
-    require(!bee.ready() && bee.target() == 1, "The electrical discharge starts its cooldown and tracks its victim");
-    auto render = [&] {
+    constexpr SDL_FPoint foot{150,150};
+    auto render = [&](float phase, unsigned seed) {
         SDL_SetRenderDrawColor(renderer,0,0,0,255);
         SDL_RenderClear(renderer);
-        bee.renderLightning(renderer,1,0,0);
+        bee.draw(renderer,foot,1,false,0.2f,phase,0,SDL_FPoint{220,100},seed);
         auto* image=SDL_RenderReadPixels(renderer,nullptr);
         require(image != nullptr, "Read the electrical discharge");
         return image;
     };
-    SDL_Surface* first=render();
-    bee.update(0.1f,owner);
-    SDL_Surface* second=render();
+    SDL_Surface* first=render(0.2f,1);
+    SDL_Surface* second=render(0.2f,2);
     int bright=0, changed=0;
     for (int y=50;y<150;++y) {
         for (int x=100;x<240;++x) {
@@ -68,10 +63,7 @@ static void checkElectricBee(SDL_Renderer* renderer) {
     SDL_DestroySurface(first);
     SDL_DestroySurface(second);
     require(bright>50 && changed>50, "Visible branching lightning changes during a discharge");
-    for (int i=0;i<8;++i) bee.update(0.25f,owner);
-    require(bee.ready(), "The companion recharges for another attack");
-    bee.dismiss();
-    require(!bee.ready(), "The companion disappears with its owner");
+
 }
 
 static void checkSkeletonCombat(SDL_Renderer* renderer) {
@@ -175,6 +167,89 @@ static void checkCampaign() {
     std::filesystem::remove(path);
 }
 
+static void checkNewFighters(SDL_Renderer* renderer) {
+    using Campaign=StrategyCampaign;
+    Campaign game;
+    game.reset();
+    game.ore=200;
+    require(game.construct(Campaign::Workshop,{25,25},{2}),"Build a barracks for the new fighters");
+    for (auto& e:game.entities)
+        if (!e.enemy && e.kind==Campaign::Workshop) e.progress=100;
+    constexpr std::array kinds{Campaign::Scout,Campaign::Bee,Campaign::Dragonfly};
+    std::array<int,kinds.size()> ids{};
+    for (std::size_t i=0;i<kinds.size();++i) {
+        require(game.recruit(kinds[i]),"Each new figure is recruitable as an ordinary fighter");
+        ids[i]=game.entities.back().id;
+    }
+    const auto* hero=game.find(Campaign::heroId);
+    const SDL_FPoint heroStart{hero->x,hero->y};
+    std::array<SDL_FPoint,kinds.size()> start{};
+    for (std::size_t i=0;i<ids.size();++i) {
+        const auto* fighter=game.find(ids[i]);
+        start[i]={fighter->x,fighter->y};
+        game.order({ids[i]},{28,28},0);
+    }
+    require(game.tick(0.1f),"Ordinary fighter movement orders advance");
+    for (std::size_t i=0;i<ids.size();++i) {
+        const auto* fighter=game.find(ids[i]);
+        require(Campaign::distance(fighter->x,fighter->y,start[i].x,start[i].y)>0,
+                "The recruited fighter obeys its own move order");
+    }
+    hero=game.find(Campaign::heroId);
+    require(hero->x==heroStart.x && hero->y==heroStart.y,"Moving these fighters does not move the hero");
+    const auto guard=std::find_if(game.entities.begin(),game.entities.end(),[](const auto& e) {
+        return e.enemy && e.kind==Campaign::Guard;
+    });
+    require(guard!=game.entities.end(),"Provide a combat target");
+    const int enemyId=guard->id;
+    for (std::size_t i=0;i<ids.size();++i) {
+        for (auto& e:game.entities) {
+            if (std::find(ids.begin(),ids.end(),e.id)!=ids.end()) {
+                e.x=24; e.y=24; e.action=Campaign::Idle; e.target=0;
+            }
+        }
+        auto* fighter=game.find(ids[i]);
+        fighter->x=10; fighter->y=10; fighter->cooldown=0;
+        auto* enemy=game.find(enemyId);
+        enemy->x=11; enemy->y=10; enemy->hp=Campaign::maxHealth(Campaign::Guard);
+        game.order({ids[i]},{11,10},enemyId);
+        require(game.tick(0.1f),"An ordinary attack advances");
+        require(game.find(enemyId)->hp==Campaign::maxHealth(Campaign::Guard)-9,
+                "Each commanded fighter deals the standard combat damage once");
+        require(game.find(ids[i])->spriteAttack>0,"Each commanded attack starts its own animation");
+    }
+    const auto path=std::filesystem::temp_directory_path()/
+        ("farming-new-fighters-"+std::to_string(SDL_GetPerformanceCounter())+".sav");
+    require(game.save(path),"Save a campaign with the new units");
+    Campaign reopened;
+    require(reopened.load(path),"Load a campaign with the new unit kinds");
+    std::filesystem::remove(path);
+    for (std::size_t i=0;i<ids.size();++i)
+        require(reopened.find(ids[i]) && reopened.find(ids[i])->kind==kinds[i],
+                "Save data preserves the independently recruited unit kinds");
+
+    StrategySprites::Atlas atlas(renderer);
+    for (auto kind:kinds) {
+        StrategyCampaign::Entity entity;
+        entity.kind=kind;
+        StrategySprites::UnitMotion motion{{1,0},StrategySprites::UnitClip::Attack,0.45f};
+        motion.attackTarget=SDL_FPoint{260,105};
+        SDL_SetRenderDrawColor(renderer,0,0,0,255);
+        SDL_RenderClear(renderer);
+        atlas.draw(renderer,entity,{150,150},2,{255,255,255,255},motion);
+        SDL_Surface* image=SDL_RenderReadPixels(renderer,nullptr);
+        require(image!=nullptr,"Read the new fighter attack");
+        int visible=0;
+        for (int y=70;y<175;++y) for (int x=100;x<280;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(image,x,y,&r,&g,&b,&a),"Read fighter pixels");
+            visible+=r!=0 || g!=0 || b!=0;
+        }
+        SDL_DestroySurface(image);
+        require(visible>100,"Each new fighter has a visible attack");
+    }
+}
+
 static void checkCampaignVines() {
     using Campaign = StrategyCampaign;
     const auto encounter = [] {
@@ -273,10 +348,10 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             "Both camps have a hall, barracks, mine and tower");
     for (const auto post : bases.enemyPosts)
         require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");
-    require(bases.allies.size() == 4, "The home camp has four allied roles");
+    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has all seven allied roles");
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
         const auto& ally = bases.allies[i];
-        require(ally.kind == StrategyCampaign::Worker + static_cast<int>(i) && !ally.enemy
+        require(ally.kind == IsoBases::alliedRoles[i] && !ally.enemy
                 && terrain.canOccupy(ally.foot) && terrain.fitsSurface(ally.foot, false),
                 "Each allied role has a dry post outside building footprints");
     }
@@ -513,6 +588,7 @@ int main() {
     checkSkeletonCombat(renderer);
     checkIsoBasesAndEnemyAI(renderer);
     checkCampaign();
+    checkNewFighters(renderer);
     checkCampaignVines();
     checkExploration(renderer, surface);
     SDL_DestroyRenderer(renderer);

@@ -11,7 +11,6 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
       tileModel(selection),
       tileRenderer(renderer, tileModel),
       campArt(renderer),
-      bee(renderer),
       dummyEvent(),
       mouse(camera),
       ui(renderer),
@@ -57,17 +56,17 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
     }
     allyOrders.resize(bases.allies.size());
-    constexpr std::array health{3,5,7,4}; // Worker, Blade, Shield, Spark.
-    for (const auto& ally : bases.allies) {
-        const int hp = health[ally.kind - StrategyCampaign::Worker];
-        defenders.push_back({ally.foot,hp,hp});
+    constexpr std::array health{3,5,7,4,5,4,4};
+    static_assert(health.size()==IsoBases::alliedRoles.size());
+    for (std::size_t i=0;i<bases.allies.size();++i) {
+        const int hp=health[i];
+        defenders.push_back({bases.allies[i].foot,hp,hp});
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
     const auto foot = player->getVisualFootPosition();
     camera.offsetX = width * 0.43f - foot.x;
     camera.offsetY = height * 0.55f - foot.y;
-    bee.update(0,foot);
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
@@ -183,18 +182,25 @@ void TileScene::updateAllies(float elapsed) {
         order.cooldown = std::max(0.0f,order.cooldown-elapsed);
         order.attackTime = std::max(0.0f,order.attackTime-elapsed);
         auto next = ally.position;
-        const bool wasSwimming = tileModel.isWaterAt(ally.position);
+        const auto kind=bases.allies[i].kind;
+        const bool flying=StrategyCampaign::flying(kind);
+        const bool wasSwimming = !flying && tileModel.isWaterAt(ally.position);
+        const float reach=flying?76.0f:SkeletonEncounter::strikeRange;
+        const float attackDuration=StrategyCampaign::attackDuration(kind);
         if (order.enemy && skeleton.fighters()[*order.enemy].health <= 0) order.enemy.reset();
         if (order.enemy) {
             const auto index = *order.enemy;
-            if (!wasSwimming && skeleton.canStrike(index,ally.position,tileModel)) {
+            if (!wasSwimming && skeleton.canStrike(index,ally.position,tileModel,reach,flying)) {
                 if (order.cooldown == 0) {
                     const auto target = skeleton.fighters()[index].position;
                     order.motion.heading = {target.x-ally.position.x,target.y-ally.position.y};
+                    order.attackVictim=index;
+                    order.attackTarget=target;
                     skeleton.strike(index,1,tileModel);
-                    order.attackVariant=(order.attackVariant+1)%3;
-                    order.attackTime = SpriteSequence::slashDuration;
-                    order.cooldown = 0.65f;
+                    order.attackVariant=(order.attackVariant+1)%StrategyCampaign::attackVariants(kind);
+                    ++order.attackCount;
+                    order.attackTime = attackDuration;
+                    order.cooldown = flying ? 0.95f : 0.65f;
                 }
             } else {
                 next = skeleton.approach(index,ally.position,tileModel,true);
@@ -207,7 +213,7 @@ void TileScene::updateAllies(float elapsed) {
         const float gap = std::hypot(dx,dy);
         if (!wasSwimming && order.attackTime > 0) {
             order.motion.clip = UnitClip::Attack;
-            order.motion.phase = 1.0f-order.attackTime/SpriteSequence::slashDuration;
+            order.motion.phase = 1.0f-order.attackTime/attackDuration;
             order.motion.attackVariant = order.attackVariant;
         } else if (gap > 0.01f) {
             const float fraction = std::min(1.0f,elapsed*(wasSwimming ? 41.0f : 74.0f)/gap);
@@ -218,7 +224,7 @@ void TileScene::updateAllies(float elapsed) {
                 continue;
             }
             ally.position = step;
-            const bool swimming = tileModel.isWaterAt(ally.position);
+            const bool swimming = !flying && tileModel.isWaterAt(ally.position);
             const float advance = swimming ? elapsed : SpriteSequence::unitWalkAdvance({dx*fraction,dy*fraction});
             order.walkPhase = std::fmod(order.walkPhase+advance,1.0f);
             order.motion = {{dx,dy},swimming ? UnitClip::Swim : UnitClip::Walk,order.walkPhase};
@@ -262,31 +268,6 @@ void TileScene::update(const double dt) {
     player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
-    const auto owner = player->getFootPosition();
-    bee.update(static_cast<float>(std::clamp(dt,0.0,0.25)),
-               {owner.x,owner.y-tileModel.getElevationAtWorld(owner.x,owner.y)});
-    const auto enemyCenter = [&](const SkeletonEncounter::Fighter& enemy) {
-        const auto p = enemy.position;
-        const float height = tileModel.isWaterAt(p) ? 12.0f :
-                             enemy.kind == StrategyCampaign::DarkMarshal ? 37.0f : 25.0f;
-        return SDL_FPoint{p.x,p.y-tileModel.getElevationAtWorld(p.x,p.y)-height};
-    };
-    if (const auto target = bee.target(); target && skeleton.fighters()[*target].health > 0)
-        bee.trackImpact(enemyCenter(skeleton.fighters()[*target]));
-    if (bee.ready()) {
-        std::optional<std::size_t> nearest;
-        float range = ElectricBee::attackRange;
-        for (std::size_t i=0; i<skeleton.fighters().size(); ++i) {
-            const auto& enemy = skeleton.fighters()[i];
-            if (enemy.health <= 0 || enemy.isBuilding()) continue;
-            const float distance = std::hypot(enemy.position.x-owner.x,enemy.position.y-owner.y);
-            if (distance < range) { range = distance; nearest = i; }
-        }
-        if (nearest) {
-            bee.strike(enemyCenter(skeleton.fighters()[*nearest]),*nearest);
-            skeleton.strike(*nearest,1,tileModel);
-        }
-    }
     if (selectedUnit && defenders[selectedUnit - 1].health <= 0) selectedUnit = 0;
     tileRenderer.update(dt);
     campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
@@ -457,7 +438,22 @@ void TileScene::render(const double fps) {
                 if (selectedUnit == drawable.ally) drawSelection(foot);
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
-                campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,allyOrders[drawable.ally-1].motion);
+                sprite.id=static_cast<int>(drawable.ally);
+                const auto& order=allyOrders[drawable.ally-1];
+                auto motion=order.motion;
+                motion.attackSeed=order.attackCount;
+                if (StrategyCampaign::flying(sprite.kind) && motion.clip==StrategySprites::UnitClip::Attack
+                    && order.attackVictim) {
+                    const auto& enemy=skeleton.fighters()[*order.attackVictim];
+                    const auto point=enemy.health>0 ? enemy.position : order.attackTarget;
+                    const auto target=projectFoot(point);
+                    const SDL_FPoint projected{target.x*camera.zoom+camera.offsetX,
+                                               target.y*camera.zoom+camera.offsetY};
+                    const auto box=campArt.spriteBounds(enemy.kind,true,projected,2*camera.zoom);
+                    const float height=tileModel.isWaterAt(point)?12*camera.zoom:box.h*0.5f;
+                    motion.attackTarget=SDL_FPoint{projected.x,projected.y-height};
+                }
+                campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
                 if (ally.health < ally.maxHealth) {
                     const auto box = campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom);
                     SkeletonEncounter::healthBar(renderer,foot.x,box.y,camera.zoom,ally.health,ally.maxHealth,{120,218,153,255});
@@ -477,8 +473,6 @@ void TileScene::render(const double fps) {
             player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         }
     }
-    bee.render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
-    bee.renderLightning(renderer,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,camera.zoom,camera.offsetX,camera.offsetY);
 #if GAME_MOBILE

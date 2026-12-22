@@ -18,6 +18,10 @@ struct IsoBases {
         }
     };
 
+    static constexpr std::array alliedRoles{StrategyCampaign::Worker, StrategyCampaign::Blade,
+        StrategyCampaign::Shield, StrategyCampaign::Spark, StrategyCampaign::Scout,
+        StrategyCampaign::Bee, StrategyCampaign::Dragonfly};
+
     std::vector<Placement> buildings, allies;
     std::vector<SDL_FPoint> enemyPosts;
 
@@ -96,15 +100,28 @@ struct IsoBases {
             buildings.push_back({kinds[i],TileModel::tileToWorld(friendly.x+d.x,friendly.y+d.y),false});
             buildings.push_back({kinds[i],TileModel::tileToWorld(enemy.x+d.x,enemy.y+d.y),true});
         }
-        constexpr std::array roles{StrategyCampaign::Worker, StrategyCampaign::Blade,
-                                   StrategyCampaign::Shield, StrategyCampaign::Spark};
-        constexpr std::array<Point,8> friendlyPosts{{{0,3},{3,2},{2,-1},{-1,1},{1,2},{2,1},{1,0},{0,1}}};
-        for (const auto d : friendlyPosts) {
-            const Point p{friendly.x+d.x,friendly.y+d.y};
-            if (!inRange(p) || distance[key(p)] <= 0) continue;
-            allies.push_back({roles[allies.size()],TileModel::tileToWorld(p.x,p.y),false});
-            if (allies.size() == roles.size()) break;
+        constexpr std::array<Point,12> friendlyPosts{{{0,3},{3,2},{2,-1},{-1,1},
+            {-1,3},{3,3},{4,1},{1,-2},{2,4},{-2,1},{1,4},{4,2}}};
+        const auto placeAlly = [&](Point p) {
+            if (allies.size() == alliedRoles.size() || !inRange(p) || distance[key(p)] <= 0) return;
+            const auto foot = TileModel::tileToWorld(p.x,p.y);
+            if (!terrain.canOccupy(foot) || !terrain.fitsSurface(foot,false)) return;
+            if (std::hypot(foot.x-initial.x,foot.y-initial.y)<24) return;
+            for (const auto& building : buildings) {
+                if (std::abs(foot.x-building.foot.x)<building.buildingHalfWidth() &&
+                    std::abs(foot.y-building.foot.y)<TileModel::structureHalfHeight) return;
+            }
+            for (const auto& ally : allies)
+                if (std::hypot(foot.x-ally.foot.x,foot.y-ally.foot.y)<24) return;
+            allies.push_back({alliedRoles[allies.size()],foot,false});
+        };
+        for (const auto d : friendlyPosts) placeAlly({friendly.x+d.x,friendly.y+d.y});
+        // Fallback posts remain on the reachable land used to place the camp.
+        for (int i=1;i<count && allies.size()<alliedRoles.size();++i) {
+            const auto foot=TileModel::tileToWorld(queue[i].x,queue[i].y);
+            if (std::hypot(foot.x-home.x,foot.y-home.y)<=230) placeAlly(queue[i]);
         }
+        for (int i=1;i<count && allies.size()<alliedRoles.size();++i) placeAlly(queue[i]);
         for (const auto d : approaches) {
             const Point p{enemy.x+d.x,enemy.y+d.y};
             if (inRange(p) && distance[key(p)] >= 0)

@@ -36,6 +36,19 @@ inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, in
     SDL_RenderTextureRotated(renderer,texture,&source,&target,0,nullptr,flip);
 }
 
+// Runtime electrical effects are attached to the live target in screen space.
+inline void pixelLine(SDL_Renderer* renderer, SDL_FPoint a, SDL_FPoint b, float width, float scale) {
+    if (scale<=0) return;
+    const int steps=std::max(1,static_cast<int>(std::ceil(std::max(std::abs(b.x-a.x),std::abs(b.y-a.y))/scale)));
+    const float size=std::max(1.0f,width*scale);
+    for (int i=0;i<=steps;++i) {
+        const float t=static_cast<float>(i)/steps;
+        const SDL_FRect pixel{std::round(std::lerp(a.x,b.x,t)-(size-scale)/2),
+                             std::round(std::lerp(a.y,b.y,t)-(size-scale)/2),size,size};
+        SDL_RenderFillRect(renderer,&pixel);
+    }
+}
+
 class Library {
 public:
     Library(SDL_Renderer* renderer, bool hero, bool enabled = true) : hero(hero) {

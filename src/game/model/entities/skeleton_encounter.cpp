@@ -57,8 +57,9 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
     return hit;
 }
 
-bool SkeletonEncounter::canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain) const {
-    return index < enemies.size() && inReach(terrain,foot,enemies[index],strikeRange);
+bool SkeletonEncounter::canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain,
+                                  float reach, bool allowWater) const {
+    return index < enemies.size() && inReach(terrain,foot,enemies[index],reach,allowWater);
 }
 
 SDL_FPoint SkeletonEncounter::approach(std::size_t index, SDL_FPoint foot, TileModel& terrain, bool allowWater) const {
@@ -386,9 +387,9 @@ SDL_FPoint SkeletonEncounter::attackPoint(const Fighter& enemy, SDL_FPoint foot)
     return {std::clamp(foot.x,p.x-x,p.x+x), std::clamp(foot.y,p.y-y,p.y+y)};
 }
 
-bool SkeletonEncounter::inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach) {
+bool SkeletonEncounter::inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach, bool allowWater) {
     const auto p = attackPoint(enemy,foot);
-    return enemy.health > 0 && distance(foot,p) <= reach && clearPath(terrain,foot,p);
+    return enemy.health > 0 && distance(foot,p) <= reach && clearPath(terrain,foot,p,allowWater);
 }
 
 bool SkeletonEncounter::dry(TileModel& terrain, SDL_FPoint p) {

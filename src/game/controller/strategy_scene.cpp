@@ -5,7 +5,7 @@ using Campaign = StrategyCampaign;
 constexpr SDL_Color paper{244,231,193,255}, gold{245,185,85,255};
 constexpr SDL_Color ink{19,27,40,244}, friendly{82,199,179,255}, hostile{222,103,98,255};
 constexpr const char* names[]{"RATHAUS","KASERNE","MINE","TURM","LAGER","ARBEITER",
-                              "KLINGE","SCHILD","FUNKEN","WACHE","SCHUETZE","DUNKLER MARSCHALL"};
+                              "KLINGE","SCHILD","FUNKEN","WACHE","SCHUETZE","DUNKLER MARSCHALL","KUNDSCHAFTER","ELEKTROBIENE","DAMPFLIBELLE"};
 
 bool contains(SDL_FRect r,float x,float y) {
     return x>=r.x && x<r.x+r.w && y>=r.y && y<r.y+r.h;
@@ -13,7 +13,7 @@ bool contains(SDL_FRect r,float x,float y) {
 }
 
 StrategyScene::StrategyScene(SDL_Renderer* r)
-    : renderer(r),ground(r,terrain,Campaign::size),spriteAtlas(r),heroAnimation(r),bee(r),text(2,paper,1,r) {
+    : renderer(r),ground(r,terrain,Campaign::size),spriteAtlas(r),heroAnimation(r),text(2,paper,1,r) {
     SDL_GetRenderOutputSize(renderer,&width,&height);
     if (char* path=SDL_GetPrefPath("Jochengehtab","FarmingGame")) {
         savePath=std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(path)))/"campaign-v1.sav";
@@ -92,6 +92,9 @@ void StrategyScene::panel() {
         add(NewBlade,"KLINGE 30");
         add(NewShield,"SCHILD 30");
         add(NewSpark,"FUNKEN 30");
+        add(NewScout,"KUNDSCHAFTER 30");
+        add(NewBee,"BIENE 30");
+        add(NewDragonfly,"LIBELLE 30");
     } else if (first && first->kind==Campaign::Tower) {
         add(SlowTower,"BREMSEN 25");
         add(HeavyTower,"WUCHT 25");
@@ -99,10 +102,10 @@ void StrategyScene::panel() {
     add(Save,"SPEICHERN");
     if (game.find(Campaign::heroId) && !game.reserved(Campaign::heroId))
         add(100+Campaign::heroId,"HAUPTHELD",!selection.empty() && selection.front()==Campaign::heroId);
-    std::array<bool,3> shown{};
+    std::array<bool,Campaign::Dragonfly+1> shown{};
     for (const auto& e:game.entities) {
-        if (e.enemy || e.id==Campaign::heroId || !Campaign::fighter(e.kind) || game.reserved(e.id) || shown[e.kind-Campaign::Blade]) continue;
-        shown[e.kind-Campaign::Blade]=true;
+        if (e.enemy || e.id==Campaign::heroId || !Campaign::fighter(e.kind) || game.reserved(e.id) || shown[e.kind]) continue;
+        shown[e.kind]=true;
         add(100+e.id,names[e.kind],!selection.empty() && selection.front()==e.id);
     }
 }
@@ -123,6 +126,9 @@ void StrategyScene::command(int action) {
         case NewBlade: if (game.recruit(Campaign::Blade)) save(); break;
         case NewShield: if (game.recruit(Campaign::Shield)) save(); break;
         case NewSpark: if (game.recruit(Campaign::Spark)) save(); break;
+        case NewScout: if (game.recruit(Campaign::Scout)) save(); break;
+        case NewBee: if (game.recruit(Campaign::Bee)) save(); break;
+        case NewDragonfly: if (game.recruit(Campaign::Dragonfly)) save(); break;
         case Upgrade: if (game.research()) save(); break;
         case SlowTower: if (!selection.empty() && game.specialize(selection.front(),1)) save(); break;
         case HeavyTower: if (!selection.empty() && game.specialize(selection.front(),2)) save(); break;
@@ -307,34 +313,6 @@ void StrategyScene::update(double dt) {
                 heroAnimation.playAttack(false,current->spriteHeading);
         }
     }
-    if (const auto* hero=game.find(Campaign::heroId); hero && !game.reserved(hero->id)) {
-        const auto owner=TileModel::tileToWorld(hero->x,hero->y);
-        bee.update(elapsed,{owner.x,owner.y-terrain.getElevationAtWorld(owner.x,owner.y)});
-        const auto enemyCenter = [&](const Campaign::Entity& enemy) {
-            const auto p=TileModel::tileToWorld(enemy.x,enemy.y);
-            const float height=Campaign::swimming(enemy) ? 12.0f :
-                               enemy.kind==Campaign::DarkMarshal ? 37.0f : 25.0f;
-            return SDL_FPoint{p.x,p.y-terrain.getElevationAtWorld(p.x,p.y)-height};
-        };
-        if (const auto id=bee.target()) {
-            if (const auto* enemy=game.find(static_cast<int>(*id)))
-                bee.trackImpact(enemyCenter(*enemy));
-        }
-        if (bee.ready()) {
-            Campaign::Entity* nearest=nullptr;
-            float range=ElectricBee::attackRange;
-            for (auto& enemy:game.entities) {
-                if (!enemy.enemy || enemy.hp<=0 || Campaign::structure(enemy.kind) || !game.isKnown(enemy)) continue;
-                const auto p=TileModel::tileToWorld(enemy.x,enemy.y);
-                const float distance=std::hypot(p.x-owner.x,p.y-owner.y);
-                if (distance<range) { range=distance; nearest=&enemy; }
-            }
-            if (nearest) {
-                bee.strike(enemyCenter(*nearest),nearest->id);
-                nearest->hp=std::max(0,nearest->hp-8);
-            }
-        }
-    } else bee.dismiss();
     if (game.resolve(std::time(nullptr))) save();
     autosave+=elapsed;
     if (autosave>=3.0f) { autosave=0; save(); }
@@ -370,10 +348,18 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
         else if (!e.enemy && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
             motion={e.spriteHeading,UnitClip::Spin,skillAge/SpriteSequence::spinDuration};
         else if (e.spriteAttack>tickRemainder)
-            motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackAnimationTime)};
+            motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackDuration(e.kind))};
         else if (e.spriteMoving)
             motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
         motion.attackVariant=e.spriteAttackVariant;
+        motion.attackSeed=e.spriteAttackCount;
+        if (Campaign::flying(e.kind) && motion.clip==UnitClip::Attack) {
+            const auto* enemy=game.find(e.spriteTargetId);
+            const auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
+            const float height=enemy? (Campaign::swimming(*enemy)?12*s:
+                spriteAtlas.spriteBounds(enemy->kind,enemy->enemy,target,2*s).h*0.5f):25*s;
+            motion.attackTarget=SDL_FPoint{target.x,target.y-height};
+        }
         spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},motion);
     }
 
@@ -455,8 +441,6 @@ void StrategyScene::render(double) {
         }
         std::stable_sort(visible.begin(),visible.end(),[](auto* a,auto* b){return a->x+a->y<b->x+b->y;});
         for (auto* e:visible) drawUnit(*e,project(e->x,e->y));
-        bee.render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
-        bee.renderLightning(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         for (const auto& vine:game.vines) {
             const auto* caster=game.find(vine.caster);
             if (caster && game.isKnown(*caster))

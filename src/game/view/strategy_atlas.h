@@ -2,9 +2,11 @@
 
 #include <SDL3/SDL.h>
 #include <array>
+#include <optional>
 #include "game/model/strategy_campaign.h"
 #include "engine/view/sprite_sequence.h"
 #include "engine/view/figure_animations.h"
+#include "game/view/electric_bee.h"
 
 namespace StrategySprites {
 
@@ -15,6 +17,8 @@ struct UnitMotion {
     UnitClip clip = UnitClip::Idle;
     float phase = 0;
     int attackVariant = 0;
+    unsigned attackSeed = 0;
+    std::optional<SDL_FPoint> attackTarget;
 };
 
 class Atlas {
@@ -38,6 +42,11 @@ public:
 private:
     const int onlyKind;
     FigureAnimations::Library gestures;
+    ElectricBee beeArt;
+    SDL_Texture* dragonfly = nullptr;
+    SDL_Texture* scout = nullptr;
+    SDL_Texture* scoutSide = nullptr;
+    SDL_Texture* scoutAttack = nullptr;
     float idleClock = 0;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;
@@ -48,6 +57,8 @@ private:
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
+    void drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
+                          float scale, SDL_Color tint, const UnitMotion& motion) const;
 };
 
 } // namespace StrategySprites

@@ -194,6 +194,9 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/dragonfly_sprites.png"
         "${ASSETS_DIR}/dragonfly_laser.png"
         "${ASSETS_DIR}/dragonfly_clips.json"
+        "${ASSETS_DIR}/character_animation.png"
+        "${ASSETS_DIR}/scout_combat.png"
+        "${ASSETS_DIR}/scout_side_idle.png"
 )
 
 if(APPLE)
@@ -277,6 +280,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_electric_bee.py" --check)
         add_test(NAME figure_pack_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_pack_graphics.py" --check)
+        add_test(NAME scout_combat_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_scout_combat.py" --check)
         add_test(NAME capture_camera
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/capture_camera_test.py" "$<TARGET_FILE:FarmingGame>")
     endif()

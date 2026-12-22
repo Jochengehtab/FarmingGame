@@ -58,13 +58,21 @@ static Uint8 corruptionAlpha() {
 }
 
 Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
-    gestures(renderer,false,onlyKind<0 || onlyKind>=StrategyCampaign::Worker) {
+    gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)),
+    beeArt(renderer,onlyKind<0 || onlyKind==StrategyCampaign::Bee) {
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Dragonfly)
+        dragonfly=FigureAnimations::load(renderer,"assets/dragonfly_sprites.png");
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Scout) {
+        scout=FigureAnimations::load(renderer,"assets/character_animation.png");
+        scoutSide=FigureAnimations::load(renderer,"assets/scout_side_idle.png");
+        scoutAttack=FigureAnimations::load(renderer,"assets/scout_combat.png");
+    }
     if (onlyKind <= StrategyCampaign::Tower) {
         const auto path = getAssetPath("assets/camp_buildings.png");
         buildingTexture = IMG_LoadTexture(renderer, path.c_str());
         if (buildingTexture) SDL_SetTextureScaleMode(buildingTexture, SDL_SCALEMODE_NEAREST);
     }
-    if (onlyKind < 0 || onlyKind >= StrategyCampaign::Worker) {
+    if (onlyKind < 0 || (onlyKind >= StrategyCampaign::Worker && onlyKind <= StrategyCampaign::DarkMarshal)) {
         swimTexture = SwimSprites::load(renderer);
         const auto path = getAssetPath("assets/camp_unit_sprites.png");
         unitTexture = IMG_LoadTexture(renderer, path.c_str());
@@ -87,6 +95,10 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
 }
 
 Atlas::~Atlas() {
+    if (dragonfly) SDL_DestroyTexture(dragonfly);
+    if (scout) SDL_DestroyTexture(scout);
+    if (scoutSide) SDL_DestroyTexture(scoutSide);
+    if (scoutAttack) SDL_DestroyTexture(scoutAttack);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
     if (swimTexture) SDL_DestroyTexture(swimTexture);
     if (unitTexture) SDL_DestroyTexture(unitTexture);
@@ -108,6 +120,12 @@ void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float
 }
 
 SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const {
+    if (StrategyCampaign::extraFighter(kind)) {
+        const float scale=pixelSize/2;
+        const float width=kind==StrategyCampaign::Scout?44:kind==StrategyCampaign::Bee?56:64;
+        const float height=kind==StrategyCampaign::Scout?56:kind==StrategyCampaign::Bee?56:66;
+        return {foot.x-width*scale/2,foot.y-height*scale,width*scale,height*scale};
+    }
     constexpr std::array buildingScale{1.75f, 1.65f, 1.5f, 1.9f, 1.5f};
     if (StrategyCampaign::structure(kind)) pixelSize *= buildingScale[kind];
     if (kind == StrategyCampaign::DarkMarshal) pixelSize *= 1.45f;
@@ -119,6 +137,10 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
                  SDL_Color tint, UnitMotion motion) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
+    if (StrategyCampaign::extraFighter(entity.kind)) {
+        drawExtraFighter(renderer,entity,foot,pixelSize/2,tint,motion);
+        return;
+    }
     const int column = unitColumn(entity.kind, entity.enemy);
     if (column >= 0) {
         auto direction = SpriteSequence::facing(motion.heading);
@@ -185,6 +207,65 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     if (pixels.w <= 0 || pixels.h <= 0) return;
     SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
     SDL_RenderTexture(renderer, texture, source.w > 0 ? &source : nullptr, &pixels);
+}
+
+void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
+                              float scale, SDL_Color tint, const UnitMotion& motion) const {
+    const auto kind=entity.kind;
+    const float elapsed=idleClock+entity.id*0.17f;
+    const bool attacking=motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin;
+    const float phase=attacking?std::clamp(motion.phase,0.0f,1.0f):-1.0f;
+    const bool left=motion.heading.x<0;
+    const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
+    if (kind==StrategyCampaign::Bee) {
+        beeArt.draw(renderer,foot,scale,left,elapsed,phase,motion.attackVariant,motion.attackTarget,
+                    static_cast<unsigned>(entity.id)*0x9e3779b9u+motion.attackSeed,tint);
+        return;
+    }
+    if (kind==StrategyCampaign::Dragonfly && dragonfly) {
+        const SDL_FPoint center{foot.x,foot.y+(-33+2*std::sin(elapsed*6.2831853f/1.92f))*scale};
+        const int frame=attacking?std::min(55,static_cast<int>(phase*56)):static_cast<int>(elapsed/0.06f)%32;
+        FigureAnimations::drawCell(renderer,dragonfly,attacking?32+frame:frame,8,64,64,{32,32},
+                                   center,scale,flip,tint);
+        if (attacking && motion.attackTarget) {
+            for (std::size_t eye=0;eye<2;++eye) {
+                const auto lens=FigureTiming::dragonflyLasers[frame][eye];
+                if (lens.reach<=0) continue;
+                const SDL_FPoint from{center.x+(left?-lens.x:lens.x)*scale,center.y+lens.y*scale};
+                const SDL_FPoint target{motion.attackTarget->x,motion.attackTarget->y+(eye==0?-3:3)*scale};
+                const SDL_FPoint to{std::lerp(from.x,target.x,lens.reach),std::lerp(from.y,target.y,lens.reach)};
+                SDL_SetRenderDrawColor(renderer,116,16,35,255);
+                FigureAnimations::pixelLine(renderer,from,to,5,scale);
+                SDL_SetRenderDrawColor(renderer,255,54,35,255);
+                FigureAnimations::pixelLine(renderer,from,to,3,scale);
+                SDL_SetRenderDrawColor(renderer,255,242,196,255);
+                FigureAnimations::pixelLine(renderer,from,to,1,scale);
+            }
+        }
+        return;
+    }
+    if (kind!=StrategyCampaign::Scout || !scout) return;
+    const int direction=SpriteSequence::facing(motion.heading).row;
+    const bool rear=direction>=3;
+    if (attacking && scoutAttack) {
+        const int frame=(rear?6:0)+std::min(5,static_cast<int>(phase*6));
+        FigureAnimations::drawCell(renderer,scoutAttack,frame,6,48,40,{24,34},foot,scale*2,flip,tint);
+        return;
+    }
+    const bool swimming=motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle;
+    if (swimming) {
+        const int frame=motion.clip==UnitClip::Swim?static_cast<int>(motion.phase*8)%8:0;
+        FigureAnimations::drawCell(renderer,scout,16+frame,4,32,32,{16,28},foot,scale*2,flip,tint);
+    } else if (motion.clip==UnitClip::Walk) {
+        const int frame=(rear?36:4)+static_cast<int>(motion.phase*8)%8;
+        FigureAnimations::drawCell(renderer,scout,frame,4,32,32,{16,30},foot,scale*2,flip,tint);
+    } else if (direction==2 && scoutSide) {
+        FigureAnimations::drawCell(renderer,scoutSide,static_cast<int>(elapsed*5)%4,4,32,32,{16,30},
+                                   foot,scale*2,flip,tint);
+    } else {
+        const int frame=(rear?32:0)+static_cast<int>(elapsed*5)%4;
+        FigureAnimations::drawCell(renderer,scout,frame,4,32,32,{16,30},foot,scale*2,flip,tint);
+    }
 }
 
 int Atlas::unitColumn(StrategyCampaign::Kind kind, bool enemy) const {

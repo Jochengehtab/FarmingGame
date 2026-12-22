@@ -15,6 +15,7 @@ class SkeletonEncounter {
 public:
     static constexpr int enemyMaxHealth = 5;
     static constexpr int playerMaxHealth = 5;
+    static constexpr float strikeRange = 34.0f;
 
     struct Fighter {
         SDL_FPoint home{}, position{};
@@ -71,7 +72,8 @@ public:
     std::optional<std::size_t> targetAt(float x, float y, TileModel& terrain,
                                        const StrategySprites::Atlas* atlas = nullptr) const;
     void setTarget(std::optional<std::size_t> next) { target = next; }
-    bool canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain) const;
+    bool canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain,
+                   float reach = strikeRange, bool allowWater = false) const;
     void strike(std::size_t index, int damage, TileModel& terrain);
     SDL_FPoint approach(std::size_t index, SDL_FPoint foot, TileModel& terrain, bool allowWater = false) const;
     static SDL_FPoint movementWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint goal, bool allowWater);
@@ -93,7 +95,6 @@ public:
 
 private:
     enum class Attack { Slash, Spin };
-    static constexpr float strikeRange = 34.0f;
     static constexpr float vineRange = 82.0f;
     static constexpr float vineHitRadius = 20.0f;
     static constexpr float windupDuration(StrategyCampaign::Kind kind) {
@@ -126,7 +127,7 @@ private:
 
     static float distance(SDL_FPoint a, SDL_FPoint b);
     static SDL_FPoint attackPoint(const Fighter& enemy, SDL_FPoint foot);
-    static bool inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach);
+    static bool inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach, bool allowWater = false);
     static bool dry(TileModel& terrain, SDL_FPoint p);
     static bool clearPath(TileModel& terrain, SDL_FPoint a, SDL_FPoint b, bool allowWater = false);
 };
