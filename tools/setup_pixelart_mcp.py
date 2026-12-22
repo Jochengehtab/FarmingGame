@@ -9,7 +9,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 CHECKOUT = ROOT / "mcp"
 REPOSITORY = "https://github.com/SeniorVibeEngineer01/mcp.git"
-REVISION = "66e10fe6bd1c709c1ecfc2f4b31786faec259dbbfc9b462c3dfa900fa0981c20"
+REVISION = "74f4ec2295235b39f5cb5a5de8bc8abcbec1ba52b46830aac7f4c9b690c7c31a"
 SERVER = CHECKOUT / "dist" / "src" / "server.js"
 WORKSPACE = ROOT / "art" / "pixelart"
 
