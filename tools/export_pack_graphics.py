@@ -360,6 +360,23 @@ def metadata_header(idle_clips,specials,cut):
         for frame,x,y,angle in keys:
             lines.append(f"    {{{x},{y},{angle}}},")
         lines.append("}};")
+    timeline=read_json(PACK/"dampflibelle"/"clips.json")["rubinstrahl/doppellaser"]["timeline"]
+    maximum=[max(math.dist(laser["start"],laser["end"]) for f in timeline for laser in f["lasers"]
+                 if laser["eye"]==eye) for eye in range(2)]
+    lines.append("struct LaserPose { float x, y, reach; };")
+    lines.append(f"inline constexpr std::array<std::array<LaserPose,2>,{len(timeline)}> dragonflyLasers{{{{")
+    for frame in timeline:
+        entries=[]
+        for eye in range(2):
+            laser=next((v for v in frame["lasers"] if v["eye"]==eye),None)
+            if laser is None:
+                entries.append("{0,0,0}")
+            else:
+                x,y=laser["start"]
+                reach=math.dist(laser["start"],laser["end"])/maximum[eye]
+                entries.append(f"{{{x-frame['xy'][0]-32},{y-frame['xy'][1]-32},{reach:.6f}f}}")
+        lines.append("    {{"+",".join(entries)+"}},")
+    lines.append("}};")
     return "\n".join(lines+["} // namespace FigureTiming",""])
 
 
