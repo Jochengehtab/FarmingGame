@@ -76,6 +76,26 @@ void checkVillageEconomy() {
     require(route.ore(0)==10 && route.deliveryProgress(0)==0, "A broken route preserves stored ore");
     sites[0].workshop=true;
 
+    Economy extension;
+    extension.update(0,sites);
+    require(!extension.construct(C::Mine,192) && extension.routeCount()==3,"No construction on credit");
+    extension.update(20,sites);
+    require(!extension.construct(C::Mine,0) && !extension.construct(C::Blade) && extension.ore(0)==50,
+            "An invalid connection or building costs nothing");
+    require(extension.construct(C::Mine,192) && extension.ore(0)==25 &&
+            extension.construct(C::Mine,288) && extension.ore(0)==0,"Each new mine pays once");
+    extension.update(1,sites);
+    require(extension.trackProgress(3)==0.5f && extension.trackProgress(4)<0.5f &&
+            extension.cart(3).load==0 && extension.ore(0)==0,"No cargo during track construction");
+    extension.update(2,sites);
+    require(extension.trackProgress(4)==1 && extension.cart(3).load==1 && extension.cart(4).position==0 &&
+            extension.ore(0)==5,"Independent lines use only time left after construction");
+    extension.update(1,sites);
+    require(extension.ore(0)==15 && extension.cart(3).position==1 && extension.ore(1)==60,
+            "A new line credits its own arrival without affecting another village");
+    extension.update(2,sites);
+    require(extension.ore(0)==30 && extension.ore(2)==65,"Both new carts and the original deliver independently");
+
     Economy frames;
     for (int i=0;i<720;++i) frames.update(1.0f/60,sites);
     require(frames.ore(0)==30 && frames.ore(1)==30 && frames.ore(2)==30,

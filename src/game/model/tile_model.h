@@ -83,7 +83,12 @@ public:
     bool fitsSurface(SDL_FPoint foot, bool water) {
         const float halfWidth = water ? 26.0f : 22.0f;
         const float halfHeight = water ? 12.0f : 4.0f;
-        const float centerY = foot.y - (water ? 10.0f : 2.0f);
+        foot.y -= water ? 10.0f : 2.0f;
+        return fitsSurfaceRect(foot,halfWidth,halfHeight,water);
+    }
+
+    bool fitsSurfaceRect(SDL_FPoint foot, float halfWidth, float halfHeight, bool water = false) {
+        const float centerY = foot.y;
         const auto low = worldToTile(foot.x - halfWidth, centerY - halfHeight);
         const auto high = worldToTile(foot.x + halfWidth, centerY + halfHeight);
         const auto otherLow = worldToTile(foot.x + halfWidth, centerY - halfHeight);
