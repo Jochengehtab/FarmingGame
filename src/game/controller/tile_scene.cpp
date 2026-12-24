@@ -47,15 +47,19 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         };
         deploy(1,VillageRoster::marshal);
         deploy(2,VillageRoster::golem);
+        std::array<SDL_FPoint,3> mines{};
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
             tileModel.addStructureFootprint(foot,building.buildingHalfWidth());
             if (kind==StrategyCampaign::Hall) houses[base]=foot;
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
+            if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
             if (enemy) skeleton.addBuilding(foot,kind,building.buildingHalfWidth(),base);
             else if (kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
-            else if (kind==StrategyCampaign::Workshop) barracks=foot;
         }
+        mineCart.reset(FigureAnimations::load(renderer,"assets/mine_cart.png"));
+        for (int base=0;base<3;++base)
+            tileRenderer.reserveGround(rails[base].build(renderer,tileModel,mines[base],barracks[base]));
         supplies.update(0,bases,skeleton);
     }
     allyOrders.resize(bases.allies.size());
@@ -194,26 +198,13 @@ bool TileScene::handleVillageClick(SDL_FPoint screen) {
         panel.open=false;
         return true;
     }
-    const auto post=projectFoot(barracks);
+    const auto post=projectFoot(barracks[0]);
     const SDL_FPoint foot{post.x*camera.zoom+camera.offsetX,post.y*camera.zoom+camera.offsetY};
     if (hit(campArt.spriteBounds(StrategyCampaign::Workshop,false,foot,2*camera.zoom))) {
         panel.open=true;
         return true;
     }
     return false;
-}
-
-void TileScene::drawDeliveries() {
-    for (int i=0;i<3;++i) {
-        const auto& site=supplies.buildings()[i];
-        if (!site.mine || !site.hall) continue;
-        const auto from=projectFoot(mines[i]), to=projectFoot(houses[i]);
-        const float t=supplies.economy().deliveryProgress(i);
-        const float x=std::lerp(from.x,to.x,t);
-        const float y=std::lerp(from.y-34,to.y-50,t)-64*t*(1-t);
-        VillagePanel::ore(renderer,std::round(camera.offsetX+x*camera.zoom),
-                          std::round(camera.offsetY+y*camera.zoom),std::max(1.0f,camera.zoom));
-    }
 }
 
 void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder, bool additive) {
@@ -544,9 +535,17 @@ void TileScene::render(const double fps) {
         const IsoBases::Placement* placement;
         const SkeletonEncounter::Fighter* fighter;
         std::size_t ally = 0;
+        const MineRail::CartPose* cart = nullptr;
     };
     std::vector<Drawable> drawables;
-    drawables.reserve(bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 1);
+    drawables.reserve(bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
+    std::array<MineRail::CartPose,3> carts{};
+    for (int base=0;base<3;++base) {
+        rails[base].drawTrack(renderer,camera);
+        if (!supplies.buildings()[base].canDeliver()) continue;
+        carts[base]=rails[base].pose(supplies.economy().cart(base));
+        drawables.push_back({carts[base].depth,nullptr,nullptr,0,&carts[base]});
+    }
     for (const auto& building : bases.buildings)
         if (!building.enemy) drawables.push_back({building.foot.y,&building,nullptr});
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
@@ -560,7 +559,9 @@ void TileScene::render(const double fps) {
         return a.depth < b.depth;
     });
     for (const auto& drawable : drawables) {
-        if (drawable.placement) {
+        if (drawable.cart) {
+            drawable.cart->draw(renderer,mineCart.get(),camera);
+        } else if (drawable.placement) {
             const auto& placement = *drawable.placement;
             StrategyCampaign::Entity sprite;
             sprite.kind = placement.kind;
@@ -613,7 +614,6 @@ void TileScene::render(const double fps) {
             player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         }
     }
-    drawDeliveries();
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,camera.zoom,camera.offsetX,camera.offsetY);
