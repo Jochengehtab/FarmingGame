@@ -1,6 +1,6 @@
 #include "tile_renderer.h"
 
-TileRenderer::GroundLighting TileRenderer::groundLighting(Point corner) {
+TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, Point corner) {
     // All four diamonds share one set of material weights, even at chunk seams.
     const int x = corner.x, y = corner.y;
     constexpr std::array<SDL_Color,8> palette{{DEEP_WATER, SHALLOW_WATER, SAND, GRASS, FOREST, DIRT, ROCK,
@@ -9,7 +9,7 @@ TileRenderer::GroundLighting TileRenderer::groundLighting(Point corner) {
     const int top = std::max(y - 1, 0), bottom = std::min(y, extent - 1);
     const Biome around[]{model.getBiome(left,top), model.getBiome(right,top),
                          model.getBiome(right,bottom), model.getBiome(left,bottom)};
-    int land = 0, snow = 0, stone = 0, trails = 0, deep = 0;
+    int land = 0, snow = 0, rockTiles = 0, trails = 0, deep = 0;
     SDL_FColor color{};
     for (const auto biome : around) {
         deep += biome == Biome::DEEP_WATER;
@@ -20,7 +20,7 @@ TileRenderer::GroundLighting TileRenderer::groundLighting(Point corner) {
         color.b += base.b;
         ++land;
         snow += biome == Biome::SNOW;
-        stone += biome == Biome::ROCK;
+        rockTiles += biome == Biome::ROCK;
         trails += biome != Biome::SAND && biome != Biome::ROCK;
     }
 
@@ -63,12 +63,12 @@ TileRenderer::GroundLighting TileRenderer::groundLighting(Point corner) {
     };
     color = {channel(color.r,162,138,151,119), channel(color.g,119,163,123,151),
              channel(color.b,83,177,113,180), 1.0f};
-    return {surface.height, color, trail, std::max(ledge, stone * weight * 0.65f), position, water, depth};
+    return {surface.height, color, trail, std::max(ledge, rockTiles * weight * 0.65f), position, water, depth};
 }
 
-const TileRenderer::GroundLighting& TileRenderer::lightingAt(Point corner) {
+const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
     auto& cached = lightingCache[(corner.y-lightingY) * lightingWidth + corner.x-lightingX];
-    if (cached.height < 0.0f) cached = groundLighting(corner);
+    if (cached.height < 0.0f) cached = TerrainArt::groundVertex(model, extent, corner);
     return cached;
 }
 
@@ -175,7 +175,9 @@ void TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
                                       {0.17f, 0.54f, 0.63f, 1}, {}};
                 };
                 for (std::size_t i = 0; i < corners.size(); ++i) {
-                    if (!TileModel::isWaterBiome(model.getBiome(neighbors[i].x, neighbors[i].y))) continue;
+                    const auto neighbor = neighbors[i];
+                    if (neighbor.x < 0 || neighbor.y < 0 || neighbor.x >= extent || neighbor.y >= extent ||
+                        !TileModel::isWaterBiome(model.getBiome(neighbor.x, neighbor.y))) continue;
                     const auto j = (i + 1) % corners.size();
                     const SDL_Vertex strip[]{vertices[i], vertices[j], shallows(j), shallows(i)};
                     queueQuad(nullptr, strip);

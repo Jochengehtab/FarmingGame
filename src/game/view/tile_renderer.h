@@ -132,15 +132,7 @@ private:
         return true;
     }
 
-    struct GroundLighting {
-        float height = -1.0f;
-        SDL_FColor color{};
-        float trail = 0.0f;
-        float rock = 0.0f;
-        SDL_FPoint position{}, water{};
-        float depth = 0.0f;
-    };
-    std::vector<GroundLighting> lightingCache;
+    std::vector<TerrainArt::GroundVertex> lightingCache;
     int lightingX = 0, lightingY = 0, lightingWidth = 0, lightingHeight = 0;
     SDL_Texture* batchTexture = nullptr;
     std::vector<SDL_Vertex> batchVertices;
@@ -197,8 +189,7 @@ private:
     void renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight);
     void refreshWater(float zoom, float ox, float oy);
 
-    GroundLighting groundLighting(Point corner);
-    const GroundLighting& lightingAt(Point corner);
+    const TerrainArt::GroundVertex& lightingAt(Point corner);
 
     void placeDecoration(int tx, int ty, Biome biome, float zoom, float ox, float oy) {
         const auto hash = WaterSprites::hashCell(tx, ty);
@@ -317,7 +308,9 @@ private:
         };
         for (std::size_t edge = 0; edge < neighbors.size(); ++edge) {
             const auto neighbor = neighbors[edge];
-            if (TileModel::isWaterBiome(model.getBiome(neighbor.x, neighbor.y))) continue;
+            // Water continues into the foothills. The map limit is not a bank.
+            if (neighbor.x < 0 || neighbor.y < 0 || neighbor.x >= extent || neighbor.y >= extent ||
+                TileModel::isWaterBiome(model.getBiome(neighbor.x, neighbor.y))) continue;
             const auto next = (edge + 1) % neighbors.size();
             auto a = vertices[edge];
             auto b = vertices[next];

@@ -3,6 +3,7 @@
 #include "game/view/terrain_art.h"
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 #include <vector>
 
 namespace {
@@ -47,12 +48,53 @@ float border(float x, float y, int extent) {
 struct Sample {
     float height, distance, shoulder, trail;
     Biome edge;
+    RGB ground{};
 };
 
 struct Range {
     TileModel& model;
     int extent;
     float phaseX, phaseY;
+    mutable std::unordered_map<int,RGB> colors;
+
+    // Project the same shaded terrain along the foot of the mountains. Several
+    // height samples share a tile corner, including across patch boundaries.
+    RGB cornerColor(int x, int y) const {
+        auto [it,inserted]=colors.try_emplace(y*(extent+1)+x);
+        if (inserted) {
+            const auto v=TerrainArt::groundVertex(model,extent,{x,y});
+            const float light=255*(1-0.18f*v.rock);
+            it->second={v.color.r*light,v.color.g*light,v.color.b*light};
+        }
+        return it->second;
+    }
+
+    // Continue the river a short way into the foothills. Its mouth narrows
+    // towards the slope and picks up the colours of the two actual banks.
+    RGB riverEnd(int tx, int ty, SDL_FPoint tile, float distance, float bend) const {
+        const int dx=tx==0 || tx==extent-1 ? 0 : 1, dy=1-dx;
+        const float offset=dx*(tile.x-tx)+dy*(tile.y-ty);
+        // Fade the bank influence towards open sea, including where the
+        // opposite shore drops out of range on a wide bend.
+        constexpr int reach=16;
+        RGB bank{201,189,131};
+        float width=4, total=.025f;
+        for (int side : {-1,1}) {
+            for (int d=1;d<=reach;++d) {
+                const int x=tx+dx*side*d, y=ty+dy*side*d;
+                if (x<0 || y<0 || x>=extent || y>=extent) break;
+                if (TileModel::isWaterBiome(model.getBiome(x,y))) continue;
+                const float gap=d-.5f-side*offset;
+                const float weight=ramp((reach-gap)/6)/(gap+.25f);
+                total+=weight;
+                bank=mix(bank,cornerColor(x+(side<0 ? dx : 0),y+(side<0 ? dy : 0)),weight/total);
+                width=std::min(width,gap);
+                break;
+            }
+        }
+        const float fade=ramp((distance*(1+.45f*bend)-width*1.5f)/31);
+        return mix({24,106,154},bank,fade);
+    }
 
     Sample sample(float x, float y) const {
         const float distance=border(x,y,extent);
@@ -63,6 +105,7 @@ struct Range {
         const float shoulder=ramp((distance+22*bend)/(147+62*nearSide));
         float base=0, trail=0;
         Biome edge=Biome::GRASS;
+        RGB ground{};
         if (shoulder<1) {
             auto tile=TileModel::worldToTile(x,y);
             tile.x=std::clamp(tile.x,-0.5f,extent-0.5f);
@@ -73,6 +116,13 @@ struct Range {
             const int ty=std::min(static_cast<int>(tile.y+0.5f),extent-1);
             edge=model.getBiome(tx,ty);
             trail=model.terrainAtVertex(tx,ty).trail;
+            if (TileModel::isWaterBiome(edge)) {
+                ground=riverEnd(tx,ty,tile,distance,bend);
+            } else {
+                const float fx=tile.x+0.5f-tx, fy=tile.y+0.5f-ty;
+                ground=mix(mix(cornerColor(tx,ty),cornerColor(tx+1,ty),fx),
+                          mix(cornerColor(tx,ty+1),cornerColor(tx+1,ty+1),fx),fy);
+            }
         }
         // Warped ridges branch into smaller spurs. Keep the valleys quiet and
         // put the most fractured detail on the exposed upper faces.
@@ -92,7 +142,7 @@ struct Range {
         const float mountain=ramp((distance-64-75*nearSide+42*bend)/(270+162*nearSide));
         const float height=base*(1-shoulder)+shoulder*(39+29*bend+relief*.10f)
                          +mountain*(24+relief+70*noise(u/680,v/680));
-        return {std::clamp(height,0.0f,static_cast<float>(maxHeight)),distance,shoulder,trail,edge};
+        return {std::clamp(height,0.0f,static_cast<float>(maxHeight)),distance,shoulder,trail,edge,ground};
     }
 };
 
@@ -119,25 +169,19 @@ struct HeightField {
         const auto* cell=&samples[(y/stride)*columns+x/stride];
         const float u=float(x%stride)/stride, v=float(y%stride)/stride;
         auto p=cell[(u>=.5f)+(v>=.5f)*columns];
-        const float a=cell[0].height+(cell[1].height-cell[0].height)*u;
-        const float b=cell[columns].height+(cell[columns+1].height-cell[columns].height)*u;
-        p.height=a+(b-a)*v;
+        const auto interpolate=[&](float a,float b,float c,float d) {
+            const float top=a+(b-a)*u, bottom=c+(d-c)*u;
+            return top+(bottom-top)*v;
+        };
+        p.height=interpolate(cell[0].height,cell[1].height,cell[columns].height,cell[columns+1].height);
+        p.shoulder=interpolate(cell[0].shoulder,cell[1].shoulder,cell[columns].shoulder,cell[columns+1].shoulder);
+        if (p.shoulder<1) {
+            p.ground=mix(mix(cell[0].ground,cell[1].ground,u),
+                        mix(cell[columns].ground,cell[columns+1].ground,u),v);
+        }
         return p;
     }
 };
-
-RGB valley(const Sample& p, float grain) {
-    switch (p.edge) {
-        case Biome::FOREST: return {30,92,40};
-        case Biome::SNOW: return {191,222,232};
-        case Biome::SAND: return {206,196,140};
-        case Biome::ROCK: return {110,110,110};
-        case Biome::DIRT: return {140,92,42};
-        case Biome::SHALLOW_WATER: case Biome::DEEP_WATER:
-            return mix({34,114,151},{201,189,131},ramp((p.distance+grain*5)/21));
-        default: return {62,140,60};
-    }
-}
 
 float snowCover(float height, float slope, float grain) {
     return ramp((height-171+grain*8-std::min(58.0f,slope*14))/34);
@@ -153,13 +197,10 @@ Uint32 shade(const Sample& p, float dx, float dy, float grain) {
     const auto stone=mix({46,62,86},{177,163,137},light);
     const auto ice=mix({99,140,181},{245,248,235},light);
     auto color=mix(mix(meadow,stone,rock),ice,snow);
-    if (p.shoulder<1) {
-        const auto trail=mix(valley(p,grain),{162,119,83},p.trail);
-        color=mix(trail,color,p.shoulder);
-    }
+    if (p.shoulder<1) color=mix(p.ground,color,p.shoulder);
     const float haze=0.52f*ramp((p.distance-220)/1550)+0.33f*ramp((p.distance-1100)/4200);
     color=mix(color,{166,198,217},haze);
-    return pack(color,1+grain*.045f+(1-p.shoulder)*(std::clamp(0.5f+sun*.68f,.63f,1.18f)-1));
+    return pack(color,1+grain*.045f);
 }
 
 SDL_Texture* upload(SDL_Renderer* renderer, void* pixels, int width, int height) {
@@ -343,7 +384,7 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int span=size*step;
     const auto key=model.terrainSeed();
     const auto seed=WaterSprites::hashCell(static_cast<int>(key),static_cast<int>(key>>32));
-    const Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191)};
+    const Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191),{}};
     const View view{extent,width,height,zoom,ox,oy};
     ++frame;
     // Include upwind ridges just outside the image while their snow is visible.
