@@ -2,8 +2,8 @@
 """Import the approved pixelart exports. Pass the design directory and the foot-only stomp export."""
 import argparse
 from itertools import accumulate
-
 from pathlib import Path
+
 from export_pack_graphics import ASSETS, DIRECTIONS, GESTURES, ROLES, ROOT, packed, read_json, read_png, sheet_frames
 
 HEADER = ROOT / "src/engine/view/roster_timing.h"
