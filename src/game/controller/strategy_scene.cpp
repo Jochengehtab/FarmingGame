@@ -385,12 +385,12 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
             rect(bounds.x,bounds.y-12*s,bounds.w*e.progress/100,4*s,gold);
         }
         if (e.upgrade) rect(p.x+7*s,p.y-18*s,4*s,4*s,e.upgrade==1?friendly:gold);
-        if (s>=0.58f) text.drawText(bounds.x,p.y+10*s,Campaign::name(e.kind),true,ink,3);
+        if (s>=0.58f) text.drawText(bounds.x,p.y+10*s,Campaign::name(e.kind,e.enemy),true,ink,3);
     } else {
         if (e.cargo) rect(p.x-11*s,p.y-18*s,5*s,6*s,gold);
     }
     if (e.kind==Campaign::DarkMarshal && s>=0.58f)
-        text.drawText(bounds.x,p.y+10*s,Campaign::name(e.kind),true,ink,3);
+        text.drawText(bounds.x,p.y+10*s,Campaign::name(e.kind,e.enemy),true,ink,3);
     p.y=bounds.y-7*s;
     const float w=std::max(12.0f,26.0f*s);
     rect(p.x-w/2,p.y,w,4,ink);

@@ -33,7 +33,7 @@ static void checkRecruitment() {
         auto& e=game.entities.back();
         require(e.kind==kind && e.hp==Campaign::maxHealth(kind),"Correct recruitment stats");
         require(Campaign::attackVariants(kind)==(kind==Campaign::Brummfels?1:3),"Correct attack count");
-        require(Campaign::swimming(e)==false,"Recruit on dry ground");
+        require(!Campaign::swimming(e),"Recruit on dry ground");
     }
     const auto path=std::filesystem::temp_directory_path()/
         ("farming-roster-"+std::to_string(SDL_GetPerformanceCounter())+".sav");
@@ -42,12 +42,16 @@ static void checkRecruitment() {
     require(reopened.load(path),"Load complete roster");
     for (const auto& unit : game.entities)
         require(reopened.find(unit.id) && reopened.find(unit.id)->kind==unit.kind,"Stable IDs across save/load");
-    std::ifstream input(path);
-    std::string contents((std::istreambuf_iterator<char>(input)),{});
-    input.close();
-    contents.replace(0,10,"STRATEGY 3");
-    std::ofstream(path) << contents;
+    const auto downgradeHeader=[&] {
+        std::fstream file(path,std::ios::in|std::ios::out|std::ios::binary);
+        file << "STRATEGY 3";
+    };
+    downgradeHeader();
     require(!reopened.load(path),"Older saves cannot claim unknown unit IDs");
+    std::erase_if(game.entities,[](const auto& unit){ return unit.kind>=Campaign::Strohwick; });
+    require(game.recruit(Campaign::Dragonfly) && game.save(path),"Write a roster valid for version three");
+    downgradeHeader();
+    require(reopened.load(path) && reopened.entities.back().kind==Campaign::Dragonfly,"Load the previous campaign format");
     std::filesystem::remove(path);
 }
 
@@ -60,13 +64,16 @@ static void checkStamp() {
     for (bool dodge : {false,true}) {
         Campaign game;
         game.reset();
-        std::erase_if(game.entities,[](const auto& e){return e.id!=1 && e.id!=Campaign::heroId && e.kind!=Campaign::Guard;});
-        const int victim=game.entities.back().id;
+        require(game.construct(Campaign::Workshop,{25,25},{2}),"Build the golem's barracks");
+        game.entities.back().progress=100;
+        require(game.recruit(Campaign::Brummfels),"Recruit Brummfels");
+        const int golemId=game.entities.back().id;
+        std::erase_if(game.entities,[&](const auto& e){return e.id!=1 && e.id!=golemId && e.kind!=Campaign::Guard;});
+        const int victim=game.entities[1].id;
         auto& target=*game.find(victim);
         target.x=11; target.y=10; target.cooldown=20;
         const int hp=target.hp;
-        auto& golem=*game.find(Campaign::heroId);
-        golem.kind=Campaign::Brummfels;
+        auto& golem=*game.find(golemId);
         golem.x=10; golem.y=10;
         game.ability({golem.id},{11,10});
         require(target.hp==hp && golem.skill==0,"No secondary spell or instant area damage");

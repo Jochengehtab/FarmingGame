@@ -399,7 +399,8 @@ def main():
     for name,data in outputs.items():
         path=ASSETS/name
         if args.check:
-            same=path.read_bytes()==data
+            # Git may check out the dragonfly timeline with CRLF on Windows.
+            same=path.read_text(encoding="utf-8")==data.decode("utf-8") if name.endswith(".json") else path.read_bytes()==data
             if name.endswith(".png") and not same:
                 same=read_png(path)==read_png(data)
             if not same:

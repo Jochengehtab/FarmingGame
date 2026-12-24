@@ -54,7 +54,8 @@ public:
     static float walkCycle(Kind kind) {
         return kind>=Strohwick && flying(kind) ? 2.0f : 1.0f;
     }
-    static const char* name(Kind kind) {
+    static const char* name(Kind kind, bool enemy=false) {
+        if (enemy && kind==Worker) return "PILZSAMMLER";
         constexpr std::array names{
             "RATHAUS","KASERNE","MINE","TURM","LAGER","ARBEITER","KLINGE","SCHILD","FUNKEN","WACHE",
             "SCHUETZE","DUNKLER MARSCHALL","KUNDSCHAFTER","ELEKTROBIENE","DAMPFLIBELLE",
