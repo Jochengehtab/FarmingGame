@@ -193,7 +193,7 @@ static void checkHeadDetails() {
                 const auto a=FigureAnimations::headAnchor(clip,phase,{40,70},2,SDL_FLIP_NONE);
                 const auto b=FigureAnimations::headAnchor(clip,phase,{40,70},2,SDL_FLIP_HORIZONTAL);
                 require(a.x==40+2*x && b.x==40-2*x && a.y==70+2*y && a.y==b.y,
-                        "Flower stems and fractures follow the mirrored head");
+                        "The head anchor follows the mirrored pose");
             }
         }
     };
@@ -203,34 +203,51 @@ static void checkHeadDetails() {
     check(RosterSprites::eclipse);
 }
 
-static void checkHeroGrowth(SDL_Renderer* renderer) {
-    CharacterAnimation animation(renderer);
-    for (bool swimming : {false,true}) {
-        animation.setSwimming(swimming);
-        auto draw = [&] {
-            SDL_SetRenderDrawColor(renderer, 40, 65, 48, 255);
-            SDL_RenderClear(renderer);
-            animation.render(renderer, 70, 60, 2);
-            const SDL_Rect region{60,30,85,100};
-            auto* image = SDL_RenderReadPixels(renderer,&region);
-            require(image != nullptr,"Read the hero's growing vegetation");
-            return image;
-        };
-        SDL_Surface* before=draw();
-        animation.update(0.49,0,0,0);
-        SDL_Surface* after=draw();
-        int changed=0;
-        for (int y=0;y<before->h;++y) for (int x=0;x<before->w;++x) {
-            Uint8 r1,g1,b1,a1,r2,g2,b2,a2;
-            require(SDL_ReadSurfacePixel(before,x,y,&r1,&g1,&b1,&a1) &&
-                    SDL_ReadSurfacePixel(after,x,y,&r2,&g2,&b2,&a2),
-                    "Read growth animation pixels");
-            if (r1!=r2 || g1!=g2 || b1!=b2) ++changed;
+static void checkFlowerHero(SDL_Renderer* renderer) {
+    auto* land=FigureAnimations::load(renderer,"assets/roster_flower.png");
+    auto* water=SwimSprites::load(renderer);
+    require(land && water,"Load the plain flower hero on land and in water");
+    FigureAnimations::Library gestures(renderer,true);
+    const SpriteSequence::Facing facing{};
+    const SDL_FPoint foot{102,118};
+    constexpr float scale=2*CharacterAnimation::heroScale;
+    constexpr float pixel=scale*CharacterAnimation::sourceScale;
+    const auto compare=[&](const CharacterAnimation& animation, const auto& draw) {
+        SDL_SetRenderDrawColor(renderer,40,65,48,255);
+        SDL_RenderClear(renderer);
+        animation.render(renderer,70,60,2);
+        const SDL_Rect region{40,24,124,112};
+        auto* actual=SDL_RenderReadPixels(renderer,&region);
+        SDL_SetRenderDrawColor(renderer,40,65,48,255);
+        SDL_RenderClear(renderer);
+        if (!animation.isSwimming()) CharacterAnimation::renderGroundShadow(renderer,foot,scale);
+        draw();
+        auto* expected=SDL_RenderReadPixels(renderer,&region);
+        require(actual && expected,"Read flower hero and reference pose");
+        for (int y=0;y<region.h;++y) for (int x=0;x<region.w;++x) {
+            Uint8 r,g,b,a,rr,gg,bb,aa;
+            require(SDL_ReadSurfacePixel(actual,x,y,&r,&g,&b,&a) &&
+                    SDL_ReadSurfacePixel(expected,x,y,&rr,&gg,&bb,&aa) && r==rr && g==gg && b==bb,
+                    "The flower hero uses the authored sprite without additional vegetation");
         }
-        SDL_DestroySurface(before);
-        SDL_DestroySurface(after);
-        require(changed>25,"Vegetation grows independently of movement on land and in water");
+        SDL_DestroySurface(expected);
+        SDL_DestroySurface(actual);
+    };
+    CharacterAnimation hero(renderer);
+    hero.update(0.5,0,0,0);
+    compare(hero,[&]{ SpriteSequence::draw(renderer,land,0,facing.row,foot,pixel,facing.flip); });
+    hero.update(1.25,0,0,0);
+    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,pixel,gestures.idlePose(0,facing,1.75f)); });
+    for (int i=0;i<5;++i) {
+        hero.playAttack(false,{1,0});
+        hero.update(hero.attackDuration()/2,0,0,0);
+        compare(hero,[&]{ gestures.drawAttack(renderer,0,i,facing,foot,pixel,0.5f); });
     }
+    hero.setSwimming(true);
+    hero.update(0.49,0,0,0);
+    compare(hero,[&]{ SwimSprites::draw(renderer,water,0,0,facing,foot,pixel); });
+    SDL_DestroyTexture(water);
+    SDL_DestroyTexture(land);
 }
 
 static void checkJump(SDL_Renderer* renderer) {
@@ -415,7 +432,7 @@ int main(int argc, char** argv) {
     require(renderer != nullptr, "Create software renderer");
     checkWalkFrames(renderer);
     checkHeadDetails();
-    checkHeroGrowth(renderer);
+    checkFlowerHero(renderer);
     checkImportedFigures(renderer);
     checkCorruptionAnimation(renderer);
     checkJump(renderer);
