@@ -6,6 +6,7 @@
 #include "game/model/entities/player.h"
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/tile_model.h"
+#include "game/view/strategy_atlas.h"
 
 namespace {
 using C = StrategyCampaign;
@@ -52,7 +53,8 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     check(attack.fighters()[0].shotTime>0,"A surviving tower reloads");
     allies[0].position.x = home.x+140;
     for (int i=0;i<4;++i) attack.update(0.1,hero,arena,allies);
-    check(allies[0].health==3,"A target leaving tower range before impact evades the hit");
+    check(allies[0].health==3 && attack.fighters()[0].shotTarget.x==home.x+100,
+          "A tower shot ends at its last in-range aim when the target escapes");
     allies[0].position.x = home.x+100;
     attack.strike(0,8,arena);
     attack.revive(0);
@@ -72,7 +74,7 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
 }
 
 void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {
-    for (bool dodge : {false,true}) {
+    for (float endX : {25.0f,75.0f,-25.0f}) {
         Battle battle;
         battle.addFighter(home,C::Guard,TroopLook::Brummfels,2);
         check(hero.setFootPosition({home.x+25,home.y}),"Place the hero within stomp range");
@@ -82,10 +84,10 @@ void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {
         check(boss.attackVariant==0 && boss.windup>0 && boss.health>Battle::enemyMaxHealth,"Boss prepares a stomp");
         for (int i=0;i<16;++i) battle.update(0.05,hero,arena,allies);
         check(battle.remainingPlayerHealth()==5 && boss.windup>0,"No damage before sole contact");
-        if (dodge) check(hero.setFootPosition({home.x+75,home.y}),"Sidestep the stomp");
+        check(hero.setFootPosition({home.x+endX,home.y}),"Stay, retreat or dodge behind the raised foot");
         battle.update(0.05,hero,arena,allies);
-        const int expected=dodge?5:3;
-        check(battle.remainingPlayerHealth()==expected && boss.strikeAnimation>0,"Recheck range at sole contact");
+        const int expected=endX==25?3:5;
+        check(battle.remainingPlayerHealth()==expected && boss.strikeAnimation>0,"Recheck range and side at sole contact");
         for (int i=0;i<30;++i) battle.update(0.05,hero,arena,allies);
         check(battle.remainingPlayerHealth()==expected && allies[0].health==4 && boss.shotTime==0 && boss.position.x==home.x,
               "Brummfels completes recovery without retargeting, chasing or dealing follow-up damage");
@@ -96,6 +98,58 @@ void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {
     for (int i=0;i<10;++i) heavy.update(0.1,hero,arena);
     check(std::abs(heavy.getPosition().x-home.x-16)<0.01f,"Heavy gait covers exactly one stride per second");
 }
+
+void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPoint home) {
+    check(hero.setFootPosition({home.x+230,home.y}),"Move the hero outside the encounter");
+    StrategySprites::Atlas atlas(renderer);
+    const auto test = [&](VillageRoster::Unit unit) {
+        if (unit.look==TroopLook::Brummfels) return;
+        const bool vines=unit.kind==C::DarkMarshal;
+        const bool ranged=unit.kind==C::Archer || C::flying(unit.kind);
+        const float reach=vines?82.0f:unit.kind==C::Archer?92.0f:ranged?76.0f:Battle::strikeRange;
+        Battle battle;
+        battle.addFighter(home,unit.kind,unit.look);
+        const auto& enemy=battle.fighters().front();
+        std::array allies{Battle::Defender{{home.x+reach+1,home.y},8,8}};
+        battle.update(0,hero,arena,allies);
+        check(enemy.windup==0,"No windup outside the unit's own attack range");
+        for (int variant=0;variant<(vines?5:3);++variant) {
+            allies[0].position.x=home.x+reach;
+            for (int i=0;i<40 && enemy.windup==0;++i) battle.update(0.05,hero,arena,allies);
+            check(enemy.windup>0 && enemy.attackVariant==variant && enemy.shotTarget.x==home.x+reach,
+                  "Each attack variant starts on the selected target at maximum range");
+            allies[0].position.x-=5;
+            for (int i=0;i<14 && enemy.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
+            check(enemy.windup>0 && allies[0].health==8-variant,"No damage before contact");
+            battle.update(0.05,hero,arena,allies);
+            const float aim=home.x+reach-(vines?0:5);
+            check(enemy.strikeAnimation>0 && enemy.shotTime==0 && enemy.shotTarget.x==aim
+                  && allies[0].health==7-variant,"One hit on the aimed target, with vines fixed to the original ground");
+            if (ranged) {
+                SDL_SetRenderDrawColor(renderer,0,0,0,255);
+                SDL_RenderClear(renderer);
+                const float y=home.y-arena.getElevationAtWorld(aim,home.y)-22;
+                battle.renderEnemy(enemy,renderer,arena,atlas,1,240-aim,180-y);
+                const SDL_Rect sample{237,177,7,7};
+                SDL_Surface* image=SDL_RenderReadPixels(renderer,&sample);
+                check(image!=nullptr,"Read the ranged hit frame");
+                bool visible=false;
+                for (int row=0;row<image->h;++row) for (int col=0;col<image->w;++col) {
+                    Uint8 r,g,b,a;
+                    if (SDL_ReadSurfacePixel(image,col,row,&r,&g,&b,&a) && r && g && b) visible=true;
+                }
+                SDL_DestroySurface(image);
+                check(visible,"The ranged strike reaches the defender's torso on the damage frame");
+            }
+            allies[0].position.x=home.x-115;
+            battle.update(0.1,hero,arena,allies);
+            check(enemy.position.x==home.x && !enemy.walking && enemy.heading.x>0 && enemy.shotTarget.x==aim,
+                  "The attacker finishes the strike without sliding, turning or redirecting it");
+        }
+    };
+    for (const auto& unit : VillageRoster::marshal) test(unit);
+    for (const auto& unit : VillageRoster::golem) test(unit);
+}
 }
 
 void checkVillageCombat(SDL_Renderer* renderer) {
@@ -104,6 +158,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     Player hero(renderer,&arena);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);
+    checkEnemyAttacks(renderer,arena,hero,home);
 
     TileModel channel(Selection{},+[](int x,int){return x==20 ? Biome::SHALLOW_WATER : Biome::GRASS;});
     Player across(renderer,&channel);

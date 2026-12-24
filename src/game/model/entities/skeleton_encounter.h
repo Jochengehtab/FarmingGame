@@ -133,10 +133,15 @@ private:
     float attackTime = 0, playerHitCooldown = 0;
     Attack attack = Attack::Slash;
     std::optional<Attack> pendingStrike;
+    std::optional<std::size_t> strikeVictim;
+    float contactAt = -1, impactHeight = 0;
+    SDL_FPoint impactFoot{};
     std::optional<std::size_t> target;
 
     void performStrike(TileModel& terrain, Player& player, SDL_FPoint foot);
+    void updateStrike(TileModel& terrain, SDL_FPoint foot, bool grounded);
     static void returnToPost(Fighter& fighter);
+    float aimHeight(const Fighter& source, TileModel& terrain) const;
     bool updateTower(Fighter& tower, float elapsed, SDL_FPoint hero, bool heroAvailable,
                      std::span<const Defender> allies);
 

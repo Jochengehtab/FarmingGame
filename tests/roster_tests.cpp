@@ -14,6 +14,8 @@ uint32_t g_glyphRectsDrawn=0;
 void checkVillageEconomy();
 void checkBaseLayout();
 void checkVillageCombat(SDL_Renderer* renderer);
+void checkAllyAttacks();
+void checkAttackArt(SDL_Renderer* renderer);
 
 using Campaign = StrategyCampaign;
 using StrategySprites::UnitClip;
@@ -93,6 +95,74 @@ static void checkArtwork(SDL_Renderer* renderer) {
     check(VillageRoster::marshal,true);
     check(VillageRoster::golem,true);
     require(distinct.size()==31,"All 31 companions and opponents have distinct artwork");
+}
+
+static void checkFlowerAttacks(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
+    SDL_SetRenderDrawColor(renderer,28,37,48,255);
+    SDL_RenderClear(renderer);
+    constexpr const char* names[]{"ROSENWIRBEL","BLUETENFAECHER","RANKENPEITSCHE","SONNENBOGEN","LOTUSBEBEN"};
+    for (int row=0;row<4;++row) {
+        CharacterAnimation flower(renderer);
+        const float side=row==3 ? -1.0f : 1.0f;
+        for (int variant=0;variant<5;++variant) {
+            const float contact=flower.playAttack(false,{side,0});
+            flower.update(contact*(row==0 ? 0.6f : row==2 ? 1.23f : 1.0f)+0.001f,0,0,0);
+            const float x=110.0f+220*variant-35*side, y=156.0f+202*row;
+            SDL_SetRenderDrawColor(renderer,246,209,148,255);
+            if (!row) SDL_RenderDebugText(renderer,x-22,20,names[variant]);
+            const SDL_FPoint target{x+68*side,y};
+            flower.renderImpact(renderer,{x,y},target,19,2);
+            if (variant>=3 && (row==1 || row==3)) {
+                bool lit=false;
+                SDL_FlushRenderer(renderer);
+                for (int dy=-48;dy<=0 && !lit;++dy) for (int dx=-5;dx<=5;++dx) {
+                    Uint8 r,g,b,a;
+                    if (SDL_ReadSurfacePixel(surface,static_cast<int>(target.x)+dx,static_cast<int>(y)+dy,&r,&g,&b,&a)
+                        && (r>180 || g>180)) lit=true;
+                }
+                require(lit,"Both special attacks strike at the projected enemy, in either direction");
+            }
+            flower.render(renderer,x-64,y-116,4);
+        }
+    }
+    SDL_RenderPresent(renderer);
+    if (path) {
+        const std::string file=std::string(path).substr(0,std::string(path).find_last_of('.'))+"-flower.png";
+        require(IMG_SavePNG(surface,file.c_str()),"Save the flower hero's five attacks");
+    }
+
+    TileModel terrain(Selection{}, +[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(64,64);
+    Player player(renderer,&terrain);
+    require(player.setFootPosition(home),"Place the flower hero");
+    SkeletonEncounter battle;
+    const SDL_FPoint hall{home.x+60,home.y};
+    battle.addBuilding(hall,Campaign::Hall,35,1);
+    terrain.addStructureFootprint(hall,35);
+    battle.setTarget(0);
+    battle.update(0,player,terrain);
+    CharacterAnimation reference(renderer);
+    constexpr float tick=1.0f/240;
+    for (int variant=0;variant<5;++variant) {
+        const auto delay=reference.playAttack(false,{1,0});
+        require(delay>0.1f && delay<0.31f,"The flower attack has preparation and recovery");
+        int frame=0;
+        while (battle.health()==10-variant && frame<100) {
+            ++frame;
+            player.update(tick);
+            battle.update(tick,player,terrain);
+        }
+        require(battle.health()==9-variant && std::abs(frame*tick-delay)<=tick+0.0001f,
+                "Each flower attack lands once on its contact frame");
+        for (;frame<92;++frame) {
+            player.update(tick);
+            battle.update(tick,player,terrain);
+        }
+        require(battle.health()==9-variant,"Recovery cannot hit twice");
+    }
+    require(player.setFootPosition({home.x-100,home.y}),"Move out of melee range during windup");
+    for (int i=0;i<100;++i) battle.update(tick,player,terrain);
+    require(battle.health()==5,"An out-of-range slash misses");
 }
 
 static void checkReplacements() {
@@ -285,6 +355,9 @@ int main(int argc, char** argv) {
     require(renderer!=nullptr,"Create software renderer");
     checkBaseLayout();
     checkVillageEconomy();
+    checkFlowerAttacks(renderer,surface,argc>1 ? argv[1] : nullptr);
+    checkAllyAttacks();
+    checkAttackArt(renderer);
     checkVillageCombat(renderer);
     checkReplacements();
     checkArtwork(renderer);
