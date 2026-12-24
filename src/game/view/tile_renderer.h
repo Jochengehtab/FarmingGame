@@ -17,11 +17,12 @@ public:
         for (const auto style : {Style::Deep, Style::Shallow, Style::River}) {
             waterTextures[static_cast<std::size_t>(style)] = WaterSurface::makeTexture(
                 renderer, WaterSurface::pattern(style).data(), WaterSurface::size,
-                style == Style::River ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
+                style == Style::Shallow ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
         }
         foamTexture = WaterSurface::makeFoamTexture(renderer);
         landTexture = TerrainArt::ground(renderer, false);
         cliffTexture = TerrainArt::ground(renderer, true);
+        if (cliffTexture) SDL_SetTextureBlendMode(cliffTexture, SDL_BLENDMODE_BLEND);
         props = {TerrainArt::makeProp(renderer, TerrainArt::pine),
                  TerrainArt::makeProp(renderer, TerrainArt::pine, true),
                  TerrainArt::makeProp(renderer, TerrainArt::flowers),
@@ -81,9 +82,12 @@ private:
         float oy = 0.0f;
         double tick = 0.0;
     } cachedView;
-    bool hasAnimatedWater = false;
     struct WaterTile { int x, y; Biome biome; };
-    std::vector<WaterTile> distantWater;
+    std::vector<WaterTile> waterTiles;
+    struct Decoration { SDL_Texture* texture; SDL_FRect bounds; };
+    std::vector<Decoration> decorations;
+    struct Cliff { SDL_Vertex vertices[4]; };
+    std::vector<Cliff> cliffs;
 
     bool renderCachedGround(float zoom, float scale, float ox, float oy, int width, int height) {
         // Overscan lets the camera pan between water animation ticks by moving
@@ -93,14 +97,13 @@ private:
         const float gridX = scale > 1.0f ? -std::floor(-ox / scale) : std::round(ox);
         const float gridY = scale > 1.0f ? -std::floor(-oy / scale) : std::round(oy);
         const double tick = std::floor(waterTime * 10.0);
-        const bool waterTick = hasAnimatedWater && cachedView.tick != tick;
-        if (cachedView.zoom != zoom || (waterTick && distantWater.empty())
+        if (cachedView.zoom != zoom
             || groundWidth != textureWidth || groundHeight != textureHeight
             || std::abs(gridX - cachedView.ox) > padding || std::abs(gridY - cachedView.oy) > padding) {
             if (!renderGroundTexture(zoom, gridX + padding, gridY + padding, textureWidth, textureHeight)) return false;
             cachedView = {zoom, gridX, gridY, tick};
-        } else if (waterTick) {
-            // The distant view omits props. Opaque water can repaint its own tiles in place.
+        } else if (!waterTiles.empty() && cachedView.tick != tick) {
+            // Only refresh the water and the foliage that can overlap it.
             if (!renderGroundTexture(zoom, cachedView.ox + padding, cachedView.oy + padding,
                                      textureWidth, textureHeight, true)) return false;
             cachedView.tick = tick;
@@ -116,13 +119,13 @@ private:
         auto* previousTarget = SDL_GetRenderTarget(renderer);
         if (!prepareGroundTexture(width, height) || !SDL_SetRenderTarget(renderer, groundTexture)) return false;
         if (waterOnly) {
-            refreshDistantWater(zoom, ox, oy);
+            refreshWater(zoom, ox, oy);
         } else {
             SDL_Color previousColor;
             SDL_GetRenderDrawColor(renderer, &previousColor.r, &previousColor.g, &previousColor.b, &previousColor.a);
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
             SDL_RenderClear(renderer);
-            hasAnimatedWater = renderGround(zoom, ox, oy, width, height);
+            renderGround(zoom, ox, oy, width, height);
             SDL_SetRenderDrawColor(renderer, previousColor.r, previousColor.g, previousColor.b, previousColor.a);
         }
         SDL_SetRenderTarget(renderer, previousTarget);
@@ -131,8 +134,11 @@ private:
 
     struct GroundLighting {
         float height = -1.0f;
-        float shade = 1.0f;
+        SDL_FColor color{};
         float trail = 0.0f;
+        float rock = 0.0f;
+        SDL_FPoint position{}, water{};
+        float depth = 0.0f;
     };
     std::vector<GroundLighting> lightingCache;
     int lightingX = 0, lightingY = 0, lightingWidth = 0, lightingHeight = 0;
@@ -148,12 +154,30 @@ private:
         batchIndices.clear();
     }
 
-    void queueQuad(SDL_Texture* texture, const SDL_Vertex (&vertices)[4]) {
-        if (texture != batchTexture || batchVertices.size() == 8192) flushGeometry();
+    void queueQuad(SDL_Texture* texture, const SDL_Vertex (&vertices)[4], bool smooth = false) {
+        if (texture != batchTexture || batchVertices.size() >= 8192) flushGeometry();
         batchTexture = texture;
         const int start = static_cast<int>(batchVertices.size());
         batchVertices.insert(batchVertices.end(), vertices, vertices + 4);
-        for (int corner : {0, 1, 2, 0, 2, 3}) batchIndices.push_back(start + corner);
+        if (smooth) {
+            // Keep the original height diagonal but interpolate colour from both axes.
+            SDL_Vertex center{};
+            for (const auto& v : vertices) {
+                center.color.r += v.color.r * 0.25f;
+                center.color.g += v.color.g * 0.25f;
+                center.color.b += v.color.b * 0.25f;
+                center.color.a += v.color.a * 0.25f;
+            }
+            const auto middle = [](SDL_FPoint a, SDL_FPoint b) {
+                return SDL_FPoint{(a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f};
+            };
+            center.position = middle(vertices[0].position, vertices[2].position);
+            center.tex_coord = middle(vertices[0].tex_coord, vertices[2].tex_coord);
+            batchVertices.push_back(center);
+            for (int corner : {0,1,4, 1,2,4, 2,3,4, 3,0,4}) batchIndices.push_back(start + corner);
+        } else {
+            for (int corner : {0, 1, 2, 0, 2, 3}) batchIndices.push_back(start + corner);
+        }
     }
 
     bool prepareGroundTexture(int width, int height) {
@@ -170,22 +194,13 @@ private:
         return true;
     }
 
-    bool renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight);
-    void refreshDistantWater(float zoom, float ox, float oy);
+    void renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight);
+    void refreshWater(float zoom, float ox, float oy);
 
-    GroundLighting groundLighting(Point corner) {
-        // Adjacent tiles share the same height and diffuse lighting at a corner.
-        const auto surface = model.terrainAtVertex(corner.x, corner.y);
-        const float slopeX = (model.getElevationAtVertex(corner.x + 1, corner.y)
-                            - model.getElevationAtVertex(corner.x - 1, corner.y)) * 0.18f;
-        const float slopeY = (model.getElevationAtVertex(corner.x, corner.y + 1)
-                            - model.getElevationAtVertex(corner.x, corner.y - 1)) * 0.18f;
-        const float diffuse = (TerrainArt::sunX * slopeX + TerrainArt::sunY * slopeY + TerrainArt::sunZ)
-                            / std::sqrt(1.0f + slopeX * slopeX + slopeY * slopeY);
-        return {surface.height, std::clamp(0.5f + diffuse * 0.68f, 0.63f, 1.18f), surface.trail};
-    }
+    GroundLighting groundLighting(Point corner);
+    const GroundLighting& lightingAt(Point corner);
 
-    void drawDecoration(int tx, int ty, Biome biome, float zoom, float ox, float oy) {
+    void placeDecoration(int tx, int ty, Biome biome, float zoom, float ox, float oy) {
         const auto hash = WaterSprites::hashCell(tx, ty);
         const bool forest = biome == Biome::FOREST || biome == Biome::SNOW;
         const bool grass = biome == Biome::GRASS || forest;
@@ -208,8 +223,11 @@ private:
         const float w = std::round(prop->width * size), h = std::round(prop->height * size);
         const SDL_FRect dst{std::round(foot.x * zoom + ox - w * 0.5f),
                             std::round((foot.y - height) * zoom + oy - h),w,h};
-        flushGeometry();
-        SDL_RenderTexture(renderer, prop->texture, nullptr, &dst);
+        decorations.push_back({prop->texture, dst});
+    }
+
+    void drawDecorations() {
+        for (const auto& prop : decorations) SDL_RenderTexture(renderer, prop.texture, nullptr, &prop.bounds);
     }
 
     bool renderWater(int tx, int ty, Biome biome, double tick, float zoom, float ox, float oy) {
@@ -217,8 +235,8 @@ private:
         const auto center = TileModel::tileToWorld(static_cast<float>(tx), static_cast<float>(ty));
         const bool deep = biome == Biome::DEEP_WATER;
         const bool river = !deep && model.isRiverTile(tx, ty);
-        const auto style = river ? Style::River : deep ? Style::Deep : Style::Shallow;
-        auto* texture = waterTextures[static_cast<std::size_t>(style)];
+        auto* texture = waterTextures[static_cast<std::size_t>(river ? Style::River : Style::Shallow)];
+        auto* ocean = waterTextures[static_cast<std::size_t>(Style::Deep)];
         if (!texture) return false;
 
         constexpr float patternWidth = WaterSurface::size * WaterSurface::worldPixelSize;
@@ -227,14 +245,20 @@ private:
         };
         const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
         std::array<SDL_FPoint, 4> positions, velocity{};
+        std::array<float, 4> depths{};
         SDL_Vertex vertices[4];
         for (std::size_t i = 0; i < corners.size(); ++i) {
             const auto corner = corners[i];
-            const auto world = TileModel::tileToWorld(corner.x - 0.5f, corner.y - 0.5f);
+            const auto& info = lightingAt(corner);
+            const auto world = info.water;
             positions[i] = world;
+            depths[i] = info.depth;
             if (river) velocity[i] = riverVelocityAtVertex(corner);
             vertices[i].position = {world.x * zoom + ox, world.y * zoom + oy};
         }
+        // Both depth textures use the same wave coordinates across the shelf.
+        const bool openSea = ocean && !river && std::all_of(depths.begin(), depths.end(), [](float d) { return d == 1; });
+        if (openSea) texture = ocean;
         auto draw = [&](float age, float opacity) {
             std::array<SDL_FPoint, 4> source;
             for (std::size_t i = 0; i < corners.size(); ++i) {
@@ -264,6 +288,10 @@ private:
             renderBankFoam(tx, ty, center, zoom, ox, oy, vertices, second, blend);
         } else {
             const auto source = draw(0.0f, 1.0f);
+            if (ocean && !openSea && *std::max_element(depths.begin(), depths.end()) > 0) {
+                for (std::size_t i = 0; i < depths.size(); ++i) vertices[i].color.a = depths[i];
+                queueQuad(ocean, vertices);
+            }
             renderBankFoam(tx, ty, center, zoom, ox, oy, vertices, source, 1.0f);
         }
         return true;
