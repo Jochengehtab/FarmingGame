@@ -64,8 +64,11 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     Battle defense;
     defense.addFriendlyTower(home);
     defense.addFighter({home.x+60,home.y},C::Guard,TroopLook::Standard,1);
+    defense.addFriendlyTower({home.x-260,home.y});
+    defense.addFighter({home.x-220,home.y},C::Guard,TroopLook::Standard,2);
     for (int i=0;i<6;++i) defense.update(0.1,hero,arena);
-    check(defense.health()==4,"Home tower defends against intruders");
+    check(defense.health()==4 && defense.fighters()[1].health==4,
+          "The original and a newly built tower independently defend their own surroundings");
     defense.strike(0,4,arena);
     defense.revive(0);
     const auto& guard = defense.fighters()[0];

@@ -96,6 +96,11 @@ void checkVillageEconomy() {
     extension.update(2,sites);
     require(extension.ore(0)==30 && extension.ore(2)==65,"Both new carts and the original deliver independently");
 
+    require(!extension.construct(C::Tower) && extension.ore(0)==30,"A tower needs the full price");
+    extension.update(2,sites);
+    require(extension.construct(C::Tower) && extension.ore(0)==0 && extension.routeCount()==5,
+            "Building a tower costs 45 ore and does not create another cart");
+
     Economy frames;
     for (int i=0;i<720;++i) frames.update(1.0f/60,sites);
     require(frames.ore(0)==30 && frames.ore(1)==30 && frames.ore(2)==30,
