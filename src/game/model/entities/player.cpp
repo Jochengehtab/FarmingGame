@@ -79,10 +79,10 @@ void Player::findSpawn() {
 }
 
 void Player::handleInput(const Keyboard& keyboard) {
-    inputX = static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_D) || keyboard.isKeyPressed(SDL_SCANCODE_RIGHT))
-           - static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_A) || keyboard.isKeyPressed(SDL_SCANCODE_LEFT));
-    inputY = static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_S) || keyboard.isKeyPressed(SDL_SCANCODE_DOWN))
-           - static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_W) || keyboard.isKeyPressed(SDL_SCANCODE_UP));
+    inputX = static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_RIGHT))
+           - static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_LEFT));
+    inputY = static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_DOWN))
+           - static_cast<float>(keyboard.isKeyPressed(SDL_SCANCODE_UP));
     const bool pressed = keyboard.isKeyPressed(SDL_SCANCODE_SPACE);
     if (pressed && !jumpHeld) jump();
     jumpHeld = pressed;

@@ -107,6 +107,7 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
+    cameraPan.handleEvent(event);
     // Touches have their own controls; ignore SDL's duplicate mouse events here.
     if (((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
          && event.button.which == SDL_TOUCH_MOUSEID)
@@ -542,8 +543,9 @@ void TileScene::update(const double dt) {
     tileRenderer.update(dt);
     campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
 
-    // If dragging or pinching is active, unlock the camera follow constraints
-    if (mouse.isDragging() || mouse.isPinching()) {
+    // Manual panning releases the camera without cancelling any unit orders.
+    const bool panning=captureScene.empty() && cameraPan.update(camera,dt);
+    if (panning || mouse.isDragging() || mouse.isPinching()) {
         freeCam = true;
         panel.following=-1;
     }

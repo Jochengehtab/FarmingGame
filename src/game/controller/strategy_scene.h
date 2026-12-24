@@ -6,6 +6,7 @@
 #include "game/view/tile_renderer.h"
 #include "game/view/strategy_atlas.h"
 #include "engine/input/mouse.h"
+#include "engine/input/camera_pan.h"
 #include "engine/view/character_animation.h"
 #include "engine/ui/text.h"
 
@@ -28,6 +29,7 @@ private:
     StrategySprites::Atlas spriteAtlas;
     CharacterAnimation heroAnimation;
     Camera camera;
+    CameraPan cameraPan;
     Mouse mouse{camera};
     Text text;
     std::filesystem::path savePath, checkpoint;

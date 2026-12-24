@@ -210,6 +210,7 @@ void StrategyScene::selectGroup(SDL_FPoint a,SDL_FPoint b) {
 }
 
 void StrategyScene::handleEvent(SDL_Event& event) {
+    cameraPan.handleEvent(event);
     SDL_GetRenderOutputSize(renderer,&width,&height);
     panel();
     if ((event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_UP)
@@ -223,10 +224,6 @@ void StrategyScene::handleEvent(SDL_Event& event) {
                 case SDL_SCANCODE_1: command(100+Campaign::heroId); break;
                 case SDL_SCANCODE_F: command(Skill); break;
                 case SDL_SCANCODE_F5: command(Save); break;
-                case SDL_SCANCODE_W: camera.offsetY+=80; break;
-                case SDL_SCANCODE_S: camera.offsetY-=80; break;
-                case SDL_SCANCODE_A: camera.offsetX+=80; break;
-                case SDL_SCANCODE_D: camera.offsetX-=80; break;
                 default: break;
             }
             break;
@@ -283,6 +280,7 @@ void StrategyScene::handleEvent(SDL_Event& event) {
 }
 
 void StrategyScene::update(double dt) {
+    if (!mapOpen) cameraPan.update(camera,dt);
     const float elapsed=static_cast<float>(std::clamp(dt,0.0,0.25));
     tickRemainder+=elapsed;
     ground.update(elapsed);
