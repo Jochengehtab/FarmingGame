@@ -30,6 +30,8 @@ bool TileScene::survey(SDL_FPoint screen) {
             if (std::abs(building.foot.x-foot.x)<80 && std::abs(building.foot.y-foot.y)<74)
                 return "GEBAEUDE IM WEG";
         }
+        for (const auto& road : roads)
+            if (road.blocks(plan.site)) return "HANDELSWEG FREIHALTEN";
         std::vector<const MineRoute*> existing;
         for (const auto& track : rails) {
             if (track.alignment().crosses(plan.site)) return "GLEIS FREIHALTEN";
@@ -47,7 +49,7 @@ bool TileScene::survey(SDL_FPoint screen) {
 
 std::string TileScene::buildNotice() const {
     if (!panel.placement) return {};
-    if (supplies.economy().ore(0)<C::buildPrice(*panel.placement)) return "ZU WENIG ERZ";
+    if (supplies.economy().ore(0)<supplies.economy().constructionPrice(*panel.placement)) return "ZU WENIG ERZ";
     if (!proposal) return {};
     if (!proposal->problem.empty()) return proposal->problem;
     const auto p=proposal->site.foot;

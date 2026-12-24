@@ -10,11 +10,13 @@ class VillagePanel {
 public:
     using C=StrategyCampaign;
     static constexpr std::array choices{C::Mine,C::Tower};
-    bool open=false, building=false, touchPreview=false;
+    bool open=false, building=false, touchPreview=false, trading=false;
+    int following=-1;
     std::optional<C::Kind> placement;
 
     void close() {
-        open=building=touchPreview=false;
+        open=building=touchPreview=trading=false;
+        following=-1;
         placement.reset();
     }
 
@@ -25,11 +27,25 @@ public:
         float column;
         float row;
         bool narrow;
+        float tradeScale;
 
         SDL_FRect build() const {
-            if (narrow) return {10,10+68*scale,299*scale,28*scale};
+            if (narrow) return {10,10+68*scale,148*scale,28*scale};
             return {10+303*scale,10,90*scale,32*scale};
         }
+        SDL_FRect trade() const {
+            if (narrow) return {10+151*scale,10+68*scale,148*scale,28*scale};
+            return {10+303*scale,10+36*scale,90*scale,28*scale};
+        }
+        SDL_FRect ledger(float y, float h) const {
+            return {10,option(0).y+y*tradeScale,299*tradeScale,h*tradeScale};
+        }
+        SDL_FRect route(int i) const { return ledger(45+i*45.f,42); }
+        SDL_FRect toggle(int i) const {
+            const auto card=route(i);
+            return {card.x+231*tradeScale,card.y,68*tradeScale,card.h};
+        }
+        SDL_FRect upgrade() const { return ledger(181,44); }
         SDL_FRect option(int i) const {
             auto r=card(i);
             if (narrow) r.y+=32*scale;
@@ -40,8 +56,8 @@ public:
         }
 
         bool overControls(SDL_FPoint p) const {
-            const auto bar=message(), button=build();
-            return SDL_PointInRectFloat(&p,&button) ||
+            const auto bar=message(), button=build(), market=trade();
+            return SDL_PointInRectFloat(&p,&button) || SDL_PointInRectFloat(&p,&market) ||
                    (p.x>=bar.x && p.x<=bar.x+bar.w && p.y>=10 && p.y<=bar.y+bar.h);
         }
 
@@ -57,8 +73,9 @@ public:
     static Layout layout(int width, int height) {
         const float scale=std::clamp(std::min(width/640.0f,height/460.0f),1.0f,2.0f);
         constexpr float rows=static_cast<float>((VillageRoster::home.size()+1)/2);
+        const bool narrow=width<20+393*scale;
         return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/rows,62*scale),
-                width<20+393*scale};
+                narrow,std::clamp((height-18-(narrow?102:70)*scale)/225,0.65f,scale)};
     }
 
     static void ore(SDL_Renderer* renderer, float x, float y, float s) {
@@ -74,7 +91,8 @@ public:
 
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, std::span<const SkeletonEncounter::Defender> allies,
-                std::size_t selected, int width, int height, const std::string& notice = {}) const {
+                std::size_t selected, int width, int height, const std::string& notice = {},
+                SDL_Texture* traders = nullptr) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -87,6 +105,7 @@ public:
         };
         const auto label=[&](SDL_FRect r,const std::string& value,SDL_Color color) {
             text.setScale(font);
+            for (int size=font;size>1 && text.measureTextWidth(value)>r.w-4;--size) text.setScale(size-1);
             text.setColor(color);
             text.drawText(r.x+(r.w-text.measureTextWidth(value))/2,r.y+(r.h-text.lineHeight())/2,value,false);
         };
@@ -100,6 +119,11 @@ public:
         if (!open || !ui.narrow) {
             box(ui.build(),buildingActive()?moss:navy,amber);
             label(ui.build(),buildingActive()?"ABBRUCH":"BAUEN",paper);
+            const auto& trade=economy.trade();
+            const bool ready=trade.canUpgrade(economy.ore(0));
+            const auto tab=ui.trade();
+            box(tab,trading?moss:navy,ready?amber:SDL_Color{100,185,223,255});
+            label(tab,trading?"ZURUECK":"HANDEL "+std::to_string(trade.level())+(ready?"+":""),ready?amber:paper);
         }
         const auto count=ui.selection();
         fill(renderer,count,navy);
@@ -116,11 +140,69 @@ public:
             box(ui.village(i),navy,flags[i]);
             label(ui.village(i),names[i],supplies.buildings()[i].hall?paper:muted);
         }
+        if (trading) {
+            const auto& trade=economy.trade();
+            const auto& contracts=VillageTrade::contracts;
+            const float s=ui.tradeScale;
+            fill(renderer,ui.ledger(0,225),{15,20,36,255});
+            const auto line=[&](SDL_FRect card,float x,float y,float w,const std::string& value,SDL_Color color) {
+                label({card.x+x*s,card.y+y*s,w*s,18*s},value,color);
+            };
+            const auto top=ui.ledger(0,42);
+            box(top,navy,flags[0]);
+            line(top,0,1,132,VillageTrade::names[trade.level()-1],amber);
+            line(top,132,1,167,"RESERVE "+std::to_string(VillageTrade::reserve)+" ERZ",muted);
+            for (int i=0;i<3;++i) {
+                const auto& c=contracts[i];
+                const auto& merchant=trade.merchant(i);
+                const bool unlocked=trade.unlocked(i) && merchant.length>0;
+                line(top,i*94.f,20,i==2?111.f:94.f,std::to_string(trade.goods(i))+" "+c.goods,unlocked?paper:muted);
+                const auto card=ui.route(i);
+                const bool focus=following==i;
+                box(card,focus?moss:navy,{59,77,91,255});
+                if (traders) FigureAnimations::drawCell(renderer,traders,12*i+8,12,32,32,{16,30},
+                    {card.x+18*s,card.y+36*s},s,SDL_FLIP_NONE,unlocked?paper:muted);
+                const auto title=std::string(c.destination)+" "+std::to_string(c.cost)+" "+
+                    (i?contracts[i-1].goods:"ERZ")+">"+std::to_string(c.yield)+" "+(i==2?"WERKZ.":c.goods);
+                line(card,32,2,197,title,unlocked?paper:muted);
+                std::string status;
+                if (!merchant.length) status="KEIN LANDWEG";
+                else if (!unlocked) status=std::string("AB ")+VillageTrade::names[i];
+                else if (merchant.delivered()) status="GELIEFERT";
+                else if (merchant.away()) {
+                    status=merchant.atMarket()?"TAUSCH":merchant.returning()?"HEIMWEG":"HINWEG";
+                    status+="  "+std::to_string(static_cast<int>(std::ceil(merchant.arrival()-merchant.time)))+" S";
+                    fill(renderer,{card.x,card.y+39*s,static_cast<float>(merchant.time/merchant.arrival())*229*s,3*s},amber);
+                } else if (!merchant.enabled) status="PAUSIERT";
+                else if (trade.full(i)) status="LAGER VOLL";
+                else if (!i) status="START AB "+std::to_string(VillageTrade::reserve+c.cost)+" ERZ";
+                else status=std::string("WARTET AUF ")+contracts[i-1].goods;
+                line(card,32,20,197,status,unlocked?amber:muted);
+                if (unlocked) {
+                    box(ui.toggle(i),merchant.enabled?moss:navy,flags[0]);
+                    label(ui.toggle(i),merchant.enabled?"PAUSE":"START",paper);
+                } else label(ui.toggle(i),"STUFE "+std::to_string(i+1),muted);
+            }
+            const auto next=ui.upgrade();
+            if (trade.complete()) {
+                box(next,moss,amber);
+                line(next,0,2,299,"HANDELSSTADT   8 ERZ JE LORE",amber);
+                line(next,0,21,299,"VERKAUF   1 WERKZEUG > "+std::to_string(VillageTrade::salePrice)+" ERZ",paper);
+            } else {
+                const auto& c=contracts[trade.level()-1];
+                const bool ready=trade.canUpgrade(economy.ore(0));
+                box(next,ready?moss:navy,ready?amber:muted);
+                line(next,0,2,299,std::string("AUSBAU ")+(trade.level()==3?"STADT":VillageTrade::names[trade.level()])+"  "+
+                     std::to_string(c.required)+" "+c.goods+" + "+std::to_string(c.ore)+" ERZ",ready?amber:paper);
+                line(next,0,21,299,c.benefit,ready?paper:muted);
+            }
+            return;
+        }
         if (building) {
             for (std::size_t i=0;i<choices.size();++i) {
                 const auto kind=choices[i];
                 const auto card=ui.option(static_cast<int>(i));
-                const int price=C::buildPrice(kind);
+                const int price=economy.constructionPrice(kind);
                 const bool ready=economy.ore(0)>=price;
                 box(card,ready?moss:navy,ready?amber:muted);
                 C::Entity sprite;
@@ -137,7 +219,7 @@ public:
         if (placement) {
             const bool mine=*placement==C::Mine;
             box(ui.message(),navy,notice.empty()?flags[0]:flags[2]);
-            const auto price=std::to_string(C::buildPrice(*placement));
+            const auto price=std::to_string(economy.constructionPrice(*placement));
             const auto action=touchPreview?" ERZ   NOCHMAL TIPPEN":" ERZ   PLATZ WAEHLEN";
             label(ui.message(),notice.empty()?(mine?"MINE ":"TURM ")+price+action:notice,
                   notice.empty()?paper:amber);
@@ -162,7 +244,7 @@ public:
             text.drawText(x,card.y+card.h*0.22f,unit.name,false);
             text.setColor(alive?muted:ready?amber:SDL_Color{241,154,117,255});
             text.drawText(x,card.y+card.h*0.57f,alive?"IM FELD":
-                std::to_string(VillageEconomy::price(unit.kind))+" ERZ"+(ready?"  +":""),false);
+                std::to_string(economy.recruitPrice(0,unit.kind))+" ERZ"+(ready?"  +":""),false);
         }
     }
 

@@ -124,6 +124,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/world_scene.cpp
         src/game/controller/tile_scene.cpp
         src/game/controller/village_construction.cpp
+        src/game/controller/village_trade.cpp
         src/game/view/strategy_atlas.cpp
         src/game/view/tile_renderer.cpp
         src/game/view/mountain_range.cpp
@@ -182,6 +183,7 @@ set(GAME_ASSETS
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/camp_buildings.png"
         "${ASSETS_DIR}/mine_cart.png"
+        "${ASSETS_DIR}/village_trade.png"
         "${ASSETS_DIR}/health_bars.png"
         "${ASSETS_DIR}/marshal_cracks.png"
         "${ASSETS_DIR}/marshal_swim_cracks.png"
@@ -287,6 +289,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_health_bars.py" --check)
         add_test(NAME mine_cart_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_mine_cart.py" --check)
+        add_test(NAME village_trade_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_village_trade.py" --check)
         add_test(NAME marshal_vine_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_marshal_vines.py" --check)
         add_test(NAME hero_growth_source

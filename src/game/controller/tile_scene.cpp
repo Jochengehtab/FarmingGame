@@ -66,6 +66,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
                 supplies.disconnect(base);
             }
         }
+        startTrade();
         supplies.update(0,bases,skeleton);
     }
     allyOrders.resize(bases.allies.size());
@@ -122,7 +123,7 @@ void TileScene::handleEvent(SDL_Event& event) {
             break;
         case SDL_EVENT_KEY_DOWN:
             if (event.key.scancode==SDL_SCANCODE_ESCAPE) {
-                if (panel.buildingActive()) {
+                if (panel.buildingActive() || panel.trading) {
                     panel.close();
                     proposal.reset();
                     break;
@@ -155,9 +156,10 @@ void TileScene::handleEvent(SDL_Event& event) {
             break;
         case SDL_EVENT_MOUSE_MOTION:
             pointer={event.motion.x,event.motion.y};
-            if (!panel.buildingActive() && dragStart && std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>6)
+            if (!panel.buildingActive() && !panel.trading && dragStart && std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>6)
                 draggingSelection=true;
             if (panStart && (event.motion.state & (SDL_BUTTON_MMASK | SDL_BUTTON_RMASK))) {
+                panel.following=-1;
                 camera.offsetX+=event.motion.xrel;
                 camera.offsetY+=event.motion.yrel;
                 freeCam=true;
@@ -221,9 +223,27 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         proposal.reset();
         return true;
     }
+    if ((!panel.open || !layout.narrow) && hit(layout.trade())) {
+        const bool show=!panel.trading;
+        panel.close();
+        panel.trading=show;
+        proposal.reset();
+        return true;
+    }
     if (hit(layout.stock()) || hit(layout.selection())) return true;
     for (int base=0;base<3;++base) {
         if (hit(layout.village(base))) { focusVillage(base); return true; }
+    }
+    if (panel.trading) {
+        if (hit(layout.upgrade())) supplies.upgradeMarket();
+        else if (!hit(layout.ledger(0,225))) panel.close();
+        else for (int i=0;i<3;++i) {
+            if (!hit(layout.route(i))) continue;
+            if (hit(layout.toggle(i))) supplies.toggleTrader(i);
+            else if (!roads[i].path.points.empty()) followTrader(i);
+            break;
+        }
+        return true;
     }
     if (panel.building) {
         panel.close();
@@ -265,7 +285,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
 
 void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive) {
     const bool forceOrder=source==Click::Order;
-    if (forceOrder && panel.buildingActive()) {
+    if (forceOrder && (panel.buildingActive() || panel.trading)) {
         panel.close();
         proposal.reset();
         return;
@@ -460,6 +480,7 @@ void TileScene::update(const double dt) {
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
     supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    tradeClock+=dt;
     for (std::size_t i=0;i<defenders.size();++i)
         if (defenders[i].health<=0) selected.reset(i+1);
     tileRenderer.update(dt);
@@ -468,7 +489,10 @@ void TileScene::update(const double dt) {
     // If dragging or pinching is active, unlock the camera follow constraints
     if (mouse.isDragging() || mouse.isPinching()) {
         freeCam = true;
+        panel.following=-1;
     }
+    if (player->hasMoveInput()) panel.following=-1;
+    if (panel.following>=0) followTrader(panel.following);
 
     // Only enforce border constraints if we are not in manual Free Cam mode
     if (!freeCam) {
@@ -598,11 +622,22 @@ void TileScene::render(const double fps) {
         const SkeletonEncounter::Fighter* fighter;
         std::size_t ally = 0;
         const MineRail::CartPose* cart = nullptr;
+        int trade=-1;
     };
     std::vector<Drawable> drawables;
     drawables.reserve(bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
     std::vector<MineRail::CartPose> carts(rails.size());
     const auto& economy=supplies.economy();
+    if (panel.trading || panel.placement) drawTradePaths();
+    for (int i=0;i<3;++i) {
+        const auto& road=roads[i];
+        if (road.path.points.empty()) continue;
+        drawables.push_back({road.stall.y,nullptr,nullptr,0,nullptr,2*i});
+        if (economy.trade().unlocked(i)) {
+            const auto foot=road.at(economy.trade().merchant(i).distance());
+            drawables.push_back({foot.y,nullptr,nullptr,0,nullptr,2*i+1});
+        }
+    }
     for (std::size_t i=0;i<rails.size();++i) {
         const float laid=economy.trackProgress(i);
         rails[i].drawTrack(renderer,camera,laid);
@@ -630,7 +665,9 @@ void TileScene::render(const double fps) {
         return a.depth < b.depth;
     });
     for (const auto& drawable : drawables) {
-        if (drawable.cart) {
+        if (drawable.trade>=0) {
+            drawTrade(drawable.trade/2,drawable.trade%2==0);
+        } else if (drawable.cart) {
             drawable.cart->draw(renderer,mineCart.get(),camera);
         } else if (drawable.placement) {
             const auto& placement = *drawable.placement;
@@ -711,6 +748,6 @@ void TileScene::render(const double fps) {
         if (panel.placement) drawSurvey(notice);
         ui.render(fps,std::max(550,winW-115));
         if (!bases.buildings.empty())
-            panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice);
+            panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice,traders.get());
     }
 }
