@@ -14,10 +14,11 @@ public:
     }
 
     // Add a button dynamically
-    void addButton(const std::string& label, const std::function<void()> &callback) {
+    Button& addButton(const std::string& label, const std::function<void()> &callback) {
         auto btn = std::make_unique<Button>(label, textEngine);
         callbacks.push_back(callback);
         buttons.push_back(std::move(btn));
+        return *buttons.back();
     }
 
     [[nodiscard]] bool handleEvent(const SDL_Event& event, const int windowW, const int windowH) const {

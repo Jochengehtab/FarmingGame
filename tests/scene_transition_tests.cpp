@@ -594,6 +594,26 @@ int main() {
                     require(page==StrategyCampaign::squadCount ? changed<firstChange/3 : changed>1000,
                             "Switching teams changes the playable characters and cycles back");
                 }
+                change.key.scancode=SDL_SCANCODE_G;
+                scenes.handleEvent(change);
+                change.key.scancode=SDL_SCANCODE_J;
+                scenes.handleEvent(change);
+                for (int step=0;step<7;++step) {
+                    scenes.update(0.1);
+                    scenes.render(60);
+                }
+                auto* stamp=SDL_RenderReadPixels(renderer,nullptr);
+                require(stamp && stamp->format==frame->format,"Read the golem with stomp controls");
+                int labelChanges=0;
+                for (int y=10;y<24;++y) {
+                    auto* a=static_cast<const Uint8*>(frame->pixels)+y*frame->pitch;
+                    auto* b=static_cast<const Uint8*>(stamp->pixels)+y*stamp->pitch;
+                    for (int x=100*4;x<180*4;++x) labelChanges+=a[x]!=b[x];
+                }
+                SDL_DestroySurface(stamp);
+                require(labelChanges>150,"G selects the golem without leaving the camp");
+                change.key.scancode=SDL_SCANCODE_K;
+                scenes.handleEvent(change);
             }
             SDL_DestroySurface(frame);
             click(scenes, buttonX, buttonY, cycle == 1);

@@ -1,5 +1,6 @@
 #include "tile_scene.h"
 #include "scene_factory.h"
+#include <utility>
 
 std::unique_ptr<Scene> makeTileScene(SDL_Renderer* renderer, SceneManager& scenes, const Selection& selection) {
     return std::make_unique<TileScene>(renderer, scenes, selection);
@@ -21,8 +22,8 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         if (!sceneManager.returnToPreviousAfterEvent())
             sceneManager.setScene(makeWorldScene(renderer, sceneManager));
     });
-    ui.addButton("ATTACK", [this] { skeleton.requestStrike(false); });
-    ui.addButton("SPIN", [this] { skeleton.requestStrike(true); });
+    attackButton = &ui.addButton("ATTACK", [this] { attack(); });
+    secondaryButton = &ui.addButton("SPIN", [this] { secondaryAction(); });
     player = std::make_unique<Player>(renderer, &tileModel);
     const auto originalSpawn = player->getFootPosition();
     const auto startTile = TileModel::worldToTile(originalSpawn.x,originalSpawn.y);
@@ -103,9 +104,15 @@ void TileScene::handleEvent(SDL_Event& event) {
 
     switch (event.type) {
         case SDL_EVENT_KEY_DOWN: {
-            if (!event.key.repeat && event.key.scancode == SDL_SCANCODE_T) nextSquad();
-            if (!event.key.repeat && (event.key.scancode == SDL_SCANCODE_J || event.key.scancode == SDL_SCANCODE_K))
-                skeleton.requestStrike(event.key.scancode == SDL_SCANCODE_K);
+            if (event.key.repeat) break;
+            if (event.key.scancode == SDL_SCANCODE_T) nextSquad();
+            if (event.key.scancode == SDL_SCANCODE_G) {
+                for (std::size_t i=0;i<bases.allies.size();++i)
+                    if (bases.allies[i].kind==StrategyCampaign::Brummfels && defenders[i].health>0)
+                        selectUnit(i+1);
+            }
+            if (event.key.scancode == SDL_SCANCODE_J) attack();
+            if (event.key.scancode == SDL_SCANCODE_K) secondaryAction();
             break;
         }
         case SDL_EVENT_MOUSE_WHEEL: {
@@ -168,7 +175,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder) {
         }
         const auto* hostile = enemy ? &skeleton.fighters()[*enemy] : nullptr;
         if (own && (!hostile || hostile->isBuilding() || depth >= projectFoot(hostile->position).y)) {
-            selectedUnit = *own;
+            selectUnit(*own);
             return;
         }
     }
@@ -184,10 +191,27 @@ void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder) {
     }
 }
 
+void TileScene::selectUnit(std::size_t unit) {
+    selectedUnit=unit;
+    const bool golem=unit && bases.allies[unit-1].kind==StrategyCampaign::Brummfels;
+    attackButton->setLabel(golem ? "STOMP" : "ATTACK");
+    secondaryButton->setLabel(unit ? "HERO" : "SPIN");
+}
+
+void TileScene::attack() {
+    if (selectedUnit) allyOrders[selectedUnit-1].manualAttack=true;
+    else skeleton.requestStrike(false);
+}
+
+void TileScene::secondaryAction() {
+    if (selectedUnit) selectUnit(0);
+    else skeleton.requestStrike(true);
+}
+
 void TileScene::nextSquad() {
     if (bases.allies.size()!=IsoBases::alliedRoles.size()) return;
     const int next=(squad+1)%StrategyCampaign::squadCount;
-    if (selectedUnit>IsoBases::squadStart) selectedUnit=0;
+    if (selectedUnit>IsoBases::squadStart) selectUnit(0);
     skeleton.withdrawSquad(IsoBases::squadStart);
     // Benched fighters keep their positions, wounds, orders and cooldowns.
     for (int i=0; i<StrategyCampaign::squadSize; ++i) {
@@ -220,23 +244,33 @@ void TileScene::updateAllies(float elapsed) {
         const float reach=flying?76.0f:SkeletonEncounter::strikeRange;
         const float attackDuration=StrategyCampaign::attackDuration(kind);
         if (order.enemy && skeleton.fighters()[*order.enemy].health <= 0) order.enemy.reset();
-        if (order.enemy) {
-            const auto index = *order.enemy;
-            if (!wasSwimming && skeleton.canStrike(index,ally.position,tileModel,reach,flying)) {
-                if (order.cooldown == 0) {
-                    const auto target = skeleton.fighters()[index].position;
-                    order.motion.heading = {target.x-ally.position.x,target.y-ally.position.y};
-                    order.attackVictim=index;
-                    order.attackTarget=target;
-                    if (!golem) skeleton.strike(index,1,tileModel);
-                    order.attackVariant=(order.attackVariant+1)%StrategyCampaign::attackVariants(kind);
-                    ++order.attackCount;
-                    order.attackTime = attackDuration;
-                    order.cooldown = golem ? attackDuration+0.25f : std::max(attackDuration,flying ? 0.95f : 0.65f);
-                }
-            } else {
-                next = skeleton.approach(index,ally.position,tileModel,true);
+        const bool manual=std::exchange(order.manualAttack,false) && !wasSwimming && order.cooldown==0;
+        auto victim=order.enemy;
+        if (victim && (wasSwimming || !skeleton.canStrike(*victim,ally.position,tileModel,reach,flying)))
+            victim.reset();
+        if (manual && !victim) {
+            float nearest=std::numeric_limits<float>::max();
+            for (std::size_t j=0;j<skeleton.fighters().size();++j) {
+                if (!skeleton.canStrike(j,ally.position,tileModel,reach,flying)) continue;
+                const auto p=skeleton.fighters()[j].position;
+                const float distance=std::hypot(p.x-ally.position.x,p.y-ally.position.y);
+                if (distance<nearest) { nearest=distance; victim=j; }
             }
+        }
+        if (manual || (victim && order.cooldown==0)) {
+            order.attackVictim=victim;
+            if (victim) {
+                const auto target=skeleton.fighters()[*victim].position;
+                order.motion.heading={target.x-ally.position.x,target.y-ally.position.y};
+                order.attackTarget=target;
+                if (!golem) skeleton.strike(*victim,1,tileModel);
+            }
+            order.attackVariant=(order.attackVariant+1)%StrategyCampaign::attackVariants(kind);
+            ++order.attackCount;
+            order.attackTime=attackDuration;
+            order.cooldown=golem ? attackDuration+0.25f : std::max(attackDuration,flying ? 0.95f : 0.65f);
+        } else if (order.enemy && !victim) {
+            next=skeleton.approach(*order.enemy,ally.position,tileModel,true);
         } else if (order.destination) {
             next = SkeletonEncounter::movementWaypoint(tileModel,ally.position,*order.destination,true);
             if (std::hypot(next.x-ally.position.x,next.y-ally.position.y) < 2.0f) order.destination.reset();
@@ -301,7 +335,7 @@ void TileScene::update(const double dt) {
     player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
-    if (selectedUnit && defenders[selectedUnit - 1].health <= 0) selectedUnit = 0;
+    if (selectedUnit && defenders[selectedUnit - 1].health <= 0) selectUnit(0);
     tileRenderer.update(dt);
     campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
 
