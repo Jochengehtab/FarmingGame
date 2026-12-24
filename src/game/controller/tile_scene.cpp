@@ -10,7 +10,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
       sceneManager(sm),
       tileModel(selection),
       tileRenderer(renderer, tileModel),
-      campArt(renderer, -1, selection),
+      campArt(renderer),
       dummyEvent(),
       mouse(camera),
       ui(renderer),
@@ -21,52 +21,52 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         if (!sceneManager.returnToPreviousAfterEvent())
             sceneManager.setScene(makeWorldScene(renderer, sceneManager));
     });
-    ui.addButton("ATTACK", [this] { skeleton.requestStrike(false); });
-    ui.addButton("SPIN", [this] { skeleton.requestStrike(true); });
     player = std::make_unique<Player>(renderer, &tileModel);
-    const auto originalSpawn = player->getFootPosition();
-    const auto startTile = TileModel::worldToTile(originalSpawn.x,originalSpawn.y);
-    bool haveBases = startTile.x >= 12 && startTile.y >= 12 && bases.place(tileModel, originalSpawn);
-    // Give the camps room to sit inside the map, including on narrow shores.
-    for (int offset = 16; !haveBases && offset <= 96; offset += 8) {
-        for (const auto p : {Point{offset,offset}, {offset,offset/2}, {offset/2,offset}}) {
-            const auto candidate = TileModel::tileToWorld(p.x,p.y);
-            if (!tileModel.fitsSurface(candidate,false) || !tileModel.canOccupy(candidate)) continue;
-            if (bases.place(tileModel,candidate)) {
-                player->setFootPosition(candidate);
-                haveBases = true;
+    const auto initial = player->getFootPosition();
+    bool placed = bases.place(tileModel,initial);
+    // A coastal world selection may need a larger continuous stretch of land.
+    for (int tile=32; !placed && tile<TILE_SIZE-32; tile+=16) {
+        for (auto p : {Point{tile,tile},Point{tile,tile/2},Point{tile/2,tile}}) {
+            const auto foot=TileModel::tileToWorld(p.x,p.y);
+            if (bases.place(tileModel,foot) && player->setFootPosition(foot)) {
+                placed=true;
                 break;
             }
         }
     }
-    if (!haveBases) haveBases = bases.place(tileModel, originalSpawn);
-    if (haveBases) {
-        for (const auto& building : bases.buildings)
-            tileModel.addStructureFootprint(building.foot, building.buildingHalfWidth());
-        const bool marshalNearStart = skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
-        for (std::size_t i = 0; i < bases.enemyPosts.size(); ++i) {
-            const auto kind = i == 0 && !marshalNearStart ? StrategyCampaign::DarkMarshal
-                            : i == 1 ? StrategyCampaign::Archer
-                            : i == 2 ? StrategyCampaign::Worker : StrategyCampaign::Guard;
-            skeleton.addFighter(bases.enemyPosts[i], kind);
-        }
-        for (const auto& building : bases.buildings)
-            if (building.enemy) skeleton.addBuilding(building.foot, building.kind, building.buildingHalfWidth());
+    if (!placed) {
+        SDL_Log("No connected site for the three villages");
+        bases={};
     } else {
-        skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
+        skeleton.setPlayerSpawn(player->getFootPosition());
+        const auto deploy=[&](int base, const auto& roster) {
+            for (std::size_t i=0;i<roster.size();++i)
+                skeleton.addFighter(bases.enemyPosts[base-1][i],roster[i].kind,roster[i].look,base);
+        };
+        deploy(1,VillageRoster::marshal);
+        deploy(2,VillageRoster::golem);
+        for (const auto& building : bases.buildings) {
+            const auto [kind,foot,enemy,base]=building;
+            tileModel.addStructureFootprint(foot,building.buildingHalfWidth());
+            if (kind==StrategyCampaign::Hall) houses[base]=foot;
+            if (kind==StrategyCampaign::Mine) mines[base]=foot;
+            if (enemy) skeleton.addBuilding(foot,kind,building.buildingHalfWidth(),base);
+            else if (kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
+            else if (kind==StrategyCampaign::Workshop) barracks=foot;
+        }
+        supplies.update(0,bases,skeleton);
     }
     allyOrders.resize(bases.allies.size());
-    constexpr std::array health{3,5,7,4,5,4,4};
-    static_assert(health.size()==IsoBases::alliedRoles.size());
-    for (std::size_t i=0;i<bases.allies.size();++i) {
-        const int hp=health[i];
-        defenders.push_back({bases.allies[i].foot,hp,hp});
+    for (const auto& post : bases.allies) {
+        const int hp=(StrategyCampaign::maxHealth(post.kind)+15)/16;
+        defenders.push_back({post.foot,hp,hp});
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
     const auto foot = player->getVisualFootPosition();
     camera.offsetX = width * 0.43f - foot.x;
     camera.offsetY = height * 0.55f - foot.y;
+    if (placed) focusVillage(0);
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
@@ -92,11 +92,18 @@ void TileScene::handleEvent(SDL_Event& event) {
     }
 
     switch (event.type) {
-        case SDL_EVENT_KEY_DOWN: {
-            if (!event.key.repeat && (event.key.scancode == SDL_SCANCODE_J || event.key.scancode == SDL_SCANCODE_K))
-                skeleton.requestStrike(event.key.scancode == SDL_SCANCODE_K);
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            dragStart.reset();
+            panStart.reset();
+            draggingSelection=false;
             break;
-        }
+        case SDL_EVENT_KEY_DOWN:
+            if (event.key.scancode==SDL_SCANCODE_ESCAPE) {
+                panel.open=false;
+                selected.reset();
+                selected.set(0);
+            }
+            break;
         case SDL_EVENT_MOUSE_WHEEL: {
             mouse.calculateZoom(event);
             break;
@@ -106,22 +113,43 @@ void TileScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_CANCELED: {
             if (const auto tap = mouse.handleTouch(event, static_cast<float>(winW), static_cast<float>(winH)))
-                handleWorldClick({static_cast<float>(tap->screenX),static_cast<float>(tap->screenY)});
+                handleWorldClick({static_cast<float>(tap->screenX),static_cast<float>(tap->screenY)},false,true);
             break;
         }
-        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-            mouse.handleMouseDown(event);
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            pointer={event.button.x,event.button.y};
+            if (event.button.button==SDL_BUTTON_LEFT) {
+                dragStart=pointer;
+                draggingSelection=false;
+            } else if (event.button.button==SDL_BUTTON_MIDDLE || event.button.button==SDL_BUTTON_RIGHT) {
+                panStart=pointer;
+            }
             break;
-        }
-        case SDL_EVENT_MOUSE_MOTION: {
-            mouse.calculateMotionOffset(event);
+        case SDL_EVENT_MOUSE_MOTION:
+            pointer={event.motion.x,event.motion.y};
+            if (dragStart && std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>6)
+                draggingSelection=true;
+            if (panStart && (event.motion.state & (SDL_BUTTON_MMASK | SDL_BUTTON_RMASK))) {
+                camera.offsetX+=event.motion.xrel;
+                camera.offsetY+=event.motion.yrel;
+                freeCam=true;
+            }
             break;
-        }
         case SDL_EVENT_MOUSE_BUTTON_UP: {
-            if (event.button.button == SDL_BUTTON_RIGHT)
-                handleWorldClick({event.button.x,event.button.y},true);
-            else if (const auto click = mouse.handleMouseRelease(event))
-                handleWorldClick({static_cast<float>(click->screenX),static_cast<float>(click->screenY)});
+            pointer={event.button.x,event.button.y};
+            if (event.button.button==SDL_BUTTON_LEFT && dragStart) {
+                const bool add=(SDL_GetModState() & (SDL_KMOD_SHIFT | SDL_KMOD_CTRL))!=0;
+                if (draggingSelection) {
+                    selectGroup({std::min(dragStart->x,pointer.x),std::min(dragStart->y,pointer.y),
+                                 std::abs(dragStart->x-pointer.x),std::abs(dragStart->y-pointer.y)},add);
+                } else handleWorldClick(pointer,false,add);
+                dragStart.reset();
+                draggingSelection=false;
+            } else if (panStart) {
+                if (event.button.button==SDL_BUTTON_RIGHT && std::hypot(pointer.x-panStart->x,pointer.y-panStart->y)<=6)
+                    handleWorldClick(pointer,true);
+                panStart.reset();
+            }
             break;
         }
         default:
@@ -134,7 +162,60 @@ SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
     return foot;
 }
 
-void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder) {
+void TileScene::focusVillage(int base) {
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    const auto hall=projectFoot(houses[base]);
+    camera.offsetX=w*0.5f-hall.x*camera.zoom;
+    camera.offsetY=h*0.48f-(hall.y+26)*camera.zoom;
+    freeCam=true;
+    panel.open=false;
+}
+
+bool TileScene::handleVillageClick(SDL_FPoint screen) {
+    if (bases.buildings.empty()) return false;
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    const auto layout=VillagePanel::layout(w,h);
+    const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
+    if (hit(layout.workshop())) { panel.open=!panel.open; return true; }
+    if (hit(layout.stock())) return true;
+    for (int base=0;base<3;++base) {
+        if (hit(layout.village(base))) { focusVillage(base); return true; }
+    }
+    if (panel.open) {
+        for (std::size_t i=0;i<defenders.size();++i) {
+            if (!hit(layout.card(static_cast<int>(i)))) continue;
+            if (supplies.replace(i,bases,defenders)) allyOrders[i]={};
+            return true;
+        }
+        panel.open=false;
+        return true;
+    }
+    const auto post=projectFoot(barracks);
+    const SDL_FPoint foot{post.x*camera.zoom+camera.offsetX,post.y*camera.zoom+camera.offsetY};
+    if (hit(campArt.spriteBounds(StrategyCampaign::Workshop,false,foot,2*camera.zoom))) {
+        panel.open=true;
+        return true;
+    }
+    return false;
+}
+
+void TileScene::drawDeliveries() {
+    for (int i=0;i<3;++i) {
+        const auto& site=supplies.buildings()[i];
+        if (!site.mine || !site.hall) continue;
+        const auto from=projectFoot(mines[i]), to=projectFoot(houses[i]);
+        const float t=supplies.economy().deliveryProgress(i);
+        const float x=std::lerp(from.x,to.x,t);
+        const float y=std::lerp(from.y-34,to.y-50,t)-64*t*(1-t);
+        VillagePanel::ore(renderer,std::round(camera.offsetX+x*camera.zoom),
+                          std::round(camera.offsetY+y*camera.zoom),std::max(1.0f,camera.zoom));
+    }
+}
+
+void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder, bool additive) {
+    if (!forceOrder && handleVillageClick(screen)) return;
     const SDL_FPoint click{(screen.x-camera.offsetX)/camera.zoom,(screen.y-camera.offsetY)/camera.zoom};
     const auto enemy = skeleton.targetAt(click.x,click.y,tileModel,&campArt);
     if (!forceOrder) {
@@ -151,25 +232,54 @@ void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder) {
             if (defenders[i].health <= 0) continue;
             const auto& ally = bases.allies[i];
             const auto foot = projectFoot(defenders[i].position);
-            auto box = campArt.spriteBounds(ally.kind,false,foot,2.0f);
+            auto box = campArt.spriteBounds(ally.kind,false,foot,2.0f,VillageRoster::home[i].look);
             box.h += 5.0f;
             pick(i+1,foot,box);
         }
         const auto* hostile = enemy ? &skeleton.fighters()[*enemy] : nullptr;
         if (own && (!hostile || hostile->isBuilding() || depth >= projectFoot(hostile->position).y)) {
-            selectedUnit = *own;
+            if (additive) selected.flip(*own);
+            else { selected.reset(); selected.set(*own); }
             return;
         }
     }
 
-    const auto destination = enemy ? std::nullopt : std::optional{TileModel::clampWorldFoot(tileModel.groundAtProjection(click))};
-    if (selectedUnit == 0) {
-        skeleton.setTarget(enemy);
-        heroDestination = destination;
-    } else {
-        auto& order = allyOrders[selectedUnit-1];
-        order.enemy = enemy;
-        order.destination = destination;
+    orderGroup(enemy,TileModel::clampWorldFoot(tileModel.groundAtProjection(click)));
+}
+
+void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
+    const int count=static_cast<int>(selected.count());
+    if (!count) return;
+    const int columns=static_cast<int>(std::ceil(std::sqrt(count)));
+    const int rows=(count+columns-1)/columns;
+    int slot=0;
+    for (std::size_t i=0;i<=defenders.size();++i) {
+        if (!selected.test(i)) continue;
+        std::optional<SDL_FPoint> destination;
+        if (!enemy) {
+            const int row=slot/columns, width=std::min(columns,count-row*columns);
+            const auto goal=TileModel::clampWorldFoot({point.x+40*(slot%columns-(width-1)*0.5f),
+                                                       point.y+32*(row-(rows-1)*0.5f)});
+            destination=tileModel.canOccupy(goal) ? goal : point;
+        }
+        if (i==0) {
+            skeleton.setTarget(enemy);
+            heroDestination=destination;
+        } else {
+            allyOrders[i-1].enemy=enemy;
+            allyOrders[i-1].destination=destination;
+        }
+        ++slot;
+    }
+}
+
+void TileScene::selectGroup(SDL_FRect area, bool additive) {
+    if (!additive) selected.reset();
+    for (std::size_t i=0;i<=defenders.size();++i) {
+        if (i && defenders[i-1].health<=0) continue;
+        const auto foot=i ? projectFoot(defenders[i-1].position) : player->getVisualFootPosition();
+        const SDL_FPoint center{foot.x*camera.zoom+camera.offsetX,(foot.y-20)*camera.zoom+camera.offsetY};
+        if (SDL_PointInRectFloat(&center,&area)) selected.set(i);
     }
 }
 
@@ -268,7 +378,9 @@ void TileScene::update(const double dt) {
     player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
-    if (selectedUnit && defenders[selectedUnit - 1].health <= 0) selectedUnit = 0;
+    supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    for (std::size_t i=0;i<defenders.size();++i)
+        if (defenders[i].health<=0) selected.reset(i+1);
     tileRenderer.update(dt);
     campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
 
@@ -315,7 +427,7 @@ bool TileScene::prepareCapture(std::string_view scene, int fps) {
     captureScene = scene;
     if (scene == "camp") {
         if (bases.buildings.empty()) return false;
-        captureCenter = bases.buildings.front().foot;
+        captureCenter = houses[0];
         captureCenter.y -= tileModel.getElevationAtWorld(captureCenter.x, captureCenter.y);
         return true;
     }
@@ -435,12 +547,13 @@ void TileScene::render(const double fps) {
                 (p.y - tileModel.getElevationAtWorld(p.x,p.y)) * camera.zoom + camera.offsetY};
             if (drawable.ally) {
                 if (!tileModel.isWaterAt(p)) CharacterAnimation::renderGroundShadow(renderer,foot,2*camera.zoom);
-                if (selectedUnit == drawable.ally) drawSelection(foot);
+                if (selected.test(drawable.ally)) drawSelection(foot);
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
                 sprite.id=static_cast<int>(drawable.ally);
                 const auto& order=allyOrders[drawable.ally-1];
                 auto motion=order.motion;
+                motion.look=VillageRoster::home[drawable.ally-1].look;
                 motion.attackSeed=order.attackCount;
                 if (StrategyCampaign::flying(sprite.kind) && motion.clip==StrategySprites::UnitClip::Attack
                     && order.attackVictim) {
@@ -449,35 +562,49 @@ void TileScene::render(const double fps) {
                     const auto target=projectFoot(point);
                     const SDL_FPoint projected{target.x*camera.zoom+camera.offsetX,
                                                target.y*camera.zoom+camera.offsetY};
-                    const auto box=campArt.spriteBounds(enemy.kind,true,projected,2*camera.zoom);
+                    const auto box=campArt.spriteBounds(enemy.kind,true,projected,2*camera.zoom,enemy.look);
                     const float height=tileModel.isWaterAt(point)?12*camera.zoom:box.h*0.5f;
                     motion.attackTarget=SDL_FPoint{projected.x,projected.y-height};
                 }
                 campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
                 if (ally.health < ally.maxHealth) {
-                    const auto box = campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom);
+                    const auto box = campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom,motion.look);
                     SkeletonEncounter::healthBar(renderer,foot.x,box.y,camera.zoom,ally.health,ally.maxHealth,{120,218,153,255});
                 }
             } else {
                 campArt.draw(renderer,sprite,foot,2*camera.zoom);
             }
         } else if (drawable.fighter) {
-            const auto marked = selectedUnit ? allyOrders[selectedUnit-1].enemy : std::nullopt;
-            skeleton.renderEnemy(*drawable.fighter,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,
-                                 marked && &skeleton.fighters()[*marked] == drawable.fighter);
+            bool marked=false;
+            for (std::size_t i=0;i<allyOrders.size();++i) {
+                const auto& target=allyOrders[i].enemy;
+                if (selected.test(i+1) && target && &skeleton.fighters()[*target]==drawable.fighter) marked=true;
+            }
+            skeleton.renderEnemy(*drawable.fighter,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,marked);
         } else {
-            if (selectedUnit == 0 && captureScene.empty()) {
+            if (selected.test(0) && captureScene.empty()) {
                 const auto foot = player->getVisualFootPosition();
                 drawSelection({foot.x*camera.zoom+camera.offsetX,foot.y*camera.zoom+camera.offsetY});
             }
             player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         }
     }
+    drawDeliveries();
+    skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,camera.zoom,camera.offsetX,camera.offsetY);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     joystick.render(renderer);
 #endif
-    if (captureScene.empty()) ui.render(fps);
+    if (captureScene.empty()) {
+        if (dragStart && draggingSelection) {
+            const SDL_FRect area{std::min(dragStart->x,pointer.x),std::min(dragStart->y,pointer.y),
+                                 std::abs(dragStart->x-pointer.x),std::abs(dragStart->y-pointer.y)};
+            SDL_SetRenderDrawColor(renderer,126,255,194,255);
+            SDL_RenderRect(renderer,&area);
+        }
+        ui.render(fps);
+        if (!bases.buildings.empty()) panel.render(renderer,campArt,supplies,defenders,winW,winH);
+    }
 }

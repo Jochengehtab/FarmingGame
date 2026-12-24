@@ -57,36 +57,14 @@ static Uint8 corruptionAlpha() {
     return static_cast<Uint8>(255.0f * std::clamp(1.0f - std::abs(phase - 1400.0f) / 650.0f, 0.0f, 1.0f));
 }
 
-// The map cell selects artwork only. Unit kinds, selection boxes and orders stay unchanged.
-static const RosterSprites::Sheet<10>* regionalSheet(StrategyCampaign::Kind kind, int artwork) {
-    using C = StrategyCampaign;
-    using namespace RosterSprites;
-    if (artwork==0) return nullptr;
-    // Each column belongs to one region. The scout uses Brummfels where no alternative is listed.
-    struct Row { C::Kind kind; std::array<const Sheet<10>*,3> sheets; };
-    static constexpr Row rows[]{
-        {C::Worker,    {&floraquell, &hammerschmiedin, &knolle}},
-        {C::Blade,     {&strohwick, &magnetkrabbe, &mooshirsch}},
-        {C::Shield,    {&eichel, &kesselschnecke, &riffwart}},
-        {C::Spark,     {&fuchs, &windlaeufer, &mondweberin}},
-        {C::Scout,     {&giftfrosch, nullptr, &funkohr}},
-        {C::Bee,       {&kurbio, &uhrwerkkauz, &pilzqualle}},
-        {C::Dragonfly, {&maisglut, &postkoi, &sturmrochen}}
-    };
-    for (const auto& row : rows)
-        if (row.kind==kind) return row.sheets[artwork-1];
-    return nullptr;
-}
-
 static int attackArtwork(const UnitMotion& motion) {
     return motion.attackSeed ? static_cast<int>((motion.attackSeed-1)%3) : std::clamp(motion.attackVariant,0,2);
 }
 
-Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, const Selection& selection) : onlyKind(onlyKind),
-    artwork(selection.active ? (selection.x/PIXEL_SIZE+2*(selection.y/PIXEL_SIZE))%4 : 0),
+Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
     gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)),
-    beeArt(renderer,artwork==0 && (onlyKind<0 || onlyKind==StrategyCampaign::Bee)) {
-    if (artwork==0 && (onlyKind<0 || onlyKind==StrategyCampaign::Dragonfly))
+    beeArt(renderer,onlyKind<0 || onlyKind==StrategyCampaign::Bee) {
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Dragonfly)
         dragonfly=FigureAnimations::load(renderer,"assets/dragonfly_sprites.png");
     if (onlyKind <= StrategyCampaign::Tower) {
         const auto path = getAssetPath("assets/camp_buildings.png");
@@ -137,7 +115,13 @@ void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float
     SDL_RenderTexture(renderer,marshalVines,&source,&target);
 }
 
-SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const {
+SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize, TroopLook look) const {
+    if (look!=TroopLook::Standard) {
+        const float scale=pixelSize/2;
+        if (look==TroopLook::Brummfels) return {foot.x-31*scale,foot.y-66*scale,62*scale,69*scale};
+        const float lift=StrategyCampaign::flying(kind)?12*scale:0;
+        return {foot.x-24*scale,foot.y-46*scale-lift,48*scale,48*scale};
+    }
     if (StrategyCampaign::extraFighter(kind)) {
         const float scale=pixelSize/2;
         const float width=kind==StrategyCampaign::Scout?44:kind==StrategyCampaign::Bee?56:64;
@@ -155,25 +139,44 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
                  SDL_Color tint, UnitMotion motion) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
-    if (!entity.enemy) {
-        if (const auto* sheet=regionalSheet(entity.kind,artwork)) {
-            const bool air=StrategyCampaign::flying(entity.kind);
-            const bool left=motion.heading.x<0;
-            const float scale=pixelSize/2;
-            const float elapsed=idleClock+entity.id*0.17f;
-            if (air) foot.y-=12*scale;
-            auto pose=RosterSprites::idle(std::span(sheet->clips).first<5>(),elapsed);
-            switch (motion.clip) {
-                case UnitClip::Attack:
-                case UnitClip::Spin: pose={5+attackArtwork(motion),motion.phase}; break;
-                case UnitClip::Walk: pose={air && left ? 9 : 8,motion.phase}; break;
-                case UnitClip::Swim: pose={9,motion.phase}; break;
-                case UnitClip::SwimIdle: pose={9,std::fmod(elapsed*1000/sheet->clips[9].duration(),1.0f)}; break;
-                case UnitClip::Idle: break;
-            }
-            troopTextures[entity.kind].draw(renderer,*sheet,pose,foot,scale,left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE,tint);
+    if (entity.kind==StrategyCampaign::Scout && motion.look==TroopLook::Standard)
+        motion.look=TroopLook::Funkohr;
+    if (motion.look!=TroopLook::Standard) {
+        const auto index=static_cast<std::size_t>(motion.look);
+        const auto& texture=troopTextures.at(index);
+        const float elapsed=idleClock+entity.id*0.17f;
+        const float scale=pixelSize/2;
+        const bool left=motion.heading.x<0;
+        const auto flip=left ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        using namespace RosterSprites;
+        if (motion.look==TroopLook::Brummfels) {
+            auto pose=idle(std::span(brummfels.clips).first<5>(),elapsed);
+            if (motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin) pose={5,motion.phase};
+            else if (motion.clip==UnitClip::Walk || motion.clip==UnitClip::Swim) pose={6,motion.phase};
+            texture.draw(renderer,brummfels,pose,foot,scale,flip,tint);
             return;
         }
+        static constexpr std::array sheets{
+            &strohwick, &kurbio, &knolle, &maisglut, &floraquell,
+            &kesselschnecke, &windlaeufer, &hammerschmiedin, &uhrwerkkauz, &magnetkrabbe,
+            &mooshirsch, &fuchs, &eichel, &giftfrosch, &pilzqualle,
+            &mondweberin, &postkoi, &riffwart, &funkohr, &sturmrochen
+        };
+        static_assert(sheets.size()+1==static_cast<int>(TroopLook::Brummfels));
+        const auto& sheet=*sheets[index-1];
+        const bool air=StrategyCampaign::flying(entity.kind);
+        if (air) foot.y-=12*scale;
+        auto pose=idle(std::span(sheet.clips).first<5>(),elapsed);
+        switch (motion.clip) {
+            case UnitClip::Attack:
+            case UnitClip::Spin: pose={5+attackArtwork(motion),motion.phase}; break;
+            case UnitClip::Walk: pose={air && left ? 9 : 8,motion.phase}; break;
+            case UnitClip::Swim: pose={9,motion.phase}; break;
+            case UnitClip::SwimIdle: pose={9,std::fmod(elapsed*1000/sheet.clips[9].duration(),1.0f)}; break;
+            case UnitClip::Idle: break;
+        }
+        texture.draw(renderer,sheet,pose,foot,scale,flip,tint);
+        return;
     }
     if (StrategyCampaign::extraFighter(entity.kind)) {
         drawExtraFighter(renderer,entity,foot,pixelSize/2,tint,motion);
@@ -262,7 +265,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
             const auto& sheet=RosterSprites::bee;
             const auto pose=attacking ? RosterSprites::Pose{5,phase}
                                       : RosterSprites::idle(std::span(sheet.clips).first<5>(),elapsed);
-            if (troopTextures[kind].draw(renderer,sheet,pose,{foot.x,foot.y-30*scale},scale,flip,tint)) return;
+            if (beeGestures.draw(renderer,sheet,pose,{foot.x,foot.y-30*scale},scale,flip,tint)) return;
         }
         beeArt.draw(renderer,foot,scale,left,elapsed,phase,variant,motion.attackTarget,
                     static_cast<unsigned>(entity.id)*0x9e3779b9u+motion.attackSeed,tint);
@@ -273,7 +276,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
             const auto& sheet=RosterSprites::dragonfly;
             const auto pose=attacking ? RosterSprites::Pose{4+variant,phase}
                                       : RosterSprites::idle(std::span(sheet.clips).first<5>(),elapsed);
-            if (troopTextures[kind].draw(renderer,sheet,pose,{foot.x,foot.y-33*scale},scale,flip,tint)) return;
+            if (dragonflyGestures.draw(renderer,sheet,pose,{foot.x,foot.y-33*scale},scale,flip,tint)) return;
         }
         const SDL_FPoint center{foot.x,foot.y+(-33+2*std::sin(elapsed*6.2831853f/1.92f))*scale};
         const int frame=attacking?std::min(55,static_cast<int>(phase*56)):static_cast<int>(elapsed/0.06f)%32;
@@ -295,13 +298,6 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
             }
         }
         return;
-    }
-    if (kind==StrategyCampaign::Scout) {
-        const auto& sheet=RosterSprites::brummfels;
-        auto pose=RosterSprites::idle(std::span(sheet.clips).first<5>(),elapsed);
-        if (attacking) pose={5,phase}; // Only the foot stomp, including the existing skill animation.
-        else if (motion.clip==UnitClip::Walk || motion.clip==UnitClip::Swim) pose={6,motion.phase};
-        troopTextures[kind].draw(renderer,sheet,pose,foot,scale,flip,tint);
     }
 }
 

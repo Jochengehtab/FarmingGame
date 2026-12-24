@@ -241,7 +241,12 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/scene_transition_tests.cpp
     )
     target_link_libraries(scene_transition_tests PRIVATE FarmingGameScenes)
-    add_executable(roster_tests tests/roster_tests.cpp)
+    add_executable(roster_tests
+            tests/roster_tests.cpp
+            tests/base_layout_tests.cpp
+            tests/village_combat_tests.cpp
+            tests/village_economy_tests.cpp
+    )
     target_link_libraries(roster_tests PRIVATE FarmingGameScenes)
     add_test(NAME roster COMMAND roster_tests)
     foreach(target character_animation_tests scene_transition_tests roster_tests)

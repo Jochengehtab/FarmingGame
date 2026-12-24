@@ -1,4 +1,5 @@
 #pragma once
+#include <bitset>
 #include <string_view>
 #include "scene.h"
 #include "scene_manager.h"
@@ -8,6 +9,7 @@
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/village_panel.h"
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
@@ -43,6 +45,10 @@ private:
     IsoBases bases;
     SkeletonEncounter skeleton;
     StrategySprites::Atlas campArt;
+    VillageSupplies supplies;
+    VillagePanel panel;
+    std::array<SDL_FPoint,3> houses{}, mines{};
+    SDL_FPoint barracks{};
 
     struct UnitOrder {
         std::optional<SDL_FPoint> destination;
@@ -55,7 +61,12 @@ private:
         SDL_FPoint attackTarget{};
     };
 
-    void handleWorldClick(SDL_FPoint screen, bool forceOrder = false);
+    void handleWorldClick(SDL_FPoint screen, bool forceOrder = false, bool additive = false);
+    bool handleVillageClick(SDL_FPoint screen);
+    void focusVillage(int base);
+    void selectGroup(SDL_FRect area, bool additive);
+    void drawDeliveries();
+    void orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point);
     void updateAllies(float elapsed);
     SDL_FPoint projectFoot(SDL_FPoint foot);
     void drawSelection(SDL_FPoint foot);
@@ -63,7 +74,11 @@ private:
     std::optional<SDL_FPoint> heroDestination;
     std::vector<UnitOrder> allyOrders;
     std::vector<SkeletonEncounter::Defender> defenders;
-    std::size_t selectedUnit = 0; // The hero is 0; camp units follow their placement order.
+    // Bit 0 is the flower hero. Stable post numbers survive deaths and replacements.
+    std::bitset<VillageRoster::home.size()+1> selected{1};
+    std::optional<SDL_FPoint> dragStart, panStart;
+    SDL_FPoint pointer{};
+    bool draggingSelection = false;
     bool freeCam = false;
 
     std::string_view captureScene;

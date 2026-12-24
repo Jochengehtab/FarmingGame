@@ -5,7 +5,7 @@
 #include <optional>
 #include <span>
 #include <vector>
-#include "game/model/strategy_campaign.h"
+#include "game/model/village_roster.h"
 
 class Player;
 class TileModel;
@@ -16,6 +16,10 @@ public:
     static constexpr int enemyMaxHealth = 5;
     static constexpr int playerMaxHealth = 5;
     static constexpr float strikeRange = 34.0f;
+    static constexpr float towerRange = 125.0f;
+    static constexpr float stompDuration = 2.4f;
+    // The leading sole first touches the ground at frame 24 of the authored clip.
+    static constexpr float stompContact = 1670.0f / 4910.0f;
 
     struct Fighter {
         SDL_FPoint home{}, position{};
@@ -30,11 +34,15 @@ public:
         float buildingHalfWidth = 0;
         std::optional<std::size_t> victim = std::nullopt;
         int attackVariant = -1;
+        TroopLook look = TroopLook::Standard;
+        int base = 1;
 
         bool isBuilding() const { return buildingHalfWidth > 0; }
+        bool isGolem() const { return look == TroopLook::Brummfels; }
         int maxHealth() const {
             constexpr std::array buildingHealth{10, 7, 6, 8};
             if (isBuilding()) return buildingHealth[kind];
+            if (isGolem()) return 10;
             return kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
         }
     };
@@ -48,16 +56,24 @@ public:
     bool spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind = StrategyCampaign::Guard);
 
     void setPlayerSpawn(SDL_FPoint start) { playerSpawn = start; }
-    void addFighter(SDL_FPoint position, StrategyCampaign::Kind kind) {
+    void addFighter(SDL_FPoint position, StrategyCampaign::Kind kind,
+                    TroopLook look = TroopLook::Standard, int base = 1) {
         enemies.push_back({position,position,kind});
+        enemies.back().look = look;
+        enemies.back().base = base;
         enemies.back().health = enemies.back().maxHealth();
     }
-    void addBuilding(SDL_FPoint position, StrategyCampaign::Kind kind, float halfWidth) {
-        addFighter(position, kind);
+    void addBuilding(SDL_FPoint position, StrategyCampaign::Kind kind, float halfWidth, int base = 1) {
+        addFighter(position, kind, TroopLook::Standard, base);
         auto& building = enemies.back();
         building.buildingHalfWidth = halfWidth;
         building.health = building.maxHealth();
     }
+    void addFriendlyTower(SDL_FPoint position) {
+        friendlyTower = Fighter{position,position,StrategyCampaign::Tower};
+        friendlyTower->base = 0;
+    }
+    void revive(std::size_t fighterIndex);
     [[nodiscard]] const std::vector<Fighter>& fighters() const { return enemies; }
     [[nodiscard]] bool alive() const {
         return std::any_of(enemies.begin(),enemies.end(),[](const Fighter& e){return e.health>0;});
@@ -89,6 +105,7 @@ public:
 
     void renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                            float zoom, float ox, float oy) const;
+    void renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const;
     void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, float zoom, float ox, float oy) const;
 
     static void healthBar(SDL_Renderer* renderer, float x, float bottom, float zoom, int health, int max, SDL_Color color);
@@ -110,6 +127,8 @@ private:
     }
     SDL_FPoint playerSpawn{};
     std::vector<Fighter> enemies;
+    std::optional<Fighter> friendlyTower;
+    static constexpr float towerFlight = 0.3f;
     int playerHealth = playerMaxHealth;
     float attackTime = 0, playerHitCooldown = 0;
     Attack attack = Attack::Slash;
@@ -117,6 +136,9 @@ private:
     std::optional<std::size_t> target;
 
     void performStrike(TileModel& terrain, Player& player, SDL_FPoint foot);
+    static void returnToPost(Fighter& fighter);
+    bool updateTower(Fighter& tower, float elapsed, SDL_FPoint hero, bool heroAvailable,
+                     std::span<const Defender> allies);
 
     static std::optional<std::size_t> chooseVictim(const Fighter& enemy, SDL_FPoint hero,
                                                    bool heroAvailable, std::span<const Defender> allies);

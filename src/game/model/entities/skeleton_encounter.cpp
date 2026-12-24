@@ -43,7 +43,7 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
         const auto p = enemy.position;
         const float base = p.y - terrain.getElevationAtWorld(p.x,p.y);
         if (enemy.isBuilding() && !atlas) continue;
-        auto box = atlas ? atlas->spriteBounds(enemy.kind, true, {p.x,base}, 2.0f)
+        auto box = atlas ? atlas->spriteBounds(enemy.kind, true, {p.x,base}, 2.0f,enemy.look)
                          : SDL_FRect{p.x-24,base-56,48,60};
         if (!enemy.isBuilding()) {
             box.x -= 3;
@@ -71,12 +71,29 @@ SDL_FPoint SkeletonEncounter::approach(std::size_t index, SDL_FPoint foot, TileM
 }
 
 void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain) {
+    if (index >= enemies.size() || enemies[index].health <= 0) return;
     auto& enemy = enemies[index];
     enemy.health = std::max(0,enemy.health-damage);
     enemy.hitFlash = 0.2f;
     if (enemy.health != 0) return;
     if (target == index) target.reset();
+    if (friendlyTower && friendlyTower->victim == index) friendlyTower->victim.reset();
     if (enemy.isBuilding()) terrain.removeStructureFootprint(enemy.position);
+}
+
+void SkeletonEncounter::returnToPost(Fighter& fighter) {
+    const auto look = fighter.look;
+    const int base = fighter.base;
+    fighter = {fighter.home,fighter.home,fighter.kind};
+    fighter.look = look;
+    fighter.base = base;
+    fighter.health = fighter.maxHealth();
+}
+
+void SkeletonEncounter::revive(std::size_t fighterIndex) {
+    if (fighterIndex >= enemies.size()) return;
+    auto& fighter = enemies[fighterIndex];
+    if (fighter.health <= 0 && !fighter.isBuilding()) returnToPost(fighter);
 }
 
 SDL_FPoint SkeletonEncounter::movementWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint goal, bool allowWater) {
@@ -96,7 +113,7 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
                                                            bool heroAvailable, std::span<const Defender> allies) {
     const auto available = [&](std::size_t index) {
         if (index == 0) return heroAvailable ||
-            (enemy.kind == StrategyCampaign::DarkMarshal && enemy.windup > 0 && enemy.victim == 0);
+            ((enemy.kind == StrategyCampaign::DarkMarshal || enemy.isGolem()) && enemy.windup > 0 && enemy.victim == 0);
         return index <= allies.size() && allies[index - 1].health > 0;
     };
     const auto position = [&](std::size_t index) { return index == 0 ? hero : allies[index - 1].position; };
@@ -122,6 +139,48 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
     return closest;
 }
 
+bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint hero, bool heroAvailable,
+                                    std::span<const Defender> allies) {
+    // A home tower selects enemy indices. Hostile towers use 0 for the hero, then 1-based ally slots.
+    const bool friendly = tower.base == 0;
+    const auto available = [&](std::size_t index) {
+        if (friendly) return index < enemies.size() && enemies[index].health > 0 && !enemies[index].isBuilding();
+        return index == 0 ? heroAvailable : index <= allies.size() && allies[index-1].health > 0;
+    };
+    const auto position = [&](std::size_t index) {
+        if (friendly) return enemies[index].position;
+        return index == 0 ? hero : allies[index-1].position;
+    };
+    tower.cooldown = std::max(0.0f,tower.cooldown-elapsed);
+    if (tower.shotTime > 0) {
+        tower.shotTime = std::max(0.0f,tower.shotTime-elapsed);
+        if (!tower.victim || !available(*tower.victim)) {
+            tower.victim.reset();
+            return false;
+        }
+        tower.shotTarget = position(*tower.victim);
+        return tower.shotTime == 0 && distance(tower.position,tower.shotTarget) <= towerRange;
+    }
+    if (tower.cooldown > 0) return false;
+    tower.victim.reset();
+    float reach = towerRange;
+    const std::size_t count = friendly ? enemies.size() : allies.size()+1;
+    for (std::size_t i=0; i<count; ++i) {
+        if (!available(i)) continue;
+        const auto candidate = position(i);
+        const float gap = distance(tower.position,candidate);
+        if (gap > reach) continue;
+        reach = gap;
+        tower.victim = i;
+        tower.shotTarget = candidate;
+    }
+    if (tower.victim) {
+        tower.shotTime = towerFlight;
+        tower.cooldown = 1.15f;
+    }
+    return false;
+}
+
 void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, std::span<Defender> allies) {
     const float elapsed = static_cast<float>(std::clamp(dt, 0.0, 0.25));
     const auto foot = player.getFootPosition();
@@ -132,34 +191,42 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     if (!grounded) pendingStrike.reset();
     const bool autoAttack = target && inReach(terrain,foot,enemies[*target],strikeRange);
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
+    if (friendlyTower && updateTower(*friendlyTower,elapsed,foot,grounded,allies))
+        strike(*friendlyTower->victim,1,terrain);
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
         if (enemy.isBuilding()) {
             enemy.hitFlash = std::max(0.0f,enemy.hitFlash-elapsed);
-            continue;
+            if (enemy.kind != StrategyCampaign::Tower || !updateTower(enemy,elapsed,foot,grounded,allies)) continue;
+        } else {
+            enemy.victim = chooseVictim(enemy,foot,!player.isJumping(),allies);
         }
-        enemy.victim = chooseVictim(enemy,foot,!player.isJumping(),allies);
         auto* ally = enemy.victim && *enemy.victim != 0 ? &allies[*enemy.victim - 1] : nullptr;
         const auto destination = ally ? ally->position : foot;
-        const bool canHit = ally ? dry(terrain,destination) : grounded;
-        if (!updateEnemy(enemy,terrain,destination,canHit,enemy.victim.has_value(),elapsed)) continue;
+        const bool canHit = StrategyCampaign::flying(enemy.kind) ? (ally != nullptr || !player.isJumping())
+                                                                 : ally ? dry(terrain,destination) : grounded;
+        if (!enemy.isBuilding() && !updateEnemy(enemy,terrain,destination,canHit,enemy.victim.has_value(),elapsed)) continue;
+        const int damage = enemy.isGolem() ? 2 : 1;
         if (ally) {
             if (ally->hitCooldown == 0) {
-                --ally->health;
+                ally->health = std::max(0,ally->health-damage);
                 ally->hitCooldown = 0.5f;
             }
             continue;
         }
         if (playerHitCooldown > 0) continue;
         playerHitCooldown = 0.5f;
-        if (--playerHealth == 0) {
+        playerHealth -= damage;
+        if (playerHealth <= 0) {
             player.setFootPosition(playerSpawn);
             for (auto& fighter : enemies) {
-                if (fighter.isBuilding()) continue;
-                const auto home = fighter.home;
-                fighter = {home,home,fighter.kind};
-                fighter.health = fighter.maxHealth();
+                if (fighter.health <= 0) continue;
+                if (fighter.isBuilding()) {
+                    fighter.shotTime = 0;
+                    fighter.victim.reset();
+                } else returnToPost(fighter);
             }
+            if (friendlyTower) friendlyTower->shotTime = 0;
             playerHealth = playerMaxHealth;
             attackTime = 0.0f;
             target.reset();
@@ -188,14 +255,18 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         }
         return;
     }
-    const bool swimming = terrain.isWaterAt(enemy.position);
+    const bool swimming = !StrategyCampaign::flying(enemy.kind) && terrain.isWaterAt(enemy.position);
     if (!swimming) CharacterAnimation::renderGroundShadow(renderer, {x, y}, scale);
     const float bob = enemy.hitFlash > 0.0f ? scale : 0;
     using StrategySprites::UnitClip;
     StrategySprites::UnitMotion motion{enemy.heading};
     if (swimming) {
         motion = {enemy.heading, enemy.walking ? UnitClip::Swim : UnitClip::SwimIdle,
-                  std::fmod(enemy.walkTime, 1.0f)};
+                  enemy.isGolem() ? enemy.walkPhase : std::fmod(enemy.walkTime, 1.0f)};
+    } else if (enemy.isGolem() && (enemy.windup > 0 || enemy.strikeAnimation > 0)) {
+        const float phase = enemy.windup > 0 ? stompContact-enemy.windup/stompDuration
+                                            : 1.0f-enemy.strikeAnimation/stompDuration;
+        motion = {enemy.heading,UnitClip::Attack,phase};
     } else if (enemy.windup > 0.0f) {
         motion = {enemy.heading, UnitClip::Attack, 0.5f * (1.0f - enemy.windup / windupDuration(enemy.kind))};
     } else if (enemy.strikeAnimation > 0.0f) {
@@ -206,6 +277,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     }
 
     motion.attackVariant=enemy.attackVariant;
+    motion.look=enemy.look;
     StrategyCampaign::Entity guard;
     guard.kind = enemy.kind;
     guard.enemy = true;
@@ -223,8 +295,32 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         SDL_SetRenderDrawColor(renderer,255,220,142,255);
         SDL_RenderFillRect(renderer,&arrow);
     }
-    const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale);
+    const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale,enemy.look);
     healthBar(renderer, x, bounds.y - 3.0f * zoom, zoom, enemy.health, enemy.maxHealth(), barColor);
+}
+
+void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const {
+    const auto draw = [&](const Fighter& tower) {
+        if (tower.health <= 0 || tower.shotTime <= 0) return;
+        const auto start = tower.position;
+        const auto end = tower.shotTarget;
+        const float phase = 1.0f-tower.shotTime/towerFlight;
+        const float top = start.y-terrain.getElevationAtWorld(start.x,start.y)-54;
+        const float hit = end.y-terrain.getElevationAtWorld(end.x,end.y)-20;
+        const float x = std::round(std::lerp(start.x,end.x,phase)*zoom+ox);
+        const float y = std::round((std::lerp(top,hit,phase)-36*phase*(1-phase))*zoom+oy);
+        const float pixel = std::max(1.0f,std::round(zoom));
+        const SDL_FRect outline{x-3*pixel,y-3*pixel,6*pixel,6*pixel};
+        const SDL_FRect core{x-2*pixel,y-2*pixel,4*pixel,4*pixel};
+        SDL_SetRenderDrawColor(renderer,31,25,39,255);
+        SDL_RenderFillRect(renderer,&outline);
+        if (tower.base == 0) SDL_SetRenderDrawColor(renderer,105,234,255,255);
+        else SDL_SetRenderDrawColor(renderer,255,126,69,255);
+        SDL_RenderFillRect(renderer,&core);
+    };
+    if (friendlyTower) draw(*friendlyTower);
+    for (const auto& enemy : enemies)
+        if (enemy.kind == StrategyCampaign::Tower) draw(enemy);
 }
 
 void SkeletonEncounter::renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
@@ -280,10 +376,23 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     enemy.hitFlash = std::max(0.0f,enemy.hitFlash-elapsed);
     enemy.shotTime = std::max(0.0f,enemy.shotTime-elapsed);
     enemy.strikeAnimation = std::max(0.0f,enemy.strikeAnimation-elapsed);
-    const bool swimming = terrain.isWaterAt(enemy.position);
+    const bool flying = StrategyCampaign::flying(enemy.kind);
+    const bool swimming = !flying && terrain.isWaterAt(enemy.position);
     const float gap = distance(foot,enemy.position);
     const bool marshal = enemy.kind == StrategyCampaign::DarkMarshal;
-    const float range = marshal ? vineRange : enemy.kind == StrategyCampaign::Archer ? 92.0f : strikeRange;
+    const float range = marshal ? vineRange : flying ? 76.0f : enemy.kind == StrategyCampaign::Archer ? 92.0f : strikeRange;
+    if (enemy.isGolem()) {
+        if (enemy.strikeAnimation > 0) return false;
+        if (enemy.windup > 0) {
+            // Finish the committed stomp even if the victim escapes. Carry time past contact into recovery.
+            enemy.windup -= elapsed;
+            if (enemy.windup > 0) return false;
+            enemy.strikeAnimation = stompDuration*(1.0f-stompContact)+enemy.windup;
+            enemy.windup = 0;
+            enemy.cooldown = enemy.strikeAnimation+0.25f;
+            return canPursue && grounded && !swimming && gap <= strikeRange && clearPath(terrain,enemy.position,foot);
+        }
+    }
     // A guard that hits its leash must return home before it can aggro again.
     if (distance(enemy.home,enemy.position) >= 155 || !canPursue || gap >= 170)
         enemy.retreating = true;
@@ -300,18 +409,18 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         enemy.cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
         enemy.strikeAnimation = recoveryDuration(enemy.kind);
         const bool hit = grounded && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius : gap <= range)
-            && clearPath(terrain,enemy.position,foot);
+            && clearPath(terrain,enemy.position,foot,flying);
         if (enemy.kind == StrategyCampaign::Archer) {
             enemy.shotTarget=foot;
             enemy.shotTime=0.18f;
         }
         return hit;
     }
-    if (engaging && grounded && !swimming && gap <= range && clearPath(terrain,enemy.position,foot)) {
+    if (engaging && grounded && !swimming && gap <= range && clearPath(terrain,enemy.position,foot,flying)) {
         enemy.heading = {foot.x - enemy.position.x, foot.y - enemy.position.y};
         if (enemy.cooldown == 0) {
-            enemy.attackVariant=(enemy.attackVariant+1)%(marshal?5:3);
-            enemy.windup = windupDuration(enemy.kind);
+            enemy.attackVariant=enemy.isGolem() ? 0 : (enemy.attackVariant+1)%(marshal?5:3);
+            enemy.windup = enemy.isGolem() ? stompDuration*stompContact : windupDuration(enemy.kind);
             if (marshal) enemy.shotTarget = foot;
         }
         return false;
@@ -320,14 +429,16 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     const auto waypoint = movementWaypoint(terrain,enemy.position,destination,true);
     const float remaining = distance(enemy.position,waypoint);
     if (remaining < 0.1f || enemy.hitFlash > 0) return false;
-    const float step = std::min({remaining,elapsed * (engaging ? 44.0f : 36.0f) * (swimming ? 0.55f : 1.0f),9.0f});
+    const float speed = enemy.isGolem() ? 16.0f : (engaging ? 44.0f : 36.0f);
+    const float step = std::min({remaining,elapsed * speed * (swimming ? 0.55f : 1.0f),9.0f});
     const SDL_FPoint next{std::lerp(enemy.position.x,waypoint.x,step/remaining),
                           std::lerp(enemy.position.y,waypoint.y,step/remaining)};
     if (clearPath(terrain,enemy.position,next,true)) {
         enemy.heading = {next.x - enemy.position.x, next.y - enemy.position.y};
         enemy.position = next;
         enemy.walkTime += elapsed;
-        enemy.walkPhase = std::fmod(enemy.walkPhase + SpriteSequence::unitWalkAdvance(enemy.heading), 1.0f);
+        const float advance = enemy.isGolem() ? step/16.0f : SpriteSequence::unitWalkAdvance(enemy.heading);
+        enemy.walkPhase = std::fmod(enemy.walkPhase + advance, 1.0f);
         enemy.walking = true;
     }
     return false;
@@ -355,7 +466,8 @@ SDL_FPoint SkeletonEncounter::nextDryWaypoint(TileModel& terrain, SDL_FPoint fro
         const auto p = queue[i];
         const auto tileCenter = TileModel::tileToWorld(p.x,p.y);
         const float gap = distance(tileCenter,to);
-        if (!building && gap < best) { best = gap; closest = i; }
+        // A distant building can be outside this search window. Advance to the best reachable edge.
+        if (gap < best) { best = gap; closest = i; }
         if (building ? dry(terrain,tileCenter) && inReach(terrain,tileCenter,*building,strikeRange)
                      : p.x == goal.x && p.y == goal.y) {
             int first = key(p);
