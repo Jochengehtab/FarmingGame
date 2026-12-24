@@ -68,14 +68,27 @@ private:
     SDL_Texture* cliffTexture = nullptr;
     std::array<TerrainArt::Prop,4> props{};
     std::vector<SDL_FRect> clearings;
-    struct WaterTile { int x, y; Biome biome; };
+    // Adjacent water tiles share both their projected corners and currents.
+    // Only UVs and layer opacity change between animation ticks.
+    struct WaterMesh {
+        struct Sample { SDL_FPoint position, world, velocity; float depth; };
+        struct Bank { int a, b; SDL_FPoint center; };
+        std::vector<Sample> samples;
+        std::vector<int> shallow, deep, river;
+        std::vector<Bank> coast, banks;
+        int tileCount = 0;
+    };
+    std::vector<int> waterIndices;
+    void addWater(WaterMesh& mesh, int tx, int ty, bool river, float zoom, float ox, float oy,
+                  int index, int stride);
+    void drawWater(const WaterMesh& mesh, float zoom);
     struct Decoration { SDL_Texture* texture; SDL_FRect bounds; };
     struct Cliff { SDL_Vertex vertices[4]; };
     std::vector<Cliff> cliffs;
 
     struct GroundPatch {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
-        std::vector<WaterTile> water;
+        WaterMesh water;
         std::vector<Decoration> decorations;
         double tick = -1;
         Uint64 used = 0;
@@ -128,7 +141,7 @@ private:
     }
 
     void renderGround(GroundPatch& patch, float zoom, float ox, float oy, int width, int height);
-    void refreshWater(const GroundPatch& patch, float zoom, float ox, float oy);
+    void refreshWater(const GroundPatch& patch, float zoom);
 
     const TerrainArt::GroundVertex& lightingAt(Point corner);
 
@@ -153,8 +166,9 @@ private:
             if (SDL_HasRectIntersectionFloat(&area,&bounds)) return;
         const float size = scale * zoom;
         const float w = std::round(prop->width * size), h = std::round(prop->height * size);
-        const SDL_FRect dst{std::round(foot.x * zoom + ox - w * 0.5f),
-                            std::round((foot.y - height) * zoom + oy - h),w,h};
+        // Use the same tie break on either side of a patch boundary.
+        const SDL_FRect dst{std::floor(foot.x * zoom + ox - w * 0.5f + 0.5f),
+                            std::floor((foot.y - height) * zoom + oy - h + 0.5f),w,h};
         patch.decorations.push_back({prop->texture, dst});
     }
 
@@ -162,111 +176,11 @@ private:
         for (const auto& prop : patch.decorations) SDL_RenderTexture(renderer, prop.texture, nullptr, &prop.bounds);
     }
 
-    bool renderWater(int tx, int ty, Biome biome, double tick, float zoom, float ox, float oy) {
-        using WaterSurface::Style;
-        const auto center = TileModel::tileToWorld(static_cast<float>(tx), static_cast<float>(ty));
-        const bool deep = biome == Biome::DEEP_WATER;
-        const bool river = !deep && model.isRiverTile(tx, ty);
-        auto* texture = waterTextures[static_cast<std::size_t>(river ? Style::River : Style::Shallow)];
-        auto* ocean = waterTextures[static_cast<std::size_t>(Style::Deep)];
-        if (!texture) return false;
-
-        constexpr float patternWidth = WaterSurface::size * WaterSurface::worldPixelSize;
-        const auto offset = [](double pixels) {
-            return static_cast<float>(std::fmod(std::floor(pixels), WaterSurface::size)) / WaterSurface::size;
-        };
-        const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
-        std::array<SDL_FPoint, 4> positions, velocity{};
-        std::array<float, 4> depths{};
-        SDL_Vertex vertices[4];
-        for (std::size_t i = 0; i < corners.size(); ++i) {
-            const auto corner = corners[i];
-            const auto& info = lightingAt(corner);
-            const auto world = info.water;
-            positions[i] = world;
-            depths[i] = info.depth;
-            if (river) velocity[i] = riverVelocityAtVertex(corner);
-            vertices[i].position = {world.x * zoom + ox, world.y * zoom + oy};
-        }
-        // Both depth textures use the same wave coordinates across the shelf.
-        const bool openSea = ocean && !river && std::all_of(depths.begin(), depths.end(), [](float d) { return d == 1; });
-        if (openSea) texture = ocean;
-        auto draw = [&](float age, float opacity) {
-            std::array<SDL_FPoint, 4> source;
-            for (std::size_t i = 0; i < corners.size(); ++i) {
-                const auto world = positions[i];
-                source[i] = river
-                    ? SDL_FPoint{world.x - velocity[i].x * age, world.y - velocity[i].y * age}
-                    : SDL_FPoint{world.x - offset(tick * 0.5) * patternWidth,
-                                 world.y + offset(tick * 0.2) * patternWidth};
-                vertices[i].color = {1, 1, 1, opacity};
-                vertices[i].tex_coord = {source[i].x / patternWidth, source[i].y / patternWidth};
-            }
-            queueQuad(texture, vertices);
-            return source;
-        };
-
-        if (river) {
-            // Two staggered advection intervals hide the reset as each layer
-            // fades out. Shared corner velocities keep the UVs continuous.
-            constexpr float ticksPerCycle = 50.0f;
-            const float phase = static_cast<float>(std::fmod(tick, ticksPerCycle)) / ticksPerCycle;
-            const float otherPhase = phase < 0.5f ? phase + 0.5f : phase - 0.5f;
-            const float blend = std::abs(2.0f * phase - 1.0f);
-            const float duration = ticksPerCycle / 10.0f;
-            const auto first = draw((phase - 0.5f) * duration, 1.0f);
-            const auto second = blend > 0.0f ? draw((otherPhase - 0.5f) * duration, blend) : first;
-            renderBankFoam(tx, ty, center, zoom, ox, oy, vertices, first, 1.0f - blend);
-            renderBankFoam(tx, ty, center, zoom, ox, oy, vertices, second, blend);
-        } else {
-            const auto source = draw(0.0f, 1.0f);
-            if (ocean && !openSea && *std::max_element(depths.begin(), depths.end()) > 0) {
-                for (std::size_t i = 0; i < depths.size(); ++i) vertices[i].color.a = depths[i];
-                queueQuad(ocean, vertices);
-            }
-            renderBankFoam(tx, ty, center, zoom, ox, oy, vertices, source, 1.0f);
-        }
-        return true;
-    }
-
     SDL_FPoint riverVelocityAtVertex(Point corner) {
         const auto key = static_cast<std::uint32_t>(corner.y * (TILE_SIZE + 1) + corner.x);
         auto [entry, inserted] = riverVelocities.try_emplace(key);
         if (inserted) entry->second = model.riverVelocityAtTile(corner.x - 0.5f, corner.y - 0.5f);
         return entry->second;
-    }
-
-    void renderBankFoam(int tx, int ty, SDL_FPoint center, float zoom, float ox, float oy,
-                        const SDL_Vertex (&vertices)[4], const std::array<SDL_FPoint, 4>& source, float opacity) {
-        // The foam strip spans only a few screen pixels in the distant view.
-        opacity *= std::clamp((zoom - 0.16f) / 0.09f, 0.0f, 1.0f);
-        if (!foamTexture || opacity <= 0.0f) return;
-        constexpr float patternWidth = WaterSurface::size * WaterSurface::worldPixelSize;
-        const SDL_FPoint screenCenter{center.x * zoom + ox, center.y * zoom + oy};
-        const std::array<Point, 4> neighbors{{{tx, ty - 1}, {tx + 1, ty}, {tx, ty + 1}, {tx - 1, ty}}};
-        const auto foamU = [&](std::size_t i) {
-            return (source[i].x + source[i].y * 0.45f) / patternWidth;
-        };
-        for (std::size_t edge = 0; edge < neighbors.size(); ++edge) {
-            const auto neighbor = neighbors[edge];
-            // Water continues into the foothills. The map limit is not a bank.
-            if (neighbor.x < 0 || neighbor.y < 0 || neighbor.x >= extent || neighbor.y >= extent ||
-                TileModel::isWaterBiome(model.getBiome(neighbor.x, neighbor.y))) continue;
-            const auto next = (edge + 1) % neighbors.size();
-            auto a = vertices[edge];
-            auto b = vertices[next];
-            a.color = b.color = {1, 1, 1, opacity};
-            a.tex_coord = {foamU(edge), 0};
-            b.tex_coord = {foamU(next), 0};
-            auto inset = [&](SDL_Vertex vertex) {
-                vertex.position.x = std::lerp(vertex.position.x, screenCenter.x, 0.56f);
-                vertex.position.y = std::lerp(vertex.position.y, screenCenter.y, 0.56f);
-                vertex.tex_coord.y = 1;
-                return vertex;
-            };
-            const SDL_Vertex bank[]{a, b, inset(b), inset(a)};
-            queueQuad(foamTexture, bank);
-        }
     }
 
     SDL_Renderer* renderer;

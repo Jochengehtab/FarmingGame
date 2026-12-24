@@ -112,14 +112,14 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             SDL_SetTextureScaleMode(patch.texture.get(), SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(patch.texture.get(), SDL_BLENDMODE_BLEND);
         }
-        if (patch.tick == tick || (patch.tick >= 0 && patch.water.empty())) return true;
+        if (patch.tick == tick || (patch.tick >= 0 && patch.water.tileCount == 0)) return true;
         if (!SDL_SetRenderTarget(renderer, patch.texture.get())) return false;
         if (patch.tick < 0) {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
             SDL_RenderClear(renderer);
-            renderGround(patch, raster, -x*size, -y*size, size, size);
+            renderGround(patch, raster, float(-x*size), float(-y*size), size, size);
         } else {
-            refreshWater(patch, raster, -x*size, -y*size);
+            refreshWater(patch, raster);
         }
         patch.tick = tick;
         return true;
@@ -176,12 +176,12 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     };
 
     auto tl = screenToMap(0, 0);
-    auto tr = screenToMap(screenWidth, 0);
+    auto tr = screenToMap(float(screenWidth), 0);
     // Raised tiles with their flat base below the viewport can still be visible.
     // Include tree crowns rooted just below this patch.
     const float lowerEdge = screenHeight + (TileModel::maxElevation + (cameraZoom > 0.26f ? 32 : 0)) * cameraZoom;
     auto bl = screenToMap(0, lowerEdge);
-    auto br = screenToMap(screenWidth, lowerEdge);
+    auto br = screenToMap(float(screenWidth), lowerEdge);
 
     int minX = static_cast<int>(std::floor(std::min({tl.first, tr.first, bl.first, br.first})));
     int maxX = static_cast<int>(std::ceil(std::max({tl.first, tr.first, bl.first, br.first})));
@@ -203,7 +203,8 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     SDL_TextureAddressMode previousU, previousV;
     SDL_GetRenderTextureAddressMode(renderer, &previousU, &previousV);
     SDL_SetRenderTextureAddressMode(renderer, SDL_TEXTURE_ADDRESS_WRAP, SDL_TEXTURE_ADDRESS_AUTO);
-    const auto tick = std::floor(waterTime * 10.0);
+    const int stride = maxX - minX + 2;
+    waterIndices.clear();
 
     const float leftCenter = -cameraOffsetX * invTileW - 1.0f;
     const float rightCenter = (screenWidth - cameraOffsetX) * invTileW + 1.0f;
@@ -217,9 +218,15 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             g_tilesRendered++;
             const Biome biome = model.getBiome(tx, ty);
             const bool water = TileModel::isWaterBiome(biome);
-            if (water && renderWater(tx, ty, biome, tick, cameraZoom, cameraOffsetX, cameraOffsetY)) {
-                patch.water.push_back({tx, ty, biome});
-                continue;
+            if (water) {
+                const bool river = biome != Biome::DEEP_WATER && model.isRiverTile(tx, ty);
+                const auto style = river ? WaterSurface::Style::River : WaterSurface::Style::Shallow;
+                if (waterTextures[static_cast<std::size_t>(style)]) {
+                    if (waterIndices.empty()) waterIndices.assign(stride * (maxY-minY+2), -1);
+                    addWater(patch.water, tx, ty, river, cameraZoom, cameraOffsetX, cameraOffsetY,
+                             (ty-minY)*stride + tx-minX, stride);
+                    continue;
+                }
             }
             const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
             constexpr float materialWidth = WaterSurface::size * WaterSurface::worldPixelSize;
@@ -269,21 +276,125 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     }
     for (const auto& cliff : cliffs) queueQuad(cliffTexture, cliff.vertices, true);
     flushGeometry();
+    drawWater(patch.water, cameraZoom);
     SDL_SetRenderDrawBlendMode(renderer, previousBlend);
     SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
     drawDecorations(patch);
 }
 
-void TileRenderer::refreshWater(const GroundPatch& patch, float zoom, float ox, float oy) {
+void TileRenderer::refreshWater(const GroundPatch& patch, float zoom) {
     SDL_TextureAddressMode previousU, previousV;
     SDL_GetRenderTextureAddressMode(renderer, &previousU, &previousV);
     SDL_SetRenderTextureAddressMode(renderer, SDL_TEXTURE_ADDRESS_WRAP, SDL_TEXTURE_ADDRESS_AUTO);
-    const auto tick = std::floor(waterTime * 10.0);
-    for (const auto& tile : patch.water) {
-        ++g_tilesRendered;
-        renderWater(tile.x, tile.y, tile.biome, tick, zoom, ox, oy);
-    }
-    flushGeometry();
+    g_tilesRendered += patch.water.tileCount;
+    drawWater(patch.water, zoom);
     SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
     drawDecorations(patch);
+}
+
+void TileRenderer::addWater(WaterMesh& mesh, int tx, int ty, bool river, float zoom, float ox, float oy,
+                            int index, int stride) {
+    const Point corners[]{{tx, ty}, {tx+1, ty}, {tx+1, ty+1}, {tx, ty+1}};
+    const int slots[]{index, index+1, index+stride+1, index+stride};
+    int ids[4];
+    bool shallow = false, deep = false;
+    for (int i = 0; i < 4; ++i) {
+        auto& id = waterIndices[slots[i]];
+        if (id < 0) {
+            const auto& info = lightingAt(corners[i]);
+            const auto p = info.water;
+            id = static_cast<int>(mesh.samples.size());
+            mesh.samples.push_back({{p.x*zoom+ox,p.y*zoom+oy},p,{},info.depth});
+        }
+        auto& sample = mesh.samples[id];
+        if (river && sample.velocity.x == 0 && sample.velocity.y == 0)
+            sample.velocity = riverVelocityAtVertex(corners[i]);
+        shallow |= sample.depth < 1;
+        deep |= sample.depth > 0;
+        ids[i] = id;
+    }
+    const auto append = [&](std::vector<int>& indices) {
+        for (int i : {0,1,2,0,2,3}) indices.push_back(ids[i]);
+    };
+    if (river) append(mesh.river);
+    else {
+        if (shallow || !waterTextures[static_cast<std::size_t>(WaterSurface::Style::Deep)]) append(mesh.shallow);
+        if (deep) append(mesh.deep);
+    }
+    ++mesh.tileCount;
+
+    if (!foamTexture || zoom <= 0.16f) return;
+    const auto center = TileModel::tileToWorld(float(tx), float(ty));
+    const Point neighbors[]{{tx,ty-1}, {tx+1,ty}, {tx,ty+1}, {tx-1,ty}};
+    for (int i = 0; i < 4; ++i) {
+        const auto p = neighbors[i];
+        if (p.x < 0 || p.y < 0 || p.x >= extent || p.y >= extent ||
+            TileModel::isWaterBiome(model.getBiome(p.x,p.y))) continue;
+        auto& banks = river ? mesh.banks : mesh.coast;
+        banks.push_back({ids[i],ids[(i+1)%4],{center.x*zoom+ox,center.y*zoom+oy}});
+    }
+}
+
+void TileRenderer::drawWater(const WaterMesh& mesh, float zoom) {
+    using WaterSurface::Style;
+    if (!mesh.tileCount) return;
+    constexpr float patternWidth = WaterSurface::size * WaterSurface::worldPixelSize;
+    const double tick = std::floor(waterTime * 10.0);
+    const auto offset = [](double pixels) {
+        return float(std::fmod(std::floor(pixels), WaterSurface::size)) * WaterSurface::worldPixelSize;
+    };
+    const SDL_FPoint drift{offset(tick*0.5), -offset(tick*0.2)};
+    const auto uv = [&](int id, bool river, float age) {
+        const auto& s = mesh.samples[id];
+        const float dx = river ? s.velocity.x*age : drift.x;
+        const float dy = river ? s.velocity.y*age : drift.y;
+        return SDL_FPoint{(s.world.x-dx)/patternWidth, (s.world.y-dy)/patternWidth};
+    };
+    const auto layer = [&](Style style, const std::vector<int>& indices, float age, float opacity) {
+        auto* texture = waterTextures[static_cast<std::size_t>(style)];
+        if (!texture || indices.empty() || opacity <= 0) return;
+        const int count = static_cast<int>(mesh.samples.size());
+        batchVertices.resize(count);
+        for (int i = 0; i < count; ++i) {
+            const auto& sample = mesh.samples[i];
+            const float alpha = style == Style::Deep ? sample.depth : opacity;
+            batchVertices[i] = {sample.position,{1,1,1,alpha},uv(i,style == Style::River,age)};
+        }
+        SDL_RenderGeometry(renderer, texture, batchVertices.data(), count, indices.data(), static_cast<int>(indices.size()));
+        batchVertices.clear();
+    };
+    const auto foam = [&](const std::vector<WaterMesh::Bank>& edges, bool river, float age, float opacity) {
+        opacity *= std::clamp((zoom-0.16f)/0.09f, 0.0f, 1.0f);
+        if (edges.empty() || opacity <= 0) return;
+        const auto edgeVertex = [&](int id) {
+            const auto p = uv(id, river, age);
+            return SDL_Vertex{mesh.samples[id].position,{1,1,1,opacity},{p.x+p.y*0.45f,0}};
+        };
+        for (const auto& edge : edges) {
+            const auto inset = [&](SDL_Vertex v) {
+                v.position.x = std::lerp(v.position.x, edge.center.x, 0.56f);
+                v.position.y = std::lerp(v.position.y, edge.center.y, 0.56f);
+                v.tex_coord.y = 1;
+                return v;
+            };
+            const auto a = edgeVertex(edge.a), b = edgeVertex(edge.b);
+            const SDL_Vertex bank[]{a,b,inset(b),inset(a)};
+            queueQuad(foamTexture, bank);
+        }
+    };
+    layer(Style::Shallow, mesh.shallow, 0, 1);
+    layer(Style::Deep, mesh.deep, 0, 1);
+    // Stagger the two advection intervals so a layer resets while invisible.
+    constexpr float cycle = 50;
+    const float phase = float(std::fmod(tick,cycle)) / cycle;
+    const float first = (phase-0.5f)*(cycle/10);
+    const float other = phase < 0.5f ? phase+0.5f : phase-0.5f;
+    const float second = (other-0.5f)*(cycle/10);
+    const float blend = std::abs(2*phase-1);
+    layer(Style::River, mesh.river, first, 1);
+    layer(Style::River, mesh.river, second, blend);
+    foam(mesh.coast, false, 0, 1);
+    foam(mesh.banks, true, first, 1-blend);
+    foam(mesh.banks, true, second, blend);
+    flushGeometry();
 }
