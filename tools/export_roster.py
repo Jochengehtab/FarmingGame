@@ -4,7 +4,6 @@ import argparse
 from itertools import accumulate
 from pathlib import Path
 
-import draw_hero_growth as growth
 from export_pack_graphics import ASSETS, DIRECTIONS, GESTURES, ROLES, ROOT, extract, mcp_layer, packed, read_json, read_png, rgba_png, sheet_frames
 
 HEADER = ROOT / "src/engine/view/roster_timing.h"
@@ -105,31 +104,6 @@ def marshal_spells(dawn, catalog, shots):
     return actors
 
 
-def flower_growth(land, water):
-    """Align the game's existing animated plants to the approved flower hero cells."""
-    frames = [None] * (113 * growth.PHASES)
-    palette = dict(growth.ORGANIC)
-    palette["_"] = (0, 0, 0, 0)
-    for profile, atlas, size, columns, start in (("land", land, 64, 13, 0), ("swim", water, 32, 7, 78)):
-        for row, column in ((r, c) for r in range(6 if profile == "land" else 5) for c in range(columns)):
-            if row == 5 and column < 7:
-                continue
-            cell = extract(atlas, column*size, row*size, size, size)
-            pixels = [bytes(line[x:x+4]) if line[x+3] else "_" for line in cell for x in range(0, len(line), 4)]
-            palette.update({key: key for key in set(pixels) if key != "_"})
-            for phase in range(growth.PHASES):
-                # Grow only behind the compact rose. Her face and hands stay legible.
-                pose = growth.frame(pixels, palette, pixels, profile, row, column, phase)
-                index = (start + row*columns + column)*growth.PHASES + phase
-                frames[index] = [b"".join(bytes(palette[p]) for p in line) for line in pose]
-                if profile == "land" and column == 0:
-                    # Slots 65..69 are unused by the spin. Keep just the plants for gestures and attacks.
-                    frames[(65+row)*growth.PHASES+phase] = [
-                        b"".join(bytes(4) if isinstance(p, bytes) else bytes(palette[p]) for p in line)
-                        for line in pose]
-    return packed(frames, growth.WIDTH, growth.HEIGHT, growth.COLUMNS)
-
-
 def flower_hits(root):
     # The side view leaves both impacts completely clear of the player. Keep them
     # at their original pixel scale so they can be positioned on a live target.
@@ -158,7 +132,7 @@ def movement(root, check):
     if (land[:2], camp[:2], water[:2]) != ((832, 384), (1664, 1536), (224, 1440)):
         raise ValueError("Unexpected movement atlas layout")
     for name, data in (("flower", rgba_png(land[2])), ("camp", rgba_png(camp[2])), ("petals", flower_hits(root)),
-                       ("swim", rgba_png(water[2])), ("growth", flower_growth(land, water))):
+                       ("swim", rgba_png(water[2]))):
         asset = ASSETS / f"roster_{name}.png"
         if check:
             if read_png(asset) != read_png(data):
