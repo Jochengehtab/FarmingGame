@@ -96,6 +96,16 @@ public:
         return length > 0 ? SDL_FPoint{dx / length, dy / length} : SDL_FPoint{0, 0};
     }
 
+    // The renderer also samples the unbounded height field just off the coast.
+    // These are logical map cells, not selectable world coordinates.
+    [[nodiscard]] double terrainHeight(int gx, int gy) const {
+        const double nx = static_cast<double>(gx) / gridWidth;
+        const double ny = static_cast<double>(gy) / gridHeight;
+        const double height = perlin.normalizedOctave2D_01(nx * frequency, ny * frequency, octaves, persistence);
+        if constexpr (gammaOffset != 1.0) return std::pow(std::clamp(height, 0.0, 1.0), gammaOffset);
+        return height;
+    }
+
 private:
     static constexpr int gridWidth = MAP_WIDTH / PIXEL_SIZE;
     static constexpr int gridHeight = MAP_HEIGHT / PIXEL_SIZE;
@@ -113,17 +123,7 @@ private:
         constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;
         for (int gy = 0; gy < gridH; ++gy) {
             for (int gx = 0; gx < gridW; ++gx) {
-                const double nx = static_cast<double>(gx) / static_cast<double>(gridW);
-                const double ny = static_cast<double>(gy) / static_cast<double>(gridH);
-
-                // Height in [0..1] using octave noise
-                double height = perlin.normalizedOctave2D_01(nx * frequency, ny * frequency, octaves, persistence);
-
-                // Optional contrast curve
-                if constexpr (gammaOffset != 1.0) {
-                    height = std::pow(std::clamp(height, 0.0, 1.0), gammaOffset);
-                }
-
+                const double height = terrainHeight(gx, gy);
                 SDL_Color pixelColor;
 
                 // Water

@@ -24,6 +24,53 @@ static std::vector<uint32_t> copyFrame(const SDL_Surface* surface) {
     return result;
 }
 
+static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Surface* surface) {
+    const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
+    const auto snapshot = [&](float zoom, float x, float y) {
+        SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
+        SDL_RenderClear(renderer);
+        view.render(zoom, x, y);
+        SDL_RenderPresent(renderer);
+        auto pixels = copyFrame(surface);
+        check(std::find(pixels.begin(), pixels.end(), empty) == pixels.end(),
+              "The ocean covers the entire output without gaps between tiles");
+        return pixels;
+    };
+
+    // The map occupies the middle half of the viewport, with sea on all sides.
+    const auto before = snapshot(0.25f, 240, 135);
+    check(snapshot(0.25f, 240, 135) == before, "Ocean animation waits for the simulation clock");
+    view.update(0.7);
+    const auto after = snapshot(0.25f, 240, 135);
+    std::array<int, 4> changes{};
+    for (int y = 0; y < surface->h; ++y) for (int x = 0; x < surface->w; ++x) {
+        const int i = y * surface->w + x;
+        if (before[i] == after[i]) continue;
+        changes[0] += x < 128;
+        changes[1] += x >= surface->w - 128;
+        changes[2] += y < 72;
+        changes[3] += y >= surface->h - 72;
+    }
+    for (int count : changes) check(count > 1000, "Waves animate beyond every map edge");
+
+    // Outside the map, a camera pan must move complete world-aligned pixel blocks.
+    const auto sea = snapshot(1, 1500, 1000);
+    constexpr int pan = 7;
+    const auto shifted = snapshot(1, 1500 + pan, 1000);
+    for (int y = 0; y < surface->h; ++y) {
+        const int row = y * surface->w;
+        check(std::equal(sea.begin() + row, sea.begin() + row + surface->w - pan, shifted.begin() + row + pan),
+              "Panning moves the open sea with the world");
+        for (int x = 0; x < surface->w; ++x)
+            check(sea[row+x] == sea[(y / PIXEL_SIZE * PIXEL_SIZE) * surface->w + x / PIXEL_SIZE * PIXEL_SIZE],
+                  "Offshore waves use the same pixel size as the map");
+    }
+    for (float zoom : {0.1f, 0.173f, 0.45f, 0.87f, 1.3f, 12.5f}) {
+        snapshot(zoom, -2484.75f * zoom, -1941.4f * zoom);
+        snapshot(zoom, 1831.6f, 1237.9f);
+    }
+}
+
 static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
     // Use real river terrain for one view and a controlled deep-water coast
     // for the other, keeping both fixtures inside the playable map.
@@ -290,12 +337,17 @@ int main() {
             return ticks != 0 && ticks != *active;
         }), "Separate lakes animate on different ticks");
 
+        checkOuterOcean(view, renderer, surface);
         check(world.getPixels() == terrain && !world.isDirty(), "Water animation never changes terrain colors or selection seeds");
         world.selectTile(river.x, river.y);
         const auto selection = world.getSelection();
         check(WorldModel::packColor(selection.selectionColor.r, selection.selectionColor.g,
               selection.selectionColor.b, selection.selectionColor.a) == terrain[idx(selection.x, selection.y)],
               "GO INTO still uses the unanimated underlying map color");
+        world.selectTile(-PIXEL_SIZE, 0);
+        world.selectTile(MAP_WIDTH, MAP_HEIGHT);
+        check(world.getSelection().x == selection.x && world.getSelection().y == selection.y,
+              "The decorative ocean cannot replace the selected world");
     }
     checkPlayableWater(renderer, surface);
     checkRiverTextureDirection(renderer, surface);
