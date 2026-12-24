@@ -254,6 +254,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/roster_tests.cpp
             tests/base_layout_tests.cpp
             tests/ally_attack_tests.cpp
+            tests/friendly_interaction_tests.cpp
             tests/attack_art_tests.cpp
             tests/village_combat_tests.cpp
             tests/village_economy_tests.cpp

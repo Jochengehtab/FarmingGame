@@ -16,6 +16,7 @@ void checkBaseLayout();
 void checkVillageCombat(SDL_Renderer* renderer);
 void checkAllyAttacks();
 void checkAttackArt(SDL_Renderer* renderer);
+void checkFriendlyInteractions();
 
 using Campaign = StrategyCampaign;
 using StrategySprites::UnitClip;
@@ -698,6 +699,7 @@ int main(int argc, char** argv) {
     checkVillageEconomy();
     checkFlowerAttacks(renderer,surface,argc>1 ? argv[1] : nullptr);
     checkAllyAttacks();
+    checkFriendlyInteractions();
     checkAttackArt(renderer);
     checkVillageCombat(renderer);
     checkReplacements();
