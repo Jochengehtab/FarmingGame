@@ -21,8 +21,7 @@ def main():
         with raw.open("rb") as stream:
             reference = stream.read(FRAME_BYTES)
             # Width + two overscan pixels is 650, so the first horizontal
-            # camera offset is integral. Stay on the trees to the right of
-            # Maisglut's wings for the entire 78-pixel camp pan.
+            # camera offset is integral. This patch is outside the combat area.
             for frame in range(1, FRAMES):
                 progress = frame / (FRAMES - 1)
                 shift = (WIDTH + 2) * 0.12 * progress ** 2 * (3 - 2 * progress)
@@ -32,7 +31,7 @@ def main():
                 actual = stream.read(FRAME_BYTES)
                 total_error = samples = 0
                 for y in range(12, 94, 4):
-                    for x in range(518, 638, 2):
+                    for x in range(430, 550, 2):
                         source = y * ROW_BYTES + (x - whole) * 4
                         target = y * ROW_BYTES + x * 4
                         for channel in range(3):

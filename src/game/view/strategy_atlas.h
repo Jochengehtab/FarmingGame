@@ -23,7 +23,7 @@ struct UnitMotion {
 
 class Atlas {
 public:
-    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1);
+    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1, const Selection& selection = {});
 
     Atlas(const Atlas&) = delete;
     Atlas& operator=(const Atlas&) = delete;
@@ -41,13 +41,11 @@ public:
 
 private:
     const int onlyKind;
+    const int artwork;
+    std::array<FigureAnimations::Texture, StrategyCampaign::Dragonfly+1> troopTextures;
     FigureAnimations::Library gestures;
     ElectricBee beeArt;
-    std::array<FigureAnimations::Texture, StrategyCampaign::Brummfels-StrategyCampaign::Bee+1> roster;
     SDL_Texture* dragonfly = nullptr;
-    SDL_Texture* scout = nullptr;
-    SDL_Texture* scoutSide = nullptr;
-    SDL_Texture* scoutAttack = nullptr;
     float idleClock = 0;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;

@@ -4,7 +4,8 @@ import argparse
 from itertools import accumulate
 from pathlib import Path
 
-from export_pack_graphics import ASSETS, DIRECTIONS, GESTURES, ROLES, ROOT, packed, read_json, read_png, sheet_frames
+import draw_hero_growth as growth
+from export_pack_graphics import ASSETS, DIRECTIONS, GESTURES, ROLES, ROOT, extract, packed, read_json, read_png, rgba_png, sheet_frames
 
 HEADER = ROOT / "src/engine/view/roster_timing.h"
 MOTIONS = ("idle", "idle2", "idle3", "idle4", "idle5", "attack", "attack2", "attack3", "move", "move2")
@@ -47,7 +48,45 @@ def bank(name, sources):
     return packed([rows], width, len(rows), 1), clips
 
 
+def flower_growth(land, water):
+    """Align the game's existing animated plants to the approved flower hero cells."""
+    frames = [None] * (113 * growth.PHASES)
+    palette = dict(growth.ORGANIC)
+    palette["_"] = (0, 0, 0, 0)
+    for profile, atlas, size, columns, start in (("land", land, 64, 13, 0), ("swim", water, 32, 7, 78)):
+        mask = ["_"] * (size*size)
+        for row, column in ((r, c) for r in range(6 if profile == "land" else 5) for c in range(columns)):
+            if row == 5 and column < 7:
+                continue
+            cell = extract(atlas, column*size, row*size, size, size)
+            pixels = [bytes(line[x:x+4]) if line[x+3] else "_" for line in cell for x in range(0, len(line), 4)]
+            palette.update({key: key for key in set(pixels) if key != "_"})
+            for phase in range(growth.PHASES):
+                pose = growth.frame(pixels, palette, mask, profile, row, column, phase)
+                index = (start + row*columns + column)*growth.PHASES + phase
+                frames[index] = [b"".join(bytes(palette[p]) for p in line) for line in pose]
+    return packed(frames, growth.WIDTH, growth.HEIGHT, growth.COLUMNS)
+
+
+def movement(dawn, check):
+    original = dawn / "assets"
+    land = read_png(original / "hero_sprites.png")
+    camp = read_png(original / "camp_unit_sprites.png")
+    water = read_png(original / "swim_sprites.png")
+    if (land[:2], camp[:2], water[:2]) != ((832, 384), (1664, 1536), (224, 1440)):
+        raise ValueError("Unexpected movement atlas layout")
+    for name, data in (("flower", rgba_png(land[2])), ("camp", rgba_png(camp[2])),
+                       ("swim", rgba_png(water[2])), ("growth", flower_growth(land, water))):
+        asset = ASSETS / f"roster_{name}.png"
+        if check:
+            if read_png(asset) != read_png(data):
+                raise ValueError(f"Out of date: {asset}")
+        else:
+            asset.write_bytes(data)
+
+
 def export(root, stomp, check):
+    movement(root / "morgenrot", check)
     timelines = {}
     declarations = []
 

@@ -51,7 +51,7 @@ inline void pixelLine(SDL_Renderer* renderer, SDL_FPoint a, SDL_FPoint b, float 
     }
 }
 
-// Each slot owns one sheet. Load it on first use so other squads cost no texture memory.
+// Each slot owns one sheet. Load its texture on first use.
 class Texture {
 public:
     template<std::size_t N>

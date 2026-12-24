@@ -179,10 +179,6 @@ file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*.png")
 set(GAME_ASSETS
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/camp_buildings.png"
-        "${ASSETS_DIR}/hero_sprites.png"
-        "${ASSETS_DIR}/hero_growth.png"
-        "${ASSETS_DIR}/camp_unit_sprites.png"
-        "${ASSETS_DIR}/swim_sprites.png"
         "${ASSETS_DIR}/marshal_cracks.png"
         "${ASSETS_DIR}/marshal_swim_cracks.png"
         "${ASSETS_DIR}/marshal_vines.png"
@@ -191,9 +187,6 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/dragonfly_sprites.png"
         "${ASSETS_DIR}/dragonfly_laser.png"
         "${ASSETS_DIR}/dragonfly_clips.json"
-        "${ASSETS_DIR}/character_animation.png"
-        "${ASSETS_DIR}/scout_combat.png"
-        "${ASSETS_DIR}/scout_side_idle.png"
 )
 
 if(APPLE)

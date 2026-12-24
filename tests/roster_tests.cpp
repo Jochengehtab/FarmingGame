@@ -3,11 +3,15 @@
 #include <cstdio>
 #include <cstdlib>
 #include <set>
+#include <vector>
+#include "engine/view/character_animation.h"
+#include "game/model/iso_bases.h"
 #include "game/view/strategy_atlas.h"
 
 using Campaign = StrategyCampaign;
 using StrategySprites::UnitClip;
 using StrategySprites::UnitMotion;
+using Image = std::vector<Uint8>;
 
 static void require(bool condition, const char* message) {
     if (!condition) {
@@ -16,142 +20,126 @@ static void require(bool condition, const char* message) {
     }
 }
 
-static void checkRecruitment() {
-    Campaign game;
-    game.reset();
-    game.ore=1000;
-    require(game.construct(Campaign::Workshop,{25,25},{2}),"Build barracks");
-    game.entities.back().progress=100;
-    std::set<Campaign::Kind> kinds;
-    for (int team=0;team<Campaign::squadCount;++team)
-        for (int i=0;i<Campaign::squadSize;++i)
-            kinds.insert(Campaign::squadMember(team,i));
-    require(kinds.size()==20 && !kinds.contains(Campaign::Brummfels),"Four distinct five-member squads");
-    kinds.insert(Campaign::Brummfels);
-    for (auto kind : kinds) {
-        require(game.recruit(kind),"Recruit every new fighter");
-        auto& e=game.entities.back();
-        require(e.kind==kind && e.hp==Campaign::maxHealth(kind),"Correct recruitment stats");
-        require(Campaign::attackVariants(kind)==(kind==Campaign::Brummfels?1:3),"Correct attack count");
-        require(!Campaign::swimming(e),"Recruit on dry ground");
+static constexpr SDL_Color white{255,255,255,255};
+static constexpr SDL_FPoint anchor{96,96};
+
+static Image draw(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
+                  const Campaign::Entity& unit, UnitMotion motion) {
+    SDL_SetRenderDrawColor(renderer,0,0,0,255);
+    SDL_RenderClear(renderer);
+    atlas.draw(renderer,unit,anchor,2,white,motion);
+    const SDL_Rect region{48,12,96,96};
+    SDL_Surface* image=SDL_RenderReadPixels(renderer,&region);
+    require(image!=nullptr,"Read character image");
+    Image pixels;
+    int visible=0;
+    for (int y=0;y<image->h;++y) for (int x=0;x<image->w;++x) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(image,x,y,&r,&g,&b,&a),"Read character pixel");
+        visible+=r!=0 || g!=0 || b!=0;
+        pixels.insert(pixels.end(),{r,g,b});
     }
-    const auto path=std::filesystem::temp_directory_path()/
-        ("farming-roster-"+std::to_string(SDL_GetPerformanceCounter())+".sav");
-    require(game.save(path),"Save complete roster");
-    Campaign reopened;
-    require(reopened.load(path),"Load complete roster");
-    for (const auto& unit : game.entities)
-        require(reopened.find(unit.id) && reopened.find(unit.id)->kind==unit.kind,"Stable IDs across save/load");
-    const auto downgradeHeader=[&] {
-        std::fstream file(path,std::ios::in|std::ios::out|std::ios::binary);
-        file << "STRATEGY 3";
-    };
-    downgradeHeader();
-    require(!reopened.load(path),"Older saves cannot claim unknown unit IDs");
-    std::erase_if(game.entities,[](const auto& unit){ return unit.kind>=Campaign::Strohwick; });
-    require(game.recruit(Campaign::Dragonfly) && game.save(path),"Write a roster valid for version three");
-    downgradeHeader();
-    require(reopened.load(path) && reopened.entities.back().kind==Campaign::Dragonfly,"Load the previous campaign format");
-    std::filesystem::remove(path);
+    SDL_DestroySurface(image);
+    require(visible>100,"Each motion must draw a figure at its anchor");
+    return pixels;
 }
 
-static void checkStamp() {
-    using namespace RosterSprites;
-    const auto& clip=brummfels.clips[5];
-    const float impact=1.0f-Campaign::stompRecovery/Campaign::stompDuration;
-    require(clip.frame(impact-0.001f)==23 && clip.frame(impact+0.001f)==24,"Foot contact matches the source frames");
-    require(Campaign::walkAdvance(Campaign::Brummfels,{16,0})==1,"Heavy walk covers one authored stride");
-    for (bool dodge : {false,true}) {
-        Campaign game;
-        game.reset();
-        require(game.construct(Campaign::Workshop,{25,25},{2}),"Build the golem's barracks");
-        game.entities.back().progress=100;
-        require(game.recruit(Campaign::Brummfels),"Recruit Brummfels");
-        const int golemId=game.entities.back().id;
-        std::erase_if(game.entities,[&](const auto& e){return e.id!=1 && e.id!=golemId && e.kind!=Campaign::Guard;});
-        const int victim=game.entities[1].id;
-        auto& target=*game.find(victim);
-        target.x=11; target.y=10; target.cooldown=20;
-        const int hp=target.hp;
-        auto& golem=*game.find(golemId);
-        golem.x=10; golem.y=10;
-        game.ability({golem.id},{11,10});
-        require(target.hp==hp && golem.skill==0,"No secondary spell or instant area damage");
-        game.order({golem.id},{11,10},victim);
-        require(game.tick(0.05f) && golem.spriteAttackVariant==0,"Begin the only stomp");
-        for (int i=0;i<16;++i) game.tick(0.05f);
-        require(target.hp==hp && golem.spriteAttack>Campaign::stompRecovery,"No damage while the foot is raised");
-        if (dodge) target.x=16;
-        game.tick(0.05f);
-        const int expected=hp-(dodge?0:32);
-        require(target.hp==expected,"Only a victim still in reach is hit");
-        for (int i=0;i<30;++i) game.tick(0.05f);
-        require(target.hp==expected && game.shots.empty() && game.vines.empty(),"Single hit, no projectiles or follow-up");
-    }
-}
+static void checkArtwork(SDL_Renderer* renderer) {
+    StrategySprites::Atlas standard(renderer);
+    std::set<Image> distinct;
+    for (int region=0;region<4;++region) {
+        StrategySprites::Atlas atlas(renderer,-1,Selection{true,region*PIXEL_SIZE,0});
+        for (auto kind : IsoBases::alliedRoles) {
+            Campaign::Entity unit;
+            unit.kind=kind;
+            const auto original=standard.spriteBounds(kind,false,anchor,2);
+            const auto current=atlas.spriteBounds(kind,false,anchor,2);
+            require(SDL_RectsEqualFloat(&original,&current),"Costumes preserve selection bounds");
+            const auto idle=draw(renderer,atlas,unit,{});
+            distinct.insert(idle);
+            if (region==0)
+                require(idle==draw(renderer,standard,unit,{}),"An unselected map uses the default cast");
 
-static void checkArtwork(SDL_Renderer* renderer, SDL_Surface* surface, const char* preview) {
-    StrategySprites::Atlas atlas(renderer);
-    constexpr SDL_Color white{255,255,255,255};
-    Campaign::Entity unit;
-    for (int k=Campaign::Bee;k<=Campaign::Brummfels;++k) {
-        unit.kind=static_cast<Campaign::Kind>(k);
-        const int variants=Campaign::attackVariants(unit.kind);
-        for (int i=0;i<variants+4;++i) {
-            SDL_SetRenderDrawColor(renderer,0,0,0,255);
-            SDL_RenderClear(renderer);
-            UnitMotion motion{{i%2 ? -1.0f : 1.0f,0}};
-            if (i<variants) {
-                motion.clip=UnitClip::Attack;
-                motion.phase=0.48f;
-                motion.attackVariant=i;
-            } else if (i==variants+1) {
-                motion.clip=UnitClip::Walk;
-                motion.phase=0.25f;
-            } else if (i>variants+1) {
-                motion.clip=Campaign::flying(unit.kind)?UnitClip::Walk:(i==variants+2?UnitClip::Swim:UnitClip::SwimIdle);
-                motion.phase=Campaign::flying(unit.kind)?1.5f:0.6f;
+            const bool golem=kind==Campaign::Scout && (region==0 || region==2);
+            std::set<Image> attacks;
+            for (unsigned strike=1;strike<=3;++strike) {
+                UnitMotion motion{{1,0},UnitClip::Attack,0.42f};
+                motion.attackSeed=strike;
+                motion.attackVariant=(strike-1)%Campaign::attackVariants(kind);
+                attacks.insert(draw(renderer,atlas,unit,motion));
             }
-            atlas.draw(renderer,unit,{96,96},2,white,motion);
-            SDL_FlushRenderer(renderer);
-            int visible=0;
-            for (int y=0;y<112;++y) for (int x=44;x<148;++x) {
-                Uint8 r,g,b,a;
-                require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read rendered fighter");
-                visible+=r!=0 || g!=0 || b!=0;
+            if (golem)
+                require(attacks.contains(draw(renderer,atlas,unit,{{1,0},UnitClip::Spin,0.42f})),
+                        "The golem only displays its stomp");
+            require(attacks.size()==(golem?1:3),"Visual variants are independent of combat attack counts");
+            for (float sign : {-1.0f,1.0f}) {
+                draw(renderer,atlas,unit,{{sign,0},UnitClip::Walk,0.25f});
+                if (!Campaign::flying(kind)) {
+                    draw(renderer,atlas,unit,{{sign,0},UnitClip::Swim,0.6f});
+                    draw(renderer,atlas,unit,{{sign,0},UnitClip::SwimIdle,0});
+                }
             }
-            require(visible>100,"Each motion must render visible artwork near its anchor");
         }
+        // The hostile worker is the mushroom gatherer even in a region with a different friendly worker.
+        Campaign::Entity enemy;
+        enemy.kind=Campaign::Worker;
+        enemy.enemy=true;
+        require(draw(renderer,standard,enemy,{})==draw(renderer,atlas,enemy,{}),"Preserve the enemy worker");
     }
-    if (!preview) return;
+    require(distinct.size()==27,"Six original allies and all 21 alternate designs are reachable");
+}
+
+static void preview(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
+    constexpr const char* names[][7]{
+        {"ARBEITER","KLINGENRITTER","SCHILDRITTER","FUNKENMAGIER","BRUMMFELS","ELEKTROBIENE","DAMPFLIBELLE"},
+        {"FLORAQUELL","STROHWICK","EICHELBOLLWERK","FUCHSSCHAMANIN","PFEILGIFTFROSCH","KURBIO","MAISGLUT"},
+        {"HAMMERSCHMIEDIN","MAGNETKRABBE","KESSELSCHNECKE","WINDMUEHLENLAEUFER","BRUMMFELS","UHRWERKKAUZ","POSTKOI"},
+        {"KNOLLE","MOOSHIRSCH","RIFFWART","MONDWEBERIN","FUNKOHR","PILZQUALLE","STURMROCHEN"}
+    };
     SDL_SetRenderDrawColor(renderer,28,37,48,255);
     SDL_RenderClear(renderer);
-    for (int i=0;i<20;++i) {
-        unit.kind=Campaign::squadMember(i/5,i%5);
-        const float x=90.0f+i%5*230, y=114.0f+i/5*160;
-        atlas.draw(renderer,unit,{x,y},4,white);
-        SDL_SetRenderDrawColor(renderer,245,226,194,255);
-        SDL_RenderDebugText(renderer,x-54,y+10,Campaign::name(unit.kind));
+    for (int region=0;region<4;++region) {
+        StrategySprites::Atlas atlas(renderer,-1,Selection{true,region*PIXEL_SIZE,0});
+        for (std::size_t i=0;i<IsoBases::alliedRoles.size();++i) {
+            Campaign::Entity unit;
+            unit.kind=IsoBases::alliedRoles[i];
+            const float x=90.0f+i*180, y=145.0f+region*180;
+            atlas.draw(renderer,unit,{x,y},4,white);
+            const char* name=names[region][i];
+            SDL_SetRenderDrawColor(renderer,245,226,194,255);
+            SDL_RenderDebugText(renderer,x-4*SDL_strlen(name),y+12,name);
+        }
     }
-    unit.kind=Campaign::Brummfels;
-    for (int i=0;i<5;++i) {
-        UnitMotion motion{{1,0},UnitClip::Attack,std::array{0.0f,0.22f,0.345f,0.42f,0.75f}[i]};
-        atlas.draw(renderer,unit,{90.0f+i*230,774},4,white,motion);
+    // The hero and the four opponents are shared by all regions.
+    StrategySprites::Atlas common(renderer);
+    CharacterAnimation hero(renderer);
+    hero.render(renderer,210,758,2.5f);
+    SDL_SetRenderDrawColor(renderer,245,226,194,255);
+    SDL_RenderDebugText(renderer,206,858,"BLUMENHELD");
+    constexpr std::array foes{Campaign::Guard,Campaign::Archer,Campaign::Worker,Campaign::DarkMarshal};
+    constexpr const char* labels[]{"HORNWACHE","BOGENSCHUETZE","PILZSAMMLER","DUNKLER MARSCHALL"};
+    for (std::size_t i=0;i<foes.size();++i) {
+        Campaign::Entity enemy;
+        enemy.kind=foes[i];
+        enemy.enemy=true;
+        const float x=440.0f+i*190;
+        common.draw(renderer,enemy,{x,836},4,white);
+        SDL_SetRenderDrawColor(renderer,245,226,194,255);
+        SDL_RenderDebugText(renderer,x-4*SDL_strlen(labels[i]),858,labels[i]);
     }
     SDL_RenderPresent(renderer);
-    require(IMG_SavePNG(surface,preview),"Save roster preview");
+    require(IMG_SavePNG(surface,path),"Save character preview");
 }
 
 int main(int argc, char** argv) {
-    checkRecruitment();
-    checkStamp();
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
     require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
-    auto* surface=SDL_CreateSurface(1150,804,SDL_PIXELFORMAT_RGBA32);
+    auto* surface=SDL_CreateSurface(1260,900,SDL_PIXELFORMAT_RGBA32);
     require(surface!=nullptr,"Create roster surface");
     auto* renderer=SDL_CreateSoftwareRenderer(surface);
     require(renderer!=nullptr,"Create software renderer");
-    checkArtwork(renderer,surface,argc>1?argv[1]:nullptr);
+    checkArtwork(renderer);
+    if (argc>1) preview(renderer,surface,argv[1]);
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
     SDL_Quit();

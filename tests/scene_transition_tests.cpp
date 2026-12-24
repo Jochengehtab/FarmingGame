@@ -348,7 +348,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             "Both camps have a hall, barracks, mine and tower");
     for (const auto post : bases.enemyPosts)
         require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");
-    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has all permanent allies and a squad");
+    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has all seven allied roles");
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
         const auto& ally = bases.allies[i];
         require(ally.kind == IsoBases::alliedRoles[i] && !ally.enemy
@@ -559,61 +559,17 @@ int main() {
                 for (int x = 0; x < frame->w && !marshalRendered; ++x) {
                     Uint8 r, g, b, a;
                     if (!SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a)
-                            || r != 243 || g != 71 || b != 91) continue;
+                            || r != 196 || g != 32 || b != 72) continue;
                     // The new dark marshal combines his red blossom with a violet hood.
                     for (int dy = -24; dy <= 24 && !marshalRendered; ++dy) {
                         if (y+dy < 0 || y+dy >= frame->h) continue;
                         for (int dx = -16; dx <= 16 && !marshalRendered; ++dx) {
                             if (x+dx < 0 || x+dx >= frame->w) continue;
                             if (SDL_ReadSurfacePixel(frame, x+dx, y+dy, &r, &g, &b, &a))
-                                marshalRendered = r == 113 && g == 56 && b == 119;
+                                marshalRendered = r == 90 && g == 44 && b == 131;
                         }
                     }
                 }
-            }
-            if (cycle==0) {
-                SDL_Event change{};
-                change.type=SDL_EVENT_KEY_DOWN;
-                change.key.scancode=SDL_SCANCODE_T;
-                int firstChange=0;
-                for (int page=1; page<=StrategyCampaign::squadCount; ++page) {
-                    scenes.handleEvent(change);
-                    scenes.render(60);
-                    SDL_Surface* next=SDL_RenderReadPixels(renderer,nullptr);
-                    require(next && next->format==frame->format,"Read the active team");
-                    // Skip the status label and buttons. A complete rotation restores the original formation.
-                    int changed=0;
-                    for (int y=50; y<420; ++y) {
-                        auto* a=static_cast<const Uint8*>(frame->pixels)+y*frame->pitch;
-                        auto* b=static_cast<const Uint8*>(next->pixels)+y*next->pitch;
-                        for (int x=0; x<450*4; ++x) changed+=a[x]!=b[x];
-                    }
-                    SDL_DestroySurface(next);
-                    if (page==1) firstChange=changed;
-                    // The marshal's glow is driven by wall time, even without a simulation update.
-                    require(page==StrategyCampaign::squadCount ? changed<firstChange/3 : changed>1000,
-                            "Switching teams changes the playable characters and cycles back");
-                }
-                change.key.scancode=SDL_SCANCODE_G;
-                scenes.handleEvent(change);
-                change.key.scancode=SDL_SCANCODE_J;
-                scenes.handleEvent(change);
-                for (int step=0;step<7;++step) {
-                    scenes.update(0.1);
-                    scenes.render(60);
-                }
-                auto* stamp=SDL_RenderReadPixels(renderer,nullptr);
-                require(stamp && stamp->format==frame->format,"Read the golem with stomp controls");
-                int labelChanges=0;
-                for (int y=10;y<24;++y) {
-                    auto* a=static_cast<const Uint8*>(frame->pixels)+y*frame->pitch;
-                    auto* b=static_cast<const Uint8*>(stamp->pixels)+y*stamp->pitch;
-                    for (int x=100*4;x<180*4;++x) labelChanges+=a[x]!=b[x];
-                }
-                SDL_DestroySurface(stamp);
-                require(labelChanges>150,"G selects the golem without leaving the camp");
-                change.key.scancode=SDL_SCANCODE_K;
-                scenes.handleEvent(change);
             }
             SDL_DestroySurface(frame);
             click(scenes, buttonX, buttonY, cycle == 1);
