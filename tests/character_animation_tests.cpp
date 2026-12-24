@@ -156,14 +156,17 @@ static void checkImportedFigures(SDL_Renderer* renderer) {
     const SDL_FPoint foot{160,160};
     for (int role=0;role<9;++role) {
         const auto& library=role==0?hero:camp;
-        float offset=0;
+        double offset=0;
         for (int gesture=0;gesture<5;++gesture) {
             const auto& clip=FigureTiming::idle[role*25+gesture];
-            const auto pose=library.idlePose(role,front,offset+1.5f);
+            require(library.idlePose(role,front,offset+2.99).index<0, "Rest for three seconds before each gesture");
+            const auto pose=library.idlePose(role,front,offset+3.1);
             require(pose.index==gesture && library.drawIdle(renderer,role,front,foot,1,pose),
                     "Every imported idle gesture can be drawn");
-            offset+=1.4f+clip.duration/1000.0f;
+            offset+=3.0+clip.duration/1000.0;
         }
+        require(library.idlePose(role,front,offset+0.1).index<0 &&
+                library.idlePose(role,front,offset+3.1).index==0, "Rest before repeating the first gesture");
         for (int variant=0;variant<(role==0 || role==8?5:3);++variant) {
             SDL_SetRenderDrawColor(renderer,0,0,0,255);
             SDL_RenderClear(renderer);
@@ -181,6 +184,26 @@ static void checkImportedFigures(SDL_Renderer* renderer) {
             require(visible>30,"Imported attack contains visible artwork");
         }
     }
+}
+
+static void checkAnimatedRest() {
+    using namespace RosterSprites;
+    const auto check=[](std::span<const Clip> clips, double rest) {
+        const auto pose=[&](double t) { return idle(clips,t,IdleBase::LoopFirst); };
+        double offset=0;
+        for (int gesture=1;gesture<5;++gesture) {
+            const auto early=pose(offset+0.01), later=pose(offset+0.5);
+            require(early.index==0 && later.index==0 && later.phase>early.phase &&
+                    pose(offset+rest-0.01).index==0, "Wings and engines keep moving throughout rest");
+            offset+=rest;
+            require(pose(offset+0.01).index==gesture, "Finish the base loop before changing gestures");
+            offset+=clips[gesture].duration()/1000.0;
+        }
+        require(pose(offset+0.01).index==0, "Start the next cycle on the animated base");
+    };
+    check(std::span(bee.clips).first<5>(),3.84);
+    check(std::span(dragonfly.clips).first<5>(),3.84);
+    check(std::span(brummfels.clips).first<5>(),5.86);
 }
 
 static void checkHeadDetails() {
@@ -236,8 +259,10 @@ static void checkFlowerHero(SDL_Renderer* renderer) {
     CharacterAnimation hero(renderer);
     hero.update(0.5,0,0,0);
     compare(hero,[&]{ SpriteSequence::draw(renderer,land,0,facing.row,foot,pixel,facing.flip); });
-    hero.update(1.25,0,0,0);
-    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,pixel,gestures.idlePose(0,facing,1.75f)); });
+    hero.update(2.85,0,0,0);
+    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,pixel,gestures.idlePose(0,facing,3.35)); });
+    hero.update(118.9,0,0,0);
+    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,pixel,gestures.idlePose(0,facing,122.25)); });
     for (int i=0;i<5;++i) {
         hero.playAttack(false,{1,0});
         hero.update(hero.attackDuration()/2,0,0,0);
@@ -434,6 +459,7 @@ int main(int argc, char** argv) {
     checkHeadDetails();
     checkFlowerHero(renderer);
     checkImportedFigures(renderer);
+    checkAnimatedRest();
     checkCorruptionAnimation(renderer);
     checkJump(renderer);
     checkMovement(renderer);

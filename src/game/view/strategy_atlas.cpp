@@ -356,7 +356,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     if (motion.look==TroopLook::Brummfels) {
         using namespace RosterSprites;
         const auto elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+entity.id*0.17f;
-        auto pose=idle(std::span(brummfels.clips).first<5>(),elapsed);
+        auto pose=idle(std::span(brummfels.clips).first<5>(),elapsed,IdleBase::LoopFirst);
         if (motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin) pose={5,motion.phase};
         else if (motion.clip==UnitClip::Walk) pose={6,motion.phase};
         else if (motion.clip==UnitClip::Swim) pose={7,motion.phase};
@@ -395,7 +395,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             }
         };
         if (motion.clip==UnitClip::Idle) {
-            const float elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f;
+            const double elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f;
             const auto pose=gestures.idlePose(column+1,direction,elapsed);
             if (gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,pose,tint)) {
                 if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
@@ -458,7 +458,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
 void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
                               float scale, SDL_Color tint, const UnitMotion& motion) const {
     const auto kind=entity.kind;
-    const float elapsed=idleClock+entity.id*0.17f;
+    const double elapsed=idleClock+entity.id*0.17f;
     const bool attacking=motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin;
     const float phase=attacking?std::clamp(motion.phase,0.0f,1.0f):-1.0f;
     const bool left=motion.heading.x<0;
@@ -472,7 +472,8 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
             // Moving uses the same wing cycle as hovering, without the four stationary gestures.
             const bool idle=motion.clip==UnitClip::Idle;
             const auto clips=std::span(sheet.clips).first(idle?5:1);
-            const auto pose=RosterSprites::idle(clips,idle && motion.idleSeconds>=0 ? motion.idleSeconds : elapsed);
+            const double time=idle && motion.idleSeconds>=0 ? motion.idleSeconds : elapsed;
+            const auto pose=RosterSprites::idle(clips,time,RosterSprites::IdleBase::LoopFirst);
             texture.draw(renderer,sheet,pose,center,scale,flip,tint);
             return;
         }

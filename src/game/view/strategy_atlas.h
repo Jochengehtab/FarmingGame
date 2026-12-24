@@ -24,7 +24,7 @@ struct UnitMotion {
     unsigned attackSeed = 0;
     std::optional<SDL_FPoint> attackTarget;
     TroopLook look = TroopLook::Standard;
-    float idleSeconds = -1.0f; // Use the atlas clock until this unit first returns to idle.
+    double idleSeconds = -1; // Use the atlas clock until this unit first returns to idle.
     bool missed = false;
 };
 
@@ -37,7 +37,7 @@ public:
 
     ~Atlas();
 
-    void update(float elapsed) { idleClock=std::fmod(idleClock+elapsed,120.0f); }
+    void update(float elapsed) { idleClock+=elapsed; }
 
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                             StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground) const;
@@ -62,7 +62,7 @@ private:
     SDL_Texture* scout = nullptr;
     SDL_Texture* scoutSide = nullptr;
     SDL_Texture* scoutAttack = nullptr;
-    float idleClock = 0;
+    double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;
