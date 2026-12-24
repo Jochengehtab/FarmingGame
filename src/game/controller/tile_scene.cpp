@@ -1,5 +1,7 @@
 #include "tile_scene.h"
 #include "scene_factory.h"
+#include "game/view/village_levels_art.h"
+#include "game/view/upgrade_menu.h"
 #include <numbers>
 
 std::unique_ptr<Scene> makeTileScene(SDL_Renderer* renderer, SceneManager& scenes, const Selection& selection) {
@@ -59,6 +61,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         }
         mineCart.reset(FigureAnimations::load(renderer,"assets/mine_cart.png"));
         friendArt.reset(FigureAnimations::load(renderer,"assets/roster_friends.png"));
+        levelArt.reset(FigureAnimations::load(renderer,"assets/village_levels.png"));
         for (int base=0;base<3;++base) {
             auto& rail=rails.emplace_back();
             auto route=MineRoute::plan(tileModel,bases,mines[base],barracks[base]);
@@ -119,8 +122,10 @@ void TileScene::handleEvent(SDL_Event& event) {
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
 
-    // Swallow the event here: if true, we return early and bypass map drag actions
-    if (joystick.handleEvent(event, static_cast<float>(winW), static_cast<float>(winH))) {
+    // Let an existing stick gesture finish, but keep the upgrade cards tappable.
+    const bool start=event.type==SDL_EVENT_FINGER_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_DOWN;
+    if ((!panel.upgrading || !start) &&
+        joystick.handleEvent(event, static_cast<float>(winW), static_cast<float>(winH))) {
         return;
     }
 #endif
@@ -138,7 +143,7 @@ void TileScene::handleEvent(SDL_Event& event) {
             break;
         case SDL_EVENT_KEY_DOWN:
             if (event.key.scancode==SDL_SCANCODE_ESCAPE) {
-                if (panel.buildingActive() || panel.trading) {
+                if (panel.buildingActive() || panel.trading || panel.upgrading) {
                     panel.close();
                     proposal.reset();
                     break;
@@ -171,7 +176,8 @@ void TileScene::handleEvent(SDL_Event& event) {
             break;
         case SDL_EVENT_MOUSE_MOTION:
             pointer={event.motion.x,event.motion.y};
-            if (!panel.buildingActive() && !panel.trading && dragStart && std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>6)
+            if (!panel.buildingActive() && !panel.trading && !panel.upgrading && dragStart &&
+                std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>6)
                 draggingSelection=true;
             if (panStart && (event.motion.state & (SDL_BUTTON_MMASK | SDL_BUTTON_RMASK))) {
                 panel.following=-1;
@@ -245,9 +251,25 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         proposal.reset();
         return true;
     }
+    if ((!panel.open || !layout.narrow) && hit(layout.levels())) {
+        const bool show=!panel.upgrading;
+        panel.close();
+        proposal.reset();
+        if (show) {
+            int slot=0;
+            if (selected.count()==1)
+                while (!selected.test(slot)) ++slot;
+            chooseUpgrade({VillageUpgrades::Squad,slot},w,h);
+        }
+        return true;
+    }
     if (hit(layout.stock()) || hit(layout.selection())) return true;
     for (int base=0;base<3;++base) {
         if (hit(layout.village(base))) { focusVillage(base); return true; }
+    }
+    if (panel.upgrading) {
+        handleUpgradeClick(screen,w,h);
+        return true;
     }
     if (panel.trading) {
         if (hit(layout.upgrade())) supplies.upgradeMarket();
@@ -300,7 +322,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
 
 void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive) {
     const bool forceOrder=source==Click::Order;
-    if (forceOrder && (panel.buildingActive() || panel.trading)) {
+    if (forceOrder && (panel.buildingActive() || panel.trading || panel.upgrading)) {
         panel.close();
         proposal.reset();
         return;
@@ -727,6 +749,7 @@ void TileScene::renderVillage(int winW, int winH) {
     std::stable_sort(drawables.begin(),drawables.end(),[](const Drawable& a,const Drawable& b) {
         return a.depth < b.depth;
     });
+    if (panel.upgrading) drawUpgradeMarker();
     for (const auto& drawable : drawables) {
         if (drawable.trade>=0) {
             drawTrade(drawable.trade/2,drawable.trade%2==0);
@@ -744,7 +767,7 @@ void TileScene::renderVillage(int winW, int winH) {
                 const auto& gesture=gestures.figures[drawable.ally];
                 const SDL_FPoint ground{foot.x,foot.y-gesture.flight.y*camera.zoom};
                 if (!tileModel.isWaterAt(p)) CharacterAnimation::renderGroundShadow(renderer,ground,2*camera.zoom);
-                if (selected.test(drawable.ally)) drawSelection(ground);
+                if (!panel.upgrading && selected.test(drawable.ally)) drawSelection(ground);
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
                 sprite.id=static_cast<int>(drawable.ally);
@@ -777,8 +800,14 @@ void TileScene::renderVillage(int winW, int winH) {
                     campArt.drawHealth(renderer,{foot.x,top-3*camera.zoom},camera.zoom,ally.health,ally.maxHealth,
                                        StrategySprites::HealthTone::Friendly);
                 }
+                const bool flying=StrategyCampaign::flying(sprite.kind);
+                VillageLevelsArt::badge(renderer,levelArt.get(),ally.level,
+                    {foot.x+(flying?23:16)*camera.zoom,foot.y-(flying?19:7)*camera.zoom},camera.zoom);
             } else {
                 campArt.draw(renderer,sprite,foot,2*camera.zoom);
+                const int rank=upgrades.level({VillageUpgrades::Village,buildingSlot(placement)});
+                VillageLevelsArt::building(renderer,levelArt.get(),sprite.kind,false,rank,
+                    campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom));
             }
         } else if (drawable.fighter) {
             bool marked=false;
@@ -787,8 +816,18 @@ void TileScene::renderVillage(int winW, int winH) {
                 if (selected.test(i+1) && target && &skeleton.fighters()[*target]==drawable.fighter) marked=true;
             }
             skeleton.renderEnemy(*drawable.fighter,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,marked);
+            const auto& foe=*drawable.fighter;
+            if (foe.level>1) {
+                const auto p=projectFoot(foe.position);
+                const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+                if (foe.isBuilding())
+                    VillageLevelsArt::building(renderer,levelArt.get(),foe.kind,true,foe.level,
+                        campArt.spriteBounds(foe.kind,true,foot,2*camera.zoom));
+                else VillageLevelsArt::badge(renderer,levelArt.get(),foe.level,
+                    {foot.x+(foe.isGolem()?26:18)*camera.zoom,foot.y-7*camera.zoom},camera.zoom);
+            }
         } else {
-            if (selected.test(0) && captureScene.empty()) {
+            if (!panel.upgrading && selected.test(0) && captureScene.empty()) {
                 const auto foot = player->getVisualFootPosition();
                 drawSelection({foot.x*camera.zoom+camera.offsetX,foot.y*camera.zoom+camera.offsetY});
             }
@@ -798,6 +837,11 @@ void TileScene::renderVillage(int winW, int winH) {
                 CharacterAnimation::renderGroundShadow(renderer,foot,2*camera.zoom*CharacterAnimation::heroScale);
                 gestures.drawPerson(renderer,friendArt.get(),0,foot,camera.zoom);
             } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
+            if (skeleton.playerLevel()>1 && !player->isDiving()) {
+                const auto p=player->getVisualFootPosition();
+                VillageLevelsArt::badge(renderer,levelArt.get(),skeleton.playerLevel(),
+                    {(p.x+17)*camera.zoom+camera.offsetX,(p.y-7-player->getJumpHeight())*camera.zoom+camera.offsetY},camera.zoom);
+            }
         }
     }
     gestures.drawProps(renderer,friendArt.get(),camera);
@@ -812,7 +856,7 @@ void TileScene::render(const double fps) {
     renderVillage(winW,winH);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
-    joystick.render(renderer);
+    if (!panel.upgrading) joystick.render(renderer);
 #endif
     if (captureScene.empty()) {
         if (dragStart && draggingSelection) {
@@ -831,5 +875,10 @@ void TileScene::render(const double fps) {
         ui.render(fps,std::max(550,winW-115));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice,traders.get());
+        if (panel.upgrading) {
+            const auto t=*panel.upgrading;
+            UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy().ore(0),
+                campArt,levelArt.get(),friendArt.get(),traders.get());
+        }
     }
 }
