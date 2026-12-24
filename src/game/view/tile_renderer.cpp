@@ -1,4 +1,5 @@
 #include "tile_renderer.h"
+#include "game/view/visible_texture.h"
 
 TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, Point corner) {
     // All four diamonds share one set of material weights, even at chunk seams.
@@ -87,10 +88,17 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // Fixed world grids let neighbouring zoom steps share the same ground.
     // Close views retain the character pixel grid; distant ones have separate
     // levels for untextured slopes and for water without foam.
-    constexpr int size = 256;
-    constexpr int closeSpan = static_cast<int>(size * WaterSurface::worldPixelSize);
-    const int span = zoom <= 0.16f ? 1600 : zoom <= 0.25f ? 1024 : closeSpan;
-    const float raster = float(size) / span;
+    // Software rasterization pays for every off-screen triangle and scaled
+    // texel. Keep its outermost level at native resolution on the overview.
+    const bool software = SDL_strcmp(SDL_GetRendererName(renderer), SDL_SOFTWARE_RENDERER) == 0;
+    const int size = software ? 96 : 256;
+    const auto format = software ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGBA8888;
+    float raster = 1.0f / WaterSurface::worldPixelSize;
+    if (software && zoom <= 0.125f) raster = 0.1f;
+    else if (zoom <= 0.16f) raster = 0.16f;
+    else if (zoom <= 0.25f) raster = 0.25f;
+    else if (software && zoom <= 0.4f) raster = 0.32f;
+    const int span = static_cast<int>(std::round(size / raster));
     if (zoom <= 0.5f) {
         ox = std::round(ox);
         oy = std::round(oy);
@@ -104,13 +112,16 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     SDL_Color color;
     SDL_GetRenderDrawColor(renderer, &color.r, &color.g, &color.b, &color.a);
     ++frame;
-    const auto prepare = [&](int x, int y, GroundPatch& patch) {
+    const float half = extent * TILE_HEIGHT * 0.5f;
+    const auto prepare = [&](int x, int y, float distance, GroundPatch& patch) {
         patch.used = frame;
         if (!patch.texture) {
-            patch.texture.reset(SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, size, size));
+            patch.texture.reset(SDL_CreateTexture(renderer, format, SDL_TEXTUREACCESS_TARGET, size, size));
             if (!patch.texture) return false;
             SDL_SetTextureScaleMode(patch.texture.get(), SDL_SCALEMODE_NEAREST);
-            SDL_SetTextureBlendMode(patch.texture.get(), SDL_BLENDMODE_BLEND);
+            // Interior patches fully cover their background.
+            const bool edge = distance + span*0.75f + TileModel::maxElevation + 48 >= half;
+            SDL_SetTextureBlendMode(patch.texture.get(), edge ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
         }
         if (patch.tick == tick || (patch.tick >= 0 && patch.water.tileCount == 0)) return true;
         if (!SDL_SetRenderTarget(renderer, patch.texture.get())) return false;
@@ -129,14 +140,14 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // The patch nearest the edge may contain a raised or overhanging tile.
     struct Visible { SDL_Texture* texture; SDL_FRect dst; };
     std::vector<Visible> visible;
-    const float half = extent * TILE_HEIGHT * 0.5f;
     for (int y = top; y*step+oy < height+margin; ++y) {
         const float dy = std::abs((y+0.5f)*span - half + TILE_HEIGHT*0.5f);
         for (int x = left; x*step+ox < width+margin; ++x) {
             const float dx = std::abs((x+0.5f)*span);
-            if (dx*0.5f + dy > half + span*0.75f + TileModel::maxElevation + 48) continue;
+            const float distance = dx*0.5f + dy;
+            if (distance > half + span*0.75f + TileModel::maxElevation + 48) continue;
             auto& patch = patches[{x,y,span}];
-            if (!prepare(x, y, patch)) {
+            if (!prepare(x, y, distance, patch)) {
                 SDL_SetRenderTarget(renderer, previous);
                 SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
                 patches.clear();
@@ -149,10 +160,15 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     }
     SDL_SetRenderTarget(renderer, previous);
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-    for (const auto& patch : visible) SDL_RenderTexture(renderer, patch.texture, nullptr, &patch.dst);
+    for (const auto& patch : visible) {
+        if (patch.dst.w > width || patch.dst.h > height)
+            drawVisible(renderer, patch.texture, patch.dst, {0,0,float(width),float(height)});
+        else SDL_RenderTexture(renderer, patch.texture, nullptr, &patch.dst);
+    }
 
     // Bound the texture cache to 48 MiB or one viewport on larger displays.
-    constexpr std::size_t budget = 192;
+    constexpr std::size_t bytes = 48u * 1024 * 1024;
+    const std::size_t budget = bytes / (size * size * 4);
     if (patches.size() > budget && patches.size() > visible.size()) {
         std::vector<Uint64> ages;
         for (const auto& [key, patch] : patches) ages.push_back(patch.used);
@@ -219,6 +235,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             const Biome biome = model.getBiome(tx, ty);
             const bool water = TileModel::isWaterBiome(biome);
             if (water) {
+                // The extra rows for cliffs and trees cannot lift water into
+                // the patch. Leave enough room for the rounded shoreline.
+                if ((tx + ty - 1.5f) * (TILE_HEIGHT * 0.5f) * cameraZoom + cameraOffsetY >= screenHeight) continue;
                 const bool river = biome != Biome::DEEP_WATER && model.isRiverTile(tx, ty);
                 const auto style = river ? WaterSurface::Style::River : WaterSurface::Style::Shallow;
                 if (waterTextures[static_cast<std::size_t>(style)]) {
@@ -353,6 +372,8 @@ void TileRenderer::drawWater(const WaterMesh& mesh, float zoom) {
     const auto layer = [&](Style style, const std::vector<int>& indices, float age, float opacity) {
         auto* texture = waterTextures[static_cast<std::size_t>(style)];
         if (!texture || indices.empty() || opacity <= 0) return;
+        if (style == Style::River)
+            SDL_SetTextureBlendMode(texture, opacity == 1 ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
         const int count = static_cast<int>(mesh.samples.size());
         batchVertices.resize(count);
         for (int i = 0; i < count; ++i) {
@@ -391,7 +412,7 @@ void TileRenderer::drawWater(const WaterMesh& mesh, float zoom) {
     const float other = phase < 0.5f ? phase+0.5f : phase-0.5f;
     const float second = (other-0.5f)*(cycle/10);
     const float blend = std::abs(2*phase-1);
-    layer(Style::River, mesh.river, first, 1);
+    if (blend < 1) layer(Style::River, mesh.river, first, 1);
     layer(Style::River, mesh.river, second, blend);
     foam(mesh.coast, false, 0, 1);
     foam(mesh.banks, true, first, 1-blend);

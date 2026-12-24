@@ -211,7 +211,8 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
         check(SDL_GetRenderDrawBlendMode(renderer, &blend) && blend == SDL_BLENDMODE_ADD,
               "Ground rendering restores the previous blend mode");
         const auto pixels = copyFrame(surface);
-        check(std::find(pixels.begin(), pixels.end(), empty) == pixels.end(),
+        check(std::find(pixels.begin(), pixels.end(), empty) == pixels.end() &&
+              std::find(pixels.begin(), pixels.end(), 0u) == pixels.end(),
               "Rounded shoreline, ledges and interior tile corners leave no holes");
     };
     const auto sample = [&](int x, int y) {
@@ -255,7 +256,7 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
 
     TileModel terrain({});
     TileRenderer scene(renderer, terrain);
-    for (float zoom : {0.1f, 0.237f, 0.43f, 0.67f, 1.35f, 3.0f})
+    for (float zoom : {0.1f, 0.14f, 0.237f, 0.33f, 0.43f, 0.67f, 1.35f, 3.0f, 12.5f})
         render(scene, TileModel::tileToWorld(135,166), zoom);
 }
 
@@ -290,6 +291,31 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileRenderer fresh(renderer, world);
     fresh.update(0.7);
     check(returned == draw(fresh, 0.1f, 0), "Revisited patches match a fresh animated overview");
+}
+
+static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel forest(Selection{}, +[](int, int) { return Biome::FOREST; });
+    const auto center = TileModel::tileToWorld(128, 128);
+    const auto draw = [&](TileRenderer& view) {
+        g_tilesRendered = 0;
+        SDL_RenderClear(renderer);
+        view.render(0.5f, surface->w/2, surface->h/2 - center.y*0.5f, surface->w, surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    TileRenderer view(renderer, forest);
+    const auto before = draw(view);
+    const auto full = g_tilesRendered;
+    view.reserveGround({4096,4096,96,64});
+    check(before == draw(view) && g_tilesRendered == 0, "A distant build leaves visible ground cached");
+    const SDL_FRect clearing{-80,center.y-80,160,160};
+    view.reserveGround(clearing);
+    const auto after = draw(view);
+    check(after != before && g_tilesRendered > 0 && g_tilesRendered < full,
+          "The footprint clears nearby trees while preserving unrelated patches");
+    TileRenderer fresh(renderer, forest);
+    fresh.reserveGround(clearing);
+    check(after == draw(fresh), "Building across a patch boundary removes the entire tree crown");
 }
 
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -445,6 +471,7 @@ int main() {
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);
+    checkBuildingClearing(renderer, surface);
     checkDistantPatches(renderer, surface);
     checkTileTransitions(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
