@@ -1,16 +1,19 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
-#include <limits>
+#include <cmath>
+#include <utility>
 #include <vector>
 #include "game/model/tile_model.h"
-#include "game/model/strategy_campaign.h"
+#include "game/model/village_roster.h"
 
 struct IsoBases {
     struct Placement {
         StrategyCampaign::Kind kind;
         SDL_FPoint foot;
         bool enemy;
+        int base = 0; // 0 flower hero, 1 dark marshal, 2 Brummfels
 
         float buildingHalfWidth() const {
             constexpr std::array widths{35.0f, 30.0f, 28.0f, 25.0f};
@@ -18,18 +21,20 @@ struct IsoBases {
         }
     };
 
-    static constexpr std::array alliedRoles{StrategyCampaign::Worker, StrategyCampaign::Blade,
-        StrategyCampaign::Shield, StrategyCampaign::Spark, StrategyCampaign::Scout,
-        StrategyCampaign::Bee, StrategyCampaign::Dragonfly};
+    static constexpr auto alliedRoles = [] {
+        std::array<StrategyCampaign::Kind, VillageRoster::home.size()> roles{};
+        for (std::size_t i=0;i<roles.size();++i) roles[i]=VillageRoster::home[i].kind;
+        return roles;
+    }();
 
     std::vector<Placement> buildings, allies;
-    std::vector<SDL_FPoint> enemyPosts;
+    std::array<std::vector<SDL_FPoint>,2> enemyPosts;
 
     bool place(TileModel& terrain, SDL_FPoint initial) {
         if (!terrain.fitsSurface(initial,false) || !terrain.canOccupy(initial)) return false;
         const auto center = TileModel::worldToTile(initial.x, initial.y);
         const Point start{static_cast<int>(std::round(center.x)),static_cast<int>(std::round(center.y))};
-        constexpr int radius = 22, size = radius * 2 + 1;
+        constexpr int radius = 32, size = radius * 2 + 1;
         const int left = start.x - radius, top = start.y - radius;
         const auto key = [&](Point p) { return (p.y - top) * size + p.x - left; };
         const auto inRange = [&](Point p) {
@@ -46,89 +51,113 @@ struct IsoBases {
             for (auto direction : directions) {
                 const Point next{queue[i].x + direction.x, queue[i].y + direction.y};
                 if (!inRange(next) || distance[key(next)] >= 0) continue;
-                const auto biome = terrain.getBiome(next.x,next.y);
-                if (biome == Biome::ROCK || TileModel::isWaterBiome(biome)) continue;
+                const auto foot = TileModel::tileToWorld(next.x,next.y);
+                if (terrain.isWaterAt(foot) || !terrain.canOccupy(foot)) continue;
                 distance[key(next)] = distance[key(queue[i])] + 1;
                 queue[count++] = next;
             }
         }
-        constexpr std::array<Point,4> footprint{{{0,0},{2,0},{0,2},{2,2}}};
-        auto canBuild = [&](Point land) {
-            for (int dy=0;dy<3;++dy) {
-                for (int dx=0;dx<3;++dx) {
-                    const Point p{land.x+dx,land.y+dy};
-                    if (!inRange(p) || distance[key(p)]<=0) return false;
+        // Four corner buildings with a clear path between and around them. Requiring a
+        // walkable rim means their foundations cannot sever a narrow land bridge.
+        constexpr std::array<Point,4> footprint{{{0,0},{3,0},{0,3},{3,3}}};
+        constexpr std::array kinds{StrategyCampaign::Hall, StrategyCampaign::Workshop,
+                                   StrategyCampaign::Mine, StrategyCampaign::Tower};
+        const auto canBuild = [&](Point hall) {
+            for (int dy=-1; dy<=4; ++dy) {
+                for (int dx=-1; dx<=4; ++dx) {
+                    const Point p{hall.x+dx,hall.y+dy};
+                    if (!inRange(p) || distance[key(p)]<0) return false;
                 }
             }
             return true;
         };
-        // Leave a clear entrance in front of each camp.
-        constexpr std::array<Point,8> approaches{{{2,3},{0,3},{3,2},{3,0},{-1,2},{2,-1},{0,-1},{-1,0}}};
-        Point friendly{}, enemy{};
-        float playerScore = std::numeric_limits<float>::infinity(), enemyScore = playerScore;
-        for (int i = 1; i < count; ++i) {
-            const Point p = queue[i];
-            if (!canBuild(p)) continue;
-            const auto world = TileModel::tileToWorld(p.x,p.y);
-            const float gap = std::hypot(world.x-initial.x,world.y-initial.y);
-            const float score = gap - (world.x - initial.x) * 0.35f;
-            if (gap <= 160 && score < playerScore) { friendly=p; playerScore=score; }
-        }
-        if (!std::isfinite(playerScore)) return false;
-        const auto home = TileModel::tileToWorld(friendly.x,friendly.y);
-        for (int i = 1; i < count; ++i) {
-            const Point p = queue[i];
-            if (!canBuild(p)) continue;
-            const auto world = TileModel::tileToWorld(p.x,p.y);
-            const float gap = std::hypot(world.x-home.x,world.y-home.y);
-            if (gap < 230 || gap > 600 || distance[key(p)] > 24) continue;
-            const int guardSpots = static_cast<int>(std::count_if(approaches.begin(),approaches.end(),[&](Point d) {
-                const Point next{p.x+d.x,p.y+d.y};
-                return inRange(next) && distance[key(next)] >= 0;
-            }));
-            if (guardSpots < 2) continue;
-            const float score = std::abs(gap-325) + distance[key(p)]*2 - (world.x-home.x)*0.12f;
-            if (score < enemyScore) { enemy=p; enemyScore=score; }
-        }
-        if (!std::isfinite(enemyScore)) return false;
-        buildings.clear();
-        allies.clear();
-        enemyPosts.clear();
-        constexpr std::array kinds{StrategyCampaign::Hall, StrategyCampaign::Workshop, StrategyCampaign::Mine, StrategyCampaign::Tower};
-        for (std::size_t i=0;i<kinds.size();++i) {
-            const auto d=footprint[i];
-            buildings.push_back({kinds[i],TileModel::tileToWorld(friendly.x+d.x,friendly.y+d.y),false});
-            buildings.push_back({kinds[i],TileModel::tileToWorld(enemy.x+d.x,enemy.y+d.y),true});
-        }
-        constexpr std::array<Point,12> friendlyPosts{{{0,3},{3,2},{2,-1},{-1,1},
-            {-1,3},{3,3},{4,1},{1,-2},{2,4},{-2,1},{1,4},{4,2}}};
-        const auto placeAlly = [&](Point p) {
-            if (allies.size() == alliedRoles.size() || !inRange(p) || distance[key(p)] <= 0) return;
-            const auto foot = TileModel::tileToWorld(p.x,p.y);
-            if (!terrain.canOccupy(foot) || !terrain.fitsSurface(foot,false)) return;
-            if (std::hypot(foot.x-initial.x,foot.y-initial.y)<24) return;
-            for (const auto& building : buildings) {
-                if (std::abs(foot.x-building.foot.x)<building.buildingHalfWidth() &&
-                    std::abs(foot.y-building.foot.y)<TileModel::structureHalfHeight) return;
-            }
-            for (const auto& ally : allies)
-                if (std::hypot(foot.x-ally.foot.x,foot.y-ally.foot.y)<24) return;
-            allies.push_back({alliedRoles[allies.size()],foot,false});
+        // Relative to the hall, with the hero in front and room at each flank.
+        constexpr std::array<Point,22> posts{{
+            {5,5},{2,5},{5,2},{-3,0},{0,-3},{-3,-3},{5,7},{7,5},{1,6},{6,1},{7,7},
+            {-5,-2},{-4,1},{-2,-5},{1,-4},{-2,4},{4,-2},{4,8},{8,4},{-5,-5},{7,9},{9,7}
+        }};
+        const auto project = [&](SDL_FPoint foot) {
+            return SDL_FPoint{foot.x,foot.y-terrain.getElevationAtWorld(foot.x,foot.y)};
         };
-        for (const auto d : friendlyPosts) placeAlly({friendly.x+d.x,friendly.y+d.y});
-        // Fallback posts remain on the reachable land used to place the camp.
-        for (int i=1;i<count && allies.size()<alliedRoles.size();++i) {
-            const auto foot=TileModel::tileToWorld(queue[i].x,queue[i].y);
-            if (std::hypot(foot.x-home.x,foot.y-home.y)<=230) placeAlly(queue[i]);
+        const auto world = [](Point hall, Point offset) {
+            return TileModel::tileToWorld(hall.x+offset.x,hall.y+offset.y);
+        };
+        const auto courtyard = [](Point hall) {
+            return TileModel::tileToWorld(hall.x+1.5f,hall.y+1.5f);
+        };
+        const auto gap = [](SDL_FPoint a, SDL_FPoint b) { return std::hypot(a.x-b.x,a.y-b.y); };
+
+        // Each camp occupies at most 220 world pixels around its courtyard. The
+        // remaining 170 pixels exceed the initial detection range of either hero.
+        constexpr float extent=220, separation=2*extent+170;
+        std::vector<Point> sites;
+        for (int i=1;i<count;++i)
+            if (canBuild(queue[i])) sites.push_back(queue[i]);
+        std::array<SDL_FPoint,3> centers{};
+        constexpr std::array sizes{VillageRoster::home.size(),VillageRoster::marshal.size(),VillageRoster::golem.size()};
+        IsoBases result;
+        for (int base=0;base<3;++base) {
+            const SDL_FPoint ideal=base==0 ? SDL_FPoint{initial.x+96,initial.y-64}
+                : SDL_FPoint{centers[0].x+(base==1 ? separation : -separation),centers[0].y};
+            struct Candidate { Point hall; float score; };
+            std::vector<Candidate> options;
+            for (Point hall : sites) {
+                const auto point=courtyard(hall);
+                if (base==0 && gap(point,initial)>extent) continue;
+                if (std::any_of(centers.begin(),centers.begin()+base,
+                        [&](SDL_FPoint other){ return gap(point,other)<separation; })) continue;
+                options.push_back({hall,gap(point,ideal)+2*distance[key(hall)]});
+            }
+            std::stable_sort(options.begin(),options.end(),[](const auto& a,const auto& b){return a.score<b.score;});
+            bool placed=false;
+            for (const auto& option : options) {
+                const auto hall=option.hall;
+                std::array<SDL_FPoint,4> buildingsOnScreen;
+                for (std::size_t i=0;i<footprint.size();++i)
+                    buildingsOnScreen[i]=project(world(hall,footprint[i]));
+                const auto visible = [&](SDL_FPoint point) {
+                    for (auto building : buildingsOnScreen) {
+                        const float dy=point.y-building.y;
+                        if (std::abs(point.x-building.x)<72 && dy>-90 && dy<52) return false;
+                    }
+                    return true;
+                };
+                std::vector<SDL_FPoint> occupied;
+                if (base==0) {
+                    if (!visible(project(initial))) continue;
+                    occupied.push_back(project(initial));
+                }
+                std::vector<SDL_FPoint> positions;
+                for (Point offset : posts) {
+                    const Point p{hall.x+offset.x,hall.y+offset.y};
+                    if (!inRange(p) || distance[key(p)]<=0) continue;
+                    const auto foot=world(hall,offset);
+                    if (gap(foot,courtyard(hall))>extent || !terrain.fitsSurface(foot,false)) continue;
+                    const auto point=project(foot);
+                    if (!visible(point) || std::any_of(occupied.begin(),occupied.end(),[&](SDL_FPoint other){
+                        return std::abs(point.x-other.x)<56 && std::abs(point.y-other.y)<56;
+                    })) continue;
+                    positions.push_back(foot);
+                    occupied.push_back(point);
+                    if (positions.size()==sizes[base]) break;
+                }
+                if (positions.size()!=sizes[base]) continue;
+                centers[base]=courtyard(hall);
+                for (std::size_t i=0;i<kinds.size();++i)
+                    result.buildings.push_back({kinds[i],world(hall,footprint[i]),base!=0,base});
+                if (base==0) {
+                    for (std::size_t i=0;i<positions.size();++i)
+                        result.allies.push_back({alliedRoles[i],positions[i],false});
+                } else result.enemyPosts[base-1]=std::move(positions);
+                placed=true;
+                break;
+            }
+            if (!placed) return false;
         }
-        for (int i=1;i<count && allies.size()<alliedRoles.size();++i) placeAlly(queue[i]);
-        for (const auto d : approaches) {
-            const Point p{enemy.x+d.x,enemy.y+d.y};
-            if (inRange(p) && distance[key(p)] >= 0)
-                enemyPosts.push_back(TileModel::tileToWorld(p.x,p.y));
-            if (enemyPosts.size() == 3) break;
-        }
-        std::sort(buildings.begin(),buildings.end(),[](const Placement& a,const Placement& b) { return a.foot.y < b.foot.y; });
+        std::sort(result.buildings.begin(),result.buildings.end(),[](const Placement& a,const Placement& b) {
+            return a.foot.y < b.foot.y;
+        });
+        *this=std::move(result);
         return true;
     }
 };

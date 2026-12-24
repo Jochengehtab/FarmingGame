@@ -10,6 +10,7 @@
 #include "game/view/exploration_clouds.h"
 #include "game/model/iso_bases.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/village_panel.h"
 #include "game/view/electric_bee.h"
 
 uint32_t g_tilesRendered = 0;
@@ -331,8 +332,10 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(marshalAtlas.spriteBounds(boss.kind, true, boss.position, 2.0f).w > 48.0f,
             "The marshal uses his larger atlas sprite in the playable world");
     IsoBases bases;
-    require(bases.place(terrain,start) && bases.buildings.size()==8 && bases.enemyPosts.size()==3,
-            "Both camps fit on reachable dry ground with distinct guard posts");
+    require(bases.place(terrain,start) && bases.buildings.size()==12
+            && bases.enemyPosts[0].size()==VillageRoster::marshal.size()
+            && bases.enemyPosts[1].size()==VillageRoster::golem.size(),
+            "Three camps fit on reachable dry ground with distinct guard posts");
     std::array<int,4> own{}, enemy{};
     for (const auto& building : bases.buildings) {
         require(!TileModel::isWaterBiome(terrain.getBiomeAtWorld(building.foot.x,building.foot.y)),
@@ -344,11 +347,12 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             require(!terrain.canOccupy({building.foot.x - 30, building.foot.y}),
                     "The wider hall foundation blocks units near its side");
     }
-    require(own==std::array<int,4>{1,1,1,1} && enemy==own,
-            "Both camps have a hall, barracks, mine and tower");
-    for (const auto post : bases.enemyPosts)
-        require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");
-    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has all seven allied roles");
+    require(own==std::array<int,4>{1,1,1,1} && enemy==std::array<int,4>{2,2,2,2},
+            "All three camps have a hall, barracks, mine and tower");
+    for (const auto& posts : bases.enemyPosts)
+        for (const auto post : posts)
+            require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");
+    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has its full roster");
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
         const auto& ally = bases.allies[i];
         require(ally.kind == IsoBases::alliedRoles[i] && !ally.enemy
@@ -553,6 +557,9 @@ int main() {
             g_tilesRendered = 0;
             scenes.render(60);
             require(g_tilesRendered > 0, "GO INTO switches to the playable tile scene");
+            const auto target = VillagePanel::layout(640,480).village(1);
+            click(scenes, target.x+target.w/2, target.y+target.h/2, cycle==1);
+            scenes.render(60);
             SDL_Surface* frame = SDL_RenderReadPixels(renderer, nullptr);
             require(frame != nullptr, "Read the playable scene after GO INTO");
             for (int y = 0; y < frame->h && !marshalRendered; ++y) {
@@ -579,7 +586,7 @@ int main() {
             require(g_tilesRendered == 0, "GO BACK safely returns to the world map");
             require(worldFrames == cycle + 1, "GO BACK reuses the original world scene");
         }
-        require(marshalRendered, "The marshal appears in the rendered starting area after GO INTO");
+        require(marshalRendered, "The marshal appears at his own village via the camera shortcut");
         // Also exercise shutdown while a playable world is open.
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);

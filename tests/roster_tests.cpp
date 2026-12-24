@@ -5,8 +5,14 @@
 #include <set>
 #include <vector>
 #include "engine/view/character_animation.h"
-#include "game/model/iso_bases.h"
+#include "game/model/village_supplies.h"
 #include "game/view/strategy_atlas.h"
+
+uint32_t g_tilesRendered=0;
+uint32_t g_glyphRectsDrawn=0;
+void checkVillageEconomy();
+void checkBaseLayout();
+void checkVillageCombat(SDL_Renderer* renderer);
 
 using Campaign = StrategyCampaign;
 using StrategySprites::UnitClip;
@@ -45,88 +51,113 @@ static Image draw(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
 }
 
 static void checkArtwork(SDL_Renderer* renderer) {
-    StrategySprites::Atlas standard(renderer);
+    StrategySprites::Atlas atlas(renderer);
     std::set<Image> distinct;
-    for (int region=0;region<4;++region) {
-        StrategySprites::Atlas atlas(renderer,-1,Selection{true,region*PIXEL_SIZE,0});
-        for (auto kind : IsoBases::alliedRoles) {
+    const auto check=[&](const auto& roster, bool enemy) {
+        for (const auto& role : roster) {
             Campaign::Entity unit;
-            unit.kind=kind;
-            const auto original=standard.spriteBounds(kind,false,anchor,2);
-            const auto current=atlas.spriteBounds(kind,false,anchor,2);
-            require(SDL_RectsEqualFloat(&original,&current),"Costumes preserve selection bounds");
-            const auto idle=draw(renderer,atlas,unit,{});
-            distinct.insert(idle);
-            if (region==0)
-                require(idle==draw(renderer,standard,unit,{}),"An unselected map uses the default cast");
-
-            const bool golem=kind==Campaign::Scout && (region==0 || region==2);
+            unit.kind=role.kind;
+            unit.enemy=enemy;
+            UnitMotion motion;
+            motion.look=role.look;
+            distinct.insert(draw(renderer,atlas,unit,motion));
+            const bool golem=role.look==TroopLook::Brummfels;
             std::set<Image> attacks;
-            for (unsigned strike=1;strike<=3;++strike) {
-                UnitMotion motion{{1,0},UnitClip::Attack,0.42f};
-                motion.attackSeed=strike;
-                motion.attackVariant=(strike-1)%Campaign::attackVariants(kind);
+            for (int strike=0;strike<3;++strike) {
+                motion.clip=UnitClip::Attack;
+                motion.phase=0.42f;
+                motion.attackSeed=strike+1;
+                motion.attackVariant=strike%Campaign::attackVariants(role.kind);
                 attacks.insert(draw(renderer,atlas,unit,motion));
             }
-            if (golem)
-                require(attacks.contains(draw(renderer,atlas,unit,{{1,0},UnitClip::Spin,0.42f})),
-                        "The golem only displays its stomp");
-            require(attacks.size()==(golem?1:3),"Visual variants are independent of combat attack counts");
+            if (golem) {
+                motion.clip=UnitClip::Spin;
+                require(attacks.contains(draw(renderer,atlas,unit,motion)),"Only the stomp is displayed");
+            }
+            require(attacks.size()==(golem?1:3),"Every troop uses its own authored attacks");
             for (float sign : {-1.0f,1.0f}) {
-                draw(renderer,atlas,unit,{{sign,0},UnitClip::Walk,0.25f});
-                if (!Campaign::flying(kind)) {
-                    draw(renderer,atlas,unit,{{sign,0},UnitClip::Swim,0.6f});
-                    draw(renderer,atlas,unit,{{sign,0},UnitClip::SwimIdle,0});
+                motion.heading={sign,0};
+                motion.clip=UnitClip::Walk;
+                draw(renderer,atlas,unit,motion);
+                if (!Campaign::flying(role.kind)) {
+                    motion.clip=UnitClip::Swim;
+                    draw(renderer,atlas,unit,motion);
+                    motion.clip=UnitClip::SwimIdle;
+                    draw(renderer,atlas,unit,motion);
                 }
             }
         }
-        // The hostile worker is the mushroom gatherer even in a region with a different friendly worker.
-        Campaign::Entity enemy;
-        enemy.kind=Campaign::Worker;
-        enemy.enemy=true;
-        require(draw(renderer,standard,enemy,{})==draw(renderer,atlas,enemy,{}),"Preserve the enemy worker");
+    };
+    check(VillageRoster::home,false);
+    check(VillageRoster::marshal,true);
+    check(VillageRoster::golem,true);
+    require(distinct.size()==31,"All 31 companions and opponents have distinct artwork");
+}
+
+static void checkReplacements() {
+    TileModel terrain(Selection{}, +[](int,int){return Biome::GRASS;});
+    IsoBases bases;
+    require(bases.place(terrain,TileModel::tileToWorld(64,64)),"Build the villages");
+    SkeletonEncounter battle;
+    for (const auto& building : bases.buildings)
+        if (building.enemy) battle.addBuilding(building.foot,building.kind,building.buildingHalfWidth(),building.base);
+    const auto guard=battle.fighters().size();
+    battle.addFighter(bases.enemyPosts[0][1],Campaign::Guard);
+    battle.addFighter(bases.enemyPosts[0][0],Campaign::DarkMarshal);
+    battle.addFighter(bases.enemyPosts[1][0],Campaign::Guard,TroopLook::Brummfels,2);
+    VillageSupplies supplies;
+    std::vector<SkeletonEncounter::Defender> allies{{bases.allies[0].foot,3,3}};
+    supplies.update(12,bases,battle);
+    require(!supplies.replace(0,bases,allies),"Cannot buy an occupied post");
+    allies[0].health=0;
+    require(supplies.replace(0,bases,allies) && allies[0].health==3 && supplies.economy().ore(0)==15,
+            "The player can replace a fallen worker at the original post");
+    require(!supplies.replace(0,bases,allies) && supplies.economy().ore(0)==15,"No double charge");
+    for (std::size_t i=guard;i<guard+3;++i) battle.strike(i,100,terrain);
+    supplies.update(8,bases,battle);
+    require(battle.fighters()[guard].health>0 && supplies.economy().ore(1)==20,
+            "Guards are replaced from their own treasury");
+    require(!battle.fighters()[guard+1].health && !battle.fighters()[guard+2].health,
+            "Neither hero can be purchased back");
+    for (std::size_t i=0;i<guard;++i) {
+        const auto& building=battle.fighters()[i];
+        if (building.base==1 && building.kind==Campaign::Workshop) battle.strike(i,100,terrain);
     }
-    require(distinct.size()==27,"Six original allies and all 21 alternate designs are reachable");
+    battle.strike(guard,100,terrain);
+    supplies.update(30,bases,battle);
+    require(!battle.fighters()[guard].health,"A destroyed workshop stops reinforcement");
 }
 
 static void preview(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
-    constexpr const char* names[][7]{
-        {"ARBEITER","KLINGENRITTER","SCHILDRITTER","FUNKENMAGIER","BRUMMFELS","ELEKTROBIENE","DAMPFLIBELLE"},
-        {"FLORAQUELL","STROHWICK","EICHELBOLLWERK","FUCHSSCHAMANIN","PFEILGIFTFROSCH","KURBIO","MAISGLUT"},
-        {"HAMMERSCHMIEDIN","MAGNETKRABBE","KESSELSCHNECKE","WINDMUEHLENLAEUFER","BRUMMFELS","UHRWERKKAUZ","POSTKOI"},
-        {"KNOLLE","MOOSHIRSCH","RIFFWART","MONDWEBERIN","FUNKOHR","PILZQUALLE","STURMROCHEN"}
-    };
     SDL_SetRenderDrawColor(renderer,28,37,48,255);
     SDL_RenderClear(renderer);
-    for (int region=0;region<4;++region) {
-        StrategySprites::Atlas atlas(renderer,-1,Selection{true,region*PIXEL_SIZE,0});
-        for (std::size_t i=0;i<IsoBases::alliedRoles.size();++i) {
-            Campaign::Entity unit;
-            unit.kind=IsoBases::alliedRoles[i];
-            const float x=90.0f+i*180, y=145.0f+region*180;
-            atlas.draw(renderer,unit,{x,y},4,white);
-            const char* name=names[region][i];
-            SDL_SetRenderDrawColor(renderer,245,226,194,255);
-            SDL_RenderDebugText(renderer,x-4*SDL_strlen(name),y+12,name);
-        }
-    }
-    // The hero and the four opponents are shared by all regions.
-    StrategySprites::Atlas common(renderer);
+    StrategySprites::Atlas atlas(renderer);
     CharacterAnimation hero(renderer);
-    hero.render(renderer,210,758,2.5f);
-    SDL_SetRenderDrawColor(renderer,245,226,194,255);
-    SDL_RenderDebugText(renderer,206,858,"BLUMENHELD");
-    constexpr std::array foes{Campaign::Guard,Campaign::Archer,Campaign::Worker,Campaign::DarkMarshal};
-    constexpr const char* labels[]{"HORNWACHE","BOGENSCHUETZE","PILZSAMMLER","DUNKLER MARSCHALL"};
-    for (std::size_t i=0;i<foes.size();++i) {
-        Campaign::Entity enemy;
-        enemy.kind=foes[i];
-        enemy.enemy=true;
-        const float x=440.0f+i*190;
-        common.draw(renderer,enemy,{x,836},4,white);
-        SDL_SetRenderDrawColor(renderer,245,226,194,255);
-        SDL_RenderDebugText(renderer,x-4*SDL_strlen(labels[i]),858,labels[i]);
-    }
+    const auto row=[&](const auto& roster, const char* name, int base) {
+        const float y=base*285.0f;
+        SDL_SetRenderDrawColor(renderer,255,194,106,255);
+        SDL_RenderDebugText(renderer,22,y+10,name);
+        if (!base) {
+            hero.render(renderer,60,y+58,2);
+            SDL_SetRenderDrawColor(renderer,245,226,194,255);
+            SDL_RenderDebugText(renderer,52,y+130,"BLUMENHELD");
+        }
+        for (std::size_t i=0;i<roster.size();++i) {
+            const auto index=i+(base==0);
+            const float x=92.0f+(index%6)*184,y0=y+116+126*(index/6);
+            Campaign::Entity unit;
+            unit.kind=roster[i].kind;
+            unit.enemy=base!=0;
+            UnitMotion motion;
+            motion.look=roster[i].look;
+            atlas.draw(renderer,unit,{x,y0},3,white,motion);
+            SDL_SetRenderDrawColor(renderer,245,226,194,255);
+            SDL_RenderDebugText(renderer,x-4*SDL_strlen(roster[i].name),y0+14,roster[i].name);
+        }
+    };
+    row(VillageRoster::home,"BLUMENHELD",0);
+    row(VillageRoster::marshal,"DUNKLER MARSCHALL",1);
+    row(VillageRoster::golem,"BRUMMFELS",2);
     SDL_RenderPresent(renderer);
     require(IMG_SavePNG(surface,path),"Save character preview");
 }
@@ -134,10 +165,14 @@ static void preview(SDL_Renderer* renderer, SDL_Surface* surface, const char* pa
 int main(int argc, char** argv) {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
     require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
-    auto* surface=SDL_CreateSurface(1260,900,SDL_PIXELFORMAT_RGBA32);
+    auto* surface=SDL_CreateSurface(1104,855,SDL_PIXELFORMAT_RGBA32);
     require(surface!=nullptr,"Create roster surface");
     auto* renderer=SDL_CreateSoftwareRenderer(surface);
     require(renderer!=nullptr,"Create software renderer");
+    checkBaseLayout();
+    checkVillageEconomy();
+    checkVillageCombat(renderer);
+    checkReplacements();
     checkArtwork(renderer);
     if (argc>1) preview(renderer,surface,argv[1]);
     SDL_DestroyRenderer(renderer);

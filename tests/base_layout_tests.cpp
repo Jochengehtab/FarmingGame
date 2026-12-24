@@ -1,0 +1,100 @@
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include "game/model/iso_bases.h"
+
+namespace {
+void requireLayout(bool condition, const char* message) {
+    if (!condition) { std::fprintf(stderr,"%s\n",message); std::exit(1); }
+}
+
+void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bases) {
+    std::array<std::array<int,4>,3> structures{};
+    for (const auto& building : bases.buildings) {
+        requireLayout(building.base>=0 && building.base<3 && building.enemy==(building.base!=0),
+                      "Each structure belongs to its own village");
+        requireLayout(terrain.fitsSurface(building.foot,false) && terrain.canOccupy(building.foot),
+                      "Buildings stand on separate dry foundations");
+        ++structures.at(building.base).at(building.kind);
+        terrain.addStructureFootprint(building.foot,building.buildingHalfWidth());
+    }
+    for (const auto& counts : structures)
+        requireLayout(counts==std::array{1,1,1,1},"Each village has a hall, workshop, mine and tower");
+
+    // Flood again after installing the foundations so a blocked crossing cannot pass the test.
+    constexpr int radius=36, side=radius*2+1;
+    const auto center=TileModel::worldToTile(start.x,start.y);
+    const int left=static_cast<int>(center.x)-radius, top=static_cast<int>(center.y)-radius;
+    const auto index=[&](Point p){return (p.y-top)*side+p.x-left;};
+    constexpr std::array<Point,4> steps{{{1,0},{0,1},{-1,0},{0,-1}}};
+    std::array<bool,side*side> reached{};
+    std::vector<Point> queue{{left+radius,top+radius}};
+    requireLayout(terrain.canOccupy(start),"The flower hero starts outside all structures");
+    reached[index(queue.front())]=true;
+    for (std::size_t i=0;i<queue.size();++i) {
+        for (auto d : steps) {
+            const Point next{queue[i].x+d.x,queue[i].y+d.y};
+            if (next.x<left || next.y<top || next.x>=left+side || next.y>=top+side || reached[index(next)]) continue;
+            const auto foot=TileModel::tileToWorld(next.x,next.y);
+            if (!terrain.canOccupy(foot) || terrain.isWaterAt(foot)) continue;
+            reached[index(next)]=true;
+            queue.push_back(next);
+        }
+    }
+    const auto tile=[](SDL_FPoint foot) {
+        const auto p=TileModel::worldToTile(foot.x,foot.y);
+        return Point{static_cast<int>(p.x),static_cast<int>(p.y)};
+    };
+    for (const auto& building : bases.buildings) {
+        const auto p=tile(building.foot);
+        requireLayout(std::any_of(steps.begin(),steps.end(),[&](Point d){
+            return reached.at(index({p.x+d.x,p.y+d.y}));
+        }),"All buildings can be approached by land");
+    }
+    requireLayout(bases.allies.size()==VillageRoster::home.size() &&
+                  bases.enemyPosts[0].size()==VillageRoster::marshal.size() &&
+                  bases.enemyPosts[1].size()==VillageRoster::golem.size(),
+                  "All three village rosters fit, including both rival heroes");
+    std::array<std::vector<SDL_FPoint>,3> troops{{{start},bases.enemyPosts[0],bases.enemyPosts[1]}};
+    for (const auto& ally : bases.allies) troops[0].push_back(ally.foot);
+    const auto projectedY=[&](SDL_FPoint p){return p.y-terrain.getElevationAtWorld(p.x,p.y);};
+    for (std::size_t i=0;i<troops.size();++i) {
+        for (auto foot : troops[i]) {
+            requireLayout(reached.at(index(tile(foot))) && terrain.fitsSurface(foot,false),
+                          "Each post is reachable and safely on land");
+            for (const auto& building : bases.buildings) {
+                const float dy=projectedY(foot)-projectedY(building.foot);
+                requireLayout(std::abs(foot.x-building.foot.x)>=70 || dy<=-90 || dy>=50,
+                              "Buildings do not cover the initial troop positions");
+            }
+            for (std::size_t j=0;j<i;++j)
+                for (auto rival : troops[j])
+                    requireLayout(std::hypot(foot.x-rival.x,foot.y-rival.y)>=165,
+                                  "Opposing troops do not attack on spawn");
+        }
+    }
+}
+} // namespace
+
+void checkBaseLayout() {
+    for (const Selection selection : {Selection{},Selection{true,112,64,{62,140,60,255}},
+                                      Selection{true,80,48,{230,230,230,255}}}) {
+        TileModel terrain(selection);
+        IsoBases bases;
+        SDL_FPoint start{};
+        bool placed=false;
+        for (int tile=32;tile<=256 && !placed;tile+=16) {
+            start=TileModel::tileToWorld(tile,tile);
+            placed=bases.place(terrain,start);
+        }
+        requireLayout(placed,"A generated world fits three accessible villages");
+        checkVillagePaths(terrain,start,bases);
+    }
+    TileModel island({},+[](int x,int y) {
+        return x>=18 && x<=25 && y>=18 && y<=25 ? Biome::GRASS : Biome::DEEP_WATER;
+    });
+    IsoBases bases;
+    requireLayout(!bases.place(island,TileModel::tileToWorld(20,20)) && bases.buildings.empty(),
+                  "A tiny island cannot leave a partial village");
+}

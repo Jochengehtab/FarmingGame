@@ -1,0 +1,62 @@
+#pragma once
+
+#include <span>
+#include <vector>
+#include "game/model/entities/skeleton_encounter.h"
+#include "game/model/iso_bases.h"
+#include "game/model/village_economy.h"
+
+// Each village pays from its own treasury. A purchase always fills an existing post.
+class VillageSupplies {
+public:
+    using C = StrategyCampaign;
+    using Defender = SkeletonEncounter::Defender;
+
+    const VillageEconomy& economy() const { return stocks; }
+    const auto& buildings() const { return sites; }
+
+    void update(float elapsed, const IsoBases& bases, SkeletonEncounter& battle) {
+        sites = {};
+        const auto mark = [&](int base, C::Kind kind) {
+            auto& site = sites[base];
+            if (kind==C::Hall) site.hall=true;
+            if (kind==C::Workshop) site.workshop=true;
+            if (kind==C::Mine) site.mine=true;
+        };
+        for (const auto& building : bases.buildings)
+            if (!building.enemy) mark(0,building.kind);
+        const auto& foes = battle.fighters();
+        for (const auto& foe : foes)
+            if (foe.isBuilding() && foe.health>0) mark(foe.base,foe.kind);
+        stocks.update(elapsed,sites);
+
+        // A stored surplus must not bring a guard back in the same frame as the hit.
+        fallenTime.resize(foes.size());
+        for (std::size_t i=0;i<foes.size();++i) {
+            const auto& foe=foes[i];
+            if (foe.health>0 || foe.isBuilding() || foe.kind==C::DarkMarshal || foe.isGolem()) {
+                fallenTime[i]=0;
+                continue;
+            }
+            fallenTime[i]+=elapsed;
+            if (fallenTime[i]>=8.0f && stocks.recruit(foe.base,foe.kind)) {
+                battle.revive(i);
+                fallenTime[i]=0;
+            }
+        }
+    }
+
+    bool replace(std::size_t slot, const IsoBases& bases, std::span<Defender> allies) {
+        if (slot>=allies.size() || slot>=bases.allies.size() || allies[slot].health>0) return false;
+        const auto& post=bases.allies[slot];
+        if (!stocks.recruit(0,post.kind)) return false;
+        const int hp=allies[slot].maxHealth;
+        allies[slot]={post.foot,hp,hp};
+        return true;
+    }
+
+private:
+    VillageEconomy stocks;
+    std::array<VillageEconomy::Buildings,3> sites{};
+    std::vector<float> fallenTime;
+};

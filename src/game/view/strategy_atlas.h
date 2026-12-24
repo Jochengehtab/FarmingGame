@@ -3,7 +3,7 @@
 #include <SDL3/SDL.h>
 #include <array>
 #include <optional>
-#include "game/model/strategy_campaign.h"
+#include "game/model/village_roster.h"
 #include "engine/view/sprite_sequence.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/electric_bee.h"
@@ -19,11 +19,12 @@ struct UnitMotion {
     int attackVariant = 0;
     unsigned attackSeed = 0;
     std::optional<SDL_FPoint> attackTarget;
+    TroopLook look = TroopLook::Standard;
 };
 
 class Atlas {
 public:
-    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1, const Selection& selection = {});
+    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1);
 
     Atlas(const Atlas&) = delete;
     Atlas& operator=(const Atlas&) = delete;
@@ -34,15 +35,16 @@ public:
 
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
-    SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const;
+    SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize,
+                           TroopLook look = TroopLook::Standard) const;
 
     void draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
               SDL_Color tint = {255, 255, 255, 255}, UnitMotion motion = {}) const;
 
 private:
     const int onlyKind;
-    const int artwork;
-    std::array<FigureAnimations::Texture, StrategyCampaign::Dragonfly+1> troopTextures;
+    std::array<FigureAnimations::Texture, static_cast<int>(TroopLook::Brummfels)+1> troopTextures;
+    FigureAnimations::Texture beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
     ElectricBee beeArt;
     SDL_Texture* dragonfly = nullptr;
