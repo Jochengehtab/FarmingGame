@@ -1,0 +1,102 @@
+#include <cstdio>
+#include <cstdlib>
+#include <sstream>
+#include "game/model/village_economy.h"
+
+static void require(bool condition, const char* message) {
+    if (!condition) {
+        std::fprintf(stderr, "%s\n", message);
+        std::exit(1);
+    }
+}
+
+void levelEconomyTests() {
+    using C = StrategyCampaign;
+    std::array<VillageEconomy::Buildings,3> sites{};
+    sites.fill({true,true,true});
+    VillageEconomy village;
+    village.update(24,sites);
+    require(village.payForUpgrade(1,12) && village.ore(1)==48 && village.ore(0)==60 &&
+            !village.payForUpgrade(1,49) && !village.payForUpgrade(1,-1) && !village.payForUpgrade(3,1) &&
+            village.ore(1)==48,"Upgrades debit only the local stock and reject invalid prices");
+    sites[1].workshop=false;
+    village.update(0,sites);
+    require(!village.payForUpgrade(1,20) && village.ore(1)==48,"A ruined barracks blocks upgrades");
+    sites[1].workshop=true;
+    require(village.construct(C::Mine,96),"Build a mine with its own upgrade level");
+    village.setHallLevel(0,2);
+    village.setMineLevel(3,3);
+    village.setMineLevel(1,2);
+    village.setHallLevel(1,3);
+    village.setMineLevel(0,4);
+    require(village.deliveryYield(0)==7 && village.deliveryYield(1)==10 &&
+            village.deliveryYield(2)==6 && village.deliveryYield(3)==11,
+            "The hall boosts all local mines and a mine upgrade boosts just one cart");
+    village.update(3.4f,sites);
+    require(village.ore(0)==53 && village.ore(1)==58 && village.ore(2)==66,
+            "Upgrade bonuses apply at the original arrival times");
+    village.setWorkshopLevel(1,2);
+    require(village.recruitPrice(1,C::Worker)==12 && village.recruitPrice(2,C::Worker)==15 &&
+            !village.recruit(1,C::DarkMarshal) && village.recruit(1,C::Blade) && village.ore(1)==31,
+            "The barracks discount only applies to recruitable local posts");
+
+    VillageEconomy trade;
+    trade.connectTrader(0,88);
+    trade.update(14.9f,sites);
+    const auto& market=trade.trade();
+    const auto& trader=market.merchant(0);
+    trade.setMerchantLevel(0,2);
+    require(std::abs(trader.distance()-22)<0.001 && std::abs(trader.speed()-52.8)<0.001,
+            "A faster trader stays at the same outbound location");
+    trade.update(static_cast<float>(trader.travel()-trader.time+0.2),sites);
+    trade.setMerchantLevel(0,3);
+    trade.setPostLevel(0,2);
+    require(trader.atMarket() && std::abs(trader.time-trader.travel()-0.2)<0.001 &&
+            market.yield(0)==5 && market.yield(1)==3,"An upgrade preserves time spent bartering");
+    trade.update(1.7f,sites);
+    const double position=trader.distance();
+    trade.setMerchantLevel(0,2);
+    require(trader.returning() && std::abs(trader.distance()-position)<0.001,
+            "The return leg also preserves the trader's position");
+    std::stringstream save;
+    trade.writeHome(save);
+    VillageEconomy loaded;
+    loaded.connectTrader(0,88);
+    loaded.setMerchantLevel(0,2);
+    loaded.setPostLevel(0,2);
+    require(loaded.readHome(save,{}) && std::abs(loaded.trade().merchant(0).distance()-position)<0.001,
+            "Loading an upgraded trader keeps the same location and contract");
+    loaded.update(1.2f,sites);
+    loaded.setMerchantLevel(0,3);
+    require(loaded.trade().merchant(0).delivered() && loaded.trade().goods(0)==5 &&
+            loaded.trade().lastLoad(0)==5,"Changing speed at home preserves the completed delivery");
+    loaded.update(12,sites);
+    loaded.setWorkshopLevel(0,3);
+    require(loaded.upgradeMarket() && loaded.recruitPrice(0,C::Worker)==4,
+            "Barracks and market discounts stack");
+    loaded.connectTrader(1,44);
+    loaded.connectTrader(2,44);
+    loaded.setPostLevel(1,2);
+    loaded.update(55,sites);
+    require(loaded.trade().lastLoad(1)==4 && loaded.upgradeMarket(),"The upgraded sawmill supplies the guild");
+    loaded.setPostLevel(2,3);
+    loaded.update(65,sites);
+    require(loaded.trade().lastLoad(2)==3 && loaded.upgradeMarket(),"The upgraded smith supplies three tools");
+    loaded.setHallLevel(0,3);
+    loaded.setMineLevel(0,3);
+    require(loaded.deliveryYield(0)==14 && loaded.deliveryYield(1)==6,
+            "The trading town bonus stacks with both upgrades at home only");
+
+    VillageTrade mill;
+    mill.connect(0,44);
+    int ore=100;
+    mill.update(23.5,ore);
+    mill.setPostLevel(0,3);
+    std::stringstream returning;
+    mill.write(returning);
+    require(mill.goods(0)==20 && mill.merchant(0).away() && mill.read(returning),
+            "An in-flight post upgrade keeps the original storage reservation across reload");
+    mill.update(3.0,ore);
+    require(mill.lastLoad(0)==4 && mill.goods(0)==24 && mill.full(0) && ore==64,
+            "A larger load never overfills the store or charges for another trip");
+}

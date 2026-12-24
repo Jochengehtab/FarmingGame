@@ -30,13 +30,44 @@ public:
     void connectTrader(int i, double length) { market.connect(i,length); }
     bool toggleTrader(int i) { return market.toggle(i); }
     bool upgradeMarket() { return stocks[0].canHire && market.upgrade(stocks[0].amount); }
+    void setMerchantLevel(int i, int level) { market.setMerchantLevel(i,level); }
+    void setPostLevel(int i, int level) { market.setPostLevel(i,level); }
+
+    bool payForUpgrade(int base, int cost) {
+        if (!valid(base) || !stocks[base].canHire || cost<=0 || stocks[base].amount<cost) return false;
+        stocks[base].amount-=cost;
+        return true;
+    }
+
+    int hallLevel(int base) const { return stocks.at(base).hallLevel; }
+    int workshopLevel(int base) const { return stocks.at(base).workshopLevel; }
+    int mineLevel(std::size_t line) const { return routes.at(line).mineLevel; }
+
+    void setHallLevel(int base, int level) {
+        if (valid(base) && level>=1 && level<=3) stocks[base].hallLevel=level;
+    }
+
+    void setWorkshopLevel(int base, int level) {
+        if (valid(base) && level>=1 && level<=3) stocks[base].workshopLevel=level;
+    }
+
+    void setMineLevel(std::size_t line, int level) {
+        if (line<routes.size() && level>=1 && level<=3) routes[line].mineLevel=level;
+    }
+
+    int deliveryYield(std::size_t line) const {
+        const auto& route=routes.at(line);
+        return orePerDelivery+2*(route.mineLevel-1)+(stocks[route.base].hallLevel-1)
+            +(route.base==0 && market.complete()?2:0);
+    }
 
     int constructionPrice(StrategyCampaign::Kind kind) const {
         return std::max(0,StrategyCampaign::buildPrice(kind)-(market.level()>=3?10:0));
     }
 
     int recruitPrice(int base, StrategyCampaign::Kind kind) const {
-        return std::max(0,price(kind)-(base==0 && market.level()>=2?5:0));
+        if (!valid(base) || !price(kind)) return 0;
+        return std::max(1,price(kind)-3*(stocks[base].workshopLevel-1)-(base==0 && market.level()>=2?5:0));
     }
 
     void update(float elapsed, const std::array<Buildings,3>& buildings) {
@@ -63,7 +94,8 @@ public:
 
 private:
     void advanceCarts(double elapsed, const std::array<Buildings,3>& buildings) {
-        for (auto& route : routes) {
+        for (std::size_t i=0;i<routes.size();++i) {
+            auto& route=routes[i];
             if (!route.connected || !buildings[route.base].canDeliver()) {
                 route.firstTrip = true;
                 route.seconds = std::min(route.seconds, 0.0);
@@ -81,7 +113,7 @@ private:
             route.seconds = std::max(0.0, route.seconds - deliveries * route.period);
             auto& stock = stocks[route.base];
             stock.amount = static_cast<int>(std::min<double>(std::numeric_limits<int>::max(),
-                stock.amount + deliveries * (orePerDelivery+(route.base==0 && market.complete()?2:0))));
+                stock.amount + deliveries * deliveryYield(i)));
         }
     }
 
@@ -175,6 +207,7 @@ private:
     struct Stock {
         int amount = 0;
         bool canHire = false;
+        int hallLevel = 1, workshopLevel = 1;
     };
     struct Route {
         int base;
@@ -182,6 +215,7 @@ private:
         double laying = 0;
         double seconds = 0;
         bool firstTrip = true, connected = true;
+        int mineLevel = 1;
     };
     // The three founding mines start connected. New lines share the home stock.
     std::vector<Route> routes{{0},{1},{2}};
