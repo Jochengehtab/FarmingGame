@@ -20,8 +20,9 @@ public:
         float load;
     };
 
-    static constexpr int orePerDelivery = 5;
-    static constexpr float deliverySeconds = 2.0f;
+    // Larger, slower loads keep the original yield of 2.5 ore per second.
+    static constexpr int orePerDelivery = 6;
+    static constexpr double deliverySeconds = orePerDelivery / 2.5;
 
     void update(float elapsed, const std::array<Buildings,3>& buildings) {
         for (std::size_t i=0; i<stocks.size(); ++i)
@@ -36,10 +37,12 @@ public:
             // Each track starts with a negative clock for laying sleepers. Only
             // the remaining time advances the first load, even for a long frame.
             route.seconds += elapsed;
-            if (route.seconds < route.period) continue;
+            // Float frame times can land a fraction of a microsecond short of arrival.
+            constexpr double tolerance = 1e-6;
+            if (route.seconds + tolerance < route.period) continue;
             route.firstTrip = false;
-            const double deliveries = std::floor(route.seconds / route.period);
-            route.seconds = std::fmod(route.seconds, route.period);
+            const double deliveries = std::floor((route.seconds + tolerance) / route.period);
+            route.seconds = std::max(0.0, route.seconds - deliveries * route.period);
             auto& stock = stocks[route.base];
             stock.amount = static_cast<int>(std::min<double>(std::numeric_limits<int>::max(),
                 stock.amount + deliveries * orePerDelivery));
@@ -53,7 +56,7 @@ public:
         if (kind == C::Mine) {
             if (!std::isfinite(length) || length <= 0) return false;
             const double laying = std::max(1.0, length / 96.0);
-            const double cycle = std::max<double>(deliverySeconds, length / 120.0);
+            const double cycle = deliverySeconds * std::max(1.0, length / 240.0);
             routes.push_back({0, cycle, laying, -laying});
         }
         stocks[0].amount -= cost;
