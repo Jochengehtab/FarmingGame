@@ -49,6 +49,7 @@ private:
         std::optional<std::size_t> enemy;
         StrategySprites::UnitMotion motion;
         float walkPhase = 0, attackTime = 0, cooldown = 0;
+        bool manualAttack = false;
         int attackVariant = -1;
         unsigned attackCount = 0;
         std::optional<std::size_t> attackVictim;
@@ -62,6 +63,9 @@ private:
     std::array<std::array<Reserve,StrategyCampaign::squadSize>,StrategyCampaign::squadCount> reserves{};
     int squad = 0;
     void nextSquad();
+    void selectUnit(std::size_t unit);
+    void attack();
+    void secondaryAction();
 
     void handleWorldClick(SDL_FPoint screen, bool forceOrder = false);
     void updateAllies(float elapsed);
@@ -87,6 +91,8 @@ private:
     Mouse mouse;
     Keyboard keyboard;
     UIManager ui;
+    Button* attackButton = nullptr;
+    Button* secondaryButton = nullptr;
     Text status{2,{255,246,208,255},1,renderer};
     VirtualJoystick joystick;
 };
