@@ -8,7 +8,6 @@ import draw_hero_growth as growth
 from export_pack_graphics import ASSETS, DIRECTIONS, GESTURES, ROLES, ROOT, extract, mcp_layer, packed, read_json, read_png, rgba_png, sheet_frames
 
 HEADER = ROOT / "src/engine/view/roster_timing.h"
-MOTIONS = ("idle", "idle2", "idle3", "idle4", "idle5", "attack", "attack2", "attack3", "move", "move2")
 
 
 def trim(frames):
@@ -48,41 +47,21 @@ def bank(name, sources):
     return packed([rows], width, len(rows), 1), clips
 
 
-def detach_shot(source, shots, project=None, tag=None):
+def detach_shot(source, shots, tag):
     """Keep the original pixels. Only the released projectile is aimed independently in game."""
     folder, pivot, times = source
     frames, durations = sheet_frames(folder)
     if durations != times:
         raise ValueError(f"Incorrect timing for {folder}")
-    if project is not None:
-        # A whip, extended claw or thrown hammer may live outside the final effects layer.
-        carried = {("kurbio", "attack"): "vines", ("windlaeufer", "attack3"): "punch",
-                   ("pilzqualle", "attack2"): "veil", ("magnetkrabbe", "attack2"): "claws",
-                   ("hammerschmiedin", "attack3"): "hammer"}.get((project["id"], tag))
-        layers = [layer for layer in project["layers"] if layer["name"] == carried]
-        layers.append(project["layers"][-1])
     body, effect = [], []
     for i, frame in enumerate(frames):
         # Insect stages have an empty gap between the moving body and the projectile
         # after launch. Their charging frames stay attached to the original sprite.
-        if project is None:
-            release, seam = {"hive": (7, 66), "ball": (21, 61 if i < 24 else 66 if i < 33 else 75),
-                             "ring": (21, 67 if i < 32 else 81), "salve": (15, 80)}[tag]
-            split = 4*seam if i >= release else len(frame[0])
-            body.append([row[:split] + bytes(len(row)-split) for row in frame])
-            effect.append([bytes(split) + row[split:] for row in frame])
-            continue
-        # Keep the hand/handle and any foreground pixels above the whip.
-        actor = [bytearray(row) for row in frame]
-        shot = [bytearray(len(row)) for row in frame]
-        for layer in layers:
-            for y, row in enumerate(mcp_layer(project, tag, i, layer)):
-                for x in range(4*55, len(row), 4):
-                    if row[x+3] and row[x:x+4] == actor[y][x:x+4]:
-                        shot[y][x:x+4] = row[x:x+4]
-                        actor[y][x:x+4] = bytes(4)
-        body.append(actor)
-        effect.append(shot)
+        release, seam = {"hive": (7, 66), "ball": (21, 61 if i < 24 else 66 if i < 33 else 75),
+                         "ring": (21, 67 if i < 32 else 81), "salve": (15, 80)}[tag]
+        split = 4*seam if i >= release else len(frame[0])
+        body.append([row[:split] + bytes(len(row)-split) for row in frame])
+        effect.append([bytes(split) + row[split:] for row in frame])
     shots.append((*source, effect))
     return (*source, body)
 
@@ -204,23 +183,7 @@ def export(root, stomp, check):
         declarations.append("}}};")
         print(name, sum(len(clip[-1]) for clip in clips), "frames", len(data), "bytes", flush=True)
 
-    grove = root / "morgenhain"
-    roster = read_json(grove / "figuren.json")["figures"]
     shots = []
-    # These moves carry the whole actor, with no separate projectile to steer.
-    charges = {("knolle", 5), ("knolle", 6), ("maisglut", 5), ("kesselschnecke", 6),
-               ("postkoi", 6), ("riffwart", 6)}
-    for figure in roster:
-        clips = {c["tag"]: c for c in figure["clips"]}
-        name = figure["id"]
-        sources = [(grove / clips[tag]["folder"], (37, 56), clips[tag]["ms"]) for tag in MOTIONS]
-        project = read_json(grove / figure["project"])
-        declarations.append(f"inline constexpr int {name}Shots = {len(shots)};")
-        for i in range(5, 8):
-            if (name, i) not in charges:
-                sources[i] = detach_shot(sources[i], shots, project, MOTIONS[i])
-        store(name, sources)
-
     rock = root / "brummfels-wucht"
     golem = read_json(rock / "clips.json")
     clips = {c["id"]: c for c in golem["clips"]}

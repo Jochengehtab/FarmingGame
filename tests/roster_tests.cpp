@@ -91,10 +91,12 @@ static void checkArtwork(SDL_Renderer* renderer) {
             }
         }
     };
+    static_assert(VillageRoster::home.size()==6 && VillageRoster::marshal.size()==4 && VillageRoster::golem.size()==1);
+    static_assert(VillageRoster::golem.front().look==TroopLook::Brummfels);
     check(VillageRoster::home,false);
     check(VillageRoster::marshal,true);
     check(VillageRoster::golem,true);
-    require(distinct.size()==31,"All 31 companions and opponents have distinct artwork");
+    require(distinct.size()==11,"All six companions and five opponents have distinct artwork");
 }
 
 static void checkFlowerAttacks(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
@@ -199,23 +201,23 @@ static void checkReplacements() {
     require(!battle.fighters()[guard].health,"A destroyed workshop stops reinforcement");
 }
 
-static void preview(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
+static void preview(SDL_Renderer* renderer, const char* path) {
     SDL_SetRenderDrawColor(renderer,28,37,48,255);
     SDL_RenderClear(renderer);
     StrategySprites::Atlas atlas(renderer);
     CharacterAnimation hero(renderer);
     const auto row=[&](const auto& roster, const char* name, int base) {
-        const float y=base*285.0f;
+        const float y=base*156.0f;
         SDL_SetRenderDrawColor(renderer,255,194,106,255);
         SDL_RenderDebugText(renderer,22,y+10,name);
         if (!base) {
-            hero.render(renderer,60,y+58,2);
+            hero.render(renderer,46,y+58,2);
             SDL_SetRenderDrawColor(renderer,245,226,194,255);
-            SDL_RenderDebugText(renderer,52,y+130,"BLUMENHELD");
+            SDL_RenderDebugText(renderer,38,y+130,"BLUMENHELD");
         }
         for (std::size_t i=0;i<roster.size();++i) {
             const auto index=i+(base==0);
-            const float x=92.0f+(index%6)*184,y0=y+116+126*(index/6);
+            const float x=78.0f+index*156,y0=y+116;
             Campaign::Entity unit;
             unit.kind=roster[i].kind;
             unit.enemy=base!=0;
@@ -229,8 +231,10 @@ static void preview(SDL_Renderer* renderer, SDL_Surface* surface, const char* pa
     row(VillageRoster::home,"BLUMENHELD",0);
     row(VillageRoster::marshal,"DUNKLER MARSCHALL",1);
     row(VillageRoster::golem,"BRUMMFELS",2);
-    SDL_RenderPresent(renderer);
-    require(IMG_SavePNG(surface,path),"Save character preview");
+    const SDL_Rect region{0,0,7*156,3*156};
+    auto* image=SDL_RenderReadPixels(renderer,&region);
+    require(image && IMG_SavePNG(image,path),"Save character preview");
+    SDL_DestroySurface(image);
 }
 
 static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
@@ -287,7 +291,9 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     button(SDL_EVENT_MOUSE_BUTTON_UP,850,715);
     frame("group");
     const auto squad=pixels(250,210,100);
-    require(squad>500,"The drag rectangle selects multiple friendly troops");
+    // Each 34 by 8 selection outline has at most 80 pixels before the sprite covers it.
+    constexpr int outline=2*(34+8)-4;
+    require(squad>outline*static_cast<int>(VillageRoster::home.size()),"The drag rectangle selects all seven friendly units");
     SDL_SetModState(SDL_KMOD_SHIFT);
     click({hero.x,hero.y,0,0});
     SDL_SetModState(SDL_KMOD_NONE);
@@ -362,7 +368,7 @@ int main(int argc, char** argv) {
     checkReplacements();
     checkArtwork(renderer);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
-    if (argc>1) preview(renderer,surface,argv[1]);
+    if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
     SDL_Quit();

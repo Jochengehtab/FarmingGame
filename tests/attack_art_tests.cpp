@@ -103,9 +103,10 @@ void checkAttackArt(SDL_Renderer* renderer) {
                     SDL_SetRenderDrawColor(renderer,245,226,194,255);
                     SDL_RenderDebugTextFormat(renderer,x+8,y+119,"%s %d",role.name,variant+1);
                 }
-                if (count!=3) cell+=3-count%3;
+                if (count==5) ++cell;
             }
-            auto* image=SDL_RenderReadPixels(renderer,nullptr);
+            const SDL_Rect region{0,0,184*std::min(cell,6),142*((cell+5)/6)};
+            auto* image=SDL_RenderReadPixels(renderer,&region);
             const auto path=std::string(folder)+"/attack-"+village+".png";
             if (!image || !IMG_SavePNG(image,path.c_str())) std::abort();
             SDL_DestroySurface(image);

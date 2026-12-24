@@ -25,7 +25,8 @@ public:
 
     static Layout layout(int width, int height) {
         const float scale=std::clamp(std::min(width/640.0f,height/460.0f),1.0f,2.0f);
-        return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/5,62*scale)};
+        constexpr float rows=static_cast<float>((VillageRoster::home.size()+1)/2);
+        return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/rows,62*scale)};
     }
 
     static void ore(SDL_Renderer* renderer, float x, float y, float s) {
