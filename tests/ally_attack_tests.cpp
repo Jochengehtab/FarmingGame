@@ -13,8 +13,6 @@ void requireAllyAttack(bool condition, const char* message) {
 void checkAttackCycle(C::Kind kind, TileModel& terrain, SDL_FPoint foot) {
     const bool flying=C::flying(kind);
     const float range=flying ? 76.0f : 34.0f;
-    const float duration=C::attackDuration(kind);
-    const float cooldown=flying ? 0.95f : 0.65f;
     SkeletonEncounter foes;
     foes.addFighter({foot.x+range,foot.y},C::Guard);
     foes.addFighter({foot.x+range+1,foot.y},C::Guard);
@@ -25,6 +23,8 @@ void checkAttackCycle(C::Kind kind, TileModel& terrain, SDL_FPoint foot) {
     const auto tick=[&](float dt) { return attack.engage(dt,kind,ally,0,foes,terrain); };
     for (int swing=0;swing<4;++swing) {
         const int before=foes.health();
+        const float duration=SkeletonEncounter::attackDuration(kind,swing%3,false);
+        requireAllyAttack(duration>=1.0f && (!flying || duration>=1.4f),"Village attacks have time for a full swing");
         requireAllyAttack(tick(swing==0 ? 0.0f : 0.02f) && attack.victim==0 && attack.phase==0 &&
                           attack.variant()==swing%3 && foes.health()==before,
                           "All three drawings cycle without dealing damage on launch");
@@ -34,10 +34,12 @@ void checkAttackCycle(C::Kind kind, TileModel& terrain, SDL_FPoint foot) {
         tick(duration*0.10f);
         requireAllyAttack(attack.phase==0.5f && foes.health()==before-1,
                           "Crossing the contact frame displays it and deals one damage");
-        tick(duration*0.24f);
-        tick(duration*0.24f);
-        tick(cooldown-duration*1.06f-0.01f);
-        requireAllyAttack(attack.phase==1 && !attack.victim && foes.health()==before-1,
+        tick(duration*0.40f);
+        requireAllyAttack(attack.phase>0.95f && attack.phase<1 && attack.victim==0,
+                          "The attack remains visible through the last part of recovery");
+        tick(duration*0.03f);
+        tick(AllyAttack::rest-0.01f);
+        requireAllyAttack(attack.phase==1 && !attack.victim && attack.cooldown>0 && foes.health()==before-1,
                           "Recovery cannot hit twice or shorten the role's cooldown");
     }
 }
@@ -54,20 +56,20 @@ void checkAllyAttacks() {
     Defender ally{foot,5,5};
     AllyAttack blade;
     blade.engage(0,C::Blade,ally,0,foes,terrain);
-    blade.engage(0.25f,C::Blade,ally,1,foes,terrain);
+    blade.engage(SkeletonEncounter::attackDuration(C::Blade,0,false)*0.5f,C::Blade,ally,1,foes,terrain);
     requireAllyAttack(blade.victim==0 && blade.target.x>foot.x && foes.health()==4 &&
                       foes.fighters()[1].health==5,"A new order cannot redirect a swing in progress");
 
     AllyAttack shield;
     shield.engage(0,C::Shield,ally,0,foes,terrain);
     ally.position.x-=2;
-    shield.engage(0.25f,C::Shield,ally,0,foes,terrain);
+    shield.engage(SkeletonEncounter::attackDuration(C::Shield,0,false)*0.5f,C::Shield,ally,0,foes,terrain);
     requireAllyAttack(!shield.victim && foes.health()==4,"A target outside reach at contact is missed");
     ally.position=foot;
     AllyAttack spark;
     spark.engage(0,C::Spark,ally,0,foes,terrain);
     terrain.addStructureFootprint({foot.x+16,foot.y},6);
-    spark.engage(0.25f,C::Spark,ally,0,foes,terrain);
+    spark.engage(SkeletonEncounter::attackDuration(C::Spark,0,false)*0.5f,C::Spark,ally,0,foes,terrain);
     requireAllyAttack(!spark.victim && foes.health()==4,"A blocked strike cannot pass through a structure");
 
     TileModel water({},+[](int,int){return Biome::DEEP_WATER;});
@@ -76,8 +78,10 @@ void checkAllyAttacks() {
                       "Only fliers can attack from water");
     foes.strike(0,4,water);
     bee.engage(0.2f,C::Bee,ally,1,foes,water);
+    requireAllyAttack(!bee.victim && bee.targetSlot==0 && bee.target.x==foot.x+33,
+                      "The bee completes its dash toward the original point if its target falls");
     foes.revive(0);
-    bee.engage(0.2f,C::Bee,ally,1,foes,water);
+    bee.engage(SkeletonEncounter::attackDuration(C::Bee,0,false)*0.5f,C::Bee,ally,1,foes,water);
     requireAllyAttack(!bee.victim && foes.health()==5 && foes.fighters()[1].health==5,
                       "A fallen victim cannot transfer its pending hit to a replacement");
 
@@ -87,7 +91,7 @@ void checkAllyAttacks() {
     terrain.addStructureFootprint(building,24);
     AllyAttack worker;
     worker.engage(0,C::Worker,ally,0,tower,terrain);
-    worker.engage(0.25f,C::Worker,ally,0,tower,terrain);
+    worker.engage(SkeletonEncounter::attackDuration(C::Worker,0,false)*0.5f,C::Worker,ally,0,tower,terrain);
     requireAllyAttack(tower.health()==tower.fighters()[0].maxHealth()-1,
                       "Melee attacks use the building edge for range and contact");
 }

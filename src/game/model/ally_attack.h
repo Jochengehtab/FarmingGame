@@ -6,10 +6,12 @@
 // An order can change during the swing. Only its original victim can be hit.
 struct AllyAttack {
     static constexpr float contact = 0.5f;
+    static constexpr float rest = 0.2f;
     float phase = 1, elapsed = 0, cooldown = 0;
     unsigned count = 0;
     std::optional<std::size_t> victim;
     SDL_FPoint target{};
+    std::size_t targetSlot = 0; // Keep the aim point for an airborne attack even if the victim falls.
 
     static float reach(StrategyCampaign::Kind kind) {
         return StrategyCampaign::flying(kind) ? 76.0f : SkeletonEncounter::strikeRange;
@@ -34,12 +36,12 @@ struct AllyAttack {
         if (phase<1) {
             const bool windingUp=phase<contact;
             elapsed+=dt;
-            phase=std::min(1.0f,elapsed/StrategyCampaign::attackDuration(kind));
+            phase=std::min(1.0f,elapsed/SkeletonEncounter::attackDuration(kind,variant(),false));
             if (windingUp && victim) {
                 const auto& foe=enemies.fighters()[*victim];
                 if (foe.health<=0) victim.reset();
                 else {
-                    target=foe.position;
+                    if (!flying || inReach(*victim)) target=foe.position;
                     if (phase>=contact) {
                         // Show the contact frame even if a slow tick skipped past it.
                         phase=contact;
@@ -50,14 +52,15 @@ struct AllyAttack {
             }
             if (phase<1) return true;
             victim.reset();
+            cooldown=rest;
         }
         if (!order || !inReach(*order)) return false;
         if (cooldown==0) {
             victim=order;
-            target=enemies.fighters()[*order].position;
+            targetSlot=*order;
+            target=enemies.fighters()[targetSlot].position;
             ++count;
             phase=elapsed=0;
-            cooldown=flying ? 0.95f : 0.65f;
         }
         return true;
     }

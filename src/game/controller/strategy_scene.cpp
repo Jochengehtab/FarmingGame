@@ -310,7 +310,7 @@ void StrategyScene::update(double dt) {
             heroAnimation.setSwimming(Campaign::swimming(*current),distance>0.0f || heroAnimation.isWaterTransitioning());
             heroAnimation.update(0.1f,moved.x,moved.y,distance);
             if (current->spriteAttack==Campaign::attackAnimationTime)
-                heroAnimation.playAttack(false,current->spriteHeading);
+                heroAnimation.playAttack(false,current->spriteHeading,Campaign::attackAnimationTime);
         }
     }
     if (game.resolve(std::time(nullptr))) save();

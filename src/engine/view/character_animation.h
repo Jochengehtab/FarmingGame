@@ -160,22 +160,26 @@ public:
     }
 
     // Return the delay to the authored contact frame, including bow flight.
-    float playAttack(bool spin, SDL_FPoint heading = {}) {
+    float playAttack(bool spin, SDL_FPoint heading = {}, float duration = 0) {
         if (!spin && spinning && attackRemaining > 0.0f) return 0;
         spinning = spin;
         if (!spin) attackVariant=(attackVariant+1)%5;
-        attackRemaining = spin ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
         attackFacing = std::hypot(heading.x, heading.y) > 0.01f ? SpriteSequence::facing(heading) : direction;
+        // The campaign passes its fixed tick length. Village attacks use the full authored clip.
+        attackLength = spin ? SpriteSequence::spinDuration : duration>0 ? duration : attackClip().duration()/1000.0f;
+        attackRemaining = attackLength;
         if (spin) return attackRemaining*0.5f;
         // The fan reaches a melee target two frames after the petals leave the hand.
         const auto& clip=attackClip();
         return attackRemaining*clip.ends[contactFrames[attackVariant]-1]/clip.duration();
     }
 
+    [[nodiscard]] float attackDuration() const { return attackLength; }
+
     void renderImpact(SDL_Renderer* renderer, SDL_FPoint foot, SDL_FPoint target, float height, float zoom,
                       float timeOffset=0) const {
         if (!petals || spinning || attackVariant<0 || attackRemaining<=timeOffset || isJumping() || swimming) return;
-        const int frame=attackClip().frame(1-(attackRemaining-timeOffset)/SpriteSequence::slashDuration);
+        const int frame=attackClip().frame(1-(attackRemaining-timeOffset)/attackLength);
         if (attackVariant<3) {
             const int age=frame-contactFrames[attackVariant];
             if (age==0 || age==1) {
@@ -288,9 +292,8 @@ public:
         if (!atlas && !growthAtlas) return;
         const float landScale = scale * heroScale;
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
-            const float duration = spinning ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
-            const float progress=1.0f-(attackRemaining-timeOffset)/duration;
+            const float progress=1.0f-(attackRemaining-timeOffset)/attackLength;
             if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,landScale*sourceScale,progress))
                 return;
             frame = SpriteSequence::attackFrame(progress);
@@ -352,7 +355,7 @@ private:
     int attackVariant = -1;
     float idleGestureTime = 0;
     SpriteSequence::Facing direction, attackFacing;
-    float attackRemaining = 0.0f;
+    float attackRemaining = 0.0f, attackLength = 0.0f;
     bool spinning = false;
     double idleTime = 0.0;
     double growthTime = 0.0;

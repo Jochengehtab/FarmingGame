@@ -7,7 +7,6 @@
 #include "game/model/village_roster.h"
 #include "engine/view/sprite_sequence.h"
 #include "engine/view/figure_animations.h"
-#include "game/view/electric_bee.h"
 
 namespace StrategySprites {
 
@@ -21,6 +20,8 @@ struct UnitMotion {
     unsigned attackSeed = 0;
     std::optional<SDL_FPoint> attackTarget;
     TroopLook look = TroopLook::Standard;
+    float idleSeconds = -1.0f; // Use the atlas clock until this unit first returns to idle.
+    bool missed = false;
 };
 
 class Atlas {
@@ -47,12 +48,10 @@ private:
     FigureAnimations::Texture golemArt;
     FigureAnimations::Texture beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
-    ElectricBee beeArt;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
     SDL_Texture* scout = nullptr;
     SDL_Texture* scoutSide = nullptr;
     SDL_Texture* scoutAttack = nullptr;
-    SDL_Texture* dragonfly = nullptr;
     float idleClock = 0;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;

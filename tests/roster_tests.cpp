@@ -65,6 +65,24 @@ static void checkArtwork(SDL_Renderer* renderer) {
             motion.look=role.look;
             distinct.insert(draw(renderer,atlas,unit,motion));
             const bool golem=role.look==TroopLook::Brummfels;
+            if (Campaign::flying(role.kind)) {
+                for (float sign : {-1.0f,1.0f}) {
+                    UnitMotion flight{{sign,0}};
+                    flight.idleSeconds=0;
+                    const auto hover=draw(renderer,atlas,unit,flight);
+                    flight.clip=UnitClip::Walk;
+                    require(draw(renderer,atlas,unit,flight)==hover,"Flight starts on the same sprite as hovering");
+                    flight.clip=UnitClip::Attack;
+                    flight.attackTarget=SDL_FPoint{anchor.x+67*sign,anchor.y-34};
+                    for (int i=0;i<3;++i) {
+                        flight.attackVariant=i;
+                        for (float edge : {0.0f,1.0f}) {
+                            flight.phase=edge;
+                            require(draw(renderer,atlas,unit,flight)==hover,"A flying attack starts and ends on the same body");
+                        }
+                    }
+                }
+            }
             std::set<Image> attacks;
             for (int strike=0;strike<3;++strike) {
                 motion.clip=UnitClip::Attack;
@@ -81,10 +99,10 @@ static void checkArtwork(SDL_Renderer* renderer) {
             for (float sign : {-1.0f,1.0f}) {
                 motion.heading={sign,0};
                 motion.clip=UnitClip::Walk;
-                draw(renderer,atlas,unit,motion);
+                const auto walk=draw(renderer,atlas,unit,motion);
                 if (!Campaign::flying(role.kind)) {
                     motion.clip=UnitClip::Swim;
-                    draw(renderer,atlas,unit,motion);
+                    require(draw(renderer,atlas,unit,motion)!=walk,"The water pose differs from walking on land");
                     motion.clip=UnitClip::SwimIdle;
                     draw(renderer,atlas,unit,motion);
                 }
@@ -144,26 +162,29 @@ static void checkFlowerAttacks(SDL_Renderer* renderer, SDL_Surface* surface, con
     battle.setTarget(0);
     battle.update(0,player,terrain);
     CharacterAnimation reference(renderer);
-    constexpr float tick=1.0f/240;
+    constexpr float tick=1.0f/256;
     for (int variant=0;variant<5;++variant) {
         const auto delay=reference.playAttack(false,{1,0});
-        require(delay>0.1f && delay<0.31f,"The flower attack has preparation and recovery");
+        const auto duration=reference.attackDuration();
+        require(duration>=(variant<3 ? 1.3f : 2.3f) && delay>0.5f && duration-delay>0.4f,
+                "The full flower attack leaves time for preparation and recovery");
+        const int cycle=static_cast<int>(std::ceil(duration/tick));
         int frame=0;
-        while (battle.health()==10-variant && frame<100) {
+        while (battle.health()==10-variant && frame<cycle) {
             ++frame;
             player.update(tick);
             battle.update(tick,player,terrain);
         }
         require(battle.health()==9-variant && std::abs(frame*tick-delay)<=tick+0.0001f,
                 "Each flower attack lands once on its contact frame");
-        for (;frame<92;++frame) {
+        for (;frame<cycle;++frame) {
             player.update(tick);
             battle.update(tick,player,terrain);
         }
         require(battle.health()==9-variant,"Recovery cannot hit twice");
     }
     require(player.setFootPosition({home.x-100,home.y}),"Move out of melee range during windup");
-    for (int i=0;i<100;++i) battle.update(tick,player,terrain);
+    for (int i=0;i<256;++i) battle.update(tick,player,terrain);
     require(battle.health()==5,"An out-of-range slash misses");
 }
 
