@@ -23,5 +23,7 @@ private:
     };
     std::map<std::array<int,3>,Patch> patches;
     Texture clouds{nullptr,SDL_DestroyTexture};
+    float cloudZoom = 0, cloudX = 0, cloudY = 0;
+    double cloudTick = -1;
     Uint64 frame = 0;
 };
