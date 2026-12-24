@@ -665,7 +665,10 @@ void TileScene::render(const double fps) {
                 campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
                 if (ally.health < ally.maxHealth) {
                     const auto box = campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom,motion.look);
-                    SkeletonEncounter::healthBar(renderer,foot.x,box.y,camera.zoom,ally.health,ally.maxHealth,{120,218,153,255});
+                    const float top=StrategyCampaign::flying(sprite.kind) ? box.y :
+                        std::max(box.y,foot.y-(tileModel.isWaterAt(p) ? 28.f : 38.f)*camera.zoom);
+                    campArt.drawHealth(renderer,{foot.x,top-3*camera.zoom},camera.zoom,ally.health,ally.maxHealth,
+                                       StrategySprites::HealthTone::Friendly);
                 }
             } else {
                 campArt.draw(renderer,sprite,foot,2*camera.zoom);
@@ -687,7 +690,7 @@ void TileScene::render(const double fps) {
     }
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
-    skeleton.renderPlayerEffects(renderer,*player,camera.zoom,camera.offsetX,camera.offsetY);
+    skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     joystick.render(renderer);

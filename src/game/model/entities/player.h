@@ -40,6 +40,7 @@ public:
     bool isLeavingWater() const { return animation.isLeavingWater(); }
     size_t getWaterParticleCount() const { return waterParticles.activeCount(); }
     bool isJumping() const { return animation.isJumping(); }
+    float getJumpHeight() const { return animation.getJumpHeight(); }
 
 private:
     static constexpr float footX = 32.0f;
