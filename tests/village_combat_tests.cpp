@@ -24,7 +24,7 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     check(hero.setFootPosition({home.x+230,home.y}),"Move the hero outside tower range");
     attack.addBuilding(home,C::Tower,25,1);
     attack.addBuilding({home.x-90,home.y},C::Tower,25,2);
-    attack.addFighter({home.x-45,home.y},C::Shield,TroopLook::Riffwart,2);
+    attack.addFighter({home.x-45,home.y},C::Shield,TroopLook::Standard,2);
     std::array allies{Battle::Defender{{home.x+140,home.y},4,4}};
     for (int i=0;i<20;++i) attack.update(0.05,hero,arena,allies);
     check(allies[0].health==4 && attack.fighters()[2].health==5,"No long-range or inter-village damage");
@@ -63,13 +63,13 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
 
     Battle defense;
     defense.addFriendlyTower(home);
-    defense.addFighter({home.x+60,home.y},C::Guard,TroopLook::Strohwick,1);
+    defense.addFighter({home.x+60,home.y},C::Guard,TroopLook::Standard,1);
     for (int i=0;i<6;++i) defense.update(0.1,hero,arena);
     check(defense.health()==4,"Home tower defends against intruders");
     defense.strike(0,4,arena);
     defense.revive(0);
     const auto& guard = defense.fighters()[0];
-    check(guard.health==5 && guard.base==1 && guard.look==TroopLook::Strohwick && guard.position.x==home.x+60,
+    check(guard.health==5 && guard.base==1 && guard.look==TroopLook::Standard && guard.position.x==home.x+60,
           "An enemy recruit retains its base, post and drawing");
 }
 
@@ -165,7 +165,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     check(across.setFootPosition(TileModel::tileToWorld(21,20)),"Start across a river");
     Battle sky;
     const auto bank=TileModel::tileToWorld(19,20);
-    sky.addFighter(bank,C::Bee,TroopLook::Kurbio,1);
+    sky.addFighter(bank,C::Bee,TroopLook::Standard,1);
     for (int i=0;i<12;++i) sky.update(0.05,across,channel);
     check(sky.remainingPlayerHealth()==4 && sky.getPosition().x==bank.x,"Flying enemies can attack across water");
 

@@ -15,7 +15,7 @@ struct AllyAttack {
         return StrategyCampaign::flying(kind) ? 76.0f : SkeletonEncounter::strikeRange;
     }
 
-    // Every home fighter has three drawings, including the scout and both fliers.
+    // Every home fighter has three drawings, including both fliers.
     int variant() const { return static_cast<int>((count-1)%3); }
 
     // Hold position while attacking or waiting in reach for the next swing.

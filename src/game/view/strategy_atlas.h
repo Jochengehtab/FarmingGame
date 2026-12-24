@@ -44,11 +44,14 @@ public:
 
 private:
     const int onlyKind;
-    std::array<FigureAnimations::Texture, static_cast<int>(TroopLook::Brummfels)+1> troopTextures;
+    FigureAnimations::Texture golemArt;
     FigureAnimations::Texture beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
     ElectricBee beeArt;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
+    SDL_Texture* scout = nullptr;
+    SDL_Texture* scoutSide = nullptr;
+    SDL_Texture* scoutAttack = nullptr;
     SDL_Texture* dragonfly = nullptr;
     float idleClock = 0;
     SDL_Texture* buildingTexture = nullptr;
