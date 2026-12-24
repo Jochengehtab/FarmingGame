@@ -2,7 +2,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include "game/model/iso_bases.h"
+#include "game/model/mine_route.h"
 
 namespace {
 void requireLayout(bool condition, const char* message) {
@@ -21,6 +21,18 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
     }
     for (const auto& counts : structures)
         requireLayout(counts==std::array{1,1,1,1},"Each village has a hall, workshop, mine and tower");
+
+    for (int base=0;base<3;++base) {
+        SDL_FPoint mine{}, station{};
+        for (const auto& building : bases.buildings) {
+            if (building.base!=base) continue;
+            if (building.kind==StrategyCampaign::Mine) mine=building.foot;
+            if (building.kind==StrategyCampaign::Workshop) station=building.foot;
+        }
+        const auto route=MineRoute::plan(terrain,bases,mine,station);
+        requireLayout(route.length>192,"Every founding railway reaches its barracks around the tower");
+        for (auto p : route.points) requireLayout(!terrain.isWaterAt(p),"Founding tracks stay on land");
+    }
 
     // Flood again after installing the foundations so a blocked crossing cannot pass the test.
     constexpr int radius=36, side=radius*2+1;
@@ -91,6 +103,15 @@ void checkBaseLayout() {
         requireLayout(placed,"A generated world fits three accessible villages");
         checkVillagePaths(terrain,start,bases);
     }
+    const auto mine=TileModel::tileToWorld(64,64), station=TileModel::tileToWorld(70,64);
+    TileModel coast({},+[](int x,int y) {
+        return x==67 && y>=63 && y<=65 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    const auto bend=MineRoute::plan(coast,{},mine,station);
+    requireLayout(bend.length>std::hypot(station.x-mine.x,station.y-mine.y),"Rails detour around a pond");
+    for (auto p : bend.points) requireLayout(coast.fitsSurfaceRect(p,7,7),"Both rails clear the shoreline");
+    TileModel cut({},+[](int x,int) {return x==67 ? Biome::DEEP_WATER : Biome::GRASS;});
+    requireLayout(MineRoute::plan(cut,{},mine,station).points.empty(),"No railway across an impassable river");
     TileModel island({},+[](int x,int y) {
         return x>=18 && x<=25 && y>=18 && y<=25 ? Biome::GRASS : Biome::DEEP_WATER;
     });

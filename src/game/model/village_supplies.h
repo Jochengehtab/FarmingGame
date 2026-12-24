@@ -46,6 +46,10 @@ public:
         }
     }
 
+    bool construct(C::Kind kind, float railLength) {
+        return stocks.construct(kind,railLength);
+    }
+
     bool replace(std::size_t slot, const IsoBases& bases, std::span<Defender> allies) {
         if (slot>=allies.size() || slot>=bases.allies.size() || allies[slot].health>0) return false;
         const auto& post=bases.allies[slot];
