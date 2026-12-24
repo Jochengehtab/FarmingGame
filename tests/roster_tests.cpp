@@ -5,6 +5,7 @@
 #include <set>
 #include <vector>
 #include "engine/view/character_animation.h"
+#include "game/controller/tile_scene.h"
 #include "game/model/village_supplies.h"
 #include "game/view/strategy_atlas.h"
 
@@ -162,6 +163,119 @@ static void preview(SDL_Renderer* renderer, SDL_Surface* surface, const char* pa
     require(IMG_SavePNG(surface,path),"Save character preview");
 }
 
+static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,Selection{});
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto frame=[&](const char* name) {
+        SDL_SetRenderDrawColor(renderer,19,27,40,255);
+        SDL_RenderClear(renderer);
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        if (!path) return;
+        const std::string file=std::string(path).substr(0,std::string(path).find_last_of('.'))+"-"+name+".png";
+        require(IMG_SavePNG(surface,file.c_str()),"Save the playable village preview");
+    };
+    const auto button=[&](SDL_EventType type,float x,float y) {
+        SDL_Event event{};
+        event.type=type;
+        event.button.button=SDL_BUTTON_LEFT;
+        event.button.down=type==SDL_EVENT_MOUSE_BUTTON_DOWN;
+        event.button.x=x;
+        event.button.y=y;
+        scene.handleEvent(event);
+    };
+    const auto click=[&](SDL_FRect box) {
+        button(SDL_EVENT_MOUSE_BUTTON_DOWN,box.x+box.w/2,box.y+box.h/2);
+        button(SDL_EVENT_MOUSE_BUTTON_UP,box.x+box.w/2,box.y+box.h/2);
+    };
+    // Count visible selection rings and marked health bars without accessing scene internals.
+    SDL_FPoint hero{};
+    const auto pixels=[&](Uint8 red, Uint8 green, Uint8 blue, int left=0) {
+        int count=0;
+        for (int y=130;y<surface->h;++y) for (int x=left;x<surface->w;++x) {
+            Uint8 r,g,b,a;
+            if (SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a) && r==red && g==green && b==blue) {
+                if (hero.x==0) hero={x+17.0f,y-18.0f};
+                ++count;
+            }
+        }
+        return count;
+    };
+    scene.update(1.0/60);
+    frame("home");
+    const int single=pixels(250,210,100);
+    require(single>0 && single<90,"Only the flower hero starts selected");
+    button(SDL_EVENT_MOUSE_BUTTON_DOWN,260,150);
+    SDL_Event drag{};
+    drag.type=SDL_EVENT_MOUSE_MOTION;
+    drag.motion.state=SDL_BUTTON_LMASK;
+    drag.motion.x=850;
+    drag.motion.y=715;
+    scene.handleEvent(drag);
+    frame("drag");
+    button(SDL_EVENT_MOUSE_BUTTON_UP,850,715);
+    frame("group");
+    const auto squad=pixels(250,210,100);
+    require(squad>500,"The drag rectangle selects multiple friendly troops");
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    click({hero.x,hero.y,0,0});
+    SDL_SetModState(SDL_KMOD_NONE);
+    frame("without-hero");
+    require(pixels(250,210,100)==squad-single,"Shift-click removes just the hero");
+    SDL_Event tap{};
+    tap.tfinger.fingerID=1;
+    tap.tfinger.x=hero.x/surface->w;
+    tap.tfinger.y=hero.y/surface->h;
+    tap.type=SDL_EVENT_FINGER_DOWN;
+    scene.handleEvent(tap);
+    tap.type=SDL_EVENT_FINGER_UP;
+    scene.handleEvent(tap);
+    frame("touch");
+    require(pixels(250,210,100)==squad,"A touch adds the hero to the same selection");
+    click(hud.workshop());
+    frame("barracks");
+    click(hud.card(0));
+    click(hud.workshop());
+    click(hud.village(2));
+    frame("golem");
+    click(hud.village(1));
+    frame("marshal");
+    const int before=pixels(251,215,109);
+    click({surface->w/2.0f,surface->h*0.48f-52,0,0});
+    frame("target");
+    require(pixels(251,215,109)>before,"Clicking an enemy hall marks it as the group's target");
+    for (int i=0;i<36;++i) scene.update(0.05);
+    click(hud.village(0));
+    frame("advance");
+    require(pixels(250,210,100,730)>60,"Members of the group advance together on the village");
+    SDL_Event escape{};
+    escape.type=SDL_EVENT_KEY_DOWN;
+    escape.key.scancode=SDL_SCANCODE_ESCAPE;
+    scene.handleEvent(escape);
+    frame("hero");
+    require(pixels(250,210,100)<90,"Escape returns selection to the hero");
+    click(hud.village(1));
+    for (int i=0;i<164;++i) scene.update(0.05);
+    frame("siege");
+    for (int i=0;i<160;++i) scene.update(0.05);
+    frame("battle");
+    click(hud.workshop());
+    frame("losses");
+    const auto ready=[&](int i) {
+        const auto card=hud.card(i);
+        Uint8 r,g,b,a;
+        return SDL_ReadSurfacePixel(surface,static_cast<int>(card.x+4),static_cast<int>(card.y+card.h-2),
+                                    &r,&g,&b,&a) && r==255 && g==202 && b==99;
+    };
+    int fallen=0;
+    while (fallen<static_cast<int>(VillageRoster::home.size()) && !ready(fallen)) ++fallen;
+    require(fallen<static_cast<int>(VillageRoster::home.size()),"Casualties unlock replacements in the barracks");
+    click(hud.card(fallen));
+    frame("replacement");
+    require(!ready(fallen),"Buying the fallen troop fills that post again");
+}
+
 int main(int argc, char** argv) {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
     require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
@@ -174,6 +288,7 @@ int main(int argc, char** argv) {
     checkVillageCombat(renderer);
     checkReplacements();
     checkArtwork(renderer);
+    checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,surface,argv[1]);
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
