@@ -295,6 +295,45 @@ static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(shadow(Campaign::Worker,false,1,160,100).empty(),"Troops keep their own ground shadows");
 }
 
+static void checkHealthBars(SDL_Renderer* renderer) {
+    using StrategySprites::HealthTone;
+    StrategySprites::Atlas atlas(renderer);
+    struct Row { int runs=0, pixels=0; };
+    const auto sample=[&](HealthTone tone, SDL_Color face, int hp, int capacity, float zoom, int y) {
+        SDL_SetRenderDrawColor(renderer,27,42,45,255);
+        SDL_RenderClear(renderer);
+        atlas.drawHealth(renderer,{150,48},zoom,hp,capacity,tone);
+        const SDL_Rect region{0,y,300,1};
+        auto* row=SDL_RenderReadPixels(renderer,&region);
+        require(row!=nullptr,"Read the center of the health gauge");
+        Row result;
+        bool previous=false;
+        for (int x=0;x<row->w;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(row,x,0,&r,&g,&b,&a),"Read a health pixel");
+            const bool filled=r==face.r && g==face.g && b==face.b;
+            result.runs+=filled && !previous;
+            result.pixels+=filled;
+            previous=filled;
+        }
+        SDL_DestroySurface(row);
+        return result;
+    };
+    // Each colored run is a heart or one surviving hit point.
+    constexpr SDL_Color green{78,213,150,255}, red{246,93,98,255}, gold{251,215,109,255};
+    for (int hp=1;hp<=5;++hp)
+        require(sample(HealthTone::Friendly,green,hp,5,1,43).runs==hp+1,"One green segment per remaining hit");
+    require(sample(HealthTone::Hostile,red,10,10,2,38).runs==11,"Ten visible segments for Brummfels");
+    require(sample(HealthTone::Gold,gold,7,9,1.3f,43).runs==8,"Targeting preserves lost health at fractional zoom");
+    require(sample(HealthTone::Hostile,red,0,5,1,43).pixels==0,"No heart on a defeated unit");
+    const auto low=sample(HealthTone::Hostile,red,1,220,0.5f,46);
+    const auto full=sample(HealthTone::Hostile,red,220,220,0.5f,46);
+    require(low.pixels==1 && full.runs==1 && full.pixels>10,"Even the last point remains visible in map view");
+    const auto half=sample(HealthTone::Friendly,green,110,220,1,43);
+    require(half.runs==2 && half.pixels<sample(HealthTone::Friendly,green,220,220,1,43).pixels,
+            "The campaign gauge has a continuous, proportional fill");
+}
+
 static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
@@ -556,6 +595,7 @@ int main(int argc, char** argv) {
     checkReplacements();
     checkArtwork(renderer);
     checkBuildingShadows(renderer,surface);
+    checkHealthBars(renderer);
     checkMinecarts(renderer,surface);
     checkConstruction(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);

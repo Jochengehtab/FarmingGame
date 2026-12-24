@@ -165,6 +165,7 @@ static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
 
 Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
     gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)) {
+    healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
     if (onlyKind<0 || onlyKind==StrategyCampaign::Scout) {
         scout=FigureAnimations::load(renderer,"assets/character_animation.png");
         scoutSide=FigureAnimations::load(renderer,"assets/scout_side_idle.png");
@@ -201,6 +202,7 @@ Atlas::~Atlas() {
     if (scout) SDL_DestroyTexture(scout);
     if (scoutSide) SDL_DestroyTexture(scoutSide);
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
+    if (healthBars) SDL_DestroyTexture(healthBars);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
     if (swimTexture) SDL_DestroyTexture(swimTexture);
     if (unitTexture) SDL_DestroyTexture(unitTexture);
@@ -209,6 +211,44 @@ Atlas::~Atlas() {
     if (marshalVines) SDL_DestroyTexture(marshalVines);
     for (const auto& faction : textures)
         for (auto* texture : faction) if (texture) SDL_DestroyTexture(texture);
+}
+
+void Atlas::drawHealth(SDL_Renderer* renderer, SDL_FPoint bottom, float zoom, int health, int capacity,
+                       HealthTone tone) const {
+    if (!healthBars || zoom<=0 || health<=0 || capacity<=0) return;
+    // Keep the ornament on whole pixels. At map scale use the small, plain
+    // version so the display never hides the unit it belongs to.
+    const bool small=zoom<0.75f;
+    const float scale=std::clamp(zoom,0.35f,4.0f);
+    const float pixel=std::max(1.0f,std::floor(scale+0.35f));
+    const float height=small ? 4.0f : 9.0f;
+    const float left=small ? 1.0f : 10*pixel;
+    const float right=small ? 1.0f : 4*pixel;
+    // Village combat counts individual hits. The campaign uses continuous HP.
+    const bool segmented=capacity<=10 && !small;
+    const float units=capacity>10 ? 25.0f : static_cast<float>(capacity*(capacity>6 ? 4 : 5));
+    const float width=std::max(10.f,std::round((units+(small ? 10 : 0))*scale)-pixel);
+    const float x=std::round(bottom.x-(left+width+right)*0.5f);
+    const float y=std::round(bottom.y)-height*pixel;
+    const auto strip=[&](int column, int columns, float offset, float length) {
+        if (length<=0) return;
+        const SDL_FRect src{static_cast<float>(column),9.0f*static_cast<int>(tone),
+                            static_cast<float>(columns),height};
+        const SDL_FRect dst{x+offset,y,length,height*pixel};
+        SDL_RenderTexture(renderer,healthBars,&src,&dst);
+    };
+    const float filled=health>=capacity ? width :
+        std::clamp(std::round(width*health/capacity),1.0f,width-1);
+    // The full-size row packs the heart, empty and full strips, divider and cap.
+    // The last three columns hold the compact outline, empty and full strips.
+    strip(small ? 17 : 0,small ? 1 : 10,0,left);
+    strip(small ? 19 : 11,1,left,filled);
+    strip(small ? 18 : 10,1,left+filled,width-filled);
+    strip(small ? 17 : 13,small ? 1 : 4,left+width,right);
+    if (segmented) {
+        for (int i=1;i<capacity;++i)
+            strip(12,1,left+std::round((width+pixel)*i/capacity)-pixel,pixel);
+    }
 }
 
 void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const {

@@ -182,6 +182,7 @@ set(GAME_ASSETS
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/camp_buildings.png"
         "${ASSETS_DIR}/mine_cart.png"
+        "${ASSETS_DIR}/health_bars.png"
         "${ASSETS_DIR}/marshal_cracks.png"
         "${ASSETS_DIR}/marshal_swim_cracks.png"
         "${ASSETS_DIR}/marshal_vines.png"
@@ -282,6 +283,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     if(Python3_Interpreter_FOUND)
         add_test(NAME character_pixel_source
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_original_characters.py" --check)
+        add_test(NAME health_bar_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_health_bars.py" --check)
         add_test(NAME mine_cart_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_mine_cart.py" --check)
         add_test(NAME marshal_vine_source
