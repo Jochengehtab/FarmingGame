@@ -45,7 +45,13 @@ public:
         float hitCooldown = 0;
     };
 
-    bool spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind = StrategyCampaign::Guard);
+    bool spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind = StrategyCampaign::Guard,
+               std::span<const SDL_FPoint> occupied = {});
+
+    void withdrawSquad(std::size_t firstSlot) {
+        for (auto& enemy : enemies)
+            if (enemy.victim && *enemy.victim > firstSlot) enemy.victim.reset();
+    }
 
     void setPlayerSpawn(SDL_FPoint start) { playerSpawn = start; }
     void addFighter(SDL_FPoint position, StrategyCampaign::Kind kind) {

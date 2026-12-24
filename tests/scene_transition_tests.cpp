@@ -348,7 +348,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             "Both camps have a hall, barracks, mine and tower");
     for (const auto post : bases.enemyPosts)
         require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");
-    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has all seven allied roles");
+    require(bases.allies.size() == IsoBases::alliedRoles.size(), "The home camp has all permanent allies and a squad");
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
         const auto& ally = bases.allies[i];
         require(ally.kind == IsoBases::alliedRoles[i] && !ally.enemy
@@ -569,6 +569,30 @@ int main() {
                                 marshalRendered = r == 113 && g == 56 && b == 119;
                         }
                     }
+                }
+            }
+            if (cycle==0) {
+                SDL_Event change{};
+                change.type=SDL_EVENT_KEY_DOWN;
+                change.key.scancode=SDL_SCANCODE_T;
+                int firstChange=0;
+                for (int page=1; page<=StrategyCampaign::squadCount; ++page) {
+                    scenes.handleEvent(change);
+                    scenes.render(60);
+                    SDL_Surface* next=SDL_RenderReadPixels(renderer,nullptr);
+                    require(next && next->format==frame->format,"Read the active team");
+                    // Skip the status label and buttons. A complete rotation restores the original formation.
+                    int changed=0;
+                    for (int y=50; y<420; ++y) {
+                        auto* a=static_cast<const Uint8*>(frame->pixels)+y*frame->pitch;
+                        auto* b=static_cast<const Uint8*>(next->pixels)+y*next->pitch;
+                        for (int x=0; x<450*4; ++x) changed+=a[x]!=b[x];
+                    }
+                    SDL_DestroySurface(next);
+                    if (page==1) firstChange=changed;
+                    // The marshal's glow is driven by wall time, even without a simulation update.
+                    require(page==StrategyCampaign::squadCount ? changed<firstChange/3 : changed>1000,
+                            "Switching teams changes the playable characters and cycles back");
                 }
             }
             SDL_DestroySurface(frame);

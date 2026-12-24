@@ -43,7 +43,9 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     if (haveBases) {
         for (const auto& building : bases.buildings)
             tileModel.addStructureFootprint(building.foot, building.buildingHalfWidth());
-        const bool marshalNearStart = skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
+        std::vector<SDL_FPoint> posts;
+        for (const auto& ally : bases.allies) posts.push_back(ally.foot);
+        const bool marshalNearStart = skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal, posts);
         for (std::size_t i = 0; i < bases.enemyPosts.size(); ++i) {
             const auto kind = i == 0 && !marshalNearStart ? StrategyCampaign::DarkMarshal
                             : i == 1 ? StrategyCampaign::Archer
@@ -56,11 +58,19 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         skeleton.spawn(tileModel, player->getFootPosition(), StrategyCampaign::DarkMarshal);
     }
     allyOrders.resize(bases.allies.size());
-    constexpr std::array health{3,5,7,4,5,4,4};
-    static_assert(health.size()==IsoBases::alliedRoles.size());
-    for (std::size_t i=0;i<bases.allies.size();++i) {
-        const int hp=health[i];
-        defenders.push_back({bases.allies[i].foot,hp,hp});
+    for (const auto& post : bases.allies) {
+        const int hp = (StrategyCampaign::maxHealth(post.kind)+15)/16;
+        defenders.push_back({post.foot,hp,hp});
+    }
+    if (bases.allies.size()==IsoBases::alliedRoles.size()) {
+        for (int team=1; team<StrategyCampaign::squadCount; ++team) {
+            for (int i=0; i<StrategyCampaign::squadSize; ++i) {
+                const auto kind=StrategyCampaign::squadMember(team,i);
+                const int hp=(StrategyCampaign::maxHealth(kind)+15)/16;
+                reserves[team][i].defender={bases.allies[IsoBases::squadStart+i].foot,hp,hp};
+            }
+        }
+        ui.addButton("NEXT TEAM", [this] { nextSquad(); });
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
@@ -93,6 +103,7 @@ void TileScene::handleEvent(SDL_Event& event) {
 
     switch (event.type) {
         case SDL_EVENT_KEY_DOWN: {
+            if (!event.key.repeat && event.key.scancode == SDL_SCANCODE_T) nextSquad();
             if (!event.key.repeat && (event.key.scancode == SDL_SCANCODE_J || event.key.scancode == SDL_SCANCODE_K))
                 skeleton.requestStrike(event.key.scancode == SDL_SCANCODE_K);
             break;
@@ -173,6 +184,22 @@ void TileScene::handleWorldClick(SDL_FPoint screen, bool forceOrder) {
     }
 }
 
+void TileScene::nextSquad() {
+    if (bases.allies.size()!=IsoBases::alliedRoles.size()) return;
+    const int next=(squad+1)%StrategyCampaign::squadCount;
+    if (selectedUnit>IsoBases::squadStart) selectedUnit=0;
+    skeleton.withdrawSquad(IsoBases::squadStart);
+    // Benched fighters keep their positions, wounds, orders and cooldowns.
+    for (int i=0; i<StrategyCampaign::squadSize; ++i) {
+        const auto slot=IsoBases::squadStart+i;
+        reserves[squad][i]={defenders[slot],allyOrders[slot]};
+        bases.allies[slot].kind=StrategyCampaign::squadMember(next,i);
+        defenders[slot]=reserves[next][i].defender;
+        allyOrders[slot]=reserves[next][i].order;
+    }
+    squad=next;
+}
+
 void TileScene::updateAllies(float elapsed) {
     using StrategySprites::UnitClip;
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
@@ -180,10 +207,15 @@ void TileScene::updateAllies(float elapsed) {
         if (ally.health <= 0) continue;
         auto& order = allyOrders[i];
         order.cooldown = std::max(0.0f,order.cooldown-elapsed);
+        const float previousAttack = order.attackTime;
         order.attackTime = std::max(0.0f,order.attackTime-elapsed);
         auto next = ally.position;
         const auto kind=bases.allies[i].kind;
         const bool flying=StrategyCampaign::flying(kind);
+        const bool golem=kind==StrategyCampaign::Brummfels;
+        if (golem && order.attackVictim && StrategyCampaign::stompLands(previousAttack,order.attackTime)
+            && skeleton.canStrike(*order.attackVictim,ally.position,tileModel))
+            skeleton.strike(*order.attackVictim,4,tileModel);
         const bool wasSwimming = !flying && tileModel.isWaterAt(ally.position);
         const float reach=flying?76.0f:SkeletonEncounter::strikeRange;
         const float attackDuration=StrategyCampaign::attackDuration(kind);
@@ -196,11 +228,11 @@ void TileScene::updateAllies(float elapsed) {
                     order.motion.heading = {target.x-ally.position.x,target.y-ally.position.y};
                     order.attackVictim=index;
                     order.attackTarget=target;
-                    skeleton.strike(index,1,tileModel);
+                    if (!golem) skeleton.strike(index,1,tileModel);
                     order.attackVariant=(order.attackVariant+1)%StrategyCampaign::attackVariants(kind);
                     ++order.attackCount;
                     order.attackTime = attackDuration;
-                    order.cooldown = flying ? 0.95f : 0.65f;
+                    order.cooldown = golem ? attackDuration+0.25f : std::max(attackDuration,flying ? 0.95f : 0.65f);
                 }
             } else {
                 next = skeleton.approach(index,ally.position,tileModel,true);
@@ -216,7 +248,8 @@ void TileScene::updateAllies(float elapsed) {
             order.motion.phase = 1.0f-order.attackTime/attackDuration;
             order.motion.attackVariant = order.attackVariant;
         } else if (gap > 0.01f) {
-            const float fraction = std::min(1.0f,elapsed*(wasSwimming ? 41.0f : 74.0f)/gap);
+            const float speed = golem ? (wasSwimming ? 10.0f : 16.0f) : (wasSwimming ? 41.0f : 74.0f);
+            const float fraction = std::min(1.0f,elapsed*speed/gap);
             const SDL_FPoint step{ally.position.x+dx*fraction,ally.position.y+dy*fraction};
             if (!tileModel.canOccupy(step)) {
                 order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;
@@ -225,8 +258,8 @@ void TileScene::updateAllies(float elapsed) {
             }
             ally.position = step;
             const bool swimming = !flying && tileModel.isWaterAt(ally.position);
-            const float advance = swimming ? elapsed : SpriteSequence::unitWalkAdvance({dx*fraction,dy*fraction});
-            order.walkPhase = std::fmod(order.walkPhase+advance,1.0f);
+            const float advance = swimming && !golem ? elapsed : StrategyCampaign::walkAdvance(kind,{dx*fraction,dy*fraction});
+            order.walkPhase = std::fmod(order.walkPhase+advance,StrategyCampaign::walkCycle(kind));
             order.motion = {{dx,dy},swimming ? UnitClip::Swim : UnitClip::Walk,order.walkPhase};
         } else {
             order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;
@@ -479,5 +512,11 @@ void TileScene::render(const double fps) {
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     joystick.render(renderer);
 #endif
-    if (captureScene.empty()) ui.render(fps);
+    if (captureScene.empty()) {
+        ui.render(fps);
+        if (bases.allies.size()==IsoBases::alliedRoles.size()) {
+            const auto* name = selectedUnit ? StrategyCampaign::name(bases.allies[selectedUnit-1].kind) : "BLUMENHELD";
+            status.drawText(12,12,"TEAM "+std::to_string(squad+1)+" / "+std::to_string(StrategyCampaign::squadCount)+"   "+name);
+        }
+    }
 }

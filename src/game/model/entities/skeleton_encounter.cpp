@@ -6,10 +6,13 @@
 #include "game/model/tile_model.h"
 #include "game/view/strategy_atlas.h"
 
-bool SkeletonEncounter::spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind) {
+bool SkeletonEncounter::spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind,
+                              std::span<const SDL_FPoint> occupied) {
     playerSpawn = start;
     const auto center = TileModel::worldToTile(start.x, start.y);
     const int sx = static_cast<int>(std::round(center.x)), sy = static_cast<int>(std::round(center.y));
+    std::optional<SDL_FPoint> best;
+    float clearance = strikeRange;
     for (int radius = 2; radius <= 5; ++radius) {
         for (int dy = -radius; dy <= radius; ++dy) {
             for (int dx = radius; dx >= -radius; --dx) {
@@ -20,12 +23,22 @@ bool SkeletonEncounter::spawn(TileModel& terrain, SDL_FPoint start, StrategyCamp
                 const bool marshal = kind == StrategyCampaign::DarkMarshal;
                 if (gap < (marshal ? 137.0f : 85.0f) || (marshal && gap > 155.0f)
                     || !clearPath(terrain, start, point)) continue;
-                addFighter(point, kind);
-                return true;
+                if (occupied.empty()) {
+                    addFighter(point, kind);
+                    return true;
+                }
+                float nearest = gap;
+                for (auto post : occupied) nearest = std::min(nearest,distance(point,post));
+                if (nearest > clearance) {
+                    clearance = nearest;
+                    best = point;
+                }
             }
         }
     }
-    return false;
+    if (!best) return false;
+    addFighter(*best,kind);
+    return true;
 }
 
 void SkeletonEncounter::select(float x, float y, TileModel& terrain, const StrategySprites::Atlas* atlas) {
