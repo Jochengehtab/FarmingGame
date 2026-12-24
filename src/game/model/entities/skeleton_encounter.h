@@ -39,14 +39,15 @@ public:
         TroopLook look = TroopLook::Standard;
         int base = 1;
         double idleSeconds = -1;
+        int level = 1;
 
         bool isBuilding() const { return buildingHalfWidth > 0; }
         bool isGolem() const { return look == TroopLook::Brummfels; }
         int maxHealth() const {
             constexpr std::array buildingHealth{10, 7, 6, 8};
-            if (isBuilding()) return buildingHealth[kind];
-            if (isGolem()) return 10;
-            return kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
+            const int initial = isBuilding() ? buildingHealth[kind] : isGolem() ? 10 :
+                                kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
+            return initial + healthBonus(level);
         }
     };
 
@@ -54,6 +55,9 @@ public:
         SDL_FPoint position;
         int health, maxHealth;
         float hitCooldown = 0;
+        int level = 1;
+
+        void setLevel(int next) { maxHealth += changeLevel(level,health,next); }
     };
 
     bool spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind = StrategyCampaign::Guard);
@@ -77,6 +81,12 @@ public:
         friendlyTowers.back().base = 0;
     }
     void revive(std::size_t fighterIndex);
+    void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
+    void setFighterLevel(std::size_t index, int next);
+    void setFriendlyTowerLevel(std::size_t index, int next);
+    [[nodiscard]] int friendlyTowerLevel(std::size_t index) const { return friendlyTowers.at(index).level; }
+    [[nodiscard]] int playerLevel() const { return heroLevel; }
+    [[nodiscard]] int playerHealthLimit() const { return playerMaxHealth + healthBonus(heroLevel); }
     [[nodiscard]] const std::vector<Fighter>& fighters() const { return enemies; }
     [[nodiscard]] bool alive() const {
         return std::any_of(enemies.begin(),enemies.end(),[](const Fighter& e){return e.health>0;});
@@ -123,6 +133,8 @@ public:
                              float zoom, float ox, float oy) const;
 
 private:
+    static constexpr int healthBonus(int level) { return 2*(level-1); }
+    static int changeLevel(int& level, int& health, int next);
     enum class Attack { Slash, Spin };
     static constexpr float vineRange = 82.0f;
     static constexpr float vineHitRadius = 20.0f;
@@ -135,7 +147,7 @@ private:
     std::vector<Fighter> enemies;
     std::vector<Fighter> friendlyTowers;
     static constexpr float towerFlight = 0.3f;
-    int playerHealth = playerMaxHealth;
+    int playerHealth = playerMaxHealth, heroLevel = 1;
     float attackTime = 0, playerHitCooldown = 0;
     Attack attack = Attack::Slash;
     std::optional<Attack> pendingStrike;

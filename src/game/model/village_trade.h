@@ -29,26 +29,48 @@ public:
     struct Merchant {
         double length = 0, time = 0;
         bool enabled = true;
-        int deliveries = 0;
-        double travel() const { return length/speed; }
+        int deliveries = 0, lastLoad = 0;
+        int level = 1;
+        double speed() const { return VillageTrade::speed*(1+0.2*(level-1)); }
+        double travel() const { return length/speed(); }
         double arrival() const { return 2*travel()+exchange; }
         bool away() const { return time>0 && time<arrival(); }
         bool returning() const { return time>=travel()+exchange && away(); }
         bool atMarket() const { return time>=travel() && time<travel()+exchange && away(); }
         bool delivered() const { return time>=arrival(); }
         double distance() const {
-            return std::clamp(std::min(time,arrival()-time)*speed,0.0,length);
+            return std::clamp(std::min(time,arrival()-time)*speed(),0.0,length);
         }
     };
 
     int level() const { return tier; }
     int goods(int i) const { return stock.at(i); }
     const Merchant& merchant(int i) const { return traders.at(i); }
+    int postLevel(int i) const { return postLevels.at(i); }
+    int yield(int i) const { return contracts.at(i).yield+postLevel(i)-1; }
+    int lastLoad(int i) const { return traders.at(i).lastLoad; }
     bool unlocked(int i) const { return i>=0 && i<tier && i<static_cast<int>(contracts.size()); }
     bool complete() const { return tier==static_cast<int>(names.size()); }
 
     void connect(int i, double length) {
         traders.at(i).length=std::isfinite(length) && length>=1 ? length : 0;
+    }
+
+    void setPostLevel(int i, int level) {
+        if (i>=0 && i<static_cast<int>(postLevels.size()) && level>=1 && level<=3) postLevels[i]=level;
+    }
+
+    void setMerchantLevel(int i, int level) {
+        if (i<0 || i>=static_cast<int>(traders.size()) || level<1 || level>3) return;
+        auto& m=traders[i];
+        if (level==m.level) return;
+        // Keep the distance on either leg, or the elapsed time at either stop.
+        const auto previous=m;
+        m.level=level;
+        if (previous.delivered()) m.time=m.arrival()+(previous.time-previous.arrival());
+        else if (previous.atMarket()) m.time=m.travel()+(previous.time-previous.travel());
+        else if (previous.returning()) m.time=m.arrival()-previous.distance()/m.speed();
+        else m.time=previous.distance()/m.speed();
     }
 
     bool toggle(int i) {
@@ -74,7 +96,7 @@ public:
     }
 
     // One slot per good, with room reserved for the entire return load.
-    bool full(int i) const { return stock.at(i)+contracts.at(i).yield>capacity; }
+    bool full(int i) const { return stock.at(i)+yield(i)>capacity; }
 
     void write(std::ostream& out) const {
         out<<tier<<'\n';
@@ -92,9 +114,11 @@ public:
         for (int i=0;i<static_cast<int>(traders.size());++i) {
             auto& m=saved.traders[i];
             auto& count=saved.stock[i];
+            m.lastLoad=0;
+            // An upgraded post may now offer more than the reserved space.
             if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>capacity ||
                 m.deliveries<0 || !std::isfinite(m.time) || m.time<0 || m.time>=m.arrival()+unloading ||
-                (m.time && !m.length) || (m.away() && saved.full(i)) ||
+                (m.time && !m.length) || (m.away() && count+contracts[i].yield>capacity) ||
                 (!saved.unlocked(i) && (count || m.time || m.deliveries))) return false;
         }
         *this=saved;
@@ -131,7 +155,8 @@ public:
                 } else if (m.time+1e-8>=m.arrival()) {
                     m.time=m.arrival();
                     if (m.deliveries<std::numeric_limits<int>::max()) ++m.deliveries;
-                    stock[i]+=contracts[i].yield;
+                    m.lastLoad=std::min(yield(i),capacity-stock[i]);
+                    stock[i]+=m.lastLoad;
                     if (complete()) sell(ore);
                 }
             }
@@ -142,6 +167,7 @@ public:
 private:
     std::array<Merchant,3> traders{};
     std::array<int,3> stock{};
+    std::array<int,3> postLevels{1,1,1};
     int tier=1;
 
     void sell(int& ore) {

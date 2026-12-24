@@ -260,6 +260,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/friendly_interaction_tests.cpp
             tests/attack_art_tests.cpp
             tests/village_combat_tests.cpp
+            tests/level_combat_tests.cpp
+            tests/level_economy_tests.cpp
             tests/village_economy_tests.cpp
     )
     target_link_libraries(roster_tests PRIVATE FarmingGameScenes)

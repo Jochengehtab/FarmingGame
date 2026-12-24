@@ -163,7 +163,7 @@ public:
                 if (traders) FigureAnimations::drawCell(renderer,traders,12*i+8,12,32,32,{16,30},
                     {card.x+18*s,card.y+36*s},s,SDL_FLIP_NONE,unlocked?paper:muted);
                 const auto title=std::string(c.destination)+" "+std::to_string(c.cost)+" "+
-                    (i?contracts[i-1].goods:"ERZ")+">"+std::to_string(c.yield)+" "+(i==2?"WERKZ.":c.goods);
+                    (i?contracts[i-1].goods:"ERZ")+">"+std::to_string(trade.yield(i))+" "+(i==2?"WERKZ.":c.goods);
                 line(card,32,2,197,title,unlocked?paper:muted);
                 std::string status;
                 if (!merchant.length) status="KEIN LANDWEG";
@@ -186,7 +186,7 @@ public:
             const auto next=ui.upgrade();
             if (trade.complete()) {
                 box(next,moss,amber);
-                line(next,0,2,299,"HANDELSSTADT   8 ERZ JE LORE",amber);
+                line(next,0,2,299,"HANDELSSTADT   +2 ERZ JE LORE",amber);
                 line(next,0,21,299,"VERKAUF   1 WERKZEUG > "+std::to_string(VillageTrade::salePrice)+" ERZ",paper);
             } else {
                 const auto& c=contracts[trade.level()-1];

@@ -45,7 +45,7 @@ struct AllyAttack {
                     if (phase>=contact) {
                         // Show the contact frame even if a slow tick skipped past it.
                         phase=contact;
-                        if (inReach(*victim)) enemies.strike(*victim,1,terrain);
+                        if (inReach(*victim)) enemies.strike(*victim,ally.level,terrain);
                         else victim.reset();
                     }
                 }

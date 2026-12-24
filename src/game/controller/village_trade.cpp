@@ -76,10 +76,11 @@ void TileScene::drawTrade(int index, bool stall) {
         FigureAnimations::drawCell(renderer,traders.get(),load,4,12,12,{6,10},
             {foot.x+(left?8:-8)*scale,foot.y+(bob-18)*scale},scale,flip,tint,96);
     }
-    if ((stall && panel.trading) || (!stall && m.delivered())) {
+    if ((stall && panel.trading) || (!stall && m.delivered() && trade.lastLoad(index)>0)) {
         const auto& c=VillageTrade::contracts[index];
+        const int load=trade.lastLoad(index);
         const auto label=stall?std::string(c.destination):trade.complete() && index==2?
-            "+"+std::to_string(VillageTrade::salePrice)+" ERZ":"+"+std::to_string(c.yield)+" "+c.goods;
+            "+"+std::to_string(VillageTrade::salePrice*load)+" ERZ":"+"+std::to_string(load)+" "+c.goods;
         Text text(std::clamp(static_cast<int>(std::round(scale)),1,4),{255,224,153,255},1,renderer);
         text.drawText(foot.x-text.measureTextWidth(label)/2,foot.y-33*scale-text.lineHeight(),label);
     }

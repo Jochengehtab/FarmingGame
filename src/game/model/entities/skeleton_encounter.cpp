@@ -103,12 +103,35 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     if (enemy.isBuilding()) terrain.removeStructureFootprint(enemy.position);
 }
 
+// Preserve existing wounds. A fallen post can only be filled by recruitment.
+int SkeletonEncounter::changeLevel(int& level, int& health, int next) {
+    if (next<1 || next>3) return 0;
+    const int delta = healthBonus(next)-healthBonus(level);
+    if (health>0) health = std::max(1,health+delta);
+    level = next;
+    return delta;
+}
+
+void SkeletonEncounter::setFighterLevel(std::size_t index, int next) {
+    if (index>=enemies.size()) return;
+    auto& fighter = enemies[index];
+    changeLevel(fighter.level,fighter.health,next);
+}
+
+void SkeletonEncounter::setFriendlyTowerLevel(std::size_t index, int next) {
+    if (index>=friendlyTowers.size()) return;
+    auto& tower = friendlyTowers[index];
+    changeLevel(tower.level,tower.health,next);
+}
+
 void SkeletonEncounter::returnToPost(Fighter& fighter) {
     const auto look = fighter.look;
     const int base = fighter.base;
+    const int level = fighter.level;
     fighter = {fighter.home,fighter.home,fighter.kind};
     fighter.look = look;
     fighter.base = base;
+    fighter.level = level;
     fighter.health = fighter.maxHealth();
 }
 
@@ -219,7 +242,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
     for (auto& tower : friendlyTowers)
         if (updateTower(tower,elapsed,foot,grounded,allies))
-            strike(*tower.victim,1,terrain);
+            strike(*tower.victim,tower.level,terrain);
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
         if (enemy.isBuilding()) {
@@ -233,7 +256,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         const bool canHit = StrategyCampaign::flying(enemy.kind) ? (ally != nullptr || !player.isJumping())
                                                                  : ally ? dry(terrain,destination) : grounded;
         if (!enemy.isBuilding() && !updateEnemy(enemy,terrain,destination,canHit,enemy.victim.has_value(),elapsed)) continue;
-        const int damage = enemy.isGolem() ? 2 : 1;
+        const int damage = enemy.level + (enemy.isGolem() ? 1 : 0);
         if (ally) {
             if (ally->hitCooldown == 0) {
                 ally->health = std::max(0,ally->health-damage);
@@ -254,7 +277,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
                 } else returnToPost(fighter);
             }
             for (auto& tower : friendlyTowers) tower.shotTime = 0;
-            playerHealth = playerMaxHealth;
+            playerHealth = playerHealthLimit();
             attackTime = 0.0f;
             contactAt = -1;
             strikeVictim.reset();
@@ -381,9 +404,9 @@ void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player
     const float x = foot.x * zoom + ox, y = foot.y * zoom + oy;
     if (attackTime>0 && strikeVictim)
         player.renderImpact(renderer,{x,y},{impactFoot.x*zoom+ox,impactFoot.y*zoom+oy},impactHeight,zoom);
-    if (playerHealth < playerMaxHealth) {
+    if (playerHealth < playerHealthLimit()) {
         const float top=CharacterAnimation::heroBounds({x,y-player.getJumpHeight()*zoom},zoom).y;
-        atlas.drawHealth(renderer,{x,top-4*zoom},zoom,playerHealth,playerMaxHealth,StrategySprites::HealthTone::Friendly);
+        atlas.drawHealth(renderer,{x,top-4*zoom},zoom,playerHealth,playerHealthLimit(),StrategySprites::HealthTone::Friendly);
     }
 }
 
@@ -431,7 +454,7 @@ void SkeletonEncounter::updateStrike(TileModel& terrain, SDL_FPoint foot, bool g
     for (std::size_t i = 0; i < enemies.size(); ++i) {
         auto& enemy = enemies[i];
         if (spin ? !inReach(terrain,foot,enemy,spinRange) : strikeVictim!=i) continue;
-        strike(i,spin ? 2 : 1,terrain);
+        strike(i,heroLevel + (spin ? 1 : 0),terrain);
         if (spin) {
             enemy.windup = 0;
             enemy.cooldown = std::max(enemy.cooldown,0.32f);

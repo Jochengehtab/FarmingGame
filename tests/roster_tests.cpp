@@ -12,6 +12,8 @@
 uint32_t g_tilesRendered=0;
 uint32_t g_glyphRectsDrawn=0;
 void checkVillageEconomy();
+void levelEconomyTests();
+void levelCombatTests(SDL_Renderer* renderer);
 void checkBaseLayout();
 void checkVillageCombat(SDL_Renderer* renderer);
 void checkAllyAttacks();
@@ -755,6 +757,8 @@ int main(int argc, char** argv) {
     require(renderer!=nullptr,"Create software renderer");
     checkBaseLayout();
     checkVillageEconomy();
+    levelEconomyTests();
+    levelCombatTests(renderer);
     checkFlowerAttacks(renderer,surface,argc>1 ? argv[1] : nullptr);
     checkAllyAttacks();
     checkFriendlyInteractions(renderer,surface);

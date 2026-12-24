@@ -8,6 +8,7 @@
 
 // Each village pays from its own treasury. A purchase always fills an existing post.
 class VillageSupplies {
+    friend class VillageUpgrades;
 public:
     using C = StrategyCampaign;
     using Defender = SkeletonEncounter::Defender;
@@ -62,7 +63,7 @@ public:
         const auto& post=bases.allies[slot];
         if (!stocks.recruit(0,post.kind)) return false;
         const int hp=allies[slot].maxHealth;
-        allies[slot]={post.foot,hp,hp};
+        allies[slot]={post.foot,hp,hp,0,allies[slot].level};
         return true;
     }
 
