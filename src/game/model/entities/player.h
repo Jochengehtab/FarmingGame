@@ -30,7 +30,10 @@ public:
     SDL_FPoint getVisualPosition() const;
     bool isMoving() const { return moving; }
     bool isSwimming() const { return swimming; }
-    void playAttack(bool spin, SDL_FPoint heading) { animation.playAttack(spin, heading); }
+    float playAttack(bool spin, SDL_FPoint heading) { return animation.playAttack(spin, heading); }
+    void renderImpact(SDL_Renderer* renderer, SDL_FPoint foot, SDL_FPoint target, float height, float zoom) const {
+        animation.renderImpact(renderer,foot,target,height,zoom);
+    }
     bool isDiving() const { return animation.isDiving(); }
     bool isEnteringWater() const { return animation.isEnteringWater(); }
     bool isLeavingWater() const { return animation.isLeavingWater(); }
