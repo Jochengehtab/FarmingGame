@@ -344,6 +344,87 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
 }
 
+static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,Selection{});
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto click=[&](SDL_FRect box, bool touch=false) {
+        const float x=box.x+box.w/2, y=box.y+box.h/2;
+        for (bool down : {true,false}) {
+            SDL_Event e{};
+            if (touch) {
+                e.type=down?SDL_EVENT_FINGER_DOWN:SDL_EVENT_FINGER_UP;
+                e.tfinger.fingerID=1;
+                e.tfinger.x=x/surface->w;
+                e.tfinger.y=y/surface->h;
+            } else {
+                e.type=down?SDL_EVENT_MOUSE_BUTTON_DOWN:SDL_EVENT_MOUSE_BUTTON_UP;
+                e.button.button=SDL_BUTTON_LEFT;
+                e.button.down=down;
+                e.button.x=x;
+                e.button.y=y;
+            }
+            scene.handleEvent(e);
+        }
+    };
+    struct View { int right=0, left=0, rim=0, cargo=0, valid=0, blocked=0; };
+    const auto view=[&](int ticks) {
+        for (int i=0;i<ticks;++i) scene.update(1.0/60);
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        View v;
+        for (int y=265;y<690;++y) for (int x=140;x<950;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read construction frame");
+            v.valid+=r==136 && g==255 && b==177;
+            v.blocked+=r==255 && g==119 && b==109;
+            if (y<440) continue;
+            const bool steel=r==170 && g==174 && b==175;
+            v.left+=x<398 && steel;
+            if (x<690) continue;
+            v.right+=steel;
+            v.rim+=r==219 && g==204 && b==176;
+            v.cargo+=r==255 && g==246 && b==177;
+        }
+        return v;
+    };
+    const SDL_FRect east{820,584,0,0}, west{245,565,0,0};
+    click(hud.build());
+    click(hud.option(0));
+    click(east);
+    auto poor=view(84);
+    require(poor.blocked>100 && poor.right<50,"No credit and no track before the home mine has earned the cost");
+    view(522);
+    click({552,385,0,0});
+    require(view(0).blocked>80,"The hall cannot be built over");
+    SDL_Event move{};
+    move.type=SDL_EVENT_MOUSE_MOTION;
+    move.motion.x=east.x;
+    move.motion.y=east.y;
+    scene.handleEvent(move);
+    require(view(0).valid>200,"A dotted route previews the site before spending the first 25 ore");
+    click(east);
+    const auto laying=view(65);
+    require(laying.right>100 && !laying.rim,"Sleepers extend from the new mine before the first cart");
+    const auto first=view(132);
+    require(first.right>laying.right+75 && first.rim>=10 && first.cargo>=6,"The new mine dispatches its own loaded cart");
+    view(1009);
+    click(hud.build(),true);
+    click(hud.option(0),true);
+    click(west,true);
+    const auto preview=view(0);
+    require(preview.valid>250 && preview.left<30,"First tap only surveys the next railway");
+    click(west,true);
+    const auto both=view(120);
+    require(both.left>250 && both.right>250,"Second tap lays the western track without removing the eastern line");
+    click(hud.build());
+    click(hud.option(1));
+    click({480,584,0,0});
+    require(view(0).blocked>80,"Building a tower cannot obstruct a track that is being laid");
+    click(hud.build());
+    require(!view(0).blocked,"Cancel clears the placement preview");
+}
+
 static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
@@ -476,6 +557,7 @@ int main(int argc, char** argv) {
     checkArtwork(renderer);
     checkBuildingShadows(renderer,surface);
     checkMinecarts(renderer,surface);
+    checkConstruction(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);

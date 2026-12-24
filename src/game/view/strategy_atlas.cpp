@@ -410,7 +410,9 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     const SDL_FRect pixels{x, y, std::round(box.x + box.w) - x, std::round(box.y + box.h) - y};
     if (pixels.w <= 0 || pixels.h <= 0) return;
     SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
+    if (tint.a!=255) SDL_SetTextureAlphaMod(texture,tint.a);
     SDL_RenderTexture(renderer, texture, &source, &pixels);
+    if (tint.a!=255) SDL_SetTextureAlphaMod(texture,255);
 }
 
 void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,

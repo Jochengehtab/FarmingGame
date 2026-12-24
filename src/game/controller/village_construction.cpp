@@ -1,0 +1,118 @@
+#include "tile_scene.h"
+
+namespace {
+using C=StrategyCampaign;
+
+float gap(SDL_FPoint a, SDL_FPoint b) {
+    return std::hypot(a.x-b.x,a.y-b.y);
+}
+}
+
+// True when the same tile is chosen again, so a second tap can confirm it.
+bool TileScene::survey(SDL_FPoint screen) {
+    const auto kind=*panel.placement;
+    const auto ground=tileModel.groundAtProjection({(screen.x-camera.offsetX)/camera.zoom,
+                                                   (screen.y-camera.offsetY)/camera.zoom});
+    const auto tile=TileModel::worldToTile(ground.x,ground.y);
+    const auto foot=TileModel::tileToWorld(std::round(tile.x),std::round(tile.y));
+    if (proposal && proposal->site.kind==kind && proposal->site.foot.x==foot.x && proposal->site.foot.y==foot.y)
+        return true;
+
+    // Terrain, foundations and other tracks remain fixed during a placement.
+    // Moving units and the treasury are checked separately, including on click.
+    auto& plan=proposal.emplace();
+    plan.site={kind,foot,false,0};
+    const auto check=[&]() -> std::string {
+        if (gap(foot,kind==C::Mine?barracks[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
+        if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return "TROCKENEN BODEN WAEHLEN";
+        for (const auto& building : bases.buildings) {
+            if (building.enemy && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
+            if (std::abs(building.foot.x-foot.x)<80 && std::abs(building.foot.y-foot.y)<74)
+                return "GEBAEUDE IM WEG";
+        }
+        for (const auto& track : rails)
+            if (track.crosses(plan.site)) return "GLEIS FREIHALTEN";
+        if (kind==C::Mine) {
+            plan.route=MineRoute::plan(tileModel,bases,foot,barracks[0]);
+            if (plan.route.points.empty()) return "KEIN WEG ZUR KASERNE";
+        }
+        return {};
+    };
+    plan.problem=check();
+    return false;
+}
+
+std::string TileScene::buildNotice() const {
+    if (!panel.placement) return {};
+    if (supplies.economy().ore(0)<C::buildPrice(*panel.placement)) return "ZU WENIG ERZ";
+    if (!proposal) return {};
+    if (!proposal->problem.empty()) return proposal->problem;
+    const auto p=proposal->site.foot;
+    const auto occupied=[&](SDL_FPoint f) {
+        return std::abs(p.x-f.x)<54 && std::abs(p.y-f.y)<40;
+    };
+    if (occupied(player->getFootPosition()) || occupied(heroSpawn)) return "HELDENPLATZ FREIHALTEN";
+    for (std::size_t i=0;i<defenders.size();++i)
+        if (occupied(bases.allies[i].foot) || (defenders[i].health>0 && occupied(defenders[i].position)))
+            return "TRUPPENPLATZ FREIHALTEN";
+    for (const auto& foe : skeleton.fighters())
+        if (foe.health>0 && occupied(foe.position)) return "FEIND IM WEG";
+    return {};
+}
+
+void TileScene::buildAtSurvey() {
+    if (!buildNotice().empty()) return;
+    auto& plan=*proposal;
+    const bool mine=plan.site.kind==C::Mine;
+    const float length=plan.route.length;
+    MineRail line;
+    if (mine && !line.build(renderer,tileModel,std::move(plan.route))) {
+        plan.problem="GLEIS NICHT VERFUEGBAR";
+        return;
+    }
+    if (!supplies.construct(plan.site.kind,length)) {
+        proposal.reset();
+        return;
+    }
+    bases.buildings.push_back(plan.site);
+    registerBuilding(plan.site);
+    if (mine) {
+        line.clearGround(tileRenderer);
+        rails.push_back(std::move(line));
+    }
+    proposal.reset();
+    panel.close();
+}
+
+void TileScene::drawSurvey(const std::string& notice) {
+    if (!proposal) return;
+    const auto& site=proposal->site;
+    const bool valid=notice.empty();
+    const auto screen=[&](SDL_FPoint p) {
+        const auto foot=projectFoot(p);
+        return SDL_FPoint{std::round(foot.x*camera.zoom+camera.offsetX),
+                          std::round(foot.y*camera.zoom+camera.offsetY)};
+    };
+    const auto center=screen(site.foot);
+    const auto ink=valid ? SDL_Color{136,255,177,255} : SDL_Color{255,119,109,255};
+    const auto color=[&](SDL_Color c) { SDL_SetRenderDrawColor(renderer,c.r,c.g,c.b,c.a); };
+    const auto& path=proposal->route.points;
+    const float size=std::max(2.f,std::round(camera.zoom*4));
+    for (std::size_t i=1;i<path.size();i+=2) {
+        const auto p=screen(path[i]);
+        const SDL_FRect outline{p.x-size/2-1,p.y-size/2-1,size+2,size+2};
+        const SDL_FRect dot{p.x-size/2,p.y-size/2,size,size};
+        color({32,40,44,255});
+        SDL_RenderFillRect(renderer,&outline);
+        color(ink);
+        SDL_RenderFillRect(renderer,&dot);
+    }
+    const float w=38*camera.zoom, h=20*camera.zoom;
+    const SDL_FPoint outline[]{{center.x-w,center.y},{center.x,center.y-h},{center.x+w,center.y},
+                               {center.x,center.y+h},{center.x-w,center.y}};
+    color(ink);
+    SDL_RenderLines(renderer,outline,5);
+    C::Entity sprite;
+    sprite.kind=site.kind;
+    campArt.draw(renderer,sprite,center,2*camera.zoom,valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});
+}
