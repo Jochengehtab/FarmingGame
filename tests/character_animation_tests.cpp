@@ -163,7 +163,7 @@ static void checkImportedFigures(SDL_Renderer* renderer) {
                     "Every imported idle gesture can be drawn");
             offset+=1.4f+clip.duration/1000.0f;
         }
-        for (int variant=0;variant<(role==8?5:3);++variant) {
+        for (int variant=0;variant<(role==0 || role==8?5:3);++variant) {
             SDL_SetRenderDrawColor(renderer,0,0,0,255);
             SDL_RenderClear(renderer);
             require(library.drawAttack(renderer,role,variant,front,foot,1,0.5f),

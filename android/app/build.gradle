@@ -61,6 +61,8 @@ android {
 tasks.register('copyGameAssets', Sync) {
     from '../../assets'
     include 'camp_buildings.png', 'hero_sprites.png', 'camp_unit_sprites.png', 'swim_sprites.png', 'marshal_cracks.png', 'marshal_swim_cracks.png', 'marshal_vines.png'
+    include 'roster_*.png', 'hero_growth.png', 'electric_bee.png', 'bee_specials.png', 'dragonfly_sprites.png'
+    include 'character_animation.png', 'scout_combat.png', 'scout_side_idle.png'
     into 'src/main/assets/assets'
 }
 

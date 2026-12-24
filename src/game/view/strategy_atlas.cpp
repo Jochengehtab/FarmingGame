@@ -122,6 +122,11 @@ void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float
 SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize) const {
     if (StrategyCampaign::extraFighter(kind)) {
         const float scale=pixelSize/2;
+        if (kind==StrategyCampaign::Brummfels) return {foot.x-31*scale,foot.y-66*scale,62*scale,69*scale};
+        if (kind>=StrategyCampaign::Strohwick) {
+            const float lift=StrategyCampaign::flying(kind)?12*scale:0;
+            return {foot.x-24*scale,foot.y-46*scale-lift,48*scale,48*scale};
+        }
         const float width=kind==StrategyCampaign::Scout?44:kind==StrategyCampaign::Bee?56:64;
         const float height=kind==StrategyCampaign::Scout?56:kind==StrategyCampaign::Bee?56:66;
         return {foot.x-width*scale/2,foot.y-height*scale,width*scale,height*scale};
@@ -217,6 +222,48 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
     const float phase=attacking?std::clamp(motion.phase,0.0f,1.0f):-1.0f;
     const bool left=motion.heading.x<0;
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
+    using Campaign = StrategyCampaign;
+    using namespace RosterSprites;
+    if (kind>=Campaign::Strohwick) {
+        const auto& texture=roster[kind-Campaign::Bee];
+        const bool moving=motion.clip==UnitClip::Walk || motion.clip==UnitClip::Swim;
+        if (kind==Campaign::Brummfels) {
+            auto pose=idle(std::span(brummfels.clips).first<5>(),elapsed);
+            if (motion.clip==UnitClip::Attack) pose={5,phase};
+            else if (moving) pose={6,motion.phase};
+            texture.draw(renderer,brummfels,pose,foot,scale,flip,tint);
+            return;
+        }
+        static constexpr std::array sheets{
+            &strohwick, &kurbio, &knolle, &maisglut, &floraquell,
+            &kesselschnecke, &windlaeufer, &hammerschmiedin, &uhrwerkkauz, &magnetkrabbe,
+            &mooshirsch, &fuchs, &eichel, &giftfrosch, &pilzqualle,
+            &mondweberin, &postkoi, &riffwart, &funkohr, &sturmrochen
+        };
+        static_assert(sheets.size()==Campaign::Brummfels-Campaign::Strohwick);
+        const auto& sheet=*sheets[kind-Campaign::Strohwick];
+        const bool air=Campaign::flying(kind);
+        if (air) foot.y-=12*scale;
+        auto pose=idle(std::span(sheet.clips).first<5>(),elapsed);
+        if (attacking) pose={5+std::max(0,motion.attackVariant)%3,phase};
+        else if (motion.clip==UnitClip::SwimIdle)
+            pose={9,std::fmod(elapsed*1000/sheet.clips[9].duration(),1.0f)};
+        else if (moving) {
+            const bool alternate=motion.clip==UnitClip::Swim || (air && motion.phase>=1);
+            pose={alternate?9:8,std::fmod(motion.phase,1.0f)};
+        }
+        texture.draw(renderer,sheet,pose,foot,scale,flip,tint);
+        return;
+    }
+    if (kind==Campaign::Bee && (motion.clip==UnitClip::Idle || (attacking && motion.attackVariant==2))) {
+        const auto pose=attacking ? Pose{5,phase} : idle(std::span(bee.clips).first<5>(),elapsed);
+        if (roster[kind-Campaign::Bee].draw(renderer,bee,pose,{foot.x,foot.y-30*scale},scale,flip,tint)) return;
+    }
+    if (kind==Campaign::Dragonfly && (motion.clip==UnitClip::Idle || (attacking && motion.attackVariant>0))) {
+        const auto& sheet=RosterSprites::dragonfly;
+        const auto pose=attacking ? Pose{4+motion.attackVariant,phase} : idle(std::span(sheet.clips).first<5>(),elapsed);
+        if (roster[kind-Campaign::Bee].draw(renderer,sheet,pose,{foot.x,foot.y-33*scale},scale,flip,tint)) return;
+    }
     if (kind==StrategyCampaign::Bee) {
         beeArt.draw(renderer,foot,scale,left,elapsed,phase,motion.attackVariant,motion.attackTarget,
                     static_cast<unsigned>(entity.id)*0x9e3779b9u+motion.attackSeed,tint);

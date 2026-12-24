@@ -20,7 +20,10 @@ public:
 private:
     struct ControlButton { SDL_FRect rect; std::string label; int command; bool active; };
     enum Command { Map, Home, Group, Skill, Save, BuildMine, BuildTower, BuildDepot, BuildWorkshop,
-                   NewWorker, NewBlade, NewShield, NewSpark, NewScout, NewBee, NewDragonfly, Upgrade, SlowTower, HeavyTower, Dispatch, FocusRegion, RecallHero };
+                   NewWorker, Upgrade, SlowTower, HeavyTower, Dispatch, FocusRegion, RecallHero,
+                   NextRecruits, NextFighters, Recruit = 50 };
+    static_assert(Recruit + static_cast<int>(StrategyCampaign::Brummfels) < 100);
+    int recruitmentPage=0, fighterPage=0;
     SDL_Renderer* renderer;
     StrategyCampaign game;
     TileModel terrain{Selection{}, StrategyCampaign::terrain};

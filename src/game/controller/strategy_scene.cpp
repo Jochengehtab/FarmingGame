@@ -4,8 +4,8 @@ namespace {
 using Campaign = StrategyCampaign;
 constexpr SDL_Color paper{244,231,193,255}, gold{245,185,85,255};
 constexpr SDL_Color ink{19,27,40,244}, friendly{82,199,179,255}, hostile{222,103,98,255};
-constexpr const char* names[]{"RATHAUS","KASERNE","MINE","TURM","LAGER","ARBEITER",
-                              "KLINGE","SCHILD","FUNKEN","WACHE","SCHUETZE","DUNKLER MARSCHALL","KUNDSCHAFTER","ELEKTROBIENE","DAMPFLIBELLE"};
+constexpr std::array regulars{Campaign::Blade,Campaign::Shield,Campaign::Spark,Campaign::Scout,
+                              Campaign::Bee,Campaign::Dragonfly,Campaign::Brummfels};
 
 bool contains(SDL_FRect r,float x,float y) {
     return x>=r.x && x<r.x+r.w && y>=r.y && y<r.y+r.h;
@@ -74,7 +74,10 @@ void StrategyScene::panel() {
         return;
     }
     add(Group,"GRUPPE",groupMode);
-    add(Skill,"FAEHIGKEIT",targetingSkill);
+    if (std::any_of(selection.begin(),selection.end(),[&](int id) {
+        const auto* unit=game.find(id);
+        return unit && Campaign::fighter(unit->kind) && unit->kind!=Campaign::Brummfels;
+    })) add(Skill,"FAEHIGKEIT",targetingSkill);
     const auto* first=selection.empty()? nullptr : game.find(selection.front());
     const bool worker=std::any_of(selection.begin(),selection.end(),[&](int id){
         const auto* e=game.find(id); return e && e->kind==Campaign::Worker;
@@ -89,12 +92,15 @@ void StrategyScene::panel() {
         if (!game.find(Campaign::heroId)) add(RecallHero,"HELD 30");
         add(Upgrade,"AUSBAU "+std::to_string(game.tier*60));
     } else if (first && first->kind==Campaign::Workshop) {
-        add(NewBlade,"KLINGE 30");
-        add(NewShield,"SCHILD 30");
-        add(NewSpark,"FUNKEN 30");
-        add(NewScout,"KUNDSCHAFTER 30");
-        add(NewBee,"BIENE 30");
-        add(NewDragonfly,"LIBELLE 30");
+        add(NextRecruits,"TRUPP "+std::to_string(recruitmentPage+1)+"/"+std::to_string(Campaign::squadCount+1));
+        const auto offer=[&](Campaign::Kind kind) {
+            add(Recruit+static_cast<int>(kind),std::string(Campaign::name(kind))+" 30");
+        };
+        if (recruitmentPage==0) {
+            for (auto kind : regulars) offer(kind);
+        } else {
+            for (int i=0;i<Campaign::squadSize;++i) offer(Campaign::squadMember(recruitmentPage-1,i));
+        }
     } else if (first && first->kind==Campaign::Tower) {
         add(SlowTower,"BREMSEN 25");
         add(HeavyTower,"WUCHT 25");
@@ -102,11 +108,20 @@ void StrategyScene::panel() {
     add(Save,"SPEICHERN");
     if (game.find(Campaign::heroId) && !game.reserved(Campaign::heroId))
         add(100+Campaign::heroId,"HAUPTHELD",!selection.empty() && selection.front()==Campaign::heroId);
-    std::array<bool,Campaign::Dragonfly+1> shown{};
+    std::array<bool,Campaign::Brummfels+1> shown{};
+    std::vector<const Campaign::Entity*> shortcuts;
     for (const auto& e:game.entities) {
         if (e.enemy || e.id==Campaign::heroId || !Campaign::fighter(e.kind) || game.reserved(e.id) || shown[e.kind]) continue;
         shown[e.kind]=true;
-        add(100+e.id,names[e.kind],!selection.empty() && selection.front()==e.id);
+        shortcuts.push_back(&e);
+    }
+    constexpr int perPage=5;
+    const int pages=(static_cast<int>(shortcuts.size())+perPage-1)/perPage;
+    if (fighterPage>=pages) fighterPage=0;
+    if (pages>1) add(NextFighters,"TEAM "+std::to_string(fighterPage+1)+"/"+std::to_string(pages));
+    for (int i=fighterPage*perPage;i<std::min(static_cast<int>(shortcuts.size()),(fighterPage+1)*perPage);++i) {
+        const auto& e=*shortcuts[i];
+        add(100+e.id,Campaign::name(e.kind),!selection.empty() && selection.front()==e.id);
     }
 }
 
@@ -115,7 +130,10 @@ void StrategyScene::command(int action) {
         case Map: mapOpen=!mapOpen; placement.reset(); break;
         case Home: mapOpen=false; center({24,24}); selection={1}; placement.reset(); break;
         case Group: groupMode=!groupMode; placement.reset(); break;
-        case Skill: targetingSkill=!targetingSkill; placement.reset(); break;
+        case Skill:
+            targetingSkill=!targetingSkill && std::any_of(buttons.begin(),buttons.end(),[](const auto& b){return b.command==Skill;});
+            placement.reset();
+            break;
         case Save: game.notice="SPIELSTAND GESPEICHERT"; save(); break;
         case BuildMine: placement=Campaign::Mine; break;
         case BuildTower: placement=Campaign::Tower; break;
@@ -123,19 +141,17 @@ void StrategyScene::command(int action) {
         case BuildWorkshop: placement=Campaign::Workshop; break;
         case NewWorker: if (game.recruit(Campaign::Worker)) save(); break;
         case RecallHero: if (game.recruit(Campaign::Blade,true)) { selection={Campaign::heroId}; save(); } break;
-        case NewBlade: if (game.recruit(Campaign::Blade)) save(); break;
-        case NewShield: if (game.recruit(Campaign::Shield)) save(); break;
-        case NewSpark: if (game.recruit(Campaign::Spark)) save(); break;
-        case NewScout: if (game.recruit(Campaign::Scout)) save(); break;
-        case NewBee: if (game.recruit(Campaign::Bee)) save(); break;
-        case NewDragonfly: if (game.recruit(Campaign::Dragonfly)) save(); break;
+        case NextRecruits: recruitmentPage=(recruitmentPage+1)%(Campaign::squadCount+1); break;
+        case NextFighters: ++fighterPage; break;
         case Upgrade: if (game.research()) save(); break;
         case SlowTower: if (!selection.empty() && game.specialize(selection.front(),1)) save(); break;
         case HeavyTower: if (!selection.empty() && game.specialize(selection.front(),2)) save(); break;
         case FocusRegion: center(game.regions[selectedRegion].center); mapOpen=false; break;
         case Dispatch: if (game.launch(selectedRegion,selection,std::time(nullptr))) save(); break;
         default:
-            if (action>=100 && !game.reserved(action-100)) {
+            if (action>=Recruit && action<=Recruit+static_cast<int>(Campaign::Brummfels)) {
+                if (game.recruit(static_cast<Campaign::Kind>(action-Recruit))) save();
+            } else if (action>=100 && !game.reserved(action-100)) {
                 if (const auto* e=game.find(action-100)) {
                     mapOpen=false;
                     placement.reset();
@@ -345,12 +361,12 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
         if (swimming)
             motion={e.spriteHeading,e.spriteMoving ? UnitClip::Swim : UnitClip::SwimIdle,
                     std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
-        else if (!e.enemy && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
+        else if (!e.enemy && e.kind!=Campaign::Brummfels && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
             motion={e.spriteHeading,UnitClip::Spin,skillAge/SpriteSequence::spinDuration};
         else if (e.spriteAttack>tickRemainder)
             motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackDuration(e.kind))};
         else if (e.spriteMoving)
-            motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
+            motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,Campaign::walkCycle(e.kind))};
         motion.attackVariant=e.spriteAttackVariant;
         motion.attackSeed=e.spriteAttackCount;
         if (Campaign::flying(e.kind) && motion.clip==UnitClip::Attack) {
@@ -369,12 +385,12 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
             rect(bounds.x,bounds.y-12*s,bounds.w*e.progress/100,4*s,gold);
         }
         if (e.upgrade) rect(p.x+7*s,p.y-18*s,4*s,4*s,e.upgrade==1?friendly:gold);
-        if (s>=0.58f) text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
+        if (s>=0.58f) text.drawText(bounds.x,p.y+10*s,Campaign::name(e.kind),true,ink,3);
     } else {
         if (e.cargo) rect(p.x-11*s,p.y-18*s,5*s,6*s,gold);
     }
     if (e.kind==Campaign::DarkMarshal && s>=0.58f)
-        text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
+        text.drawText(bounds.x,p.y+10*s,Campaign::name(e.kind),true,ink,3);
     p.y=bounds.y-7*s;
     const float w=std::max(12.0f,26.0f*s);
     rect(p.x-w/2,p.y,w,4,ink);
@@ -468,7 +484,7 @@ void StrategyScene::render(double) {
                   +"   SIEGE "+std::to_string(game.victories),false);
     const auto* first=selection.empty()?nullptr:game.find(selection.front());
     if (!mapOpen && first && width>=460)
-        text.drawText(width*0.56f,29,std::string(first->id==Campaign::heroId ? "HAUPTHELD" : names[first->kind])+"   I "+std::to_string(selection.size()),false);
+        text.drawText(width*0.56f,29,std::string(first->id==Campaign::heroId ? "HAUPTHELD" : Campaign::name(first->kind))+"   I "+std::to_string(selection.size()),false);
     text.drawText(13,62,placement?"BAUPLATZ ANTIPPEN":targetingSkill?"ZIEL FUER FAEHIGKEIT WAHLEN":game.notice,true,ink,4);
     panel();
     for (const auto& button:buttons) {

@@ -158,7 +158,7 @@ public:
     void playAttack(bool spin, SDL_FPoint heading = {}) {
         if (!spin && spinning && attackRemaining > 0.0f) return;
         spinning = spin;
-        if (!spin) attackVariant=(attackVariant+1)%3;
+        if (!spin) attackVariant=(attackVariant+1)%5;
         attackRemaining = spin ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
         attackFacing = std::hypot(heading.x, heading.y) > 0.01f ? SpriteSequence::facing(heading) : direction;
     }
