@@ -507,6 +507,19 @@ void TileScene::drawSelection(SDL_FPoint foot) {
     SDL_RenderRect(renderer,&marker);
 }
 
+void TileScene::updateVillage(double dt) {
+    player->update(dt);
+    updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
+    skeleton.update(dt,*player,tileModel,defenders);
+    updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
+    supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    tradeClock+=dt;
+    for (std::size_t i=0;i<defenders.size();++i)
+        if (defenders[i].health<=0) selected.reset(i+1);
+    tileRenderer.update(dt);
+    campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
+}
+
 void TileScene::update(const double dt) {
     keyboard.update();
     if (captureScene.empty()) player->handleInput(keyboard);
@@ -532,16 +545,7 @@ void TileScene::update(const double dt) {
     } else {
         skeleton.assist(*player, &tileModel);
     }
-    player->update(dt);
-    updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
-    skeleton.update(dt,*player,tileModel,defenders);
-    updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
-    supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
-    tradeClock+=dt;
-    for (std::size_t i=0;i<defenders.size();++i)
-        if (defenders[i].health<=0) selected.reset(i+1);
-    tileRenderer.update(dt);
-    campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
+    updateVillage(dt);
 
     // Manual panning releases the camera without cancelling any unit orders.
     const bool panning=captureScene.empty() && cameraPan.update(camera,dt);
@@ -672,9 +676,7 @@ bool TileScene::captureComplete() const {
     return captureScene == "camp" || captureActionFinished;
 }
 
-void TileScene::render(const double fps) {
-    int winW, winH;
-    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+void TileScene::renderVillage(int winW, int winH) {
     tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
     struct Drawable {
         float depth;
@@ -801,6 +803,12 @@ void TileScene::render(const double fps) {
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
+}
+
+void TileScene::render(const double fps) {
+    int winW, winH;
+    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+    renderVillage(winW,winH);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     joystick.render(renderer);
