@@ -30,10 +30,13 @@ bool TileScene::survey(SDL_FPoint screen) {
             if (std::abs(building.foot.x-foot.x)<80 && std::abs(building.foot.y-foot.y)<74)
                 return "GEBAEUDE IM WEG";
         }
-        for (const auto& track : rails)
-            if (track.crosses(plan.site)) return "GLEIS FREIHALTEN";
+        std::vector<const MineRoute*> existing;
+        for (const auto& track : rails) {
+            if (track.alignment().crosses(plan.site)) return "GLEIS FREIHALTEN";
+            existing.push_back(&track.alignment());
+        }
         if (kind==C::Mine) {
-            plan.route=MineRoute::plan(tileModel,bases,foot,barracks[0]);
+            plan.route=MineRoute::plan(tileModel,bases,foot,barracks[0],existing);
             if (plan.route.points.empty()) return "KEIN WEG ZUR KASERNE";
         }
         return {};
