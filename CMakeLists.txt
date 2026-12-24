@@ -175,7 +175,9 @@ endif()
 
 # Define the source assets directory
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*.png")
 set(GAME_ASSETS
+        ${ROSTER_ASSETS}
         "${ASSETS_DIR}/camp_buildings.png"
         "${ASSETS_DIR}/hero_sprites.png"
         "${ASSETS_DIR}/hero_growth.png"
@@ -185,11 +187,6 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/marshal_swim_cracks.png"
         "${ASSETS_DIR}/marshal_vines.png"
         "${ASSETS_DIR}/electric_bee.png"
-        "${ASSETS_DIR}/hero_gestures.png"
-        "${ASSETS_DIR}/camp_gestures.png"
-        "${ASSETS_DIR}/hero_attacks.png"
-        "${ASSETS_DIR}/camp_attacks.png"
-        "${ASSETS_DIR}/marshal_specials.png"
         "${ASSETS_DIR}/bee_specials.png"
         "${ASSETS_DIR}/dragonfly_sprites.png"
         "${ASSETS_DIR}/dragonfly_laser.png"
@@ -251,7 +248,10 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/scene_transition_tests.cpp
     )
     target_link_libraries(scene_transition_tests PRIVATE FarmingGameScenes)
-    foreach(target character_animation_tests scene_transition_tests)
+    add_executable(roster_tests tests/roster_tests.cpp)
+    target_link_libraries(roster_tests PRIVATE FarmingGameScenes)
+    add_test(NAME roster COMMAND roster_tests)
+    foreach(target character_animation_tests scene_transition_tests roster_tests)
         if(TARGET FarmingGameAssets)
             add_dependencies(${target} FarmingGameAssets)
         else()

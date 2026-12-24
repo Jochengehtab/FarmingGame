@@ -4,6 +4,8 @@
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
 #include <cmath>
+#include <memory>
+#include "engine/view/roster_timing.h"
 #include "engine/view/figure_timing.h"
 #include "engine/view/sprite_sequence.h"
 #include "game/core/consts.h"
@@ -26,9 +28,9 @@ int frameAt(const Clip& clip, int ms) {
 
 inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, int columns,
                      int width, int height, SDL_FPoint pivot, SDL_FPoint anchor, float scale,
-                     SDL_FlipMode flip, SDL_Color tint = {255,255,255,255}) {
+                     SDL_FlipMode flip, SDL_Color tint = {255,255,255,255}, int top = 0) {
     if (flip == SDL_FLIP_HORIZONTAL) pivot.x=width-pivot.x;
-    const SDL_FRect source{static_cast<float>(index%columns*width),static_cast<float>(index/columns*height),
+    const SDL_FRect source{static_cast<float>(index%columns*width),static_cast<float>(top+index/columns*height),
                            static_cast<float>(width),static_cast<float>(height)};
     const SDL_FRect target{std::round(anchor.x-pivot.x*scale),std::round(anchor.y-pivot.y*scale),
                            width*scale,height*scale};
@@ -49,71 +51,62 @@ inline void pixelLine(SDL_Renderer* renderer, SDL_FPoint a, SDL_FPoint b, float 
     }
 }
 
-class Library {
+// Each slot owns one sheet. Load it on first use so other squads cost no texture memory.
+class Texture {
 public:
-    Library(SDL_Renderer* renderer, bool hero, bool enabled = true) : hero(hero) {
-        if (!enabled) return;
-        idle = load(renderer,hero?"assets/hero_gestures.png":"assets/camp_gestures.png");
-        attacks = load(renderer,hero?"assets/hero_attacks.png":"assets/camp_attacks.png");
-        if (!hero) special = load(renderer,"assets/marshal_specials.png");
-    }
-    ~Library() {
-        if (idle) SDL_DestroyTexture(idle);
-        if (attacks) SDL_DestroyTexture(attacks);
-        if (special) SDL_DestroyTexture(special);
-    }
-    Library(const Library&) = delete;
-    Library& operator=(const Library&) = delete;
-
-    // Five complete authored idle gestures separated by a short standing pause.
-    bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
-                  float scale, float elapsed, SDL_Color tint = {255,255,255,255}) const {
-        if (!idle || facing.row>=5) return false;
-        constexpr int pause=1400;
-        const int first=role*25+facing.row*5;
-        int cycle=0;
-        for (int i=0;i<5;++i) cycle+=pause+FigureTiming::idle[first+i].duration;
-        int ms=static_cast<int>(std::fmod(std::max(0.0f,elapsed)*1000.0f,static_cast<float>(cycle)));
-        for (int i=0;i<5;++i) {
-            if (ms<pause) return false;
-            ms-=pause;
-            const auto& clip=FigureTiming::idle[first+i];
-            if (ms<clip.duration) {
-                const int start=hero ? 0 : FigureTiming::idle[25].start;
-                drawCell(renderer,idle,clip.start-start+frameAt(clip,ms),hero?32:64,64,64,
-                         {32,56},foot,scale,facing.flip,tint);
-                return true;
-            }
-            ms-=clip.duration;
-        }
-        return false;
-    }
-
-    bool drawAttack(SDL_Renderer* renderer, int role, int variant, SpriteSequence::Facing facing,
-                    SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}) const {
-        if (facing.row>=5) return false;
-        phase=std::clamp(phase,0.0f,1.0f);
-        if (role==8 && variant>=3 && special) {
-            const auto& clip=FigureTiming::special[facing.row*2+(variant-3)%2];
-            const int ms=phase<0.5f ? static_cast<int>(phase*2*clip.hit) :
-                clip.hit+static_cast<int>((phase-0.5f)*2*(clip.duration-clip.hit));
-            drawCell(renderer,special,clip.start+frameAt(clip,ms),20,160,128,
-                     {static_cast<float>(clip.pivotX),static_cast<float>(clip.pivotY)},
-                     foot,scale,facing.flip,tint);
-            return true;
-        }
-        if (!attacks) return false;
-        const int localRole=hero?role:role-1;
-        const int column=((localRole*3+std::max(0,variant)%3)*5+facing.row)*6;
-        const int frame=std::min(5,static_cast<int>(phase*6));
-        drawCell(renderer,attacks,column+frame,18,64,64,{32,56},foot,scale,facing.flip,tint);
+    template<std::size_t N>
+    bool draw(SDL_Renderer* renderer, const RosterSprites::Sheet<N>& sheet, RosterSprites::Pose pose,
+              SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint) const {
+        if (!texture) texture.reset(load(renderer,sheet.path));
+        if (!texture) return false;
+        const auto& clip = sheet.clips.at(pose.index);
+        drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width,clip.height,
+                 {static_cast<float>(clip.pivotX),static_cast<float>(clip.pivotY)},
+                 anchor,scale,flip,tint,clip.top);
         return true;
     }
 
 private:
-    bool hero;
-    SDL_Texture* idle=nullptr;
-    SDL_Texture* attacks=nullptr;
-    SDL_Texture* special=nullptr;
+    mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+};
+
+class Library {
+public:
+    Library(SDL_Renderer*, bool hero, bool enabled = true) : hero(hero), enabled(enabled) {}
+
+    bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
+                  float scale, float elapsed, SDL_Color tint = {255,255,255,255}) const {
+        if (!available(role,facing)) return false;
+        const auto& sheet = *roles[role];
+        const int offset = facing.row*8;
+        auto pose = RosterSprites::idle(std::span(sheet.clips).subspan(offset,5),elapsed,1400);
+        if (pose.index<0) return false;
+        pose.index += offset;
+        return textures[role].draw(renderer,sheet,pose,foot,scale,facing.flip,tint);
+    }
+
+    bool drawAttack(SDL_Renderer* renderer, int role, int variant, SpriteSequence::Facing facing,
+                    SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}) const {
+        if (!available(role,facing)) return false;
+        if ((hero || role==8) && variant>=3) {
+            const auto& sheet = hero ? RosterSprites::rose : RosterSprites::eclipse;
+            return special.draw(renderer,sheet,{facing.row*2+(variant-3)%2,phase},foot,scale,facing.flip,tint);
+        }
+        const int clip = facing.row*8 + 5 + std::max(0,variant)%3;
+        return textures[role].draw(renderer,*roles[role],{clip,phase},foot,scale,facing.flip,tint);
+    }
+
+private:
+    static constexpr std::array roles{
+        &RosterSprites::hero, &RosterSprites::worker, &RosterSprites::blade, &RosterSprites::shield,
+        &RosterSprites::spark, &RosterSprites::guard, &RosterSprites::archer,
+        &RosterSprites::enemy_worker, &RosterSprites::marshal
+    };
+    bool available(int role, SpriteSequence::Facing facing) const {
+        return enabled && role>=0 && role<static_cast<int>(roles.size()) && hero==(role==0) && facing.row<5;
+    }
+    bool hero, enabled;
+    std::array<Texture,roles.size()> textures;
+    Texture special;
 };
 } // namespace FigureAnimations

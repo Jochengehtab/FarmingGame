@@ -24,7 +24,48 @@ public:
     static constexpr float vineDuration = vineWindup + vineRecovery;
     static constexpr float vineCooldown = 1.65f;
     static constexpr float abilityCooldown = 14.0f;
-    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal, Scout, Bee, Dragonfly };
+    // Append only: the numeric kind is part of the campaign save format.
+    enum Kind {
+        Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal, Scout, Bee, Dragonfly,
+        Strohwick, Kurbio, Knolle, Maisglut, Floraquell,
+        Kesselschnecke, Windlaeufer, Hammerschmiedin, Uhrwerkkauz, Magnetkrabbe,
+        Mooshirsch, Fuchs, Eichel, Giftfrosch, Pilzqualle,
+        Mondweberin, Postkoi, Riffwart, Funkohr, Sturmrochen,
+        Brummfels
+    };
+    static constexpr int squadSize = 5;
+    static constexpr int squadCount = (Brummfels-Strohwick)/squadSize;
+    static_assert(squadSize*squadCount == Brummfels-Strohwick);
+    static constexpr Kind squadMember(int team, int slot) {
+        return static_cast<Kind>(Strohwick + team*squadSize + slot);
+    }
+    static constexpr float stompDuration = 2.4f;
+    // The sole first touches down at 1670 ms in the 4910 ms source animation.
+    static constexpr float stompRecovery = stompDuration * (1.0f - 1670.0f/4910.0f);
+    static bool stompLands(float before, float after) {
+        return before > stompRecovery && after <= stompRecovery;
+    }
+    static float walkAdvance(Kind kind, SDL_FPoint delta) {
+        // A complete two-step cycle of Brummfels moves the soles 16 native pixels.
+        if (kind == Brummfels) return std::hypot(delta.x,delta.y)/16.0f;
+        if (kind >= Strohwick) return std::hypot(delta.x,delta.y)/32.0f;
+        return SpriteSequence::unitWalkAdvance(delta);
+    }
+    static float walkCycle(Kind kind) {
+        return kind>=Strohwick && flying(kind) ? 2.0f : 1.0f;
+    }
+    static const char* name(Kind kind) {
+        constexpr std::array names{
+            "RATHAUS","KASERNE","MINE","TURM","LAGER","ARBEITER","KLINGE","SCHILD","FUNKEN","WACHE",
+            "SCHUETZE","DUNKLER MARSCHALL","KUNDSCHAFTER","ELEKTROBIENE","DAMPFLIBELLE",
+            "STROHWICK","KURBIO","KNOLLE","MAISGLUT","FLORAQUELL",
+            "KESSELSCHNECKE","WINDMUEHLENLAEUFER","HAMMERSCHMIEDIN","UHRWERKKAUZ","MAGNETKRABBE",
+            "MOOSHIRSCH","FUCHSSCHAMANIN","EICHELBOLLWERK","PFEILGIFTFROSCH","PILZQUALLE",
+            "MONDWEBERIN","POSTKOI","RIFFWART","FUNKOHR","STURMROCHEN","BRUMMFELS"
+        };
+        static_assert(names.size()==Brummfels+1);
+        return names.at(kind);
+    }
     enum Action { Idle, Move, Attack, Gather, Build, Repair };
     enum Control { Hostile, Contested, Owned };
     struct Entity {
@@ -84,17 +125,24 @@ public:
     }
 
     static bool structure(Kind kind) { return kind <= Depot; }
-    static bool extraFighter(Kind kind) { return kind >= Scout && kind <= Dragonfly; }
-    static bool flying(Kind kind) { return kind == Bee || kind == Dragonfly; }
+    static bool extraFighter(Kind kind) { return kind >= Scout && kind <= Brummfels; }
+    static bool flying(Kind kind) {
+        return kind==Bee || kind==Dragonfly || kind==Kurbio || kind==Maisglut || kind==Uhrwerkkauz
+            || kind==Pilzqualle || kind==Postkoi || kind==Sturmrochen;
+    }
     static bool fighter(Kind kind) { return (kind >= Blade && kind <= Spark) || extraFighter(kind); }
     static float attackDuration(Kind kind) {
+        if (kind==Brummfels) return stompDuration;
+        if (kind>=Strohwick) return 0.85f;
         return kind==Bee ? 0.68f : kind==Dragonfly ? 0.85f : attackAnimationTime;
     }
     static int attackVariants(Kind kind) {
-        return kind==DarkMarshal ? 5 : kind==Bee ? 2 : kind==Dragonfly || kind==Scout ? 1 : 3;
+        return kind==DarkMarshal ? 5 : kind==Brummfels || kind==Scout ? 1 : 3;
     }
     static int maxHealth(Kind kind) {
-        constexpr std::array<int, Dragonfly+1> health{220,105,85,125,80,38,74,112,62,45,38,165,74,62,62};
+        constexpr std::array health{220,105,85,125,80,38,74,112,62,45,38,165,74,62,62,
+                                    68,60,78,58,66, 104,70,88,62,94, 90,64,110,60,60, 62,62,94,68,64, 158};
+        static_assert(health.size()==Brummfels+1);
         return health.at(kind);
     }
     static int buildPrice(Kind kind) {
@@ -245,6 +293,7 @@ public:
         for (int id: ids) {
             auto* e=find(id);
             if (!e || e->enemy || !fighter(e->kind) || reserved(id) || e->skill>0 || swimming(*e)) continue;
+            if (e->kind==Brummfels) continue;
             if (e->kind==Spark && distance(e->x,e->y,p.x,p.y)>5) continue;
             e->skill=abilityCooldown;
             e->cooldown=0;
@@ -346,16 +395,23 @@ public:
             if (e.progress<100) continue;
             if (e.kind==Tower) fire(e, e.upgrade==2 ? 19 : 10, 4.2f);
             else if (!structure(e.kind)) {
+                const float beforeAttack=e.spriteAttack;
                 e.spriteAttack=std::max(0.0f,e.spriteAttack-dt);
+                if (e.kind==Brummfels && stompLands(beforeAttack,e.spriteAttack)) {
+                    auto* victim=find(e.spriteTargetId);
+                    if (victim && victim->enemy!=e.enemy && !reserved(victim->id) && !flying(victim->kind)
+                        && !swimming(*victim) && distance(e.x,e.y,victim->x,victim->y)<=1.35f)
+                        damage(*victim,32);
+                }
                 const SDL_FPoint before{e.x,e.y};
                 runOrder(e,dt);
                 const float dx=e.x-before.x,dy=e.y-before.y;
                 e.spriteMoving=std::hypot(dx,dy)>0.001f;
-                const bool timed=swimming(e) || e.kind==DarkMarshal || e.id==heroId;
+                const bool timed=(swimming(e) && e.kind!=Brummfels) || e.kind==DarkMarshal || e.id==heroId;
                 const float advance=timed ? dt/(swimming(e) ? 1.0f : 0.72f) :
-                    SpriteSequence::unitWalkAdvance({(dx-dy)*TILE_WIDTH*0.5f,(dx+dy)*TILE_HEIGHT*0.5f});
+                    walkAdvance(e.kind,{(dx-dy)*TILE_WIDTH*0.5f,(dx+dy)*TILE_HEIGHT*0.5f});
                 e.spriteWalkRate=e.spriteMoving && dt>0 ? advance/dt : 0.0f;
-                e.spriteWalk=e.spriteMoving ? std::fmod(e.spriteWalk+advance,1.0f) : 0.0f;
+                e.spriteWalk=e.spriteMoving ? std::fmod(e.spriteWalk+advance,walkCycle(e.kind)) : 0.0f;
                 if (e.spriteMoving) e.spriteHeading={dx-dy,(dx+dy)*0.5f};
             }
         }
@@ -392,7 +448,7 @@ public:
         auto temporary=path;
         temporary+=".tmp";
         std::ofstream out(temporary,std::ios::trunc);
-        out << "STRATEGY 3\n" << std::setprecision(9)
+        out << "STRATEGY 4\n" << std::setprecision(9)
             << ore << ' ' << tier << ' ' << record << ' ' << victories << ' ' << nextId << ' '
             << raidTimer << ' ' << incomeTimer << ' ' << warning << ' ' << nextRaid << '\n';
         for (const auto& r:regions)
@@ -416,7 +472,7 @@ public:
         std::string tag;
         int version=0;
         StrategyCampaign loaded;
-        if (!(in>>tag>>version) || tag!="STRATEGY" || (version<1 || version>3)
+        if (!(in>>tag>>version) || tag!="STRATEGY" || (version<1 || version>4)
             || !(in>>loaded.ore>>loaded.tier>>loaded.record>>loaded.victories>>loaded.nextId
                    >>loaded.raidTimer>>loaded.incomeTimer>>loaded.warning>>loaded.nextRaid)
             || loaded.tier<1 || loaded.tier>3 || loaded.nextRaid<1 || loaded.nextRaid>4
@@ -435,7 +491,8 @@ public:
             int kind, action;
             if (!(in>>e.id>>e.region>>kind>>e.enemy>>e.x>>e.y>>e.hp>>e.progress>>e.upgrade
                     >>e.cargo>>e.cooldown>>e.skill>>action>>e.target>>e.destination.x>>e.destination.y)
-                || kind<Hall || kind>(version==1 ? Archer : version==2 ? DarkMarshal : Dragonfly) || (kind==DarkMarshal && !e.enemy) || action<Idle || action>Repair || e.region<0 || e.region>4
+                || kind<Hall || kind>(version==1 ? Archer : version==2 ? DarkMarshal : version==3 ? Dragonfly : Brummfels)
+                || (kind>=Strohwick && e.enemy) || (kind==DarkMarshal && !e.enemy) || action<Idle || action>Repair || e.region<0 || e.region>4
                 || e.id<=0 || e.id>=loaded.nextId || loaded.find(e.id) || !std::isfinite(e.x) || !std::isfinite(e.y)
                 || e.x<0 || e.y<0 || e.x>=size || e.y>=size || e.progress<0 || e.progress>100) return false;
             e.kind=static_cast<Kind>(kind);
@@ -503,7 +560,7 @@ private:
     void walk(Entity& e, Point goal, float dt) {
         if (!traversable(goal)) return;
         const Point start=tile(e);
-        const float speed=(e.kind==Shield ? 2.2f : e.kind==Blade ? 3.4f : 2.8f)
+        const float speed=(e.kind==Brummfels ? 0.48f : e.kind==Shield ? 2.2f : e.kind==Blade ? 3.4f : 2.8f)
             * (e.enemy && e.skill>0 ? 0.55f : 1.0f) * (swimming(e) ? 0.55f : 1.0f);
         if (start.x==goal.x && start.y==goal.y) {
             const float dx=goal.x-e.x,dy=goal.y-e.y,gap=std::hypot(dx,dy);
@@ -554,6 +611,7 @@ private:
         Entity* target=nullptr;
         for (auto& other:entities) {
             if (other.hp<=0 || other.enemy==e.enemy || reserved(other.id)) continue;
+            if (e.kind==Brummfels && (flying(other.kind) || swimming(other))) continue;
             const float gap=distance(e.x,e.y,other.x,other.y);
             if (gap<=range) { target=&other; range=gap; }
         }
@@ -616,7 +674,7 @@ private:
         e.spriteAttack=attackDuration(e.kind);
     }
     void runOrder(Entity& e,float dt) {
-        if (e.kind==DarkMarshal && e.spriteAttack>0) return;
+        if ((e.kind==DarkMarshal || e.kind>=Strohwick) && e.spriteAttack>0) return;
         auto* target=find(e.target);
         if (target && reserved(target->id)) target=nullptr;
         if (e.action==Move) {
@@ -630,12 +688,15 @@ private:
                 auto* hero=find(heroId);
                 if (hero && !reserved(heroId) && distance(e.x,e.y,hero->x,hero->y)<=5.0f) target=hero;
             }
+            if (target && e.kind==Brummfels && (flying(target->kind) || swimming(*target))) target=nullptr;
             if (!target) target=nearestEnemy(e,e.enemy ? 5.0f : range);
             if (!target) { e.action=Idle; return; }
             if (swimming(e) || distance(e.x,e.y,target->x,target->y)>range) walk(e,tile(*target),dt);
             else if (e.cooldown<=0) {
                 animateAttack(e,*target);
-                if (e.kind==DarkMarshal) {
+                if (e.kind==Brummfels) {
+                    e.cooldown=stompDuration+0.25f;
+                } else if (e.kind==DarkMarshal) {
                     vines.push_back({e.id,target->id,target->x,target->y,vineDuration});
                     e.spriteAttack=vineDuration;
                     e.cooldown=vineCooldown;

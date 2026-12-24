@@ -43,6 +43,7 @@ private:
     const int onlyKind;
     FigureAnimations::Library gestures;
     ElectricBee beeArt;
+    std::array<FigureAnimations::Texture, StrategyCampaign::Brummfels-StrategyCampaign::Bee+1> roster;
     SDL_Texture* dragonfly = nullptr;
     SDL_Texture* scout = nullptr;
     SDL_Texture* scoutSide = nullptr;
