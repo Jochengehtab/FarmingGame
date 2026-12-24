@@ -20,7 +20,10 @@ struct IsoBases {
 
     static constexpr std::array alliedRoles{StrategyCampaign::Worker, StrategyCampaign::Blade,
         StrategyCampaign::Shield, StrategyCampaign::Spark, StrategyCampaign::Scout,
-        StrategyCampaign::Bee, StrategyCampaign::Dragonfly};
+        StrategyCampaign::Bee, StrategyCampaign::Dragonfly, StrategyCampaign::Brummfels,
+        StrategyCampaign::Strohwick, StrategyCampaign::Kurbio, StrategyCampaign::Knolle,
+        StrategyCampaign::Maisglut, StrategyCampaign::Floraquell};
+    static constexpr auto squadStart = alliedRoles.size()-StrategyCampaign::squadSize;
 
     std::vector<Placement> buildings, allies;
     std::vector<SDL_FPoint> enemyPosts;
@@ -100,19 +103,24 @@ struct IsoBases {
             buildings.push_back({kinds[i],TileModel::tileToWorld(friendly.x+d.x,friendly.y+d.y),false});
             buildings.push_back({kinds[i],TileModel::tileToWorld(enemy.x+d.x,enemy.y+d.y),true});
         }
-        constexpr std::array<Point,12> friendlyPosts{{{0,3},{3,2},{2,-1},{-1,1},
-            {-1,3},{3,3},{4,1},{1,-2},{2,4},{-2,1},{1,4},{4,2}}};
-        const auto placeAlly = [&](Point p) {
+        constexpr std::array<Point,17> friendlyPosts{{{0,3},{3,2},{2,-1},{-1,1},
+            {-1,3},{3,3},{4,1},{1,-2},{2,4},{-2,1},{1,4},{4,2},
+            {4,4},{5,1},{1,5},{-2,3},{3,-2}}};
+        const auto placeAlly = [&](Point p, bool fallback = false) {
             if (allies.size() == alliedRoles.size() || !inRange(p) || distance[key(p)] <= 0) return;
             const auto foot = TileModel::tileToWorld(p.x,p.y);
             if (!terrain.canOccupy(foot) || !terrain.fitsSurface(foot,false)) return;
-            if (std::hypot(foot.x-initial.x,foot.y-initial.y)<24) return;
+            const float spacing = fallback ? 24.0f : 56.0f;
+            if (std::hypot(foot.x-initial.x,foot.y-initial.y)<spacing) return;
             for (const auto& building : buildings) {
+                // A dry post behind a roof can be invisible and impossible to click.
+                if (!fallback && std::abs(foot.x-building.foot.x)<building.buildingHalfWidth()+20 &&
+                    foot.y>building.foot.y-70 && foot.y<building.foot.y+35) return;
                 if (std::abs(foot.x-building.foot.x)<building.buildingHalfWidth() &&
                     std::abs(foot.y-building.foot.y)<TileModel::structureHalfHeight) return;
             }
             for (const auto& ally : allies)
-                if (std::hypot(foot.x-ally.foot.x,foot.y-ally.foot.y)<24) return;
+                if (std::hypot(foot.x-ally.foot.x,foot.y-ally.foot.y)<spacing) return;
             allies.push_back({alliedRoles[allies.size()],foot,false});
         };
         for (const auto d : friendlyPosts) placeAlly({friendly.x+d.x,friendly.y+d.y});
@@ -121,7 +129,7 @@ struct IsoBases {
             const auto foot=TileModel::tileToWorld(queue[i].x,queue[i].y);
             if (std::hypot(foot.x-home.x,foot.y-home.y)<=230) placeAlly(queue[i]);
         }
-        for (int i=1;i<count && allies.size()<alliedRoles.size();++i) placeAlly(queue[i]);
+        for (int i=1;i<count && allies.size()<alliedRoles.size();++i) placeAlly(queue[i],true);
         for (const auto d : approaches) {
             const Point p{enemy.x+d.x,enemy.y+d.y};
             if (inRange(p) && distance[key(p)] >= 0)

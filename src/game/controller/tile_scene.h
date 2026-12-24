@@ -55,6 +55,14 @@ private:
         SDL_FPoint attackTarget{};
     };
 
+    struct Reserve {
+        SkeletonEncounter::Defender defender{};
+        UnitOrder order;
+    };
+    std::array<std::array<Reserve,StrategyCampaign::squadSize>,StrategyCampaign::squadCount> reserves{};
+    int squad = 0;
+    void nextSquad();
+
     void handleWorldClick(SDL_FPoint screen, bool forceOrder = false);
     void updateAllies(float elapsed);
     SDL_FPoint projectFoot(SDL_FPoint foot);
@@ -79,5 +87,6 @@ private:
     Mouse mouse;
     Keyboard keyboard;
     UIManager ui;
+    Text status{2,{255,246,208,255},1,renderer};
     VirtualJoystick joystick;
 };
