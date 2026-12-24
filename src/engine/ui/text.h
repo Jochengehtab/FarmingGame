@@ -118,11 +118,11 @@ public:
     }
 
     // Simple FPS overlay
-    void drawFPSOverlay(const double fps) const {
+    void drawFPSOverlay(const double fps, int x) const {
         int fpsInt = static_cast<int>(std::round(fps));
         if (fpsInt < 0) fpsInt = 0;
         const std::string text = "FPS " + std::to_string(fpsInt);
-        drawText(550, 10, text);
+        drawText(x, 10, text);
     }
 
     // Compute size

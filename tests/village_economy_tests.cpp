@@ -76,6 +76,12 @@ void checkVillageEconomy() {
     require(route.ore(0)==10 && route.deliveryProgress(0)==0, "A broken route preserves stored ore");
     sites[0].workshop=true;
 
+    Economy missing;
+    missing.disconnect(0);
+    missing.update(10,sites);
+    require(missing.ore(0)==0 && missing.trackProgress(0)==0 && missing.ore(1)==25,
+            "An unconnected starting mine cannot deliver invisible cargo");
+
     Economy extension;
     extension.update(0,sites);
     require(!extension.construct(C::Mine,192) && extension.routeCount()==3,"No construction on credit");
