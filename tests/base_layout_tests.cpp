@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include "game/model/mine_route.h"
+#include "game/model/trade_road.h"
 
 namespace {
 void requireLayout(bool condition, const char* message) {
@@ -22,16 +23,34 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
     for (const auto& counts : structures)
         requireLayout(counts==std::array{1,1,1,1},"Each village has a hall, workshop, mine and tower");
 
+    std::array<MineRoute,3> lines;
+    SDL_FPoint hall{};
     for (int base=0;base<3;++base) {
         SDL_FPoint mine{}, station{};
         for (const auto& building : bases.buildings) {
             if (building.base!=base) continue;
             if (building.kind==StrategyCampaign::Mine) mine=building.foot;
             if (building.kind==StrategyCampaign::Workshop) station=building.foot;
+            if (!base && building.kind==StrategyCampaign::Hall) hall=building.foot;
         }
         const auto route=MineRoute::plan(terrain,bases,mine,station);
         requireLayout(route.length>192,"Every founding railway reaches its barracks around the tower");
         for (auto p : route.points) requireLayout(!terrain.isWaterAt(p),"Founding tracks stay on land");
+        lines[base]=route;
+    }
+
+    const std::array rails{&lines[0],&lines[1],&lines[2]};
+    const auto roads=TradeRoad::plan(terrain,bases,hall,rails);
+    for (const auto& road : roads) {
+        requireLayout(road.path.length>150 && road.at(0).y==hall.y+16 && road.at(road.path.length).y==road.stall.y+16,
+                      "Trade connects the home hall to three reachable market stalls");
+        requireLayout(road.blocks({StrategyCampaign::Mine,road.at(road.path.length/2),false}),
+                      "Construction must keep the trade route open");
+        for (float d=0;d<road.path.length;d+=1) {
+            const auto p=road.at(d);
+            requireLayout(terrain.canOccupy(p) && terrain.fitsSurfaceRect(p,5,3),
+                          "A trader stays on dry land clear of rocks and foundations");
+        }
     }
 
     // Flood again after installing the foundations so a blocked crossing cannot pass the test.
