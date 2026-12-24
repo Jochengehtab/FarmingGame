@@ -1,0 +1,125 @@
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
+
+// A contract always carries its input out and its output back along the same road.
+class VillageTrade {
+public:
+    static constexpr int reserve = 30, capacity = 24, salePrice = 18;
+    static constexpr double speed = 44, exchange = 1.4, unloading = 1.2;
+    struct Contract {
+        const char* destination;
+        const char* goods;
+        int cost, yield;
+        int required, ore;
+        const char* benefit;
+    };
+    static constexpr std::array<Contract,3> contracts{{
+        {"MUEHLE", "KORN", 6, 4, 8, 35, "TRUPPEN 5 ERZ BILLIGER"},
+        {"SAEGEWERK", "HOLZ", 2, 3, 9, 70, "BAU 10 ERZ BILLIGER"},
+        {"SCHMIEDE", "WERKZEUG", 2, 1, 4, 120, "LOREN +2 ERZ UND VERKAUF"}
+    }};
+    static constexpr std::array names{"HOF","MARKT","GILDE","HANDELSSTADT"};
+
+    struct Merchant {
+        double length = 0, time = 0;
+        bool enabled = true;
+        int deliveries = 0;
+        double travel() const { return length/speed; }
+        double arrival() const { return 2*travel()+exchange; }
+        bool away() const { return time>0 && time<arrival(); }
+        bool returning() const { return time>=travel()+exchange && away(); }
+        bool atMarket() const { return time>=travel() && time<travel()+exchange && away(); }
+        bool delivered() const { return time>=arrival(); }
+        double distance() const {
+            return std::clamp(std::min(time,arrival()-time)*speed,0.0,length);
+        }
+    };
+
+    int level() const { return tier; }
+    int goods(int i) const { return stock.at(i); }
+    const Merchant& merchant(int i) const { return traders.at(i); }
+    bool unlocked(int i) const { return i>=0 && i<tier && i<static_cast<int>(contracts.size()); }
+    bool complete() const { return tier==static_cast<int>(names.size()); }
+
+    void connect(int i, double length) {
+        traders.at(i).length=std::isfinite(length) && length>=1 ? length : 0;
+    }
+
+    bool toggle(int i) {
+        if (!unlocked(i) || traders[i].length<=0) return false;
+        traders[i].enabled=!traders[i].enabled;
+        return true;
+    }
+
+    bool canUpgrade(int ore) const {
+        if (complete()) return false;
+        const auto& c=contracts[tier-1];
+        return stock[tier-1]>=c.required && ore>=c.ore;
+    }
+
+    bool upgrade(int& ore) {
+        if (!canUpgrade(ore)) return false;
+        const auto& c=contracts[tier-1];
+        stock[tier-1]-=c.required;
+        ore-=c.ore;
+        ++tier;
+        if (complete()) sell(ore);
+        return true;
+    }
+
+    // One slot per good, with room reserved for the entire return load.
+    bool full(int i) const { return stock.at(i)+contracts.at(i).yield>capacity; }
+
+    void update(double dt, int& ore) {
+        if (!(dt>0) || !std::isfinite(dt)) return;
+        // Settle all arrivals at a common time before another trader consumes their goods.
+        while (dt>0) {
+            std::array<bool,3> active{};
+            double step=dt;
+            for (int i=0;unlocked(i);++i) {
+                auto& m=traders[i];
+                if (m.length==0) continue;
+                if (!m.time) {
+                    const auto& c=contracts[i];
+                    int& input=i ? stock[i-1] : ore;
+                    if (!m.enabled || full(i) || input<c.cost+(i ? 0 : reserve)) continue;
+                    input-=c.cost;
+                }
+                const double next=m.arrival()+(m.delivered()?unloading:0);
+                step=std::min(step,next-m.time);
+                active[i]=true;
+            }
+            for (int i=0;unlocked(i);++i) {
+                if (!active[i]) continue;
+                active[i]=false;
+                auto& m=traders[i];
+                const bool unloadingNow=m.delivered();
+                m.time+=step;
+                if (unloadingNow) {
+                    if (m.time+1e-8>=m.arrival()+unloading) m.time=0;
+                } else if (m.time+1e-8>=m.arrival()) {
+                    m.time=m.arrival();
+                    if (m.deliveries<std::numeric_limits<int>::max()) ++m.deliveries;
+                    stock[i]+=contracts[i].yield;
+                    if (complete()) sell(ore);
+                }
+            }
+            dt-=step;
+        }
+    }
+
+private:
+    std::array<Merchant,3> traders{};
+    std::array<int,3> stock{};
+    int tier=1;
+
+    void sell(int& ore) {
+        const int proceeds=stock.back()*salePrice;
+        ore+=std::min(proceeds,std::numeric_limits<int>::max()-ore);
+        stock.back()=0;
+    }
+};

@@ -48,6 +48,10 @@ public:
 
     void disconnect(std::size_t line) { stocks.disconnect(line); }
 
+    void connectTrader(int i, double length) { stocks.connectTrader(i,length); }
+    bool toggleTrader(int i) { return stocks.toggleTrader(i); }
+    bool upgradeMarket() { return stocks.upgradeMarket(); }
+
     bool construct(C::Kind kind, float railLength) {
         return stocks.construct(kind,railLength);
     }

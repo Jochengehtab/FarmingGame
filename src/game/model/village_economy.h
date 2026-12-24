@@ -6,6 +6,7 @@
 #include <limits>
 #include <vector>
 #include "game/model/strategy_campaign.h"
+#include "game/model/village_trade.h"
 
 class VillageEconomy {
 public:
@@ -24,9 +25,43 @@ public:
     static constexpr int orePerDelivery = 6;
     static constexpr double deliverySeconds = orePerDelivery / 2.5;
 
+    const VillageTrade& trade() const { return market; }
+    void connectTrader(int i, double length) { market.connect(i,length); }
+    bool toggleTrader(int i) { return market.toggle(i); }
+    bool upgradeMarket() { return stocks[0].canHire && market.upgrade(stocks[0].amount); }
+
+    int constructionPrice(StrategyCampaign::Kind kind) const {
+        return std::max(0,StrategyCampaign::buildPrice(kind)-(market.level()>=3?10:0));
+    }
+
+    int recruitPrice(int base, StrategyCampaign::Kind kind) const {
+        return std::max(0,price(kind)-(base==0 && market.level()>=2?5:0));
+    }
+
     void update(float elapsed, const std::array<Buildings,3>& buildings) {
         for (std::size_t i=0; i<stocks.size(); ++i)
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
+        // A trader can only spend ore already unloaded. Split long updates at
+        // home cart arrivals so a single long frame cannot delay a whole convoy.
+        if (!stocks[0].canHire || !market.merchant(0).length || !(elapsed>0) || !std::isfinite(elapsed)) {
+            advanceCarts(elapsed,buildings);
+            return;
+        }
+        double remaining=elapsed;
+        while (remaining>0) {
+            double step=remaining;
+            if (buildings[0].canDeliver())
+                for (const auto& route : routes)
+                    if (route.base==0 && route.connected) step=std::min(step,route.period-route.seconds);
+            market.update(step,stocks[0].amount);
+            advanceCarts(step,buildings);
+            if (remaining-step==remaining || remaining-step<1e-6) break;
+            remaining-=step;
+        }
+    }
+
+private:
+    void advanceCarts(double elapsed, const std::array<Buildings,3>& buildings) {
         for (auto& route : routes) {
             if (!route.connected || !buildings[route.base].canDeliver()) {
                 route.firstTrip = true;
@@ -45,13 +80,14 @@ public:
             route.seconds = std::max(0.0, route.seconds - deliveries * route.period);
             auto& stock = stocks[route.base];
             stock.amount = static_cast<int>(std::min<double>(std::numeric_limits<int>::max(),
-                stock.amount + deliveries * orePerDelivery));
+                stock.amount + deliveries * (orePerDelivery+(route.base==0 && market.complete()?2:0))));
         }
     }
 
+public:
     bool construct(StrategyCampaign::Kind kind, float length = 0) {
         using C = StrategyCampaign;
-        const int cost = C::buildPrice(kind);
+        const int cost = constructionPrice(kind);
         if ((kind != C::Mine && kind != C::Tower) || !stocks[0].canHire || stocks[0].amount < cost) return false;
         if (kind == C::Mine) {
             if (!std::isfinite(length) || length <= 0) return false;
@@ -105,13 +141,13 @@ public:
     }
 
     bool canRecruit(int base, StrategyCampaign::Kind kind) const {
-        const int cost = price(kind);
+        const int cost = recruitPrice(base,kind);
         return valid(base) && stocks[base].canHire && cost > 0 && stocks[base].amount >= cost;
     }
 
     bool recruit(int base, StrategyCampaign::Kind kind) {
         if (!canRecruit(base,kind)) return false;
-        stocks[base].amount -= price(kind);
+        stocks[base].amount -= recruitPrice(base,kind);
         return true;
     }
 
@@ -130,6 +166,7 @@ private:
     // The three founding mines start connected. New lines share the home stock.
     std::vector<Route> routes{{0},{1},{2}};
     std::array<Stock,3> stocks{};
+    VillageTrade market;
 
     bool valid(int base) const {
         return base >= 0 && base < static_cast<int>(stocks.size());
