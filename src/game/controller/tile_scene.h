@@ -41,6 +41,9 @@ public:
     bool captureComplete() const;
 
 private:
+    friend class Tutorial;
+    void updateVillage(double dt);
+    void renderVillage(int winW, int winH);
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
     std::unique_ptr<Player> player;
