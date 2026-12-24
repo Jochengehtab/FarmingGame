@@ -12,7 +12,7 @@
 class CharacterAnimation {
 public:
     explicit CharacterAnimation(SDL_Renderer* renderer) : swimAtlas(SwimSprites::load(renderer)), gestures(renderer,true) {
-        const auto path = getAssetPath("assets/hero_sprites.png");
+        const auto path = getAssetPath("assets/roster_flower.png");
         atlas = IMG_LoadTexture(renderer, path.c_str());
         if (atlas) {
             SDL_SetTextureScaleMode(atlas, SDL_SCALEMODE_NEAREST);
@@ -20,7 +20,7 @@ public:
         } else {
             SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
         }
-        const auto growthPath = getAssetPath("assets/hero_growth.png");
+        const auto growthPath = getAssetPath("assets/roster_growth.png");
         growthAtlas = IMG_LoadTexture(renderer, growthPath.c_str());
         if (growthAtlas) {
             SDL_SetTextureScaleMode(growthAtlas, SDL_SCALEMODE_NEAREST);

@@ -11,14 +11,9 @@ public:
     struct EventResult { bool clicked = false; bool consumed = false; };
 
     Button(std::string label, const Text& textEngine)
-        : textEngine(textEngine) {
+        : label(std::move(label)), textEngine(textEngine) {
         padding = 10.0f * uiScale;
         margin = 20.0f * uiScale;
-        setLabel(std::move(label));
-    }
-
-    void setLabel(std::string value) {
-        label = std::move(value);
         int w, h;
         textEngine.measureBlock(this->label, w, h);
         width = static_cast<float>(w) + padding * 2.0f;
