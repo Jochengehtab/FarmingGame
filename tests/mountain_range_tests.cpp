@@ -80,6 +80,15 @@ int main() {
         }
         check(moving > 1000, "Weather moves over the high slopes");
         check(snapshot(view, corner, 0.5f) == after, "Drawing a paused view does not advance the wind");
+
+        const auto far = snapshot(view, ridge, 0.1f);
+        view.update(0.005);
+        check(snapshot(view, ridge, 0.1f) == far, "The distant wind waits for its next animation tick");
+        const auto moved = snapshot(view, ridge, 0.1f, 19);
+        fresh.update(1.255);
+        check(snapshot(fresh, ridge, 0.1f, 19) == moved, "Reusing the wind texture keeps it aligned with distant ridges");
+        view.update(0.1);
+        check(snapshot(view, ridge, 0.1f, 19) != moved, "Distant clouds continue moving on the next tick");
     }
     {
         // A wide river leaves the snowy valley between two distant banks.

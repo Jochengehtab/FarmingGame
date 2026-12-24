@@ -146,14 +146,14 @@ struct Range {
     }
 };
 
-// Evaluate the expensive octaves on a fixed world grid, then interpolate
-// heights down to the two-pixel drawing grid for the close views.
+// Keep the full drawing grid for lighting and silhouettes, but interpolate
+// the expensive ridge samples between adjacent pairs of distant pixels.
 struct HeightField {
     int stride, columns;
     std::vector<Sample> samples;
 
     HeightField(const Range& range, int left, int top, int step)
-            : stride(std::max(8/step,1)), columns(size/stride+3) {
+            : stride(std::max(8/step,2)), columns(size/stride+3) {
         const int pitch=stride*step;
         const int rows=columns+maxHeight/pitch;
         samples.reserve(columns*rows);
@@ -290,7 +290,7 @@ SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int
 }
 
 // The cloud layers share a periodic noise field. Composite the two wind speeds
-// and the cloud shadows into one coarse, world-aligned texture per frame.
+// and the cloud shadows into one coarse, world-aligned texture.
 float moisture(float x, float y) {
     constexpr int w=512,h=256;
     static const auto vapor=[] {
@@ -327,22 +327,25 @@ struct View {
         return (pack(color)&0xffffff00u) | static_cast<Uint32>((shade+vapor)*strength);
     }
 
-    void drift(SDL_Renderer* renderer, SDL_Texture* texture, int scale, double seconds) const {
+    bool drift(SDL_Texture* texture, int scale, float x0, float y0, double seconds) const {
         int pitch=0;
         void* pixels=nullptr;
-        if (!SDL_LockTexture(texture,nullptr,&pixels,&pitch)) return;
+        if (!SDL_LockTexture(texture,nullptr,&pixels,&pitch)) return false;
         const float wind=static_cast<float>(std::fmod(seconds*4.5,512.));
         const float mist=static_cast<float>(std::fmod(seconds*11.3,512.));
-        const float x0=std::floor(-ox/scale), y0=std::floor(-oy/scale);
         for (int j=0;j<texture->h;++j) {
             auto* row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(pixels)+j*pitch);
-            for (int i=0;i<texture->w;++i)
-                row[i]=weather((x0+i)*scale/zoom,(y0+j)*scale/zoom,wind,mist);
+            const float y=(y0+j)*scale/zoom;
+            // The valley has no cloud cover. Skip the entire interior span.
+            const float half=std::max(0.f,2*(60-border(0,y,extent)))*zoom/scale;
+            const int left=std::clamp(int(std::ceil(-half-x0)),0,texture->w);
+            const int right=std::clamp(int(std::ceil(half-x0)),left,texture->w);
+            for (int i=0;i<left;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
+            std::fill(row+left,row+right,0);
+            for (int i=right;i<texture->w;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
         }
         SDL_UnlockTexture(texture);
-        const SDL_FRect dst{std::round(x0*scale+ox),std::round(y0*scale+oy),
-                            float(texture->w*scale),float(texture->h*scale)};
-        SDL_RenderTexture(renderer,texture,nullptr,&dst);
+        return true;
     }
 
     void spindrift(SDL_Renderer* renderer, const std::array<SDL_FPoint,4>& peaks, double seconds) const {
@@ -404,15 +407,35 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         }
     }
     const int scale=std::max(3,static_cast<int>(zoom*3));
-    const int w=width/scale+2, h=height/scale+2;
+    // The slow wind advances less than one noise sample per tick. Reuse an
+    // overscanned patch between ticks even when the camera is in motion.
+    constexpr int pad=8;
+    const int w=width/scale+2+2*pad, h=height/scale+2+2*pad;
     if (!clouds || clouds->w!=w || clouds->h!=h) {
+        cloudZoom=0;
         clouds.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,w,h));
         if (clouds) {
             SDL_SetTextureScaleMode(clouds.get(),SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(clouds.get(),SDL_BLENDMODE_BLEND);
         }
     }
-    if (clouds) view.drift(renderer,clouds.get(),scale,seconds);
+    if (clouds) {
+        const double tick=std::floor(seconds*15);
+        const float x=std::floor(-ox/scale)-pad, y=std::floor(-oy/scale)-pad;
+        if (cloudZoom!=zoom || tick!=cloudTick || std::abs(x-cloudX)>pad || std::abs(y-cloudY)>pad) {
+            if (view.drift(clouds.get(),scale,x,y,tick/15)) {
+                cloudX=x;
+                cloudY=y;
+                cloudZoom=zoom;
+                cloudTick=tick;
+            } else cloudZoom=0;
+        }
+        if (cloudZoom==zoom) {
+            const SDL_FRect dst{std::round(cloudX*scale+ox),std::round(cloudY*scale+oy),
+                                float(w*scale),float(h*scale)};
+            SDL_RenderTexture(renderer,clouds.get(),nullptr,&dst);
+        }
+    }
     if (zoom>.35f) {
         SDL_BlendMode previous=SDL_BLENDMODE_NONE;
         SDL_GetRenderDrawBlendMode(renderer,&previous);
