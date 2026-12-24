@@ -10,6 +10,7 @@ namespace RosterSprites {
 struct Clip {
     int top, columns, width, height, pivotX, pivotY;
     std::span<const int> ends;
+    std::span<const std::array<int,2>> headOffsets{};
 
     constexpr int duration() const { return ends.back(); }
     int frame(float phase) const {

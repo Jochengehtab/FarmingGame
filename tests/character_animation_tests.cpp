@@ -159,7 +159,8 @@ static void checkImportedFigures(SDL_Renderer* renderer) {
         float offset=0;
         for (int gesture=0;gesture<5;++gesture) {
             const auto& clip=FigureTiming::idle[role*25+gesture];
-            require(library.drawIdle(renderer,role,front,foot,1,offset+1.5f),
+            const auto pose=library.idlePose(role,front,offset+1.5f);
+            require(pose.index==gesture && library.drawIdle(renderer,role,front,foot,1,pose),
                     "Every imported idle gesture can be drawn");
             offset+=1.4f+clip.duration/1000.0f;
         }
@@ -180,6 +181,26 @@ static void checkImportedFigures(SDL_Renderer* renderer) {
             require(visible>30,"Imported attack contains visible artwork");
         }
     }
+}
+
+static void checkHeadDetails() {
+    const auto check=[](const auto& sheet) {
+        for (const auto& clip : sheet.clips) {
+            require(clip.headOffsets.size()==clip.ends.size(),"Every gesture frame locates the head detail");
+            for (std::size_t i=0;i<clip.ends.size();++i) {
+                const float phase=(clip.ends[i]-0.5f)/clip.duration();
+                const auto [x,y]=clip.headOffsets[i];
+                const auto a=FigureAnimations::headAnchor(clip,phase,{40,70},2,SDL_FLIP_NONE);
+                const auto b=FigureAnimations::headAnchor(clip,phase,{40,70},2,SDL_FLIP_HORIZONTAL);
+                require(a.x==40+2*x && b.x==40-2*x && a.y==70+2*y && a.y==b.y,
+                        "Flower stems and fractures follow the mirrored head");
+            }
+        }
+    };
+    check(RosterSprites::hero);
+    check(RosterSprites::rose);
+    check(RosterSprites::marshal);
+    check(RosterSprites::eclipse);
 }
 
 static void checkHeroGrowth(SDL_Renderer* renderer) {
@@ -393,6 +414,7 @@ int main(int argc, char** argv) {
     SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
     require(renderer != nullptr, "Create software renderer");
     checkWalkFrames(renderer);
+    checkHeadDetails();
     checkHeroGrowth(renderer);
     checkImportedFigures(renderer);
     checkCorruptionAnimation(renderer);
