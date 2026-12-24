@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <array>
 #include <cmath>
+#include <map>
 #include <memory>
 #include <unordered_map>
 #include <vector>
@@ -36,7 +37,6 @@ public:
     ~TileRenderer() {
         for (auto* texture : waterTextures) if (texture) SDL_DestroyTexture(texture);
         if (foamTexture) SDL_DestroyTexture(foamTexture);
-        if (groundTexture) SDL_DestroyTexture(groundTexture);
         if (landTexture) SDL_DestroyTexture(landTexture);
         if (cliffTexture) SDL_DestroyTexture(cliffTexture);
         for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
@@ -46,22 +46,17 @@ public:
 
     void reserveGround(SDL_FRect area) {
         clearings.push_back(area);
-        cachedView.zoom=0;
+        // Only nearby foliage can be hidden by a new building. Include the
+        // full tree height in case its crown crosses a patch boundary.
+        std::erase_if(patches, [&](const auto& entry) {
+            const auto [x,y,span] = entry.first;
+            if (entry.second.decorations.empty()) return false;
+            const SDL_FRect bounds{float(x*span-40),float(y*span-40),float(span+80),float(span+80)};
+            return SDL_HasRectIntersectionFloat(&area, &bounds);
+        });
     }
 
-    void render(float zoom, float ox, float oy, int width, int height) {
-        // The playable terrain masks the backdrop, including the near slopes.
-        mountains.render(renderer,model,extent,zoom,ox,oy,width,height,waterTime);
-        // Rasterize the ground in sprite-sized pixels before enlarging it.
-        // Both water shapes and shore edges then use the character's pixel grid.
-        const float scale = std::max(1.0f, zoom * WaterSurface::worldPixelSize);
-        const int pixelWidth = scale > 1.0f ? static_cast<int>(std::ceil(width / scale)) + 2 : width;
-        const int pixelHeight = scale > 1.0f ? static_cast<int>(std::ceil(height / scale)) + 2 : height;
-        if (!renderCachedGround(zoom / scale, scale, ox, oy, pixelWidth, pixelHeight)) {
-            cachedView.zoom = 0.0f;
-            renderGround(zoom, ox, oy, width, height);
-        }
-    }
+    void render(float zoom, float ox, float oy, int width, int height);
 
 private:
     MountainRange mountains;
@@ -69,69 +64,25 @@ private:
     std::array<SDL_Texture*, 3> waterTextures{};
     SDL_Texture* foamTexture = nullptr;
     std::unordered_map<std::uint32_t, SDL_FPoint> riverVelocities;
-    SDL_Texture* groundTexture = nullptr;
     SDL_Texture* landTexture = nullptr;
     SDL_Texture* cliffTexture = nullptr;
     std::array<TerrainArt::Prop,4> props{};
     std::vector<SDL_FRect> clearings;
-    int groundWidth = 0;
-    int groundHeight = 0;
-
-    struct GroundView {
-        float zoom = 0.0f;
-        float ox = 0.0f;
-        float oy = 0.0f;
-        double tick = 0.0;
-    } cachedView;
     struct WaterTile { int x, y; Biome biome; };
-    std::vector<WaterTile> waterTiles;
     struct Decoration { SDL_Texture* texture; SDL_FRect bounds; };
-    std::vector<Decoration> decorations;
     struct Cliff { SDL_Vertex vertices[4]; };
     std::vector<Cliff> cliffs;
 
-    bool renderCachedGround(float zoom, float scale, float ox, float oy, int width, int height) {
-        // Overscan lets the camera pan between water animation ticks by moving
-        // the texture instead of regenerating geometry for the whole frame.
-        const int padding = scale > 1.0f ? 12 : 24;
-        const int textureWidth = width + 2 * padding, textureHeight = height + 2 * padding;
-        const float gridX = scale > 1.0f ? -std::floor(-ox / scale) : std::round(ox);
-        const float gridY = scale > 1.0f ? -std::floor(-oy / scale) : std::round(oy);
-        const double tick = std::floor(waterTime * 10.0);
-        if (cachedView.zoom != zoom
-            || groundWidth != textureWidth || groundHeight != textureHeight
-            || std::abs(gridX - cachedView.ox) > padding || std::abs(gridY - cachedView.oy) > padding) {
-            if (!renderGroundTexture(zoom, gridX + padding, gridY + padding, textureWidth, textureHeight)) return false;
-            cachedView = {zoom, gridX, gridY, tick};
-        } else if (!waterTiles.empty() && cachedView.tick != tick) {
-            // Only refresh the water and the foliage that can overlap it.
-            if (!renderGroundTexture(zoom, cachedView.ox + padding, cachedView.oy + padding,
-                                     textureWidth, textureHeight, true)) return false;
-            cachedView.tick = tick;
-        }
-        const SDL_FRect dst{(scale > 1.0f ? ox : gridX) - (cachedView.ox + padding) * scale,
-                            (scale > 1.0f ? oy : gridY) - (cachedView.oy + padding) * scale,
-                            textureWidth * scale, textureHeight * scale};
-        SDL_RenderTexture(renderer, groundTexture, nullptr, &dst);
-        return true;
-    }
-
-    bool renderGroundTexture(float zoom, float ox, float oy, int width, int height, bool waterOnly = false) {
-        auto* previousTarget = SDL_GetRenderTarget(renderer);
-        if (!prepareGroundTexture(width, height) || !SDL_SetRenderTarget(renderer, groundTexture)) return false;
-        if (waterOnly) {
-            refreshWater(zoom, ox, oy);
-        } else {
-            SDL_Color previousColor;
-            SDL_GetRenderDrawColor(renderer, &previousColor.r, &previousColor.g, &previousColor.b, &previousColor.a);
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-            SDL_RenderClear(renderer);
-            renderGround(zoom, ox, oy, width, height);
-            SDL_SetRenderDrawColor(renderer, previousColor.r, previousColor.g, previousColor.b, previousColor.a);
-        }
-        SDL_SetRenderTarget(renderer, previousTarget);
-        return true;
-    }
+    struct GroundPatch {
+        std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+        std::vector<WaterTile> water;
+        std::vector<Decoration> decorations;
+        double tick = -1;
+        Uint64 used = 0;
+    };
+    std::map<std::array<int,3>, GroundPatch> patches;
+    Uint64 frame = 0;
+    bool renderCachedGround(float zoom, float ox, float oy, int width, int height);
 
     // The light at a corner depends only on the world. Keep visited chunks
     // across camera moves and zoom levels, including the last row of vertices.
@@ -176,26 +127,12 @@ private:
         }
     }
 
-    bool prepareGroundTexture(int width, int height) {
-        if (groundTexture && width == groundWidth && height == groundHeight) return true;
-        auto* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, width, height);
-        if (!texture) return false;
-        SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
-        SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
-        if (groundTexture) SDL_DestroyTexture(groundTexture);
-        groundTexture = texture;
-        cachedView.zoom = 0.0f;
-        groundWidth = width;
-        groundHeight = height;
-        return true;
-    }
-
-    void renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight);
-    void refreshWater(float zoom, float ox, float oy);
+    void renderGround(GroundPatch& patch, float zoom, float ox, float oy, int width, int height);
+    void refreshWater(const GroundPatch& patch, float zoom, float ox, float oy);
 
     const TerrainArt::GroundVertex& lightingAt(Point corner);
 
-    void placeDecoration(int tx, int ty, Biome biome, float zoom, float ox, float oy) {
+    void placeDecoration(GroundPatch& patch, int tx, int ty, Biome biome, float zoom, float ox, float oy) {
         const auto hash = WaterSprites::hashCell(tx, ty);
         const bool forest = biome == Biome::FOREST || biome == Biome::SNOW;
         const bool grass = biome == Biome::GRASS || forest;
@@ -218,11 +155,11 @@ private:
         const float w = std::round(prop->width * size), h = std::round(prop->height * size);
         const SDL_FRect dst{std::round(foot.x * zoom + ox - w * 0.5f),
                             std::round((foot.y - height) * zoom + oy - h),w,h};
-        decorations.push_back({prop->texture, dst});
+        patch.decorations.push_back({prop->texture, dst});
     }
 
-    void drawDecorations() {
-        for (const auto& prop : decorations) SDL_RenderTexture(renderer, prop.texture, nullptr, &prop.bounds);
+    void drawDecorations(const GroundPatch& patch) {
+        for (const auto& prop : patch.decorations) SDL_RenderTexture(renderer, prop.texture, nullptr, &prop.bounds);
     }
 
     bool renderWater(int tx, int ty, Biome biome, double tick, float zoom, float ox, float oy) {

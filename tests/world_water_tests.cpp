@@ -259,6 +259,39 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
         render(scene, TileModel::tileToWorld(135,166), zoom);
 }
 
+static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel world(Selection{});
+    TileRenderer view(renderer, world);
+    const auto center = TileModel::tileToWorld(512, 512);
+    const auto draw = [&](TileRenderer& camera, float zoom, int pan) {
+        g_tilesRendered = 0;
+        SDL_RenderClear(renderer);
+        camera.render(zoom, surface->w/2 - center.x*zoom + pan, surface->h/2 - center.y*zoom,
+                      surface->w, surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto first = draw(view, 0.1f, 0);
+    const auto full = g_tilesRendered;
+    draw(view, 0.12f, 0);
+    check(g_tilesRendered == 0, "A zoom into already visible distant terrain reuses its patches");
+    const auto moved = draw(view, 0.1f, 180);
+    check(g_tilesRendered > 0 && g_tilesRendered < full/2, "A long pan builds only the newly exposed strip");
+    for (int y = 0; y < surface->h; ++y) {
+        const auto row = y*surface->w;
+        check(std::equal(first.begin()+row, first.begin()+row+surface->w-180, moved.begin()+row+180),
+              "Distant patches meet without a shift during a long pan");
+    }
+    draw(view, 0.4f, 0);
+    view.update(0.7);
+    const auto returned = draw(view, 0.1f, 0);
+    check(g_tilesRendered > 0 && g_tilesRendered < full && returned != first,
+          "Returning to the overview refreshes water without regenerating the ground");
+    TileRenderer fresh(renderer, world);
+    fresh.update(0.7);
+    check(returned == draw(fresh, 0.1f, 0), "Revisited patches match a fresh animated overview");
+}
+
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{}, +[](int, int) { return Biome::GRASS; });
     TileRenderer view(renderer, world);
@@ -412,6 +445,7 @@ int main() {
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);
+    checkDistantPatches(renderer, surface);
     checkTileTransitions(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
     std::printf("Main-map water: %d sea, %d river, %d lake cells; routing and animation checks passed.\n", sea, rivers, lakes);
