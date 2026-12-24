@@ -1,0 +1,71 @@
+#pragma once
+
+#include "game/model/mine_route.h"
+
+// Traders share the dry-ground search with the railway, but stop outside both doors.
+struct TradeRoad {
+    SDL_FPoint stall{};
+    MineRoute path;
+    std::vector<float> distances;
+
+    SDL_FPoint at(double distance) const {
+        if (distances.empty()) return {};
+        const auto next=std::upper_bound(distances.begin(),distances.end(),distance);
+        if (next==distances.begin()) return path.points.front();
+        if (next==distances.end()) return path.points.back();
+        const auto j=static_cast<std::size_t>(next-distances.begin());
+        const float t=(static_cast<float>(distance)-distances[j-1])/(distances[j]-distances[j-1]);
+        const auto a=path.points[j-1], b=path.points[j];
+        return {std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)};
+    }
+
+    bool blocks(const IsoBases::Placement& building) const {
+        return !path.points.empty() && (path.crosses(building) ||
+            (std::abs(building.foot.x-stall.x)<72 && std::abs(building.foot.y-stall.y)<60));
+    }
+
+    static std::array<TradeRoad,3> plan(TileModel& terrain, IsoBases village, SDL_FPoint hall,
+                                       std::span<const MineRoute* const> rails) {
+        constexpr std::array<SDL_FPoint,3> goals{{{-320,96},{320,-96},{32,-288}}};
+        constexpr std::array offsets{-24.f,24.f,0.f};
+        std::array<TradeRoad,3> roads;
+        std::vector<const MineRoute*> existing(rails.begin(),rails.end());
+        const auto gap=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
+        const auto origin=TileModel::worldToTile(hall.x,hall.y);
+        for (std::size_t i=0;i<roads.size();++i) {
+            const SDL_FPoint door{hall.x+offsets[i],hall.y};
+            const SDL_FPoint ideal{hall.x+goals[i].x,hall.y+goals[i].y};
+            std::vector<SDL_FPoint> options;
+            for (int y=-16;y<=16;++y) for (int x=-16;x<=16;++x) {
+                const auto p=TileModel::tileToWorld(origin.x+x,origin.y+y);
+                if (gap(p,hall)<184 || gap(p,door)>500) continue;
+                if (std::any_of(village.buildings.begin(),village.buildings.end(),[&](const auto& b) {
+                    return gap(p,b.foot)<(b.enemy ? 180 : 106);
+                })) continue;
+                options.push_back(p);
+            }
+            std::stable_sort(options.begin(),options.end(),[&](auto a,auto b){return gap(a,ideal)<gap(b,ideal);});
+            for (auto p : options) {
+                // A market stall has the footprint of a small mine.
+                const IsoBases::Placement site{StrategyCampaign::Mine,p,false};
+                if (!terrain.fitsSurfaceRect(p,32,22) ||
+                    std::any_of(existing.begin(),existing.end(),[&](auto route){return route->crosses(site);})) continue;
+                village.buildings.push_back(site);
+                auto path=MineRoute::plan(terrain,village,door,p,existing,false);
+                if (path.points.empty()) {
+                    village.buildings.pop_back();
+                    continue;
+                }
+                auto& road=roads[i];
+                road.stall=p;
+                road.path=std::move(path);
+                road.distances.push_back(0);
+                for (std::size_t j=1;j<road.path.points.size();++j)
+                    road.distances.push_back(road.distances.back()+gap(road.path.points[j-1],road.path.points[j]));
+                existing.push_back(&road.path);
+                break;
+            }
+        }
+        return roads;
+    }
+};

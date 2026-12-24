@@ -25,7 +25,7 @@ struct MineRoute {
     // All building feet are snapped to tile centers. Search a finer grid so
     // tracks can curve around the foundations between two isometric tiles.
     static MineRoute plan(TileModel& terrain, const IsoBases& village, SDL_FPoint mine, SDL_FPoint station,
-                          std::span<const MineRoute* const> existing = {}) {
+                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true) {
         const float gap=std::hypot(station.x-mine.x,station.y-mine.y);
         if (!std::isfinite(gap) || gap<64 || gap>reach) return {};
         constexpr int step=8, margin=24;
@@ -43,11 +43,11 @@ struct MineRoute {
                 const auto f=building.foot;
                 if (std::abs(f.x-p.x)>=building.buildingHalfWidth()+12) continue;
                 // Keep the moving cart in front of the sprite or well behind it.
-                const float rear=building.kind==StrategyCampaign::Tower ? 92.f : 74.f;
+                const float rear=!doorSpurs ? 16.f : building.kind==StrategyCampaign::Tower ? 92.f : 74.f;
                 if (p.y-f.y<16 && p.y-f.y>-rear) return false;
             }
             // The new mine has no foundation in the collision map yet.
-            return std::abs(p.x-mine.x)>=40 || p.y>=mine.y+16 || p.y<=mine.y-74;
+            return !doorSpurs || std::abs(p.x-mine.x)>=40 || p.y>=mine.y+16 || p.y<=mine.y-74;
         };
         struct Cell {
             float cost=std::numeric_limits<float>::infinity();
@@ -121,14 +121,18 @@ struct MineRoute {
         };
         // Short terminal spurs reach into the doors. Bevel only within
         // surveyed cells, preserving the clearance of the planned route.
-        add({mine.x,mine.y-4});
-        add({mine.x,mine.y+10});
+        if (doorSpurs) {
+            add({mine.x,mine.y-4});
+            add({mine.x,mine.y+10});
+        } else add(line.front());
         for (std::size_t i=1;i<line.size();++i) {
             const auto a=line[i-1], b=line[i];
             for (float t : {.25f,.75f}) add({std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)});
         }
-        add({station.x,station.y+10});
-        add({station.x,station.y-4});
+        if (doorSpurs) {
+            add({station.x,station.y+10});
+            add({station.x,station.y-4});
+        } else add(line.back());
         return route;
     }
 };
