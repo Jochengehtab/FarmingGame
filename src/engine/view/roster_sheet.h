@@ -30,20 +30,27 @@ struct Pose {
     float phase;
 };
 
-// The five authored gestures have different lengths. Only land units pause between gestures.
-inline Pose idle(std::span<const Clip> gestures, float seconds, int pause = 0) {
-    int cycle = 0;
+enum class IdleBase { Still, LoopFirst };
+
+inline Pose idle(std::span<const Clip> clips, double seconds, IdleBase base = IdleBase::Still) {
+    if (clips.empty()) return {-1, 0};
+    // Finish whole wing or engine cycles between gestures. A single clip is continuous flight.
+    constexpr int restMs = 3000;
+    const int loop = base == IdleBase::LoopFirst ? clips.front().duration() : 0;
+    const int pause = loop ? (restMs + loop - 1) / loop * loop : restMs;
+    int index = loop ? 1 : 0;
+    const auto gestures = clips.subspan(index);
+    int cycle = gestures.empty() ? pause : 0;
     for (const auto& clip : gestures) cycle += clip.duration() + pause;
-    int ms = static_cast<int>(std::fmod(std::max(seconds, 0.0f)*1000.0f, static_cast<float>(cycle)));
-    int index = 0;
+    int ms = static_cast<int>(std::fmod(std::max(seconds, 0.0)*1000.0, cycle));
     for (const auto& clip : gestures) {
-        if (ms < pause) return {-1, 0};
+        if (ms < pause) break;
         ms -= pause;
         if (ms < clip.duration()) return {index, static_cast<float>(ms) / clip.duration()};
         ms -= clip.duration();
         ++index;
     }
-    return {0, 0};
+    return loop ? Pose{0, static_cast<float>(ms % loop) / loop} : Pose{-1, 0};
 }
 
 } // namespace RosterSprites

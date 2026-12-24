@@ -82,10 +82,10 @@ class Library {
 public:
     Library(SDL_Renderer*, bool hero, bool enabled = true) : hero(hero), enabled(enabled) {}
 
-    RosterSprites::Pose idlePose(int role, SpriteSequence::Facing facing, float elapsed) const {
+    RosterSprites::Pose idlePose(int role, SpriteSequence::Facing facing, double elapsed) const {
         if (!available(role,facing)) return {-1,0};
         const int offset = facing.row*8;
-        auto pose = RosterSprites::idle(std::span(roles[role]->clips).subspan(offset,5),elapsed,1400);
+        auto pose = RosterSprites::idle(std::span(roles[role]->clips).subspan(offset,5),elapsed);
         if (pose.index>=0) pose.index+=offset;
         return pose;
     }

@@ -226,7 +226,7 @@ public:
         const float amount = std::hypot(movementX, movementY);
         walking = amount > 0.01f && distanceTravelled > 0.0f;
         idleGestureTime = walking || isJumping() || swimming || isWaterTransitioning() || attackRemaining>0
-            ? 0.0f : std::fmod(idleGestureTime+static_cast<float>(dt),120.0f);
+            ? 0.0 : idleGestureTime+dt;
         if (std::abs(movementX) > 0.01f) facingLeft = movementX < 0.0f;
         if (walking) direction = SpriteSequence::facing({movementX, movementY});
         if (walking && jumpStage == JumpStage::Grounded && !isWaterTransitioning()) {
@@ -334,7 +334,7 @@ private:
     SDL_Texture* petals = nullptr;
     FigureAnimations::Library gestures;
     int attackVariant = -1;
-    float idleGestureTime = 0;
+    double idleGestureTime = 0;
     SpriteSequence::Facing direction, attackFacing;
     float attackRemaining = 0.0f, attackLength = 0.0f;
     bool spinning = false;

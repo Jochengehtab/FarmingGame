@@ -38,7 +38,7 @@ public:
         int attackVariant = -1;
         TroopLook look = TroopLook::Standard;
         int base = 1;
-        float idleSeconds = -1;
+        double idleSeconds = -1;
 
         bool isBuilding() const { return buildingHalfWidth > 0; }
         bool isGolem() const { return look == TroopLook::Brummfels; }
