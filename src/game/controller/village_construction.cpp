@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include <fstream>
 
 namespace {
 using C=StrategyCampaign;
@@ -22,29 +23,90 @@ bool TileScene::survey(SDL_FPoint screen) {
     // Moving units and the treasury are checked separately, including on click.
     auto& plan=proposal.emplace();
     plan.site={kind,foot,false,0};
-    const auto check=[&]() -> std::string {
-        if (gap(foot,kind==C::Mine?barracks[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
-        if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return "TROCKENEN BODEN WAEHLEN";
-        for (const auto& building : bases.buildings) {
-            if (building.enemy && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
-            if (std::abs(building.foot.x-foot.x)<80 && std::abs(building.foot.y-foot.y)<74)
-                return "GEBAEUDE IM WEG";
-        }
-        for (const auto& road : roads)
-            if (road.blocks(plan.site)) return "HANDELSWEG FREIHALTEN";
-        std::vector<const MineRoute*> existing;
-        for (const auto& track : rails) {
-            if (track.alignment().crosses(plan.site)) return "GLEIS FREIHALTEN";
-            existing.push_back(&track.alignment());
-        }
-        if (kind==C::Mine) {
-            plan.route=MineRoute::plan(tileModel,bases,foot,barracks[0],existing);
-            if (plan.route.points.empty()) return "KEIN WEG ZUR KASERNE";
-        }
-        return {};
-    };
-    plan.problem=check();
+    std::vector<const MineRoute*> tracks;
+    for (const auto& track : rails) tracks.push_back(&track.alignment());
+    plan.problem=planSite(plan,bases,tracks);
     return false;
+}
+
+std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks) {
+    const auto foot=plan.site.foot;
+    const auto kind=plan.site.kind;
+    if (gap(foot,kind==C::Mine?barracks[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
+    if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return "TROCKENEN BODEN WAEHLEN";
+    for (const auto& building : village.buildings) {
+        if (building.enemy && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
+        if (std::abs(building.foot.x-foot.x)<80 && std::abs(building.foot.y-foot.y)<74)
+            return "GEBAEUDE IM WEG";
+    }
+    for (const auto& road : roads)
+        if (road.blocks(plan.site)) return "HANDELSWEG FREIHALTEN";
+    for (const auto* track : tracks)
+        if (track->crosses(plan.site)) return "GLEIS FREIHALTEN";
+    if (kind==C::Mine) {
+        plan.route=MineRoute::plan(tileModel,village,foot,barracks[0],tracks);
+        if (plan.route.points.empty()) return "KEIN WEG ZUR KASERNE";
+    }
+    return {};
+}
+
+void TileScene::saveVillage() const {
+    if (villageSave.empty()) return;
+    auto temp=villageSave;
+    temp+=".tmp";
+    std::ofstream out(temp);
+    out<<"VILLAGE1 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings<<'\n';
+    for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
+        const auto& site=bases.buildings[i];
+        const auto tile=TileModel::worldToTile(site.foot.x,site.foot.y);
+        out<<site.kind<<' '<<std::lround(tile.x)<<' '<<std::lround(tile.y)<<'\n';
+    }
+    supplies.economy().writeHome(out);
+    out.close();
+    std::error_code error;
+    if (out) std::filesystem::rename(temp,villageSave,error);
+    if (!out || error) SDL_Log("Could not save village economy");
+}
+
+bool TileScene::restoreVillage() {
+    std::error_code error;
+    if (!std::filesystem::exists(villageSave,error)) return !error;
+    std::ifstream in(villageSave);
+    std::string version;
+    std::uint64_t seed;
+    std::size_t count;
+    if (!(in>>version>>seed>>count) || version!="VILLAGE1" || seed!=tileModel.terrainSeed() || count>512) return false;
+
+    // Validate the entire expansion before registering collisions, towers or income.
+    auto village=bases;
+    std::vector<const MineRoute*> tracks;
+    for (const auto& track : rails) tracks.push_back(&track.alignment());
+    std::vector<MineRail> extra;
+    extra.reserve(count);
+    std::vector<float> lengths;
+    for (std::size_t i=0;i<count;++i) {
+        int kind,x,y;
+        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower) ||
+            x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
+        Proposal plan{};
+        plan.site={static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false,0};
+        if (!planSite(plan,village,tracks).empty()) return false;
+        village.buildings.push_back(plan.site);
+        if (kind==C::Mine) {
+            lengths.push_back(plan.route.length);
+            auto& line=extra.emplace_back();
+            if (!line.build(renderer,tileModel,std::move(plan.route))) return false;
+            tracks.push_back(&line.alignment());
+        }
+    }
+    if (!supplies.readHome(in,lengths)) return false;
+    bases=std::move(village);
+    for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
+    for (auto& line : extra) {
+        line.clearGround(tileRenderer);
+        rails.push_back(std::move(line));
+    }
+    return true;
 }
 
 std::string TileScene::buildNotice() const {

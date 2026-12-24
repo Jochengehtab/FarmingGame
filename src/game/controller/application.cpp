@@ -48,6 +48,10 @@ bool Application::init() {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     // Boot default scene
+    if (char* directory=SDL_GetPrefPath("Jochengehtab","FarmingGame")) {
+        sceneManager.villageDirectory=std::filesystem::path(reinterpret_cast<const char8_t*>(directory));
+        SDL_free(directory);
+    }
     sceneManager.setScene(makeWorldScene(renderer, sceneManager));
     if (windowFlags == SDL_WINDOW_RESIZABLE) SDL_RaiseWindow(window);
 

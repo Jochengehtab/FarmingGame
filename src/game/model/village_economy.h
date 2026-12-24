@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <span>
 #include <vector>
 #include "game/model/strategy_campaign.h"
 #include "game/model/village_trade.h"
@@ -91,15 +92,34 @@ public:
         if ((kind != C::Mine && kind != C::Tower) || !stocks[0].canHire || stocks[0].amount < cost) return false;
         if (kind == C::Mine) {
             if (!std::isfinite(length) || length <= 0) return false;
-            const double laying = std::max(1.0, length / 96.0);
-            const double cycle = deliverySeconds * std::max(1.0, length / 240.0);
-            routes.push_back({0, cycle, laying, -laying});
+            addMine(length);
         }
         stocks[0].amount -= cost;
         return true;
     }
 
     void disconnect(std::size_t line) { routes.at(line).connected=false; }
+
+    void writeHome(std::ostream& out) const {
+        out<<std::setprecision(std::numeric_limits<double>::max_digits10)<<ore(0)<<'\n';
+        market.write(out);
+        for (const auto& r : routes)
+            if (r.base==0) out<<r.seconds<<' '<<r.firstTrip<<'\n';
+    }
+
+    bool readHome(std::istream& in, std::span<const float> lengths) {
+        auto saved=*this;
+        if (routes.size()!=3 || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
+        for (auto length : lengths) {
+            if (!std::isfinite(length) || length<=0) return false;
+            saved.addMine(length);
+        }
+        for (auto& r : saved.routes)
+            if (r.base==0 && (!(in>>r.seconds>>r.firstTrip) || !std::isfinite(r.seconds) ||
+                              r.seconds < -r.laying || r.seconds>=r.period)) return false;
+        *this=std::move(saved);
+        return true;
+    }
     std::size_t routeCount() const { return routes.size(); }
     int village(std::size_t line) const { return routes.at(line).base; }
 
@@ -167,6 +187,12 @@ private:
     std::vector<Route> routes{{0},{1},{2}};
     std::array<Stock,3> stocks{};
     VillageTrade market;
+
+    void addMine(float length) {
+        const double laying=std::max(1.0,length/96.0);
+        const double cycle=deliverySeconds*std::max(1.0,length/240.0);
+        routes.push_back({0,cycle,laying,-laying});
+    }
 
     bool valid(int base) const {
         return base >= 0 && base < static_cast<int>(stocks.size());

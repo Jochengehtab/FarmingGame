@@ -4,6 +4,8 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <istream>
+#include <ostream>
 
 // A contract always carries its input out and its output back along the same road.
 class VillageTrade {
@@ -73,6 +75,31 @@ public:
 
     // One slot per good, with room reserved for the entire return load.
     bool full(int i) const { return stock.at(i)+contracts.at(i).yield>capacity; }
+
+    void write(std::ostream& out) const {
+        out<<tier<<'\n';
+        for (std::size_t i=0;i<traders.size();++i) {
+            const auto& m=traders[i];
+            out<<stock[i]<<' '<<m.enabled<<' '<<m.deliveries<<' '<<m.time<<'\n';
+        }
+    }
+
+    // Lengths come from the current terrain. A paid load, including the
+    // unloading interval after credit, resumes at its original time.
+    bool read(std::istream& in) {
+        auto saved=*this;
+        if (!(in>>saved.tier) || saved.tier<1 || saved.tier>static_cast<int>(names.size())) return false;
+        for (int i=0;i<static_cast<int>(traders.size());++i) {
+            auto& m=saved.traders[i];
+            auto& count=saved.stock[i];
+            if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>capacity ||
+                m.deliveries<0 || !std::isfinite(m.time) || m.time<0 || m.time>=m.arrival()+unloading ||
+                (m.time && !m.length) || (m.away() && saved.full(i)) ||
+                (!saved.unlocked(i) && (count || m.time || m.deliveries))) return false;
+        }
+        *this=saved;
+        return true;
+    }
 
     void update(double dt, int& ore) {
         if (!(dt>0) || !std::isfinite(dt)) return;
