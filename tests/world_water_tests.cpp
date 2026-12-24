@@ -188,16 +188,75 @@ static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float
     view.update(0.1);
     const auto animated = snapshot(pan);
     check(g_tilesRendered > 0 && animated != after, "The cache refreshes animated water");
-    if (zoom <= 0.25f) {
-        check(g_tilesRendered < fullTiles, "Distant water refreshes without submitting static land");
-        const auto updated = snapshot(0);
-        TileRenderer fresh(renderer, world);
-        fresh.update(0.1);
+    check(g_tilesRendered < fullTiles, "Water refreshes without submitting static land");
+    const auto updated = snapshot(0);
+    TileRenderer fresh(renderer, world);
+    fresh.update(0.1);
+    SDL_RenderClear(renderer);
+    fresh.render(zoom, ox, oy, surface->w, surface->h);
+    SDL_RenderPresent(renderer);
+    check(copyFrame(surface) == updated, "In-place water refresh matches a full redraw");
+}
+
+static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
+    const int cx = surface->w / 2, cy = surface->h / 2;
+    const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_ADD);
+    const auto render = [&](TileRenderer& view, SDL_FPoint focus, float zoom) {
+        SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
         SDL_RenderClear(renderer);
-        fresh.render(zoom, ox, oy, surface->w, surface->h);
+        view.render(zoom, cx - focus.x * zoom, cy - focus.y * zoom, surface->w, surface->h);
         SDL_RenderPresent(renderer);
-        check(copyFrame(surface) == updated, "In-place water refresh matches a full redraw");
+        SDL_BlendMode blend;
+        check(SDL_GetRenderDrawBlendMode(renderer, &blend) && blend == SDL_BLENDMODE_ADD,
+              "Ground rendering restores the previous blend mode");
+        const auto pixels = copyFrame(surface);
+        check(std::find(pixels.begin(), pixels.end(), empty) == pixels.end(),
+              "Rounded shoreline, ledges and interior tile corners leave no holes");
+    };
+    const auto sample = [&](int x, int y) {
+        SDL_Color color{};
+        check(SDL_ReadSurfacePixel(surface, x, y, &color.r, &color.g, &color.b, &color.a), "Read terrain sample");
+        return color;
+    };
+
+    // An east-west shore used to zigzag by eight native pixels every tile.
+    TileModel coast({}, +[](int x, int y) { return x+y <= 128 ? Biome::GRASS : Biome::SHALLOW_WATER; });
+    TileRenderer banks(renderer, coast);
+    banks.reserveGround({-2000,0,4000,4000});
+    const auto center = TileModel::tileToWorld(64.25f,64.25f);
+    render(banks, center, 0.5f);
+    int low = cy+20, high = cy-20;
+    for (int x = 0; x < surface->w; ++x) {
+        int y = cy-12;
+        for (; y < cy+12; ++y) {
+            const auto c = sample(x,y);
+            if (c.b > c.g) break;
+        }
+        low = std::min(low,y);
+        high = std::max(high,y);
     }
+    check(low >= cy-2 && high <= cy+5 && high-low <= 3, "The bank follows the channel without diamond teeth");
+    check(!coast.isWaterAt(TileModel::tileToWorld(64,64)) && coast.isWaterAt(TileModel::tileToWorld(64,65)),
+          "The visual transition preserves the playable shoreline");
+
+    // A high-contrast material change lies exactly on a chunk boundary.
+    TileModel split({}, +[](int x, int) { return x < 64 ? Biome::GRASS : Biome::SNOW; });
+    TileRenderer field(renderer, split);
+    field.reserveGround({-2000,0,4000,4000});
+    // This part of the seeded plateau is clear of steep slopes.
+    auto seam = TileModel::tileToWorld(63.5f,55.5f);
+    seam.y -= split.getElevationAtVertex(64,56);
+    render(field, seam, 0.5f);
+    const auto left = sample(cx-24,cy), middle = sample(cx,cy), right = sample(cx+24,cy);
+    check(left.b+25 < middle.b && middle.b+25 < right.b, "Snow and grass share an intermediate tone at the seam");
+    for (int x = cx-8; x < cx+8; ++x)
+        check(std::abs(sample(x,cy).b - sample(x+1,cy).b) < 30, "No abrupt colour step along the terrain seam");
+
+    TileModel terrain({});
+    TileRenderer scene(renderer, terrain);
+    for (float zoom : {0.1f, 0.237f, 0.43f, 0.67f, 1.35f, 3.0f})
+        render(scene, TileModel::tileToWorld(135,166), zoom);
 }
 
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -353,6 +412,7 @@ int main() {
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);
+    checkTileTransitions(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
     std::printf("Main-map water: %d sea, %d river, %d lake cells; routing and animation checks passed.\n", sea, rivers, lakes);
 }
