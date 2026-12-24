@@ -5,6 +5,7 @@
 #include <optional>
 #include <span>
 #include <vector>
+#include "engine/view/roster_timing.h"
 #include "game/model/village_roster.h"
 
 class Player;
@@ -17,9 +18,10 @@ public:
     static constexpr int playerMaxHealth = 5;
     static constexpr float strikeRange = 34.0f;
     static constexpr float towerRange = 125.0f;
-    static constexpr float stompDuration = 2.4f;
+    static float attackDuration(StrategyCampaign::Kind kind, int variant, bool enemy);
+    static constexpr float stompDuration = RosterSprites::brummfels.clips[5].duration()/1000.0f;
     // The leading sole first touches the ground at frame 24 of the authored clip.
-    static constexpr float stompContact = 1670.0f / 4910.0f;
+    static constexpr float stompContact = RosterSprites::brummfels.clips[5].ends[23]/(1000*stompDuration);
 
     struct Fighter {
         SDL_FPoint home{}, position{};
@@ -36,6 +38,7 @@ public:
         int attackVariant = -1;
         TroopLook look = TroopLook::Standard;
         int base = 1;
+        float idleSeconds = -1;
 
         bool isBuilding() const { return buildingHalfWidth > 0; }
         bool isGolem() const { return look == TroopLook::Brummfels; }
@@ -114,13 +117,7 @@ private:
     enum class Attack { Slash, Spin };
     static constexpr float vineRange = 82.0f;
     static constexpr float vineHitRadius = 20.0f;
-    static constexpr float windupDuration(StrategyCampaign::Kind kind) {
-        return kind == StrategyCampaign::DarkMarshal ? StrategyCampaign::vineWindup
-             : kind == StrategyCampaign::Archer ? 0.55f : 0.4f;
-    }
-    static constexpr float recoveryDuration(StrategyCampaign::Kind kind) {
-        return kind == StrategyCampaign::DarkMarshal ? StrategyCampaign::vineRecovery : 0.24f;
-    }
+    static float attackPhase(const Fighter& enemy);
     static constexpr float spinRange = 53.0f;
     static constexpr float detectionRange(StrategyCampaign::Kind kind) {
         return kind == StrategyCampaign::DarkMarshal ? 156.0f : 136.0f;

@@ -82,14 +82,16 @@ void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {
         battle.update(0.05,hero,arena,allies);
         const auto& boss=battle.fighters()[0];
         check(boss.attackVariant==0 && boss.windup>0 && boss.health>Battle::enemyMaxHealth,"Boss prepares a stomp");
-        for (int i=0;i<16;++i) battle.update(0.05,hero,arena,allies);
+        check(boss.windup>1.6f && Battle::stompDuration>4.8f,"The stomp keeps the full heavy lift and recovery");
+        for (int i=0;i<40 && boss.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
         check(battle.remainingPlayerHealth()==5 && boss.windup>0,"No damage before sole contact");
         check(hero.setFootPosition({home.x+endX,home.y}),"Stay, retreat or dodge behind the raised foot");
-        battle.update(0.05,hero,arena,allies);
+        battle.update(0.10,hero,arena,allies);
         const int expected=endX==25?3:5;
-        check(battle.remainingPlayerHealth()==expected && boss.strikeAnimation>0,"Recheck range and side at sole contact");
-        for (int i=0;i<30;++i) battle.update(0.05,hero,arena,allies);
-        check(battle.remainingPlayerHealth()==expected && allies[0].health==4 && boss.shotTime==0 && boss.position.x==home.x,
+        const auto frame=RosterSprites::brummfels.clips[5].frame(1-boss.strikeAnimation/Battle::stompDuration);
+        check(battle.remainingPlayerHealth()==expected && frame==24,"Recheck range and side at sole contact");
+        for (int i=0;i<62;++i) battle.update(0.05,hero,arena,allies);
+        check(boss.strikeAnimation>0 && battle.remainingPlayerHealth()==expected && allies[0].health==4 && boss.shotTime==0 && boss.position.x==home.x,
               "Brummfels completes recovery without retargeting, chasing or dealing follow-up damage");
     }
     Battle heavy;
@@ -118,12 +120,14 @@ void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, S
             for (int i=0;i<40 && enemy.windup==0;++i) battle.update(0.05,hero,arena,allies);
             check(enemy.windup>0 && enemy.attackVariant==variant && enemy.shotTarget.x==home.x+reach,
                   "Each attack variant starts on the selected target at maximum range");
+            const float length=Battle::attackDuration(unit.kind,variant,true);
+            check(length>=0.95f && enemy.windup==length*0.5f,"The full clip sets the enemy's windup");
             allies[0].position.x-=5;
-            for (int i=0;i<14 && enemy.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
+            for (int i=0;i<40 && enemy.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
             check(enemy.windup>0 && allies[0].health==8-variant,"No damage before contact");
             battle.update(0.05,hero,arena,allies);
             const float aim=home.x+reach-(vines?0:5);
-            check(enemy.strikeAnimation>0 && enemy.shotTime==0 && enemy.shotTarget.x==aim
+            check(enemy.strikeAnimation==length*0.5f && enemy.shotTime==0 && enemy.shotTarget.x==aim
                   && allies[0].health==7-variant,"One hit on the aimed target, with vines fixed to the original ground");
             if (ranged) {
                 SDL_SetRenderDrawColor(renderer,0,0,0,255);
@@ -166,7 +170,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     Battle sky;
     const auto bank=TileModel::tileToWorld(19,20);
     sky.addFighter(bank,C::Bee,TroopLook::Standard,1);
-    for (int i=0;i<12;++i) sky.update(0.05,across,channel);
+    for (int i=0;i<20;++i) sky.update(0.05,across,channel);
     check(sky.remainingPlayerHealth()==4 && sky.getPosition().x==bank.x,"Flying enemies can attack across water");
 
     Battle siege;

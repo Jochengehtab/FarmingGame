@@ -92,8 +92,13 @@ static void checkSkeletonCombat(SDL_Renderer* renderer) {
     require(skeleton.health() == SkeletonEncounter::enemyMaxHealth - 1, "A targeted attack closes the gap and deals one hit");
     skeleton.cancelTarget();
     for (int strike = 0; strike < 2; ++strike) {
+        const int before = skeleton.health();
         skeleton.requestStrike(true);
-        for (int i = 0; i < 5; ++i) skeleton.update(0.2, player, terrain);
+        for (int i = 0; i < 40 && skeleton.health() == before; ++i) {
+            player.update(0.05);
+            skeleton.update(0.05, player, terrain);
+        }
+        require(skeleton.health() == before-2,"A queued spin waits for recovery and hits once");
     }
     require(!skeleton.alive(), "Two spinning strikes defeat the weakened skeleton");
 }
@@ -433,14 +438,15 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     SDL_DestroySurface(vineFrame);
     require(vinePixels > 20,"The vine warning is drawn at the target position");
     require(player.setFootPosition({markedGround.x,markedGround.y+35}), "Dodge the marked ground");
-    for (int tick=0;tick<17;++tick) vineMarshal.update(0.05,player,arena);
-    require(vineMarshal.remainingPlayerHealth()==5, "Leaving the marked ground avoids the vine strike");
+    for (int tick=0;tick<22;++tick) vineMarshal.update(0.05,player,arena);
+    require(vineMarshal.fighters().front().strikeAnimation>0 && vineMarshal.remainingPlayerHealth()==5,
+            "Leaving the marked ground avoids the vine strike");
 
     SkeletonEncounter vineHit;
     vineHit.addFighter(start,StrategyCampaign::DarkMarshal);
     vineHit.setPlayerSpawn(start);
     require(player.setFootPosition(markedGround), "Stand within ranged vine attack distance");
-    for (int tick=0;tick<17;++tick) vineHit.update(0.05,player,arena);
+    for (int tick=0;tick<22;++tick) vineHit.update(0.05,player,arena);
     require(vineHit.getPosition().x==start.x && vineHit.remainingPlayerHealth()==4,
             "A vine attack hits once from beyond melee range without moving the marshal");
     require(player.setFootPosition({start.x+230,start.y}), "Move the hero aside for the archer test");
@@ -462,8 +468,8 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             "The guard winds up against a specific ally");
     dodgers[0].position.x = start.x+90;
     dodgers[1].position.x = start.x+20;
-    for (int tick = 0; tick < 9; ++tick) dodgedStrike.update(0.05,player,arena,dodgers);
-    require(dodgers[0].health == 3 && dodgers[1].health == 3,
+    for (int tick = 0; tick < 12; ++tick) dodgedStrike.update(0.05,player,arena,dodgers);
+    require(dodgedStrike.fighters().front().strikeAnimation>0 && dodgers[0].health == 3 && dodgers[1].health == 3,
             "Dodging a wound-up blow does not redirect its damage to another ally");
 
     SkeletonEncounter ranged;
@@ -510,7 +516,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(siege.health() == 10 && !arena.canOccupy(start), "A distant spin leaves the building intact");
     siege.select(start.x, start.y-arena.getElevationAtWorld(start.x,start.y)-45, arena, &atlas);
     require(siege.hasTarget(), "The scaled hall artwork can be targeted");
-    for (int tick = 0; tick < 250 && siege.alive(); ++tick) {
+    for (int tick = 0; tick < 500 && siege.alive(); ++tick) {
         player.handleJoystick(0,0);
         siege.assist(player,&arena);
         player.update(0.05);

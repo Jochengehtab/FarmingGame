@@ -31,6 +31,7 @@ public:
     bool isMoving() const { return moving; }
     bool isSwimming() const { return swimming; }
     float playAttack(bool spin, SDL_FPoint heading) { return animation.playAttack(spin, heading); }
+    float attackDuration() const { return animation.attackDuration(); }
     void renderImpact(SDL_Renderer* renderer, SDL_FPoint foot, SDL_FPoint target, float height, float zoom) const {
         animation.renderImpact(renderer,foot,target,height,zoom);
     }

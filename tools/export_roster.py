@@ -188,7 +188,7 @@ def export(root, stomp, check):
     golem = read_json(rock / "clips.json")
     clips = {c["id"]: c for c in golem["clips"]}
     store("brummfels", [(stomp if tag == "stomp" else rock / clips[tag]["folder"], golem["origin"], clips[tag]["ms"])
-                        for tag in ("idle", "watch", "valve", "finch", "check", "stomp", "walk")])
+                        for tag in ("idle", "watch", "valve", "finch", "check", "stomp", "walk", "ford")])
 
     dawn = root / "morgenrot"
     catalog = read_json(dawn / "clips.json")["clips"]
@@ -212,10 +212,20 @@ def export(root, stomp, check):
     store("eclipse", marshal_spells(dawn, catalog, shots))
     store("rose", [source(f"hero/{direction}/attack{variant}") for direction in DIRECTIONS for variant in (4, 5)])
     declarations.append(f"inline constexpr int beeShots = {len(shots)};")
-    store("bee", [source("biene/right/" + tag) for tag in ("flight", "radio", "nectar", "polish", "dance")]
-          + [detach_shot(source("biene/right/" + tag), shots, tag=tag) for tag in ("ball", "hive")])
+    store("bee", [source("biene/right/" + tag) for tag in ("flight", "radio", "nectar", "polish", "dance", "dash")]
+          + [detach_shot(source("biene/right/" + tag), shots, tag=tag) for tag in ("hive", "ball")])
     declarations.append(f"inline constexpr int dragonflyShots = {len(shots)};")
+    # Keep the compact body and recoil from the MCP scene. Both lasers aim at the live target.
+    laser = catalog["libelle/right/doppellaser"]
+    scene = read_json(dawn / "mcp" / (laser["project"] + ".json"))
+    actor = scene["animations"][laser["animation"]]["actors"][0]
+    path = actor["path"]
+    if [key[0] for key in path] != list(range(len(laser["durations"]))):
+        raise ValueError("Expected one dragonfly position per laser frame")
+    offsets = ", ".join(f"{{{x-actor['x']}, {y-actor['y']}}}" for _, x, y in path)
+    declarations.append("inline constexpr std::array<int,2> laserPath[]{" + offsets + "};")
     store("dragonfly", [source("libelle/right/" + tag) for tag in ("schweben", "heart", "scope", "key", "glow")]
+          + [(dawn / "clips" / laser["body"], (32, 32), laser["durations"])]
           + [detach_shot(source("libelle/right/" + tag), shots, tag=tag) for tag in ("ring", "salve")])
     store("volley", shots)
 

@@ -305,6 +305,9 @@ void TileScene::updateAllies(float elapsed) {
         const auto kind=bases.allies[i].kind;
         const bool flying=StrategyCampaign::flying(kind);
         const bool wasSwimming = !flying && tileModel.isWaterAt(ally.position);
+        // Returning to rest starts at the neutral pose, even midway through the global gesture cycle.
+        if (order.motion.clip!=UnitClip::Idle) order.motion.idleSeconds=0;
+        else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy && skeleton.fighters()[*order.enemy].health <= 0) order.enemy.reset();
         auto& attack=order.attack;
         const bool hold=attack.engage(elapsed,kind,ally,order.enemy,skeleton,tileModel);
@@ -575,9 +578,11 @@ void TileScene::render(const double fps) {
                 auto motion=order.motion;
                 motion.look=VillageRoster::home[drawable.ally-1].look;
                 motion.attackSeed=order.attack.count;
-                if (motion.clip==StrategySprites::UnitClip::Attack && order.attack.victim) {
-                    const auto& enemy=skeleton.fighters()[*order.attack.victim];
-                    const auto point=enemy.health>0 ? enemy.position : order.attack.target;
+                if (motion.clip==StrategySprites::UnitClip::Attack &&
+                    (order.attack.victim || StrategyCampaign::flying(sprite.kind))) {
+                    const auto& enemy=skeleton.fighters()[order.attack.targetSlot];
+                    const auto point=order.attack.target;
+                    motion.missed=!order.attack.victim;
                     const auto target=projectFoot(point);
                     const SDL_FPoint projected{target.x*camera.zoom+camera.offsetX,
                                                target.y*camera.zoom+camera.offsetY};

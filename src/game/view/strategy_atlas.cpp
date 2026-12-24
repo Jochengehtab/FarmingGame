@@ -121,7 +121,7 @@ void Atlas::drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoin
 }
 
 static void drawImpact(SDL_Renderer* renderer, const UnitMotion& motion, float scale) {
-    if (!motion.attackTarget || motion.phase<0.5f || motion.phase>0.61f) return;
+    if (motion.missed || !motion.attackTarget || motion.phase<0.5f || motion.phase>0.61f) return;
     const auto target=*motion.attackTarget;
     const float progress=std::max(0.0f,(motion.phase-0.5f)/0.11f);
     const float radius=(3+progress*6)*scale;
@@ -160,15 +160,12 @@ static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
 }
 
 Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
-    gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)),
-    beeArt(renderer,onlyKind<0 || onlyKind==StrategyCampaign::Bee) {
+    gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)) {
     if (onlyKind<0 || onlyKind==StrategyCampaign::Scout) {
         scout=FigureAnimations::load(renderer,"assets/character_animation.png");
         scoutSide=FigureAnimations::load(renderer,"assets/scout_side_idle.png");
         scoutAttack=FigureAnimations::load(renderer,"assets/scout_combat.png");
     }
-    if (onlyKind<0 || onlyKind==StrategyCampaign::Dragonfly)
-        dragonfly=FigureAnimations::load(renderer,"assets/dragonfly_sprites.png");
     if (onlyKind <= StrategyCampaign::Tower) {
         const auto path = getAssetPath("assets/camp_buildings.png");
         buildingTexture = IMG_LoadTexture(renderer, path.c_str());
@@ -200,7 +197,6 @@ Atlas::~Atlas() {
     if (scout) SDL_DestroyTexture(scout);
     if (scoutSide) SDL_DestroyTexture(scoutSide);
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
-    if (dragonfly) SDL_DestroyTexture(dragonfly);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
     if (swimTexture) SDL_DestroyTexture(swimTexture);
     if (unitTexture) SDL_DestroyTexture(unitTexture);
@@ -245,9 +241,12 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
     if (motion.look==TroopLook::Brummfels) {
         using namespace RosterSprites;
-        auto pose=idle(std::span(brummfels.clips).first<5>(),idleClock+entity.id*0.17f);
+        const auto elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+entity.id*0.17f;
+        auto pose=idle(std::span(brummfels.clips).first<5>(),elapsed);
         if (motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin) pose={5,motion.phase};
-        else if (motion.clip==UnitClip::Walk || motion.clip==UnitClip::Swim) pose={6,motion.phase};
+        else if (motion.clip==UnitClip::Walk) pose={6,motion.phase};
+        else if (motion.clip==UnitClip::Swim) pose={7,motion.phase};
+        else if (motion.clip==UnitClip::SwimIdle) pose={7,0};
         golemArt.draw(renderer,brummfels,pose,foot,pixelSize/2,
                       motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE,tint);
         return;
@@ -283,7 +282,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         };
         if (motion.clip==UnitClip::Idle &&
             gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,
-                              idleClock+column*0.37f+entity.id*0.11f,tint)) {
+                              motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f,tint)) {
             drawCracks(0);
             return;
         }
@@ -346,67 +345,56 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
     const float phase=attacking?std::clamp(motion.phase,0.0f,1.0f):-1.0f;
     const bool left=motion.heading.x<0;
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
-    // Cycle artwork from the existing attack counter. Combat still owns timing and targeting.
-    const int variant=attackArtwork(motion);
-    if (kind==StrategyCampaign::Bee) {
-        if (motion.clip==UnitClip::Idle || (attacking && variant>0)) {
-            const auto& sheet=RosterSprites::bee;
-            const int index=variant==2 ? 5 : 6;
-            const auto pose=attacking ? RosterSprites::Pose{index,hitPhase(phase,sheet.clips[index],variant==2?33:24)}
-                                      : RosterSprites::idle(std::span(sheet.clips).first<5>(),elapsed);
-            const SDL_FPoint center{foot.x,foot.y-30*scale};
-            if (beeGestures.draw(renderer,sheet,pose,center,scale,flip,tint)) {
-                if (attacking) {
-                    if (variant==2)
-                        drawShot(renderer,{RosterSprites::beeShots,pose.phase},center,{16,0},{84,17},scale,motion);
-                    else
-                        drawShot(renderer,{RosterSprites::beeShots+1,pose.phase},center,{18,-33},{48,35},scale,motion);
-                    drawImpact(renderer,motion,scale);
-                }
-                return;
-            }
+    if (kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly) {
+        const bool bee=kind==StrategyCampaign::Bee;
+        const auto& sheet=bee ? RosterSprites::bee : RosterSprites::dragonfly;
+        const auto& texture=bee ? beeGestures : dragonflyGestures;
+        SDL_FPoint center{foot.x,foot.y-(bee?30:33)*scale};
+        if (!attacking) {
+            // Moving uses the same wing cycle as hovering, without the four stationary gestures.
+            const bool idle=motion.clip==UnitClip::Idle;
+            const auto clips=std::span(sheet.clips).first(idle?5:1);
+            const auto pose=RosterSprites::idle(clips,idle && motion.idleSeconds>=0 ? motion.idleSeconds : elapsed);
+            texture.draw(renderer,sheet,pose,center,scale,flip,tint);
+            return;
         }
-        const float pulse=attacking ? hitPhase(phase,variant==0?19.5f/37:24.5f/43) : phase;
-        if (attacking && variant==0 && motion.attackTarget) {
-            // Dash carries its own impact flash and trail. The bee returns to its normal hover.
-            const float u=std::clamp(1.0f-std::abs(phase-0.5f)*3.0f,0.0f,1.0f);
+
+        static constexpr int contacts[][3]{{19,24,33},{22,31,27}};
+        const int variant=attackArtwork(motion);
+        const auto& clip=sheet.clips[5+variant];
+        const RosterSprites::Pose pose{5+variant,hitPhase(phase,clip,contacts[bee?0:1][variant])};
+        const int frame=clip.frame(pose.phase);
+        if (variant==0 && bee && motion.attackTarget) {
+            // Hold the authored flash (140,92) on target for frames 19 through 23.
+            const float u=std::clamp(std::min(phase-0.18f,0.95f-phase)/0.31f,0.0f,1.0f);
             const float weight=u*u*(3-2*u);
-            const float bob=2*std::sin(elapsed*6.2831853f/1.2f);
-            foot.x=std::lerp(foot.x,motion.attackTarget->x+(left?91:-91)*scale,weight);
-            foot.y=std::lerp(foot.y,motion.attackTarget->y-(3+bob)*scale,weight);
+            center.x=std::lerp(center.x,motion.attackTarget->x+(left?93:-92)*scale,weight);
+            center.y=std::lerp(center.y,motion.attackTarget->y-31*scale,weight);
+        } else if (variant==0 && !bee) {
+            static_assert(std::size(RosterSprites::laserPath)==RosterSprites::dragonfly.clips[5].ends.size());
+            const auto [x,y]=RosterSprites::laserPath[frame];
+            center.x+=(left?-x:x)*scale;
+            center.y+=y*scale;
         }
-        beeArt.draw(renderer,foot,scale,left,elapsed,pulse,variant,std::nullopt,
-                    static_cast<unsigned>(entity.id)*0x9e3779b9u+motion.attackSeed,tint);
-        if (attacking) drawImpact(renderer,motion,scale);
-        return;
-    }
-    if (kind==StrategyCampaign::Dragonfly && dragonfly) {
-        if (motion.clip==UnitClip::Idle || (attacking && variant>0)) {
-            const auto& sheet=RosterSprites::dragonfly;
-            const auto pose=attacking ? RosterSprites::Pose{4+variant,
-                                          hitPhase(phase,sheet.clips[4+variant],variant==1?31:27)}
-                                      : RosterSprites::idle(std::span(sheet.clips).first<5>(),elapsed);
-            const SDL_FPoint center{foot.x,foot.y-33*scale};
-            if (dragonflyGestures.draw(renderer,sheet,pose,center,scale,flip,tint)) {
-                if (attacking) {
-                    drawShot(renderer,{RosterSprites::dragonflyShots+variant-1,pose.phase},center,{20,0},
-                             variant==1 ? SDL_FPoint{124,9} : SDL_FPoint{136,0},scale,motion);
-                    drawImpact(renderer,motion,scale);
-                }
-                return;
-            }
-        }
-        const SDL_FPoint center{foot.x,foot.y+(-33+2*std::sin(elapsed*6.2831853f/1.92f))*scale};
-        const int frame=attacking?std::min(55,static_cast<int>(hitPhase(phase,22.5f/56)*56)):static_cast<int>(elapsed/0.06f)%32;
-        FigureAnimations::drawCell(renderer,dragonfly,attacking?32+frame:frame,8,64,64,{32,32},
-                                   center,scale,flip,tint);
-        if (attacking && motion.attackTarget) {
-            for (std::size_t eye=0;eye<2;++eye) {
-                const auto lens=FigureTiming::dragonflyLasers[frame][eye];
-                if (lens.reach<=0) continue;
-                const SDL_FPoint from{center.x+(left?-lens.x:lens.x)*scale,center.y+lens.y*scale};
+        texture.draw(renderer,sheet,pose,center,scale,flip,tint);
+        if (variant>0) {
+            const int shot=(bee?RosterSprites::beeShots:RosterSprites::dragonflyShots)+variant-1;
+            const SDL_FPoint origin=bee ? (variant==1 ? SDL_FPoint{18,-33} : SDL_FPoint{16,0}) : SDL_FPoint{20,0};
+            const SDL_FPoint contact=bee ? (variant==1 ? SDL_FPoint{48,35} : SDL_FPoint{84,17})
+                                         : (variant==1 ? SDL_FPoint{124,9} : SDL_FPoint{136,0});
+            drawShot(renderer,{shot,pose.phase},center,origin,contact,scale,motion);
+        } else if (!bee && motion.attackTarget) {
+            // The compact lenses are six pixels apart. Each beam launches and retracts separately.
+            for (int eye=0;eye<2;++eye) {
+                const int age=frame-18-2*eye;
+                if (age<0 || age>18) continue;
+                const int x=eye==0 ? 16 : 13;
+                const int y=(eye==0 ? -3 : 3)+(frame>=30 ? 1 : frame>=22 && frame<=24 ? -1 : 0);
+                const SDL_FPoint lens{center.x+(left?-x-1:x)*scale,center.y+y*scale};
                 const SDL_FPoint target{motion.attackTarget->x,motion.attackTarget->y+(eye==0?-3:3)*scale};
-                const SDL_FPoint to{std::lerp(from.x,target.x,lens.reach),std::lerp(from.y,target.y,lens.reach)};
+                const float start=age==18 ? 0.65f : 0.0f, end=age==0 ? 0.68f : 1.0f;
+                const SDL_FPoint from{std::lerp(lens.x,target.x,start),std::lerp(lens.y,target.y,start)};
+                const SDL_FPoint to{std::lerp(lens.x,target.x,end),std::lerp(lens.y,target.y,end)};
                 SDL_SetRenderDrawColor(renderer,116,16,35,255);
                 FigureAnimations::pixelLine(renderer,from,to,5,scale);
                 SDL_SetRenderDrawColor(renderer,255,54,35,255);
@@ -414,8 +402,8 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
                 SDL_SetRenderDrawColor(renderer,255,242,196,255);
                 FigureAnimations::pixelLine(renderer,from,to,1,scale);
             }
-            drawImpact(renderer,motion,scale);
         }
+        drawImpact(renderer,motion,scale);
         return;
     }
     if (kind!=StrategyCampaign::Scout || !scout) return;

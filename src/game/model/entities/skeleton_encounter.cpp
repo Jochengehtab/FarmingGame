@@ -6,6 +6,27 @@
 #include "game/model/tile_model.h"
 #include "game/view/strategy_atlas.h"
 
+float SkeletonEncounter::attackDuration(StrategyCampaign::Kind kind, int variant, bool enemy) {
+    using C = StrategyCampaign;
+    using namespace RosterSprites;
+    // Directions share timings. In every standard sheet the five gestures precede the attacks.
+    const int clip=5+variant;
+    if (kind==C::Bee) return bee.clips.at(clip).duration()/1000.0f;
+    if (kind==C::Dragonfly) return dragonfly.clips.at(clip).duration()/1000.0f;
+    if (kind==C::DarkMarshal && variant>=3) return eclipse.clips.at(variant-3).duration()/1000.0f;
+    if (kind<C::Worker || kind>C::DarkMarshal) return C::attackDuration(kind);
+    static constexpr std::array sheets{&worker,&blade,&shield,&spark,&guard,&archer,&marshal};
+    const auto& sheet=enemy && kind==C::Worker ? enemy_worker : *sheets.at(kind-C::Worker);
+    return sheet.clips.at(clip).duration()/1000.0f;
+}
+
+float SkeletonEncounter::attackPhase(const Fighter& enemy) {
+    const float duration=enemy.isGolem() ? stompDuration : attackDuration(enemy.kind,enemy.attackVariant,true);
+    // The atlas maps each ordinary attack's contact frame to phase 0.5.
+    if (enemy.windup>0) return (enemy.isGolem() ? stompContact : 0.5f)-enemy.windup/duration;
+    return 1.0f-enemy.strikeAnimation/duration;
+}
+
 bool SkeletonEncounter::spawn(TileModel& terrain, SDL_FPoint start, StrategyCampaign::Kind kind) {
     playerSpawn = start;
     const auto center = TileModel::worldToTile(start.x, start.y);
@@ -269,14 +290,8 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     if (swimming) {
         motion = {enemy.heading, enemy.walking ? UnitClip::Swim : UnitClip::SwimIdle,
                   enemy.isGolem() ? enemy.walkPhase : std::fmod(enemy.walkTime, 1.0f)};
-    } else if (enemy.isGolem() && (enemy.windup > 0 || enemy.strikeAnimation > 0)) {
-        const float phase = enemy.windup > 0 ? stompContact-enemy.windup/stompDuration
-                                            : 1.0f-enemy.strikeAnimation/stompDuration;
-        motion = {enemy.heading,UnitClip::Attack,phase};
-    } else if (enemy.windup > 0.0f) {
-        motion = {enemy.heading, UnitClip::Attack, 0.5f * (1.0f - enemy.windup / windupDuration(enemy.kind))};
-    } else if (enemy.strikeAnimation > 0.0f) {
-        motion = {enemy.heading, UnitClip::Attack, 1.0f - 0.5f * enemy.strikeAnimation / recoveryDuration(enemy.kind)};
+    } else if (enemy.windup > 0 || enemy.strikeAnimation > 0) {
+        motion = {enemy.heading,UnitClip::Attack,attackPhase(enemy)};
     } else if (enemy.walking) {
         motion = {enemy.heading, UnitClip::Walk, enemy.kind == StrategyCampaign::DarkMarshal ?
                   std::fmod(enemy.walkTime / 0.72f, 1.0f) : enemy.walkPhase};
@@ -284,6 +299,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
 
     motion.attackVariant=enemy.attackVariant;
     motion.look=enemy.look;
+    motion.idleSeconds=enemy.idleSeconds;
     if (motion.clip == UnitClip::Attack && !enemy.isGolem()) {
         const auto p = enemy.shotTarget;
         motion.attackTarget = SDL_FPoint{p.x*zoom+ox,
@@ -345,10 +361,11 @@ void SkeletonEncounter::renderVineAttacks(SDL_Renderer* renderer, TileModel& ter
         if (enemy.health <= 0 || enemy.kind != StrategyCampaign::DarkMarshal ||
             (enemy.windup <= 0 && enemy.strikeAnimation <= 0)) continue;
         const auto p = enemy.shotTarget;
-        const float remaining = enemy.windup > 0 ? enemy.windup + StrategyCampaign::vineRecovery : enemy.strikeAnimation;
+        const float phase = attackPhase(enemy);
+        constexpr float contact = StrategyCampaign::vineWindup/StrategyCampaign::vineDuration;
         atlas.drawVines(renderer, {p.x * zoom + ox,
             (p.y - terrain.getElevationAtWorld(p.x,p.y)) * zoom + oy}, zoom,
-            1.0f - remaining / StrategyCampaign::vineDuration);
+            phase<0.5f ? 2*phase*contact : std::lerp(contact,1.0f,2*phase-1));
     }
 }
 
@@ -364,7 +381,6 @@ void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player
 void SkeletonEncounter::performStrike(TileModel& terrain, Player& player, SDL_FPoint foot) {
     attack = std::exchange(pendingStrike, std::nullopt).value_or(Attack::Slash);
     const bool spin = attack == Attack::Spin;
-    attackTime = spin ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
     const float reach = spin ? spinRange : strikeRange;
     std::optional<std::size_t> closest;
     float best = reach;
@@ -377,7 +393,9 @@ void SkeletonEncounter::performStrike(TileModel& terrain, Player& player, SDL_FP
     if (target && inReach(terrain,foot,enemies[*target],reach)) closest = target;
     const auto p = closest ? enemies[*closest].position : foot;
     strikeVictim=closest;
-    contactAt=attackTime-player.playAttack(spin, {p.x - foot.x, p.y - foot.y});
+    const float delay=player.playAttack(spin, {p.x - foot.x, p.y - foot.y});
+    attackTime=player.attackDuration();
+    contactAt=attackTime-delay;
     updateStrike(terrain,foot,true);
 }
 
@@ -413,6 +431,8 @@ void SkeletonEncounter::updateStrike(TileModel& terrain, SDL_FPoint foot, bool g
 }
 
 bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoint foot, bool grounded, bool canPursue, float elapsed) {
+    if (enemy.walking || enemy.windup>0 || enemy.strikeAnimation>0) enemy.idleSeconds=0;
+    else if (enemy.idleSeconds>=0) enemy.idleSeconds+=elapsed;
     enemy.walking = false;
     enemy.cooldown = std::max(0.0f,enemy.cooldown-elapsed);
     enemy.hitFlash = std::max(0.0f,enemy.hitFlash-elapsed);
@@ -427,7 +447,8 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         // The raised foot cannot turn to hit a target that slipped behind Brummfels.
         enemy.windup -= elapsed;
         if (enemy.windup > 0) return false;
-        enemy.strikeAnimation = stompDuration*(1.0f-stompContact)+enemy.windup;
+        // Show the sole-contact frame even when a slow update crossed it.
+        enemy.strikeAnimation = stompDuration*(1.0f-stompContact);
         enemy.windup = 0;
         enemy.cooldown = enemy.strikeAnimation+0.25f;
         const float forward = enemy.heading.x*(foot.x-enemy.position.x)+enemy.heading.y*(foot.y-enemy.position.y);
@@ -441,28 +462,26 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     const bool engaging = !enemy.retreating && canPursue && gap < detectionRange(enemy.kind)
         && distance(enemy.home,foot) <= 175;
     if (enemy.windup > 0) {
-        if (!engaging || (!grounded && !marshal) || swimming) {
-            enemy.windup = 0;
-            return false;
-        }
-        // Keep the original victim and follow it up to contact. Vines stay on the marked ground.
-        const bool reachable = !marshal && gap <= range && clearPath(terrain,enemy.position,foot,flying);
+        // Even a missed blow finishes its animation. Vines stay on the marked ground.
+        const bool canHit = engaging && grounded && !swimming;
+        const bool reachable = canHit && !marshal && gap <= range && clearPath(terrain,enemy.position,foot,flying);
         if (reachable) {
             enemy.shotTarget = foot;
             enemy.heading = {foot.x-enemy.position.x,foot.y-enemy.position.y};
         }
         enemy.windup = std::max(0.0f,enemy.windup-elapsed);
         if (enemy.windup > 0) return false;
-        enemy.cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
-        enemy.strikeAnimation = recoveryDuration(enemy.kind);
-        return grounded && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius
+        enemy.strikeAnimation = attackDuration(enemy.kind,enemy.attackVariant,true)*0.5f;
+        const float cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
+        enemy.cooldown = std::max(cooldown,enemy.strikeAnimation+0.2f);
+        return canHit && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius
             && clearPath(terrain,enemy.position,foot) : reachable);
     }
     if (engaging && grounded && !swimming && gap <= range && clearPath(terrain,enemy.position,foot,flying)) {
         enemy.heading = {foot.x - enemy.position.x, foot.y - enemy.position.y};
         if (enemy.cooldown == 0) {
             enemy.attackVariant=enemy.isGolem() ? 0 : (enemy.attackVariant+1)%(marshal?5:3);
-            enemy.windup = enemy.isGolem() ? stompDuration*stompContact : windupDuration(enemy.kind);
+            enemy.windup = enemy.isGolem() ? stompDuration*stompContact : attackDuration(enemy.kind,enemy.attackVariant,true)*0.5f;
             enemy.shotTarget = foot;
         }
         return false;
