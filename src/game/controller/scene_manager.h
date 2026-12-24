@@ -25,6 +25,8 @@ public:
         return returnPending;
     }
 
+    bool handlesEscape() const { return activeScene && activeScene->handlesEscape(); }
+
     void handleEvent(SDL_Event& event) {
         if (activeScene) activeScene->handleEvent(event);
         // The button callback must finish before its owning scene is destroyed.

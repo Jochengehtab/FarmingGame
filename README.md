@@ -4,6 +4,8 @@ Simple Farming game to learn SDL3
 
 The main map distinguishes ocean, lakes and river channels. Ocean water shimmers with occasional small waves; short moving dashes show river direction.
 
+On the world map, **TUTORIAL** starts a guided tour of a separate example village. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
+
 After selecting a tile, choose **GO INTO** to control the character.
 
 - Open **HANDEL** to follow a merchant, pause a route or upgrade the village. The mill exchanges 6 ore for 4 grain and leaves 30 ore in reserve. The market unlocks the sawmill, the guild unlocks the forge, and the trading town sells tools automatically. Goods arrive when the merchant returns home.

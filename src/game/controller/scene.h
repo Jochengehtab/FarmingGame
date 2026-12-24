@@ -5,6 +5,7 @@
 class Scene {
 public:
     virtual ~Scene() = default;
+    virtual bool handlesEscape() const { return false; }
     virtual void handleEvent(SDL_Event& event) = 0;
     virtual void update(double dt) = 0;
     virtual void render(double fps) = 0;
