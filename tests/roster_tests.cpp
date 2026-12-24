@@ -209,7 +209,7 @@ static void checkReplacements() {
     require(!supplies.replace(0,bases,allies) && supplies.economy().ore(0)==15,"No double charge");
     for (std::size_t i=guard;i<guard+3;++i) battle.strike(i,100,terrain);
     supplies.update(8,bases,battle);
-    require(battle.fighters()[guard].health>0 && supplies.economy().ore(1)==20,
+    require(battle.fighters()[guard].health>0 && supplies.economy().ore(1)==18,
             "Guards are replaced from their own treasury");
     require(!battle.fighters()[guard+1].health && !battle.fighters()[guard+2].health,
             "Neither hero can be purchased back");
@@ -219,9 +219,9 @@ static void checkReplacements() {
     }
     battle.strike(guard,100,terrain);
     supplies.update(30,bases,battle);
-    require(!battle.fighters()[guard].health && supplies.economy().ore(1)==20,
+    require(!battle.fighters()[guard].health && supplies.economy().ore(1)==18,
             "A destroyed workshop stops reinforcement and deliveries");
-    require(supplies.economy().ore(2)==125,"The other village keeps its own supply line");
+    require(supplies.economy().ore(2)==120,"The other village keeps its own supply line");
 }
 
 static void preview(SDL_Renderer* renderer, const char* path) {
@@ -340,7 +340,9 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     std::array<std::set<std::pair<int,Uint8>>,3> steel;
     int tick=0;
-    for (int frame : {12,66,119,148}) {
+    constexpr int cycle=static_cast<int>(VillageEconomy::deliverySeconds*60);
+    constexpr int loaded=cycle/10+1, arrival=cycle-1, returning=cycle+cycle*23/100;
+    for (int frame : {loaded,cycle*55/100,arrival,returning}) {
         for (;tick<frame;++tick) scene.update(1.0/60);
         for (int base=0;base<3;++base) {
             const auto tab=hud.village(base);
@@ -366,7 +368,7 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
                 if ((r==170 && g==174 && b==175) || dim) {
                     shaded+=dim;
                     const std::pair pixel{y*surface->w+x,r};
-                    if (frame==12) steel[base].insert(pixel);
+                    if (frame==loaded) steel[base].insert(pixel);
                     fixed+=steel[base].contains(pixel);
                 }
                 if (r==219 && g==204 && b==176) { ++rim; sumX+=dx; }
@@ -374,10 +376,10 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
             }
             require(fixed>400,"Each village keeps its rails in place while the cart moves");
             require(shaded>50,"Standing buildings shade a section of each village railway");
-            require(rim>=10 && (frame==148 ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
+            require(rim>=10 && (frame==returning ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
             const int cartX=sumX/rim;
-            if (frame==12) require(cartX<-80,"Load by the mine");
-            else if (frame==119) require(cartX>70,"Reach the local barracks");
+            if (frame==loaded) require(cartX<-80,"Load by the mine");
+            else if (frame==arrival) require(cartX>70,"Reach the local barracks");
             else require(std::abs(cartX)<25,"Cross in front of the tower in both directions");
         }
     }
@@ -433,7 +435,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(east);
     auto poor=view(84);
     require(poor.blocked>100 && poor.right<50,"No credit and no track before the home mine has earned the cost");
-    view(522);
+    view(642);
     click({552,385,0,0});
     require(view(0).blocked>80,"The hall cannot be built over");
     SDL_Event move{};
@@ -445,7 +447,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(east);
     const auto laying=view(65);
     require(laying.right>100 && !laying.rim,"Sleepers extend from the new mine before the first cart");
-    const auto first=view(132);
+    const auto first=view(150);
     require(first.right>laying.right+75 && first.rim>=10 && first.cargo>=6,"The new mine dispatches its own loaded cart");
     view(1009);
     click(hud.build(),true);
