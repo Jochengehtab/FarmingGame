@@ -14,6 +14,7 @@ class TileModel;
 namespace StrategySprites {
 
 enum class UnitClip { Idle, Walk, Attack, Spin, Swim, SwimIdle };
+enum class HealthTone { Friendly, Hostile, Gold };
 
 struct UnitMotion {
     SDL_FPoint heading{1,0};
@@ -43,6 +44,9 @@ public:
 
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
+    void drawHealth(SDL_Renderer* renderer, SDL_FPoint bottom, float zoom, int health, int capacity,
+                    HealthTone tone) const;
+
     SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize,
                            TroopLook look = TroopLook::Standard) const;
 
@@ -59,6 +63,7 @@ private:
     SDL_Texture* scoutSide = nullptr;
     SDL_Texture* scoutAttack = nullptr;
     float idleClock = 0;
+    SDL_Texture* healthBars = nullptr;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* unitTexture = nullptr;
     SDL_Texture* swimTexture = nullptr;
