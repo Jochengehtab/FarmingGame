@@ -52,6 +52,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
             registerBuilding(building);
+            if (!enemy && kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
             if (kind==StrategyCampaign::Hall) houses[base]=foot;
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
@@ -69,6 +70,11 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         }
         startTrade();
         supplies.update(0,bases,skeleton);
+        allyOrders.resize(bases.allies.size());
+        for (const auto& post : bases.allies) {
+            const int hp=(StrategyCampaign::maxHealth(post.kind)+15)/16;
+            defenders.push_back({post.foot,hp,hp});
+        }
         initialBuildings=bases.buildings.size();
         if (!sm.villageDirectory.empty()) {
             villageSave=sm.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
@@ -77,11 +83,6 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
                 villageSave.clear();
             }
         }
-    }
-    allyOrders.resize(bases.allies.size());
-    for (const auto& post : bases.allies) {
-        const int hp=(StrategyCampaign::maxHealth(post.kind)+15)/16;
-        defenders.push_back({post.foot,hp,hp});
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
@@ -103,7 +104,6 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
     tileRenderer.reserveGround({box.x,anchor.y-12,box.w,12+box.h*0.36f});
     if (enemy) skeleton.addBuilding(foot,kind,building.buildingHalfWidth(),base);
-    else if (kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
@@ -513,6 +513,7 @@ void TileScene::updateVillage(double dt) {
     skeleton.update(dt,*player,tileModel,defenders);
     updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
     supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    upgrades.updateRivals(static_cast<float>(std::max(0.0,dt)));
     tradeClock+=dt;
     for (std::size_t i=0;i<defenders.size();++i)
         if (defenders[i].health<=0) selected.reset(i+1);

@@ -1,0 +1,61 @@
+#pragma once
+
+#include <string>
+#include "game/model/village_supplies.h"
+
+// The menu, save file and simulation share the same levels. Building slots
+// follow construction order, never the order in which sprites are drawn.
+class VillageUpgrades {
+    using C=StrategyCampaign;
+    using Defender=SkeletonEncounter::Defender;
+    VillageEconomy& stocks;
+    SkeletonEncounter& battle;
+    std::vector<Defender>& allies;
+    float rivalClock=0;
+
+    struct Site {
+        C::Kind kind;
+        int number; // zero based among home sites of the same kind
+        int line() const { return number ? number+2 : 0; } // tracks 1 and 2 belong to the rivals
+    };
+    std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0}};
+
+public:
+    enum Tab { Squad, Village, Trade };
+    struct Target {
+        Tab tab=Squad;
+        int slot=0;
+        bool operator==(const Target&) const = default;
+    };
+
+    VillageUpgrades(VillageSupplies& supplies, SkeletonEncounter& encounter, std::vector<Defender>& defenders)
+        : stocks(supplies.stocks),battle(encounter),allies(defenders) {}
+
+    void addSite(const IsoBases::Placement& building) {
+        const auto kind=building.kind;
+        if (kind==C::Tower) battle.addFriendlyTower(building.foot);
+        const auto n=std::count_if(sites.begin(),sites.end(),[&](Site site){return site.kind==kind;});
+        sites.push_back({kind,static_cast<int>(n)});
+    }
+
+    int count(Tab tab) const {
+        if (tab==Squad) return 1+static_cast<int>(allies.size());
+        if (tab==Village) return static_cast<int>(sites.size());
+        return tab==Trade ? 2*static_cast<int>(VillageTrade::contracts.size()) : 0;
+    }
+    C::Kind kind(int slot) const { return sites.at(slot).kind; }
+    int level(Target t) const;
+    int price(Target t) const;
+    std::string name(Target t) const;
+    std::string effect(Target t) const;
+    std::string blocked(Target t) const;
+    bool buy(Target t);
+    void updateRivals(float elapsed);
+    void write(std::ostream& out) const;
+    bool read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra);
+
+private:
+    void apply(Target t, int next);
+    void applyRival(std::size_t index, int next);
+    void applyBuilding(int base, C::Kind kind, int line, int next);
+};

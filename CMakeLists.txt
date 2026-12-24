@@ -120,6 +120,7 @@ target_include_directories(FarmingGame PRIVATE
 add_library(FarmingGameScenes STATIC
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
+        src/game/model/village_upgrades.cpp
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/controller/world_scene.cpp
@@ -262,6 +263,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/village_combat_tests.cpp
             tests/level_combat_tests.cpp
             tests/level_economy_tests.cpp
+            tests/village_upgrade_tests.cpp
             tests/village_economy_tests.cpp
     )
     target_link_libraries(roster_tests PRIVATE FarmingGameScenes)
