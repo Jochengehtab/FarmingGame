@@ -109,9 +109,8 @@ public:
     void renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                            float zoom, float ox, float oy) const;
     void renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const;
-    void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, float zoom, float ox, float oy) const;
-
-    static void healthBar(SDL_Renderer* renderer, float x, float bottom, float zoom, int health, int max, SDL_Color color);
+    void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, const StrategySprites::Atlas& atlas,
+                             float zoom, float ox, float oy) const;
 
 private:
     enum class Attack { Slash, Spin };

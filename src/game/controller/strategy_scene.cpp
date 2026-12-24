@@ -328,7 +328,6 @@ void StrategyScene::rect(float x,float y,float w,float h,SDL_Color color) {
 void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const float s=camera.zoom;
     const bool selected=std::find(selection.begin(),selection.end(),e.id)!=selection.end();
-    const auto banner=e.enemy? hostile : friendly;
     const bool building=Campaign::structure(e.kind);
     const bool mainHero=e.id==Campaign::heroId;
     const bool swimming=Campaign::swimming(e);
@@ -375,8 +374,9 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
 
     if (building) {
         if (e.progress<100) {
-            rect(bounds.x,bounds.y-12*s,bounds.w,4*s,ink);
-            rect(bounds.x,bounds.y-12*s,bounds.w*e.progress/100,4*s,gold);
+            const float top=bounds.y-std::max(20.f,18*s);
+            rect(bounds.x,top,bounds.w,4*s,ink);
+            rect(bounds.x,top,bounds.w*e.progress/100,4*s,gold);
         }
         if (e.upgrade) rect(p.x+7*s,p.y-18*s,4*s,4*s,e.upgrade==1?friendly:gold);
         if (s>=0.58f) text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
@@ -385,10 +385,9 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     }
     if (e.kind==Campaign::DarkMarshal && s>=0.58f)
         text.drawText(bounds.x,p.y+10*s,names[e.kind],true,ink,3);
-    p.y=bounds.y-7*s;
-    const float w=std::max(12.0f,26.0f*s);
-    rect(p.x-w/2,p.y,w,4,ink);
-    rect(p.x-w/2+1,p.y+1,(w-2)*e.hp/Campaign::maxHealth(e.kind),2,mainHero?gold:banner);
+    using StrategySprites::HealthTone;
+    const auto tone=mainHero ? HealthTone::Gold : e.enemy ? HealthTone::Hostile : HealthTone::Friendly;
+    spriteAtlas.drawHealth(renderer,{p.x,bounds.y-3*s},s,e.hp,Campaign::maxHealth(e.kind),tone);
 }
 
 SDL_FRect StrategyScene::regionCard(int region) const {

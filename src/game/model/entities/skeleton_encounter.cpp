@@ -271,7 +271,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     const float y = (enemy.position.y - terrain.getElevationAtWorld(enemy.position.x, enemy.position.y)) * zoom + oy;
     const float scale = 2.0f * zoom;
     const bool selected = marked || (target && &enemies[*target] == &enemy);
-    const SDL_Color barColor = selected ? SDL_Color{251, 215, 109, 255} : SDL_Color{226, 113, 98, 255};
+    const auto tone=selected ? StrategySprites::HealthTone::Gold : StrategySprites::HealthTone::Hostile;
     if (enemy.isBuilding()) {
         StrategyCampaign::Entity building;
         building.kind = enemy.kind;
@@ -280,7 +280,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         atlas.draw(renderer, building, {x,y}, scale, tint);
         if (selected || enemy.health < enemy.maxHealth()) {
             const auto box = atlas.spriteBounds(enemy.kind,true,{x,y},scale);
-            healthBar(renderer,x,box.y-std::max(2.0f,3.0f*zoom),zoom,enemy.health,enemy.maxHealth(),barColor);
+            atlas.drawHealth(renderer,{x,box.y-std::max(2.0f,3.0f*zoom)},zoom,enemy.health,enemy.maxHealth(),tone);
         }
         return;
     }
@@ -315,10 +315,11 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     atlas.draw(renderer, guard, {x, y-bob}, scale, tint, motion);
 
     const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale,enemy.look);
-    // The Marshal's attack bounds include empty space above his hat. Keeping
-    // the bar near his head leaves the rails visible behind his starting post.
-    const float top=enemy.kind==StrategyCampaign::DarkMarshal ? y-58*zoom : bounds.y;
-    healthBar(renderer, x, top - 3.0f * zoom, zoom, enemy.health, enemy.maxHealth(), barColor);
+    // Attack bounds include empty space. Anchor the gauge just above the head.
+    const float height=enemy.isGolem() ? 58.f : enemy.kind==StrategyCampaign::DarkMarshal ? 52.f :
+                       swimming ? 28.f : 38.f;
+    const float top=std::max(bounds.y,y-height*zoom);
+    atlas.drawHealth(renderer,{x,top-3*zoom},zoom,enemy.health,enemy.maxHealth(),tone);
 }
 
 float SkeletonEncounter::aimHeight(const Fighter& source, TileModel& terrain) const {
@@ -374,13 +375,16 @@ void SkeletonEncounter::renderVineAttacks(SDL_Renderer* renderer, TileModel& ter
     }
 }
 
-void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player& player, float zoom, float ox, float oy) const {
+void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player& player,
+                                            const StrategySprites::Atlas& atlas, float zoom, float ox, float oy) const {
     const auto foot = player.getVisualFootPosition();
     const float x = foot.x * zoom + ox, y = foot.y * zoom + oy;
     if (attackTime>0 && strikeVictim)
         player.renderImpact(renderer,{x,y},{impactFoot.x*zoom+ox,impactFoot.y*zoom+oy},impactHeight,zoom);
-    if (playerHealth < playerMaxHealth)
-        healthBar(renderer, x, CharacterAnimation::heroBounds({x,y},zoom).y-4*zoom, zoom, playerHealth, playerMaxHealth, {120, 218, 153, 255});
+    if (playerHealth < playerMaxHealth) {
+        const float top=CharacterAnimation::heroBounds({x,y-player.getJumpHeight()*zoom},zoom).y;
+        atlas.drawHealth(renderer,{x,top-4*zoom},zoom,playerHealth,playerMaxHealth,StrategySprites::HealthTone::Friendly);
+    }
 }
 
 void SkeletonEncounter::performStrike(TileModel& terrain, Player& player, SDL_FPoint foot) {
@@ -583,23 +587,4 @@ bool SkeletonEncounter::clearPath(TileModel& terrain, SDL_FPoint a, SDL_FPoint b
         if (allowWater ? !terrain.canOccupy(sample) : !dry(terrain,sample)) return false;
     }
     return true;
-}
-
-void SkeletonEncounter::healthBar(SDL_Renderer* renderer, float x, float bottom, float zoom, int health, int max, SDL_Color color) {
-    const float pixel = std::max(1.0f, std::floor(zoom + 0.5f));
-    const SDL_FRect frame{std::round(x - (max * 3 + 1) * pixel), std::round(bottom) - 6 * pixel,
-                          (max * 6 + 2) * pixel, 6 * pixel};
-    SDL_SetRenderDrawColor(renderer, 31, 25, 39, 255);
-    SDL_RenderFillRect(renderer, &frame);
-    for (int i = 0; i < max; ++i) {
-        const bool filled = i < health;
-        SDL_SetRenderDrawColor(renderer, filled ? color.r : 73, filled ? color.g : 47, filled ? color.b : 62, 255);
-        const SDL_FRect bar{frame.x + (2 + i * 6) * pixel, frame.y + pixel, 4 * pixel, 4 * pixel};
-        SDL_RenderFillRect(renderer, &bar);
-        if (filled) {
-            SDL_SetRenderDrawColor(renderer,(color.r+255)/2,(color.g+255)/2,(color.b+255)/2,255);
-            const SDL_FRect highlight{bar.x,bar.y,bar.w,pixel};
-            SDL_RenderFillRect(renderer,&highlight);
-        }
-    }
 }
