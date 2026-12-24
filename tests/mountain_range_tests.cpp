@@ -81,6 +81,22 @@ int main() {
         check(moving > 1000, "Weather moves over the high slopes");
         check(snapshot(view, corner, 0.5f) == after, "Drawing a paused view does not advance the wind");
     }
+    {
+        // A wide river leaves the snowy valley between two distant banks.
+        TileModel winter({}, +[](int, int y) {
+            return y>=119 && y<133 ? Biome::SHALLOW_WATER : Biome::SNOW;
+        });
+        TileRenderer view(renderer, winter);
+        const auto mouth = TileModel::tileToWorld(-0.5f,125.5f);
+        const auto frame = snapshot(view, mouth, 1.0f);
+        int tint = 0;
+        for (int dy = 0; dy < 10; ++dy) for (int dx = 0; dx < 10; ++dx) {
+            const int x = width/2 - 38 + dx, y = height/2 - 21 + dy;
+            const auto* rgba = reinterpret_cast<const Uint8*>(&frame[y*width+x]);
+            tint += rgba[2] - rgba[0];
+        }
+        check(tint > 1000, "A mountain river picks up the colours of its snowy banks beyond the map");
+    }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
     SDL_Quit();

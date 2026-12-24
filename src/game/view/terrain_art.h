@@ -4,7 +4,21 @@
 #include <string_view>
 #include "game/view/water_surface.h"
 
+class TileModel;
+struct Point;
+
 namespace TerrainArt {
+
+struct GroundVertex {
+    float height = -1.0f;
+    SDL_FColor color{};
+    float trail = 0.0f;
+    float rock = 0.0f;
+    SDL_FPoint position{}, water{};
+    float depth = 0.0f;
+};
+
+GroundVertex groundVertex(TileModel& model, int extent, Point corner);
 
 // Incoming sunlight along the two tile axes and down towards the ground.
 inline constexpr float sunX=0.50f, sunY=0.35f, sunZ=0.79f;
