@@ -336,9 +336,22 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
     const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
     if (!swimming || selected) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
-    if (mainHero) heroAnimation.render(renderer,std::round(p.x-32*s),std::round(p.y-58*s),2*s,
-                                       tickRemainder,heroSpeed*tickRemainder);
-    else {
+    const auto attackPoint=[&]() {
+        const auto* enemy=game.find(e.spriteTargetId);
+        auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
+        const float height=enemy? (Campaign::swimming(*enemy) ? 12*s :
+            enemy->id==Campaign::heroId ? CharacterAnimation::torsoHeight*s :
+            spriteAtlas.spriteBounds(enemy->kind,enemy->enemy,target,2*s).h*0.5f):25*s;
+        return std::pair{target,height};
+    };
+    if (mainHero) {
+        heroAnimation.render(renderer,std::round(p.x-32*s),std::round(p.y-58*s),2*s,
+                             tickRemainder,heroSpeed*tickRemainder);
+        if (e.spriteAttack>tickRemainder) {
+            const auto [target,height]=attackPoint();
+            heroAnimation.renderImpact(renderer,p,target,height/s,s,tickRemainder);
+        }
+    } else {
         using StrategySprites::UnitClip;
         StrategySprites::UnitMotion motion{e.spriteHeading};
         const float skillAge=Campaign::abilityCooldown-e.skill+tickRemainder;
@@ -353,11 +366,8 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
             motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
         motion.attackVariant=e.spriteAttackVariant;
         motion.attackSeed=e.spriteAttackCount;
-        if (Campaign::flying(e.kind) && motion.clip==UnitClip::Attack) {
-            const auto* enemy=game.find(e.spriteTargetId);
-            const auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
-            const float height=enemy? (Campaign::swimming(*enemy)?12*s:
-                spriteAtlas.spriteBounds(enemy->kind,enemy->enemy,target,2*s).h*0.5f):25*s;
+        if (motion.clip==UnitClip::Attack) {
+            const auto [target,height]=attackPoint();
             motion.attackTarget=SDL_FPoint{target.x,target.y-height};
         }
         spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},motion);

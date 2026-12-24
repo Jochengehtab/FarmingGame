@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include <array>
+#include <memory>
 #include <optional>
 #include "game/model/village_roster.h"
 #include "engine/view/sprite_sequence.h"
@@ -47,6 +48,7 @@ private:
     FigureAnimations::Texture beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
     ElectricBee beeArt;
+    mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
     SDL_Texture* dragonfly = nullptr;
     float idleClock = 0;
     SDL_Texture* buildingTexture = nullptr;
@@ -58,6 +60,8 @@ private:
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
+    void drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoint anchor, SDL_FPoint origin,
+                  SDL_FPoint contact, float scale, const UnitMotion& motion, bool beam = false) const;
     void drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
                           float scale, SDL_Color tint, const UnitMotion& motion) const;
 };

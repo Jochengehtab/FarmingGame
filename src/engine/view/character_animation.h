@@ -20,6 +20,7 @@ public:
         } else {
             SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
         }
+        petals=FigureAnimations::load(renderer, "assets/roster_petals.png");
         const auto growthPath = getAssetPath("assets/roster_growth.png");
         growthAtlas = IMG_LoadTexture(renderer, growthPath.c_str());
         if (growthAtlas) {
@@ -28,7 +29,7 @@ public:
         } else SDL_Log("Failed to load %s: %s", growthPath.c_str(), SDL_GetError());
     }
 
-    ~CharacterAnimation() { SDL_DestroyTexture(growthAtlas); SDL_DestroyTexture(swimAtlas); SDL_DestroyTexture(atlas); }
+    ~CharacterAnimation() { SDL_DestroyTexture(petals); SDL_DestroyTexture(growthAtlas); SDL_DestroyTexture(swimAtlas); SDL_DestroyTexture(atlas); }
 
     CharacterAnimation(const CharacterAnimation&) = delete;
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
@@ -46,10 +47,13 @@ public:
         }
     }
 
-    static constexpr float heroScale = 1.35f;
+    // The compact flower hero is slightly taller than a guard at the same zoom.
+    static constexpr float heroScale = 0.8f;
+    static constexpr float sourceScale = 0.875f;
+    static constexpr float torsoHeight = 22.0f;
     static SDL_FRect heroBounds(SDL_FPoint foot, float zoom) {
         const float size = heroScale * zoom;
-        return {foot.x-25*size,foot.y-60*size,50*size,64*size};
+        return {foot.x-23*size,foot.y-54*size,46*size,58*size};
     }
 
     // One cycle covers two footsteps, matched to the character's rendered stride.
@@ -155,12 +159,52 @@ public:
         return 4.0f * jumpHeight * t * (1.0f - t);
     }
 
-    void playAttack(bool spin, SDL_FPoint heading = {}) {
-        if (!spin && spinning && attackRemaining > 0.0f) return;
+    // Return the delay to the authored contact frame, including bow flight.
+    float playAttack(bool spin, SDL_FPoint heading = {}) {
+        if (!spin && spinning && attackRemaining > 0.0f) return 0;
         spinning = spin;
         if (!spin) attackVariant=(attackVariant+1)%5;
         attackRemaining = spin ? SpriteSequence::spinDuration : SpriteSequence::slashDuration;
         attackFacing = std::hypot(heading.x, heading.y) > 0.01f ? SpriteSequence::facing(heading) : direction;
+        if (spin) return attackRemaining*0.5f;
+        // The fan reaches a melee target two frames after the petals leave the hand.
+        const auto& clip=attackClip();
+        return attackRemaining*clip.ends[contactFrames[attackVariant]-1]/clip.duration();
+    }
+
+    void renderImpact(SDL_Renderer* renderer, SDL_FPoint foot, SDL_FPoint target, float height, float zoom,
+                      float timeOffset=0) const {
+        if (!petals || spinning || attackVariant<0 || attackRemaining<=timeOffset || isJumping() || swimming) return;
+        const int frame=attackClip().frame(1-(attackRemaining-timeOffset)/SpriteSequence::slashDuration);
+        if (attackVariant<3) {
+            const int age=frame-contactFrames[attackVariant];
+            if (age==0 || age==1) {
+                target.y-=height*zoom;
+                FigureAnimations::drawCell(renderer,petals,8+age,8,64,56,{32,24},target,zoom*0.5f,SDL_FLIP_NONE);
+            }
+            return;
+        }
+        if (attackVariant==4) {
+            if (frame>=17 && frame<38)
+                FigureAnimations::drawCell(renderer,petals,10+frame-17,8,64,56,{32,43},target,zoom,SDL_FLIP_NONE);
+            return;
+        }
+        target.y-=height*zoom;
+        if (frame>=17 && frame<23) {
+            foot.y-=torsoHeight*zoom;
+            const auto flight=[&](float t) {
+                return SDL_FPoint{std::lerp(foot.x,target.x,t),std::lerp(foot.y,target.y,t)-16*zoom*t*(1-t)};
+            };
+            const float t=(frame-16)/7.0f;
+            const auto tail=flight(std::max(0.0f,t-0.42f)), tip=flight(t);
+            SDL_SetRenderDrawColor(renderer,221,122,38,255);
+            FigureAnimations::pixelLine(renderer,tail,tip,4,zoom);
+            SDL_SetRenderDrawColor(renderer,255,252,174,255);
+            FigureAnimations::pixelLine(renderer,tail,tip,2,zoom);
+        } else if (frame>=23 && frame<33) {
+            FigureAnimations::drawCell(renderer,petals,frame-23,8,64,56,{32,24},target,zoom,
+                                       target.x>foot.x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+        }
     }
 
     void update(double dt, float movementX, float movementY, float distanceTravelled) {
@@ -223,7 +267,6 @@ public:
         if (!swimming && waterTransition == WaterTransition::None)
             renderShadow(renderer, foot.x, foot.y, scale * heroScale, height);
         foot.y -= height * scale * 0.5f;
-        constexpr float sourceScale = 0.875f;
         auto facing = direction;
         int frame = 0;
         int crop = 0;
@@ -238,8 +281,8 @@ public:
                 const float visible = depth > 0 ? growthGround - 2*depth : growthHeight;
                 const int slot = SpriteSequence::columns*SpriteSequence::rowsPerUnit
                                  + facing.row*(SpriteSequence::steps+1)+frame;
-                drawGrowth(renderer, slot, facing.flip, foot, scale/2, visible, timeOffset);
-            } else SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, scale, depth);
+                drawGrowth(renderer, slot, facing.flip, foot, scale*heroScale*sourceScale/2, visible, timeOffset);
+            } else SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, scale*heroScale*sourceScale, depth);
             return;
         }
         if (!atlas && !growthAtlas) return;
@@ -304,6 +347,7 @@ private:
     SDL_Texture* atlas = nullptr;
     SDL_Texture* swimAtlas = nullptr;
     SDL_Texture* growthAtlas = nullptr;
+    SDL_Texture* petals = nullptr;
     FigureAnimations::Library gestures;
     int attackVariant = -1;
     float idleGestureTime = 0;
@@ -318,6 +362,12 @@ private:
     bool swimming = false;
     bool facingLeft = false;
     JumpStage jumpStage = JumpStage::Grounded;
+
+    static constexpr std::array contactFrames{8,11,9,23,28};
+    const RosterSprites::Clip& attackClip() const {
+        return attackVariant<3 ? RosterSprites::hero.clips[attackFacing.row*8+5+attackVariant]
+                               : RosterSprites::rose.clips[attackFacing.row*2+attackVariant-3];
+    }
 
     void drawGrowth(SDL_Renderer* renderer, int slot, SDL_FlipMode flip, SDL_FPoint foot,
                     float pixelScale, float visible, float timeOffset) const {
