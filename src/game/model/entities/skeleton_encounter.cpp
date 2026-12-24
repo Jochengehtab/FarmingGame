@@ -93,7 +93,8 @@ void SkeletonEncounter::returnToPost(Fighter& fighter) {
 void SkeletonEncounter::revive(std::size_t fighterIndex) {
     if (fighterIndex >= enemies.size()) return;
     auto& fighter = enemies[fighterIndex];
-    if (fighter.health <= 0 && !fighter.isBuilding()) returnToPost(fighter);
+    if (fighter.health <= 0 && !fighter.isBuilding() && !fighter.isGolem()
+        && fighter.kind != StrategyCampaign::DarkMarshal) returnToPost(fighter);
 }
 
 SDL_FPoint SkeletonEncounter::movementWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint goal, bool allowWater) {

@@ -16,6 +16,7 @@ public:
 
         SDL_FRect stock() const { return {10,10,106*scale,32*scale}; }
         SDL_FRect workshop() const { return {10+110*scale,10,114*scale,32*scale}; }
+        SDL_FRect selection() const { return {10+228*scale,10,71*scale,32*scale}; }
         SDL_FRect village(int i) const { return {10+i*101*scale,10+36*scale,97*scale,28*scale}; }
         SDL_FRect card(int i) const {
             return {10+(i%2)*column,10+70*scale+(i/2)*row,column-3,row-3};
@@ -40,7 +41,7 @@ public:
 
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, std::span<const SkeletonEncounter::Defender> allies,
-                int width, int height) const {
+                std::size_t selected, int width, int height) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -63,6 +64,15 @@ public:
         label({wallet.x+21*ui.scale,wallet.y,wallet.w-21*ui.scale,wallet.h},std::to_string(economy.ore(0))+" ERZ",amber);
         box(ui.workshop(),open?moss:navy,{92,209,161,255});
         label(ui.workshop(),open?"SCHLIESSEN":"KASERNE",paper);
+        const auto count=ui.selection();
+        fill(renderer,count,navy);
+        for (int i=0;i<3;++i) {
+            const float x=count.x+(6+8*i)*ui.scale, y=count.y+(i==1?7:11)*ui.scale;
+            const auto ink=selected ? amber : muted;
+            fill(renderer,{x+ui.scale,y,4*ui.scale,4*ui.scale},ink);
+            fill(renderer,{x,y+5*ui.scale,6*ui.scale,8*ui.scale},ink);
+        }
+        label({count.x+33*ui.scale,count.y,35*ui.scale,count.h},std::to_string(selected),selected?amber:muted);
         constexpr const char* names[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
         constexpr SDL_Color flags[]{{89,215,167,255},{213,129,237,255},{247,140,75,255}};
         for (int i=0;i<3;++i) {
