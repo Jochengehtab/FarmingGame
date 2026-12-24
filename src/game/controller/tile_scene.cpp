@@ -1,5 +1,6 @@
 #include "tile_scene.h"
 #include "scene_factory.h"
+#include <numbers>
 
 std::unique_ptr<Scene> makeTileScene(SDL_Renderer* renderer, SceneManager& scenes, const Selection& selection) {
     return std::make_unique<TileScene>(renderer, scenes, selection);
@@ -22,11 +23,11 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
             sceneManager.setScene(makeWorldScene(renderer, sceneManager));
     });
     player = std::make_unique<Player>(renderer, &tileModel);
-    const auto initial = player->getFootPosition();
-    bool placed = bases.place(tileModel,initial);
-    // A coastal world selection may need a larger continuous stretch of land.
-    for (int tile=32; !placed && tile<TILE_SIZE-32; tile+=16) {
-        for (auto p : {Point{tile,tile},Point{tile,tile/2},Point{tile/2,tile}}) {
+    // The old single-player spawn is at the tip of the map. Leave room for
+    // both rival villages and for the viewport around each hall.
+    bool placed=false;
+    for (int tile=64; !placed && tile<TILE_SIZE-64; tile+=16) {
+        for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
             const auto foot=TileModel::tileToWorld(p.x,p.y);
             if (bases.place(tileModel,foot) && player->setFootPosition(foot)) {
                 placed=true;
@@ -34,6 +35,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
             }
         }
     }
+    if (!placed) placed=bases.place(tileModel,player->getFootPosition());
     if (!placed) {
         SDL_Log("No connected site for the three villages");
         bases={};
@@ -179,7 +181,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen) {
     const auto layout=VillagePanel::layout(w,h);
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
     if (hit(layout.workshop())) { panel.open=!panel.open; return true; }
-    if (hit(layout.stock())) return true;
+    if (hit(layout.stock()) || hit(layout.selection())) return true;
     for (int base=0;base<3;++base) {
         if (hit(layout.village(base))) { focusVillage(base); return true; }
     }
@@ -266,8 +268,18 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
             skeleton.setTarget(enemy);
             heroDestination=destination;
         } else {
-            allyOrders[i-1].enemy=enemy;
-            allyOrders[i-1].destination=destination;
+            auto& order=allyOrders[i-1];
+            order.enemy=enemy;
+            order.destination=destination;
+            order.approachOffset={};
+            if (enemy && count>1) {
+                // Spread a squad around the target, keeping ranged fliers in the outer ring.
+                const auto& foe=skeleton.fighters()[*enemy];
+                const float angle=2*std::numbers::pi_v<float>*slot/count;
+                const float radius=StrategyCampaign::flying(bases.allies[i-1].kind) ? 70.0f : SkeletonEncounter::strikeRange-4;
+                const float height=foe.isBuilding() ? TileModel::structureHalfHeight : 0;
+                order.approachOffset={(radius+foe.buildingHalfWidth)*std::cos(angle),(radius+height)*std::sin(angle)};
+            }
         }
         ++slot;
     }
@@ -313,7 +325,13 @@ void TileScene::updateAllies(float elapsed) {
                     order.cooldown = flying ? 0.95f : 0.65f;
                 }
             } else {
-                next = skeleton.approach(index,ally.position,tileModel,true);
+                const auto offset=order.approachOffset;
+                const auto target=skeleton.fighters()[index].position;
+                const SDL_FPoint flank{target.x+offset.x,target.y+offset.y};
+                if ((offset.x || offset.y) && tileModel.canOccupy(flank)
+                    && skeleton.canStrike(index,flank,tileModel,reach,flying))
+                    next=SkeletonEncounter::movementWaypoint(tileModel,ally.position,flank,true);
+                else next=skeleton.approach(index,ally.position,tileModel,true);
             }
         } else if (order.destination) {
             next = SkeletonEncounter::movementWaypoint(tileModel,ally.position,*order.destination,true);
@@ -327,7 +345,25 @@ void TileScene::updateAllies(float elapsed) {
             order.motion.attackVariant = order.attackVariant;
         } else if (gap > 0.01f) {
             const float fraction = std::min(1.0f,elapsed*(wasSwimming ? 41.0f : 74.0f)/gap);
-            const SDL_FPoint step{ally.position.x+dx*fraction,ally.position.y+dy*fraction};
+            SDL_FPoint step{ally.position.x+dx*fraction,ally.position.y+dy*fraction};
+            // Steer sideways around nearby squad mates. Never force a blocked
+            // sidestep or push a stationary unit out of reach of its target.
+            if (gap>12.0f) {
+                const SDL_FPoint side{-dy/gap,dx/gap};
+                float drift=0;
+                const auto avoid=[&](SDL_FPoint other) {
+                    const float x=step.x-other.x, y=step.y-other.y;
+                    const float separation=std::hypot(x,y);
+                    if (separation>=36 || x*dx+y*dy>0) return;
+                    drift+=std::copysign(1-separation/36,x*side.x+y*side.y);
+                };
+                avoid(player->getFootPosition());
+                for (std::size_t j=0;j<defenders.size();++j)
+                    if (j!=i && defenders[j].health>0) avoid(defenders[j].position);
+                drift=std::clamp(drift,-1.0f,1.0f)*gap*fraction;
+                const SDL_FPoint spaced{step.x+side.x*drift,step.y+side.y*drift};
+                if (tileModel.canOccupy(spaced)) step=spaced;
+            }
             if (!tileModel.canOccupy(step)) {
                 order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;
                 order.destination.reset();
@@ -363,6 +399,8 @@ void TileScene::update(const double dt) {
     player->handleJoystick(joyX, joyY);
 #endif
 
+    // An order sent from a distant village should not snap the camera home.
+    if (player->hasMoveInput()) freeCam=false;
     if (player->hasMoveInput() || player->isJumping()) {
         skeleton.cancelTarget();
         heroDestination.reset();
@@ -387,11 +425,6 @@ void TileScene::update(const double dt) {
     // If dragging or pinching is active, unlock the camera follow constraints
     if (mouse.isDragging() || mouse.isPinching()) {
         freeCam = true;
-    }
-
-    // Re-lock camera back onto player as soon as player inputs movement
-    if (player->isMoving()) {
-        freeCam = false;
     }
 
     // Only enforce border constraints if we are not in manual Free Cam mode
@@ -605,6 +638,6 @@ void TileScene::render(const double fps) {
             SDL_RenderRect(renderer,&area);
         }
         ui.render(fps);
-        if (!bases.buildings.empty()) panel.render(renderer,campArt,supplies,defenders,winW,winH);
+        if (!bases.buildings.empty()) panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH);
     }
 }
