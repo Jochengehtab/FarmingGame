@@ -6,17 +6,20 @@
 #include <vector>
 #include "engine/view/camera.h"
 #include "engine/view/figure_animations.h"
-#include "game/model/tile_model.h"
+#include "game/model/mine_route.h"
+#include "game/view/tile_renderer.h"
 #include "game/model/village_economy.h"
 
 // Both the sleepers and the cart follow the same projected centerline.
-// Sample at half-pixel intervals and bake the permanent track once per village.
+// Sample every half pixel, revealing one sleeper at a time during construction.
 class MineRail {
     struct Sample {
         SDL_FPoint point;
         float depth;
     };
+    MineRoute route;
     std::vector<Sample> path;
+    int baked=-1;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> track{nullptr,SDL_DestroyTexture};
     SDL_FPoint origin{};
 
@@ -27,15 +30,10 @@ class MineRail {
         return {(b.x-a.x)/length,(b.y-a.y)/length};
     }
 
-    void bake(SDL_Renderer* renderer) {
-        const auto [left,right]=std::minmax_element(path.begin(),path.end(),
-            [](auto a,auto b){return a.point.x<b.point.x;});
-        const auto [top,bottom]=std::minmax_element(path.begin(),path.end(),
-            [](auto a,auto b){return a.point.y<b.point.y;});
-        origin={std::floor(left->point.x)-10,std::floor(top->point.y)-10};
-        auto* surface=SDL_CreateSurface(static_cast<int>(right->point.x-origin.x)+11,
-                                        static_cast<int>(bottom->point.y-origin.y)+11,SDL_PIXELFORMAT_RGBA32);
+    void bake(int length) {
+        auto* surface=SDL_CreateSurface(track->w,track->h,SDL_PIXELFORMAT_RGBA32);
         if (!surface) return;
+        SDL_ClearSurface(surface,0,0,0,0);
         const auto dab=[&](int i,float side,int size,Uint32 color,int lift=0) {
             const auto p=path[i].point, dir=tangent(i);
             const SDL_Rect rect{static_cast<int>(std::round(p.x-origin.x-side*dir.y))-size/2,
@@ -49,7 +47,6 @@ class MineRail {
         const auto grain=SDL_MapSurfaceRGB(surface,198,142,83);
         const auto iron=SDL_MapSurfaceRGB(surface,37,43,56);
         const auto steel=SDL_MapSurfaceRGB(surface,170,174,175);
-        const int length=static_cast<int>(path.size());
         for (int i=0;i<length;++i) dab(i,0,11,shade);
         for (int i=0;i<length;++i) dab(i,0,7,ballast);
         for (int i=6;i<length;i+=20) {
@@ -61,26 +58,18 @@ class MineRail {
             for (int i=0;i<length;++i) dab(i,side,3,iron);
             for (int i=0;i<length;++i) dab(i,side,1,steel);
         }
-        track.reset(SDL_CreateTextureFromSurface(renderer,surface));
+        if (SDL_UpdateTexture(track.get(),nullptr,surface->pixels,surface->pitch)) baked=length;
         SDL_DestroySurface(surface);
-        if (track) SDL_SetTextureScaleMode(track.get(),SDL_SCALEMODE_NEAREST);
     }
 
 public:
-    SDL_FRect build(SDL_Renderer* renderer, TileModel& terrain, SDL_FPoint mine, SDL_FPoint barracks) {
-        // The mine has a short left-facing spur. Round the tower on its near side
-        // inside the dry apron reserved by IsoBases and end under the barracks door.
-        constexpr SDL_FPoint route[]{
-            {-8,-4},{-11,-1},{-12,2},{-11,6},{-7,9},{-3,10},{12,10},{22,14},{32,21},
-            {65,50},{76,58},{86,63},{96,65},{106,63},{116,58},{127,50},
-            {160,21},{170,14},{177,11},{185,10},{190,8},{192,4},{192,-5}
-        };
+    bool build(SDL_Renderer* renderer, TileModel& terrain, MineRoute planned) {
+        if (planned.points.empty()) return false;
+        route=std::move(planned);
         path.clear();
+        baked=-1;
         Sample prev{};
-        for (auto offset : route) {
-            const float t=offset.x/route[std::size(route)-1].x;
-            const float x=std::lerp(mine.x,barracks.x,t);
-            const float y=std::lerp(mine.y,barracks.y,t)+offset.y;
+        for (auto [x,y] : route.points) {
             const Sample next{{x,y-terrain.getElevationAtWorld(x,y)},y};
             if (path.empty()) path.push_back(next);
             else {
@@ -94,17 +83,58 @@ public:
             }
             prev=next;
         }
-        bake(renderer);
-        if (!track) return {};
-        return {origin.x,origin.y,static_cast<float>(track->w),static_cast<float>(track->h)};
+        const auto [left,right]=std::minmax_element(path.begin(),path.end(),
+            [](auto a,auto b){return a.point.x<b.point.x;});
+        const auto [top,bottom]=std::minmax_element(path.begin(),path.end(),
+            [](auto a,auto b){return a.point.y<b.point.y;});
+        origin={std::floor(left->point.x)-10,std::floor(top->point.y)-10};
+        track.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,
+                                        static_cast<int>(right->point.x-origin.x)+11,
+                                        static_cast<int>(bottom->point.y-origin.y)+11));
+        if (!track) return false;
+        SDL_SetTextureBlendMode(track.get(),SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(track.get(),SDL_SCALEMODE_NEAREST);
+        return true;
     }
 
-    void drawTrack(SDL_Renderer* renderer, const Camera& camera) const {
-        if (!track) return;
+    bool crosses(const IsoBases::Placement& site) const { return route.crosses(site); }
+
+    void clearGround(TileRenderer& ground) const {
+        // Keep trees in the bends. Reserve only the narrow track corridor.
+        for (std::size_t i=0;i<path.size();i+=40) {
+            const auto p=path[i].point;
+            ground.reserveGround({p.x-18,p.y-18,36,36});
+        }
+    }
+
+    void drawTrack(SDL_Renderer* renderer, const Camera& camera, float progress) {
+        if (!track || progress<=0) return;
+        const int total=static_cast<int>(path.size());
+        const int laid=progress>=1 ? total : static_cast<int>(total*progress)/20*20;
+        if (laid!=baked) bake(laid);
         const SDL_FRect dst{std::round(origin.x*camera.zoom+camera.offsetX),
                             std::round(origin.y*camera.zoom+camera.offsetY),
                             track->w*camera.zoom,track->h*camera.zoom};
         SDL_RenderTexture(renderer,track.get(),nullptr,&dst);
+        if (laid==total) return;
+
+        // A sleeper drops onto the surveyed line. A small spray of sparks
+        // follows the active railhead as each new length locks into place.
+        const float phase=(total*progress-laid)/20;
+        const int tip=std::min(laid+6,total-1);
+        const auto p=path[tip].point, dir=tangent(tip);
+        const auto dab=[&](float x,float y,float size,SDL_Color color) {
+            const float s=std::max(1.f,std::round(camera.zoom*size));
+            const SDL_FRect r{std::round((p.x+x)*camera.zoom+camera.offsetX-s/2),
+                              std::round((p.y+y)*camera.zoom+camera.offsetY-s/2),s,s};
+            SDL_SetRenderDrawColor(renderer,color.r,color.g,color.b,255);
+            SDL_RenderFillRect(renderer,&r);
+        };
+        const float drop=10*(1-phase)*(1-phase);
+        for (int i=-7;i<=7;++i) dab(-i*dir.y,i*dir.x-drop,4,{69,43,33});
+        for (int i=-7;i<=7;++i) dab(-i*dir.y,i*dir.x-drop-1,2,{237,175,84});
+        for (int i=-2;i<=2;++i)
+            dab(i*(2+5*phase),-4-(9+i%2*4)*4*phase*(1-phase),2,{255,235,151});
     }
 
     struct CartPose {
@@ -126,11 +156,13 @@ public:
         if (path.size()<=2*stop) return {};
         const int i=stop+static_cast<int>(std::round(cart.position*(static_cast<int>(path.size())-1-2*stop)));
         const auto dir=tangent(i);
-        const int slope=std::min(4,static_cast<int>(std::round(6*std::abs(dir.y))));
+        const bool endOn=std::abs(dir.x)<0.45f;
+        const int slope=endOn ? 5 : std::min(4,static_cast<int>(std::round(6*std::abs(dir.y))));
         const int load=static_cast<int>(std::round(3*cart.load));
-        const bool flip=dir.y<0 && slope>0;
+        const bool flip=!endOn && (dir.x<0 ? dir.y>0 : dir.y<0) && slope>0;
         const int wheel=(i/9)%4;
-        return {path[i].point,path[i].depth,(4*slope+load)*4+(flip ? (4-wheel)%4 : wheel),
+        const bool backwards=endOn ? dir.y<0 : dir.x<0;
+        return {path[i].point,path[i].depth,(4*slope+load)*4+(flip!=backwards ? (4-wheel)%4 : wheel),
                 flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE};
     }
 };

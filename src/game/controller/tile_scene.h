@@ -1,5 +1,6 @@
 #pragma once
 #include <bitset>
+#include <string>
 #include <string_view>
 #include "scene.h"
 #include "scene_manager.h"
@@ -49,7 +50,7 @@ private:
     VillageSupplies supplies;
     VillagePanel panel;
     std::array<SDL_FPoint,3> houses{}, barracks{};
-    std::array<MineRail,3> rails;
+    std::vector<MineRail> rails;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> mineCart{nullptr,SDL_DestroyTexture};
 
     struct UnitOrder {
@@ -61,8 +62,21 @@ private:
         AllyAttack attack;
     };
 
-    void handleWorldClick(SDL_FPoint screen, bool forceOrder = false, bool additive = false);
-    bool handleVillageClick(SDL_FPoint screen);
+    struct Proposal {
+        IsoBases::Placement site;
+        MineRoute route;
+        std::string problem;
+    };
+    std::optional<Proposal> proposal;
+    SDL_FPoint heroSpawn{};
+    bool survey(SDL_FPoint screen);
+    std::string buildNotice() const;
+    void buildAtSurvey();
+    void drawSurvey(const std::string& notice);
+    void registerBuilding(const IsoBases::Placement& building);
+    enum class Click { Mouse, Touch, Order };
+    void handleWorldClick(SDL_FPoint screen, Click click, bool additive = false);
+    bool handleVillageClick(SDL_FPoint screen, bool touch);
     void focusVillage(int base);
     void selectGroup(SDL_FRect area, bool additive);
     void orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point);

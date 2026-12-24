@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include "engine/ui/text.h"
 #include "game/model/village_supplies.h"
@@ -7,12 +8,36 @@
 
 class VillagePanel {
 public:
-    bool open=false;
+    using C=StrategyCampaign;
+    static constexpr std::array choices{C::Mine,C::Tower};
+    bool open=false, building=false, touchPreview=false;
+    std::optional<C::Kind> placement;
+
+    void close() {
+        open=building=touchPreview=false;
+        placement.reset();
+    }
+
+    bool buildingActive() const { return building || placement.has_value(); }
 
     struct Layout {
         float scale;
         float column;
         float row;
+        bool narrow;
+
+        SDL_FRect build() const {
+            if (narrow) return {10,10+68*scale,299*scale,28*scale};
+            return {10+303*scale,10,90*scale,32*scale};
+        }
+        SDL_FRect option(int i) const {
+            auto r=card(i);
+            if (narrow) r.y+=32*scale;
+            return r;
+        }
+        SDL_FRect message() const {
+            return {10,option(0).y,299*scale,28*scale};
+        }
 
         SDL_FRect stock() const { return {10,10,106*scale,32*scale}; }
         SDL_FRect workshop() const { return {10+110*scale,10,114*scale,32*scale}; }
@@ -26,7 +51,8 @@ public:
     static Layout layout(int width, int height) {
         const float scale=std::clamp(std::min(width/640.0f,height/460.0f),1.0f,2.0f);
         constexpr float rows=static_cast<float>((VillageRoster::home.size()+1)/2);
-        return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/rows,62*scale)};
+        return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/rows,62*scale),
+                width<20+393*scale};
     }
 
     static void ore(SDL_Renderer* renderer, float x, float y, float s) {
@@ -42,7 +68,7 @@ public:
 
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, std::span<const SkeletonEncounter::Defender> allies,
-                std::size_t selected, int width, int height) const {
+                std::size_t selected, int width, int height, const std::string& notice = {}) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -65,6 +91,10 @@ public:
         label({wallet.x+21*ui.scale,wallet.y,wallet.w-21*ui.scale,wallet.h},std::to_string(economy.ore(0))+" ERZ",amber);
         box(ui.workshop(),open?moss:navy,{92,209,161,255});
         label(ui.workshop(),open?"SCHLIESSEN":"KASERNE",paper);
+        if (!open || !ui.narrow) {
+            box(ui.build(),buildingActive()?moss:navy,amber);
+            label(ui.build(),buildingActive()?"ABBRUCH":"BAUEN",paper);
+        }
         const auto count=ui.selection();
         fill(renderer,count,navy);
         for (int i=0;i<3;++i) {
@@ -79,6 +109,32 @@ public:
         for (int i=0;i<3;++i) {
             box(ui.village(i),navy,flags[i]);
             label(ui.village(i),names[i],supplies.buildings()[i].hall?paper:muted);
+        }
+        if (building) {
+            for (std::size_t i=0;i<choices.size();++i) {
+                const auto kind=choices[i];
+                const auto card=ui.option(static_cast<int>(i));
+                const int price=C::buildPrice(kind);
+                const bool ready=economy.ore(0)>=price;
+                box(card,ready?moss:navy,ready?amber:muted);
+                C::Entity sprite;
+                sprite.kind=kind;
+                const auto bounds=atlas.spriteBounds(kind,false,{0,0},1);
+                const float size=(card.h-10)/std::max(bounds.w,bounds.h);
+                atlas.draw(renderer,sprite,{card.x+card.h/2,card.y+card.h-6},size);
+                text.setColor(paper);
+                text.drawText(card.x+card.h,card.y+card.h*.20f,kind==C::Mine?"MINE":"TURM",false);
+                text.setColor(ready?amber:SDL_Color{255,163,126,255});
+                text.drawText(card.x+card.h,card.y+card.h*.56f,std::to_string(price)+" ERZ",false);
+            }
+        }
+        if (placement) {
+            const bool mine=*placement==C::Mine;
+            box(ui.message(),navy,notice.empty()?flags[0]:flags[2]);
+            const auto price=std::to_string(C::buildPrice(*placement));
+            const auto action=touchPreview?" ERZ   NOCHMAL TIPPEN":" ERZ   PLATZ WAEHLEN";
+            label(ui.message(),notice.empty()?(mine?"MINE ":"TURM ")+price+action:notice,
+                  notice.empty()?paper:amber);
         }
         if (!open) return;
         for (std::size_t i=0;i<allies.size();++i) {
