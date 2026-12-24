@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 #include "game/view/water_surface.h"
@@ -132,8 +133,11 @@ private:
         return true;
     }
 
-    std::vector<TerrainArt::GroundVertex> lightingCache;
-    int lightingX = 0, lightingY = 0, lightingWidth = 0, lightingHeight = 0;
+    // The light at a corner depends only on the world. Keep visited chunks
+    // across camera moves and zoom levels, including the last row of vertices.
+    static constexpr int lightColumns = TILE_SIZE / TILE_CHUNK_SIZE + 1;
+    using LightChunk = std::array<TerrainArt::GroundVertex, TILE_CHUNK_SIZE * TILE_CHUNK_SIZE>;
+    std::array<std::unique_ptr<LightChunk>, lightColumns * lightColumns> lighting{};
     SDL_Texture* batchTexture = nullptr;
     std::vector<SDL_Vertex> batchVertices;
     std::vector<int> batchIndices;

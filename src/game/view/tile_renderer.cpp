@@ -67,7 +67,9 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
 }
 
 const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
-    auto& cached = lightingCache[(corner.y-lightingY) * lightingWidth + corner.x-lightingX];
+    auto& chunk = lighting[(corner.y / TILE_CHUNK_SIZE) * lightColumns + corner.x / TILE_CHUNK_SIZE];
+    if (!chunk) chunk = std::make_unique<LightChunk>();
+    auto& cached = (*chunk)[(corner.y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + corner.x % TILE_CHUNK_SIZE];
     if (cached.height < 0.0f) cached = TerrainArt::groundVertex(model, extent, corner);
     return cached;
 }
@@ -103,17 +105,6 @@ void TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
     maxY = std::min(maxY + 1, extent - 1);
 
     if (minX > maxX || minY > maxY) return;
-
-    if (minX < lightingX || maxX + 1 >= lightingX + lightingWidth
-        || minY < lightingY || maxY + 1 >= lightingY + lightingHeight) {
-        // Cache static lighting for the current viewport and nearby terrain.
-        constexpr int margin = TILE_CHUNK_SIZE;
-        lightingX = std::max(0,minX-margin);
-        lightingY = std::max(0,minY-margin);
-        lightingWidth = std::min(extent,maxX+1+margin) - lightingX + 1;
-        lightingHeight = std::min(extent,maxY+1+margin) - lightingY + 1;
-        lightingCache.assign(static_cast<std::size_t>(lightingWidth) * lightingHeight, {});
-    }
 
     // Untextured shores and distant ground must write opaque pixels even if
     // the previous scene left the renderer in additive blending mode.
