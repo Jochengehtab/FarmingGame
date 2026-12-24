@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "game/view/water_surface.h"
+#include "game/view/visible_texture.h"
 
 #include "game/model/world_model.h"
 #include "engine/utils/helper.h"
@@ -63,8 +64,8 @@ public:
             renderOcean(zoom, dst, screen);
 
         if (!SDL_HasRectIntersectionFloat(&screen, &dst)) return;
-        drawVisible(texture, dst, screen);
-        if (waterTexture) drawVisible(waterTexture, dst, screen);
+        drawVisible(renderer, texture, dst, screen);
+        if (waterTexture) drawVisible(renderer, waterTexture, dst, screen);
 
         renderSelection(zoom, offX, offY);
     }
@@ -243,22 +244,6 @@ private:
         SDL_SetTextureScaleMode(shore, SDL_SCALEMODE_NEAREST);
     }
 
-    // Clip to whole source texels before scaling. At max zoom a single
-    // offshore tile would otherwise be over 25,000 pixels across.
-    void drawVisible(SDL_Texture* layer, const SDL_FRect& dst, const SDL_FRect& screen) const {
-        SDL_FRect visible;
-        if (!SDL_GetRectIntersectionFloat(&dst, &screen, &visible)) return;
-        const float dx = dst.w / layer->w, dy = dst.h / layer->h;
-        const float left = std::floor((visible.x - dst.x) / dx);
-        const float top = std::floor((visible.y - dst.y) / dy);
-        const float right = std::ceil((visible.x + visible.w - dst.x) / dx);
-        const float bottom = std::ceil((visible.y + visible.h - dst.y) / dy);
-        const SDL_FRect src{left, top, right - left, bottom - top};
-        const float x = std::round(dst.x + dx * left), y = std::round(dst.y + dy * top);
-        const SDL_FRect cropped{x, y, std::round(dst.x + dx * right) - x, std::round(dst.y + dy * bottom) - y};
-        SDL_RenderTexture(renderer, layer, &src, &cropped);
-    }
-
     void refreshOcean() {
         void* pixels = nullptr;
         int pitch = 0;
@@ -303,12 +288,12 @@ private:
         for (float y = startY; y < screen.h; y += span) for (float x = startX; x < screen.w; x += span) {
             const SDL_FRect tile{std::round(x), std::round(y),
                                  std::round(x + span) - std::round(x), std::round(y + span) - std::round(y)};
-            drawVisible(ocean, tile, screen);
+            drawVisible(renderer, ocean, tile, screen);
         }
         if (shore) {
             const float edge = shelf * PIXEL_SIZE * zoom;
             const SDL_FRect dst{map.x - edge, map.y - edge, map.w + 2 * edge, map.h + 2 * edge};
-            drawVisible(shore, dst, screen);
+            drawVisible(renderer, shore, dst, screen);
         }
     }
 

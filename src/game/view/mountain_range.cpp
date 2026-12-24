@@ -1,8 +1,11 @@
 #include "mountain_range.h"
 #include "game/model/tile_model.h"
 #include "game/view/terrain_art.h"
+#include "game/view/visible_texture.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <mutex>
 #include <unordered_map>
 #include <vector>
 
@@ -56,6 +59,7 @@ struct Range {
     int extent;
     float phaseX, phaseY;
     mutable std::unordered_map<int,RGB> colors;
+    mutable std::mutex terrain;
 
     // Project the same shaded terrain along the foot of the mountains. Several
     // height samples share a tile corner, including across patch boundaries.
@@ -107,6 +111,8 @@ struct Range {
         Biome edge=Biome::GRASS;
         RGB ground{};
         if (shoulder<1) {
+            // Only the foothills touch the model's lazy chunk and colour caches.
+            const std::lock_guard lock(terrain);
             auto tile=TileModel::worldToTile(x,y);
             tile.x=std::clamp(tile.x,-0.5f,extent-0.5f);
             tile.y=std::clamp(tile.y,-0.5f,extent-0.5f);
@@ -163,7 +169,6 @@ struct HeightField {
     }
 
     Sample at(int x, int y) const {
-        if (stride==1) return samples[(y+1)*columns+x+1];
         x+=stride;
         y+=stride;
         const auto* cell=&samples[(y/stride)*columns+x/stride];
@@ -242,10 +247,9 @@ void treeLine(Picture& pixels, const Depth& depth, const Range& range, int left,
 // Scan elevated rows from front to back. Only paint newly exposed pixels in
 // each column. Adjacent patches sample the same lattice, including the halo
 // needed for the light normals and peaks whose bases lie below the patch.
-SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int top, int step,
-                       std::array<SDL_FPoint,4>& peaks) {
+void landscape(Picture& pixels, const Range& range, int left, int top, int step,
+               std::array<SDL_FPoint,4>& peaks) {
     std::array<float,4> highest{};
-    Picture pixels{};
     Depth depth{};
     const HeightField field(range,left,top,step);
     std::array<int,size> horizon;
@@ -286,7 +290,6 @@ SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int
         }
     }
     treeLine(pixels,depth,range,left,top,step);
-    return upload(renderer,pixels.data(),size,size);
 }
 
 // The cloud layers share a periodic noise field. Composite the two wind speeds
@@ -387,9 +390,34 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int span=size*step;
     const auto key=model.terrainSeed();
     const auto seed=WaterSprites::hashCell(static_cast<int>(key),static_cast<int>(key>>32));
-    const Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191),{}};
+    const Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191),{},{}};
     const View view{extent,width,height,zoom,ox,oy};
     ++frame;
+
+    // Bake only missing patches. The caller also drains the queue, so no
+    // worker is required on a single-core device or if thread creation fails.
+    struct Job {
+        Patch* patch;
+        int left, top;
+        std::unique_ptr<Picture> pixels;
+    };
+    struct Batch {
+        const Range& range;
+        int step;
+        std::vector<Job> jobs;
+        std::atomic_size_t next{0};
+
+        static int SDLCALL bake(void* data) {
+            auto& batch=*static_cast<Batch*>(data);
+            for (;;) {
+                const auto i=batch.next.fetch_add(1,std::memory_order_relaxed);
+                if (i>=batch.jobs.size()) return 0;
+                auto& job=batch.jobs[i];
+                job.pixels=std::make_unique<Picture>();
+                landscape(*job.pixels,batch.range,job.left,job.top,batch.step,job.patch->peaks);
+            }
+        }
+    } batch{range,step,{}};
     // Include upwind ridges just outside the image while their snow is visible.
     const float margin=zoom>.35f ? zoom : 0;
     const int left=static_cast<int>(std::floor((-ox-110*margin)/(span*zoom)));
@@ -399,12 +427,28 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
             if (!outside(float(x*span),float(y*span),float(span),float(span))) continue;
             auto& patch=patches[{x,y,step}];
             patch.used=frame;
-            if (!patch.relief) patch.relief.reset(landscape(renderer,range,x*span,y*span,step,patch.peaks));
-            if (!patch.relief) continue;
-            const float sx=std::round(x*span*zoom+ox), sy=std::round(y*span*zoom+oy);
-            const SDL_FRect dst{sx,sy,std::round((x+1)*span*zoom+ox)-sx,std::round((y+1)*span*zoom+oy)-sy};
-            SDL_RenderTexture(renderer,patch.relief.get(),nullptr,&dst);
+            if (!patch.relief) batch.jobs.push_back({&patch,x*span,y*span,{}});
         }
+    }
+    if (!batch.jobs.empty()) {
+        std::array<SDL_Thread*,3> workers{};
+        const int threads=std::min(SDL_GetNumLogicalCPUCores(),static_cast<int>(batch.jobs.size()));
+        for (int i=0;i<threads-1 && i<static_cast<int>(workers.size());++i)
+            workers[i]=SDL_CreateThread(Batch::bake,"ridge",&batch);
+        Batch::bake(&batch);
+        for (auto* worker : workers) if (worker) SDL_WaitThread(worker,nullptr);
+        // Texture creation and every renderer call stay on the main thread.
+        for (auto& job : batch.jobs)
+            job.patch->relief.reset(upload(renderer,job.pixels->data(),size,size));
+    }
+    for (const auto& [coords,patch] : patches) {
+        if (patch.used!=frame || !patch.relief) continue;
+        const int x=coords[0], y=coords[1];
+        const float sx=std::round(x*span*zoom+ox), sy=std::round(y*span*zoom+oy);
+        const SDL_FRect dst{sx,sy,std::round((x+1)*span*zoom+ox)-sx,std::round((y+1)*span*zoom+oy)-sy};
+        if (dst.w>width || dst.h>height)
+            drawVisible(renderer,patch.relief.get(),dst,{0,0,float(width),float(height)});
+        else SDL_RenderTexture(renderer,patch.relief.get(),nullptr,&dst);
     }
     const int scale=std::max(3,static_cast<int>(zoom*3));
     // The slow wind advances less than one noise sample per tick. Reuse an
@@ -444,6 +488,12 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
             if (patch.used==frame) view.spindrift(renderer,patch.peaks,seconds);
         SDL_SetRenderDrawBlendMode(renderer,previous);
     }
-    if (patches.size()>96)
-        std::erase_if(patches,[&](const auto& entry){return entry.second.used!=frame;});
+    constexpr std::size_t budget=128;
+    if (patches.size()>budget) {
+        std::vector<Uint64> ages;
+        for (const auto& [coords,patch] : patches) ages.push_back(patch.used);
+        const auto cutoff=ages.end()-budget-1;
+        std::nth_element(ages.begin(),cutoff,ages.end());
+        std::erase_if(patches,[&](const auto& entry){return entry.second.used<=*cutoff && entry.second.used!=frame;});
+    }
 }
