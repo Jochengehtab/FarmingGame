@@ -4,6 +4,7 @@
 #include <string>
 #include "engine/ui/text.h"
 #include "game/model/village_supplies.h"
+#include "game/model/village_upgrades.h"
 #include "game/view/strategy_atlas.h"
 
 class VillagePanel {
@@ -13,11 +14,13 @@ public:
     bool open=false, building=false, touchPreview=false, trading=false;
     int following=-1;
     std::optional<C::Kind> placement;
+    std::optional<VillageUpgrades::Target> upgrading;
 
     void close() {
         open=building=touchPreview=trading=false;
         following=-1;
         placement.reset();
+        upgrading.reset();
     }
 
     bool buildingActive() const { return building || placement.has_value(); }
@@ -30,12 +33,16 @@ public:
         float tradeScale;
 
         SDL_FRect build() const {
-            if (narrow) return {10,10+68*scale,148*scale,28*scale};
+            if (narrow) return {10,10+68*scale,97*scale,28*scale};
             return {10+303*scale,10,90*scale,32*scale};
         }
         SDL_FRect trade() const {
-            if (narrow) return {10+151*scale,10+68*scale,148*scale,28*scale};
+            if (narrow) return {10+101*scale,10+68*scale,97*scale,28*scale};
             return {10+303*scale,10+36*scale,90*scale,28*scale};
+        }
+        SDL_FRect levels() const {
+            if (narrow) return {10+202*scale,10+68*scale,97*scale,28*scale};
+            return {10+397*scale,10,86*scale,64*scale};
         }
         SDL_FRect ledger(float y, float h) const {
             return {10,option(0).y+y*tradeScale,299*tradeScale,h*tradeScale};
@@ -56,8 +63,9 @@ public:
         }
 
         bool overControls(SDL_FPoint p) const {
-            const auto bar=message(), button=build(), market=trade();
+            const auto bar=message(), button=build(), market=trade(), ranks=levels();
             return SDL_PointInRectFloat(&p,&button) || SDL_PointInRectFloat(&p,&market) ||
+                   SDL_PointInRectFloat(&p,&ranks) ||
                    (p.x>=bar.x && p.x<=bar.x+bar.w && p.y>=10 && p.y<=bar.y+bar.h);
         }
 
@@ -73,7 +81,7 @@ public:
     static Layout layout(int width, int height) {
         const float scale=std::clamp(std::min(width/640.0f,height/460.0f),1.0f,2.0f);
         constexpr float rows=static_cast<float>((VillageRoster::home.size()+1)/2);
-        const bool narrow=width<20+393*scale;
+        const bool narrow=width<20+483*scale;
         return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/rows,62*scale),
                 narrow,std::clamp((height-18-(narrow?102:70)*scale)/225,0.65f,scale)};
     }
@@ -124,6 +132,18 @@ public:
             const auto tab=ui.trade();
             box(tab,trading?moss:navy,ready?amber:SDL_Color{100,185,223,255});
             label(tab,trading?"ZURUECK":"HANDEL "+std::to_string(trade.level())+(ready?"+":""),ready?amber:paper);
+            auto levels=ui.levels();
+            box(levels,upgrading?moss:navy,amber);
+            if (!ui.narrow) {
+                const float s=ui.scale, x=levels.x+levels.w/2;
+                for (int i=-3;i<=3;++i) {
+                    const float y=levels.y+(8+std::abs(i)*2)*s;
+                    for (int offset : {0,8}) fill(renderer,{x+(i*3-1.5f)*s,y+offset*s,3*s,5*s},amber);
+                }
+                levels.y+=28*s;
+                levels.h-=28*s;
+            }
+            label(levels,upgrading?"ZURUECK":"AUSBAU",amber);
         }
         const auto count=ui.selection();
         fill(renderer,count,navy);

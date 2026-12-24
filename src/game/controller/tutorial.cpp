@@ -26,7 +26,7 @@ constexpr Lesson lessons[]{
     {"Der Weg des Erzes", "Die Lore bringt Erz von der Mine zur Kaserne.",
      "Bei jeder Ankunft steigt dein Vorrat."},
     {"Verluste ersetzen", "In der KASERNE kannst du gefallene Truppen mit Erz ersetzen.",
-     "Dafuer muessen Rathaus und Kaserne stehen."},
+     "Unter AUSBAU steigen Truppen, Gebaeude und Haendler bis Stufe 3 auf."},
     {"Minen und Wachtuerme", "Waehle unter BAUEN eine Mine oder einen Turm. Suche einen freien Platz.",
      "Schienen entstehen von selbst. Tuerme feuern automatisch."},
     {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",

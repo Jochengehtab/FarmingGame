@@ -2,12 +2,14 @@
 #include <SDL3_image/SDL_image.h>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <set>
 #include <vector>
 #include "engine/view/character_animation.h"
 #include "game/controller/tile_scene.h"
 #include "game/model/village_supplies.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/upgrade_menu.h"
 
 uint32_t g_tilesRendered=0;
 uint32_t g_glyphRectsDrawn=0;
@@ -592,6 +594,79 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
             "Closing the village twice leaves a single economic save");
 }
 
+static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
+    using U=VillageUpgrades;
+    SceneManager scenes;
+    scenes.villageDirectory=std::filesystem::temp_directory_path()/("levels-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate upgrade tests from player saves");
+    const auto file=scenes.villageDirectory/"village-0.sav";
+    {
+        std::ofstream out(file);
+        out<<"VILLAGE1 0 0\n600\n";
+        VillageTrade{}.write(out);
+        out<<"0 1\n";
+    }
+    const int w=surface->w,h=surface->h;
+    const auto hud=VillagePanel::layout(w,h);
+    const UpgradeMenu team(w,h,7), village(w,h,5), trade(w,h,6);
+    const auto visit=[&](bool first) {
+        TileScene scene(renderer,scenes,{});
+        const auto press=[&](SDL_FRect box,bool touch=false){clickVillage(scene,surface,box,touch);};
+        if (first) {
+            press(hud.build());
+            press(hud.option(1));
+            press({820,584,0,0});
+        }
+        press(hud.levels(),true);
+        require(scene.handlesEscape(),"Escape belongs to the upgrade menu");
+        press(team.buy());
+        press(team.buy(),true);
+        press(team.buy());
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        const auto buy=team.buy();
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(surface,int(buy.x+5),int(buy.y+buy.h-2),&r,&g,&b,&a) &&
+                r==255 && g==202 && b==99,"The third level replaces the buy action with the max-level indicator");
+        if (first) {
+            press(team.item(5),true);
+            press(team.buy());
+            press(team.tab(U::Village));
+            press(village.item(4));
+            press(village.buy(),true);
+            press(village.tab(U::Trade));
+            press(trade.item(1));
+            press(trade.buy());
+            press(trade.item(2));
+            press(trade.buy());
+        }
+        SDL_Event escape{};
+        escape.type=SDL_EVENT_KEY_DOWN;
+        escape.key.scancode=SDL_SCANCODE_ESCAPE;
+        scene.handleEvent(escape);
+        require(!scene.handlesEscape(),"Escape closes the menu and restores controls");
+    };
+    for (bool first : {true,false}) {
+        visit(first);
+        std::ifstream in(file);
+        std::string line;
+        require(std::getline(in,line) && line=="VILLAGE2 0 1" && std::getline(in,line) &&
+                std::getline(in,line) && line=="7 3 1 1 1 1 2 1" &&
+                std::getline(in,line) && line=="5 1 1 1 1 2" &&
+                std::getline(in,line) && line=="6 1 2 1 1 1 1" &&
+                std::getline(in,line) && std::getline(in,line) && line=="295",
+                "Old save, taps, added tower, route locks, max-level cap and ore survive reopening");
+    }
+    require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Remove isolated upgrade save");
+    for (auto size : {Point{375,640},Point{640,360},Point{960,540}}) {
+        const auto bar=VillagePanel::layout(size.x,size.y);
+        const UpgradeMenu many(size.x,size.y,11);
+        require(many.pages==2 && many.item(7).y+many.item(7).h<=many.arrow(0).y &&
+                bar.levels().x+bar.levels().w<=size.x && bar.levels().y+bar.levels().h<many.y &&
+                many.buy().y+many.buy().h<size.y,"Long building lists fit below the HUD in both orientations");
+    }
+}
+
 static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,{});
@@ -774,6 +849,7 @@ int main(int argc, char** argv) {
     checkMinecarts(renderer,surface);
     checkCameraPan(renderer,surface);
     checkConstruction(renderer,surface);
+    checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);

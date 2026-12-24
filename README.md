@@ -9,7 +9,8 @@ On the world map, **TUTORIAL** starts a guided tour of a separate example villag
 After selecting a tile, choose **GO INTO** to control the character.
 
 - Open **HANDEL** to follow a merchant, pause a route or upgrade the village. The mill exchanges 6 ore for 4 grain and leaves 30 ore in reserve. The market unlocks the sawmill, the guild unlocks the forge, and the trading town sells tools automatically. Goods arrive when the merchant returns home.
-- Each map saves its stock, trade progress, routes, added mines and towers locally when you leave. Combat starts fresh on your next visit.
+- Choose **AUSBAU** and select a fighter, building, trading post or merchant. **AUFWERTEN** spends ore to reach level 2 or 3. Each new mine and tower upgrades separately. Replacement troops keep their training. Rival villages spend their own ore and can match your highest combat level.
+- Each map saves its levels, stock, trade progress, routes, added mines and towers locally when you leave. Combat starts fresh on your next visit.
 - Click a friendly figure to select it. Click the ground to move it or an enemy to attack. Right-click issues an order to the current selection. These controls work in the playable world and the strategy view. The scout, electric bee and dragonfly are regular combat units. Recruit them for 30 ore each at a barracks in the strategy view.
 - Hold **WASD** to pan the isometric camera. Panning stops merchant tracking. Click **HEIMAT** to return to your village.
 - Move the hero with the **arrow keys** or the virtual joystick on mobile.

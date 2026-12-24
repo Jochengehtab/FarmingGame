@@ -33,6 +33,7 @@ class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection);
     ~TileScene() override;
+    bool handlesEscape() const override { return panel.upgrading.has_value(); }
 
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
@@ -112,6 +113,12 @@ private:
     std::vector<UnitOrder> allyOrders;
     std::vector<SkeletonEncounter::Defender> defenders;
     VillageUpgrades upgrades{supplies,skeleton,defenders};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> levelArt{nullptr,SDL_DestroyTexture};
+    int buildingSlot(const IsoBases::Placement& site) const;
+    SDL_FPoint upgradeFoot(VillageUpgrades::Target target);
+    void chooseUpgrade(VillageUpgrades::Target target, int w, int h);
+    void handleUpgradeClick(SDL_FPoint screen, int w, int h);
+    void drawUpgradeMarker();
     // Bit 0 is the flower hero. Stable post numbers survive deaths and replacements.
     std::bitset<VillageRoster::home.size()+1> selected{1};
     std::optional<SDL_FPoint> dragStart, panStart;
