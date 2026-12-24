@@ -1,8 +1,10 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
+#include <numbers>
 #include <vector>
 #include "engine/view/camera.h"
 #include "engine/view/figure_animations.h"
@@ -17,17 +19,74 @@ class MineRail {
         SDL_FPoint point;
         float depth;
     };
+    static constexpr float gauge=6.f;
     MineRoute route;
     std::vector<Sample> path;
+    std::vector<SDL_FPoint> directions;
     int baked=-1;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> track{nullptr,SDL_DestroyTexture};
     SDL_FPoint origin{};
 
-    SDL_FPoint tangent(int i) const {
-        const auto a=path[std::max(0,i-12)].point;
-        const auto b=path[std::min(static_cast<int>(path.size())-1,i+12)].point;
+    static Sample between(const Sample& a,const Sample& b,float t) {
+        return {{std::lerp(a.point.x,b.point.x,t),std::lerp(a.point.y,b.point.y,t)},std::lerp(a.depth,b.depth,t)};
+    }
+
+    // Carry the fractional distance across segment boundaries. Otherwise the
+    // short bevels of the route change both the cart speed and sleeper pitch.
+    static std::vector<Sample> spaced(const std::vector<Sample>& line) {
+        std::vector<Sample> out{line.front()};
+        float untilNext=0.5f;
+        for (std::size_t i=1;i<line.size();++i) {
+            const auto& a=line[i-1];
+            const auto& b=line[i];
+            const float length=std::hypot(b.point.x-a.point.x,b.point.y-a.point.y);
+            while (untilNext<=length) {
+                out.push_back(between(a,b,untilNext/length));
+                untilNext+=0.5f;
+            }
+            untilNext-=length;
+        }
+        if (untilNext<0.5f) out.push_back(line.back());
+        return out;
+    }
+
+    // Round local bends on the projected rail, leaving the surveyed route and
+    // both doors fixed. A straight or constant-grade section stays straight.
+    static void easeBends(std::vector<Sample>& line) {
+        const auto source=line;
+        for (int i=1,last=static_cast<int>(line.size())-1;i<last;++i) {
+            const int radius=std::min({16,i,last-i});
+            SDL_FPoint sum{};
+            float depth=0;
+            for (int j=i-radius;j<=i+radius;++j) {
+                sum.x+=source[j].point.x-source[i].point.x;
+                sum.y+=source[j].point.y-source[i].point.y;
+                depth+=source[j].depth-source[i].depth;
+            }
+            const float count=2*radius+1.f;
+            line[i].point.x+=sum.x/count;
+            line[i].point.y+=sum.y/count;
+            line[i].depth+=depth/count;
+        }
+    }
+
+    Sample at(float i) const {
+        const int last=static_cast<int>(path.size())-1;
+        if (i<=0) return path.front();
+        if (i>=last) return path.back();
+        const int start=static_cast<int>(i);
+        return between(path[start],path[start+1],i-start);
+    }
+
+    SDL_FPoint tangent(float i) const {
+        const auto a=at(i-12).point;
+        const auto b=at(i+12).point;
         const float length=std::max(0.01f,std::hypot(b.x-a.x,b.y-a.y));
         return {(b.x-a.x)/length,(b.y-a.y)/length};
+    }
+
+    static SDL_FPoint railPoint(SDL_FPoint p,SDL_FPoint dir,float side) {
+        return {p.x-side*dir.y,p.y+side*dir.x};
     }
 
     void bake(int length) {
@@ -35,9 +94,9 @@ class MineRail {
         if (!surface) return;
         SDL_ClearSurface(surface,0,0,0,0);
         const auto dab=[&](int i,float side,int size,Uint32 color,int lift=0) {
-            const auto p=path[i].point, dir=tangent(i);
-            const SDL_Rect rect{static_cast<int>(std::round(p.x-origin.x-side*dir.y))-size/2,
-                                static_cast<int>(std::round(p.y-origin.y+side*dir.x))-size/2-lift,size,size};
+            const auto p=railPoint(path[i].point,directions[i],side);
+            const SDL_Rect rect{static_cast<int>(std::round(p.x-origin.x))-size/2,
+                                static_cast<int>(std::round(p.y-origin.y))-size/2-lift,size,size};
             SDL_FillSurfaceRect(surface,&rect,color);
         };
         const auto shade=SDL_MapSurfaceRGBA(surface,29,25,33,145);
@@ -54,7 +113,7 @@ class MineRail {
             for (float side=-7;side<=7;side+=0.5f) dab(i,side,4,wood);
             for (float side=-7;side<=7;side+=0.5f) dab(i,side,1,grain,1);
         }
-        for (float side : {-3.0f,3.0f}) {
+        for (float side : {-gauge/2,gauge/2}) {
             for (int i=0;i<length;++i) dab(i,side,3,iron);
             for (int i=0;i<length;++i) dab(i,side,1,steel);
         }
@@ -66,23 +125,16 @@ public:
     bool build(SDL_Renderer* renderer, TileModel& terrain, MineRoute planned) {
         if (planned.points.empty()) return false;
         route=std::move(planned);
-        path.clear();
         baked=-1;
-        Sample prev{};
-        for (auto [x,y] : route.points) {
-            const Sample next{{x,y-terrain.getElevationAtWorld(x,y)},y};
-            if (path.empty()) path.push_back(next);
-            else {
-                const float length=std::hypot(x-prev.point.x,next.point.y-prev.point.y);
-                const int steps=std::max(1,static_cast<int>(std::round(2*length)));
-                for (int i=1;i<=steps;++i) {
-                    const float u=static_cast<float>(i)/steps;
-                    path.push_back({{std::lerp(prev.point.x,x,u),std::lerp(prev.point.y,next.point.y,u)},
-                                    std::lerp(prev.depth,y,u)});
-                }
-            }
-            prev=next;
-        }
+        std::vector<Sample> line;
+        for (auto [x,y] : route.points) line.push_back({{x,y-terrain.getElevationAtWorld(x,y)},y});
+        line=spaced(line);
+        easeBends(line);
+        easeBends(line);
+        path=spaced(line);
+        // Every construction step reuses the same rail and sleeper directions.
+        directions.resize(path.size());
+        for (std::size_t i=0;i<path.size();++i) directions[i]=tangent(static_cast<float>(i));
         const auto [left,right]=std::minmax_element(path.begin(),path.end(),
             [](auto a,auto b){return a.point.x<b.point.x;});
         const auto [top,bottom]=std::minmax_element(path.begin(),path.end(),
@@ -122,7 +174,7 @@ public:
         // follows the active railhead as each new length locks into place.
         const float phase=(total*progress-laid)/20;
         const int tip=std::min(laid+6,total-1);
-        const auto p=path[tip].point, dir=tangent(tip);
+        const auto p=path[tip].point, dir=directions[tip];
         const auto dab=[&](float x,float y,float size,SDL_Color color) {
             const float s=std::max(1.f,std::round(camera.zoom*size));
             const SDL_FRect r{std::round((p.x+x)*camera.zoom+camera.offsetX-s/2),
@@ -138,31 +190,49 @@ public:
     }
 
     struct CartPose {
-        SDL_FPoint point;
-        float depth;
-        int cell;
-        SDL_FlipMode flip;
+        SDL_FPoint point{};
+        float depth=0;
+        int cell=-1;
+        std::array<int,2> wheels{};
+        std::array<SDL_FPoint,4> contacts{};
 
         void draw(SDL_Renderer* renderer, SDL_Texture* texture, const Camera& camera) const {
-            if (!texture) return;
-            const SDL_FPoint anchor{point.x*camera.zoom+camera.offsetX,point.y*camera.zoom+camera.offsetY};
-            FigureAnimations::drawCell(renderer,texture,cell,4,26,28,{13,21},anchor,camera.zoom,flip);
+            if (!texture || cell<0) return;
+            const auto sprite=[&](int index,SDL_FPoint p) {
+                const SDL_FPoint anchor{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+                FigureAnimations::drawCell(renderer,texture,index,8,32,32,{16,23},anchor,camera.zoom,SDL_FLIP_NONE);
+            };
+            for (std::size_t i=0;i<contacts.size();++i) sprite(wheels[i/2],contacts[i]);
+            sprite(cell,point);
         }
     };
 
     CartPose pose(VillageEconomy::Cart cart) const {
-        // Keep both axles on the visible section of the track at either stop.
         constexpr int stop=40;
         if (path.size()<=2*stop) return {};
-        const int i=stop+static_cast<int>(std::round(cart.position*(static_cast<int>(path.size())-1-2*stop)));
+        const float i=stop+std::clamp(cart.position,0.f,1.f)*(static_cast<int>(path.size())-1-2*stop);
         const auto dir=tangent(i);
-        const bool endOn=std::abs(dir.x)<0.45f;
-        const int slope=endOn ? 5 : std::min(4,static_cast<int>(std::round(6*std::abs(dir.y))));
-        const int load=static_cast<int>(std::round(3*cart.load));
-        const bool flip=!endOn && (dir.x<0 ? dir.y>0 : dir.y<0) && slope>0;
-        const int wheel=(i/9)%4;
-        const bool backwards=endOn ? dir.y<0 : dir.x<0;
-        return {path[i].point,path[i].depth,(4*slope+load)*4+(flip!=backwards ? (4-wheel)%4 : wheel),
-                flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE};
+        // A 12-pixel wheelbase is foreshortened towards the camera, just
+        // like the tub. Each axle has its own tangent on a bend.
+        // Each sample is half a pixel along the rail.
+        const float half=12.f/std::max(1.f,std::hypot(dir.x,dir.y/0.6f));
+        const auto a=at(i-half), b=at(i+half);
+        const auto da=tangent(i-half), db=tangent(i+half);
+        const auto center=between(a,b,0.5f);
+        const float angle=std::atan2(b.point.y-a.point.y,b.point.x-a.point.x);
+        // Half a turn covers the symmetrical wagon. Reversing at a station
+        // changes the wheel rotation but never flips the body or its load.
+        constexpr int views=32;
+        const int view=(views+static_cast<int>(std::round(angle*views/std::numbers::pi_v<float>)))%views;
+        const int load=static_cast<int>(std::round(3*std::clamp(cart.load,0.f,1.f)));
+        const int phase=static_cast<int>((i-stop)/4)%4;
+        const auto wheel=[&](SDL_FPoint direction) {
+            const bool endOn=std::abs(direction.x)<0.6f;
+            const bool backwards=endOn ? direction.y<0 : direction.x<0;
+            return 4*views+(endOn ? 4 : 0)+(backwards ? (4-phase)%4 : phase);
+        };
+        return {center.point,center.depth,load*views+view,{wheel(da),wheel(db)},
+                {railPoint(a.point,da,-gauge/2),railPoint(a.point,da,gauge/2),
+                 railPoint(b.point,db,-gauge/2),railPoint(b.point,db,gauge/2)}};
     }
 };
