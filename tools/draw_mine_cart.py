@@ -15,6 +15,38 @@ COLORS = {**PALETTE, "a": (220, 124, 39, 255), "A": (255, 191, 68, 255),
 
 def cart(slope, load, phase):
     d = Drawing(WIDTH, HEIGHT)
+    def rock(x, y):
+        d.face("a", (x-4, y+1), (x-2, y-3), (x+2, y-3), (x+4, y), (x+2, y+4),
+               (x-3, y+3), edge="c")
+        d.face("A", (x-3, y), (x-2, y-2), (x+1, y-2), (x+2, y), (x-1, y+1), edge="")
+        d.line("Y", (x-2, y), (x-1, y-2), (x, y-2))
+        d.line("W", (x+2, y+1), (x+1, y+2))
+
+    if slope == 5:
+        # End view for tracks running towards / away from the camera.
+        d.face("S", (5, 6), (19, 6), (21, 12), (4, 12))
+        d.face("O", (7, 7), (18, 7), (19, 11), (6, 11))
+        d.line("l", (6, 6), (18, 6))
+        if load >= 1:
+            rock(9, 10)
+        if load >= 2:
+            rock(16, 10)
+        if load == 3:
+            rock(13, 6)
+        d.face("D", (4, 12), (21, 12), (18, 20), (7, 20))
+        d.line("H", (5, 13), (20, 13))
+        d.line("S", (7, 15), (18, 15))
+        d.line("W", (8, 18), (17, 18))
+        d.line("O", (9, 21), (17, 21))
+        for x in (9, 16):
+            d.line("b", (x, 14), (x, 19))
+            d.rows[15][x] = "g"
+            d.face("D", (x-1, 20), (x+1, 20), (x+1, 24), (x-1, 24))
+            d.rows[20+phase][x] = "l"
+        d.face("b", (11, 16), (13, 14), (15, 16), (13, 18))
+        d.rows[16][13] = "g"
+        return d.rows
+
     # Front and far edges of the tub stay vertical above the axles.
     left, right = -slope, slope
     d.face("D", (4, 17+left), (9, 14+left), (22, 14+right), (19, 20+right), (5, 20+left))
@@ -22,13 +54,6 @@ def cart(slope, load, phase):
     d.face("O", (4, 10+left), (7, 7+left), (22, 7+right), (19, 11+right))
     d.line("l", (6, 6+left), (23, 6+right))
     d.line("m", (3, 10+left), (6, 7+left))
-
-    def rock(x, y):
-        d.face("a", (x-4, y+1), (x-2, y-3), (x+2, y-3), (x+4, y), (x+2, y+4),
-               (x-3, y+3), edge="c")
-        d.face("A", (x-3, y), (x-2, y-2), (x+1, y-2), (x+2, y), (x-1, y+1), edge="")
-        d.line("Y", (x-2, y), (x-1, y-2), (x, y-2))
-        d.line("W", (x+2, y+1), (x+1, y+2))
 
     if load >= 1:
         rock(9, 9+left)
@@ -62,7 +87,7 @@ def cart(slope, load, phase):
 
 
 def atlas():
-    return [sum(row, []) for slope in range(5) for load in range(4)
+    return [sum(row, []) for slope in range(6) for load in range(4)
             for row in zip(*(cart(slope, load, phase) for phase in range(4)))]
 
 
