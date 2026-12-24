@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hand-drawn ore cart. Rows encode the rail slope and cargo, columns the wheel phase."""
+"""Ore cart on a pixel grid. The last row holds the independently rolling wheels."""
 
 import argparse
 from pathlib import Path
@@ -8,13 +8,42 @@ from draw_building_sprites import Drawing, PALETTE
 from pixel_png import png_bytes
 
 OUTPUT = Path(__file__).resolve().parents[1] / "assets" / "mine_cart.png"
-WIDTH, HEIGHT = 26, 28
+SIZE, COLUMNS = 32, 8
+X, Y = 16, 23  # contact with the rail, also used by MineRail
 COLORS = {**PALETTE, "a": (220, 124, 39, 255), "A": (255, 191, 68, 255),
           "Y": (255, 246, 177, 255), "c": (100, 55, 34, 255)}
 
+# Side and leading corner of the rim, from broadside to end-on. Opposite
+# corners share the same centre. Keep the tub upright even on a steep bend.
+RIM = (
+    (-10, 4, 10, 4), (-11, 3,  9, 5), (-12, 2,  7, 6), (-12, 1,  6, 6),
+    (-12, 0,  4, 7), (-12,-1,  3, 7), (-12,-2,  1, 7), (-12,-2,  0, 7),
+    (-11,-3, -1, 7), (-11,-4, -2, 7), (-10,-4, -3, 7), (-10,-4, -4, 7),
+    ( -9,-5, -4, 7), ( -9,-5, -5, 7), ( -8,-5, -6, 6), ( -8,-6, -6, 6),
+    ( -7,-6, -7, 6),
+)
 
-def cart(slope, load, phase):
-    d = Drawing(WIDTH, HEIGHT)
+
+def cart(view, load):
+    d = Drawing(SIZE, SIZE)
+    x, y, u, v = RIM[min(view, 32-view)]
+    if view > 16:
+        x, u = -x, -u
+    corners = ((x, y), (u, v), (-x, -y), (-u, -v))
+
+    def point(i, height, scale=1):
+        a, b = corners[i]
+        return X+round(a*scale), Y+round(b*scale)-height
+
+    # Undercarriage above the wheels, then the open rim and its dark interior.
+    d.face("O", *(point(i, 5, .67) for i in range(4)))
+    d.face("S", *(point(i, 14) for i in range(4)))
+    d.face("O", *(point(i, 14, .78) for i in range(4)))
+    d.face("D", *(point(i, 13, .50) for i in range(4)), edge="")
+    for i, j in ((0, 3), (3, 2)):
+        if abs(corners[i][0]-corners[j][0]) > 1:
+            d.line("l", point(i, 15), point(j, 15))
+
     def rock(x, y):
         d.face("a", (x-4, y+1), (x-2, y-3), (x+2, y-3), (x+4, y), (x+2, y+4),
                (x-3, y+3), edge="c")
@@ -22,73 +51,68 @@ def cart(slope, load, phase):
         d.line("Y", (x-2, y), (x-1, y-2), (x, y-2))
         d.line("W", (x+2, y+1), (x+1, y+2))
 
-    if slope == 5:
-        # End view for tracks running towards / away from the camera.
-        d.face("S", (5, 6), (19, 6), (21, 12), (4, 12))
-        d.face("O", (7, 7), (18, 7), (19, 11), (6, 11))
-        d.line("l", (6, 6), (18, 6))
-        if load >= 1:
-            rock(9, 10)
-        if load >= 2:
-            rock(16, 10)
-        if load == 3:
-            rock(13, 6)
-        d.face("D", (4, 12), (21, 12), (18, 20), (7, 20))
-        d.line("H", (5, 13), (20, 13))
-        d.line("S", (7, 15), (18, 15))
-        d.line("W", (8, 18), (17, 18))
-        d.line("O", (9, 21), (17, 21))
-        for x in (9, 16):
-            d.line("b", (x, 14), (x, 19))
-            d.rows[15][x] = "g"
-            d.face("D", (x-1, 20), (x+1, 20), (x+1, 24), (x-1, 24))
-            d.rows[20+phase][x] = "l"
-        d.face("b", (11, 16), (13, 14), (15, 16), (13, 18))
-        d.rows[16][13] = "g"
-        return d.rows
-
-    # Front and far edges of the tub stay vertical above the axles.
-    left, right = -slope, slope
-    d.face("D", (4, 17+left), (9, 14+left), (22, 14+right), (19, 20+right), (5, 20+left))
-    d.face("S", (1, 10+left), (6, 6+left), (24, 6+right), (20, 11+right))
-    d.face("O", (4, 10+left), (7, 7+left), (22, 7+right), (19, 11+right))
-    d.line("l", (6, 6+left), (23, 6+right))
-    d.line("m", (3, 10+left), (6, 7+left))
-
+    # Seat the lower rocks against the near wall. Their relative heights
+    # follow the long side of the tub through both diagonals.
+    tilt = round((v*v-y*y)/24) * (1 if view <= 16 else -1)
     if load >= 1:
-        rock(9, 9+left)
+        rock(X-3, Y-12-tilt)
     if load >= 2:
-        rock(17, 9+right)
+        rock(X+3, Y-12+tilt)
     if load == 3:
-        rock(13, 5)
-    d.face("D", (1, 10+left), (20, 10+right), (18, 19+right), (4, 19+left))
-    d.face("S", (20, 10+right), (24, 6+right), (22, 16+right), (18, 19+right))
-    d.line("m", (20, 12+right), (23, 9+right))
-    d.line("S", (4, 13+left), (18, 13+right))
-    d.line("O", (4, 17+left), (18, 17+right))
-    d.line("W", (4, 16+left), (18, 16+right))
-    for x, dy in ((5, left), (17, right)):
-        d.line("b", (x, 12+dy), (x, 17+dy))
-        d.rows[13+dy][x] = "g"
-        d.rows[17+dy][x] = "B"
-    d.line("O", (1, 10+left), (20, 10+right), (24, 6+right))
-    d.line("H", (2, 11+left), (19, 11+right))
-    d.line("w", (4, 18+left), (18, 18+right))
-    d.face("b", (9, 14), (11, 12), (13, 14), (11, 16))
-    d.rows[14][11] = "g"
+        rock(X, Y-17)
+        d.line("a", (X-2, Y-10), (X+2, Y-10))
 
-    for x, y in ((6, 21+left), (17, 21+right)):
-        d.face("S", (x-2, y-1), (x-1, y-2), (x+1, y-2), (x+2, y-1),
+    for i in (0, 1):
+        a, b = point(i, 14), point(i+1, 14)
+        c, e = point(i, 5, .76), point(i+1, 5, .76)
+        width = abs(a[0]-b[0])
+        if not width:
+            continue
+        d.face("D" if i == 0 else "S", a, b, e, c)
+        d.line("W", point(i, 7, .82), point(i+1, 7, .82))
+        d.line("w", point(i, 6, .79), point(i+1, 6, .79))
+        d.line("O", c, e)
+        if width >= 6:
+            def brace(t, p, q):
+                return tuple(round(left+(right-left)*t) for left, right in zip(p, q))
+
+            for t in (.2, .8):
+                top, bottom = brace(t, a, b), brace(t, c, e)
+                d.line("b", (top[0], top[1]+2), (bottom[0], bottom[1]-1))
+                d.rows[top[1]+3][top[0]] = "g"
+        if width >= 10:
+            mx, my = (a[0]+b[0])//2, (a[1]+b[1])//2+4
+            d.face("b", (mx-2, my), (mx, my-2), (mx+2, my), (mx, my+2))
+            d.rows[my][mx] = "g"
+    d.line("O", *(point(i, 14) for i in range(3)))
+    for i in (0, 1):
+        # A vanishing end wall must not flash a full-height white line.
+        width = abs(corners[i][0]-corners[i+1][0])
+        if width:
+            d.line("H" if width >= 4 else "m", point(i, 13), point(i+1, 13))
+    return d.rows
+
+
+def wheel(view):
+    d = Drawing(SIZE, SIZE)
+    x, y = X, Y-2
+    if view < 4:
+        d.face("m", (x-2, y-1), (x-1, y-2), (x+1, y-2), (x+2, y-1),
                (x+2, y+1), (x+1, y+2), (x-1, y+2), (x-2, y+1))
-        dx, dy = ((1, 0), (1, 1), (0, 1), (-1, 1))[phase]
+        dx, dy = ((1, 0), (1, 1), (0, 1), (-1, 1))[view]
         d.line("l", (x-dx, y-dy), (x+dx, y+dy))
         d.rows[y][x] = "g"
+    else:
+        d.face("m", (x-1, y-2), (x+1, y-2), (x+1, y+2), (x-1, y+2))
+        d.rows[y-1+view%4][x] = "B"
     return d.rows
 
 
 def atlas():
-    return [sum(row, []) for slope in range(6) for load in range(4)
-            for row in zip(*(cart(slope, load, phase) for phase in range(4)))]
+    cells = [cart(view, load) for load in range(4) for view in range(32)]
+    cells.extend(wheel(view) for view in range(COLUMNS))
+    return [sum(row, []) for start in range(0, len(cells), COLUMNS)
+            for row in zip(*cells[start:start+COLUMNS])]
 
 
 if __name__ == "__main__":

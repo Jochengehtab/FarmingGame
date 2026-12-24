@@ -334,6 +334,55 @@ static void checkHealthBars(SDL_Renderer* renderer) {
             "The campaign gauge has a continuous, proportional fill");
 }
 
+static void checkCartBends(SDL_Renderer* renderer, SDL_Surface* surface) {
+    // The pond forces a change from end-on through a diagonal to broadside.
+    TileModel shore({},+[](int x,int y) {
+        return x==67 && y>=63 && y<=65 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    const auto mine=TileModel::tileToWorld(64,64);
+    MineRail rail;
+    require(rail.build(renderer,shore,MineRoute::plan(shore,{},mine,TileModel::tileToWorld(70,64))),
+            "Build the curved mine railway");
+    const Camera camera{1,160-mine.x,160-mine.y};
+    SDL_SetRenderDrawColor(renderer,0,0,0,255);
+    SDL_RenderClear(renderer);
+    rail.drawTrack(renderer,camera,1);
+    SDL_RenderPresent(renderer);
+    const auto onSteel=[&](SDL_FPoint p) {
+        const int x=static_cast<int>(std::round(p.x+camera.offsetX));
+        const int y=static_cast<int>(std::round(p.y+camera.offsetY));
+        for (int dy=-1;dy<=1;++dy) for (int dx=-1;dx<=1;++dx) {
+            Uint8 r,g,b,a;
+            if (SDL_ReadSurfacePixel(surface,x+dx,y+dy,&r,&g,&b,&a) && r==170 && g==174 && b==175)
+                return true;
+        }
+        return false;
+    };
+    auto last=rail.pose({0,1});
+    std::set<int> views;
+    bool differentAxles=false;
+    for (int i=0;i<=1024;++i) {
+        const float t=i/1024.f;
+        const auto full=rail.pose({t,1}), empty=rail.pose({t,0});
+        for (const auto p : full.contacts) require(onSteel(p),"Every wheel follows the rendered rail around the pond");
+        for (int axle : {0,2}) {
+            const auto a=full.contacts[axle], b=full.contacts[axle+1];
+            require(std::abs(std::hypot(a.x-b.x,a.y-b.y)-6)<0.01f,"Keep the track gauge on both axles");
+        }
+        require(full.cell>=96 && full.cell<128 && empty.cell==full.cell-96 && empty.wheels==full.wheels,
+                "Loading ore does not flip the wagon or reset the wheels");
+        const int turn=std::abs(full.cell-last.cell);
+        require(turn<=1 || turn==31,"No skipped intermediate cart angles at a bend or a wraparound");
+        require(std::hypot(full.point.x-last.point.x,full.point.y-last.point.y)<0.4f,
+                "The wagon advances continuously between half-pixel rail samples");
+        differentAxles|=full.wheels[0]/4!=full.wheels[1]/4;
+        views.insert(full.cell);
+        last=full;
+    }
+    require(differentAxles,"Each axle turns as it reaches the curve");
+    require(views.size()>=17,"The route covers the complete turn between end-on and side views");
+}
+
 static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
@@ -598,6 +647,7 @@ int main(int argc, char** argv) {
     checkArtwork(renderer);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
+    checkCartBends(renderer,surface);
     checkMinecarts(renderer,surface);
     checkConstruction(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
