@@ -74,9 +74,97 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
     return cached;
 }
 
-void TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cameraOffsetY, int screenWidth, int screenHeight) {
-    waterTiles.clear();
-    decorations.clear();
+void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
+    // The playable terrain masks the backdrop, including the near slopes.
+    mountains.render(renderer, model, extent, zoom, ox, oy, width, height, waterTime);
+    if (!renderCachedGround(zoom, ox, oy, width, height)) {
+        GroundPatch direct;
+        renderGround(direct, zoom, ox, oy, width, height);
+    }
+}
+
+bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width, int height) {
+    // Fixed world grids let neighbouring zoom steps share the same ground.
+    // Close views retain the character pixel grid; distant ones have separate
+    // levels for untextured slopes and for water without foam.
+    constexpr int size = 256;
+    constexpr int closeSpan = static_cast<int>(size * WaterSurface::worldPixelSize);
+    const int span = zoom <= 0.16f ? 1600 : zoom <= 0.25f ? 1024 : closeSpan;
+    const float raster = float(size) / span;
+    if (zoom <= 0.5f) {
+        ox = std::round(ox);
+        oy = std::round(oy);
+    }
+    const float step = span * zoom;
+    constexpr int margin = 8;
+    const int left = static_cast<int>(std::floor((-ox-margin)/step));
+    const int top = static_cast<int>(std::floor((-oy-margin)/step));
+    const auto tick = std::floor(waterTime * 10.0);
+    auto* previous = SDL_GetRenderTarget(renderer);
+    SDL_Color color;
+    SDL_GetRenderDrawColor(renderer, &color.r, &color.g, &color.b, &color.a);
+    ++frame;
+    const auto prepare = [&](int x, int y, GroundPatch& patch) {
+        patch.used = frame;
+        if (!patch.texture) {
+            patch.texture.reset(SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, size, size));
+            if (!patch.texture) return false;
+            SDL_SetTextureScaleMode(patch.texture.get(), SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(patch.texture.get(), SDL_BLENDMODE_BLEND);
+        }
+        if (patch.tick == tick || (patch.tick >= 0 && patch.water.empty())) return true;
+        if (!SDL_SetRenderTarget(renderer, patch.texture.get())) return false;
+        if (patch.tick < 0) {
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+            SDL_RenderClear(renderer);
+            renderGround(patch, raster, -x*size, -y*size, size, size);
+        } else {
+            refreshWater(patch, raster, -x*size, -y*size);
+        }
+        patch.tick = tick;
+        return true;
+    };
+
+    // Finish all updates before submitting the texture copies in one batch.
+    // The patch nearest the edge may contain a raised or overhanging tile.
+    struct Visible { SDL_Texture* texture; SDL_FRect dst; };
+    std::vector<Visible> visible;
+    const float half = extent * TILE_HEIGHT * 0.5f;
+    for (int y = top; y*step+oy < height+margin; ++y) {
+        const float dy = std::abs((y+0.5f)*span - half + TILE_HEIGHT*0.5f);
+        for (int x = left; x*step+ox < width+margin; ++x) {
+            const float dx = std::abs((x+0.5f)*span);
+            if (dx*0.5f + dy > half + span*0.75f + TileModel::maxElevation + 48) continue;
+            auto& patch = patches[{x,y,span}];
+            if (!prepare(x, y, patch)) {
+                SDL_SetRenderTarget(renderer, previous);
+                SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+                patches.clear();
+                return false;
+            }
+            // Round shared edges, never widths, so fractional zoom leaves no seams.
+            const float sx = std::round(x*step+ox), sy = std::round(y*step+oy);
+            visible.push_back({patch.texture.get(), {sx,sy,std::round((x+1)*step+ox)-sx,std::round((y+1)*step+oy)-sy}});
+        }
+    }
+    SDL_SetRenderTarget(renderer, previous);
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    for (const auto& patch : visible) SDL_RenderTexture(renderer, patch.texture, nullptr, &patch.dst);
+
+    // Bound the texture cache to 48 MiB or one viewport on larger displays.
+    constexpr std::size_t budget = 192;
+    if (patches.size() > budget && patches.size() > visible.size()) {
+        std::vector<Uint64> ages;
+        for (const auto& [key, patch] : patches) ages.push_back(patch.used);
+        const auto cutoff = ages.end() - budget - 1;
+        std::nth_element(ages.begin(), cutoff, ages.end());
+        std::erase_if(patches, [&](const auto& entry) { return entry.second.used <= *cutoff && entry.second.used != frame; });
+    }
+    return true;
+}
+
+void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float cameraOffsetX, float cameraOffsetY,
+                                int screenWidth, int screenHeight) {
     cliffs.clear();
     const float invTileW = 1.0f / (cameraZoom * (TILE_WIDTH / 2.0f));
     const float invTileH = 1.0f / (cameraZoom * (TILE_HEIGHT / 2.0f));
@@ -90,7 +178,8 @@ void TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
     auto tl = screenToMap(0, 0);
     auto tr = screenToMap(screenWidth, 0);
     // Raised tiles with their flat base below the viewport can still be visible.
-    const float lowerEdge = screenHeight + TileModel::maxElevation * cameraZoom;
+    // Include tree crowns rooted just below this patch.
+    const float lowerEdge = screenHeight + (TileModel::maxElevation + (cameraZoom > 0.26f ? 32 : 0)) * cameraZoom;
     auto bl = screenToMap(0, lowerEdge);
     auto br = screenToMap(screenWidth, lowerEdge);
 
@@ -129,7 +218,7 @@ void TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
             const Biome biome = model.getBiome(tx, ty);
             const bool water = TileModel::isWaterBiome(biome);
             if (water && renderWater(tx, ty, biome, tick, cameraZoom, cameraOffsetX, cameraOffsetY)) {
-                waterTiles.push_back({tx, ty, biome});
+                patch.water.push_back({tx, ty, biome});
                 continue;
             }
             const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
@@ -175,26 +264,26 @@ void TileRenderer::renderGround(float cameraZoom, float cameraOffsetX, float cam
                 }
             }
             if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
-                placeDecoration(tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
+                placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }
     for (const auto& cliff : cliffs) queueQuad(cliffTexture, cliff.vertices, true);
     flushGeometry();
     SDL_SetRenderDrawBlendMode(renderer, previousBlend);
     SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
-    drawDecorations();
+    drawDecorations(patch);
 }
 
-void TileRenderer::refreshWater(float zoom, float ox, float oy) {
+void TileRenderer::refreshWater(const GroundPatch& patch, float zoom, float ox, float oy) {
     SDL_TextureAddressMode previousU, previousV;
     SDL_GetRenderTextureAddressMode(renderer, &previousU, &previousV);
     SDL_SetRenderTextureAddressMode(renderer, SDL_TEXTURE_ADDRESS_WRAP, SDL_TEXTURE_ADDRESS_AUTO);
     const auto tick = std::floor(waterTime * 10.0);
-    for (const auto& tile : waterTiles) {
+    for (const auto& tile : patch.water) {
         ++g_tilesRendered;
         renderWater(tile.x, tile.y, tile.biome, tick, zoom, ox, oy);
     }
     flushGeometry();
     SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
-    drawDecorations();
+    drawDecorations(patch);
 }
