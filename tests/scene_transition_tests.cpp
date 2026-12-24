@@ -38,6 +38,74 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     scenes.handleEvent(event);
 }
 
+static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surface* screen) {
+    const auto folder=std::filesystem::temp_directory_path()/("tour-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(folder),"Prepare isolated save directory");
+    scenes.villageDirectory=folder;
+    const auto key=[&](SDL_Scancode code) {
+        SDL_Event event{};
+        event.type=SDL_EVENT_KEY_DOWN;
+        event.key.scancode=code;
+        scenes.handleEvent(event);
+    };
+    const auto ticks=[&](int count) {
+        for (int i=0;i<count;++i) scenes.update(.1);
+    };
+    const auto hud=VillagePanel::layout(screen->w,screen->h);
+    const auto village=[&] {
+        scenes.render(60);
+        SDL_RenderPresent(renderer);
+        // A pan over cached terrain can draw the entire scene without generating a tile.
+        const auto bar=hud.workshop();
+        Uint8 r,g,b,a;
+        return SDL_ReadSurfacePixel(screen,static_cast<int>(bar.x+bar.w/2),static_cast<int>(bar.y+bar.h)-1,
+                                    &r,&g,&b,&a) && r==92 && g==209 && b==161;
+    };
+    const auto highlighted=[&](SDL_FRect tab) {
+        Uint8 r,g,b,a;
+        return SDL_ReadSurfacePixel(screen,static_cast<int>(tab.x),static_cast<int>(tab.y)-2,&r,&g,&b,&a)
+            && r==255 && g==201 && b==88;
+    };
+    click(scenes,560,395,true);
+    require(scenes.handlesEscape() && !village(),"Touch starts the tour on the world map");
+    click(scenes,320,445,true);
+    ticks(100);
+    require(!village(),"Pause prevents automatic entry into the demonstration");
+    click(scenes,530,445,true);
+    ticks(20);
+    require(village(),"Manual advance enters the example while paused");
+    require(highlighted(hud.village(0)),"The example hall is highlighted while paused");
+    click(scenes,110,445);
+    require(!village(),"Back returns to the map lesson");
+    key(SDL_SCANCODE_ESCAPE);
+    require(!scenes.handlesEscape() && !village(),"Escape closes only the tutorial");
+
+    click(scenes,560,395);
+    require(scenes.handlesEscape(),"The tour can be replayed with the mouse");
+    // Sample each stop after the camera settles, without advancing manually.
+    ticks(20);
+    require(!village(),"The first stop gives time to inspect a map tile");
+    for (int page=1;page<=12;++page) {
+        ticks(85);
+        require(village(),"Every village stop renders the live map");
+        if (page==3) require(highlighted(hud.selection()),"Troop selection is highlighted");
+        if (page==4) require(highlighted(hud.stock()),"The mine explains the ore counter");
+        if (page==6) require(highlighted(hud.workshop()),"The barracks tab is highlighted");
+        if (page==7) require(highlighted(hud.build()),"Construction is highlighted");
+        if (page==8) require(highlighted(hud.trade()),"The merchant points to the trade menu");
+        if (page==10) require(highlighted(hud.village(1)),"The tour visits the marshal");
+        if (page==11) require(highlighted(hud.village(2)),"The tour visits Brummfels");
+    }
+    ticks(100);
+    require(scenes.handlesEscape() && village() && highlighted(hud.village(0)),
+            "The tour waits at home instead of looping");
+    key(SDL_SCANCODE_RETURN);
+    require(!scenes.handlesEscape() && !village(),"Finish restores the world map");
+    require(std::filesystem::is_empty(folder),"The example village never writes a player save");
+    scenes.villageDirectory.clear();
+    std::filesystem::remove(folder);
+}
+
 static void checkElectricBee(SDL_Renderer* renderer) {
     ElectricBee bee(renderer);
     constexpr SDL_FPoint foot{150,150};
@@ -596,6 +664,7 @@ int main() {
             require(worldFrames == cycle + 1, "GO BACK reuses the original world scene");
         }
         require(marshalRendered, "The marshal appears at his own village via the camera shortcut");
+        checkTutorial(scenes,renderer,surface);
         // Also exercise shutdown while a playable world is open.
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);
