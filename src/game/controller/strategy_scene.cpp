@@ -335,7 +335,7 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const auto bounds=mainHero ? CharacterAnimation::heroBounds(p,s)
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
     const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
-    if (!swimming || selected) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
+    if (selected || (!building && !swimming)) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
     const auto attackPoint=[&]() {
         const auto* enemy=game.find(e.spriteTargetId);
         auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
@@ -450,6 +450,9 @@ void StrategyScene::render(double) {
             if (p.x>=-100 && p.x<=width+100 && p.y>=-50 && p.y<=height+145) visible.push_back(&e);
         }
         std::stable_sort(visible.begin(),visible.end(),[](auto* a,auto* b){return a->x+a->y<b->x+b->y;});
+        for (auto* e:visible)
+            if (Campaign::structure(e->kind))
+                spriteAtlas.drawBuildingShadow(renderer,terrain,camera,e->kind,e->enemy,TileModel::tileToWorld(e->x,e->y));
         for (auto* e:visible) drawUnit(*e,project(e->x,e->y));
         for (const auto& vine:game.vines) {
             const auto* caster=game.find(vine.caster);

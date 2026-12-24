@@ -6,6 +6,9 @@
 
 namespace TerrainArt {
 
+// Incoming sunlight along the two tile axes and down towards the ground.
+inline constexpr float sunX=0.50f, sunY=0.35f, sunZ=0.79f;
+
 inline SDL_Texture* ground(SDL_Renderer* renderer, bool cliff) {
     using WaterSurface::rgba;
     std::array<std::uint32_t, WaterSurface::size * WaterSurface::size> pixels;

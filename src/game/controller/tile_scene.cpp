@@ -51,6 +51,10 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
             tileModel.addStructureFootprint(foot,building.buildingHalfWidth());
+            // Keep tree crowns out of the foundation and its patch of shaded ground.
+            const auto anchor=projectFoot(foot);
+            const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
+            tileRenderer.reserveGround({box.x,anchor.y-12,box.w,12+box.h*0.36f});
             if (kind==StrategyCampaign::Hall) houses[base]=foot;
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
@@ -546,14 +550,21 @@ void TileScene::render(const double fps) {
         carts[base]=rails[base].pose(supplies.economy().cart(base));
         drawables.push_back({carts[base].depth,nullptr,nullptr,0,&carts[base]});
     }
-    for (const auto& building : bases.buildings)
-        if (!building.enemy) drawables.push_back({building.foot.y,&building,nullptr});
+    for (const auto& building : bases.buildings) {
+        if (building.enemy) continue;
+        campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot);
+        drawables.push_back({building.foot.y,&building,nullptr});
+    }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
         if (defenders[i].health > 0)
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
-    for (const auto& fighter : skeleton.fighters())
-        if (fighter.health > 0) drawables.push_back({fighter.position.y,nullptr,&fighter});
+    for (const auto& fighter : skeleton.fighters()) {
+        if (fighter.health<=0) continue;
+        if (fighter.isBuilding())
+            campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position);
+        drawables.push_back({fighter.position.y,nullptr,&fighter});
+    }
     drawables.push_back({player->getFootPosition().y,nullptr,nullptr});
     std::stable_sort(drawables.begin(),drawables.end(),[](const Drawable& a,const Drawable& b) {
         return a.depth < b.depth;

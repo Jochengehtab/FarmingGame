@@ -8,6 +8,9 @@
 #include "engine/view/sprite_sequence.h"
 #include "engine/view/figure_animations.h"
 
+struct Camera;
+class TileModel;
+
 namespace StrategySprites {
 
 enum class UnitClip { Idle, Walk, Attack, Spin, Swim, SwimIdle };
@@ -35,6 +38,9 @@ public:
 
     void update(float elapsed) { idleClock=std::fmod(idleClock+elapsed,120.0f); }
 
+    void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
+                            StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground) const;
+
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
     SDL_FRect spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize,
@@ -61,6 +67,7 @@ private:
     SDL_Texture* marshalVines = nullptr;
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
+    SDL_Texture* buildingArt(StrategyCampaign::Kind kind, bool enemy, SDL_FRect& source) const;
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
     void drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoint anchor, SDL_FPoint origin,
                   SDL_FPoint contact, float scale, const UnitMotion& motion, bool beam = false) const;
