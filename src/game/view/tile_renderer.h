@@ -41,6 +41,11 @@ public:
 
     void update(double dt) { waterTime += std::max(0.0, dt); }
 
+    void reserveGround(SDL_FRect area) {
+        clearings.push_back(area);
+        cachedView.zoom=0;
+    }
+
     void render(float zoom, float ox, float oy, int width, int height) {
         // Rasterize the ground in sprite-sized pixels before enlarging it.
         // Both water shapes and shore edges then use the character's pixel grid.
@@ -62,6 +67,7 @@ private:
     SDL_Texture* landTexture = nullptr;
     SDL_Texture* cliffTexture = nullptr;
     std::array<TerrainArt::Prop,4> props{};
+    std::vector<SDL_FRect> clearings;
     int groundWidth = 0;
     int groundHeight = 0;
 
@@ -189,7 +195,12 @@ private:
         const float dy = ((hash >> 16) % 5) * 0.09f - 0.18f;
         const auto foot = TileModel::tileToWorld(tx + dx, ty + dy);
         const float height = model.getElevationAtWorld(foot.x, foot.y);
-        const float size = (1.7f + ((hash >> 22) % 4) * 0.17f) * zoom;
+        const float scale = 1.7f + ((hash >> 22) % 4) * 0.17f;
+        const SDL_FRect bounds{foot.x-prop->width*scale/2,foot.y-height-prop->height*scale,
+                               prop->width*scale,prop->height*scale};
+        for (const auto& area : clearings)
+            if (SDL_HasRectIntersectionFloat(&area,&bounds)) return;
+        const float size = scale * zoom;
         const float w = std::round(prop->width * size), h = std::round(prop->height * size);
         const SDL_FRect dst{std::round(foot.x * zoom + ox - w * 0.5f),
                             std::round((foot.y - height) * zoom + oy - h),w,h};

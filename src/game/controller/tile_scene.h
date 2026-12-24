@@ -10,6 +10,7 @@
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
 #include "game/view/village_panel.h"
+#include "game/view/mine_rail.h"
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
@@ -47,8 +48,9 @@ private:
     StrategySprites::Atlas campArt;
     VillageSupplies supplies;
     VillagePanel panel;
-    std::array<SDL_FPoint,3> houses{}, mines{};
-    SDL_FPoint barracks{};
+    std::array<SDL_FPoint,3> houses{}, barracks{};
+    std::array<MineRail,3> rails;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> mineCart{nullptr,SDL_DestroyTexture};
 
     struct UnitOrder {
         std::optional<SDL_FPoint> destination;
@@ -63,7 +65,6 @@ private:
     bool handleVillageClick(SDL_FPoint screen);
     void focusVillage(int base);
     void selectGroup(SDL_FRect area, bool additive);
-    void drawDeliveries();
     void orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point);
     void updateAllies(float elapsed);
     SDL_FPoint projectFoot(SDL_FPoint foot);

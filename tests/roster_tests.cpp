@@ -260,6 +260,51 @@ static void preview(SDL_Renderer* renderer, const char* path) {
     SDL_DestroySurface(image);
 }
 
+static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,Selection{});
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    std::array<std::set<int>,3> steel;
+    int tick=0;
+    for (int frame : {12,66,119,148}) {
+        for (;tick<frame;++tick) scene.update(1.0/60);
+        for (int base=0;base<3;++base) {
+            const auto tab=hud.village(base);
+            for (auto type : {SDL_EVENT_MOUSE_BUTTON_DOWN,SDL_EVENT_MOUSE_BUTTON_UP}) {
+                SDL_Event event{};
+                event.type=type;
+                event.button.button=SDL_BUTTON_LEFT;
+                event.button.down=type==SDL_EVENT_MOUSE_BUTTON_DOWN;
+                event.button.x=tab.x+tab.w/2;
+                event.button.y=tab.y+tab.h/2;
+                scene.handleEvent(event);
+            }
+            scene.render(60);
+            SDL_RenderPresent(renderer);
+            // Isolate the rails, tub rim and ore highlights inside this village.
+            int fixed=0, rim=0, cargo=0, sumX=0;
+            for (int y=surface->h/2-40;y<surface->h/2+96;++y) for (int dx=-130;dx<=130;++dx) {
+                Uint8 r,g,b,a;
+                const int x=surface->w/2+dx;
+                require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read mine railway");
+                if (r==170 && g==174 && b==175) {
+                    const int pixel=y*surface->w+x;
+                    if (frame==12) steel[base].insert(pixel);
+                    fixed+=steel[base].contains(pixel);
+                }
+                if (r==219 && g==204 && b==176) { ++rim; sumX+=dx; }
+                if (r==255 && g==246 && b==177) ++cargo;
+            }
+            require(fixed>400,"Each village keeps its rails in place while the cart moves");
+            require(rim>=10 && (frame==148 ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
+            const int cartX=sumX/rim;
+            if (frame==12) require(cartX<-80,"Load by the mine");
+            else if (frame==119) require(cartX>70,"Reach the local barracks");
+            else require(std::abs(cartX)<25,"Cross in front of the tower in both directions");
+        }
+    }
+}
+
 static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
@@ -390,6 +435,7 @@ int main(int argc, char** argv) {
     checkVillageCombat(renderer);
     checkReplacements();
     checkArtwork(renderer);
+    checkMinecarts(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);

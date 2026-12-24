@@ -313,7 +313,10 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     atlas.draw(renderer, guard, {x, y-bob}, scale, tint, motion);
 
     const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale,enemy.look);
-    healthBar(renderer, x, bounds.y - 3.0f * zoom, zoom, enemy.health, enemy.maxHealth(), barColor);
+    // The Marshal's attack bounds include empty space above his hat. Keeping
+    // the bar near his head leaves the rails visible behind his starting post.
+    const float top=enemy.kind==StrategyCampaign::DarkMarshal ? y-58*zoom : bounds.y;
+    healthBar(renderer, x, top - 3.0f * zoom, zoom, enemy.health, enemy.maxHealth(), barColor);
 }
 
 float SkeletonEncounter::aimHeight(const Fighter& source, TileModel& terrain) const {

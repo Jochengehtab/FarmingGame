@@ -72,7 +72,9 @@ struct IsoBases {
             return true;
         };
         // Relative to the hall, with the hero in front and room at each flank.
-        constexpr std::array<Point,22> posts{{
+        // Leave extra space for the rivals and their health bars in front of the rails.
+        constexpr std::array<Point,25> posts{{
+            {6,6},{3,6},{6,3},
             {5,5},{2,5},{5,2},{-3,0},{0,-3},{-3,-3},{5,7},{7,5},{1,6},{6,1},{7,7},
             {-5,-2},{-4,1},{-2,-5},{1,-4},{-2,4},{4,-2},{4,8},{8,4},{-5,-5},{7,9},{9,7}
         }};
@@ -128,7 +130,8 @@ struct IsoBases {
                     occupied.push_back(project(initial));
                 }
                 std::vector<SDL_FPoint> positions;
-                for (Point offset : posts) {
+                for (std::size_t i=base==0 ? 3 : 0;i<posts.size();++i) {
+                    const auto offset=posts[i];
                     const Point p{hall.x+offset.x,hall.y+offset.y};
                     if (!inRange(p) || distance[key(p)]<=0) continue;
                     const auto foot=world(hall,offset);
