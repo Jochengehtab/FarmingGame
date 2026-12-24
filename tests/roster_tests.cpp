@@ -219,7 +219,9 @@ static void checkReplacements() {
     }
     battle.strike(guard,100,terrain);
     supplies.update(30,bases,battle);
-    require(!battle.fighters()[guard].health,"A destroyed workshop stops reinforcement");
+    require(!battle.fighters()[guard].health && supplies.economy().ore(1)==20,
+            "A destroyed workshop stops reinforcement and deliveries");
+    require(supplies.economy().ore(2)==125,"The other village keeps its own supply line");
 }
 
 static void preview(SDL_Renderer* renderer, const char* path) {
