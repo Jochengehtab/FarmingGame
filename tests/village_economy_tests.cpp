@@ -115,4 +115,58 @@ void checkVillageEconomy() {
     for (int i=0;i<720;++i) frames.update(1.0f/60,sites);
     require(frames.ore(0)==30 && frames.ore(1)==30 && frames.ore(2)==30,
             "Small frame updates and batched updates yield the same ore");
+
+    Economy trade;
+    for (int i=0;i<3;++i) trade.connectTrader(i,44);
+    const auto& market=trade.trade();
+    const auto& mill=market.merchant(0);
+    trade.update(12,sites);
+    trade.update(2.4f,sites);
+    require(!mill.away() && trade.ore(0)==36 && !trade.upgradeMarket() && !trade.toggleTrader(1),
+            "The reserve is protected, locked routes cannot trade and an unfunded upgrade is free");
+    trade.update(0.5f,sites);
+    require(mill.distance()==22 && trade.ore(0)==30 && !market.goods(0),"Load ore just once on departure");
+    trade.update(0.6f,sites);
+    require(mill.atMarket() && mill.distance()==44 && trade.toggleTrader(0),"Stop at the mill to barter");
+    trade.update(2.2f,sites);
+    require(mill.returning() && !market.goods(0),"Inbound goods are not available for spending yet");
+    trade.update(0.2f,sites);
+    require(mill.delivered() && market.goods(0)==4,"Deliver the entire load at the house");
+    trade.update(15,sites);
+    require(!mill.away() && mill.deliveries==1 && market.goods(0)==4 && trade.toggleTrader(0),
+            "Pausing lets the trader finish the current trip but prevents another");
+    trade.update(3.5f,sites);
+    int before=trade.ore(0);
+    require(market.goods(0)==8 && trade.upgradeMarket() && trade.ore(0)==before-35 && !market.goods(0)
+            && !trade.upgradeMarket() && market.level()==2,"Market consumes both required resources once");
+    require(trade.recruitPrice(0,C::Blade)==25 && trade.recruitPrice(1,C::Blade)==30
+            && trade.recruit(0,C::Blade) && trade.ore(0)==before-60,"Market discount is for home troops only");
+    trade.update(65,sites);
+    require(market.goods(1)>=9 && market.goods(1)<=VillageTrade::capacity && trade.upgradeMarket()
+            && market.level()==3,"Sawmill spends grain and supplies wood for the guild");
+    before=trade.ore(0);
+    require(trade.constructionPrice(C::Tower)==35 && trade.construct(C::Mine,180) && trade.ore(0)==before-15,
+            "Guild building prices are charged at construction");
+    trade.update(80,sites);
+    before=trade.ore(0);
+    const auto tools=market.goods(2);
+    require(tools>=4 && trade.upgradeMarket() && market.complete() && !market.goods(2)
+            && trade.ore(0)==before-120+(tools-4)*VillageTrade::salePrice && !trade.upgradeMarket(),
+            "The trading town sells surplus tools only after paying for the final upgrade");
+    before=trade.ore(0);
+    const auto oldSales=market.merchant(2).deliveries;
+    const auto rival=trade.ore(1);
+    if (mill.enabled) trade.toggleTrader(0);
+    trade.update(12,sites);
+    const int sales=market.merchant(2).deliveries-oldSales;
+    require(sales>0 && trade.ore(0)==before+80+sales*VillageTrade::salePrice && trade.ore(1)==rival+30,
+            "Only completed tool sales and the two improved home mines credit the home stock");
+
+    VillageTrade storage;
+    storage.connect(0,44);
+    int balance=100;
+    storage.update(100,balance);
+    require(storage.full(0) && storage.goods(0)==24 && balance==64 && !storage.merchant(0).away(),
+            "A full warehouse stops dispatches without wasting ore");
+    require(!storage.toggle(-1) && !storage.toggle(3),"Invalid trade route indices are rejected");
 }
