@@ -9,6 +9,7 @@
 #include "game/model/iso_bases.h"
 #include "game/model/trade_road.h"
 #include "game/model/ally_attack.h"
+#include "game/model/village_upgrades.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
 #include "game/view/village_panel.h"
@@ -110,6 +111,7 @@ private:
     std::optional<SDL_FPoint> heroDestination;
     std::vector<UnitOrder> allyOrders;
     std::vector<SkeletonEncounter::Defender> defenders;
+    VillageUpgrades upgrades{supplies,skeleton,defenders};
     // Bit 0 is the flower hero. Stable post numbers survive deaths and replacements.
     std::bitset<VillageRoster::home.size()+1> selected{1};
     std::optional<SDL_FPoint> dragStart, panStart;

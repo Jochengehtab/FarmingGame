@@ -55,12 +55,13 @@ void TileScene::saveVillage() const {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<"VILLAGE1 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings<<'\n';
+    out<<"VILLAGE2 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings<<'\n';
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
         const auto& site=bases.buildings[i];
         const auto tile=TileModel::worldToTile(site.foot.x,site.foot.y);
         out<<site.kind<<' '<<std::lround(tile.x)<<' '<<std::lround(tile.y)<<'\n';
     }
+    upgrades.write(out);
     supplies.economy().writeHome(out);
     out.close();
     std::error_code error;
@@ -75,7 +76,8 @@ bool TileScene::restoreVillage() {
     std::string version;
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || version!="VILLAGE1" || seed!=tileModel.terrainSeed() || count>512) return false;
+    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2") ||
+        seed!=tileModel.terrainSeed() || count>512) return false;
 
     // Validate the entire expansion before registering collisions, towers or income.
     auto village=bases;
@@ -99,7 +101,11 @@ bool TileScene::restoreVillage() {
             tracks.push_back(&line.alignment());
         }
     }
-    if (!supplies.readHome(in,lengths)) return false;
+    const auto added=std::span(village.buildings).subspan(initialBuildings);
+    if (version=="VILLAGE1") {
+        if (!supplies.readHome(in,lengths)) return false;
+        for (const auto& site : added) upgrades.addSite(site);
+    } else if (!upgrades.read(in,lengths,added)) return false;
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
@@ -143,6 +149,7 @@ void TileScene::buildAtSurvey() {
     }
     bases.buildings.push_back(plan.site);
     registerBuilding(plan.site);
+    upgrades.addSite(plan.site);
     if (mine) {
         line.clearGround(tileRenderer);
         rails.push_back(std::move(line));

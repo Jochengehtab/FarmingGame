@@ -1,0 +1,182 @@
+#include "village_upgrades.h"
+
+namespace {
+constexpr int heroPrice=55, guardPrice=30;
+constexpr std::array buildingPrice{60,45,35,40};
+constexpr std::array buildingNames{"RATHAUS","KASERNE","MINE","WACHTURM"};
+}
+
+int VillageUpgrades::level(Target t) const {
+    const int i=t.slot;
+    if (i<0 || i>=count(t.tab)) return 0;
+    if (t.tab==Squad) return i ? allies[i-1].level : battle.playerLevel();
+    if (t.tab==Trade) return i%2 ? stocks.trade().merchant(i/2).level : stocks.trade().postLevel(i/2);
+    const auto site=sites[i];
+    switch (site.kind) {
+        case C::Hall: return stocks.hallLevel(0);
+        case C::Workshop: return stocks.workshopLevel(0);
+        case C::Mine: return stocks.mineLevel(site.line());
+        default: return battle.friendlyTowerLevel(site.number);
+    }
+}
+
+int VillageUpgrades::price(Target t) const {
+    const int rank=level(t);
+    if (!rank || rank==3) return 0;
+    if (t.tab==Squad) return rank*(t.slot ? guardPrice : heroPrice);
+    if (t.tab==Trade) return rank*(t.slot%2 ? 25 : 40);
+    return rank*buildingPrice[kind(t.slot)];
+}
+
+std::string VillageUpgrades::name(Target t) const {
+    const int i=t.slot;
+    if (t.tab==Squad) return i ? VillageRoster::home[i-1].name : "BLUMENHELD";
+    if (t.tab==Trade) {
+        constexpr std::array names{"KORNHAENDLER","HOLZHAENDLER","WERKZEUGHAENDLER"};
+        return i%2 ? names[i/2] : VillageTrade::contracts[i/2].destination;
+    }
+    const auto site=sites[i];
+    std::string label=buildingNames[site.kind];
+    if (site.kind==C::Mine || site.kind==C::Tower) label+=" "+std::to_string(1+site.number);
+    return label;
+}
+
+std::string VillageUpgrades::effect(Target t) const {
+    const int i=t.slot, rank=level(t);
+    // Show actual totals including trade discounts and hall bonuses.
+    const auto change=[&](int value,int delta) {
+        return std::to_string(value)+(rank==3 ? "" : " > "+std::to_string(value+delta));
+    };
+    if (t.tab==Squad) {
+        const int life=i ? allies[i-1].maxHealth : battle.playerHealthLimit();
+        return change(life,2)+" LP    "+change(rank,1)+" SCHADEN";
+    }
+    if (t.tab==Trade) {
+        if (i%2) return change(100+(rank-1)*20,20)+"% REISETEMPO";
+        return change(stocks.trade().yield(i/2),1)+" "+VillageTrade::contracts[i/2].goods+" JE FAHRT";
+    }
+    const auto site=sites[i];
+    switch (site.kind) {
+        case C::Hall: return "+"+change(rank-1,1)+" ERZ FUER ALLE LOREN";
+        case C::Workshop: return change((rank-1)*3,3)+" ERZ RABATT AUF ERSATZ";
+        case C::Mine: return change(stocks.deliveryYield(site.line()),2)+" ERZ JE LORE";
+        default: return change(rank,1)+" SCHADEN JE SCHUSS";
+    }
+}
+
+std::string VillageUpgrades::blocked(Target t) const {
+    const int rank=level(t);
+    if (!rank) return "NICHT VERFUEGBAR";
+    if (rank==3) return "HOECHSTSTUFE";
+    if (t.tab==Squad && t.slot && allies[t.slot-1].health<=0) return "ERST IN KASERNE ERSETZEN";
+    if (t.tab==Trade) {
+        const auto& trade=stocks.trade();
+        if (!trade.merchant(t.slot/2).length) return "KEIN LANDWEG";
+        if (!trade.unlocked(t.slot/2)) return std::string("AB ")+VillageTrade::names[t.slot/2]+" IM HANDEL";
+    }
+    if (t.tab==Village && kind(t.slot)==C::Mine && stocks.trackProgress(sites[t.slot].line())<1)
+        return "GLEIS NOCH IM BAU";
+    return {};
+}
+
+bool VillageUpgrades::buy(Target t) {
+    if (!blocked(t).empty() || !stocks.payForUpgrade(0,price(t))) return false;
+    apply(t,level(t)+1);
+    return true;
+}
+
+void VillageUpgrades::applyBuilding(int base, C::Kind kind, int line, int next) {
+    if (kind==C::Hall) stocks.setHallLevel(base,next);
+    if (kind==C::Workshop) stocks.setWorkshopLevel(base,next);
+    if (kind==C::Mine) stocks.setMineLevel(line,next);
+}
+
+void VillageUpgrades::apply(Target t, int next) {
+    const int i=t.slot;
+    if (t.tab==Squad) {
+        if (i) allies[i-1].setLevel(next);
+        else battle.setPlayerLevel(next);
+    } else if (t.tab==Trade) {
+        if (i%2) stocks.setMerchantLevel(i/2,next);
+        else stocks.setPostLevel(i/2,next);
+    } else {
+        const auto site=sites[i];
+        if (site.kind==C::Tower) battle.setFriendlyTowerLevel(site.number,next);
+        else applyBuilding(0,site.kind,site.line(),next);
+    }
+}
+
+void VillageUpgrades::applyRival(std::size_t index, int next) {
+    const auto& foe=battle.fighters()[index];
+    battle.setFighterLevel(index,next);
+    if (foe.isBuilding()) applyBuilding(foe.base,foe.kind,foe.base,next);
+}
+
+void VillageUpgrades::updateRivals(float elapsed) {
+    // Exploring or learning to trade should not start an arms race. Rivals
+    // can match the best trained home fighter, one purchase per village.
+    int limit=battle.playerLevel();
+    for (const auto& unit : allies) limit=std::max(limit,unit.level);
+    if (limit==1) return;
+    rivalClock+=elapsed;
+    if (rivalClock<35) return;
+    rivalClock=0;
+    const auto& foes=battle.fighters();
+    for (int base : {1,2}) {
+        int lowest=limit;
+        std::size_t chosen=foes.size();
+        for (std::size_t i=0;i<foes.size();++i) {
+            const auto& foe=foes[i];
+            if (foe.base==base && foe.health>0 && foe.level<lowest) {
+                chosen=i;
+                lowest=foe.level;
+            }
+        }
+        if (chosen==foes.size()) continue;
+        const auto& foe=foes[chosen];
+        const int cost=lowest*(foe.isBuilding()?buildingPrice[foe.kind]:
+            (foe.isGolem() || foe.kind==C::DarkMarshal) ? heroPrice : guardPrice);
+        if (stocks.ore(base)>=cost+guardPrice && stocks.payForUpgrade(base,cost)) applyRival(chosen,lowest+1);
+    }
+}
+
+void VillageUpgrades::write(std::ostream& out) const {
+    for (auto tab : {Squad,Village,Trade}) {
+        out<<count(tab);
+        for (int i=0;i<count(tab);++i) out<<' '<<level({tab,i});
+        out<<'\n';
+    }
+    out<<battle.fighters().size();
+    for (const auto& foe : battle.fighters()) out<<' '<<foe.level;
+    out<<'\n';
+}
+
+bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra) {
+    std::array<std::vector<int>,4> ranks;
+    const auto readRow=[&](int row, std::size_t expected) {
+        std::size_t n;
+        if (!(in>>n) || n!=expected) return false;
+        ranks[row].resize(n);
+        for (int& v : ranks[row]) if (!(in>>v) || v<1 || v>3) return false;
+        return true;
+    };
+    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()) ||
+        !readRow(Trade,count(Trade)) || !readRow(3,battle.fighters().size())) return false;
+
+    // Travel times in the save already refer to the upgraded speeds. Validate
+    // the whole ledger on a copy before touching the live battle or treasury.
+    auto saved=stocks;
+    for (int i=0;i<count(Trade)/2;++i) {
+        saved.setPostLevel(i,ranks[Trade][i*2]);
+        saved.setMerchantLevel(i,ranks[Trade][i*2+1]);
+    }
+    if (!saved.readHome(in,lengths)) return false;
+    for (int i=0;i<count(Trade);++i)
+        if (ranks[Trade][i]>1 && (!saved.trade().unlocked(i/2) || !saved.trade().merchant(i/2).length)) return false;
+    stocks=std::move(saved);
+    for (const auto& site : extra) addSite(site);
+    for (int i=0;i<count(Squad);++i) apply({Squad,i},ranks[Squad][i]);
+    for (int i=0;i<count(Village);++i) apply({Village,i},ranks[Village][i]);
+    for (std::size_t i=0;i<battle.fighters().size();++i) applyRival(i,ranks[3][i]);
+    return true;
+}

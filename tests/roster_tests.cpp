@@ -13,6 +13,7 @@ uint32_t g_tilesRendered=0;
 uint32_t g_glyphRectsDrawn=0;
 void checkVillageEconomy();
 void levelEconomyTests();
+void checkVillageUpgrades();
 void levelCombatTests(SDL_Renderer* renderer);
 void checkBaseLayout();
 void checkVillageCombat(SDL_Renderer* renderer);
@@ -758,6 +759,7 @@ int main(int argc, char** argv) {
     checkBaseLayout();
     checkVillageEconomy();
     levelEconomyTests();
+    checkVillageUpgrades();
     levelCombatTests(renderer);
     checkFlowerAttacks(renderer,surface,argc>1 ? argv[1] : nullptr);
     checkAllyAttacks();
