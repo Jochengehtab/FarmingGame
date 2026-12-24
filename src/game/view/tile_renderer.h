@@ -49,7 +49,7 @@ public:
 
     void render(float zoom, float ox, float oy, int width, int height) {
         // The playable terrain masks the backdrop, including the near slopes.
-        mountains.render(renderer,model,extent,zoom,ox,oy,width,height);
+        mountains.render(renderer,model,extent,zoom,ox,oy,width,height,waterTime);
         // Rasterize the ground in sprite-sized pixels before enlarging it.
         // Both water shapes and shore edges then use the character's pixel grid.
         const float scale = std::max(1.0f, zoom * WaterSurface::worldPixelSize);

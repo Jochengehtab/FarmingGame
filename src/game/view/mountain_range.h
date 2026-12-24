@@ -12,14 +12,16 @@ class TileModel;
 class MountainRange {
 public:
     void render(SDL_Renderer* renderer, TileModel& model, int extent, float zoom,
-                float ox, float oy, int width, int height);
+                float ox, float oy, int width, int height, double seconds);
 
 private:
     using Texture = std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
     struct Patch {
         Texture relief{nullptr,SDL_DestroyTexture};
+        std::array<SDL_FPoint,4> peaks{};
         Uint64 used = 0;
     };
     std::map<std::array<int,3>,Patch> patches;
+    Texture clouds{nullptr,SDL_DestroyTexture};
     Uint64 frame = 0;
 };
