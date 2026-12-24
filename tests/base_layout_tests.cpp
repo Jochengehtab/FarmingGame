@@ -112,6 +112,24 @@ void checkBaseLayout() {
     for (auto p : bend.points) requireLayout(coast.fitsSurfaceRect(p,7,7),"Both rails clear the shoreline");
     TileModel cut({},+[](int x,int) {return x==67 ? Biome::DEEP_WATER : Biome::GRASS;});
     requireLayout(MineRoute::plan(cut,{},mine,station).points.empty(),"No railway across an impassable river");
+    TileModel meadow({},+[](int,int){return Biome::GRASS;});
+    const auto east=TileModel::tileToWorld(68,60);
+    const auto first=MineRoute::plan(meadow,{},mine,east);
+    IsoBases defended;
+    const IsoBases::Placement tower{StrategyCampaign::Tower,TileModel::tileToWorld(67,63),false};
+    defended.buildings.push_back(tower);
+    requireLayout(first.crosses(tower),"A new building may not replace an existing track");
+    const auto detour=MineRoute::plan(meadow,defended,mine,east);
+    requireLayout(detour.length>first.length,"A tower built first makes the next route go around it");
+    const std::array existing{&first};
+    const auto parallel=MineRoute::plan(meadow,{},TileModel::tileToWorld(60,68),east,existing);
+    int shared=0;
+    for (auto p : parallel.points)
+        if (std::any_of(first.points.begin(),first.points.end(),[&](SDL_FPoint q) {
+                return std::hypot(p.x-q.x,p.y-q.y)<12;
+            })) ++shared;
+    requireLayout(!first.points.empty() && !parallel.points.empty() && shared<20,
+                  "A second cart gets a separate approach across open ground");
     TileModel island({},+[](int x,int y) {
         return x>=18 && x<=25 && y>=18 && y<=25 ? Biome::GRASS : Biome::DEEP_WATER;
     });

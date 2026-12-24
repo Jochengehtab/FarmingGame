@@ -5,6 +5,7 @@
 #include <cmath>
 #include <limits>
 #include <queue>
+#include <span>
 #include <vector>
 #include "game/model/iso_bases.h"
 
@@ -23,7 +24,8 @@ struct MineRoute {
 
     // All building feet are snapped to tile centers. Search a finer grid so
     // tracks can curve around the foundations between two isometric tiles.
-    static MineRoute plan(TileModel& terrain, const IsoBases& village, SDL_FPoint mine, SDL_FPoint station) {
+    static MineRoute plan(TileModel& terrain, const IsoBases& village, SDL_FPoint mine, SDL_FPoint station,
+                          std::span<const MineRoute* const> existing = {}) {
         const float gap=std::hypot(station.x-mine.x,station.y-mine.y);
         if (!std::isfinite(gap) || gap<64 || gap>reach) return {};
         constexpr int step=8, margin=24;
@@ -41,7 +43,8 @@ struct MineRoute {
                 const auto f=building.foot;
                 if (std::abs(f.x-p.x)>=building.buildingHalfWidth()+12) continue;
                 // Keep the moving cart in front of the sprite or well behind it.
-                if (p.y-f.y<16 && p.y-f.y>-74) return false;
+                const float rear=building.kind==StrategyCampaign::Tower ? 92.f : 74.f;
+                if (p.y-f.y<16 && p.y-f.y>-rear) return false;
             }
             // The new mine has no foundation in the collision map yet.
             return std::abs(p.x-mine.x)>=40 || p.y>=mine.y+16 || p.y<=mine.y-74;
@@ -50,8 +53,20 @@ struct MineRoute {
             float cost=std::numeric_limits<float>::infinity();
             int parent=-1;
             int open=-1;
+            bool shared=false;
         };
         std::vector<Cell> cells(width*height);
+        // Prefer separate approaches so carts remain visible. A crossing or a
+        // short common approach is still possible when space is tight.
+        const auto preferClear=[&](SDL_FPoint p) {
+            const int cx=sx+static_cast<int>(std::round((p.x-mine.x)/step));
+            const int cy=sy+static_cast<int>(std::round((p.y-mine.y-16)/step));
+            for (int y=std::max(0,cy-1);y<=std::min(cy+1,height-1);++y)
+                for (int x=std::max(0,cx-1);x<=std::min(cx+1,width-1);++x)
+                    cells[y*width+x].shared=true;
+        };
+        for (const auto* rail : existing) for (auto p : rail->points) preferClear(p);
+        if (!existing.empty()) for (const auto& post : village.allies) preferClear(post.foot);
         const auto open=[&](int i) {
             if (cells[i].open<0) cells[i].open=clear(position(i));
             return cells[i].open!=0;
@@ -83,7 +98,8 @@ struct MineRoute {
                 const auto b=position(next);
                 const float rise=std::abs(terrain.getElevationAtWorld(b.x,b.y)-altitude);
                 const bool turn=cell.parent>=0 && next-i!=i-cell.parent;
-                const float cost=cell.cost+step*(d.x && d.y ? 1.414214f : 1.f)+rise*1.5f+(turn ? 3.f : 0.f);
+                const float cost=cell.cost+step*(d.x && d.y ? 1.414214f : 1.f)+rise*1.5f+
+                                 (turn ? 3.f : 0.f)+(cells[next].shared ? 7.f : 0.f);
                 if (cost>=cells[next].cost) continue;
                 cells[next].cost=cost;
                 cells[next].parent=i;

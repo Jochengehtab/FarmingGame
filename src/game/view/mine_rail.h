@@ -97,7 +97,7 @@ public:
         return true;
     }
 
-    bool crosses(const IsoBases::Placement& site) const { return route.crosses(site); }
+    const MineRoute& alignment() const { return route; }
 
     void clearGround(TileRenderer& ground) const {
         // Keep trees in the bends. Reserve only the narrow track corridor.
