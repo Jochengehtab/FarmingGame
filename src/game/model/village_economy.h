@@ -27,7 +27,7 @@ public:
         for (std::size_t i=0; i<stocks.size(); ++i)
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
         for (auto& route : routes) {
-            if (!buildings[route.base].canDeliver()) {
+            if (!route.connected || !buildings[route.base].canDeliver()) {
                 route.firstTrip = true;
                 route.seconds = std::min(route.seconds, 0.0);
                 continue;
@@ -60,11 +60,13 @@ public:
         return true;
     }
 
+    void disconnect(std::size_t line) { routes.at(line).connected=false; }
     std::size_t routeCount() const { return routes.size(); }
     int village(std::size_t line) const { return routes.at(line).base; }
 
     float trackProgress(std::size_t line) const {
         const auto& route = routes.at(line);
+        if (!route.connected) return 0;
         return route.seconds >= 0 ? 1.0f : static_cast<float>(1 + route.seconds / route.laying);
     }
 
@@ -120,7 +122,7 @@ private:
         double period = deliverySeconds;
         double laying = 0;
         double seconds = 0;
-        bool firstTrip = true;
+        bool firstTrip = true, connected = true;
     };
     // The three founding mines start connected. New lines share the home stock.
     std::vector<Route> routes{{0},{1},{2}};

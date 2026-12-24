@@ -61,6 +61,10 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
             auto& rail=rails.emplace_back();
             auto route=MineRoute::plan(tileModel,bases,mines[base],barracks[base]);
             if (rail.build(renderer,tileModel,std::move(route))) rail.clearGround(tileRenderer);
+            else {
+                SDL_Log("Could not connect the starting mine in village %d",base);
+                supplies.disconnect(base);
+            }
         }
         supplies.update(0,bases,skeleton);
     }
@@ -697,11 +701,12 @@ void TileScene::render(const double fps) {
         }
         if (panel.placement && pointer.x>=0 && pointer.y>=0) {
             panel.touchPreview=false;
-            survey(pointer);
+            if (VillagePanel::layout(winW,winH).overControls(pointer)) proposal.reset();
+            else survey(pointer);
         }
         const auto notice=buildNotice();
         if (panel.placement) drawSurvey(notice);
-        ui.render(fps);
+        ui.render(fps,std::max(550,winW-115));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice);
     }

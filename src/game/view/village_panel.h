@@ -39,6 +39,12 @@ public:
             return {10,option(0).y,299*scale,28*scale};
         }
 
+        bool overControls(SDL_FPoint p) const {
+            const auto bar=message(), button=build();
+            return SDL_PointInRectFloat(&p,&button) ||
+                   (p.x>=bar.x && p.x<=bar.x+bar.w && p.y>=10 && p.y<=bar.y+bar.h);
+        }
+
         SDL_FRect stock() const { return {10,10,106*scale,32*scale}; }
         SDL_FRect workshop() const { return {10+110*scale,10,114*scale,32*scale}; }
         SDL_FRect selection() const { return {10+228*scale,10,71*scale,32*scale}; }

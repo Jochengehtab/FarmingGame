@@ -35,7 +35,7 @@ public:
         return false;
     }
 
-    void render(const double fps) {
+    void render(const double fps, int fpsX = 550) {
         // Query the window dimensions to calculate button placements on the fly
         int winW, winH;
         SDL_GetRenderOutputSize(renderer, &winW, &winH);
@@ -54,7 +54,7 @@ public:
 
         const int oldScale = textEngine.getScale();
         textEngine.setScale(3 * uiScale);
-        textEngine.drawFPSOverlay(fps);
+        textEngine.drawFPSOverlay(fps, fpsX);
         textEngine.setScale(oldScale);
     }
 

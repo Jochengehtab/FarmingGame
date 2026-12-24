@@ -46,6 +46,8 @@ public:
         }
     }
 
+    void disconnect(std::size_t line) { stocks.disconnect(line); }
+
     bool construct(C::Kind kind, float railLength) {
         return stocks.construct(kind,railLength);
     }
