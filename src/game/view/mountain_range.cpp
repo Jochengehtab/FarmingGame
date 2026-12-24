@@ -7,6 +7,7 @@
 
 namespace {
 constexpr int size=192, maxHeight=384;
+constexpr float edgePadding=TileModel::maxElevation+4;
 struct RGB { float r,g,b; };
 using Row=std::array<Uint32,size>;
 using Picture=std::array<Row,size>;
@@ -55,7 +56,7 @@ struct Range {
 
     Sample sample(float x, float y) const {
         const float distance=border(x,y,extent);
-        if (distance < -40) return {0,distance,0,0,Biome::GRASS};
+        if (distance < -edgePadding) return {0,distance,0,0,Biome::GRASS};
         const float u=x+phaseX, v=2*y+phaseY;
         const float bend=noise(u/176,v/176);
         const float nearSide=ramp((y+(1-extent)*TILE_HEIGHT*.5f+400)/800);
@@ -108,7 +109,7 @@ struct HeightField {
         samples.reserve(columns*rows);
         for (int j=-1;j<rows-1;++j)
             for (int i=-1;i<columns-1;++i)
-                samples.push_back(range.sample(left+i*pitch,top+j*pitch));
+                samples.push_back(range.sample(float(left+i*pitch),float(top+j*pitch)));
     }
 
     Sample at(int x, int y) const {
@@ -138,11 +139,15 @@ RGB valley(const Sample& p, float grain) {
     }
 }
 
+float snowCover(float height, float slope, float grain) {
+    return ramp((height-171+grain*8-std::min(58.0f,slope*14))/34);
+}
+
 Uint32 shade(const Sample& p, float dx, float dy, float grain) {
     const float slope=dx*dx+dy*dy;
     const float sun=(TerrainArt::sunX*dx+TerrainArt::sunY*dy+TerrainArt::sunZ)/std::sqrt(1+slope);
     const float light=std::floor(unit((sun+.06f)*1.05f+grain*.08f)*7)/7;
-    const float snow=ramp((p.height-171+grain*8-std::min(58.0f,slope*14))/34);
+    const float snow=snowCover(p.height,slope,grain);
     const float rock=ramp((p.height-69+grain*8+std::min(46.0f,slope*21))/60);
     const auto meadow=mix({21,56,54},{79,137,76},light);
     const auto stone=mix({46,62,86},{177,163,137},light);
@@ -173,9 +178,9 @@ void treeLine(Picture& pixels, const Depth& depth, const Range& range, int left,
     for (int y=top;y<top+span+176;y+=16) for (int x=left-32;x<left+span+32;x+=32) {
         const auto h=WaterSprites::hashCell(x,y);
         const int wx=x+static_cast<int>(h%31), wy=y+static_cast<int>((h>>6)%15);
-        const float d=border(wx,wy,range.extent);
+        const float d=border(float(wx),float(wy),range.extent);
         if (d<10 || d>320 || wx<left-18 || wx>left+span+18) continue;
-        const auto p=range.sample(wx,wy);
+        const auto p=range.sample(float(wx),float(wy));
         if (p.height>126 || p.trail>.3f || TileModel::isWaterBiome(p.edge) || p.edge==Biome::SAND) continue;
         const float density=(p.edge==Biome::FOREST ? .36f : .17f)+noise(wx/151.f,wy/79.f)*.44f;
         if ((h>>24)/255.f > density*ramp((126-p.height)/53)) continue;
@@ -196,7 +201,9 @@ void treeLine(Picture& pixels, const Depth& depth, const Range& range, int left,
 // Scan elevated rows from front to back. Only paint newly exposed pixels in
 // each column. Adjacent patches sample the same lattice, including the halo
 // needed for the light normals and peaks whose bases lie below the patch.
-SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int top, int step) {
+SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int top, int step,
+                       std::array<SDL_FPoint,4>& peaks) {
+    std::array<float,4> highest{};
     Picture pixels{};
     Depth depth{};
     const HeightField field(range,left,top,step);
@@ -220,6 +227,15 @@ SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int
             const float dy=(nearRow[i+1].height-next[i+1].height)/(4*step);
             const auto hash=WaterSprites::hashCell(left+i*step,top+(j+1)*step);
             const float grain=(hash>>24)/127.5f-1;
+            // Only exposed snow can release spindrift. Remember its projected
+            // position while the height field is still available.
+            if (first>0 && p.height>222 && snowCover(p.height,dx*dx+dy*dy,grain)>.55f) {
+                const int quadrant=(first/(size/2))*2+i/(size/2);
+                if (p.height>highest[quadrant]) {
+                    highest[quadrant]=p.height;
+                    peaks[quadrant]={float(left+i*step),float(top+first*step)};
+                }
+            }
             const auto color=shade(p,dx,dy,grain);
             for (int k=first;k<horizon[i];++k) {
                 pixels[k][i]=color;
@@ -231,13 +247,95 @@ SDL_Texture* landscape(SDL_Renderer* renderer, const Range& range, int left, int
     treeLine(pixels,depth,range,left,top,step);
     return upload(renderer,pixels.data(),size,size);
 }
+
+// The cloud layers share a periodic noise field. Composite the two wind speeds
+// and the cloud shadows into one coarse, world-aligned texture per frame.
+float moisture(float x, float y) {
+    constexpr int w=512,h=256;
+    static const auto vapor=[] {
+        std::vector<Uint8> pixels(w*h);
+        using WaterSurface::noise;
+        for (int j=0;j<h;++j) for (int i=0;i<w;++i) {
+            const float u=float(i)/w, v=float(j)/h;
+            const float y=v+.1f*noise(u,v,7,5)+.035f*noise(u,v,17,11);
+            const float density=.52f*noise(u,y,7,8)+.28f*noise(u,y,17,19)
+                               +.14f*noise(u,y,41,37)+.06f*noise(u,y,89,71);
+            pixels[j*w+i]=static_cast<Uint8>(ramp((density-.53f)/.31f)*255);
+        }
+        return pixels;
+    }();
+    const auto* row=vapor.data()+(static_cast<int>(std::floor(y))&(h-1))*w;
+    const auto u=static_cast<int>(std::floor(x));
+    const float a=row[u&(w-1)], b=row[(u+1)&(w-1)];
+    return a+(b-a)*(x-std::floor(x));
+}
+
+struct View {
+    int extent, width, height;
+    float zoom, ox, oy;
+
+    Uint32 weather(float x, float y, float wind, float mist) const {
+        const float strength=ramp((border(x,y,extent)-60)/227);
+        if (!strength) return 0;
+        const float u=x*.25f-wind, v=y*.36f+x*.018f;
+        const float shade=.22f*moisture(u-14,v-25);
+        const float vapor=.38f*moisture(u,v)+.24f*moisture(x*.39f-mist,y*.69f-x*.05f);
+        if (vapor+shade<1) return 0;
+        const float t=vapor/(vapor+shade);
+        const auto color=mix({18,33,61},{220,239,253},t);
+        return (pack(color)&0xffffff00u) | static_cast<Uint32>((shade+vapor)*strength);
+    }
+
+    void drift(SDL_Renderer* renderer, SDL_Texture* texture, int scale, double seconds) const {
+        int pitch=0;
+        void* pixels=nullptr;
+        if (!SDL_LockTexture(texture,nullptr,&pixels,&pitch)) return;
+        const float wind=static_cast<float>(std::fmod(seconds*4.5,512.));
+        const float mist=static_cast<float>(std::fmod(seconds*11.3,512.));
+        const float x0=std::floor(-ox/scale), y0=std::floor(-oy/scale);
+        for (int j=0;j<texture->h;++j) {
+            auto* row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(pixels)+j*pitch);
+            for (int i=0;i<texture->w;++i)
+                row[i]=weather((x0+i)*scale/zoom,(y0+j)*scale/zoom,wind,mist);
+        }
+        SDL_UnlockTexture(texture);
+        const SDL_FRect dst{std::round(x0*scale+ox),std::round(y0*scale+oy),
+                            float(texture->w*scale),float(texture->h*scale)};
+        SDL_RenderTexture(renderer,texture,nullptr,&dst);
+    }
+
+    void spindrift(SDL_Renderer* renderer, const std::array<SDL_FPoint,4>& peaks, double seconds) const {
+        constexpr int flakes=12;
+        std::array<SDL_Vertex,4*flakes*6> vertices;
+        int count=0;
+        for (auto peak : peaks) {
+            if (peak.x==0 && peak.y==0) continue;
+            const float cx=peak.x*zoom+ox, cy=peak.y*zoom+oy;
+            if (cx<-110*zoom || cx>width+16*zoom || cy<-16*zoom || cy>height+60*zoom) continue;
+            for (int i=0;i<flakes;++i) {
+                const auto h=WaterSprites::hashCell(int(peak.x)+i,int(peak.y));
+                const float t=static_cast<float>(std::fmod(seconds*(.52+(h&255)*.001)+(h>>16)/65536.,1.));
+                const float lift=4*t*(1-t);
+                const float dx=t*(54+(h>>24)%45)+int((h>>8)%28)-14;
+                const float dy=t*9-lift*(10+(h>>16)%21)+int(h%14)-7;
+                const float x=std::round(cx+zoom*dx), y=std::round(cy+zoom*dy);
+                const float s=std::max(1.f,std::round(zoom*2));
+                const SDL_FColor ice{.88f,.95f,1,lift*.76f};
+                for (auto p : {SDL_FPoint{x,y},SDL_FPoint{x+s*2,y},SDL_FPoint{x+s*2,y+s},
+                               SDL_FPoint{x,y},SDL_FPoint{x+s*2,y+s},SDL_FPoint{x,y+s}})
+                    vertices[count++]={p,ice,{}};
+            }
+        }
+        if (count) SDL_RenderGeometry(renderer,nullptr,vertices.data(),count,nullptr,0);
+    }
+};
 } // namespace
 
 void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent, float zoom,
-                           float ox, float oy, int width, int height) {
+                           float ox, float oy, int width, int height, double seconds) {
     const auto outside=[&](float x,float y,float w,float h) {
         return std::max({border(x,y,extent),border(x+w,y,extent),
-                         border(x,y+h,extent),border(x+w,y+h,extent)})>-40;
+                         border(x,y+h,extent),border(x+w,y+h,extent)})>-edgePadding;
     };
     if (!outside(-ox/zoom,-oy/zoom,width/zoom,height/zoom)) return;
     if (zoom<=.5f) { ox=std::round(ox); oy=std::round(oy); }
@@ -246,18 +344,41 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const auto key=model.terrainSeed();
     const auto seed=WaterSprites::hashCell(static_cast<int>(key),static_cast<int>(key>>32));
     const Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191)};
+    const View view{extent,width,height,zoom,ox,oy};
     ++frame;
-    for (int y=static_cast<int>(std::floor(-oy/(span*zoom)));y*span*zoom+oy<height;++y) {
-        for (int x=static_cast<int>(std::floor(-ox/(span*zoom)));x*span*zoom+ox<width;++x) {
-            if (!outside(x*span,y*span,span,span)) continue;
+    // Include upwind ridges just outside the image while their snow is visible.
+    const float margin=zoom>.35f ? zoom : 0;
+    const int left=static_cast<int>(std::floor((-ox-110*margin)/(span*zoom)));
+    const int top=static_cast<int>(std::floor((-oy-16*margin)/(span*zoom)));
+    for (int y=top;y*span*zoom+oy<height+60*margin;++y) {
+        for (int x=left;x*span*zoom+ox<width+16*margin;++x) {
+            if (!outside(float(x*span),float(y*span),float(span),float(span))) continue;
             auto& patch=patches[{x,y,step}];
             patch.used=frame;
-            if (!patch.relief) patch.relief.reset(landscape(renderer,range,x*span,y*span,step));
+            if (!patch.relief) patch.relief.reset(landscape(renderer,range,x*span,y*span,step,patch.peaks));
             if (!patch.relief) continue;
             const float sx=std::round(x*span*zoom+ox), sy=std::round(y*span*zoom+oy);
             const SDL_FRect dst{sx,sy,std::round((x+1)*span*zoom+ox)-sx,std::round((y+1)*span*zoom+oy)-sy};
             SDL_RenderTexture(renderer,patch.relief.get(),nullptr,&dst);
         }
+    }
+    const int scale=std::max(3,static_cast<int>(zoom*3));
+    const int w=width/scale+2, h=height/scale+2;
+    if (!clouds || clouds->w!=w || clouds->h!=h) {
+        clouds.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,w,h));
+        if (clouds) {
+            SDL_SetTextureScaleMode(clouds.get(),SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(clouds.get(),SDL_BLENDMODE_BLEND);
+        }
+    }
+    if (clouds) view.drift(renderer,clouds.get(),scale,seconds);
+    if (zoom>.35f) {
+        SDL_BlendMode previous=SDL_BLENDMODE_NONE;
+        SDL_GetRenderDrawBlendMode(renderer,&previous);
+        SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
+        for (const auto& [coords,patch] : patches)
+            if (patch.used==frame) view.spindrift(renderer,patch.peaks,seconds);
+        SDL_SetRenderDrawBlendMode(renderer,previous);
     }
     if (patches.size()>96)
         std::erase_if(patches,[&](const auto& entry){return entry.second.used!=frame;});

@@ -64,6 +64,22 @@ int main() {
         TileModel other(Selection{true, 13, 19}, grass);
         TileRenderer different(renderer, other);
         check(snapshot(different, ridge, 1.0f) != first, "Changing the world seed changes the range");
+
+        const auto corner = TileModel::tileToWorld(lo, lo);
+        const auto before = snapshot(view, corner, 0.5f);
+        view.update(1.25);
+        g_tilesRendered = 0;
+        const auto after = snapshot(view, corner, 0.5f);
+        check(g_tilesRendered == 0, "Wind reuses the dry ground cache");
+        int moving = 0;
+        for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) {
+            if (before[y*width+x] == after[y*width+x]) continue;
+            const float distance = std::abs(x-width/2)*0.5f - (y-height/2);
+            check(distance > -2, "Mountain weather stays off the playable valley");
+            moving += distance > 75;
+        }
+        check(moving > 1000, "Weather moves over the high slopes");
+        check(snapshot(view, corner, 0.5f) == after, "Drawing a paused view does not advance the wind");
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
