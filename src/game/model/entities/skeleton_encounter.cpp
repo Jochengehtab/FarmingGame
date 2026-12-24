@@ -98,7 +98,8 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     enemy.hitFlash = 0.2f;
     if (enemy.health != 0) return;
     if (target == index) target.reset();
-    if (friendlyTower && friendlyTower->victim == index) friendlyTower->victim.reset();
+    for (auto& tower : friendlyTowers)
+        if (tower.victim == index) tower.victim.reset();
     if (enemy.isBuilding()) terrain.removeStructureFootprint(enemy.position);
 }
 
@@ -216,8 +217,9 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     if (contactAt>=0) updateStrike(terrain,foot,grounded);
     const bool autoAttack = target && inReach(terrain,foot,enemies[*target],strikeRange);
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
-    if (friendlyTower && updateTower(*friendlyTower,elapsed,foot,grounded,allies))
-        strike(*friendlyTower->victim,1,terrain);
+    for (auto& tower : friendlyTowers)
+        if (updateTower(tower,elapsed,foot,grounded,allies))
+            strike(*tower.victim,1,terrain);
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
         if (enemy.isBuilding()) {
@@ -251,7 +253,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
                     fighter.victim.reset();
                 } else returnToPost(fighter);
             }
-            if (friendlyTower) friendlyTower->shotTime = 0;
+            for (auto& tower : friendlyTowers) tower.shotTime = 0;
             playerHealth = playerMaxHealth;
             attackTime = 0.0f;
             contactAt = -1;
@@ -353,7 +355,7 @@ void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terr
         else SDL_SetRenderDrawColor(renderer,255,126,69,255);
         SDL_RenderFillRect(renderer,&core);
     };
-    if (friendlyTower) draw(*friendlyTower);
+    for (const auto& tower : friendlyTowers) draw(tower);
     for (const auto& enemy : enemies)
         if (enemy.kind == StrategyCampaign::Tower) draw(enemy);
 }

@@ -73,8 +73,8 @@ public:
         building.health = building.maxHealth();
     }
     void addFriendlyTower(SDL_FPoint position) {
-        friendlyTower = Fighter{position,position,StrategyCampaign::Tower};
-        friendlyTower->base = 0;
+        friendlyTowers.push_back({position,position,StrategyCampaign::Tower});
+        friendlyTowers.back().base = 0;
     }
     void revive(std::size_t fighterIndex);
     [[nodiscard]] const std::vector<Fighter>& fighters() const { return enemies; }
@@ -124,7 +124,7 @@ private:
     }
     SDL_FPoint playerSpawn{};
     std::vector<Fighter> enemies;
-    std::optional<Fighter> friendlyTower;
+    std::vector<Fighter> friendlyTowers;
     static constexpr float towerFlight = 0.3f;
     int playerHealth = playerMaxHealth;
     float attackTime = 0, playerHitCooldown = 0;
