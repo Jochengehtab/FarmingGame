@@ -57,6 +57,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
         }
         mineCart.reset(FigureAnimations::load(renderer,"assets/mine_cart.png"));
+        friendArt.reset(FigureAnimations::load(renderer,"assets/roster_friends.png"));
         for (int base=0;base<3;++base) {
             auto& rail=rails.emplace_back();
             auto route=MineRoute::plan(tileModel,bases,mines[base],barracks[base]);
@@ -319,7 +320,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
         for (std::size_t i = 0; i < bases.allies.size(); ++i) {
             if (defenders[i].health <= 0) continue;
             const auto& ally = bases.allies[i];
-            const auto foot = projectFoot(defenders[i].position);
+            const auto foot = allyVisualFoot(i);
             auto box = campArt.spriteBounds(ally.kind,false,foot,2.0f,VillageRoster::home[i].look);
             box.h += 5.0f;
             pick(i+1,foot,box);
@@ -343,6 +344,8 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
     int slot=0;
     for (std::size_t i=0;i<=defenders.size();++i) {
         if (!selected.test(i)) continue;
+        interaction.interrupt(i);
+        if (gestures.figures[i].facing) gestures={};
         std::optional<SDL_FPoint> destination;
         if (!enemy) {
             const int row=slot/columns, width=std::min(columns,count-row*columns);
@@ -375,7 +378,7 @@ void TileScene::selectGroup(SDL_FRect area, bool additive) {
     if (!additive) selected.reset();
     for (std::size_t i=0;i<=defenders.size();++i) {
         if (i && defenders[i-1].health<=0) continue;
-        const auto foot=i ? projectFoot(defenders[i-1].position) : player->getVisualFootPosition();
+        const auto foot=i ? allyVisualFoot(i-1) : player->getVisualFootPosition();
         const SDL_FPoint center{foot.x*camera.zoom+camera.offsetX,(foot.y-20)*camera.zoom+camera.offsetY};
         if (SDL_PointInRectFloat(&center,&area)) selected.set(i);
     }
@@ -457,6 +460,45 @@ void TileScene::updateAllies(float elapsed) {
     }
 }
 
+SDL_FPoint TileScene::allyVisualFoot(std::size_t index) {
+    const auto foot=projectFoot(defenders[index].position);
+    const auto offset=gestures.figures[index+1].flight;
+    return {foot.x+offset.x,foot.y+offset.y};
+}
+
+void TileScene::updateInteractions(float elapsed) {
+    if (!friendArt || !captureScene.empty()) return;
+    FriendlyInteraction::Cast cast{};
+    cast[0]={player->getFootPosition(),!heroDestination && !player->hasMoveInput() && !player->isMoving() &&
+        !player->isJumping() && !player->isSwimming() && !player->isDiving() && !player->isEnteringWater() &&
+        !player->isLeavingWater() && !skeleton.playerInCombat()};
+    for (std::size_t i=0;i<defenders.size();++i) {
+        const auto& ally=defenders[i];
+        const auto& order=allyOrders[i];
+        cast[i+1]={ally.position,ally.health>0 && ally.hitCooldown<=0 && !order.destination && !order.enemy &&
+            order.motion.clip==StrategySprites::UnitClip::Idle && order.attack.cooldown<=0};
+    }
+    for (auto& actor : cast)
+        if (actor.idle && skeleton.threatened(actor.foot)) actor.idle=false;
+    interaction.update(elapsed,cast,tileModel);
+    if (const auto& pair=interaction.active()) {
+        const auto foot=[&](std::size_t slot) {
+            return slot ? projectFoot(cast[slot].foot) : player->getVisualFootPosition();
+        };
+        gestures.animate(*pair,foot(pair->first),foot(pair->second));
+        // Resume each personal idle from a neutral pose, still facing the partner.
+        for (auto slot : {pair->first,pair->second}) {
+            const float direction=gestures.figures[slot].facing;
+            if (!slot) player->faceWhileIdle(direction);
+            else {
+                auto& motion=allyOrders[slot-1].motion;
+                motion.heading={direction,0};
+                motion.idleSeconds=0;
+            }
+        }
+    } else gestures={};
+}
+
 void TileScene::drawSelection(SDL_FPoint foot) {
     const float size = camera.zoom;
     const SDL_FRect marker{foot.x-17*size,foot.y-4*size,34*size,8*size};
@@ -492,6 +534,7 @@ void TileScene::update(const double dt) {
     player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
+    updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
     supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
     tradeClock+=dt;
     for (std::size_t i=0;i<defenders.size();++i)
@@ -537,6 +580,8 @@ void TileScene::update(const double dt) {
 }
 
 bool TileScene::prepareCapture(std::string_view scene, int fps) {
+    gestures={};
+    interaction={};
     captureScene = scene;
     if (scene == "camp") {
         if (bases.buildings.empty()) return false;
@@ -688,11 +733,13 @@ void TileScene::render(const double fps) {
             sprite.kind = placement.kind;
             sprite.enemy = placement.enemy;
             const auto p = drawable.ally ? defenders[drawable.ally-1].position : placement.foot;
-            const SDL_FPoint foot{p.x * camera.zoom + camera.offsetX,
-                (p.y - tileModel.getElevationAtWorld(p.x,p.y)) * camera.zoom + camera.offsetY};
+            const auto visual=drawable.ally ? allyVisualFoot(drawable.ally-1) : projectFoot(p);
+            const SDL_FPoint foot{visual.x*camera.zoom+camera.offsetX,visual.y*camera.zoom+camera.offsetY};
             if (drawable.ally) {
-                if (!tileModel.isWaterAt(p)) CharacterAnimation::renderGroundShadow(renderer,foot,2*camera.zoom);
-                if (selected.test(drawable.ally)) drawSelection(foot);
+                const auto& gesture=gestures.figures[drawable.ally];
+                const SDL_FPoint ground{foot.x,foot.y-gesture.flight.y*camera.zoom};
+                if (!tileModel.isWaterAt(p)) CharacterAnimation::renderGroundShadow(renderer,ground,2*camera.zoom);
+                if (selected.test(drawable.ally)) drawSelection(ground);
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
                 sprite.id=static_cast<int>(drawable.ally);
@@ -712,7 +759,12 @@ void TileScene::render(const double fps) {
                     const float height=tileModel.isWaterAt(point)?12*camera.zoom:box.h*0.5f;
                     motion.attackTarget=SDL_FPoint{projected.x,projected.y-height};
                 }
-                campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
+                if (gesture.facing && !StrategyCampaign::flying(sprite.kind)) {
+                    gestures.drawPerson(renderer,friendArt.get(),drawable.ally,foot,camera.zoom);
+                } else {
+                    if (gesture.facing) motion.clip=StrategySprites::UnitClip::Walk;
+                    campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
+                }
                 if (ally.health < ally.maxHealth) {
                     const auto box = campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom,motion.look);
                     const float top=StrategyCampaign::flying(sprite.kind) ? box.y :
@@ -735,9 +787,15 @@ void TileScene::render(const double fps) {
                 const auto foot = player->getVisualFootPosition();
                 drawSelection({foot.x*camera.zoom+camera.offsetX,foot.y*camera.zoom+camera.offsetY});
             }
-            player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
+            if (gestures.figures[0].facing) {
+                const auto p=player->getVisualFootPosition();
+                const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+                CharacterAnimation::renderGroundShadow(renderer,foot,2*camera.zoom*CharacterAnimation::heroScale);
+                gestures.drawPerson(renderer,friendArt.get(),0,foot,camera.zoom);
+            } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
         }
     }
+    gestures.drawProps(renderer,friendArt.get(),camera);
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);

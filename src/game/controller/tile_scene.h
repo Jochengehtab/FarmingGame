@@ -13,6 +13,7 @@
 #include "game/view/strategy_atlas.h"
 #include "game/view/village_panel.h"
 #include "game/view/mine_rail.h"
+#include "game/view/friendly_gestures.h"
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
@@ -94,6 +95,11 @@ private:
     void selectGroup(SDL_FRect area, bool additive);
     void orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point);
     void updateAllies(float elapsed);
+    FriendlyInteraction interaction;
+    FriendlyGestures gestures;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> friendArt{nullptr,SDL_DestroyTexture};
+    void updateInteractions(float elapsed);
+    SDL_FPoint allyVisualFoot(std::size_t index);
     SDL_FPoint projectFoot(SDL_FPoint foot);
     void drawSelection(SDL_FPoint foot);
 

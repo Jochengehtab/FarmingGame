@@ -125,6 +125,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/tile_scene.cpp
         src/game/controller/village_construction.cpp
         src/game/controller/village_trade.cpp
+        src/game/view/friendly_gestures.cpp
         src/game/view/strategy_atlas.cpp
         src/game/view/tile_renderer.cpp
         src/game/view/mountain_range.cpp

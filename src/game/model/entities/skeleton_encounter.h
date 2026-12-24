@@ -85,6 +85,16 @@ public:
     [[nodiscard]] int health() const { return enemies.empty() ? 0 : enemies.front().health; }
     [[nodiscard]] int remainingPlayerHealth() const { return playerHealth; }
     [[nodiscard]] bool hasTarget() const { return target.has_value(); }
+    [[nodiscard]] bool playerInCombat() const {
+        return hasTarget() || pendingStrike || attackTime>0 || playerHitCooldown>0;
+    }
+    [[nodiscard]] bool threatened(SDL_FPoint foot) const {
+        return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& enemy) {
+            if (enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
+            const float range=enemy.isBuilding() ? towerRange : detectionRange(enemy.kind);
+            return distance(enemy.position,foot)<=range;
+        });
+    }
     void cancelTarget() { target.reset(); }
 
     void select(float x, float y, TileModel& terrain, const StrategySprites::Atlas* atlas = nullptr);

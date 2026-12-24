@@ -106,6 +106,11 @@ public:
         return isWaterTransitioning() ? static_cast<float>(waterTransitionTime / waterTransitionDuration()) : 1.0f;
     }
     [[nodiscard]] bool isFacingLeft() const { return facingLeft; }
+    void faceWhileIdle(float x) {
+        facingLeft=x<0;
+        direction=SpriteSequence::facing({x,0});
+        idleGestureTime=0;
+    }
     [[nodiscard]] int getFrameIndex() const {
         if (isDiving()) {
             if (waterTransitionTime < 0.12) return 24;
