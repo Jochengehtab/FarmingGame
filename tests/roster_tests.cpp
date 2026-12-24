@@ -260,11 +260,46 @@ static void preview(SDL_Renderer* renderer, const char* path) {
     SDL_DestroySurface(image);
 }
 
+static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
+    StrategySprites::Atlas atlas(renderer);
+    TileModel terrain({},+[](int,int){return Biome::GRASS;});
+    const auto foot=TileModel::tileToWorld(64,64);
+    const float groundY=foot.y-terrain.getElevationAtWorld(foot.x,foot.y);
+    const auto shadow=[&](Campaign::Kind kind,bool enemy,int zoom,int x,int y) {
+        const Camera camera{static_cast<float>(zoom),x-foot.x*zoom,y-groundY*zoom};
+        SDL_SetRenderDrawColor(renderer,180,200,220,255);
+        SDL_RenderClear(renderer);
+        atlas.drawBuildingShadow(renderer,terrain,camera,kind,enemy,foot);
+        SDL_FlushRenderer(renderer);
+        std::set<std::pair<int,int>> mask;
+        for (int dy=0;dy<50*zoom;++dy) for (int dx=-64*zoom;dx<64*zoom;++dx) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,x+dx,y+dy,&r,&g,&b,&a),"Read building shadow");
+            if (g>=195) continue;
+            require(r>0 && r<g && g<b,"Translucent shadows keep the ground color visible");
+            mask.emplace(dy,dx);
+        }
+        return mask;
+    };
+    for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower,Campaign::Depot}) {
+        const auto mask=shadow(kind,false,1,160,100);
+        require(mask.contains({0,0}) && mask.size()>120,"The shadow meets the foundation");
+        require(mask==shadow(kind,true,1,423,260),"The same sunlight follows both factions through a camera pan");
+        const auto enlarged=shadow(kind,false,2,400,200);
+        require(enlarged.size()>3*mask.size() && enlarged.size()<5*mask.size(),"Shadow scales with the building");
+    }
+    const auto mine=shadow(Campaign::Mine,false,1,160,100);
+    const auto tower=shadow(Campaign::Tower,false,1,160,100);
+    require(tower.rbegin()->first>mine.rbegin()->first && tower.rbegin()->second>0,
+            "The tower flag casts further down and right than the mine");
+    require(shadow(Campaign::Worker,false,1,160,100).empty(),"Troops keep their own ground shadows");
+}
+
 static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
     const auto hud=VillagePanel::layout(surface->w,surface->h);
-    std::array<std::set<int>,3> steel;
+    std::array<std::set<std::pair<int,Uint8>>,3> steel;
     int tick=0;
     for (int frame : {12,66,119,148}) {
         for (;tick<frame;++tick) scene.update(1.0/60);
@@ -282,13 +317,16 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
             scene.render(60);
             SDL_RenderPresent(renderer);
             // Isolate the rails, tub rim and ore highlights inside this village.
-            int fixed=0, rim=0, cargo=0, sumX=0;
+            int fixed=0, shaded=0, rim=0, cargo=0, sumX=0;
             for (int y=surface->h/2-40;y<surface->h/2+96;++y) for (int dx=-130;dx<=130;++dx) {
                 Uint8 r,g,b,a;
                 const int x=surface->w/2+dx;
                 require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read mine railway");
-                if (r==170 && g==174 && b==175) {
-                    const int pixel=y*surface->w+x;
+                // The rail highlight keeps its slight blue tint in the building shadows.
+                const bool dim=r>=110 && r<=135 && g-r>=2 && g-r<=4 && b>=g && b<=g+1;
+                if ((r==170 && g==174 && b==175) || dim) {
+                    shaded+=dim;
+                    const std::pair pixel{y*surface->w+x,r};
                     if (frame==12) steel[base].insert(pixel);
                     fixed+=steel[base].contains(pixel);
                 }
@@ -296,6 +334,7 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
                 if (r==255 && g==246 && b==177) ++cargo;
             }
             require(fixed>400,"Each village keeps its rails in place while the cart moves");
+            require(shaded>50,"Standing buildings shade a section of each village railway");
             require(rim>=10 && (frame==148 ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
             const int cartX=sumX/rim;
             if (frame==12) require(cartX<-80,"Load by the mine");
@@ -435,6 +474,7 @@ int main(int argc, char** argv) {
     checkVillageCombat(renderer);
     checkReplacements();
     checkArtwork(renderer);
+    checkBuildingShadows(renderer,surface);
     checkMinecarts(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);

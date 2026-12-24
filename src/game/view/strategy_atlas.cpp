@@ -1,6 +1,10 @@
 #include "strategy_atlas.h"
 #include "strategy_sprites.h"
 #include "engine/view/swim_sprites.h"
+#include "engine/view/camera.h"
+#include "game/model/tile_model.h"
+#include "game/view/terrain_art.h"
+#include <numbers>
 
 namespace StrategySprites {
 
@@ -236,6 +240,76 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
     return {foot.x - size / 2.0f, foot.y - size, size, size};
 }
 
+SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, SDL_FRect& source) const {
+    if (buildingTexture && kind <= StrategyCampaign::Tower) {
+        const auto& sprite = design(kind, enemy);
+        source = {static_cast<float>(kind) * 64.0f, enemy ? 56.0f : 0.0f,
+                  sprite.width * 2.0f, sprite.height * 2.0f};
+        return buildingTexture;
+    }
+    auto* texture = textures[enemy][kind];
+    if (texture) source = {0,0,static_cast<float>(texture->w),static_cast<float>(texture->h)};
+    return texture;
+}
+
+void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
+                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground) const {
+    if (!StrategyCampaign::structure(kind) || (onlyKind>=0 && onlyKind!=kind)) return;
+    SDL_FRect source{};
+    auto* texture=buildingArt(kind,enemy,source);
+    if (!texture) return;
+
+    const float s=camera.zoom, base=terrain.getElevationAtWorld(ground.x,ground.y);
+    const SDL_FPoint foot{std::round(ground.x*s+camera.offsetX),std::round((ground.y-base)*s+camera.offsetY)};
+    const auto box=spriteBounds(kind,enemy,{},2);
+    // Project the same light as the terrain through the isometric tile axes.
+    // The top of the sprite lands furthest away from the foundation.
+    const auto ray=TileModel::tileToWorld(TerrainArt::sunX,TerrainArt::sunY);
+    constexpr float length=TerrainArt::sunZ*TILE_WIDTH/std::numbers::sqrt2_v<float>;
+    const SDL_FPoint cast{ray.x/length,ray.y/length};
+    constexpr int cols=4, rows=2;
+    std::array<SDL_Vertex,(cols+1)*(rows+1)> vertices{};
+    std::array<int,cols*rows*6> indices{};
+    int count=0;
+    for (int j=0;j<=rows;++j) for (int i=0;i<=cols;++i) {
+        const float u=static_cast<float>(i)/cols, t=static_cast<float>(j)/rows;
+        const float height=t*box.h;
+        const float x=(u-0.5f)*box.w;
+        // The plinth recedes on both sides of the front corner. Follow it
+        // near the ground so the projected walls meet the entire foundation.
+        const float rise=kind==StrategyCampaign::Depot ? 0.0f : std::abs(x)*0.34f;
+        const float y=-4-rise*(1-t);
+        const float level=terrain.getElevationAtWorld(ground.x+x+cast.x*height,ground.y+y+cast.y*height);
+        // Keep the near edge attached to the sprite. A higher slope catches the light sooner.
+        const float drop=(base-level)*t;
+        const float travel=height+drop;
+        const int k=j*(cols+1)+i;
+        vertices[k]={{foot.x+(x+cast.x*travel)*s,foot.y+(y+cast.y*travel+drop)*s},
+                     {0,0,0,0.32f-0.10f*t},
+                     {(source.x+u*source.w)/texture->w,(source.y+(1-t)*source.h)/texture->h}};
+        if (i<cols && j<rows)
+            for (int offset : {0,1,cols+2,0,cols+2,cols+1}) indices[count++]=k+offset;
+    }
+    SDL_RenderGeometry(renderer,texture,vertices.data(),static_cast<int>(vertices.size()),indices.data(),count);
+
+    // Dark contact at the plinth fades quickly across the ground, like the troop shadows.
+    constexpr SDL_FPoint rim[]{{-1,0},{-0.66f,-0.65f},{0,-1},{0.66f,-0.65f},
+                               {1,0},{0.66f,0.65f},{0,1},{-0.66f,0.65f}};
+    const float cx=foot.x-(kind==StrategyCampaign::Depot ? 7*s : 0);
+    const float cy=foot.y-(kind==StrategyCampaign::Depot ? 5 : 9)*s;
+    vertices[0]={{cx,cy},{0.04f,0.07f,0.06f,0.72f},{}};
+    count=0;
+    for (int i=0;i<8;++i) {
+        vertices[i+1]={{cx+rim[i].x*box.w*0.52f*s,cy+rim[i].y*17*s},{0.04f,0.07f,0.06f,0},{}};
+        for (int index : {0,i+1,(i+1)%8+1}) indices[count++]=index;
+    }
+    SDL_BlendMode previous;
+    SDL_GetRenderDrawBlendMode(renderer,&previous);
+    SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
+    SDL_RenderGeometry(renderer,nullptr,vertices.data(),9,indices.data(),count);
+    SDL_SetRenderDrawBlendMode(renderer,previous);
+}
+
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
                  SDL_Color tint, UnitMotion motion) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
@@ -328,21 +402,15 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         drawCracks(frame,foot);
         return;
     }
-    auto* texture = textures[entity.enemy][entity.kind];
     SDL_FRect source{};
-    if (buildingTexture && entity.kind <= StrategyCampaign::Tower) {
-        const auto& sprite = design(entity.kind, entity.enemy);
-        texture = buildingTexture;
-        source = {static_cast<float>(entity.kind) * 64.0f, entity.enemy ? 56.0f : 0.0f,
-                  sprite.width * 2.0f, sprite.height * 2.0f};
-    }
+    auto* texture = buildingArt(entity.kind,entity.enemy,source);
     if (!texture) return;
     const auto box = spriteBounds(entity.kind, entity.enemy, foot, pixelSize);
     const float x = std::round(box.x), y = std::round(box.y);
     const SDL_FRect pixels{x, y, std::round(box.x + box.w) - x, std::round(box.y + box.h) - y};
     if (pixels.w <= 0 || pixels.h <= 0) return;
     SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
-    SDL_RenderTexture(renderer, texture, source.w > 0 ? &source : nullptr, &pixels);
+    SDL_RenderTexture(renderer, texture, &source, &pixels);
 }
 
 void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,

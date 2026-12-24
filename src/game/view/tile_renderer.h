@@ -176,7 +176,7 @@ private:
                             - model.getElevationAtVertex(corner.x - 1, corner.y)) * 0.18f;
         const float slopeY = (model.getElevationAtVertex(corner.x, corner.y + 1)
                             - model.getElevationAtVertex(corner.x, corner.y - 1)) * 0.18f;
-        const float diffuse = (0.5f * slopeX + 0.35f * slopeY + 0.79f)
+        const float diffuse = (TerrainArt::sunX * slopeX + TerrainArt::sunY * slopeY + TerrainArt::sunZ)
                             / std::sqrt(1.0f + slopeX * slopeX + slopeY * slopeY);
         return {surface.height, std::clamp(0.5f + diffuse * 0.68f, 0.63f, 1.18f), surface.trail};
     }
