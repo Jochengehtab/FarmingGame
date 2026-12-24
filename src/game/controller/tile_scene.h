@@ -7,6 +7,7 @@
 #include "game/model/tile_model.h"
 #include "game/view/tile_renderer.h"
 #include "game/model/iso_bases.h"
+#include "game/model/trade_road.h"
 #include "game/model/ally_attack.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
@@ -52,6 +53,13 @@ private:
     std::array<SDL_FPoint,3> houses{}, barracks{};
     std::vector<MineRail> rails;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> mineCart{nullptr,SDL_DestroyTexture};
+    std::array<TradeRoad,3> roads;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> traders{nullptr,SDL_DestroyTexture};
+    double tradeClock=0;
+    void startTrade();
+    void drawTradePaths();
+    void drawTrade(int index, bool stall);
+    void followTrader(int index);
 
     struct UnitOrder {
         std::optional<SDL_FPoint> destination;

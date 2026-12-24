@@ -434,29 +434,31 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
 }
 
+static void clickVillage(TileScene& scene, SDL_Surface* surface, SDL_FRect box, bool touch) {
+    const float x=box.x+box.w/2, y=box.y+box.h/2;
+    for (bool down : {true,false}) {
+        SDL_Event e{};
+        if (touch) {
+            e.type=down?SDL_EVENT_FINGER_DOWN:SDL_EVENT_FINGER_UP;
+            e.tfinger.fingerID=1;
+            e.tfinger.x=x/surface->w;
+            e.tfinger.y=y/surface->h;
+        } else {
+            e.type=down?SDL_EVENT_MOUSE_BUTTON_DOWN:SDL_EVENT_MOUSE_BUTTON_UP;
+            e.button.button=SDL_BUTTON_LEFT;
+            e.button.down=down;
+            e.button.x=x;
+            e.button.y=y;
+        }
+        scene.handleEvent(e);
+    }
+}
+
 static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
     const auto hud=VillagePanel::layout(surface->w,surface->h);
-    const auto click=[&](SDL_FRect box, bool touch=false) {
-        const float x=box.x+box.w/2, y=box.y+box.h/2;
-        for (bool down : {true,false}) {
-            SDL_Event e{};
-            if (touch) {
-                e.type=down?SDL_EVENT_FINGER_DOWN:SDL_EVENT_FINGER_UP;
-                e.tfinger.fingerID=1;
-                e.tfinger.x=x/surface->w;
-                e.tfinger.y=y/surface->h;
-            } else {
-                e.type=down?SDL_EVENT_MOUSE_BUTTON_DOWN:SDL_EVENT_MOUSE_BUTTON_UP;
-                e.button.button=SDL_BUTTON_LEFT;
-                e.button.down=down;
-                e.button.x=x;
-                e.button.y=y;
-            }
-            scene.handleEvent(e);
-        }
-    };
+    const auto click=[&](SDL_FRect box, bool touch=false) { clickVillage(scene,surface,box,touch); };
     struct View { int right=0, left=0, rim=0, cargo=0, valid=0, blocked=0; };
     const auto view=[&](int ticks) {
         for (int i=0;i<ticks;++i) scene.update(1.0/60);
@@ -513,6 +515,48 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(view(0).blocked>80,"Building a tower cannot obstruct a track that is being laid");
     click(hud.build());
     require(!view(0).blocked,"Cancel clears the placement preview");
+}
+
+static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,{});
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto click=[&](SDL_FRect box, bool touch=false) { clickVillage(scene,surface,box,touch); };
+    const auto ready=[&] {
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        const auto button=hud.upgrade();
+        Uint8 r,g,b,a;
+        return SDL_ReadSurfacePixel(surface,static_cast<int>(button.x+4),static_cast<int>(button.y+button.h-2),
+                                    &r,&g,&b,&a) && r==255 && g==202 && b==99;
+    };
+    const auto wait=[&](int seconds) {
+        for (int i=0;i<20*seconds;++i) scene.update(0.05);
+    };
+    click(hud.trade());
+    click(hud.toggle(0),true);
+    wait(60);
+    require(!ready(),"A paused trade route cannot fund the market");
+    click(hud.toggle(0));
+    click(hud.route(0));
+    wait(6);
+    require(!ready(),"The travelling merchant must return before crediting grain");
+    wait(35);
+    require(ready(),"The first two loads unlock the market");
+    click(hud.upgrade(),true);
+    require(!ready(),"A single tap upgrades once and changes the next requirement");
+    wait(80);
+    require(ready(),"The second merchant funds the guild while the camera follows the first");
+    click(hud.upgrade());
+    wait(110);
+    require(ready(),"The smith sends tools back with the third merchant");
+    click(hud.upgrade());
+    click(hud.trade());
+    click(hud.build());
+    const auto small=VillagePanel::layout(375,640);
+    require(small.build().x+small.build().w<=small.trade().x &&
+            small.upgrade().y+small.upgrade().h<640 && small.toggle(0).x+small.toggle(0).w<=375,
+            "The trade controls fit a narrow screen without obscuring construction");
 }
 
 static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
@@ -650,6 +694,7 @@ int main(int argc, char** argv) {
     checkCartBends(renderer,surface);
     checkMinecarts(renderer,surface);
     checkConstruction(renderer,surface);
+    checkTradeControls(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);
