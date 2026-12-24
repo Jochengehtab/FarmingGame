@@ -273,18 +273,21 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             return;
         }
         const float gestureScale=pixelSize*SpriteSequence::unitSpriteScale*size;
-        const auto drawCracks = [&](int frame) {
+        const auto drawCracks = [&](int frame, SDL_FPoint anchor) {
             if (marshalCracks && cracksAlpha) {
                 SDL_SetTextureAlphaMod(marshalCracks,cracksAlpha);
                 SDL_SetTextureColorMod(marshalCracks,tint.r,tint.g,tint.b);
-                SpriteSequence::draw(renderer,marshalCracks,frame,direction.row,foot,gestureScale,direction.flip);
+                SpriteSequence::draw(renderer,marshalCracks,frame,direction.row,anchor,gestureScale,direction.flip);
             }
         };
-        if (motion.clip==UnitClip::Idle &&
-            gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,
-                              motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f,tint)) {
-            drawCracks(0);
-            return;
+        if (motion.clip==UnitClip::Idle) {
+            const float elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f;
+            const auto pose=gestures.idlePose(column+1,direction,elapsed);
+            if (gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,pose,tint)) {
+                if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
+                                                                         pose.phase,foot,gestureScale,direction.flip));
+                return;
+            }
         }
         if (motion.clip==UnitClip::Attack) {
             const int variant=std::clamp(motion.attackVariant,0,corrupted?4:2);
@@ -292,6 +295,11 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             if (gestures.drawAttack(renderer,column+1,variant,direction,foot,gestureScale,phase,tint)) {
                 if (entity.kind==StrategyCampaign::Archer)
                     drawArrows(renderer,motion,foot,gestureScale,variant);
+                if (corrupted) {
+                    const auto& clip=variant<3 ? RosterSprites::marshal.clips[direction.row*8+5+variant]
+                                               : RosterSprites::eclipse.clips[direction.row*2+variant-3];
+                    drawCracks(0,FigureAnimations::headAnchor(clip,phase,foot,gestureScale,direction.flip));
+                }
                 if (corrupted && variant>=3) {
                     static constexpr SDL_FPoint hands[5]{{0,-6},{-17,-7},{-20,-13},{-21,-11},{0,-32}};
                     static constexpr SDL_FPoint rain[5]{{0,30},{-61,0},{-64,-18},{-61,-33},{0,-70}};
@@ -317,7 +325,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         SpriteSequence::draw(renderer, unitTexture, column / unitsPerBlock * SpriteSequence::columns + frame,
                              column % unitsPerBlock * SpriteSequence::rowsPerUnit + direction.row,
                              foot, pixelSize * SpriteSequence::unitSpriteScale * size, direction.flip);
-        drawCracks(frame);
+        drawCracks(frame,foot);
         return;
     }
     auto* texture = textures[entity.enemy][entity.kind];

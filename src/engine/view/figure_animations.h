@@ -70,19 +70,30 @@ private:
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
 };
 
+// A head detail follows the same source frame and horizontal reflection as the body.
+inline SDL_FPoint headAnchor(const RosterSprites::Clip& clip, float phase, SDL_FPoint foot,
+                            float scale, SDL_FlipMode flip) {
+    if (clip.headOffsets.empty()) return foot;
+    const auto [x,y]=clip.headOffsets[clip.frame(phase)];
+    return {foot.x+(flip==SDL_FLIP_HORIZONTAL ? -x : x)*scale,foot.y+y*scale};
+}
+
 class Library {
 public:
     Library(SDL_Renderer*, bool hero, bool enabled = true) : hero(hero), enabled(enabled) {}
 
-    bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
-                  float scale, float elapsed, SDL_Color tint = {255,255,255,255}) const {
-        if (!available(role,facing)) return false;
-        const auto& sheet = *roles[role];
+    RosterSprites::Pose idlePose(int role, SpriteSequence::Facing facing, float elapsed) const {
+        if (!available(role,facing)) return {-1,0};
         const int offset = facing.row*8;
-        auto pose = RosterSprites::idle(std::span(sheet.clips).subspan(offset,5),elapsed,1400);
-        if (pose.index<0) return false;
-        pose.index += offset;
-        return textures[role].draw(renderer,sheet,pose,foot,scale,facing.flip,tint);
+        auto pose = RosterSprites::idle(std::span(roles[role]->clips).subspan(offset,5),elapsed,1400);
+        if (pose.index>=0) pose.index+=offset;
+        return pose;
+    }
+
+    bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
+                  float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}) const {
+        if (pose.index<0 || !available(role,facing)) return false;
+        return textures[role].draw(renderer,*roles[role],pose,foot,scale,facing.flip,tint);
     }
 
     bool drawAttack(SDL_Renderer* renderer, int role, int variant, SpriteSequence::Facing facing,

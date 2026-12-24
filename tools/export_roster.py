@@ -122,6 +122,11 @@ def flower_growth(land, water):
                 pose = growth.frame(pixels, palette, pixels, profile, row, column, phase)
                 index = (start + row*columns + column)*growth.PHASES + phase
                 frames[index] = [b"".join(bytes(palette[p]) for p in line) for line in pose]
+                if profile == "land" and column == 0:
+                    # Slots 65..69 are unused by the spin. Keep just the plants for gestures and attacks.
+                    frames[(65+row)*growth.PHASES+phase] = [
+                        b"".join(bytes(4) if isinstance(p, bytes) else bytes(palette[p]) for p in line)
+                        for line in pose]
     return packed(frames, growth.WIDTH, growth.HEIGHT, growth.COLUMNS)
 
 
@@ -162,12 +167,42 @@ def movement(root, check):
             asset.write_bytes(data)
 
 
+def head_motion(folder, role, tags):
+    """Follow the replacement head cels, or the torso track on the two spell clips."""
+    def anchor(op):
+        kind, x, y, _ = op.split(maxsplit=3)
+        if kind != "grid":
+            raise ValueError(f"Unknown head drawing: {kind}")
+        return int(x), int(y)
+
+    for direction in DIRECTIONS:
+        project = read_json(folder / "mcp" / f"{role}-{direction.replace('_', '-')}.json")
+        head = next(layer for layer in project["layers"] if layer["name"] == "blossom")
+        x, y = anchor(head["ops"][0])
+        for tag in tags:
+            clip = project["animations"][tag]
+            torso = clip.get("tracks", {}).get("torso")
+            if torso:
+                yield tuple(tuple(p or (0, 0)) for p in torso)
+                continue
+            cels = clip.get("layerCels", {}).get("blossom", {})
+            path = []
+            for i in range(len(clip["durations"])):
+                ops = cels.get(str(i), [])
+                if ops[:1] == ["box - 0 0 64 64"]:
+                    xx, yy = anchor(ops[1])
+                    path.append((xx-x, yy-y))
+                else:
+                    path.append((0, 0))
+            yield tuple(path)
+
+
 def export(root, stomp, check):
     movement(root, check)
-    timelines = {}
+    timelines, offsets = {}, {}
     declarations = []
 
-    def store(name, sources):
+    def store(name, sources, paths=None):
         data, clips = bank(name, sources)
         asset = ASSETS / f"roster_{name}.png"
         if check:
@@ -176,10 +211,13 @@ def export(root, stomp, check):
         else:
             asset.write_bytes(data)
         declarations.append(f'inline constexpr Sheet<{len(clips)}> {name}{{"assets/{asset.name}", {{{{')
-        for *params, ends in clips:
+        for (*params, ends), path in zip(clips, paths if paths is not None else [None]*len(clips), strict=True):
             timeline = timelines.setdefault(ends, len(timelines))
             fields = ", ".join(map(str, params))
-            declarations.append(f"    {{{fields}, timing{timeline}}},")
+            if path is not None and len(path) != len(ends):
+                raise ValueError(f"Attachment timing differs for {name}")
+            mark = "" if path is None else f", offsets{offsets.setdefault(path, len(offsets))}"
+            declarations.append(f"    {{{fields}, timing{timeline}{mark}}},")
         declarations.append("}}};")
         print(name, sum(len(clip[-1]) for clip in clips), "frames", len(data), "bytes", flush=True)
 
@@ -205,12 +243,15 @@ def export(root, stomp, check):
         clip = catalog[key]
         return (dawn / clip["sheet"]).parent, clip["pivot"], clip["durations"]
 
+    standard = (*GESTURES, "attack", "attack2", "attack3")
+    spells = ("attack4", "attack5")
     for role in ROLES:
-        store(role, [source(f"{role}/{direction}/{tag}") for direction in DIRECTIONS
-                     for tag in (*GESTURES, "attack", "attack2", "attack3")])
+        paths = head_motion(flower if role == "hero" else dawn, role, standard) if role in ("hero", "marshal") else None
+        store(role, [source(f"{role}/{direction}/{tag}") for direction in DIRECTIONS for tag in standard], paths)
     declarations.append(f"inline constexpr int marshalShots = {len(shots)};")
-    store("eclipse", marshal_spells(dawn, catalog, shots))
-    store("rose", [source(f"hero/{direction}/attack{variant}") for direction in DIRECTIONS for variant in (4, 5)])
+    store("eclipse", marshal_spells(dawn, catalog, shots), head_motion(dawn, "marshal", spells))
+    store("rose", [source(f"hero/{direction}/{tag}") for direction in DIRECTIONS for tag in spells],
+          head_motion(flower, "hero", spells))
     declarations.append(f"inline constexpr int beeShots = {len(shots)};")
     store("bee", [source("biene/right/" + tag) for tag in ("flight", "radio", "nectar", "polish", "dance", "dash")]
           + [detach_shot(source("biene/right/" + tag), shots, tag=tag) for tag in ("hive", "ball")])
@@ -222,8 +263,8 @@ def export(root, stomp, check):
     path = actor["path"]
     if [key[0] for key in path] != list(range(len(laser["durations"]))):
         raise ValueError("Expected one dragonfly position per laser frame")
-    offsets = ", ".join(f"{{{x-actor['x']}, {y-actor['y']}}}" for _, x, y in path)
-    declarations.append("inline constexpr std::array<int,2> laserPath[]{" + offsets + "};")
+    laser_offsets = ", ".join(f"{{{x-actor['x']}, {y-actor['y']}}}" for _, x, y in path)
+    declarations.append("inline constexpr std::array<int,2> laserPath[]{" + laser_offsets + "};")
     store("dragonfly", [source("libelle/right/" + tag) for tag in ("schweben", "heart", "scope", "key", "glow")]
           + [(dawn / "clips" / laser["body"], (32, 32), laser["durations"])]
           + [detach_shot(source("libelle/right/" + tag), shots, tag=tag) for tag in ("ring", "salve")])
@@ -233,6 +274,9 @@ def export(root, stomp, check):
              '#include "engine/view/roster_sheet.h"', "", "namespace RosterSprites {"]
     for ends, index in timelines.items():
         lines.append(f"inline constexpr int timing{index}[]{{" + ", ".join(map(str, ends)) + "};")
+    for path, index in offsets.items():
+        pairs = ", ".join(f"{{{x}, {y}}}" for x, y in path)
+        lines.append(f"inline constexpr std::array<int,2> offsets{index}[]{{" + pairs + "};")
     lines.extend(declarations)
     lines.append("} // namespace RosterSprites")
     text = "\n".join(lines) + "\n"

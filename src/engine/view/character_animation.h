@@ -291,11 +291,20 @@ public:
         }
         if (!atlas && !growthAtlas) return;
         const float landScale = scale * heroScale;
+        const auto plants=[&](const RosterSprites::Clip& clip, float phase) {
+            if (!growthAtlas) return;
+            const auto anchor=FigureAnimations::headAnchor(clip,phase,foot,landScale*sourceScale,facing.flip);
+            // The first five unused cells of the spin row contain just the animated plants.
+            drawGrowth(renderer,SpriteSequence::directions*SpriteSequence::columns+facing.row,facing.flip,
+                       anchor,landScale*sourceScale/2,growthHeight,timeOffset);
+        };
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
             const float progress=1.0f-(attackRemaining-timeOffset)/attackLength;
-            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,landScale*sourceScale,progress))
-                return;
+            if (!spinning) {
+                plants(attackClip(),progress);
+                if (gestures.drawAttack(renderer,0,attackVariant,facing,foot,landScale*sourceScale,progress)) return;
+            }
             frame = SpriteSequence::attackFrame(progress);
         } else {
             if (pose >= 16) {
@@ -315,9 +324,13 @@ public:
                 frame = SpriteSequence::walkingFrame(static_cast<float>(std::fmod(walkDistance + walkOffset, walkCycleDistance) / walkCycleDistance));
             }
         }
-        if (pose<4 && attackRemaining<=timeOffset &&
-            gestures.drawIdle(renderer,0,facing,foot,landScale*sourceScale,idleGestureTime+timeOffset))
-            return;
+        if (pose<4 && attackRemaining<=timeOffset) {
+            const auto gesture=gestures.idlePose(0,facing,idleGestureTime+timeOffset);
+            if (gesture.index>=0) {
+                plants(RosterSprites::hero.clips[gesture.index],gesture.phase);
+                if (gestures.drawIdle(renderer,0,facing,foot,landScale*sourceScale,gesture)) return;
+            }
+        }
         if (growthAtlas) {
             const float visible = growthHeight - 2*crop;
             drawGrowth(renderer, facing.row*SpriteSequence::columns+frame, facing.flip,
