@@ -6,6 +6,7 @@
 #include <vector>
 #include "game/view/water_surface.h"
 #include "game/view/terrain_art.h"
+#include "game/view/mountain_range.h"
 #include "game/model/tile_model.h"
 extern uint32_t g_tilesRendered;
 class TileRenderer {
@@ -47,6 +48,8 @@ public:
     }
 
     void render(float zoom, float ox, float oy, int width, int height) {
+        // The playable terrain masks the backdrop, including the near slopes.
+        mountains.render(renderer,model,extent,zoom,ox,oy,width,height);
         // Rasterize the ground in sprite-sized pixels before enlarging it.
         // Both water shapes and shore edges then use the character's pixel grid.
         const float scale = std::max(1.0f, zoom * WaterSurface::worldPixelSize);
@@ -59,6 +62,7 @@ public:
     }
 
 private:
+    MountainRange mountains;
     double waterTime = 0.0;
     std::array<SDL_Texture*, 3> waterTextures{};
     SDL_Texture* foamTexture = nullptr;

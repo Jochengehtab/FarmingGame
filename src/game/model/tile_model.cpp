@@ -4,6 +4,10 @@
 TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, int))
     : terrainOverride(terrainOverride) {
     this->selection = selection;
+    perlinNoise = siv::PerlinNoise{std::mt19937_64{terrainSeed()}};
+}
+
+std::uint64_t TileModel::terrainSeed() const {
     std::uint64_t WORLD_SEED = 0;
     Color selectionColor = selection.selectionColor;
     // Put the color in the high 32 bits
@@ -13,8 +17,7 @@ TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, i
     WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.a) << 32);
     WORLD_SEED |= (static_cast<std::uint64_t>(selection.x) << 16);
     WORLD_SEED |= static_cast<std::uint64_t>(selection.y);
-    // Use a 64-bit engine so the color and coordinates both contribute on every platform.
-    perlinNoise = siv::PerlinNoise{std::mt19937_64{WORLD_SEED}};
+    return WORLD_SEED;
 }
 
 SDL_FPoint TileModel::groundAtProjection(SDL_FPoint point) {

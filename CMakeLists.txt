@@ -125,6 +125,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/tile_scene.cpp
         src/game/view/strategy_atlas.cpp
         src/game/view/tile_renderer.cpp
+        src/game/view/mountain_range.cpp
         src/game/view/water_surface.cpp
 )
 set_target_properties(FarmingGameScenes PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -271,6 +272,10 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     add_executable(world_water_tests tests/world_water_tests.cpp)
     target_link_libraries(world_water_tests PRIVATE FarmingGameScenes)
     add_test(NAME world_water COMMAND world_water_tests)
+
+    add_executable(mountain_range_tests tests/mountain_range_tests.cpp)
+    target_link_libraries(mountain_range_tests PRIVATE FarmingGameScenes)
+    add_test(NAME mountain_range COMMAND mountain_range_tests)
 
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
