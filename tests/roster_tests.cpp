@@ -455,6 +455,64 @@ static void clickVillage(TileScene& scene, SDL_Surface* surface, SDL_FRect box, 
     }
 }
 
+static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,{});
+    const auto key=[&](SDL_Scancode code,bool down) {
+        SDL_Event event{};
+        event.type=down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+        event.key.scancode=code;
+        event.key.down=down;
+        scene.handleEvent(event);
+    };
+    // Measure the selected hero's ring in the rendered scene, including camera follow.
+    const auto marker=[&] {
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        for (int y=130;y<surface->h;++y) for (int x=0;x<surface->w;++x) {
+            Uint8 r,g,b,a;
+            if (SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a) && r==250 && g==210 && b==100)
+                return SDL_FPoint{static_cast<float>(x),static_cast<float>(y)};
+        }
+        require(false,"The selected hero stays in view during this short pan");
+        return SDL_FPoint{};
+    };
+    const auto near=[&](SDL_FPoint start,float dx,float dy) {
+        const auto p=marker();
+        return std::abs(p.x-start.x-dx)<=1 && std::abs(p.y-start.y-dy)<=1;
+    };
+    scene.update(1./60);
+    const auto home=marker();
+    key(SDL_SCANCODE_D,true);
+    for (int i=0;i<12;++i) scene.update(1./60);
+    require(near(home,-96,0),"Holding D pans right without relying on key repeat");
+    key(SDL_SCANCODE_A,true);
+    scene.update(.1);
+    require(near(home,-96,0),"Opposing camera directions cancel");
+    key(SDL_SCANCODE_D,false);
+    key(SDL_SCANCODE_W,true);
+    scene.update(.1);
+    require(near(home,-62,34),"Diagonal panning has the same speed as horizontal panning");
+    key(SDL_SCANCODE_A,false);
+    key(SDL_SCANCODE_W,false);
+    scene.update(.1);
+    require(near(home,-62,34),"Releasing WASD leaves the camera in place");
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    clickVillage(scene,surface,hud.village(0),false);
+    require(near(home,0,0),"Returning home finds the hero at the original position");
+    clickVillage(scene,surface,hud.trade(),false);
+    clickVillage(scene,surface,hud.route(0),false);
+    const auto followed=marker();
+    key(SDL_SCANCODE_S,true);
+    scene.update(.1);
+    require(near(followed,0,-48),"Manual panning releases merchant tracking");
+    SDL_Event lost{};
+    lost.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+    scene.handleEvent(lost);
+    scene.update(.1);
+    require(near(followed,0,-48),"Losing focus stops a held camera key");
+}
+
 static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const auto folder=std::filesystem::temp_directory_path()/("village-test-"+std::to_string(SDL_GetPerformanceCounter()));
@@ -708,6 +766,7 @@ int main(int argc, char** argv) {
     checkHealthBars(renderer);
     checkCartBends(renderer,surface);
     checkMinecarts(renderer,surface);
+    checkCameraPan(renderer,surface);
     checkConstruction(renderer,surface);
     checkTradeControls(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);

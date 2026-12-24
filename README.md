@@ -9,7 +9,8 @@ After selecting a tile, choose **GO INTO** to control the character.
 - Open **HANDEL** to follow a merchant, pause a route or upgrade the village. The mill exchanges 6 ore for 4 grain and leaves 30 ore in reserve. The market unlocks the sawmill, the guild unlocks the forge, and the trading town sells tools automatically. Goods arrive when the merchant returns home.
 - Each map saves its stock, trade progress, routes, added mines and towers locally when you leave. Combat starts fresh on your next visit.
 - Click a friendly figure to select it. Click the ground to move it or an enemy to attack. Right-click issues an order to the current selection. These controls work in the playable world and the strategy view. The scout, electric bee and dragonfly are regular combat units. Recruit them for 30 ore each at a barracks in the strategy view.
-- Move: **WASD** or **arrow keys**; use the virtual joystick on mobile.
+- Hold **WASD** to pan the isometric camera. Panning stops merchant tracking. Click **HEIMAT** to return to your village.
+- Move the hero with the **arrow keys** or the virtual joystick on mobile.
 - Jump on land: **Space**. You can keep moving during a jump. Landing in water creates a pixel splash crown, briefly submerges the character and then resurfaces into swimming.
 - World edges and rocks block movement. Entering water automatically switches to slower swimming, with a short entry/exit animation.
 - Water splashes appear while swimming and fade when you stop. Shore crossings resolve the full swimming body into water or both feet onto solid ground; the character and camera move smoothly through the entry/exit animation.

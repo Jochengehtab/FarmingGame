@@ -17,6 +17,7 @@
 #include "engine/view/camera.h"
 #include "engine/input/mouse.h"
 #include "engine/input/keyboard.h"
+#include "engine/input/camera_pan.h"
 #include "engine/input/virtual_joystick.h"
 #include "engine/ui/ui_manager.h"
 
@@ -125,6 +126,7 @@ private:
     SDL_Event dummyEvent;
     Mouse mouse;
     Keyboard keyboard;
+    CameraPan cameraPan;
     UIManager ui;
     VirtualJoystick joystick;
 };
