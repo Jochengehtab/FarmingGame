@@ -301,49 +301,36 @@ void TileScene::updateAllies(float elapsed) {
         auto& ally = defenders[i];
         if (ally.health <= 0) continue;
         auto& order = allyOrders[i];
-        order.cooldown = std::max(0.0f,order.cooldown-elapsed);
-        order.attackTime = std::max(0.0f,order.attackTime-elapsed);
         auto next = ally.position;
         const auto kind=bases.allies[i].kind;
         const bool flying=StrategyCampaign::flying(kind);
         const bool wasSwimming = !flying && tileModel.isWaterAt(ally.position);
-        const float reach=flying?76.0f:SkeletonEncounter::strikeRange;
-        const float attackDuration=StrategyCampaign::attackDuration(kind);
         if (order.enemy && skeleton.fighters()[*order.enemy].health <= 0) order.enemy.reset();
-        if (order.enemy) {
+        auto& attack=order.attack;
+        const bool hold=attack.engage(elapsed,kind,ally,order.enemy,skeleton,tileModel);
+        if (attack.phase<1) {
+            order.motion.heading={attack.target.x-ally.position.x,attack.target.y-ally.position.y};
+            order.motion.clip=UnitClip::Attack;
+            order.motion.phase=attack.phase;
+            order.motion.attackVariant=attack.variant();
+            continue;
+        }
+        if (!hold && order.enemy) {
             const auto index = *order.enemy;
-            if (!wasSwimming && skeleton.canStrike(index,ally.position,tileModel,reach,flying)) {
-                if (order.cooldown == 0) {
-                    const auto target = skeleton.fighters()[index].position;
-                    order.motion.heading = {target.x-ally.position.x,target.y-ally.position.y};
-                    order.attackVictim=index;
-                    order.attackTarget=target;
-                    skeleton.strike(index,1,tileModel);
-                    order.attackVariant=(order.attackVariant+1)%StrategyCampaign::attackVariants(kind);
-                    ++order.attackCount;
-                    order.attackTime = attackDuration;
-                    order.cooldown = flying ? 0.95f : 0.65f;
-                }
-            } else {
-                const auto offset=order.approachOffset;
-                const auto target=skeleton.fighters()[index].position;
-                const SDL_FPoint flank{target.x+offset.x,target.y+offset.y};
-                if ((offset.x || offset.y) && tileModel.canOccupy(flank)
-                    && skeleton.canStrike(index,flank,tileModel,reach,flying))
-                    next=SkeletonEncounter::movementWaypoint(tileModel,ally.position,flank,true);
-                else next=skeleton.approach(index,ally.position,tileModel,true);
-            }
-        } else if (order.destination) {
+            const auto offset=order.approachOffset;
+            const auto target=skeleton.fighters()[index].position;
+            const SDL_FPoint flank{target.x+offset.x,target.y+offset.y};
+            if ((offset.x || offset.y) && tileModel.canOccupy(flank)
+                && skeleton.canStrike(index,flank,tileModel,AllyAttack::reach(kind),flying))
+                next=SkeletonEncounter::movementWaypoint(tileModel,ally.position,flank,true);
+            else next=skeleton.approach(index,ally.position,tileModel,true);
+        } else if (!hold && order.destination) {
             next = SkeletonEncounter::movementWaypoint(tileModel,ally.position,*order.destination,true);
             if (std::hypot(next.x-ally.position.x,next.y-ally.position.y) < 2.0f) order.destination.reset();
         }
         const float dx = next.x-ally.position.x, dy = next.y-ally.position.y;
         const float gap = std::hypot(dx,dy);
-        if (!wasSwimming && order.attackTime > 0) {
-            order.motion.clip = UnitClip::Attack;
-            order.motion.phase = 1.0f-order.attackTime/attackDuration;
-            order.motion.attackVariant = order.attackVariant;
-        } else if (gap > 0.01f) {
+        if (gap > 0.01f) {
             const float fraction = std::min(1.0f,elapsed*(wasSwimming ? 41.0f : 74.0f)/gap);
             SDL_FPoint step{ally.position.x+dx*fraction,ally.position.y+dy*fraction};
             // Steer sideways around nearby squad mates. Never force a blocked
@@ -587,11 +574,10 @@ void TileScene::render(const double fps) {
                 const auto& order=allyOrders[drawable.ally-1];
                 auto motion=order.motion;
                 motion.look=VillageRoster::home[drawable.ally-1].look;
-                motion.attackSeed=order.attackCount;
-                if (StrategyCampaign::flying(sprite.kind) && motion.clip==StrategySprites::UnitClip::Attack
-                    && order.attackVictim) {
-                    const auto& enemy=skeleton.fighters()[*order.attackVictim];
-                    const auto point=enemy.health>0 ? enemy.position : order.attackTarget;
+                motion.attackSeed=order.attack.count;
+                if (motion.clip==StrategySprites::UnitClip::Attack && order.attack.victim) {
+                    const auto& enemy=skeleton.fighters()[*order.attack.victim];
+                    const auto point=enemy.health>0 ? enemy.position : order.attack.target;
                     const auto target=projectFoot(point);
                     const SDL_FPoint projected{target.x*camera.zoom+camera.offsetX,
                                                target.y*camera.zoom+camera.offsetY};

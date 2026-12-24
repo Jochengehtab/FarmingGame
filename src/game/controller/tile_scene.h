@@ -6,7 +6,7 @@
 #include "game/model/tile_model.h"
 #include "game/view/tile_renderer.h"
 #include "game/model/iso_bases.h"
-#include "game/model/entities/skeleton_encounter.h"
+#include "game/model/ally_attack.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
 #include "game/view/village_panel.h"
@@ -55,11 +55,8 @@ private:
         std::optional<std::size_t> enemy;
         SDL_FPoint approachOffset{};
         StrategySprites::UnitMotion motion;
-        float walkPhase = 0, attackTime = 0, cooldown = 0;
-        int attackVariant = -1;
-        unsigned attackCount = 0;
-        std::optional<std::size_t> attackVictim;
-        SDL_FPoint attackTarget{};
+        float walkPhase = 0;
+        AllyAttack attack;
     };
 
     void handleWorldClick(SDL_FPoint screen, bool forceOrder = false, bool additive = false);

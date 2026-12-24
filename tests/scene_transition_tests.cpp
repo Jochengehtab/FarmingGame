@@ -494,6 +494,9 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(player.setFootPosition({start.x+16,start.y}), "Place player within reach of two enemies");
     ranged.requestStrike(true);
     ranged.update(0.05,player,arena);
+    require(ranged.fighters()[0].health==5 && ranged.fighters()[1].health==5,
+            "The windup cannot damage either guard");
+    for (int tick=0;tick<9;++tick) ranged.update(0.05,player,arena);
     require(ranged.fighters()[0].health==3 && ranged.fighters()[1].health==3,
             "A single spin damages both nearby opponents and interrupts windup");
 

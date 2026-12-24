@@ -1,0 +1,117 @@
+#include "game/view/strategy_atlas.h"
+#include "game/model/entities/skeleton_encounter.h"
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+
+namespace {
+struct Sample {
+    bool contact = false;
+    int artwork = 0;
+};
+
+SDL_FPoint attackOffset(StrategyCampaign::Kind kind, float sign) {
+    // Foot-to-foot distances within each role's reach, then aim at chest height.
+    if (kind==StrategyCampaign::DarkMarshal) return {sign*72,-60};
+    if (kind==StrategyCampaign::Archer) return {sign*82,-62};
+    if (StrategyCampaign::flying(kind)) return {sign*67,-56};
+    return {sign*SkeletonEncounter::strikeRange,-22};
+}
+
+Sample around(SDL_Renderer* renderer, SDL_FPoint target) {
+    const SDL_Rect region{static_cast<int>(target.x)-15,static_cast<int>(target.y)-15,31,31};
+    auto* image=SDL_RenderReadPixels(renderer,&region);
+    if (!image) std::abort();
+    Sample sample;
+    for (int y=0;y<31;++y) for (int x=0;x<31;++x) {
+        Uint8 r,g,b,a;
+        if (!SDL_ReadSurfacePixel(image,x,y,&r,&g,&b,&a)) std::abort();
+        const bool core=r==255 && g==249 && b==203;
+        if (x==15 && y==15) sample.contact=core;
+        if ((r || g || b) && !core && !(r==255 && g==197 && b==86)) ++sample.artwork;
+    }
+    SDL_DestroySurface(image);
+    return sample;
+}
+}
+
+void checkAttackArt(SDL_Renderer* renderer) {
+    using C=StrategyCampaign;
+    StrategySprites::Atlas atlas(renderer);
+    constexpr SDL_FPoint foot{220,220};
+    const auto check=[&](const auto& roster,bool enemy,const char* village) {
+        for (const auto& role : roster) {
+            C::Entity unit;
+            unit.kind=role.kind;
+            unit.enemy=enemy;
+            const bool golem=role.look==TroopLook::Brummfels;
+            const bool marshal=role.kind==C::DarkMarshal;
+            for (int variant=0;variant<(marshal?5:3);++variant) {
+                for (float sign : {-1.0f,1.0f}) {
+                    StrategySprites::UnitMotion motion;
+                    motion.look=role.look;
+                    const auto delta=attackOffset(role.kind,sign);
+                    motion.heading={delta.x,delta.y+22};
+                    motion.clip=StrategySprites::UnitClip::Attack;
+                    motion.attackVariant=variant;
+                    motion.attackTarget=SDL_FPoint{foot.x+delta.x,foot.y+delta.y};
+                    const auto draw=[&](float phase) {
+                        SDL_SetRenderDrawColor(renderer,0,0,0,255);
+                        SDL_RenderClear(renderer);
+                        motion.phase=phase;
+                        atlas.draw(renderer,unit,foot,2,{255,255,255,255},motion);
+                        return around(renderer,*motion.attackTarget);
+                    };
+                    const auto fail=[&](const char* reason) {
+                        std::fprintf(stderr,"%s attack %d facing %g: %s\n",role.name,variant+1,sign,reason);
+                        std::exit(1);
+                    };
+                    if (draw(0.1f).contact || draw(0.95f).contact) fail("impact outside strike window");
+                    const auto hit=draw(0.5f);
+                    if (hit.contact==golem) fail("contact must follow the target except for the stationary stomp");
+                    if (C::flying(role.kind) || role.kind==C::Archer || (marshal && variant>=3)) {
+                        if (!hit.artwork) fail("projectile missing at the target");
+                        if (around(renderer,{foot.x-delta.x,foot.y+delta.y}).artwork)
+                            fail("projectile also drawn on the wrong side");
+                    }
+                }
+            }
+        }
+        if (const auto* folder=SDL_getenv("FARM_ATTACK_PREVIEW")) {
+            SDL_SetRenderDrawColor(renderer,28,37,48,255);
+            SDL_RenderClear(renderer);
+            int cell=0;
+            for (const auto& role : roster) {
+                C::Entity unit;
+                unit.kind=role.kind;
+                unit.enemy=enemy;
+                const bool golem=role.look==TroopLook::Brummfels;
+                const int count=golem?1:role.kind==C::DarkMarshal?5:3;
+                for (int variant=0;variant<count;++variant,++cell) {
+                    const float x=184.0f*(cell%6), y=142.0f*(cell/6);
+                    const float sign=variant==1?-1.0f:1.0f;
+                    const SDL_FPoint anchor{x+(sign>0 ? 53:131),y+105};
+                    StrategySprites::UnitMotion motion;
+                    motion.look=role.look;
+                    const auto delta=attackOffset(role.kind,sign);
+                    motion.heading={delta.x,delta.y+22};
+                    motion.clip=StrategySprites::UnitClip::Attack;
+                    motion.phase=golem?SkeletonEncounter::stompContact:0.5f;
+                    motion.attackVariant=variant;
+                    if (!golem) motion.attackTarget=SDL_FPoint{anchor.x+delta.x,anchor.y+delta.y};
+                    atlas.draw(renderer,unit,anchor,2,{255,255,255,255},motion);
+                    SDL_SetRenderDrawColor(renderer,245,226,194,255);
+                    SDL_RenderDebugTextFormat(renderer,x+8,y+119,"%s %d",role.name,variant+1);
+                }
+                if (count!=3) cell+=3-count%3;
+            }
+            auto* image=SDL_RenderReadPixels(renderer,nullptr);
+            const auto path=std::string(folder)+"/attack-"+village+".png";
+            if (!image || !IMG_SavePNG(image,path.c_str())) std::abort();
+            SDL_DestroySurface(image);
+        }
+    };
+    check(VillageRoster::home,false,"home");
+    check(VillageRoster::marshal,true,"marshal");
+    check(VillageRoster::golem,true,"golem");
+}
