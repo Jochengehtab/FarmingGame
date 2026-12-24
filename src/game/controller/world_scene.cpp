@@ -1,5 +1,6 @@
 #include "world_scene.h"
 #include "scene_factory.h"
+#include "tutorial.h"
 
 std::unique_ptr<Scene> makeWorldScene(SDL_Renderer* renderer, SceneManager& scenes) {
     return std::make_unique<WorldScene>(renderer, scenes);
@@ -16,9 +17,18 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     ui.addButton("GO INTO", [this] {
         sceneManager.enterScene(makeTileScene(renderer, sceneManager, worldModel.getSelection()));
     });
+    ui.addButton("TUTORIAL", [this] {
+        tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera);
+    });
 }
 
+WorldScene::~WorldScene() = default;
+
 void WorldScene::handleEvent(SDL_Event& event) {
+    if (tutorial) {
+        if (tutorial->handleEvent(event)) tutorial.reset();
+        return;
+    }
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
@@ -68,6 +78,10 @@ void WorldScene::handleEvent(SDL_Event& event) {
 }
 
 void WorldScene::update(double dt) {
+    if (tutorial) {
+        tutorial->update(dt,worldView);
+        return;
+    }
     keyboard.update();
     worldView.update(dt);
 }
@@ -88,6 +102,10 @@ SDL_FPoint WorldScene::captureFrame(double progress, double dt) {
 }
 
 void WorldScene::render(double fps) {
+    if (tutorial) {
+        tutorial->render(worldView);
+        return;
+    }
     worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
     if (!capturing) ui.render(fps);
 }

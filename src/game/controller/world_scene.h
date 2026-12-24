@@ -8,10 +8,13 @@
 #include "engine/input/keyboard.h"
 #include "engine/ui/ui_manager.h"
 
+class Tutorial;
+
 class WorldScene : public Scene {
 public:
     WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager);
-    ~WorldScene() override = default;
+    ~WorldScene() override;
+    bool handlesEscape() const override { return tutorial!=nullptr; }
 
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
@@ -31,4 +34,5 @@ private:
     Mouse mouse;
     Keyboard keyboard;
     UIManager ui;
+    std::unique_ptr<Tutorial> tutorial;
 };

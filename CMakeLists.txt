@@ -123,6 +123,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/controller/world_scene.cpp
+        src/game/controller/tutorial.cpp
         src/game/controller/tile_scene.cpp
         src/game/controller/village_construction.cpp
         src/game/controller/village_trade.cpp

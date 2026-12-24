@@ -126,7 +126,8 @@ void Application::run() {
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
             }
-            if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {
+            if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE &&
+                !event.key.repeat && !sceneManager.handlesEscape()) {
                 running = false;
             }
 
