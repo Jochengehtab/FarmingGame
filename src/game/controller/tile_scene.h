@@ -29,7 +29,7 @@
 class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection);
-    ~TileScene() override = default;
+    ~TileScene() override;
 
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
@@ -57,6 +57,10 @@ private:
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> traders{nullptr,SDL_DestroyTexture};
     double tradeClock=0;
     void startTrade();
+    std::filesystem::path villageSave;
+    std::size_t initialBuildings=0;
+    bool restoreVillage();
+    void saveVillage() const;
     void drawTradePaths();
     void drawTrade(int index, bool stall);
     void followTrader(int index);
@@ -78,6 +82,7 @@ private:
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
     bool survey(SDL_FPoint screen);
+    std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks);
     std::string buildNotice() const;
     void buildAtSurvey();
     void drawSurvey(const std::string& notice);

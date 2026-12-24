@@ -1,10 +1,14 @@
 #pragma once
+#include <filesystem>
 #include <memory>
 #include "scene.h"
 #include "game/model/exploration.h"
 
 class SceneManager {
 public:
+    // Only the interactive application opts into persistent villages.
+    std::filesystem::path villageDirectory;
+
     void setScene(std::unique_ptr<Scene> newScene) {
         previousScene.reset();
         returnPending = false;

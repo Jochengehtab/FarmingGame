@@ -456,13 +456,16 @@ static void clickVillage(TileScene& scene, SDL_Surface* surface, SDL_FRect box, 
 
 static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
-    TileScene scene(renderer,scenes,Selection{});
+    const auto folder=std::filesystem::temp_directory_path()/("village-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(folder),"Create isolated village save directory");
+    scenes.villageDirectory=folder;
+    auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto hud=VillagePanel::layout(surface->w,surface->h);
-    const auto click=[&](SDL_FRect box, bool touch=false) { clickVillage(scene,surface,box,touch); };
+    const auto click=[&](SDL_FRect box, bool touch=false) { clickVillage(*scene,surface,box,touch); };
     struct View { int right=0, left=0, rim=0, cargo=0, valid=0, blocked=0; };
     const auto view=[&](int ticks) {
-        for (int i=0;i<ticks;++i) scene.update(1.0/60);
-        scene.render(60);
+        for (int i=0;i<ticks;++i) scene->update(1.0/60);
+        scene->render(60);
         SDL_RenderPresent(renderer);
         View v;
         for (int y=265;y<690;++y) for (int x=140;x<950;++x) {
@@ -493,7 +496,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     move.type=SDL_EVENT_MOUSE_MOTION;
     move.motion.x=east.x;
     move.motion.y=east.y;
-    scene.handleEvent(move);
+    scene->handleEvent(move);
     require(view(0).valid>200,"A dotted route previews the site before spending the first 25 ore");
     click(east);
     const auto laying=view(65);
@@ -515,6 +518,16 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(view(0).blocked>80,"Building a tower cannot obstruct a track that is being laid");
     click(hud.build());
     require(!view(0).blocked,"Cancel clears the placement preview");
+    const auto current=view(0);
+    scene.reset();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    const auto restored=view(0);
+    require(restored.left==current.left && restored.right==current.right &&
+            restored.cargo==current.cargo && restored.rim==current.rim,
+            "Revisiting a village restores the added mines, railway construction and cart loads");
+    scene.reset();
+    require(std::filesystem::remove(folder/"village-0.sav") && std::filesystem::remove(folder),
+            "Closing the village twice leaves a single economic save");
 }
 
 static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {

@@ -68,6 +68,14 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         }
         startTrade();
         supplies.update(0,bases,skeleton);
+        initialBuildings=bases.buildings.size();
+        if (!sm.villageDirectory.empty()) {
+            villageSave=sm.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
+            if (!restoreVillage()) {
+                SDL_Log("Could not load village data. Leaving the original save untouched.");
+                villageSave.clear();
+            }
+        }
     }
     allyOrders.resize(bases.allies.size());
     for (const auto& post : bases.allies) {
@@ -80,6 +88,10 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     camera.offsetX = width * 0.43f - foot.x;
     camera.offsetY = height * 0.55f - foot.y;
     if (placed) focusVillage(0);
+}
+
+TileScene::~TileScene() {
+    saveVillage();
 }
 
 void TileScene::registerBuilding(const IsoBases::Placement& building) {
@@ -117,6 +129,7 @@ void TileScene::handleEvent(SDL_Event& event) {
 
     switch (event.type) {
         case SDL_EVENT_WINDOW_FOCUS_LOST:
+            saveVillage();
             dragStart.reset();
             panStart.reset();
             draggingSelection=false;

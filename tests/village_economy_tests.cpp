@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <cstdlib>
+#include <sstream>
 #include "game/model/village_economy.h"
 
 static void require(bool condition, const char* message) {
@@ -161,6 +162,13 @@ void checkVillageEconomy() {
     const int sales=market.merchant(2).deliveries-oldSales;
     require(sales>0 && trade.ore(0)==before+80+sales*VillageTrade::salePrice && trade.ore(1)==rival+30,
             "Only completed tool sales and the two improved home mines credit the home stock");
+    Economy town;
+    for (int i=0;i<3;++i) town.connectTrader(i,44);
+    std::stringstream district;
+    trade.writeHome(district);
+    require(town.readHome(district,std::array{180.f}) && town.trade().complete() &&
+            town.trade().goods(1)==market.goods(1) && town.ore(0)==trade.ore(0) && town.ore(1)==0,
+            "The town, stock and upgrades persist independently of enemy treasuries");
 
     VillageTrade storage;
     storage.connect(0,44);
@@ -169,4 +177,34 @@ void checkVillageEconomy() {
     require(storage.full(0) && storage.goods(0)==24 && balance==64 && !storage.merchant(0).away(),
             "A full warehouse stops dispatches without wasting ore");
     require(!storage.toggle(-1) && !storage.toggle(3),"Invalid trade route indices are rejected");
+
+    Economy journey, loaded;
+    for (auto* ledger : {&journey,&loaded}) {
+        ledger->connectTrader(0,44);
+        ledger->update(0,sites);
+    }
+    journey.update(17.5f,sites);
+    require(journey.trade().merchant(0).returning() && journey.toggleTrader(0) && journey.construct(C::Mine,192),
+            "Save during the return trip and track construction");
+    const std::array lengths{192.f};
+    std::stringstream save;
+    journey.writeHome(save);
+    require(loaded.readHome(save,lengths) && loaded.ore(0)==journey.ore(0) && !loaded.trade().merchant(0).enabled,
+            "Reload the local stock and a paid trip with further departures on hold");
+    loaded.update(0.5f,sites);
+    require(loaded.trade().goods(0)==4 && loaded.trackProgress(3)==0.25f,
+            "An unfinished load and an unfinished line resume from the saved time");
+    Economy unloading;
+    unloading.connectTrader(0,44);
+    std::stringstream again;
+    loaded.writeHome(again);
+    require(unloading.readHome(again,lengths),"Reload after credit");
+    unloading.update(12,sites);
+    loaded.update(12,sites);
+    require(unloading.trade().goods(0)==4 && unloading.ore(0)==loaded.ore(0),
+            "Reloading while unloading never credits the same cargo twice");
+    Economy corrupt;
+    std::istringstream bad("999 4 25 1 0 0");
+    require(!corrupt.readHome(bad,{}) && corrupt.ore(0)==0 && corrupt.trade().level()==1,
+            "Reject invalid inventories without partially applying the save");
 }

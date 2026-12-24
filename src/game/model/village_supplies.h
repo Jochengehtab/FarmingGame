@@ -51,6 +51,7 @@ public:
     void connectTrader(int i, double length) { stocks.connectTrader(i,length); }
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
     bool upgradeMarket() { return stocks.upgradeMarket(); }
+    bool readHome(std::istream& in, std::span<const float> lengths) { return stocks.readHome(in,lengths); }
 
     bool construct(C::Kind kind, float railLength) {
         return stocks.construct(kind,railLength);
