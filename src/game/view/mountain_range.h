@@ -1,0 +1,25 @@
+#pragma once
+
+#include <SDL3/SDL.h>
+#include <array>
+#include <map>
+#include <memory>
+
+class TileModel;
+
+// A non-playable continuation of the isometric world. Cache projected patches
+// independently of the ground so water and weather never regenerate the relief.
+class MountainRange {
+public:
+    void render(SDL_Renderer* renderer, TileModel& model, int extent, float zoom,
+                float ox, float oy, int width, int height);
+
+private:
+    using Texture = std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
+    struct Patch {
+        Texture relief{nullptr,SDL_DestroyTexture};
+        Uint64 used = 0;
+    };
+    std::map<std::array<int,3>,Patch> patches;
+    Uint64 frame = 0;
+};

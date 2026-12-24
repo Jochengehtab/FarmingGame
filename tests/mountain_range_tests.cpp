@@ -1,0 +1,71 @@
+#include <SDL3/SDL.h>
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+#include "game/view/tile_renderer.h"
+
+uint32_t g_tilesRendered = 0;
+
+static void check(bool condition, const char* message) {
+    if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
+}
+
+int main() {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    check(SDL_Init(SDL_INIT_VIDEO), "Initialize headless mountain renderer");
+    constexpr int width = 512, height = 336;
+    auto* surface = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA32);
+    check(surface, "Allocate test frame");
+    auto* renderer = SDL_CreateSoftwareRenderer(surface);
+    check(renderer, "Create test renderer");
+    const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
+    const auto snapshot = [&](TileRenderer& view, SDL_FPoint focus, float zoom, int pan = 0) {
+        SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
+        SDL_RenderClear(renderer);
+        view.render(zoom, width/2 - focus.x*zoom + pan, height/2 - focus.y*zoom, width, height);
+        SDL_RenderPresent(renderer);
+        std::vector<Uint32> pixels(width*height);
+        for (int y = 0; y < height; ++y) {
+            const auto* row = static_cast<const Uint8*>(surface->pixels) + y*surface->pitch;
+            std::copy_n(reinterpret_cast<const Uint32*>(row), width, pixels.data() + y*width);
+        }
+        check(std::find(pixels.begin(), pixels.end(), empty) == pixels.end(), "No uncovered pixels at the map edge");
+        return pixels;
+    };
+
+    {
+        const auto grass = +[](int, int) { return Biome::GRASS; };
+        TileModel world({}, grass);
+        TileRenderer view(renderer, world);
+        constexpr float lo = -0.5f, hi = TILE_SIZE - 0.5f;
+        const SDL_FPoint tiles[]{{lo, 31}, {61, lo}, {hi, 97}, {115, hi},
+                                {lo, lo}, {hi, lo}, {lo, hi}, {hi, hi}};
+        for (const auto tile : tiles) {
+            const auto focus = TileModel::tileToWorld(tile.x, tile.y);
+            const auto first = snapshot(view, focus, 0.5f);
+            constexpr int pan = 8;
+            const auto shifted = snapshot(view, focus, 0.5f, pan);
+            for (int y = 0; y < height; ++y) {
+                const auto row = first.begin() + y*width;
+                check(std::equal(row, row + width - pan, shifted.begin() + y*width + pan),
+                      "Mountains stay anchored to the map when panning");
+            }
+        }
+
+        // All visible terrain is outside the playable diamond.
+        const SDL_FPoint ridge{0, -695};
+        const auto first = snapshot(view, ridge, 1.0f);
+        snapshot(view, ridge, 0.1f);
+        snapshot(view, ridge, 0.25f);
+        check(snapshot(view, ridge, 1.0f) == first, "Round trip through distant zoom levels preserves peaks");
+        TileRenderer fresh(renderer, world);
+        check(snapshot(fresh, ridge, 1.0f) == first, "Rebuilding the same world reproduces the relief");
+        TileModel other(Selection{true, 13, 19}, grass);
+        TileRenderer different(renderer, other);
+        check(snapshot(different, ridge, 1.0f) != first, "Changing the world seed changes the range");
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroySurface(surface);
+    SDL_Quit();
+}
