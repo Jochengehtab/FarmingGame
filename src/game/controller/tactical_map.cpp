@@ -116,17 +116,15 @@ void TileScene::renderWarning(int w,int h) {
 
 void TileScene::restartRegion() {
     backupFailed=true;
-    if (sceneManager.villageDirectory.empty() || !saveVillage()) return;
-    if (!villageSave.empty()) {
-        auto archive=villageSave;
-        archive+=".defeated-"+std::to_string(std::chrono::system_clock::now().time_since_epoch().count())+".bak";
-        std::error_code ec;
-        if (std::filesystem::exists(archive,ec) || ec) return;
-        std::filesystem::rename(villageSave,archive,ec);
-        if (ec) return;
-        // The retiring scene must not recreate its old save from the destructor.
-        villageSave.clear();
-    }
+    if (villageSave.empty() || !saveVillage()) return;
+    auto archive=villageSave;
+    archive+=".defeated-"+std::to_string(std::chrono::system_clock::now().time_since_epoch().count())+".bak";
+    std::error_code ec;
+    if (std::filesystem::exists(archive,ec) || ec) return;
+    std::filesystem::rename(villageSave,archive,ec);
+    if (ec) return;
+    // The retiring scene must not recreate its old save from the destructor.
+    villageSave.clear();
     sceneManager.replaceAfterEvent(std::make_unique<TileScene>(renderer,sceneManager,region));
 }
 
@@ -165,12 +163,12 @@ void TileScene::renderEnding(int w,int h) {
     caption.setScale(std::clamp(w/260,1,3));
     if (endingTime<storyDuration) {
         centered(caption,w*.5f,h*.85f,endingTime<4.8 ? first[row] : last[row]);
-        caption.setScale(1);
+        caption.setScale(w>=800?2:1);
         centered(caption,w*.5f,h*.94f,"KLICK ODER LEERTASTE ZUM UEBERSPRINGEN");
     } else {
         caption.setScale(w>=720 ? 2:1);
-        centered(caption,w*.5f,h*.52f,backupFailed ? "SICHERUNG FEHLGESCHLAGEN. KEIN NEUSTART." :
-            "NUR DIESES GEBIET STARTET NEU. DER ALTE STAND BLEIBT GESICHERT.");
+        centered(caption,w*.5f,h*.27f,backupFailed ? "SICHERUNG FEHLGESCHLAGEN. KEIN NEUSTART." :
+            "NEUSTART SICHERT NUR DIESES GEBIET UND SETZT ES ZURUECK.");
         endingUI.render(0,w+10);
     }
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "scene.h"
 #include "engine/view/figure_animations.h"
 #include "scene_manager.h"
@@ -29,9 +30,12 @@ private:
     WorldModel worldModel;
     WorldRenderer worldView;
 
-    std::vector<Point> regions;
-    Point last{MAP_WIDTH/2,MAP_HEIGHT/2};
+    struct Region { Selection site; std::filesystem::path path; int alert=0; };
+    std::vector<Region> regions;
+    std::optional<std::size_t> last;
+    bool returning=false;
     void openRegion(Point point);
+    void visit(std::size_t index);
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pins{
         FigureAnimations::load(renderer,"assets/tactical_pins.png"),SDL_DestroyTexture};
     bool capturing = false;
