@@ -134,7 +134,9 @@ public:
         return {tangent.x / length * currentSpeed, tangent.y / length * currentSpeed};
     }
 
-    static constexpr float maxElevation = 36.0f;
+    static constexpr float lowland = 4.0f;
+    static constexpr float terraceRise = 14.0f;
+    static constexpr float maxElevation = lowland + 4 * terraceRise;
 
     float trailAtVertex(int x, int y) const {
         if (terrainOverride) return 0.0f;
@@ -147,7 +149,7 @@ public:
 
     // Vertex (x,y) is shared by four tiles, at tile coordinates (x-.5,y-.5).
     // The extra height field leaves biome generation and collision coordinates intact.
-    struct TerrainVertex { float height; float trail; };
+    struct TerrainVertex { float height; float trail; float exposure = 0.0f; };
 
     float getElevationAtVertex(int x, int y) { return terrainAtVertex(x, y).height; }
 
@@ -205,7 +207,7 @@ private:
     std::vector<StructureFootprint> structures;
     Biome (*terrainOverride)(int, int);
     siv::PerlinNoise perlinNoise;
-    static constexpr int shoreRadius = 6;
+    static constexpr int shoreRadius = 8;
     static_assert(TILE_CHUNK_SIZE >= 2 * shoreRadius && TILE_CHUNK_SIZE <= 32);
     static constexpr int chunkColumns = TILE_SIZE / TILE_CHUNK_SIZE + 1;
     static constexpr int chunkArea = TILE_CHUNK_SIZE * TILE_CHUNK_SIZE;

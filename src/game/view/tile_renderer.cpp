@@ -4,8 +4,10 @@
 TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, Point corner) {
     // All four diamonds share one set of material weights, even at chunk seams.
     const int x = corner.x, y = corner.y;
-    constexpr std::array<SDL_Color,8> palette{{DEEP_WATER, SHALLOW_WATER, SAND, GRASS, FOREST, DIRT, ROCK,
-                                               {191, 222, 232, 255}}};
+    const auto surface = model.terrainAtVertex(x, y);
+    const float level = std::max(0.0f, (surface.height - TileModel::lowland) / TileModel::terraceRise);
+    const int band = std::min(static_cast<int>(level), static_cast<int>(std::size(terraces[0])) - 2);
+    const float blend = level - band;
     const int left = std::max(x - 1, 0), right = std::min(x, extent - 1);
     const int top = std::max(y - 1, 0), bottom = std::min(y, extent - 1);
     const Biome around[]{model.getBiome(left,top), model.getBiome(right,top),
@@ -15,10 +17,11 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
     for (const auto biome : around) {
         deep += biome == Biome::DEEP_WATER;
         if (TileModel::isWaterBiome(biome)) continue;
-        const auto base = palette[static_cast<std::size_t>(biome)];
-        color.r += base.r;
-        color.g += base.g;
-        color.b += base.b;
+        const auto& ramp = terraces[static_cast<int>(biome) - static_cast<int>(Biome::SAND)];
+        const auto a = ramp[band], b = ramp[band + 1];
+        color.r += std::lerp(float(a.r), float(b.r), blend);
+        color.g += std::lerp(float(a.g), float(b.g), blend);
+        color.b += std::lerp(float(a.b), float(b.b), blend);
         ++land;
         snow += biome == Biome::SNOW;
         rockTiles += biome == Biome::ROCK;
@@ -41,30 +44,38 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
         water = {water.x + dx * inset, water.y + dy * inset};
     }
 
-    const auto surface = model.terrainAtVertex(x, y);
     // Average each derivative across the slope to suppress one-tile ridges.
     const auto height = [&](int dx, int dy) { return model.getElevationAtVertex(x + dx, y + dy); };
     const float diagonal = height(1,1) - height(-1,-1);
     const float cross = height(1,-1) - height(-1,1);
-    const float slopeX = (2 * (height(1,0) - height(-1,0)) + diagonal + cross) * 0.045f;
-    const float slopeY = (2 * (height(0,1) - height(0,-1)) + diagonal - cross) * 0.045f;
+    const float east = height(1,0), west = height(-1,0), south = height(0,1), north = height(0,-1);
+    const float slopeX = (2 * (east - west) + diagonal + cross) * 0.032f;
+    const float slopeY = (2 * (south - north) + diagonal - cross) * 0.032f;
     const float slope = slopeX * slopeX + slopeY * slopeY;
     const float diffuse = (TerrainArt::sunX * slopeX + TerrainArt::sunY * slopeY + TerrainArt::sunZ)
                         / std::sqrt(1.0f + slope);
-    const float shade = std::clamp(0.5f + diffuse * 0.68f, 0.63f, 1.18f);
+    // Light rolls over convex lips and falls off at the foot of the same bank.
+    const float curve = std::clamp((4 * surface.height - east - west - south - north) / TileModel::terraceRise, -1.0f, 1.0f);
+    const float shade = std::clamp(0.64f + diffuse * 0.46f + curve * 0.19f, 0.54f, 1.23f);
 
     const float weight = 1.0f / land;
     const float trail = surface.trail * trails * weight;
     const float frost = snow * weight;
-    const float t = std::clamp((std::sqrt(slope) - 0.72f) / 1.36f, 0.0f, 1.0f);
-    const float ledge = t * t * (3 - 2 * t) * (1.0f - trail * 0.9f);
+    const float t = std::clamp((std::sqrt(slope) - 0.57f) / 0.88f, 0.0f, 1.0f);
+    // Fade back-facing slopes to grass and turn the grain around steep side walls.
+    const float facing = (slopeX + slopeY) / std::sqrt(2 * slope + 0.001f);
+    const float side = std::clamp((0.82f - std::abs(facing)) * 3.0f, 0.0f, 1.0f);
+    const float ledge = t * t * (3 - 2 * t) * (1 - trail) * surface.exposure *
+                        (1 - 0.88f * std::clamp(facing * 1.4f, 0.0f, 1.0f));
     const auto channel = [&](float sum, float soil, float ice, float rock, float granite) {
         const float base = std::lerp(sum * weight, std::lerp(soil, ice, frost), trail);
-        return std::min(1.0f, std::lerp(base, std::lerp(rock, granite, frost), ledge) * shade / 255.0f);
+        return std::min(1.0f, std::lerp(base, std::lerp(rock, granite, frost), ledge * 0.42f) * shade / 255.0f);
     };
     color = {channel(color.r,162,138,151,119), channel(color.g,119,163,123,151),
              channel(color.b,83,177,113,180), 1.0f};
-    return {surface.height, color, trail, std::max(ledge, rockTiles * weight * 0.65f), position, water, depth};
+    // At a snow line, let the shared ground colour join the two rock materials.
+    const float rock = std::max(ledge, rockTiles * weight * 0.65f) * std::abs(1 - 2 * frost);
+    return {surface.height, color, trail, rock, position, water, depth, shade, side};
 }
 
 const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
@@ -250,7 +261,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
             constexpr float materialWidth = WaterSurface::size * WaterSurface::worldPixelSize;
             SDL_Vertex vertices[4];
-            Cliff cliff;
+            Cliff front, side;
+            front.texture = side.texture = cliffsArt[biome == Biome::SNOW];
+            bool drawFront = false, drawSide = false;
             const bool textured = !water && cameraZoom > 0.25f;
             float rock = 0.0f, trail = 0.0f;
             bool bank = false;
@@ -264,15 +277,22 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
                 vertices[i].tex_coord = {128.0f + world.x / materialWidth, 1.0f + world.y / materialWidth};
                 if (textured) {
-                    cliff.vertices[i] = vertices[i];
-                    cliff.vertices[i].tex_coord.y = 1.0f + y / materialWidth;
-                    cliff.vertices[i].color.a = info.rock;
+                    // Wrap one turf lip, rock face and shadow per terrace. Blend two
+                    // projections at bends so the grain never stretches along a side wall.
+                    const float v = 1.0f + (TileModel::maxElevation - info.height) / TileModel::terraceRise;
+                    const float light = std::min(1.0f, info.light);
+                    const float a = info.rock * (1 - info.side), b = info.rock * info.side;
+                    front.vertices[i] = {vertices[i].position, {light, light, light, a}, {320 + world.x / 128, v}};
+                    side.vertices[i] = {vertices[i].position, {light, light, light, b}, {world.y / 96, v}};
+                    drawFront |= a > 0;
+                    drawSide |= b > 0;
                     rock = std::max(rock, info.rock);
                     trail = std::max(trail, info.trail);
                 }
             }
             queueQuad(textured ? landTexture : nullptr, vertices, !bank);
-            if (rock > 0 && cliffTexture) cliffs.push_back(cliff);
+            if (drawFront && front.texture) cliffs.push_back(front);
+            if (drawSide && side.texture) cliffs.push_back(side);
             if (bank && !water) {
                 const Point neighbors[]{{tx,ty-1}, {tx+1,ty}, {tx,ty+1}, {tx-1,ty}};
                 const auto shallows = [&](std::size_t i) {
@@ -293,7 +313,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }
-    for (const auto& cliff : cliffs) queueQuad(cliffTexture, cliff.vertices, true);
+    for (const auto& cliff : cliffs) queueQuad(cliff.texture, cliff.vertices, true);
     flushGeometry();
     drawWater(patch.water, cameraZoom);
     SDL_SetRenderDrawBlendMode(renderer, previousBlend);
