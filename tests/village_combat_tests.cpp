@@ -61,6 +61,17 @@ void checkRaids(SDL_Renderer* renderer) {
     for (int i=0;i<400;++i) restored.update(.25,hero,land);
     check(!restored.raiders() && !restored.approaching() && !land.canOccupy(wall) && restored.wall(0).health==10,
           "Ruins recover once safe and a destroyed rival hall cannot send another wave");
+    land.removeStructureFootprint(wall);
+    const SDL_FPoint corner{home.x+134.4f,home.y+38.4f};
+    land.addStructureFootprint({home.x+96,home.y+48},30);
+    check(land.crossesStructure(corner,{home.x+36,home.y+13}),
+          "Even a subpixel clip of a workshop corner blocks a long path");
+    Battle flank;
+    flank.defend(home);
+    flank.addBuilding({home.x+320,home.y},C::Hall,35,1);
+    flank.addFighter(corner,C::Guard);
+    for (int i=0;i<560 && flank.ending()==End::None;++i) flank.update(.25,hero,land);
+    check(flank.ending()==End::Escape,"A lone guard rounds the workshop to reach the hall");
     for (int base : {1,2}) {
         Battle attack;
         attack.defend(home);

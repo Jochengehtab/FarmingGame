@@ -101,8 +101,10 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
 // A raid spans several village widths. Search the connected region once per
 // waypoint, then walk to the farthest visible tile of that route.
 SDL_FPoint SkeletonEncounter::marchWaypoint(Fighter& f,TileModel& terrain,SDL_FPoint goal) {
-    if (clearPath(terrain,f.position,goal,true)) return goal;
     if (f.marchTime>0 && distance(f.position,f.marchPoint)>2) return f.marchPoint;
+    if (clearPath(terrain,f.position,goal,true)) return goal;
+    // Throttle failed searches when an enclosed fighter cannot leave its tile.
+    if (f.marchTime>0 && distance(f.marchPoint,f.position)<.1f) return f.position;
     f.marchTime=1.5f;
     const auto tile=TileModel::worldToTile(f.position.x,f.position.y);
     constexpr int radius=72,side=2*radius+1,center=side*radius+radius;
@@ -126,7 +128,9 @@ SDL_FPoint SkeletonEncounter::marchWaypoint(Fighter& f,TileModel& terrain,SDL_FP
         }
     }
     while (best!=center && !clearPath(terrain,f.position,pos(best),true)) best=parent[best];
-    return f.marchPoint=best==center?movementWaypoint(terrain,f.position,goal,true):pos(best);
+    f.marchPoint=best==center?movementWaypoint(terrain,f.position,goal,true):pos(best);
+    if (distance(f.position,f.marchPoint)<.1f) f.marchTime=.25f;
+    return f.marchPoint;
 }
 
 bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {

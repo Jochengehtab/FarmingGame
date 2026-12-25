@@ -8,16 +8,19 @@ TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, i
 }
 
 std::uint64_t TileModel::terrainSeed() const {
-    std::uint64_t WORLD_SEED = 0;
-    Color selectionColor = selection.selectionColor;
-    // Put the color in the high 32 bits
-    WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.r) << 56);
-    WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.g) << 48);
-    WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.b) << 40);
-    WORLD_SEED |= (static_cast<std::uint64_t>(selectionColor.a) << 32);
-    WORLD_SEED |= (static_cast<std::uint64_t>(selection.x) << 16);
-    WORLD_SEED |= static_cast<std::uint64_t>(selection.y);
-    return WORLD_SEED;
+    return selection.regionId();
+}
+
+bool TileModel::crossesStructure(SDL_FPoint from, SDL_FPoint to) const {
+    // A long ray sampled at regular intervals can miss the corner that
+    // blocks the very next movement step. Test the entire open footprint.
+    for (const auto& base : structures) {
+        const float dx=base.halfWidth-.01f, dy=structureHalfHeight-.01f;
+        const SDL_FRect bounds{base.foot.x-dx,base.foot.y-dy,2*dx,2*dy};
+        auto a=from,b=to;
+        if (SDL_GetRectAndLineIntersectionFloat(&bounds,&a.x,&a.y,&b.x,&b.y)) return true;
+    }
+    return false;
 }
 
 SDL_FPoint TileModel::groundAtProjection(SDL_FPoint point) {

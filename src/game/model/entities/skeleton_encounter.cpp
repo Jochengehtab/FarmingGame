@@ -556,7 +556,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         return false;
     }
     const auto destination = engaging ? foot : enemy.home;
-    const auto waypoint = enemy.raiding ? marchWaypoint(enemy,terrain,destination) :
+    const auto waypoint = enemy.raiding && !enemy.victim ? marchWaypoint(enemy,terrain,destination) :
         movementWaypoint(terrain,enemy.position,destination,true);
     const float remaining = distance(enemy.position,waypoint);
     if (remaining < 0.1f || enemy.hitFlash > 0) return false;
@@ -567,6 +567,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     if (clearPath(terrain,enemy.position,next,true)) {
         enemy.heading = {next.x - enemy.position.x, next.y - enemy.position.y};
         enemy.position = next;
+        if (enemy.raiding && distance(enemy.position,enemy.marchPoint)<2) enemy.marchTime=0;
         enemy.walkTime += elapsed;
         const float advance = enemy.isGolem() ? step/16.0f : SpriteSequence::unitWalkAdvance(enemy.heading);
         enemy.walkPhase = std::fmod(enemy.walkPhase + advance, 1.0f);
@@ -641,6 +642,7 @@ bool SkeletonEncounter::dry(TileModel& terrain, SDL_FPoint p) {
 }
 
 bool SkeletonEncounter::clearPath(TileModel& terrain, SDL_FPoint a, SDL_FPoint b, bool allowWater) {
+    if (terrain.crossesStructure(a,b)) return false;
     const int steps = std::max(1, static_cast<int>(std::ceil(distance(a, b) / 6)));
     for (int i = 1; i <= steps; ++i) {
         const float t = static_cast<float>(i) / steps;
