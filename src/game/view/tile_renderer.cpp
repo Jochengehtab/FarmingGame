@@ -109,7 +109,8 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     else if (zoom <= 0.16f) raster = 0.16f;
     else if (zoom <= 0.25f) raster = 0.25f;
     else if (software && zoom <= 0.4f) raster = 0.32f;
-    if (economyMode) raster=std::min(raster,0.32f);
+    if (quality==GameSettings::Economy) raster=std::min(raster,0.32f);
+    if (quality==GameSettings::Balanced) raster=std::min(raster,0.4f);
     const int span = static_cast<int>(std::round(size / raster));
     if (zoom <= 0.5f) {
         ox = std::round(ox);

@@ -43,6 +43,39 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     scenes.handleEvent(event);
 }
 
+static void checkVillageRaster() {
+    // At 2x every source pixel must occupy exactly one 2x2 block, including
+    // the hero, villagers and buildings. Either screen parity is valid.
+    auto* frame = SDL_CreateSurface(884,884,SDL_PIXELFORMAT_RGBA32);
+    auto* renderer = SDL_CreateSoftwareRenderer(frame);
+    require(renderer,"Create village raster renderer");
+    {
+        SceneManager scenes;
+        auto village = std::make_unique<TileScene>(renderer,scenes,Selection{true,732,480,{8,18,44,255}});
+        require(village->prepareCapture("camp",30),"Find village with carts and villagers");
+        for (const int step : {0, 7}) {
+            village->captureFrame(step,30,30);
+            village->render(30);
+            SDL_RenderPresent(renderer);
+            std::array<int,2> xEdges{}, yEdges{};
+            for (int y=1; y<frame->h; ++y) {
+                const auto* row = static_cast<Uint8*>(frame->pixels) + y*frame->pitch;
+                const auto* pixels = reinterpret_cast<const Uint32*>(row);
+                const auto* above = reinterpret_cast<const Uint32*>(row-frame->pitch);
+                for (int x=1; x<frame->w; ++x) {
+                    if (pixels[x-1] != pixels[x]) ++xEdges[x%2];
+                    if (above[x] != pixels[x]) ++yEdges[y%2];
+                }
+            }
+            for (auto edges : {xEdges,yEdges})
+                require(std::min(edges[0],edges[1]) == 0 && std::max(edges[0],edges[1]) > 1000,
+                        "A camera pan preserves the shared 2x pixel grid across the whole village");
+        }
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroySurface(frame);
+}
+
 static void checkRegionalRestart(SDL_Renderer* renderer) {
     namespace fs=std::filesystem;
     const auto folder=fs::temp_directory_path()/("defeat-test-"+std::to_string(SDL_GetPerformanceCounter()));
@@ -679,6 +712,23 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     }
     require(!siege.alive() && !siege.hasTarget() && arena.canOccupy(start),
             "A targeted attack approaches the solid hall, destroys it and clears its footprint");
+
+    SkeletonEncounter assault;
+    arena.addStructureFootprint(start,25);
+    assault.addBuilding(start,StrategyCampaign::Tower,25);
+    assault.setPlayerLevel(3);
+    require(player.setFootPosition({start.x+92,start.y}),"Prepare a tower assault");
+    const auto top=start.y-arena.getElevationAtWorld(start.x,start.y);
+    assault.select(start.x,top-40,arena,&atlas);
+    require(assault.hasTarget(),"The watchtower sprite accepts an attack order");
+    for (int tick=0;tick<300 && assault.alive();++tick) {
+        player.handleJoystick(0,0);
+        assault.assist(player,&arena);
+        player.update(.05);
+        assault.update(.05,player,arena);
+    }
+    require(!assault.alive() && !assault.hasTarget() && arena.canOccupy(start),
+            "The flower hero closes in and demolishes a firing watchtower");
 }
 
 int main() {
@@ -758,6 +808,7 @@ int main() {
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);
     }
+    checkVillageRaster();
     checkRegionalRestart(renderer);
     checkElectricBee(renderer);
     checkSkeletonCombat(renderer);
