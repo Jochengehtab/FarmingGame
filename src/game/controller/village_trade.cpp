@@ -1,8 +1,6 @@
 #include "tile_scene.h"
-#include "game/view/village_levels_art.h"
 
 void TileScene::startTrade() {
-    traders.reset(FigureAnimations::load(renderer,"assets/village_trade.png"));
     std::vector<const MineRoute*> tracks;
     for (const auto& rail : rails) tracks.push_back(&rail.alignment());
     roads=TradeRoad::plan(tileModel,bases,houses[0],tracks);
@@ -54,9 +52,10 @@ void TileScene::drawTradePaths() {
 }
 
 void TileScene::drawTrade(int index, bool stall) {
-    if (!traders) return;
     const auto& trade=supplies.economy().trade();
     const auto& m=trade.merchant(index);
+    auto* texture=traders.get(renderer,stall?trade.postLevel(index):m.level);
+    if (!texture) return;
     const auto& road=roads[index];
     const auto p=projectFoot(stall?road.stall:road.at(m.distance()));
     const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
@@ -70,14 +69,11 @@ void TileScene::drawTrade(int index, bool stall) {
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
     const SDL_Color tint=trade.unlocked(index)?SDL_Color{255,255,255,255}:SDL_Color{161,164,188,255};
     CharacterAnimation::renderGroundShadow(renderer,foot,scale);
-    FigureAnimations::drawCell(renderer,traders.get(),12*index+frame,12,32,32,{16,30},foot,scale,flip,tint);
-    if (stall) VillageLevelsArt::post(renderer,levelArt.get(),index,trade.postLevel(index),foot,scale);
-    else VillageLevelsArt::badge(renderer,levelArt.get(),m.level,
-        {foot.x+16*camera.zoom,foot.y-6*camera.zoom},camera.zoom);
+    FigureAnimations::drawCell(renderer,texture,12*index+frame,12,32,32,{16,30},foot,scale,flip,tint);
     if (!stall && m.away()) {
         const int load=index+static_cast<int>(m.returning());
         const int bob=frame==1 || frame==5 || frame==9;
-        FigureAnimations::drawCell(renderer,traders.get(),load,4,12,12,{6,10},
+        FigureAnimations::drawCell(renderer,texture,load,4,12,12,{6,10},
             {foot.x+(left?8:-8)*scale,foot.y+(bob-18)*scale},scale,flip,tint,96);
     }
     if ((stall && panel.trading) || (!stall && !panel.upgrading && m.delivered() && trade.lastLoad(index)>0)) {

@@ -300,7 +300,9 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         building.kind = enemy.kind;
         building.enemy = true;
         const SDL_Color tint = enemy.hitFlash > 0 ? SDL_Color{255, 171, 171, 255} : SDL_Color{255, 255, 255, 255};
-        atlas.draw(renderer, building, {x,y}, scale, tint);
+        StrategySprites::UnitMotion appearance;
+        appearance.level=enemy.level;
+        atlas.draw(renderer, building, {x,y}, scale, tint, appearance);
         if (selected || enemy.health < enemy.maxHealth()) {
             const auto box = atlas.spriteBounds(enemy.kind,true,{x,y},scale);
             atlas.drawHealth(renderer,{x,box.y-std::max(2.0f,3.0f*zoom)},zoom,enemy.health,enemy.maxHealth(),tone);
@@ -324,6 +326,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
 
     motion.attackVariant=enemy.attackVariant;
     motion.look=enemy.look;
+    motion.level=enemy.level;
     motion.idleSeconds=enemy.idleSeconds;
     if (motion.clip == UnitClip::Attack && !enemy.isGolem()) {
         const auto p = enemy.shotTarget;
@@ -341,7 +344,10 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     // Attack bounds include empty space. Anchor the gauge just above the head.
     const float height=enemy.isGolem() ? 58.f : enemy.kind==StrategyCampaign::DarkMarshal ? 52.f :
                        swimming ? 28.f : 38.f;
-    const float top=std::max(bounds.y,y-height*zoom);
+    // Leave the raised visor, horns and the engine stacks visible under the bar.
+    const float clearance=enemy.level==1 || swimming ? 0.f :
+        enemy.kind==StrategyCampaign::DarkMarshal ? 10.f : 7.f;
+    const float top=std::max(bounds.y,y-height*zoom)-clearance*zoom;
     atlas.drawHealth(renderer,{x,top-3*zoom},zoom,enemy.health,enemy.maxHealth(),tone);
 }
 
@@ -405,7 +411,8 @@ void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player
     if (attackTime>0 && strikeVictim)
         player.renderImpact(renderer,{x,y},{impactFoot.x*zoom+ox,impactFoot.y*zoom+oy},impactHeight,zoom);
     if (playerHealth < playerHealthLimit()) {
-        const float top=CharacterAnimation::heroBounds({x,y-player.getJumpHeight()*zoom},zoom).y;
+        const float top=CharacterAnimation::heroBounds({x,y-player.getJumpHeight()*zoom},zoom).y-
+            (heroLevel>1 ? 6*zoom : 0);
         atlas.drawHealth(renderer,{x,top-4*zoom},zoom,playerHealth,playerHealthLimit(),StrategySprites::HealthTone::Friendly);
     }
 }

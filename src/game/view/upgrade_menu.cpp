@@ -1,9 +1,8 @@
 #include "upgrade_menu.h"
-#include "game/view/village_levels_art.h"
 
 void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus, int ore,
-                       const StrategySprites::Atlas& atlas, SDL_Texture* art, SDL_Texture* friends,
-                       SDL_Texture* traders) const {
+                       const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
+                       const FigureAnimations::LevelSheets& traders) const {
     constexpr SDL_Color paper{250,238,208,255}, muted{170,184,199,255}, amber{255,202,99,255};
     constexpr SDL_Color ink{14,19,34,255}, navy{28,36,55,255}, moss{31,77,73,255};
     constexpr SDL_Color mint{107,227,178,255}, slate{66,83,101,255};
@@ -13,9 +12,9 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     };
     Text text(2,paper,1,renderer);
     const auto label=[&](SDL_FRect box,const std::string& value,SDL_Color color,bool left=false) {
-        int size=std::max(1,static_cast<int>(2*s+0.25f));
+        int size=std::max(2,static_cast<int>(2*s+0.25f));
         text.setScale(size);
-        while (size>1 && text.measureTextWidth(value)>box.w-3) text.setScale(--size);
+        while (size>1 && (text.measureTextWidth(value)>box.w-3 || text.lineHeight()>box.h-1)) text.setScale(--size);
         text.setColor(color);
         text.drawText(box.x+(left?0:(box.w-text.measureTextWidth(value))/2),
                       box.y+(box.h-text.lineHeight())/2,value,false);
@@ -28,6 +27,26 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         if (focus.tab==i) fill({box.x,box.y+box.h-2*s,box.w,2*s},mint);
         label(box,tabs[i],paper);
     }
+    const auto portrait=[&](U::Target t,int rank,SDL_FPoint foot,float scale) {
+        const int i=t.slot;
+        if (t.tab==U::Trade) {
+            const int frame=12*(i/2)+(i%2?8:10);
+            if (auto* art=traders.get(renderer,rank))
+                FigureAnimations::drawCell(renderer,art,frame,12,32,32,{16,30},foot,scale*1.22f,SDL_FLIP_NONE);
+        } else if (t.tab==U::Squad && (!i || !StrategyCampaign::flying(VillageRoster::home[i-1].kind))) {
+            if (auto* art=friends.get(renderer,rank))
+                SpriteSequence::draw(renderer,art,0,i,foot,scale*(i?1.0f:1.13f),SDL_FLIP_HORIZONTAL);
+        } else {
+            StrategyCampaign::Entity sprite;
+            sprite.kind=t.tab==U::Village?levels.kind(i):VillageRoster::home[i-1].kind;
+            const auto shape=atlas.spriteBounds(sprite.kind,false,{},1);
+            const float size=37*scale/std::max(shape.w,shape.h);
+            StrategySprites::UnitMotion appearance;
+            appearance.level=rank;
+            appearance.clip=StrategyCampaign::flying(sprite.kind)?StrategySprites::UnitClip::Walk:StrategySprites::UnitClip::Idle;
+            atlas.draw(renderer,sprite,foot,size,{255,255,255,255},appearance);
+        }
+    };
     const int page=focus.slot/pageSize;
     for (int n=0;n<pageSize;++n) {
         const int i=page*pageSize+n;
@@ -38,25 +57,7 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         const auto box=item(n);
         fill(box,current?moss:navy);
         if (current) fill({box.x,box.y,3*s,box.h},amber);
-        const SDL_FPoint foot{box.x+23*s,box.y+38*s};
-        if (t.tab==U::Trade && traders) {
-            const int frame=12*(i/2)+(i%2?8:10);
-            FigureAnimations::drawCell(renderer,traders,frame,12,32,32,{16,30},foot,s*1.22f,SDL_FLIP_NONE);
-            if (!(i%2)) VillageLevelsArt::post(renderer,art,i/2,rank,foot,s*1.22f);
-        } else if (t.tab==U::Squad && !i) {
-            if (friends) SpriteSequence::draw(renderer,friends,0,0,foot,1.22f*s,SDL_FLIP_HORIZONTAL);
-        } else if (t.tab!=U::Trade) {
-            StrategyCampaign::Entity sprite;
-            sprite.kind=t.tab==U::Village?levels.kind(i):VillageRoster::home[i-1].kind;
-            float size=1.8f*s;
-            if (t.tab==U::Village || StrategyCampaign::flying(sprite.kind)) {
-                const auto shape=atlas.spriteBounds(sprite.kind,false,{},1);
-                size=37*s/std::max(shape.w,shape.h);
-            }
-            atlas.draw(renderer,sprite,foot,size);
-            if (t.tab==U::Village)
-                VillageLevelsArt::building(renderer,art,sprite.kind,false,rank,atlas.spriteBounds(sprite.kind,false,foot,size));
-        }
+        portrait(t,rank,{box.x+23*s,box.y+38*s},s);
         const float tx=box.x+46*s;
         label({tx,box.y+3*s,123*s,18*s},levels.name(t),current?amber:paper,true);
         const auto status=levels.blocked(t);
@@ -77,6 +78,13 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     }
     const float top=totalHeight()-91;
     const auto rank=levels.level(focus);
+    for (int stage=1;stage<=3;++stage) {
+        const float left=3+(stage-1)*115.f;
+        const auto box=rect(left,top-55,113,53);
+        fill(box,stage==rank?moss:navy);
+        label(rect(left+5,top-54,28,51),std::to_string(stage),stage==rank?amber:muted);
+        portrait(focus,stage,{box.x+64*s,box.y+47*s},s*1.26f);
+    }
     label(rect(4,top+3,342,21),levels.name(focus)+"   STUFE "+std::to_string(rank)+"/3",amber);
     label(rect(4,top+24,342,22),levels.effect(focus),paper);
     const auto status=levels.blocked(focus);

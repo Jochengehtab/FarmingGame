@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <string>
 #include "engine/view/roster_timing.h"
 #include "engine/view/figure_timing.h"
 #include "engine/view/sprite_sequence.h"
@@ -19,6 +20,28 @@ inline SDL_Texture* load(SDL_Renderer* renderer, const char* name) {
     } else SDL_Log("Could not load %s: %s", name, SDL_GetError());
     return texture;
 }
+
+inline SDL_Texture* loadLevel(SDL_Renderer* renderer, const char* path, int level) {
+    if (level!=2 && level!=3) return load(renderer,path);
+    std::string file=path;
+    file.insert(file.size()-4,level==2?"_2":"_3");
+    return load(renderer,file.c_str());
+}
+
+// Fixed grids can show different levels simultaneously in the same scene.
+class LevelSheets {
+    struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
+    const char* path;
+    mutable std::array<std::unique_ptr<SDL_Texture,Release>,3> sheets;
+public:
+    explicit LevelSheets(const char* name) : path(name) {}
+    SDL_Texture* get(SDL_Renderer* renderer,int level=1) const {
+        const int index=level==2 || level==3 ? level-1 : 0;
+        auto& current=sheets[index];
+        if (!current) current.reset(loadLevel(renderer,path,index+1));
+        return current ? current.get() : index ? get(renderer) : nullptr;
+    }
+};
 
 template<class Clip>
 int frameAt(const Clip& clip, int ms) {
@@ -51,22 +74,41 @@ inline void pixelLine(SDL_Renderer* renderer, SDL_FPoint a, SDL_FPoint b, float 
     }
 }
 
-// Each slot owns one sheet. Load its texture on first use.
+// Each animated role owns one sheet. Retire its old equipment on upgrade.
 class Texture {
 public:
     template<std::size_t N>
     bool draw(SDL_Renderer* renderer, const RosterSprites::Sheet<N>& sheet, RosterSprites::Pose pose,
-              SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint) const {
-        if (!texture) texture.reset(load(renderer,sheet.path));
+              SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint, int level=1) const {
+        if (level<1 || level>3) level=1;
+        if (!texture || current!=level) {
+            texture.reset(loadLevel(renderer,sheet.path,level));
+            current=level;
+            if (!texture && level!=1) {
+                texture.reset(load(renderer,sheet.path));
+                current=1;
+            }
+        }
         if (!texture) return false;
         const auto& clip = sheet.clips.at(pose.index);
-        drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width,clip.height,
-                 {static_cast<float>(clip.pivotX),static_cast<float>(clip.pivotY)},
-                 anchor,scale,flip,tint,clip.top);
+        // draw_roster_levels.py preserves the column count and frame times.
+        // The extra canvas belongs above and to either side of the original cel.
+        const int side=current==1?0:6, above=current==1?0:8;
+        int top=clip.top;
+        if (above) {
+            for (int i=0;i<pose.index;++i) {
+                const auto& prev=sheet.clips[i];
+                top+=above*((static_cast<int>(prev.ends.size())+prev.columns-1)/prev.columns);
+            }
+        }
+        drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width+2*side,clip.height+above,
+                 {static_cast<float>(clip.pivotX+side),static_cast<float>(clip.pivotY+above)},
+                 anchor,scale,flip,tint,top);
         return true;
     }
 
 private:
+    mutable int current=0;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
 };
 
@@ -91,20 +133,20 @@ public:
     }
 
     bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
-                  float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}) const {
+                  float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}, int level=1) const {
         if (pose.index<0 || !available(role,facing)) return false;
-        return textures[role].draw(renderer,*roles[role],pose,foot,scale,facing.flip,tint);
+        return textures[role].draw(renderer,*roles[role],pose,foot,scale,facing.flip,tint,level);
     }
 
     bool drawAttack(SDL_Renderer* renderer, int role, int variant, SpriteSequence::Facing facing,
-                    SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}) const {
+                    SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}, int level=1) const {
         if (!available(role,facing)) return false;
         if ((hero || role==8) && variant>=3) {
             const auto& sheet = hero ? RosterSprites::rose : RosterSprites::eclipse;
-            return special.draw(renderer,sheet,{facing.row*2+(variant-3)%2,phase},foot,scale,facing.flip,tint);
+            return special.draw(renderer,sheet,{facing.row*2+(variant-3)%2,phase},foot,scale,facing.flip,tint,level);
         }
         const int clip = facing.row*8 + 5 + std::max(0,variant)%3;
-        return textures[role].draw(renderer,*roles[role],{clip,phase},foot,scale,facing.flip,tint);
+        return textures[role].draw(renderer,*roles[role],{clip,phase},foot,scale,facing.flip,tint,level);
     }
 
 private:

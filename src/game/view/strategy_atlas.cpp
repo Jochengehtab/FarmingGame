@@ -1,5 +1,6 @@
 #include "strategy_atlas.h"
 #include "strategy_sprites.h"
+#include "village_levels_art.h"
 #include "engine/view/swim_sprites.h"
 #include "engine/view/camera.h"
 #include "game/model/tile_model.h"
@@ -175,13 +176,7 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
         const auto path = getAssetPath("assets/camp_buildings.png");
         buildingTexture = IMG_LoadTexture(renderer, path.c_str());
         if (buildingTexture) SDL_SetTextureScaleMode(buildingTexture, SDL_SCALEMODE_NEAREST);
-    }
-    if (onlyKind < 0 || (onlyKind >= StrategyCampaign::Worker && onlyKind <= StrategyCampaign::DarkMarshal)) {
-        swimTexture = SwimSprites::load(renderer);
-        const auto path = getAssetPath("assets/roster_camp.png");
-        unitTexture = IMG_LoadTexture(renderer, path.c_str());
-        if (unitTexture) SDL_SetTextureScaleMode(unitTexture, SDL_SCALEMODE_NEAREST);
-        else SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
+        upgradedBuildings=FigureAnimations::load(renderer,"assets/village_levels.png");
     }
     if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
         marshalCracks = loadCracks(renderer, "assets/marshal_cracks.png");
@@ -204,8 +199,7 @@ Atlas::~Atlas() {
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
     if (healthBars) SDL_DestroyTexture(healthBars);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
-    if (swimTexture) SDL_DestroyTexture(swimTexture);
-    if (unitTexture) SDL_DestroyTexture(unitTexture);
+    if (upgradedBuildings) SDL_DestroyTexture(upgradedBuildings);
     if (marshalCracks) SDL_DestroyTexture(marshalCracks);
     if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
     if (marshalVines) SDL_DestroyTexture(marshalVines);
@@ -280,7 +274,11 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
     return {foot.x - size / 2.0f, foot.y - size, size, size};
 }
 
-SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, SDL_FRect& source) const {
+SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
+    if (upgradedBuildings && kind<=StrategyCampaign::Tower && (rank==2 || rank==3)) {
+        source=VillageLevelsArt::source(kind,enemy,rank);
+        return upgradedBuildings;
+    }
     if (buildingTexture && kind <= StrategyCampaign::Tower) {
         const auto& sprite = design(kind, enemy);
         source = {static_cast<float>(kind) * 64.0f, enemy ? 56.0f : 0.0f,
@@ -293,10 +291,10 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, SDL_FRe
 }
 
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
-                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground) const {
+                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank) const {
     if (!StrategyCampaign::structure(kind) || (onlyKind>=0 && onlyKind!=kind)) return;
     SDL_FRect source{};
-    auto* texture=buildingArt(kind,enemy,source);
+    auto* texture=buildingArt(kind,enemy,rank,source);
     if (!texture) return;
 
     const float s=camera.zoom, base=terrain.getElevationAtWorld(ground.x,ground.y);
@@ -362,7 +360,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         else if (motion.clip==UnitClip::Swim) pose={7,motion.phase};
         else if (motion.clip==UnitClip::SwimIdle) pose={7,0};
         golemArt.draw(renderer,brummfels,pose,foot,pixelSize/2,
-                      motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE,tint);
+                      motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE,tint,motion.level);
         return;
     }
     if (StrategyCampaign::extraFighter(entity.kind)) {
@@ -375,7 +373,9 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         const bool corrupted = entity.kind == StrategyCampaign::DarkMarshal;
         const float size = corrupted ? 1.45f : 1.0f;
         const Uint8 cracksAlpha = corrupted ? corruptionAlpha() : 0;
-        if (swimTexture && (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle)) {
+        if (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle) {
+            auto* swimTexture=swimSheets.get(renderer,motion.level);
+            if (!swimTexture) return;
             const int frame = motion.clip == UnitClip::Swim ? SpriteSequence::walkingFrame(motion.phase) : 0;
             SDL_SetTextureColorMod(swimTexture, tint.r, tint.g, tint.b);
             SwimSprites::draw(renderer, swimTexture, column + 1, frame, direction, foot, pixelSize * SpriteSequence::unitSpriteScale * size);
@@ -397,7 +397,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         if (motion.clip==UnitClip::Idle) {
             const double elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f;
             const auto pose=gestures.idlePose(column+1,direction,elapsed);
-            if (gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,pose,tint)) {
+            if (gestures.drawIdle(renderer,column+1,direction,foot,gestureScale,pose,tint,motion.level)) {
                 if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
                                                                          pose.phase,foot,gestureScale,direction.flip));
                 return;
@@ -406,7 +406,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         if (motion.clip==UnitClip::Attack) {
             const int variant=std::clamp(motion.attackVariant,0,corrupted?4:2);
             const float phase=campPhase(motion.phase,column,variant);
-            if (gestures.drawAttack(renderer,column+1,variant,direction,foot,gestureScale,phase,tint)) {
+            if (gestures.drawAttack(renderer,column+1,variant,direction,foot,gestureScale,phase,tint,motion.level)) {
                 if (entity.kind==StrategyCampaign::Archer)
                     drawArrows(renderer,motion,foot,gestureScale,variant);
                 if (corrupted) {
@@ -427,6 +427,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
                 return;
             }
         }
+        auto* unitTexture=unitSheets.get(renderer,motion.level);
         if (!unitTexture) return;
         int frame = 0;
         if (motion.clip == UnitClip::Walk) frame = SpriteSequence::walkingFrame(motion.phase);
@@ -443,7 +444,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         return;
     }
     SDL_FRect source{};
-    auto* texture = buildingArt(entity.kind,entity.enemy,source);
+    auto* texture = buildingArt(entity.kind,entity.enemy,motion.level,source);
     if (!texture) return;
     const auto box = spriteBounds(entity.kind, entity.enemy, foot, pixelSize);
     const float x = std::round(box.x), y = std::round(box.y);
@@ -466,7 +467,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
     if (kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly) {
         const bool bee=kind==StrategyCampaign::Bee;
         const auto& sheet=bee ? RosterSprites::bee : RosterSprites::dragonfly;
-        const auto& texture=bee ? beeGestures : dragonflyGestures;
+        const auto& texture=(bee ? beeGestures : dragonflyGestures)[std::clamp(motion.level,1,3)-1];
         SDL_FPoint center{foot.x,foot.y-(bee?30:33)*scale};
         if (!attacking) {
             // Moving uses the same wing cycle as hovering, without the four stationary gestures.
@@ -474,7 +475,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
             const auto clips=std::span(sheet.clips).first(idle?5:1);
             const double time=idle && motion.idleSeconds>=0 ? motion.idleSeconds : elapsed;
             const auto pose=RosterSprites::idle(clips,time,RosterSprites::IdleBase::LoopFirst);
-            texture.draw(renderer,sheet,pose,center,scale,flip,tint);
+            texture.draw(renderer,sheet,pose,center,scale,flip,tint,motion.level);
             return;
         }
 
@@ -495,7 +496,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
             center.x+=(left?-x:x)*scale;
             center.y+=y*scale;
         }
-        texture.draw(renderer,sheet,pose,center,scale,flip,tint);
+        texture.draw(renderer,sheet,pose,center,scale,flip,tint,motion.level);
         if (variant>0) {
             const int shot=(bee?RosterSprites::beeShots:RosterSprites::dragonflyShots)+variant-1;
             const SDL_FPoint origin=bee ? (variant==1 ? SDL_FPoint{18,-33} : SDL_FPoint{16,0}) : SDL_FPoint{20,0};

@@ -327,7 +327,7 @@ void Tutorial::render(WorldRenderer& world) {
         village.renderVillage(w,h);
         // Keep the real village controls visible without letting the demo issue orders.
         VillagePanel{}.render(renderer,village.campArt,village.supplies,village.defenders,
-                              village.selected.count(),w,h,{},village.traders.get());
+                              village.selected.count(),w,h,{},&village.traders);
     }
 
     SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);

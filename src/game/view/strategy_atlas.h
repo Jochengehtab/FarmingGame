@@ -25,6 +25,7 @@ struct UnitMotion {
     std::optional<SDL_FPoint> attackTarget;
     TroopLook look = TroopLook::Standard;
     double idleSeconds = -1; // Use the atlas clock until this unit first returns to idle.
+    int level = 1;
     bool missed = false;
 };
 
@@ -40,7 +41,7 @@ public:
     void update(float elapsed) { idleClock+=elapsed; }
 
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
-                            StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground) const;
+                            StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1) const;
 
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
@@ -56,7 +57,8 @@ public:
 private:
     const int onlyKind;
     FigureAnimations::Texture golemArt;
-    FigureAnimations::Texture beeGestures, dragonflyGestures;
+    // The upgrade menu shows all three wing cycles side by side.
+    std::array<FigureAnimations::Texture,3> beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
     SDL_Texture* scout = nullptr;
@@ -65,14 +67,15 @@ private:
     double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
     SDL_Texture* buildingTexture = nullptr;
-    SDL_Texture* unitTexture = nullptr;
-    SDL_Texture* swimTexture = nullptr;
+    SDL_Texture* upgradedBuildings = nullptr;
+    FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
+    FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;
     SDL_Texture* marshalSwimCracks = nullptr;
     SDL_Texture* marshalVines = nullptr;
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
-    SDL_Texture* buildingArt(StrategyCampaign::Kind kind, bool enemy, SDL_FRect& source) const;
+    SDL_Texture* buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const;
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
     void drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoint anchor, SDL_FPoint origin,
                   SDL_FPoint contact, float scale, const UnitMotion& motion, bool beam = false) const;

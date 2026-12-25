@@ -189,7 +189,11 @@ set(GAME_ASSETS
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/camp_buildings.png"
         "${ASSETS_DIR}/mine_cart.png"
+        "${ASSETS_DIR}/mine_cart_2.png"
+        "${ASSETS_DIR}/mine_cart_3.png"
         "${ASSETS_DIR}/village_trade.png"
+        "${ASSETS_DIR}/village_trade_2.png"
+        "${ASSETS_DIR}/village_trade_3.png"
         "${ASSETS_DIR}/village_levels.png"
         "${ASSETS_DIR}/health_bars.png"
         "${ASSETS_DIR}/marshal_cracks.png"
@@ -304,6 +308,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_village_trade.py" --check)
         add_test(NAME village_levels_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_village_levels.py" --check)
+        add_test(NAME roster_levels_source
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_roster_levels.py" --check)
         add_test(NAME friendly_gestures_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_friendly_gestures.py" --check)
         add_test(NAME marshal_vine_source
