@@ -6,12 +6,16 @@ The main map distinguishes ocean, lakes and river channels. Ocean water shimmers
 
 On the world map, **TUTORIAL** starts a guided tour of a separate example village. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
 
-After selecting a tile, choose **GO INTO** to control the character.
+**Singleplayer** opens your existing worlds. **Storymode** currently opens a separate free-play map. **Einstellungen** saves graphics, frame rate, future audio levels and camera keys. Use the arrow keys or left/right clicks to change values.
 
-- Open **HANDEL** to follow a merchant, pause a route or upgrade the village. The mill exchanges 6 ore for 4 grain and leaves 30 ore in reserve. The market unlocks the sawmill, the guild unlocks the forge, and the trading town sells tools automatically. Goods arrive when the merchant returns home.
-- Choose **AUSBAU** and select a fighter, building, trading post or merchant. **AUFWERTEN** spends ore to reach level 2 or 3. Each new mine and tower upgrades separately. Replacement troops keep their training. Rival villages spend their own ore and can match your highest combat level.
-- Each map saves its levels, stock, trade progress, routes, added mines and towers locally when you leave. Combat starts fresh on your next visit.
-- Click a friendly figure to select it. Click the ground to move it or an enemy to attack. Right-click issues an order to the current selection. These controls work in the playable world and the strategy view. The scout, electric bee and dragonfly are regular combat units. Recruit them for 30 ore each at a barracks in the strategy view.
+**Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Guests see a scaled game stream and can click, drag and use village shortcuts. Use a trusted network. Esc disconnects the guest.
+
+Choose a map tile and **Heimat** to play. Press **M** for the tactical map.
+
+- **K** opens the barracks for troop levels and replacement costs. **G** shows building health and upgrades. Hover over a building for **Info** or **Upgrade**.
+- **B** opens construction. A builder hut costs 50 ore before discounts and supplies two workers. Select one, then a damaged town hall, wall or tower. Hut upgrades speed up repairs.
+- **J** opens trade routes. Follow merchants, pause a route or upgrade the market.
+- Click a friendly unit or its eye marker behind a building. Drag to select a group. Gold rings and arrows mark selected troops. Click the ground to move. Right-click a hostile tower to attack it even when a guard overlaps it.
 - Hold **WASD** to pan the isometric camera. Panning stops merchant tracking. Click **HEIMAT** to return to your village.
 - Move the hero with the **arrow keys** or the virtual joystick on mobile.
 - Jump on land: **Space**. You can keep moving during a jump. Landing in water creates a pixel splash crown, briefly submerges the character and then resurfaces into swimming.
@@ -19,7 +23,7 @@ After selecting a tile, choose **GO INTO** to control the character.
 - Water splashes appear while swimming and fade when you stop. Shore crossings resolve the full swimming body into water or both feet onto solid ground; the character and camera move smoothly through the entry/exit animation.
 - Moving streaks show river currents. Release the movement controls to float slowly downstream and climb out automatically when you reach a walkable bank; lakes and coastal water stay calm.
 - Local terrain has hills up to 24 world pixels high with smoothly shaded slopes and gently rising shores; rivers and lakes stay level.
-- Return to the world map: **GO BACK**.
+- **Welt** returns to the world map. **Menue** returns to the title screen.
 
 Animation and touch-control checks: `ctest --test-dir build -C Release --output-on-failure`.
 
