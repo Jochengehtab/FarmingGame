@@ -57,6 +57,7 @@ public:
 private:
     const int onlyKind;
     FigureAnimations::Texture golemArt;
+    FigureAnimations::LevelImpact impact;
     // The upgrade menu shows all three wing cycles side by side.
     std::array<FigureAnimations::Texture,3> beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;

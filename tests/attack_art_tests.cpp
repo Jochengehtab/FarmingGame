@@ -1,5 +1,6 @@
 #include "game/view/strategy_atlas.h"
 #include "game/model/entities/skeleton_encounter.h"
+#include "engine/view/character_animation.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -7,6 +8,7 @@
 namespace {
 struct Sample {
     bool contact = false;
+    bool frost = false, crown = false;
     int artwork = 0;
 };
 
@@ -27,6 +29,8 @@ Sample around(SDL_Renderer* renderer, SDL_FPoint target) {
         Uint8 r,g,b,a;
         if (!SDL_ReadSurfacePixel(image,x,y,&r,&g,&b,&a)) std::abort();
         const bool core=r==255 && g==249 && b==203;
+        if (r==157 && g==255 && b==237) sample.frost=true;
+        if (r==255 && g==207 && b==80) sample.crown=true;
         if (x==15 && y==15) sample.contact=core;
         if ((r || g || b) && !core && !(r==255 && g==197 && b==86)) ++sample.artwork;
     }
@@ -39,6 +43,21 @@ void checkAttackArt(SDL_Renderer* renderer) {
     using C=StrategyCampaign;
     StrategySprites::Atlas atlas(renderer);
     constexpr SDL_FPoint foot{220,220};
+    CharacterAnimation flower(renderer);
+    for (int i=0;i<5;++i) {
+        const float contact=flower.playAttack(false,{1,0});
+        flower.update(contact+0.045f,0,0,0);
+        const auto bloom=[&](int level) {
+            SDL_SetRenderDrawColor(renderer,0,0,0,255);
+            SDL_RenderClear(renderer);
+            flower.renderImpact(renderer,foot,{300,220},22,1,0,level);
+            return around(renderer,{300,198});
+        };
+        if (!bloom(2).frost || !bloom(3).crown) {
+            std::fprintf(stderr,"Flower attack %d has the wrong bloom at contact\n",i+1);
+            std::exit(1);
+        }
+    }
     const auto check=[&](const auto& roster,bool enemy,const char* village) {
         for (const auto& role : roster) {
             C::Entity unit;
@@ -73,6 +92,16 @@ void checkAttackArt(SDL_Renderer* renderer) {
                         if (!hit.artwork) fail("projectile missing at the target");
                         if (around(renderer,{foot.x-delta.x,foot.y+delta.y}).artwork)
                             fail("projectile also drawn on the wrong side");
+                    }
+                    for (int level : {2,3}) {
+                        motion.level=level;
+                        if (draw(0.1f).contact || draw(0.95f).contact) fail("upgrade changes impact timing");
+                        const auto strike=draw(0.5f);
+                        if (strike.contact==golem) fail("upgraded contact misplaced");
+                        if (!golem && !(level==2 ? strike.frost : strike.crown)) fail("wrong impact for level");
+                        motion.missed=true;
+                        if (draw(0.5f).contact) fail("missed attack displays an impact");
+                        motion.missed=false;
                     }
                 }
             }

@@ -409,7 +409,7 @@ void SkeletonEncounter::renderPlayerEffects(SDL_Renderer* renderer, const Player
     const auto foot = player.getVisualFootPosition();
     const float x = foot.x * zoom + ox, y = foot.y * zoom + oy;
     if (attackTime>0 && strikeVictim)
-        player.renderImpact(renderer,{x,y},{impactFoot.x*zoom+ox,impactFoot.y*zoom+oy},impactHeight,zoom);
+        player.renderImpact(renderer,{x,y},{impactFoot.x*zoom+ox,impactFoot.y*zoom+oy},impactHeight,zoom,heroLevel);
     if (playerHealth < playerHealthLimit()) {
         const float top=CharacterAnimation::heroBounds({x,y-player.getJumpHeight()*zoom},zoom).y-
             (heroLevel>1 ? 6*zoom : 0);

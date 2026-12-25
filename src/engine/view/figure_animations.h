@@ -60,6 +60,21 @@ inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, in
     SDL_RenderTextureRotated(renderer,texture,&source,&target,0,nullptr,flip);
 }
 
+// The first two rows are troop impacts, the last two are the flower hero's blooms.
+class LevelImpact {
+    mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+public:
+    bool draw(SDL_Renderer* renderer, SDL_FPoint point, float scale, int level, float progress, bool flower) const {
+        if (level<2 || level>3 || progress<0 || progress>1) return false;
+        if (!texture) texture.reset(load(renderer,"assets/roster_hits.png"));
+        if (!texture) return false;
+        const int row=(flower ? 2 : 0)+level-2;
+        const int frame=std::min(5,static_cast<int>(progress*6));
+        drawCell(renderer,texture.get(),row*6+frame,6,32,32,{16,16},point,scale,SDL_FLIP_NONE);
+        return true;
+    }
+};
+
 // Runtime electrical effects are attached to the live target in screen space.
 inline void pixelLine(SDL_Renderer* renderer, SDL_FPoint a, SDL_FPoint b, float width, float scale) {
     if (scale<=0) return;
