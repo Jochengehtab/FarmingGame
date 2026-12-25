@@ -28,7 +28,7 @@ void levelEconomyTests() {
     village.setMineLevel(3,3);
     village.setMineLevel(1,2);
     village.setHallLevel(1,3);
-    village.setMineLevel(0,4);
+    village.setMineLevel(0,21);
     require(village.deliveryYield(0)==7 && village.deliveryYield(1)==10 &&
             village.deliveryYield(2)==6 && village.deliveryYield(3)==11,
             "The hall boosts all local mines and a mine upgrade boosts just one cart");
@@ -99,4 +99,18 @@ void levelEconomyTests() {
     mill.update(3.0,ore);
     require(mill.lastLoad(0)==4 && mill.goods(0)==24 && mill.full(0) && ore==64,
             "A larger load never overfills the store or charges for another trip");
+
+    VillageTrade expanded;
+    ore=100;
+    expanded.connect(0,44);
+    expanded.update(4,ore);
+    expanded.setPostLevel(0,20);
+    expanded.setPostLevel(0,21);
+    expanded.setMerchantLevel(0,4);
+    expanded.update(5,ore);
+    std::stringstream inventory;
+    expanded.write(inventory);
+    require(expanded.goods(0)==27 && expanded.lastLoad(0)==23 && expanded.merchant(0).level==1 &&
+            expanded.read(inventory) && expanded.upgrade(ore),
+            "A high-level post can still supply the market with a partially filled store");
 }

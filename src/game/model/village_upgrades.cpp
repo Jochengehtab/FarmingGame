@@ -22,7 +22,7 @@ int VillageUpgrades::level(Target t) const {
 
 int VillageUpgrades::price(Target t) const {
     const int rank=level(t);
-    if (!rank || rank==3) return 0;
+    if (!rank || rank>=maximum(t)) return 0;
     if (t.tab==Squad) return rank*(t.slot ? guardPrice : heroPrice);
     if (t.tab==Trade) return rank*(t.slot%2 ? 25 : 40);
     return rank*buildingPrice[kind(t.slot)];
@@ -45,7 +45,10 @@ std::string VillageUpgrades::effect(Target t) const {
     const int i=t.slot, rank=level(t);
     // Show actual totals including trade discounts and hall bonuses.
     const auto change=[&](int value,int delta) {
-        return std::to_string(value)+(rank==3 ? "" : " > "+std::to_string(value+delta));
+        return std::to_string(value)+(rank>=maximum(t) || delta==0 ? "" : " > "+std::to_string(value+delta));
+    };
+    const auto progression=[&](auto value) {
+        return change(value(rank),value(rank+1)-value(rank));
     };
     if (t.tab==Squad) {
         const int life=i ? allies[i-1].maxHealth : battle.playerHealthLimit();
@@ -58,16 +61,17 @@ std::string VillageUpgrades::effect(Target t) const {
     const auto site=sites[i];
     switch (site.kind) {
         case C::Hall: return "+"+change(rank-1,1)+" ERZ FUER ALLE LOREN";
-        case C::Workshop: return change((rank-1)*3,3)+" ERZ RABATT AUF ERSATZ";
+        case C::Workshop: return progression(BuildingLevels::discount)+" ERZ RABATT AUF ERSATZ";
         case C::Mine: return change(stocks.deliveryYield(site.line()),2)+" ERZ JE LORE";
-        default: return change(rank,1)+" SCHADEN JE SCHUSS";
+        default: return progression(BuildingLevels::damage)+" SCHADEN    "+
+                        progression(BuildingLevels::cooldownMs)+" MS";
     }
 }
 
 std::string VillageUpgrades::blocked(Target t) const {
     const int rank=level(t);
     if (!rank) return "NICHT VERFUEGBAR";
-    if (rank==3) return "HOECHSTSTUFE";
+    if (rank>=maximum(t)) return "HOECHSTSTUFE";
     if (t.tab==Squad && t.slot && allies[t.slot-1].health<=0) return "ERST IN KASERNE ERSETZEN";
     if (t.tab==Trade) {
         const auto& trade=stocks.trade();
@@ -113,21 +117,25 @@ void VillageUpgrades::applyRival(std::size_t index, int next) {
 }
 
 void VillageUpgrades::updateRivals(float elapsed) {
-    // Exploring or learning to trade should not start an arms race. Rivals
-    // can match the best trained home fighter, one purchase per village.
-    int limit=battle.playerLevel();
-    for (const auto& unit : allies) limit=std::max(limit,unit.level);
-    if (limit==1) return;
     rivalClock+=elapsed;
     if (rivalClock<35) return;
     rivalClock=0;
+    // Keep the original training-based progression. Higher buildings also
+    // let rivals invest in the same kind of site without raising troop levels.
+    int trained=battle.playerLevel();
+    for (const auto& unit : allies) trained=std::max(trained,unit.level);
+    std::array<int,4> limits;
+    limits.fill(trained);
+    for (int i=0;i<count(Village);++i)
+        limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
     const auto& foes=battle.fighters();
     for (int base : {1,2}) {
-        int lowest=limit;
+        int lowest=BuildingLevels::maximum;
         std::size_t chosen=foes.size();
         for (std::size_t i=0;i<foes.size();++i) {
             const auto& foe=foes[i];
-            if (foe.base==base && foe.health>0 && foe.level<lowest) {
+            const int limit=foe.isBuilding() ? limits[foe.kind] : trained;
+            if (foe.base==base && foe.health>0 && foe.level<limit && foe.level<lowest) {
                 chosen=i;
                 lowest=foe.level;
             }
@@ -157,7 +165,12 @@ bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std
         std::size_t n;
         if (!(in>>n) || n!=expected) return false;
         ranks[row].resize(n);
-        for (int& v : ranks[row]) if (!(in>>v) || v<1 || v>3) return false;
+        for (std::size_t i=0;i<n;++i) {
+            const int limit=row==3 ? (battle.fighters()[i].isBuilding()?BuildingLevels::maximum:3)
+                                   : maximum({static_cast<Tab>(row),static_cast<int>(i)});
+            int& v=ranks[row][i];
+            if (!(in>>v) || v<1 || v>limit) return false;
+        }
         return true;
     };
     if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()) ||

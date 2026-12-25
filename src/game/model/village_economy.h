@@ -44,15 +44,15 @@ public:
     int mineLevel(std::size_t line) const { return routes.at(line).mineLevel; }
 
     void setHallLevel(int base, int level) {
-        if (valid(base) && level>=1 && level<=3) stocks[base].hallLevel=level;
+        if (valid(base) && BuildingLevels::valid(level)) stocks[base].hallLevel=level;
     }
 
     void setWorkshopLevel(int base, int level) {
-        if (valid(base) && level>=1 && level<=3) stocks[base].workshopLevel=level;
+        if (valid(base) && BuildingLevels::valid(level)) stocks[base].workshopLevel=level;
     }
 
     void setMineLevel(std::size_t line, int level) {
-        if (line<routes.size() && level>=1 && level<=3) routes[line].mineLevel=level;
+        if (line<routes.size() && BuildingLevels::valid(level)) routes[line].mineLevel=level;
     }
 
     int deliveryYield(std::size_t line) const {
@@ -67,7 +67,7 @@ public:
 
     int recruitPrice(int base, StrategyCampaign::Kind kind) const {
         if (!valid(base) || !price(kind)) return 0;
-        return std::max(1,price(kind)-3*(stocks[base].workshopLevel-1)-(base==0 && market.level()>=2?5:0));
+        return std::max(1,price(kind)-BuildingLevels::discount(stocks[base].workshopLevel)-(base==0 && market.level()>=2?5:0));
     }
 
     void update(float elapsed, const std::array<Buildings,3>& buildings) {

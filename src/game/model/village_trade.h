@@ -6,6 +6,7 @@
 #include <limits>
 #include <istream>
 #include <ostream>
+#include "game/model/building_levels.h"
 
 // A contract always carries its input out and its output back along the same road.
 class VillageTrade {
@@ -57,7 +58,7 @@ public:
     }
 
     void setPostLevel(int i, int level) {
-        if (i>=0 && i<static_cast<int>(postLevels.size()) && level>=1 && level<=3) postLevels[i]=level;
+        if (i>=0 && i<static_cast<int>(postLevels.size()) && BuildingLevels::valid(level)) postLevels[i]=level;
     }
 
     void setMerchantLevel(int i, int level) {
@@ -95,8 +96,9 @@ public:
         return true;
     }
 
-    // One slot per good, with room reserved for the entire return load.
-    bool full(int i) const { return stock.at(i)+yield(i)>capacity; }
+    // Keep room for a full load even with goods left over before a market upgrade.
+    int storage(int i) const { return capacity+std::max(postLevel(i)-3,0); }
+    bool full(int i) const { return stock.at(i)+yield(i)>storage(i); }
 
     void write(std::ostream& out) const {
         out<<tier<<'\n';
@@ -116,9 +118,9 @@ public:
             auto& count=saved.stock[i];
             m.lastLoad=0;
             // An upgraded post may now offer more than the reserved space.
-            if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>capacity ||
+            if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>saved.storage(i) ||
                 m.deliveries<0 || !std::isfinite(m.time) || m.time<0 || m.time>=m.arrival()+unloading ||
-                (m.time && !m.length) || (m.away() && count+contracts[i].yield>capacity) ||
+                (m.time && !m.length) || (m.away() && count+contracts[i].yield>saved.storage(i)) ||
                 (!saved.unlocked(i) && (count || m.time || m.deliveries))) return false;
         }
         *this=saved;
@@ -155,7 +157,7 @@ public:
                 } else if (m.time+1e-8>=m.arrival()) {
                     m.time=m.arrival();
                     if (m.deliveries<std::numeric_limits<int>::max()) ++m.deliveries;
-                    m.lastLoad=std::min(yield(i),capacity-stock[i]);
+                    m.lastLoad=std::min(yield(i),storage(i)-stock[i]);
                     stock[i]+=m.lastLoad;
                     if (complete()) sell(ore);
                 }

@@ -143,7 +143,17 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
     });
     // Sample the middle of each 160 ms cel and then the beginning of the next cycle.
     atlas.update(0.08f);
-    for (int level=1;level<=3;++level) {
+    for (int level=1;level<=BuildingLevels::maximum;++level) {
+        for (int index=0;index<3;++index) {
+            const auto render=[&] { return captureSprite(renderer,[&]{atlas.drawPost(renderer,index,level,anchor,2);}); };
+            const auto first=render();
+            std::set<Image> frames;
+            for (int i=0;i<8;++i) {
+                frames.insert(render());
+                atlas.update(0.16f);
+            }
+            require(frames.size()==8 && render()==first,"Trade buildings loop through eight frames at every level");
+        }
         UnitMotion art;
         art.level=level;
         Campaign::Entity building;

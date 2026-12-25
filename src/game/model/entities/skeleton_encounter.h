@@ -134,7 +134,7 @@ public:
 
 private:
     static constexpr int healthBonus(int level) { return 2*(level-1); }
-    static int changeLevel(int& level, int& health, int next);
+    static int changeLevel(int& level, int& health, int next, int maximum=3);
     enum class Attack { Slash, Spin };
     static constexpr float vineRange = 82.0f;
     static constexpr float vineHitRadius = 20.0f;

@@ -44,6 +44,9 @@ public:
         return tab==Trade ? 2*static_cast<int>(VillageTrade::contracts.size()) : 0;
     }
     C::Kind kind(int slot) const { return sites.at(slot).kind; }
+    static constexpr int maximum(Target t) {
+        return t.tab==Village || (t.tab==Trade && t.slot%2==0) ? BuildingLevels::maximum : 3;
+    }
     int level(Target t) const;
     int price(Target t) const;
     std::string name(Target t) const;
