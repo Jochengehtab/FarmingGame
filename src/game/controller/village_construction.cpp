@@ -55,7 +55,7 @@ void TileScene::saveVillage() const {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<"VILLAGE2 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings<<'\n';
+    out<<"VILLAGE3 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings<<'\n';
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
         const auto& site=bases.buildings[i];
         const auto tile=TileModel::worldToTile(site.foot.x,site.foot.y);
@@ -76,7 +76,7 @@ bool TileScene::restoreVillage() {
     std::string version;
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2") ||
+    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3") ||
         seed!=tileModel.terrainSeed() || count>512) return false;
 
     // Validate the entire expansion before registering collisions, towers or income.
@@ -85,6 +85,9 @@ bool TileScene::restoreVillage() {
     for (const auto& track : rails) tracks.push_back(&track.alignment());
     std::vector<MineRail> extra;
     extra.reserve(count);
+    std::vector<MineRoute> original;
+    original.reserve(count);
+    auto oldTracks=tracks;
     std::vector<float> lengths;
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
@@ -93,9 +96,14 @@ bool TileScene::restoreVillage() {
         Proposal plan{};
         plan.site={static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false,0};
         if (!planSite(plan,village,tracks).empty()) return false;
+        if (kind==C::Mine && version!="VILLAGE3") {
+            auto& old=original.emplace_back(MineRoute::plan(tileModel,village,plan.site.foot,barracks[0],oldTracks,true,false));
+            oldTracks.push_back(&old);
+            lengths.push_back(old.length);
+        }
         village.buildings.push_back(plan.site);
         if (kind==C::Mine) {
-            lengths.push_back(plan.route.length);
+            if (version=="VILLAGE3") lengths.push_back(plan.route.length);
             auto& line=extra.emplace_back();
             if (!line.build(renderer,tileModel,std::move(plan.route))) return false;
             tracks.push_back(&line.alignment());
@@ -109,6 +117,7 @@ bool TileScene::restoreVillage() {
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
+        if (version!="VILLAGE3") supplies.realign(rails.size(),line.alignment().length);
         line.clearGround(tileRenderer);
         rails.push_back(std::move(line));
     }

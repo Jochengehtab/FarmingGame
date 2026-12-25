@@ -2,6 +2,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
+#include <map>
+#include <set>
 #include "game/view/mine_rail.h"
 
 namespace {
@@ -37,8 +39,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const auto bypass=rail({{0,380},{280,380}});
     Economy convoy;
     for (auto line : {&east,&south,&diagonal}) convoy.appendRail(line->trafficPath());
-    requireRail(convoy.traffic().junctions().size()==1 &&
-                convoy.traffic().junctions()[0].branches.size()==3,"One switch for three intersecting tracks");
+    requireRail(convoy.traffic().conflicts()==3,"Reserve every pair on a raw three-line crossing");
     auto largeStep=convoy;
     largeStep.update(48,villages);
     int stops=0, resumes=0;
@@ -79,7 +80,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const auto merge=rail({{130,0},{130,140},{280,140}});
     Economy depot;
     for (auto line : {&east,&merge,&bypass}) depot.appendRail(line->trafficPath());
-    requireRail(depot.traffic().junctions().size()==1,"A common terminal spur gets one turnout");
+    requireRail(depot.traffic().conflicts()==1,"A common terminal spur gets one block");
     bool heldOnReturn=false;
     for (int tick=0;tick<32*128;++tick) {
         depot.update(1.f/128,villages);
@@ -93,7 +94,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     Economy crossings;
     crossings.appendRail(east.trafficPath());
     crossings.appendRail(twice.trafficPath());
-    requireRail(crossings.traffic().junctions().size()==2,"Two separate crossings between the same pair");
+    requireRail(crossings.traffic().conflicts()==2,"Two separate crossings between the same pair");
     for (int n=0;n<2000;++n) {
         crossings.update(.016f,villages);
         checkSeparation(crossings,east,0,twice,1);
@@ -138,6 +139,67 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     requireRail(shared.ore(1)>=ore+18,"A disconnected rail releases its reservation");
 
     TileModel meadow({},+[](int,int){return Biome::GRASS;});
+    // Even when several mines approach the barracks from the same
+    // direction, a physical turnout has exactly three distinct neighbours.
+    using Node=std::pair<int,int>;
+    std::map<Node,std::set<Node>> neighbours;
+    const auto node=[](SDL_FPoint p){return Node{int(p.x),int(p.y)};};
+    std::array<MineRoute,8> district;
+    std::vector<const MineRoute*> previous;
+    const SDL_FPoint terminus{0,2048};
+    for (SDL_FPoint foot : {SDL_FPoint{-288,2048},{-192,2240},{144,2240},{-416,2176},
+                            {192,1888},{-352,1888},{-64,2304},{320,2112}}) {
+        auto& next=district[previous.size()];
+        next=MineRoute::plan(meadow,{},foot,terminus,previous);
+        requireRail(!next.nodes.empty(),"Connect each of eight mines to the common network");
+        if (!previous.empty()) {
+            requireRail(next.turnout>=2 && next.parentLine<previous.size(),"Attach to a previous route");
+            const auto& parent=previous[next.parentLine]->nodes;
+            const auto shared=next.nodes.size()-next.turnout;
+            requireRail(shared>=3 && shared<=parent.size(),"Leave a shared exit clear of the door");
+            for (std::size_t n=1;n<=shared;++n)
+                requireRail(node(parent[parent.size()-n])==node(next.nodes[next.nodes.size()-n]),
+                            "Follow exactly the same surveyed centerline after the switch");
+            for (const auto* other : previous) if (other->turnout>=0) {
+                const auto a=next.nodes[next.turnout],b=other->nodes[other->turnout];
+                requireRail(std::hypot(a.x-b.x,a.y-b.y)>=42,"Separate consecutive switches");
+            }
+        }
+        for (std::size_t i=1;i<next.nodes.size();++i) {
+            const auto a=node(next.nodes[i-1]),b=node(next.nodes[i]);
+            neighbours[a].insert(b);
+            neighbours[b].insert(a);
+        }
+        previous.push_back(&next);
+    }
+    int forks=0;
+    for (const auto& entry : neighbours) {
+        requireRail(entry.second.size()<=3,"No fourth arm on a switch");
+        forks+=entry.second.size()==3;
+    }
+    requireRail(forks==7,"Seven separate three-way turnouts for eight mines");
+
+    Economy works;
+    works.update(120,villages);
+    requireRail(works.construct(StrategyCampaign::Mine,576) && works.construct(StrategyCampaign::Mine,96),
+                "Plan a short branch while the trunk is under construction");
+    for (int i=0;i<3;++i) works.appendRail({});
+    works.appendRail(east.trafficPath());
+    auto shortLine=south.trafficPath();
+    shortLine.parentLine=3;
+    shortLine.turnout=70;
+    works.appendRail(std::move(shortLine));
+    works.update(4,villages);
+    requireRail(works.trackProgress(4)==1 && works.deliveryProgress(4)==0,"Wait until the trunk is ready");
+    const auto laid=works.trackProgress(3);
+    works.realign(3,480);
+    requireRail(works.trackProgress(3)==laid,"Keep construction progress when migrating an old route");
+    works.update(2,villages);
+    requireRail(works.deliveryProgress(4)>0,"Dispatch when the trunk reaches the barracks");
+    const auto trip=works.deliveryProgress(4);
+    works.realign(4,384);
+    requireRail(works.deliveryProgress(4)==trip,"Keep the delivery phase when rerouting");
+
     const auto station=TileModel::tileToWorld(70,64);
     MineRail first,extra;
     requireRail(first.build(renderer,meadow,MineRoute::plan(meadow,{},TileModel::tileToWorld(64,64),station)),

@@ -723,11 +723,14 @@ void TileScene::renderVillage(int winW, int winH) {
     }
     for (std::size_t i=0;i<rails.size();++i) {
         const float laid=economy.trackProgress(i);
-        rails[i].drawTrack(renderer,camera,laid);
+        rails[i].drawTrack(renderer,camera,laid,true);
         if (laid<1 || !supplies.buildings()[economy.village(i)].canDeliver() || economy.traffic().hidden(i)) continue;
         carts[i]=rails[i].pose(economy.cart(i));
         drawables.push_back({carts[i].depth,nullptr,nullptr,0,&carts[i]});
     }
+    // Ballast and sleepers never paint over a neighbouring rail.
+    for (std::size_t i=0;i<rails.size();++i)
+        if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
     MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;

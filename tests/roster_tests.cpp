@@ -769,7 +769,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         visit(first);
         std::ifstream in(file);
         std::string line;
-        require(std::getline(in,line) && line=="VILLAGE2 0 1" && std::getline(in,line) &&
+        require(std::getline(in,line) && line=="VILLAGE3 0 1" && std::getline(in,line) &&
                 std::getline(in,line) && line=="7 3 1 1 1 1 2 1" &&
                 std::getline(in,line) && line=="5 1 1 1 1 2" &&
                 std::getline(in,line) && line=="6 1 2 1 1 1 1" &&

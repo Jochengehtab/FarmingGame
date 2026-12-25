@@ -1,9 +1,7 @@
 #include "rail_traffic.h"
 #include <algorithm>
 #include <cmath>
-#include <iterator>
 #include <limits>
-#include <numbers>
 #include <utility>
 
 namespace {
@@ -28,68 +26,43 @@ float squared(SDL_FPoint a, SDL_FPoint b) {
 void RailTraffic::append(Path path) {
     const auto line=lanes.size();
     lanes.emplace_back().path=std::move(path);
+    connect(line);
     for (std::size_t old=0;old<line;++old) {
         if (lanes[old].path.carts.size()<2 || lanes[line].path.carts.size()<2) continue;
-        findSwitches(old,line);
         findBlocks(old,line);
     }
 }
 
-void RailTraffic::findSwitches(std::size_t a, std::size_t b) {
-    const auto& left=lanes[a].path.track;
-    const auto& right=lanes[b].path.track;
-    struct Contact { int i=-1, j=-1; float distance=0; };
-    const auto place=[&](Contact hit, bool diverging=false) {
-        const auto x=left[hit.i], y=right[hit.j];
-        const SDL_FPoint center{(x.x+y.x)/2,(x.y+y.y)/2};
-        auto joint=std::find_if(switches.begin(),switches.end(),[&](const Junction& s){
-            return squared(s.point,center)<18*18;
-        });
-        if (joint==switches.end()) {
-            switches.push_back({center,{}});
-            joint=std::prev(switches.end());
-        }
-        const auto arm=[&](std::size_t line,int at) {
-            for (const auto& branch : joint->branches) if (branch.line==line) return;
-            const auto& track=lanes[line].path.track;
-            const int last=static_cast<int>(track.size())-1;
-            const auto p=track[std::max(0,at-(diverging ? 2 : 5))];
-            const auto q=track[std::min(last,at+(diverging ? 5 : 2))];
-            joint->branches.push_back({line,float(at)/last,
-                std::atan2(q.y-p.y,q.x-p.x)*180.f/std::numbers::pi_v<float>});
-        };
-        arm(a,hit.i);
-        arm(b,hit.j);
+void RailTraffic::connect(std::size_t line) {
+    const auto& path=lanes[line].path;
+    if (path.turnout<0 || path.parentLine>=line || path.track.empty()) return;
+    const auto& trunk=lanes[path.parentLine].path.track;
+    if (trunk.size()<2) return;
+    const auto nearest=[](const auto& points,SDL_FPoint point) {
+        return static_cast<int>(std::min_element(points.begin(),points.end(),[&](auto a,auto b){
+            return squared(a,point)<squared(b,point);
+        })-points.begin());
     };
-    // A diamond crossing has one contact. Shared track has a turnout at
-    // either end, except for the common dead end inside the barracks.
-    Contact first, best, last;
-    const auto finish=[&] {
-        if (first.i<0) return;
-        const bool commonStart=first.i<=1 && first.j<=1;
-        const bool commonEnd=last.i+2>=static_cast<int>(left.size()) && last.j+2>=static_cast<int>(right.size());
-        if (!commonStart && !commonEnd && last.i-first.i<=6) place(best);
-        else {
-            if (!commonStart) place(first);
-            if (!commonEnd) place(last,true);
-        }
-        first={};
+    // Place the lamp on the outside of the through rail, clear of the frog.
+    const int at=nearest(trunk,path.track[path.turnout]);
+    const int end=static_cast<int>(trunk.size())-1;
+    const auto p=trunk[at], a=trunk[std::max(0,at-5)], b=trunk[std::min(end,at+5)];
+    const float dx=b.x-a.x,dy=b.y-a.y;
+    const auto incoming=path.track[std::max(0,path.turnout-9)];
+    const float side=dx*(incoming.y-p.y)-dy*(incoming.x-p.x)>0 ? -1.f : 1.f;
+    const float scale=side*13.f/std::max(.01f,std::hypot(dx,dy));
+    Junction next{p,{p.x-scale*dy,p.y+scale*dx},
+                  {path.parentLine,float(at)/end},{line,float(path.turnout)/(path.track.size()-1)},{}};
+    const auto include=[&](Junction& joint,std::size_t other) {
+        const auto& track=lanes[other].path.track;
+        if (track.size()<2) return;
+        const int i=nearest(track,joint.point);
+        if (squared(track[i],joint.point)<36)
+            joint.journeys.push_back({other,float(i)/(track.size()-1)});
     };
-    for (int i=0;i<static_cast<int>(left.size());++i) {
-        Contact nearHit{i,-1,12.25f};
-        for (int j=0;j<static_cast<int>(right.size());++j) {
-            const float distance=squared(left[i],right[j]);
-            if (distance<nearHit.distance) nearHit={i,j,distance};
-        }
-        if (nearHit.j<0) {
-            finish();
-            continue;
-        }
-        if (first.i<0) first=best=nearHit;
-        if (nearHit.distance<best.distance) best=nearHit;
-        last=nearHit;
-    }
-    finish();
+    for (auto& joint : switches) include(joint,line);
+    for (std::size_t i=0;i<=line;++i) include(next,i);
+    switches.push_back(std::move(next));
 }
 
 void RailTraffic::findBlocks(std::size_t a, std::size_t b) {
@@ -246,7 +219,7 @@ bool RailTraffic::hidden(std::size_t line) const {
     return line<lanes.size() && lanes[line].sheltered;
 }
 
-bool RailTraffic::controls(const Branch& branch) const {
+bool RailTraffic::controls(const Passage& branch) const {
     const auto& lane=lanes[branch.line];
     if (lane.block<0) return false;
     const auto& block=lane.blocks[lane.block];
