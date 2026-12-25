@@ -1,4 +1,5 @@
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <algorithm>
 #include <cstddef>
 #include <cstdio>
@@ -75,10 +76,27 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
             "DEFENCE1 1 88 0 "+std::to_string(outcome)+(outcome==1?" 4 0 ":" 0 20 ")+"0 2048");
         std::ofstream(save)<<ended;
         scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
-        scenes.update(3);
-        scenes.render(60);
-        click(scenes,590,440);
-        require(scenes.handlesEscape() && fs::exists(save),"Skipping the story cannot restart the region");
+        const char* sheets[]{"assets/village_escape.png","assets/village_awakening.png","assets/village_pardon.png"};
+        auto* film=IMG_Load(getAssetPath(sheets[outcome-1]).c_str());
+        require(film,"Load reference footage for this outcome");
+        for (int shot=0;shot<5;++shot) {
+            scenes.update(shot==0 ? .82 : 3.2);
+            scenes.render(60);
+            auto* screen=SDL_RenderReadPixels(renderer,nullptr);
+            require(screen,"Capture a shot of the defeat story");
+            // Frame 10 in each shot, letterboxed at 4x on the 640x480 test screen.
+            for (int y=0;y<76;y+=7) for (int x=0;x<160;x+=9) {
+                Uint8 r,g,b,a,rr,gg,bb,aa;
+                require(SDL_ReadSurfacePixel(film,x,(shot*4+1)*90+7+y,&rr,&gg,&bb,&aa) &&
+                        SDL_ReadSurfacePixel(screen,4*x+2,88+4*y+2,&r,&g,&b,&a) &&
+                        r==rr && g==gg && b==bb,"Match the shot, timing and camera framing");
+            }
+            SDL_DestroySurface(screen);
+        }
+        SDL_DestroySurface(film);
+        if (outcome==1) scenes.update(2.4);
+        else click(scenes,590,440);
+        require(scenes.handlesEscape() && read(save)==ended,"Finishing or skipping cannot restart the region");
         scenes.render(60);
         if (outcome==1) {
             auto block=save;
