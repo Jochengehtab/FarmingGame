@@ -82,6 +82,8 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
                 villageSave.clear();
             }
         }
+        for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
+        supplies.syncRails();
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
@@ -722,10 +724,11 @@ void TileScene::renderVillage(int winW, int winH) {
     for (std::size_t i=0;i<rails.size();++i) {
         const float laid=economy.trackProgress(i);
         rails[i].drawTrack(renderer,camera,laid);
-        if (laid<1 || !supplies.buildings()[economy.village(i)].canDeliver()) continue;
+        if (laid<1 || !supplies.buildings()[economy.village(i)].canDeliver() || economy.traffic().hidden(i)) continue;
         carts[i]=rails[i].pose(economy.cart(i));
         drawables.push_back({carts[i].depth,nullptr,nullptr,0,&carts[i]});
     }
+    MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;
         const auto rank=upgrades.level({VillageUpgrades::Village,buildingSlot(building)});

@@ -1,0 +1,69 @@
+#pragma once
+
+#include <SDL3/SDL.h>
+#include <cstdint>
+#include <vector>
+
+// The track and the cart body have different endpoints and turn radii. Both
+// polylines are sampled at most two projected world pixels apart, before zoom.
+class RailTraffic {
+public:
+    struct Path {
+        std::vector<SDL_FPoint> track, carts;
+    };
+    struct Branch {
+        std::size_t line;
+        float progress, angle;
+    };
+    struct Junction {
+        SDL_FPoint point;
+        std::vector<Branch> branches;
+    };
+
+    void append(Path path);
+    const auto& junctions() const { return switches; }
+    bool shared() const { return !claimed.empty(); }
+    bool waiting(std::size_t line) const;
+    bool hidden(std::size_t line) const;
+    bool controls(const Branch& branch) const;
+
+    // Plan up to the next entry, exit or unloading event. A waiting clock
+    // stays at its entry boundary until all conflicting routes are clear.
+    void begin();
+    void approach(std::size_t line, double seconds, double period, bool firstTrip, bool enabled);
+    double resolve(double remaining);
+    static double travel(double t) { return t * (0.6 + t * (1.2 - 0.8 * t)); }
+
+private:
+    struct Link {
+        std::size_t id;
+        double start, end;
+        bool contains(double position) const {
+            // The entry/exit samples are safe stop lines. A terminal is
+            // occupied through unloading and reversal.
+            return position>start+1e-8 && (end==1 || position<end-1e-8);
+        }
+    };
+    struct Block {
+        double start, end; // inverse travel before departure/return timing
+        std::vector<Link> links;
+    };
+    struct Lane {
+        Path path;
+        std::vector<Block> blocks;
+        int block = -1;
+        std::uint64_t ticket = 0;
+        double next = 0, progress = 0;
+        bool granted = false, inside = false, sheltered = false, yield = false;
+    };
+    std::vector<Lane> lanes;
+    std::vector<Junction> switches;
+    std::vector<std::size_t> requests;
+    enum class Claim { Free, Queued, Occupied };
+    std::vector<Claim> claimed;
+    std::uint64_t serial = 0;
+
+    void findSwitches(std::size_t a, std::size_t b);
+    void findBlocks(std::size_t a, std::size_t b);
+    void addBlock(std::size_t line, int first, int last);
+};

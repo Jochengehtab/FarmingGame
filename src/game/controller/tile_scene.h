@@ -60,6 +60,8 @@ private:
     std::array<SDL_FPoint,3> houses{}, barracks{};
     std::vector<MineRail> rails;
     FigureAnimations::LevelSheets mineCart{"assets/mine_cart.png"};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> switchArt{
+        FigureAnimations::load(renderer,"assets/mine_switch.png"),SDL_DestroyTexture};
     std::array<TradeRoad,3> roads;
     FigureAnimations::LevelSheets traders{"assets/village_trade.png"};
     double tradeClock=0;

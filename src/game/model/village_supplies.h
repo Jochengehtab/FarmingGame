@@ -48,6 +48,8 @@ public:
     }
 
     void disconnect(std::size_t line) { stocks.disconnect(line); }
+    void appendRail(RailTraffic::Path path) { stocks.appendRail(std::move(path)); }
+    void syncRails() { stocks.update(0,sites); }
 
     void connectTrader(int i, double length) { stocks.connectTrader(i,length); }
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
