@@ -119,9 +119,12 @@ def village():
                                             for i in range(21)])
     pins = atlas("tactical_pins", (84, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
-    endings = atlas("village_endings", (1280, 2160))
-    for story in range(3):
-        frames = [extract(endings, i % 8 * 160, (8 * story + i // 8) * 90, 160, 90) for i in range(64)]
+    for story in ("escape", "awakening", "pardon"):
+        sheet = atlas("village_" + story, (1600, 1800))
+        frames = [extract(sheet, i % 10 * 160, i // 10 * 90 + 7, 160, 76) for i in range(200)]
+        check_distinct(f"opening frames of each shot in {story}", frames[::40])
+        if any(b"".join(rows)[3::4].count(255) != 160 * 76 for rows in frames):
+            raise ValueError(f"Uncovered pixels in {story}")
         for a, b in zip(frames, frames[1:]):
             check_distinct(f"consecutive frames in ending {story}", [a, b])
     buildings = atlas("village_motion", (1920, 1664))

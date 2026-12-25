@@ -76,7 +76,8 @@ private:
     bool overview=false, backupFailed=false;
     Camera villageCamera;
     double saveClock=0, endingTime=0;
-    static constexpr double storyDuration=9.6;
+    static constexpr int framesPerShot=40, storyFrames=5*framesPerShot;
+    static constexpr double frameSeconds=.08, storyDuration=storyFrames*frameSeconds;
     bool finished() const { return skeleton.ending()!=SkeletonEncounter::Ending::None; }
     void returnToWorld();
     void leaveOverview();
