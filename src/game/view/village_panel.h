@@ -207,7 +207,7 @@ public:
             const auto next=ui.upgrade();
             if (trade.complete()) {
                 box(next,moss,amber);
-                line(next,0,2,299,"HANDELSSTADT   +2 ERZ JE LORE",amber);
+                line(next,0,2,299,"HANDELSSTADT   +2 ERZ JE MINE",amber);
                 line(next,0,21,299,"VERKAUF   1 WERKZEUG > "+std::to_string(VillageTrade::salePrice)+" ERZ",paper);
             } else {
                 const auto& c=contracts[trade.level()-1];
