@@ -34,6 +34,7 @@ public:
     void addSite(const IsoBases::Placement& building) {
         const auto kind=building.kind;
         if (kind==C::Tower) battle.addFriendlyTower(building.foot);
+        if (kind==C::Wall) battle.addWall(building.foot);
         const auto n=std::count_if(sites.begin(),sites.end(),[&](Site site){return site.kind==kind;});
         sites.push_back({kind,static_cast<int>(n)});
     }
@@ -43,6 +44,7 @@ public:
         if (tab==Village) return static_cast<int>(sites.size());
         return tab==Trade ? 2*static_cast<int>(VillageTrade::contracts.size()) : 0;
     }
+    int wallIndex(int slot) const { return sites.at(slot).number; }
     C::Kind kind(int slot) const { return sites.at(slot).kind; }
     static constexpr int maximum(Target t) {
         return t.tab==Village || (t.tab==Trade && t.slot%2==0) ? BuildingLevels::maximum : 3;

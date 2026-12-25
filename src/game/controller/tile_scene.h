@@ -33,8 +33,9 @@ class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection);
     ~TileScene() override;
-    bool handlesEscape() const override { return panel.upgrading.has_value(); }
+    bool handlesEscape() const override { return overview || finished() || panel.buildingActive() || panel.trading || panel.upgrading.has_value(); }
 
+    void showOverview();
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
     void render(double fps) override;
@@ -69,7 +70,25 @@ private:
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
     bool restoreVillage();
-    void saveVillage() const;
+    bool saveVillage() const;
+    Selection region;
+    bool overview=false, backupFailed=false;
+    Camera villageCamera;
+    double saveClock=0, endingTime=0;
+    static constexpr double storyDuration=9.6;
+    bool finished() const { return skeleton.ending()!=SkeletonEncounter::Ending::None; }
+    void returnToWorld();
+    void leaveOverview();
+    void handleOverview(SDL_Event& event,int w,int h);
+    void renderOverview(int w,int h,double fps);
+    void renderWarning(int w,int h);
+    void handleEnding(SDL_Event& event,int w,int h);
+    void renderEnding(int w,int h);
+    void restartRegion();
+    UIManager mapUI{renderer}, endingUI{renderer};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pins{
+        FigureAnimations::load(renderer,"assets/tactical_pins.png"),SDL_DestroyTexture};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> story{nullptr,SDL_DestroyTexture};
     void drawTradePaths();
     void drawTrade(int index, bool stall);
     void followTrader(int index);

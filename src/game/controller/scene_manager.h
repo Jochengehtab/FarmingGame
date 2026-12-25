@@ -20,6 +20,10 @@ public:
         activeScene = std::move(newScene);
     }
 
+    void replaceAfterEvent(std::unique_ptr<Scene> scene) {
+        replacement=std::move(scene);
+    }
+
     bool returnToPreviousAfterEvent() {
         returnPending = previousScene != nullptr;
         return returnPending;
@@ -30,7 +34,8 @@ public:
     void handleEvent(SDL_Event& event) {
         if (activeScene) activeScene->handleEvent(event);
         // The button callback must finish before its owning scene is destroyed.
-        if (returnPending) {
+        if (replacement) activeScene=std::move(replacement);
+        else if (returnPending) {
             returnPending = false;
             activeScene = std::move(previousScene);
         }
@@ -56,6 +61,6 @@ public:
 private:
     std::unordered_map<std::uint64_t, Exploration> explorationByWorld;
     std::unique_ptr<Scene> activeScene;
-    std::unique_ptr<Scene> previousScene;
+    std::unique_ptr<Scene> previousScene, replacement;
     bool returnPending = false;
 };

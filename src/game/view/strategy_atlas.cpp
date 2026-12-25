@@ -173,6 +173,8 @@ static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
 
 Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
     gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)) {
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Wall)
+        walls=FigureAnimations::load(renderer,"assets/village_walls.png");
     healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
     if (onlyKind<0 || onlyKind==StrategyCampaign::Scout) {
         scout=FigureAnimations::load(renderer,"assets/character_animation.png");
@@ -202,6 +204,7 @@ Atlas::~Atlas() {
     if (scout) SDL_DestroyTexture(scout);
     if (scoutSide) SDL_DestroyTexture(scoutSide);
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
+    if (walls) SDL_DestroyTexture(walls);
     if (healthBars) SDL_DestroyTexture(healthBars);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
     if (postTexture) SDL_DestroyTexture(postTexture);
@@ -261,6 +264,8 @@ void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float
 }
 
 SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize, TroopLook look) const {
+    if (kind==StrategyCampaign::Wall)
+        return {foot.x-16*pixelSize,foot.y-32*pixelSize,32*pixelSize,42*pixelSize};
     if (look==TroopLook::Brummfels) {
         const float scale=pixelSize/2;
         return {foot.x-31*scale,foot.y-66*scale,62*scale,69*scale};
@@ -280,6 +285,11 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
 }
 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
+    if (kind==StrategyCampaign::Wall) {
+        const int index=BuildingLevels::valid(rank) ? rank-1 : 20;
+        source={32.f*(index%7),42.f*(index/7),32,42};
+        return walls;
+    }
     if (buildingTexture && kind <= StrategyCampaign::Tower) {
         source=VillageLevelsArt::source(kind,enemy,rank,idleClock);
         return buildingTexture;
@@ -297,7 +307,7 @@ void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foo
 
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                                StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank) const {
-    if (!StrategyCampaign::structure(kind) || (onlyKind>=0 && onlyKind!=kind)) return;
+    if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall) || (onlyKind>=0 && onlyKind!=kind)) return;
     SDL_FRect source{};
     auto* texture=buildingArt(kind,enemy,rank,source);
     if (!texture) return;
@@ -356,6 +366,11 @@ void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
                  SDL_Color tint, UnitMotion motion) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
+    if (entity.kind==StrategyCampaign::Wall) {
+        if (walls) FigureAnimations::drawCell(renderer,walls,motion.level ? motion.level-1 : 20,
+            7,32,42,{16,32},foot,pixelSize,SDL_FLIP_NONE,tint);
+        return;
+    }
     if (motion.look==TroopLook::Brummfels) {
         using namespace RosterSprites;
         const auto elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+entity.id*0.17f;

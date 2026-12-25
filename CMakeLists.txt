@@ -120,6 +120,7 @@ target_include_directories(FarmingGame PRIVATE
 add_library(FarmingGameScenes STATIC
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
+        src/game/model/entities/village_defence.cpp
         src/game/model/village_upgrades.cpp
         src/game/model/rail_traffic.cpp
         src/game/model/exploration.cpp
@@ -127,6 +128,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/world_scene.cpp
         src/game/controller/tutorial.cpp
         src/game/controller/tile_scene.cpp
+        src/game/controller/tactical_map.cpp
         src/game/controller/village_construction.cpp
         src/game/controller/village_trade.cpp
         src/game/controller/village_levels.cpp
@@ -192,6 +194,9 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_hits.png"
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
+        "${ASSETS_DIR}/village_walls.png"
+        "${ASSETS_DIR}/tactical_pins.png"
+        "${ASSETS_DIR}/village_endings.png"
         "${ASSETS_DIR}/village_trade_1.png"
         "${ASSETS_DIR}/village_trade_2.png"
         "${ASSETS_DIR}/village_trade_3.png"

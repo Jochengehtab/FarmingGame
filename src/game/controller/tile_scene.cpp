@@ -4,7 +4,9 @@
 #include <numbers>
 
 std::unique_ptr<Scene> makeTileScene(SDL_Renderer* renderer, SceneManager& scenes, const Selection& selection) {
-    return std::make_unique<TileScene>(renderer, scenes, selection);
+    auto tile=std::make_unique<TileScene>(renderer, scenes, selection);
+    if (selection.active) tile->showOverview();
+    return tile;
 }
 
 TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selection)
@@ -18,11 +20,13 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
       ui(renderer),
       joystick(80.0f)
 {
-    ui.addButton("GO BACK", [this] {
-        // Switch back to the overworld view
-        if (!sceneManager.returnToPreviousAfterEvent())
-            sceneManager.setScene(makeWorldScene(renderer, sceneManager));
-    });
+    region=selection;
+    ui.addButton("WELT", [this] { returnToWorld(); });
+    if (region.active) ui.addButton("KARTE", [this] { showOverview(); });
+    mapUI.addButton("HEIMAT", [this] { leaveOverview(); focusVillage(0); });
+    mapUI.addButton("WELT", [this] { returnToWorld(); });
+    endingUI.addButton("NEU BEGINNEN", [this] { restartRegion(); });
+    endingUI.addButton("WELT", [this] { returnToWorld(); });
     player = std::make_unique<Player>(renderer, &tileModel);
     // The old single-player spawn is at the tip of the map. Leave room for
     // both rival villages and for the viewport around each hall.
@@ -74,6 +78,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
             const int hp=(StrategyCampaign::maxHealth(post.kind)+15)/16;
             defenders.push_back({post.foot,hp,hp});
         }
+        if (region.active) skeleton.defend(houses[0]);
         initialBuildings=bases.buildings.size();
         if (!sm.villageDirectory.empty()) {
             villageSave=sm.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
@@ -116,6 +121,11 @@ void TileScene::handleEvent(SDL_Event& event) {
 
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
+
+    if (finished()) return handleEnding(event,winW,winH);
+    if (overview) return handleOverview(event,winW,winH);
+    if (region.active && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_M)
+        return showOverview();
 
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
@@ -337,7 +347,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
             if (gap < best) { best = gap; own = index; depth = foot.y; }
         };
         const auto hero = player->getVisualFootPosition();
-        pick(0,hero,CharacterAnimation::heroBounds(hero,1));
+        if (skeleton.remainingPlayerHealth()) pick(0,hero,CharacterAnimation::heroBounds(hero,1));
         for (std::size_t i = 0; i < bases.allies.size(); ++i) {
             if (defenders[i].health <= 0) continue;
             const auto& ally = bases.allies[i];
@@ -364,7 +374,7 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
     const int rows=(count+columns-1)/columns;
     int slot=0;
     for (std::size_t i=0;i<=defenders.size();++i) {
-        if (!selected.test(i)) continue;
+        if (!selected.test(i) || (!i && !skeleton.remainingPlayerHealth())) continue;
         interaction.interrupt(i);
         if (gestures.figures[i].facing) gestures={};
         std::optional<SDL_FPoint> destination;
@@ -398,7 +408,7 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
 void TileScene::selectGroup(SDL_FRect area, bool additive) {
     if (!additive) selected.reset();
     for (std::size_t i=0;i<=defenders.size();++i) {
-        if (i && defenders[i-1].health<=0) continue;
+        if (i ? defenders[i-1].health<=0 : !skeleton.remainingPlayerHealth()) continue;
         const auto foot=i ? allyVisualFoot(i-1) : player->getVisualFootPosition();
         const SDL_FPoint center{foot.x*camera.zoom+camera.offsetX,(foot.y-20)*camera.zoom+camera.offsetY};
         if (SDL_PointInRectFloat(&center,&area)) selected.set(i);
@@ -419,6 +429,18 @@ void TileScene::updateAllies(float elapsed) {
         if (order.motion.clip!=UnitClip::Idle) order.motion.idleSeconds=0;
         else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy && skeleton.fighters()[*order.enemy].health <= 0) order.enemy.reset();
+        if (!order.enemy && !order.destination) {
+            float nearest=100;
+            for (std::size_t j=0;j<skeleton.fighters().size();++j) {
+                const auto& foe=skeleton.fighters()[j];
+                if (!foe.raiding || foe.health<=0) continue;
+                const float gap=std::hypot(foe.position.x-ally.position.x,foe.position.y-ally.position.y);
+                if (gap<nearest && skeleton.canStrike(j,ally.position,tileModel,AllyAttack::reach(kind),flying)) {
+                    order.enemy=j;
+                    nearest=gap;
+                }
+            }
+        }
         auto& attack=order.attack;
         const bool hold=attack.engage(elapsed,kind,ally,order.enemy,skeleton,tileModel);
         if (attack.phase<1) {
@@ -490,7 +512,7 @@ SDL_FPoint TileScene::allyVisualFoot(std::size_t index) {
 void TileScene::updateInteractions(float elapsed) {
     if (!captureScene.empty() || !friendArt.get(renderer)) return;
     FriendlyInteraction::Cast cast{};
-    cast[0]={player->getFootPosition(),!heroDestination && !player->hasMoveInput() && !player->isMoving() &&
+    cast[0]={player->getFootPosition(),skeleton.remainingPlayerHealth()>0 && !heroDestination && !player->hasMoveInput() && !player->isMoving() &&
         !player->isJumping() && !player->isSwimming() && !player->isDiving() && !player->isEnteringWater() &&
         !player->isLeavingWater() && !skeleton.playerInCombat()};
     for (std::size_t i=0;i<defenders.size();++i) {
@@ -528,7 +550,7 @@ void TileScene::drawSelection(SDL_FPoint foot) {
 }
 
 void TileScene::updateVillage(double dt) {
-    player->update(dt);
+    if (skeleton.remainingPlayerHealth()>0) player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
     updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
@@ -542,19 +564,25 @@ void TileScene::updateVillage(double dt) {
 }
 
 void TileScene::update(const double dt) {
+    if (finished()) {
+        endingTime=std::min(storyDuration,endingTime+dt);
+        return;
+    }
+    const bool down=!skeleton.remainingPlayerHealth();
     keyboard.update();
-    if (captureScene.empty()) player->handleInput(keyboard);
+    if (overview || down) player->handleJoystick(0,0);
+    else if (captureScene.empty()) player->handleInput(keyboard);
     else player->handleJoystick(captureInput.x, captureInput.y);
 
 #if GAME_MOBILE
     float joyX, joyY;
     joystick.getDirection(joyX, joyY);
-    player->handleJoystick(joyX, joyY);
+    if (!overview && !down) player->handleJoystick(joyX, joyY);
 #endif
 
     // An order sent from a distant village should not snap the camera home.
     if (player->hasMoveInput()) freeCam=false;
-    if (player->hasMoveInput() || player->isJumping()) {
+    if (down || player->hasMoveInput() || player->isJumping()) {
         skeleton.cancelTarget();
         heroDestination.reset();
     }
@@ -563,10 +591,16 @@ void TileScene::update(const double dt) {
         const auto next = SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,true);
         if (std::hypot(next.x-foot.x,next.y-foot.y) < 2.0f) heroDestination.reset();
         else player->moveToward(next,dt);
-    } else {
+    } else if (!down) {
         skeleton.assist(*player, &tileModel);
     }
     updateVillage(dt);
+    saveClock+=dt;
+    if (region.active && (saveClock>=30 || finished())) {
+        saveClock=0;
+        saveVillage();
+    }
+    if (overview || finished()) return;
 
     // Manual panning releases the camera without cancelling any unit orders.
     const bool panning=captureScene.empty() && cameraPan.update(camera,dt);
@@ -735,7 +769,8 @@ void TileScene::renderVillage(int winW, int winH) {
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;
         const auto rank=upgrades.level({VillageUpgrades::Village,buildingSlot(building)});
-        campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank);
+        if (building.kind!=StrategyCampaign::Wall || skeleton.wall(upgrades.wallIndex(buildingSlot(building))).health>0)
+            campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank);
         drawables.push_back({building.foot.y,&building,nullptr});
     }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
@@ -809,7 +844,17 @@ void TileScene::renderVillage(int winW, int winH) {
             } else {
                 StrategySprites::UnitMotion appearance;
                 appearance.level=upgrades.level({VillageUpgrades::Village,buildingSlot(placement)});
-                campArt.draw(renderer,sprite,foot,2*camera.zoom,{255,255,255,255},appearance);
+                const auto* defence=sprite.kind==StrategyCampaign::Wall ?
+                    &skeleton.wall(upgrades.wallIndex(buildingSlot(placement))) :
+                    sprite.kind==StrategyCampaign::Hall && skeleton.hall().isBuilding() ? &skeleton.hall() : nullptr;
+                if (defence && !defence->health) appearance.level=0;
+                const auto tint=defence && defence->hitFlash>0 ? SDL_Color{255,142,127,255} : SDL_Color{255,255,255,255};
+                campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,appearance);
+                if (defence && defence->health>0 && defence->health<defence->maxHealth()) {
+                    const auto box=campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom);
+                    campArt.drawHealth(renderer,{foot.x,box.y-3*camera.zoom},camera.zoom,
+                        defence->health,defence->maxHealth(),StrategySprites::HealthTone::Friendly);
+                }
             }
         } else if (drawable.fighter) {
             bool marked=false;
@@ -819,6 +864,7 @@ void TileScene::renderVillage(int winW, int winH) {
             }
             skeleton.renderEnemy(*drawable.fighter,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,marked);
         } else {
+            if (!skeleton.remainingPlayerHealth()) continue;
             if (!panel.upgrading && selected.test(0) && captureScene.empty()) {
                 const auto foot = player->getVisualFootPosition();
                 drawSelection({foot.x*camera.zoom+camera.offsetX,foot.y*camera.zoom+camera.offsetY});
@@ -834,12 +880,14 @@ void TileScene::renderVillage(int winW, int winH) {
     gestures.drawProps(renderer,friendArt.get(renderer),camera);
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
-    skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
+    if (skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
 }
 
 void TileScene::render(const double fps) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
+    if (finished()) return renderEnding(winW,winH);
+    if (overview) return renderOverview(winW,winH,fps);
     renderVillage(winW,winH);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
@@ -862,6 +910,7 @@ void TileScene::render(const double fps) {
         ui.render(fps,std::max(550,winW-115));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice,&traders);
+        if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (panel.upgrading) {
             const auto t=*panel.upgrading;
             UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy().ore(0),

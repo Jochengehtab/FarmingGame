@@ -10,7 +10,7 @@
 class VillagePanel {
 public:
     using C=StrategyCampaign;
-    static constexpr std::array choices{C::Mine,C::Tower};
+    static constexpr std::array choices{C::Mine,C::Tower,C::Wall};
     bool open=false, building=false, touchPreview=false, trading=false;
     int following=-1;
     std::optional<C::Kind> placement;
@@ -232,7 +232,7 @@ public:
                 const float size=(card.h-10)/std::max(bounds.w,bounds.h);
                 atlas.draw(renderer,sprite,{card.x+card.h/2,card.y+card.h-6},size);
                 text.setColor(paper);
-                text.drawText(card.x+card.h,card.y+card.h*.20f,kind==C::Mine?"MINE":"TURM",false);
+                text.drawText(card.x+card.h,card.y+card.h*.20f,kind==C::Mine?"MINE":kind==C::Wall?"MAUER":"TURM",false);
                 text.setColor(ready?amber:SDL_Color{255,163,126,255});
                 text.drawText(card.x+card.h,card.y+card.h*.56f,std::to_string(price)+" ERZ",false);
             }
@@ -242,7 +242,7 @@ public:
             box(ui.message(),navy,notice.empty()?flags[0]:flags[2]);
             const auto price=std::to_string(economy.constructionPrice(*placement));
             const auto action=touchPreview?" ERZ   NOCHMAL TIPPEN":" ERZ   PLATZ WAEHLEN";
-            label(ui.message(),notice.empty()?(mine?"MINE ":"TURM ")+price+action:notice,
+            label(ui.message(),notice.empty()?(mine?"MINE ":*placement==C::Wall?"MAUER ":"TURM ")+price+action:notice,
                   notice.empty()?paper:amber);
         }
         if (!open) return;

@@ -5,6 +5,8 @@
 #include <cstdlib>
 #include <memory>
 #include "game/controller/world_scene.h"
+#include "game/controller/tile_scene.h"
+#include <fstream>
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/strategy_campaign.h"
 #include "game/view/exploration_clouds.h"
@@ -30,12 +32,78 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     } else {
         event.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
         event.button.button = SDL_BUTTON_LEFT;
+        event.button.down = true;
         event.button.x = x;
         event.button.y = y;
     }
     scenes.handleEvent(event);
     event.type = touch ? SDL_EVENT_FINGER_UP : SDL_EVENT_MOUSE_BUTTON_UP;
+    if (!touch) event.button.down = false;
     scenes.handleEvent(event);
+}
+
+static void checkRegionalRestart(SDL_Renderer* renderer) {
+    namespace fs=std::filesystem;
+    const auto folder=fs::temp_directory_path()/("defeat-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(fs::create_directory(folder),"Isolate regional saves");
+    SceneManager scenes;
+    scenes.villageDirectory=folder;
+    const Selection region{true,732,480,{8,18,44,255}};
+    const auto save=folder/("village-"+std::to_string(TileModel(region).terrainSeed())+".sav");
+    const auto other=folder/"village-17.sav";
+    const auto read=[](const fs::path& path) {
+        std::ifstream in(path);
+        return std::string(std::istreambuf_iterator<char>(in),{});
+    };
+    std::ofstream(other)<<"unchanged";
+    scenes.setScene(std::make_unique<WorldScene>(renderer,scenes));
+    scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
+    for (int i=0;i<380;++i) scenes.update(.25);
+    require(scenes.returnToPreviousAfterEvent(),"Keep world scene while switching regions");
+    SDL_Event event{};
+    scenes.handleEvent(event);
+    const auto ongoing=read(save);
+    require(ongoing.find("DEFENCE1 1 ")!=std::string::npos,"Persist the first attack");
+    scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
+    scenes.returnToPreviousAfterEvent();
+    scenes.handleEvent(event);
+    require(read(save)==ongoing,"Reopening the region preserves the active raid");
+    for (int outcome : {1,2,3}) {
+        auto ended=ongoing;
+        const auto start=ended.find("DEFENCE1 ");
+        ended.replace(start,ended.find('\n',start)-start,
+            "DEFENCE1 1 88 0 "+std::to_string(outcome)+(outcome==1?" 4 0 ":" 0 20 ")+"0 2048");
+        std::ofstream(save)<<ended;
+        scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
+        scenes.update(3);
+        scenes.render(60);
+        click(scenes,590,440);
+        require(scenes.handlesEscape() && fs::exists(save),"Skipping the story cannot restart the region");
+        scenes.render(60);
+        if (outcome==1) {
+            auto block=save;
+            block+=".tmp";
+            require(fs::create_directory(block),"Simulate a blocked save");
+            click(scenes,590,440);
+            require(scenes.handlesEscape() && read(save)==ended,"Failed backup leaves the original in place");
+            fs::remove(block);
+        }
+        click(scenes,590,440,outcome==2);
+        require(!scenes.handlesEscape(),"Restart exits the story");
+        click(scenes,595,440);
+        require(read(save).find("DEFENCE1 0 90 10 0 ")!=std::string::npos && read(other)=="unchanged",
+                "Only the defeated region starts fresh");
+        int backups=0;
+        bool archived=false;
+        for (const auto& file:fs::directory_iterator(folder)) {
+            if (file.path().extension()!=".bak") continue;
+            ++backups;
+            archived|=read(file.path()).find("DEFENCE1 1 88 0 "+std::to_string(outcome)+" ")!=std::string::npos;
+        }
+        require(archived && backups==outcome,"Every defeat keeps its own full backup");
+    }
+    for (const auto& file:fs::directory_iterator(folder)) fs::remove(file.path());
+    fs::remove(folder);
 }
 
 static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surface* screen) {
@@ -629,16 +697,18 @@ int main() {
         bool marshalRendered = false;
         for (int cycle = 0; cycle < 3; ++cycle) {
             click(scenes, 100.0f + cycle * 40.0f, 100.0f + cycle * 20.0f);
+            require(scenes.handlesEscape(),"Choosing a world cell opens the tactical map");
             click(scenes, buttonX, buttonY, cycle == 1);
+            require(!scenes.handlesEscape(),"Heimat switches to direct orders");
             scenes.update(1.0 / 60.0);
             g_tilesRendered = 0;
             scenes.render(60);
-            require(g_tilesRendered > 0, "GO INTO switches to the playable tile scene");
+            require(g_tilesRendered > 0, "Heimat switches to the playable tile scene");
             const auto target = VillagePanel::layout(640,480).village(1);
             click(scenes, target.x+target.w/2, target.y+target.h/2, cycle==1);
             scenes.render(60);
             SDL_Surface* frame = SDL_RenderReadPixels(renderer, nullptr);
-            require(frame != nullptr, "Read the playable scene after GO INTO");
+            require(frame != nullptr, "Read the playable scene after selecting Heimat");
             for (int y = 0; y < frame->h && !marshalRendered; ++y) {
                 for (int x = 0; x < frame->w && !marshalRendered; ++x) {
                     Uint8 r, g, b, a;
@@ -660,8 +730,8 @@ int main() {
             scenes.update(1.0 / 60.0);
             g_tilesRendered = 0;
             scenes.render(60);
-            require(g_tilesRendered == 0, "GO BACK safely returns to the world map");
-            require(worldFrames == cycle + 1, "GO BACK reuses the original world scene");
+            require(g_tilesRendered == 0, "Welt safely returns to the world map");
+            require(worldFrames == cycle + 1, "Welt reuses the original world scene");
         }
         require(marshalRendered, "The marshal appears at his own village via the camera shortcut");
         checkTutorial(scenes,renderer,surface);
@@ -669,6 +739,7 @@ int main() {
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);
     }
+    checkRegionalRestart(renderer);
     checkElectricBee(renderer);
     checkSkeletonCombat(renderer);
     checkIsoBasesAndEnemyAI(renderer);
@@ -679,5 +750,5 @@ int main() {
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(surface);
     SDL_Quit();
-    std::puts("World model destruction, repeated GO INTO/GO BACK, touch and shutdown passed.");
+    std::puts("World map, tactical overview, touch, defeat, regional restart and shutdown passed.");
 }

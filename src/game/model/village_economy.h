@@ -79,6 +79,7 @@ public:
     }
 
     int constructionPrice(StrategyCampaign::Kind kind) const {
+        if (kind==StrategyCampaign::Wall) return market.level()>=3 ? 9 : 12;
         return std::max(0,StrategyCampaign::buildPrice(kind)-(market.level()>=3?10:0));
     }
 
@@ -168,7 +169,7 @@ public:
     bool construct(StrategyCampaign::Kind kind, float length = 0) {
         using C = StrategyCampaign;
         const int cost = constructionPrice(kind);
-        if ((kind != C::Mine && kind != C::Tower) || !stocks[0].canHire || stocks[0].amount < cost) return false;
+        if ((kind != C::Mine && kind != C::Tower && kind != C::Wall) || !stocks[0].canHire || stocks[0].amount < cost) return false;
         if (kind == C::Mine) {
             if (!std::isfinite(length) || length <= 0) return false;
             addMine(length);

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <sstream>
 #include "game/model/entities/player.h"
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/tile_model.h"
@@ -16,6 +17,62 @@ void check(bool condition, const char* message) {
     if (!condition) {
         std::fprintf(stderr,"Village combat: %s\n",message);
         std::exit(1);
+    }
+}
+
+void checkRaids(SDL_Renderer* renderer) {
+    using End=Battle::Ending;
+    const auto home=TileModel::tileToWorld(30,30);
+    const SDL_FPoint wall{home.x+96,home.y};
+    const SDL_FPoint post{home.x+164,home.y};
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    Player hero(renderer,&land);
+    check(hero.setFootPosition({home.x-230,home.y}),"Move the hero clear of the siege");
+    land.addStructureFootprint(home,35);
+    land.addStructureFootprint(wall,18);
+    Battle raid;
+    raid.defend(home);
+    raid.addWall(wall);
+    raid.addFighter(post,C::Guard);
+    raid.addBuilding({home.x+320,home.y},C::Hall,35,1);
+    raid.addFighter({home.x+350,home.y},C::DarkMarshal);
+    for (int i=0;i<359;++i) raid.update(.25,hero,land);
+    check(!raid.raiders() && raid.approaching()==1,"The player gets a warning before departure");
+    raid.update(.25,hero,land);
+    check(raid.raiders()==1 && !raid.fighters()[2].raiding,"The first patrol leaves the Marshal at home");
+    for (int i=0;i<150 && raid.wall(0).health;++i) {
+        raid.update(.25,hero,land);
+        check(raid.hall().health==10,"A blocking segment takes hits before the hall");
+    }
+    check(!raid.wall(0).health && land.canOccupy(wall),"Breaking a wall opens its collision footprint");
+    std::ostringstream state;
+    raid.writeBattle(state,hero,{});
+    auto restored=raid;
+    std::istringstream malformed("DEFENCE1 3 2 0 12");
+    check(!restored.readBattle(malformed,hero,land,{}) && restored.hall().health==10,
+          "Reject corrupt raids without partial state changes");
+    std::istringstream saved(state.str());
+    check(restored.readBattle(saved,hero,land,{}) && restored.raiders()==1 && !restored.wall(0).health,
+          "The attack and breach survive a round trip");
+    for (int i=0;i<150 && raid.ending()==End::None;++i) raid.update(.25,hero,land);
+    check(raid.ending()==End::Escape,"A standing hero escapes a fallen hall");
+    restored.strike(0,100,land);
+    restored.strike(1,100,land);
+    for (int i=0;i<400;++i) restored.update(.25,hero,land);
+    check(!restored.raiders() && !restored.approaching() && !land.canOccupy(wall) && restored.wall(0).health==10,
+          "Ruins recover once safe and a destroyed rival hall cannot send another wave");
+    for (int base : {1,2}) {
+        Battle attack;
+        attack.defend(home);
+        const SDL_FPoint foe{home.x+58,home.y};
+        attack.addFighter(foe,C::Guard,base==2?TroopLook::Brummfels:TroopLook::Standard,base);
+        std::ostringstream record;
+        record<<"DEFENCE1 1 50 1 0 0 25 "<<home.x-230<<' '<<home.y<<"\n5 "<<foe.x<<' '<<foe.y<<" 1\n";
+        std::istringstream snapshot(record.str());
+        check(attack.readBattle(snapshot,hero,land,{}),"Load a fallen hero during a siege");
+        for (int i=0;i<40;++i) attack.update(.25,hero,land);
+        check(attack.ending()==(base==2?End::Awakening:End::Pardon) && attack.downTime()>0,
+              "The winning force determines the fallen hero's ending");
     }
 }
 
@@ -163,6 +220,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     TileModel arena(Selection{},+[](int,int){return Biome::GRASS;});
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
+    checkRaids(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);
     checkEnemyAttacks(renderer,arena,hero,home);

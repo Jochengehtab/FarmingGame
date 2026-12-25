@@ -179,7 +179,7 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
         if (!available(i)) continue;
         const auto point = position(i);
         const float gap = distance(enemy.position,point);
-        if (gap >= nearest || distance(enemy.home,point) > 175.0f) continue;
+        if (gap >= nearest || (!enemy.raiding && distance(enemy.home,point) > 175.0f)) continue;
         closest = i;
         nearest = gap;
     }
@@ -232,8 +232,10 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
 
 void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, std::span<Defender> allies) {
     const float elapsed = static_cast<float>(std::clamp(dt, 0.0, 0.25));
+    if (outcome!=Ending::None) return;
+    updateDefence(elapsed,terrain,player,allies);
     const auto foot = player.getFootPosition();
-    const bool grounded = !player.isSwimming() && !player.isJumping() && dry(terrain, foot);
+    const bool grounded = playerHealth>0 && !player.isSwimming() && !player.isJumping() && dry(terrain, foot);
     attackTime = std::max(0.0f, attackTime - elapsed);
     playerHitCooldown = std::max(0.0f, playerHitCooldown - elapsed);
     for (auto& ally : allies) ally.hitCooldown = std::max(0.0f,ally.hitCooldown-elapsed);
@@ -250,7 +252,23 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             enemy.hitFlash = std::max(0.0f,enemy.hitFlash-elapsed);
             if (enemy.kind != StrategyCampaign::Tower || !updateTower(enemy,elapsed,foot,grounded,allies)) continue;
         } else {
-            enemy.victim = chooseVictim(enemy,foot,!player.isJumping(),allies);
+            enemy.marchTime-=elapsed;
+            enemy.victim=chooseVictim(enemy,foot,playerHealth>0 && !player.isJumping(),allies);
+            if (enemy.raiding) {
+                if (enemy.victim && enemy.windup<=0 && enemy.strikeAnimation<=0) {
+                    const auto point=*enemy.victim ? allies[*enemy.victim-1].position : foot;
+                    // Do not chase a decoy away from the hall or fight through a wall.
+                    if (distance(point,stronghold.position)>distance(enemy.position,stronghold.position)+55 ||
+                        !clearPath(terrain,enemy.position,point,true)) enemy.victim.reset();
+                    else enemy.siegeTarget=-1;
+                }
+                if (!enemy.victim) {
+                    if (enemy.siegeTarget<0 && (enemy.windup>0 || enemy.strikeAnimation>0))
+                        updateEnemy(enemy,terrain,enemy.position,false,false,elapsed);
+                    else if (siege(enemy,terrain,elapsed)) return;
+                    continue;
+                }
+            }
         }
         auto* ally = enemy.victim && *enemy.victim != 0 ? &allies[*enemy.victim - 1] : nullptr;
         const auto destination = ally ? ally->position : foot;
@@ -266,10 +284,20 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             }
             continue;
         }
-        if (playerHitCooldown > 0) continue;
+        if (playerHitCooldown > 0 || playerHealth<=0) continue;
         playerHitCooldown = 0.5f;
         playerHealth -= damage;
         if (playerHealth <= 0) {
+            if (stronghold.isBuilding()) {
+                playerHealth=0;
+                knockedOut=25;
+                target.reset();
+                pendingStrike.reset();
+                strikeVictim.reset();
+                attackTime=0;
+                contactAt=-1;
+                continue;
+            }
             player.setFootPosition(playerSpawn);
             for (auto& fighter : enemies) {
                 if (fighter.health <= 0) continue;
@@ -497,11 +525,11 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
             && clearPath(terrain,enemy.position,foot);
     }
     // A guard that hits its leash must return home before it can aggro again.
-    if (distance(enemy.home,enemy.position) >= 155 || !canPursue || gap >= 170)
+    if (!enemy.raiding && (distance(enemy.home,enemy.position) >= 155 || !canPursue || gap >= 170))
         enemy.retreating = true;
     if (enemy.retreating && distance(enemy.home,enemy.position) < 2) enemy.retreating = false;
-    const bool engaging = !enemy.retreating && canPursue && gap < detectionRange(enemy.kind)
-        && distance(enemy.home,foot) <= 175;
+    const bool engaging = !enemy.retreating && canPursue && (enemy.raiding ||
+        (gap < detectionRange(enemy.kind) && distance(enemy.home,foot) <= 175));
     if (enemy.windup > 0) {
         // Even a missed blow finishes its animation. Vines stay on the marked ground.
         const bool canHit = engaging && grounded && !swimming;
@@ -528,7 +556,8 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         return false;
     }
     const auto destination = engaging ? foot : enemy.home;
-    const auto waypoint = movementWaypoint(terrain,enemy.position,destination,true);
+    const auto waypoint = enemy.raiding ? marchWaypoint(enemy,terrain,destination) :
+        movementWaypoint(terrain,enemy.position,destination,true);
     const float remaining = distance(enemy.position,waypoint);
     if (remaining < 0.1f || enemy.hitFlash > 0) return false;
     const float speed = enemy.isGolem() ? 16.0f : (engaging ? 44.0f : 36.0f);
