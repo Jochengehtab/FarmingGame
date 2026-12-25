@@ -54,13 +54,17 @@ def detach_shot(source, shots, tag):
         raise ValueError(f"Incorrect timing for {folder}")
     body, effect = [], []
     for i, frame in enumerate(frames):
-        # Insect stages have an empty gap between the moving body and the projectile
-        # after launch. Their charging frames stay attached to the original sprite.
-        release, seam = {"hive": (7, 66), "ball": (21, 61 if i < 24 else 66 if i < 33 else 75),
+        # Keep the charge with the insect until launch. In hive the bee flies
+        # forward again as the distant sparks fade, so move the cut with it.
+        release, seam = {"hive": (7, 66 if i < 32 else 70), "ball": (21, 61 if i < 24 else 66 if i < 33 else 75),
                          "ring": (21, 67 if i < 32 else 81), "salve": (15, 80)}[tag]
         split = 4*seam if i >= release else len(frame[0])
-        body.append([row[:split] + bytes(len(row)-split) for row in frame])
-        effect.append([bytes(split) + row[split:] for row in frame])
+        # During recoil the curved lens rim touches the launch seam for one frame.
+        cuts = [split]*len(frame)
+        if tag == "ball" and i == 23:
+            cuts[52:59] = [4*62]*7
+        body.append([row[:cut] + bytes(len(row)-cut) for row, cut in zip(frame, cuts)])
+        effect.append([bytes(cut) + row[cut:] for row, cut in zip(frame, cuts)])
     shots.append((*source, effect))
     return (*source, body)
 
