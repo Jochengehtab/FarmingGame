@@ -24,7 +24,7 @@ constexpr Lesson lessons[]{
     {"Erz aus der Mine", "Die Mine baut automatisch Erz ab.",
      "Oben links siehst du den Vorrat deines Dorfes."},
     {"Der Weg des Erzes", "Die Lore bringt Erz von der Mine zur Kaserne.",
-     "Bei jeder Ankunft steigt dein Vorrat."},
+     "Du bekommst auch Erz, wenn die Lore an einer Weiche wartet."},
     {"Verluste ersetzen", "In der KASERNE kannst du gefallene Truppen mit Erz ersetzen.",
      "AUSBAU: Gebaeude bis Stufe 20, Truppen und Haendler bis Stufe 3."},
     {"Minen und Wachtuerme", "Waehle unter BAUEN eine Mine oder einen Turm. Suche einen freien Platz.",

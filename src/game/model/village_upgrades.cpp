@@ -60,9 +60,9 @@ std::string VillageUpgrades::effect(Target t) const {
     }
     const auto site=sites[i];
     switch (site.kind) {
-        case C::Hall: return "+"+change(rank-1,1)+" ERZ FUER ALLE LOREN";
+        case C::Hall: return "+"+change(rank-1,1)+" ERZ FUER ALLE MINEN";
         case C::Workshop: return progression(BuildingLevels::discount)+" ERZ RABATT AUF ERSATZ";
-        case C::Mine: return change(stocks.deliveryYield(site.line()),2)+" ERZ JE LORE";
+        case C::Mine: return change(stocks.deliveryYield(site.line()),2)+" ERZ JE LADUNG";
         default: return progression(BuildingLevels::damage)+" SCHADEN    "+
                         progression(BuildingLevels::cooldownMs)+" MS";
     }
