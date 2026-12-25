@@ -1,5 +1,5 @@
 #include "application.h"
-#include "scene_factory.h"
+#include "start_menu.h"
 #include "engine/ui/text.h"
 #include <cstdio> // For std::snprintf
 #include <algorithm> // For std::max
@@ -52,7 +52,8 @@ bool Application::init() {
         sceneManager.villageDirectory=std::filesystem::path(reinterpret_cast<const char8_t*>(directory));
         SDL_free(directory);
     }
-    sceneManager.setScene(makeWorldScene(renderer, sceneManager));
+    sceneManager.settings.load(sceneManager.villageDirectory);
+    sceneManager.setScene(std::make_unique<StartMenu>(renderer,sceneManager));
     if (windowFlags == SDL_WINDOW_RESIZABLE) SDL_RaiseWindow(window);
 
     running = true;
@@ -192,6 +193,11 @@ void Application::run() {
         const double currentFrameMs = currentFrameTime * 1000.0;
         if (currentFrameMs > maxFrameMs) {
             maxFrameMs = currentFrameMs;
+        }
+
+        if (const int cap=sceneManager.settings.fps) {
+            const double remaining=1.0/cap-currentFrameTime;
+            if (remaining>0) SDL_DelayNS(static_cast<Uint64>(remaining*1e9));
         }
 
         // Reset the debug counters for the upcoming frame

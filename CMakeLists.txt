@@ -126,6 +126,9 @@ add_library(FarmingGameScenes STATIC
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/controller/world_scene.cpp
+        src/game/controller/lan_session.cpp
+        src/game/controller/start_menu.cpp
+        src/game/model/game_settings.cpp
         src/game/controller/tutorial.cpp
         src/game/controller/tile_scene.cpp
         src/game/controller/tactical_map.cpp
@@ -142,6 +145,9 @@ add_library(FarmingGameScenes STATIC
 set_target_properties(FarmingGameScenes PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(FarmingGameScenes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(FarmingGame PRIVATE FarmingGameScenes)
+if(WIN32)
+    target_link_libraries(FarmingGameScenes PUBLIC ws2_32)
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set_target_properties(FarmingGame PROPERTIES
@@ -199,6 +205,9 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/village_walls.png"
+        "${ASSETS_DIR}/menu.png"
+        "${ASSETS_DIR}/morgenhain.png"
+        "${ASSETS_DIR}/mill.png"
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"
@@ -297,7 +306,10 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     add_test(NAME roster COMMAND roster_tests)
     add_executable(world_water_tests tests/world_water_tests.cpp)
     target_link_libraries(world_water_tests PRIVATE FarmingGameScenes)
-    foreach(target character_animation_tests scene_transition_tests roster_tests world_water_tests)
+    add_executable(start_menu_tests tests/start_menu_tests.cpp)
+    target_link_libraries(start_menu_tests PRIVATE FarmingGameScenes)
+    add_test(NAME start_menu COMMAND start_menu_tests)
+    foreach(target character_animation_tests scene_transition_tests roster_tests world_water_tests start_menu_tests)
         if(TARGET FarmingGameAssets)
             add_dependencies(${target} FarmingGameAssets)
         else()

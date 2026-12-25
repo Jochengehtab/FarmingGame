@@ -21,6 +21,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
       joystick(80.0f)
 {
     region=selection;
+    tileRenderer.setEconomyMode(sm.settings.quality==GameSettings::Economy);
     ui.addButton("WELT", [this] { returnToWorld(); });
     if (region.active) ui.addButton("KARTE", [this] { showOverview(); });
     mapUI.addButton("HEIMAT", [this] { leaveOverview(); focusVillage(0); });
@@ -113,7 +114,7 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
-    cameraPan.handleEvent(event);
+    cameraPan.handleEvent(event,sceneManager.settings.camera);
     // Touches have their own controls; ignore SDL's duplicate mouse events here.
     if (((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
          && event.button.which == SDL_TOUCH_MOUSEID)
