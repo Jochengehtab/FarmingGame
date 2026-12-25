@@ -142,32 +142,48 @@ void TileScene::handleEnding(SDL_Event& event,int w,int h) {
 
 void TileScene::renderEnding(int w,int h) {
     struct Story {
-        const char* sheet;
+        const char* prefix;
         const char* title;
         std::array<const char*,5> lines;
     };
     static constexpr Story films[]{
-        {"assets/village_escape.png","DIE LETZTE FLUCHT",
+        {"assets/village_escape_","DIE LETZTE FLUCHT",
             {"Im Turm verstummt die Glocke.", "Ein einziger Samen bleibt.",
              "Hinter dir bricht der Steg.", "", "Am Horizont liegt fruchtbares Land."}},
-        {"assets/village_awakening.png","ERWACHEN IM MONDHAIN",
+        {"assets/village_awakening_","ERWACHEN IM MONDHAIN",
             {"Brummfels holt zum letzten Schritt aus.", "", "Ein Tropfen weckt dich.",
              "Die Luft riecht nach Regen.", "Du kennst diesen Wald nicht."}},
-        {"assets/village_pardon.png","DIE GNADE DES MARSCHALLS",
+        {"assets/village_pardon_","DIE GNADE DES MARSCHALLS",
             {"Die Halle schweigt.", "Der Marschall hebt die Klinge.",
              "", "Das Schwert sinkt.", "Geh. Lass wieder etwas wachsen."}}
     };
     const auto& film=films[static_cast<int>(skeleton.ending())-1];
-    if (!story) story.reset(FigureAnimations::load(renderer,film.sheet));
     SDL_SetRenderDrawColor(renderer,10,10,26,255);
     SDL_RenderClear(renderer);
 
-    // Every camera move is part of the MCP footage. Preserve its framing at any aspect ratio.
+    // Each 4x5 page fits a 2048px texture. Keep only the current page and its successor.
+    constexpr int width=480, height=240, columns=4, perPage=columns*5;
     const int frame=std::min(storyFrames-1,static_cast<int>(endingTime/frameSeconds));
-    const float scale=std::min(w/160.f,h/90.f);
-    const float top=std::round((h-76*scale)*.5f);
-    const SDL_FRect image{std::round((w-160*scale)*.5f),top,160*scale,76*scale};
-    const SDL_FRect source{float(frame%10*160),float(frame/10*90+7),160,76};
+    const int page=frame/perPage, cell=frame%perPage;
+    const auto loadPage=[&](int index) {
+        const auto path=film.prefix+std::to_string(index)+".png";
+        return FigureAnimations::load(renderer,path.c_str());
+    };
+    if (page!=storyPage) {
+        if (page==storyPage+1 && nextStoryPage) story=std::move(nextStoryPage);
+        else {
+            nextStoryPage.reset();
+            story.reset(loadPage(page));
+        }
+        storyPage=page;
+    }
+    if (cell==perPage-5 && !nextStoryPage && (page+1)*perPage<storyFrames)
+        nextStoryPage.reset(loadPage(page+1));
+
+    const float scale=std::min(w/480.f,h/270.f);
+    const float top=std::round((h-height*scale)*.5f);
+    const SDL_FRect image{std::round((w-width*scale)*.5f),top,width*scale,height*scale};
+    const SDL_FRect source{float(cell%columns*width),float(cell/columns*height),width,height};
     if (story) SDL_RenderTexture(renderer,story.get(),&source,&image);
 
     const auto label=[&](const char* line,float y,SDL_Color color,int font) {
@@ -176,7 +192,7 @@ void TileScene::renderEnding(int w,int h) {
         text.drawText(std::round((w-text.measureTextWidth(line))*.5f),
                       std::round(y-text.lineHeight()*.5f),line,false);
     };
-    const int font=std::clamp(int(scale*.6f),1,4);
+    const int font=std::clamp(int(scale*1.8f),1,4);
     if (endingTime<storyDuration) {
         const int shot=frame/framesPerShot;
         if (shot==0) label(film.title,top*.5f,gold,font);

@@ -120,13 +120,19 @@ def village():
     pins = atlas("tactical_pins", (84, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
     for story in ("escape", "awakening", "pardon"):
-        sheet = atlas("village_" + story, (1600, 1800))
-        frames = [extract(sheet, i % 10 * 160, i // 10 * 90 + 7, 160, 76) for i in range(200)]
-        check_distinct(f"opening frames of each shot in {story}", frames[::40])
-        if any(b"".join(rows)[3::4].count(255) != 160 * 76 for rows in frames):
-            raise ValueError(f"Uncovered pixels in {story}")
-        for a, b in zip(frames, frames[1:]):
-            check_distinct(f"consecutive frames in ending {story}", [a, b])
+        previous, openings = None, []
+        for page in range(10):
+            sheet = atlas(f"village_{story}_{page}", (1920, 1200))
+            for cell in range(20):
+                frame = extract(sheet, cell % 4 * 480, cell // 4 * 240, 480, 240)
+                if cell == 0 and page % 2 == 0:
+                    openings.append(frame)
+                if b"".join(frame)[3::4].count(255) != 480 * 240:
+                    raise ValueError(f"Uncovered pixels in {story} page {page} cell {cell}")
+                if previous == frame:
+                    raise ValueError(f"Repeated frame in {story} page {page} cell {cell}")
+                previous = frame
+        check_distinct(f"opening frames of each shot in {story}", openings)
     buildings = atlas("village_motion", (1920, 1664))
     offsets = (0, 60, 108, 156, 192)
     for kind, (w, h) in enumerate(((58, 52), (46, 38), (46, 36), (36, 46))):

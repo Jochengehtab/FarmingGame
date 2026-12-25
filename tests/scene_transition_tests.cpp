@@ -76,25 +76,26 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
             "DEFENCE1 1 88 0 "+std::to_string(outcome)+(outcome==1?" 4 0 ":" 0 20 ")+"0 2048");
         std::ofstream(save)<<ended;
         scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
-        const char* sheets[]{"assets/village_escape.png","assets/village_awakening.png","assets/village_pardon.png"};
-        auto* film=IMG_Load(getAssetPath(sheets[outcome-1]).c_str());
-        require(film,"Load reference footage for this outcome");
-        for (int shot=0;shot<5;++shot) {
-            scenes.update(shot==0 ? .82 : 3.2);
+        const char* titles[]{"escape","awakening","pardon"};
+        for (int page=0;page<10;++page) {
+            const auto path=std::string("assets/village_")+titles[outcome-1]+"_"+std::to_string(page)+".png";
+            auto* film=IMG_Load(getAssetPath(path).c_str());
+            require(film,"Load reference footage for this outcome");
+            scenes.update(page==0 ? .82 : 1.6);
             scenes.render(60);
             auto* screen=SDL_RenderReadPixels(renderer,nullptr);
             require(screen,"Capture a shot of the defeat story");
-            // Frame 10 in each shot, letterboxed at 4x on the 640x480 test screen.
-            for (int y=0;y<76;y+=7) for (int x=0;x<160;x+=9) {
+            // Frame 10 on each page. The 480x240 picture occupies 640x320 at y=80.
+            for (int y=0;y<80;y+=5) for (int x=0;x<160;x+=7) {
                 Uint8 r,g,b,a,rr,gg,bb,aa;
-                require(SDL_ReadSurfacePixel(film,x,(shot*4+1)*90+7+y,&rr,&gg,&bb,&aa) &&
-                        SDL_ReadSurfacePixel(screen,4*x+2,88+4*y+2,&r,&g,&b,&a) &&
+                require(SDL_ReadSurfacePixel(film,960+3*x+1,480+3*y+1,&rr,&gg,&bb,&aa) &&
+                        SDL_ReadSurfacePixel(screen,4*x+1,80+4*y+1,&r,&g,&b,&a) &&
                         r==rr && g==gg && b==bb,"Match the shot, timing and camera framing");
             }
             SDL_DestroySurface(screen);
+            SDL_DestroySurface(film);
         }
-        SDL_DestroySurface(film);
-        if (outcome==1) scenes.update(2.4);
+        if (outcome==1) scenes.update(.8);
         else click(scenes,590,440);
         require(scenes.handlesEscape() && read(save)==ended,"Finishing or skipping cannot restart the region");
         scenes.render(60);

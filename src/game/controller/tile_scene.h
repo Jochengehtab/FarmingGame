@@ -91,6 +91,8 @@ private:
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pins{
         FigureAnimations::load(renderer,"assets/tactical_pins.png"),SDL_DestroyTexture};
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> story{nullptr,SDL_DestroyTexture};
+    decltype(story) nextStoryPage{nullptr,SDL_DestroyTexture};
+    int storyPage=-1;
     void drawTradePaths();
     void drawTrade(int index, bool stall);
     void followTrader(int index);

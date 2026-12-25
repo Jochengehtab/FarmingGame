@@ -188,6 +188,10 @@ endif()
 # Define the source assets directory
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
 file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png")
+file(GLOB ENDING_ASSETS CONFIGURE_DEPENDS
+        "${ASSETS_DIR}/village_escape_*.png"
+        "${ASSETS_DIR}/village_awakening_*.png"
+        "${ASSETS_DIR}/village_pardon_*.png")
 set(GAME_ASSETS
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/roster_petals.png"
@@ -196,9 +200,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/tactical_pins.png"
-        "${ASSETS_DIR}/village_escape.png"
-        "${ASSETS_DIR}/village_awakening.png"
-        "${ASSETS_DIR}/village_pardon.png"
+        ${ENDING_ASSETS}
         "${ASSETS_DIR}/village_trade_1.png"
         "${ASSETS_DIR}/village_trade_2.png"
         "${ASSETS_DIR}/village_trade_3.png"
