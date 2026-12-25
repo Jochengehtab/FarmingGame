@@ -1,0 +1,220 @@
+#include <SDL3/SDL.h>
+#include "game/controller/start_menu.h"
+#include "engine/input/camera_pan.h"
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <set>
+
+uint32_t g_tilesRendered=0, g_glyphRectsDrawn=0;
+
+namespace {
+void require(bool ok,const char* why) {
+    if (!ok) {
+        std::fprintf(stderr,"%s (%s)\n",why,SDL_GetError());
+        std::exit(1);
+    }
+}
+
+struct Screen {
+    SDL_Surface* image;
+    SDL_Renderer* renderer;
+    Screen(int width,int height) : image(SDL_CreateSurface(width,height,SDL_PIXELFORMAT_RGBA32)),
+        renderer(SDL_CreateSoftwareRenderer(image)) { require(renderer,"Create a software renderer"); }
+    ~Screen() { SDL_DestroyRenderer(renderer); SDL_DestroySurface(image); }
+    unsigned sample() {
+        SDL_RenderPresent(renderer);
+        unsigned value=0;
+        for (int y=0;y<image->h;y+=5) {
+            const auto* row=reinterpret_cast<const Uint8*>(image->pixels)+image->pitch*y;
+            for (int x=0;x<image->w;x+=5)
+                for (int c=0;c<3;++c) value=value*31+row[4*x+c];
+        }
+        return value;
+    }
+};
+
+void key(Scene& menu,SDL_Scancode code) {
+    SDL_Event e{};
+    e.type=SDL_EVENT_KEY_DOWN;
+    e.key.scancode=code;
+    menu.handleEvent(e);
+}
+
+void click(Scene& menu,float x,float y,bool touch=false) {
+    SDL_Event e{};
+    if (touch) {
+        e.type=SDL_EVENT_FINGER_DOWN;
+        e.tfinger.x=x/960; e.tfinger.y=y/540;
+    } else {
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=x; e.button.y=y;
+    }
+    menu.handleEvent(e);
+    e.type=touch?SDL_EVENT_FINGER_UP:SDL_EVENT_MOUSE_BUTTON_UP;
+    menu.handleEvent(e);
+}
+
+void checkMenu(Screen& screen,const std::filesystem::path& dir) {
+    SceneManager sm;
+    sm.villageDirectory=dir;
+    StartMenu menu(screen.renderer,sm);
+    const auto draw=[&] { menu.render(60); return screen.sample(); };
+    require(!menu.handlesEscape(),"Home lets the application handle quit");
+    const auto home=draw();
+    menu.update(.8);
+    require(home!=draw(),"Windmill animates on the home screen");
+    click(menu,480,418,true);
+    require(menu.handlesEscape() && draw()!=home,"Touch opens settings");
+    key(menu,SDL_SCANCODE_RIGHT);
+    require(sm.settings.quality==GameSettings::Economy,"Economy graphics preset");
+    click(menu,608,112);
+    click(menu,312,210);
+    click(menu,480,210);
+    click(menu,648,210);
+    click(menu,291,314);
+    key(menu,SDL_SCANCODE_K);
+    require(sm.settings.camera[0]==SDL_SCANCODE_W,"Village keys cannot conflict with the camera");
+    key(menu,SDL_SCANCODE_I);
+    click(menu,608,456);
+    require(!menu.handlesEscape(),"Done returns home");
+    GameSettings saved;
+    require(saved.load(dir) && saved.fps==120 && saved.quality==GameSettings::Economy &&
+        saved.volume==std::array{90,70,90} && saved.camera[0]==SDL_SCANCODE_I,"Restore graphics, volume and custom keys");
+    const auto economy=draw();
+    menu.update(.8);
+    require(economy==draw(),"Low graphics keeps a static backdrop");
+    CameraPan pan;
+    Camera camera;
+    SDL_Event e{};
+    e.type=SDL_EVENT_KEY_DOWN;
+    e.key.scancode=SDL_SCANCODE_W;
+    pan.handleEvent(e,saved.camera);
+    require(!pan.update(camera,.05),"W has been released by the binding");
+    e.key.scancode=SDL_SCANCODE_I;
+    pan.handleEvent(e,saved.camera);
+    require(pan.update(camera,.05) && camera.offsetY>0,"Remapped camera scrolls");
+    require(saved.bind(1,SDL_SCANCODE_I) && saved.camera[0]==SDL_SCANCODE_A,"Duplicate keys are swapped");
+    std::ofstream(dir/"settings.txt")<<"SETTINGS1 1 60 70 50 30 4 4 7 8";
+    require(!saved.load(dir) && saved.camera[1]==SDL_SCANCODE_I,"Corrupt key bindings leave settings untouched");
+    require(sm.settings.save(dir),"Overwrite an old settings file");
+    click(menu,480,230);
+    const auto single=draw();
+    require(menu.handlesEscape() && single!=economy,"Singleplayer opens the map");
+    click(menu,480,270);
+    menu.update(.02);
+    draw();
+    key(menu,SDL_SCANCODE_K);
+    draw();
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape(),"Escape goes from roster to village to map to menu");
+    click(menu,480,346);
+    draw();
+    require(std::filesystem::is_directory(dir/"story"),"Story preview uses its own profile");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    std::set<unsigned> worlds;
+    const char* demos[]{"demo-mira","demo-finn","demo-noa"};
+    for (int i=0;i<3;++i) {
+        click(menu,480,288);
+        draw();
+        click(menu,480,136.f+48*i);
+        worlds.insert(draw());
+        require(std::filesystem::is_directory(dir/demos[i]),"Each test world owns its saves");
+        key(menu,SDL_SCANCODE_ESCAPE);
+    }
+    require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
+}
+
+struct Orders final : Scene {
+    int clicks=0,commands=0;
+    void handleEvent(SDL_Event& event) override {
+        if (event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.x>158 && event.button.x<162 &&
+            event.button.y>88 && event.button.y<92) ++clicks;
+        if (event.type==SDL_EVENT_KEY_DOWN) {
+            require(event.key.scancode==SDL_SCANCODE_G,"Only shared game actions reach the host");
+            ++commands;
+        }
+    }
+    void update(double) override {}
+    void render(double) override {}
+};
+
+void checkLan() {
+    Screen host(320,180),guest(480,360);
+    SceneManager game;
+    auto orders=std::make_unique<Orders>();
+    const auto* received=orders.get();
+    game.setScene(std::move(orders));
+    LanSession server;
+    require(server.host(0),"Bind a dynamic test port");
+    auto peer=std::make_unique<LanSession>();
+    require(!peer->join("127.0.0.1:65536") && !peer->join("not-an-address") &&
+        !peer->join("127.0.0.1:0"),"Invalid endpoints are rejected");
+    const auto target=server.address();
+    require(peer->join("127.0.0.1"+target.substr(target.find(':'))),"Start a loopback connection");
+    const auto wait=[&](auto condition,const char* why) {
+        const auto start=SDL_GetTicks();
+        while (!condition() && SDL_GetTicks()-start<5000) {
+            server.poll(&game,320,180);
+            if (peer) {
+                peer->poll(nullptr,480,360);
+                if (peer->state()==LanSession::Playing) {
+                    server.publish(host.renderer);
+                    peer->display(guest.renderer,480,360);
+                    SDL_RenderPresent(guest.renderer);
+                }
+            }
+            SDL_Delay(1);
+        }
+        require(condition(),why);
+    };
+    wait([&]{return server.state()==LanSession::Request;},"Host is asked before entering");
+    require(peer->state()==LanSession::Waiting,"Joining needs consent");
+    SDL_SetRenderDrawColor(host.renderer,230,0,45,255);
+    SDL_RenderClear(host.renderer);
+    server.approve();
+    const auto red=[&] {
+        Uint8 r=0,g,b,a;
+        SDL_ReadSurfacePixel(guest.image,240,180,&r,&g,&b,&a);
+        return r;
+    };
+    wait([&]{return red()>220;},"First frame reaches a differently sized guest");
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.x=240; e.button.y=180;
+    peer->control(e,480,360);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    peer->control(e,480,360);
+    e.type=SDL_EVENT_KEY_DOWN;
+    e.key.scancode=SDL_SCANCODE_F11;
+    peer->control(e,480,360);
+    e.key.scancode=SDL_SCANCODE_G;
+    peer->control(e,480,360);
+    wait([&]{return received->clicks==1 && received->commands==1;},"Map a guest click and the village hotkey");
+    SDL_SetRenderDrawColor(host.renderer,32,220,63,255);
+    SDL_FRect patch{157,87,6,6};
+    SDL_RenderFillRect(host.renderer,&patch);
+    wait([&]{return red()<60;},"Changed spans reach the guest");
+    peer.reset();
+    wait([&]{return server.state()==LanSession::Failed;},"Host detects guest disconnect");
+}
+}
+
+int main() {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
+    require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
+    const auto dir=std::filesystem::temp_directory_path()/("morgenhain-menu-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(dir),"Isolate all test profiles");
+    {
+        Screen screen(960,540);
+        checkMenu(screen,dir);
+        checkLan();
+    }
+    std::filesystem::remove_all(dir);
+    SDL_Quit();
+    std::puts("Menu, profiles, key bindings, graphics and LAN controls passed.");
+}

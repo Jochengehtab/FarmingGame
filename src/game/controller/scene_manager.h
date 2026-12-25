@@ -3,11 +3,15 @@
 #include <memory>
 #include "scene.h"
 #include "game/model/exploration.h"
+#include "game/model/game_settings.h"
 
 class SceneManager {
 public:
     // Only the interactive application opts into persistent villages.
     std::filesystem::path villageDirectory;
+    GameSettings settings;
+    unsigned worldSeed=123545;
+    bool menuEnabled=false, menuRequested=false;
 
     void setScene(std::unique_ptr<Scene> newScene) {
         previousScene.reset();

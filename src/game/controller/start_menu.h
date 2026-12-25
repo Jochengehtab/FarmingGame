@@ -1,0 +1,39 @@
+#pragma once
+#include "scene_manager.h"
+#include "lan_session.h"
+#include <vector>
+
+class StartMenu final : public Scene {
+public:
+    StartMenu(SDL_Renderer*,SceneManager&);
+    ~StartMenu() override;
+    bool handlesEscape() const override;
+    void handleEvent(SDL_Event&) override;
+    void update(double dt) override;
+    void render(double fps) override;
+private:
+    enum Page { Home, Multiplayer, Settings, Direct, Lobby };
+    enum Action { Solo, Multi, Story, Options, Demo1, Demo2, Demo3, Host, Join, Address, Connect,
+                  Accept, Back, Graphics, Rate, Master, Music, Effects, Up, Left, Down, Right, Reset };
+    struct Item {
+        Action action;
+        SDL_FRect bounds;
+        std::string label;
+    };
+    SDL_Renderer* renderer;
+    SceneManager& owner;
+    std::unique_ptr<SceneManager> game;
+    std::unique_ptr<LanSession> lan;
+    using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
+    Texture art,logo,landscape,blur;
+    Page page=Home;
+    int focus=0, binding=-1, lastFrame=-1;
+    double clock=0;
+    std::string status, address;
+    void change(Page next);
+    void leave();
+    void start(const char* profile,unsigned seed);
+    std::vector<Item> items() const;
+    void activate(Action action, int step=1);
+    void backdrop(int w,int h);
+};

@@ -1,12 +1,14 @@
 #pragma once
 
+#include <array>
 #include <algorithm>
 #include <cmath>
 #include "engine/view/camera.h"
 
 class CameraPan {
 public:
-    void handleEvent(const SDL_Event& event) {
+    void handleEvent(const SDL_Event& event, const std::array<SDL_Scancode,4>& keys=
+                     {SDL_SCANCODE_W,SDL_SCANCODE_A,SDL_SCANCODE_S,SDL_SCANCODE_D}) {
         if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
             up=left=down=right=false;
             return;
@@ -14,13 +16,10 @@ public:
         if (event.type!=SDL_EVENT_KEY_DOWN && event.type!=SDL_EVENT_KEY_UP) return;
         const bool held=event.type==SDL_EVENT_KEY_DOWN;
         if (held && event.key.repeat) return;
-        switch (event.key.scancode) {
-            case SDL_SCANCODE_W: up=held; break;
-            case SDL_SCANCODE_A: left=held; break;
-            case SDL_SCANCODE_S: down=held; break;
-            case SDL_SCANCODE_D: right=held; break;
-            default: break;
-        }
+        if (event.key.scancode==keys[0]) up=held;
+        if (event.key.scancode==keys[1]) left=held;
+        if (event.key.scancode==keys[2]) down=held;
+        if (event.key.scancode==keys[3]) right=held;
     }
 
     bool update(Camera& camera, double dt) const {

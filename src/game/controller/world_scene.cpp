@@ -22,6 +22,7 @@ std::unique_ptr<Scene> makeWorldScene(SDL_Renderer* renderer, SceneManager& scen
 WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     : renderer(r),
       sceneManager(sm),
+      worldModel(sm.worldSeed),
       worldView(renderer, worldModel),
       dummyEvent(),
       mouse(camera),
@@ -60,6 +61,7 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     ui.addButton("TUTORIAL", [this] {
         tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera);
     });
+    if (sm.menuEnabled) ui.addButton("MENUE",[this] { sceneManager.menuRequested=true; });
 }
 
 WorldScene::~WorldScene() = default;
@@ -148,7 +150,8 @@ void WorldScene::update(double dt) {
         return;
     }
     keyboard.update();
-    worldView.update(dt);
+    if (sceneManager.settings.quality!=GameSettings::Economy)
+        worldView.update(sceneManager.settings.quality==GameSettings::Balanced ? dt*.5 : dt);
 }
 
 SDL_FPoint WorldScene::captureFrame(double progress, double dt) {
