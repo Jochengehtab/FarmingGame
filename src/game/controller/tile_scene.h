@@ -47,6 +47,8 @@ private:
     friend class Tutorial;
     void updateVillage(double dt);
     void renderVillage(int winW, int winH);
+    void drawVillageWorld(int width, int height);
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> villagePixels{nullptr,SDL_DestroyTexture};
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
     std::unique_ptr<Player> player;

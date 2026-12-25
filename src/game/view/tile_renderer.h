@@ -11,6 +11,7 @@
 #include "game/view/terrain_art.h"
 #include "game/view/mountain_range.h"
 #include "game/model/tile_model.h"
+#include "game/model/game_settings.h"
 extern uint32_t g_tilesRendered;
 class TileRenderer {
 public:
@@ -50,8 +51,8 @@ public:
         for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
     }
 
-    void setEconomyMode(bool enabled) { economyMode=enabled; }
-    void update(double dt) { if (!economyMode) waterTime += std::max(0.0, dt); }
+    void setQuality(GameSettings::Quality value) { quality=value; }
+    void update(double dt) { if (quality!=GameSettings::Economy) waterTime += std::max(0.0, dt); }
 
     void reserveGround(SDL_FRect area) {
         clearings.push_back(area);
@@ -68,7 +69,7 @@ public:
     void render(float zoom, float ox, float oy, int width, int height);
 
 private:
-    bool economyMode=false;
+    GameSettings::Quality quality=GameSettings::High;
     MountainRange mountains;
     double waterTime = 0.0;
     std::array<SDL_Texture*, 3> waterTextures{};
