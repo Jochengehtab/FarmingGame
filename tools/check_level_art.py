@@ -78,7 +78,7 @@ def roster(sheet):
     side, above = (0, 0) if sheet in FIXED else (SIDE, ABOVE)
     width = max((c.x//c.w+1)*(c.w+2*side) for c in layout) if side else base[0]
     height = base[1]+above*len({c.y for c in layout})
-    levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in (2, 3)]
+    levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in (1, 2, 3)]
     previous, row = None, -1
     for c in layout:
         if c.y != previous:
@@ -114,22 +114,22 @@ def bee_shots():
 
 
 def village():
-    buildings = atlas("village_levels", (256, 224))
-    base = atlas("camp_buildings")
+    buildings = atlas("village_motion", (1024, 672))
     for kind, (w, h) in enumerate(((58, 52), (46, 38), (46, 36), (36, 46))):
         for enemy in (0, 1):
-            views = [extract(base, 64*kind, 56*enemy, w, h)]
-            for rank in (0, 1):
-                x, y = 64*kind, 56*(2*rank+enemy)
-                view = extract(buildings, x, y, w, h)
-                tile = extract(buildings, x, y, 64, 56)
-                if any(any(line[(w if j<h else 0)*4+3::4]) for j, line in enumerate(tile)):
-                    raise ValueError(f"Building outside renderer bounds at {x},{y}")
-                views.append(view)
+            views = []
+            for rank in range(3):
+                for frame in range(8):
+                    x = 256*(frame%4) + 64*kind
+                    y = 336*(frame//4) + 56*(2*rank+enemy)
+                    tile = extract(buildings, x, y, 64, 56)
+                    if any(any(line[(w if j<h else 0)*4+3::4]) for j, line in enumerate(tile)):
+                        raise ValueError(f"Building outside renderer bounds at {x},{y}")
+                    views.append(extract(buildings, x, y, w, h))
             check_distinct(f"building {kind} side {enemy}", views)
     for name, size, columns, count in (("village_trade", (384, 108), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
-        images = [atlas(name+suffix, size) for suffix in ("", "_2", "_3")]
+        images = [atlas(name+suffix, size) for suffix in ("_1", "_2", "_3")]
         for i in range(count):
             check_distinct(f"{name} frame {i}",
                            [extract(image, i%columns*32, i//columns*32, 32, 32) for image in images])

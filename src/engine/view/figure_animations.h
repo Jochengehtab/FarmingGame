@@ -22,9 +22,8 @@ inline SDL_Texture* load(SDL_Renderer* renderer, const char* name) {
 }
 
 inline SDL_Texture* loadLevel(SDL_Renderer* renderer, const char* path, int level) {
-    if (level!=2 && level!=3) return load(renderer,path);
     std::string file=path;
-    file.insert(file.size()-4,level==2?"_2":"_3");
+    file.insert(file.size()-4,"_"+std::to_string(level));
     return load(renderer,file.c_str());
 }
 
@@ -85,7 +84,7 @@ public:
             texture.reset(loadLevel(renderer,sheet.path,level));
             current=level;
             if (!texture && level!=1) {
-                texture.reset(load(renderer,sheet.path));
+                texture.reset(loadLevel(renderer,sheet.path,1));
                 current=1;
             }
         }
@@ -93,13 +92,11 @@ public:
         const auto& clip = sheet.clips.at(pose.index);
         // The MCP exports preserve the column count and frame times.
         // The extra canvas belongs above and to either side of the original cel.
-        const int side=current==1?0:6, above=current==1?0:8;
+        constexpr int side=6, above=8;
         int top=clip.top;
-        if (above) {
-            for (int i=0;i<pose.index;++i) {
-                const auto& prev=sheet.clips[i];
-                top+=above*((static_cast<int>(prev.ends.size())+prev.columns-1)/prev.columns);
-            }
+        for (int i=0;i<pose.index;++i) {
+            const auto& prev=sheet.clips[i];
+            top+=above*((static_cast<int>(prev.ends.size())+prev.columns-1)/prev.columns);
         }
         drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width+2*side,clip.height+above,
                  {static_cast<float>(clip.pivotX+side),static_cast<float>(clip.pivotY+above)},

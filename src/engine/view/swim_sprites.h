@@ -7,7 +7,7 @@
 namespace SwimSprites {
 
 inline SDL_Texture* load(SDL_Renderer* renderer) {
-    const auto path = getAssetPath("assets/roster_swim.png");
+    const auto path = getAssetPath("assets/roster_swim_1.png");
     auto* texture = IMG_LoadTexture(renderer, path.c_str());
     if (texture) SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
     else SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());

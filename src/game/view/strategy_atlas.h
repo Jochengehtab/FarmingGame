@@ -67,7 +67,6 @@ private:
     double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
     SDL_Texture* buildingTexture = nullptr;
-    SDL_Texture* upgradedBuildings = nullptr;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;
