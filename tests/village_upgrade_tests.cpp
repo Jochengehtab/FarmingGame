@@ -59,11 +59,14 @@ void checkVillageUpgrades() {
         check(home.supplies.upgradeMarket(),"Reach the next trading route");
         home.supplies.update(100,home.bases,home.battle);
     }
-    const std::array<IsoBases::Placement,2> buildings{{{C::Tower,{},false},{C::Mine,{},false}}};
+    const std::array<IsoBases::Placement,4> buildings{{
+        {C::Tower,{},false},{C::Mine,{},false},{C::Wall,{64,32},false},{C::Wall,{96,48},false}}};
     for (const auto& building : buildings) {
-        check(home.supplies.construct(building.kind,180),"Construct a second tower and mine");
+        check(home.supplies.construct(building.kind,180),"Construct a second tower, mine and independent wall segments");
         levels.addSite(building);
     }
+    check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
+          home.battle.wall(1).health==10,"Trade discount and initial wall strength");
     check(!levels.buy({U::Village,5}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {
@@ -121,6 +124,9 @@ void checkVillageUpgrades() {
             const int balance=economy.ore(0);
             check(!levels.buy(target) && !levels.price(target) && economy.ore(0)==balance,
                   "No building exceeds twenty or charges again");
+            if (tab==U::Village && i==6)
+                check(home.battle.wall(0).health==86 && home.battle.wall(1).health==18,
+                      "Upgrading one wall to level twenty does not affect its neighbour");
             if (tab==U::Village && i==0) {
                 levels.updateRivals(35);
                 for (const auto& foe : home.battle.fighters())

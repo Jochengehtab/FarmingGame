@@ -35,8 +35,13 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     if (gap(foot,kind==C::Mine?barracks[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
     if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return "TROCKENEN BODEN WAEHLEN";
     for (const auto& building : village.buildings) {
+        if (kind==C::Wall && building.kind==C::Wall) {
+            if (gap(building.foot,foot)<1) return "MAUER STEHT HIER";
+            continue;
+        }
         if (building.enemy && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
-        if (std::abs(building.foot.x-foot.x)<80 && std::abs(building.foot.y-foot.y)<74)
+        const bool wall=building.kind==C::Wall || kind==C::Wall;
+        if (std::abs(building.foot.x-foot.x)<(wall?60:80) && std::abs(building.foot.y-foot.y)<(wall?44:74))
             return "GEBAEUDE IM WEG";
     }
     for (const auto& road : roads)
@@ -50,8 +55,8 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     return {};
 }
 
-void TileScene::saveVillage() const {
-    if (villageSave.empty()) return;
+bool TileScene::saveVillage() const {
+    if (villageSave.empty()) return sceneManager.villageDirectory.empty();
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
@@ -63,10 +68,12 @@ void TileScene::saveVillage() const {
     }
     upgrades.write(out);
     supplies.economy().writeHome(out);
+    skeleton.writeBattle(out,*player,defenders);
     out.close();
     std::error_code error;
     if (out) std::filesystem::rename(temp,villageSave,error);
-    if (!out || error) SDL_Log("Could not save village economy");
+    if (!out || error) SDL_Log("Could not save village state");
+    return out && !error;
 }
 
 bool TileScene::restoreVillage() {
@@ -91,7 +98,7 @@ bool TileScene::restoreVillage() {
     std::vector<float> lengths;
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
-        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower) ||
+        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall) ||
             x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
         Proposal plan{};
         plan.site={static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false,0};
@@ -121,7 +128,7 @@ bool TileScene::restoreVillage() {
         line.clearGround(tileRenderer);
         rails.push_back(std::move(line));
     }
-    return true;
+    return !region.active || skeleton.readBattle(in,*player,tileModel,defenders);
 }
 
 std::string TileScene::buildNotice() const {
@@ -131,7 +138,8 @@ std::string TileScene::buildNotice() const {
     if (!proposal->problem.empty()) return proposal->problem;
     const auto p=proposal->site.foot;
     const auto occupied=[&](SDL_FPoint f) {
-        return std::abs(p.x-f.x)<54 && std::abs(p.y-f.y)<40;
+        const bool wall=proposal->site.kind==C::Wall;
+        return std::abs(p.x-f.x)<(wall?26:54) && std::abs(p.y-f.y)<(wall?18:40);
     };
     if (occupied(player->getFootPosition()) || occupied(heroSpawn)) return "HELDENPLATZ FREIHALTEN";
     for (std::size_t i=0;i<defenders.size();++i)
@@ -143,7 +151,7 @@ std::string TileScene::buildNotice() const {
 }
 
 void TileScene::buildAtSurvey() {
-    if (!buildNotice().empty()) return;
+    if (!buildNotice().empty() || bases.buildings.size()-initialBuildings>=512) return;
     auto& plan=*proposal;
     const bool mine=plan.site.kind==C::Mine;
     const float length=plan.route.length;
@@ -165,8 +173,10 @@ void TileScene::buildAtSurvey() {
         rails.push_back(std::move(line));
         supplies.syncRails();
     }
+    const bool repeat=plan.site.kind==C::Wall;
     proposal.reset();
-    panel.close();
+    if (!repeat) panel.close();
+    else panel.touchPreview=false;
 }
 
 void TileScene::drawSurvey(const std::string& notice) {

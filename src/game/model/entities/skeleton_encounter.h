@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <iosfwd>
 #include <span>
 #include <vector>
 #include "engine/view/roster_timing.h"
@@ -41,9 +42,14 @@ public:
         double idleSeconds = -1;
         int level = 1;
 
+        bool raiding = false;
+        int siegeTarget = -1; // 0 is the home hall, positive indices are wall segments
+        SDL_FPoint marchPoint{};
+        float marchTime = 0;
         bool isBuilding() const { return buildingHalfWidth > 0; }
         bool isGolem() const { return look == TroopLook::Brummfels; }
         int maxHealth() const {
+            if (kind==StrategyCampaign::Wall) return 10+4*(level-1);
             constexpr std::array buildingHealth{10, 7, 6, 8};
             const int initial = isBuilding() ? buildingHealth[kind] : isGolem() ? 10 :
                                 kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
@@ -80,6 +86,20 @@ public:
         friendlyTowers.push_back({position,position,StrategyCampaign::Tower});
         friendlyTowers.back().base = 0;
     }
+    enum class Ending { None, Escape, Awakening, Pardon };
+    void defend(SDL_FPoint hall);
+    void addWall(SDL_FPoint foot);
+    void setWallLevel(int index,int next);
+    const Fighter& wall(int index) const { return walls.at(index); }
+    const Fighter& hall() const { return stronghold; }
+    void setHallLevel(int next);
+    int approaching() const;
+    float nextRaid() const { return waveClock; }
+    int raiders() const;
+    Ending ending() const { return outcome; }
+    float downTime() const { return knockedOut; }
+    void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
+    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
     void revive(std::size_t fighterIndex);
     void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
     void setFighterLevel(std::size_t index, int next);
@@ -146,6 +166,14 @@ private:
     SDL_FPoint playerSpawn{};
     std::vector<Fighter> enemies;
     std::vector<Fighter> friendlyTowers;
+    std::vector<Fighter> walls;
+    Fighter stronghold{};
+    float waveClock=90, knockedOut=0;
+    int wave=0;
+    Ending outcome=Ending::None;
+    void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
+    bool siege(Fighter& enemy,TileModel& terrain,float elapsed);
+    SDL_FPoint marchWaypoint(Fighter& enemy,TileModel& terrain,SDL_FPoint goal);
     static constexpr float towerFlight = 0.3f;
     int playerHealth = playerMaxHealth, heroLevel = 1;
     float attackTime = 0, playerHitCooldown = 0;

@@ -13,7 +13,7 @@ struct Lesson {
 };
 
 constexpr Lesson lessons[]{
-    {"Deine Weltkarte", "Klicke auf ein Feld und dann auf GO INTO.",
+    {"Deine Weltkarte", "Ein Klick auf die Welt oeffnet die Gebietskarte.",
      "Wir besuchen ein Beispieldorf. Dein Spielstand bleibt erhalten."},
     {"Dein Zuhause", "Mit WASD bewegst du die Kamera. Das Mausrad zoomt.",
      "HEIMAT bringt dich jederzeit zum Rathaus."},
@@ -27,8 +27,8 @@ constexpr Lesson lessons[]{
      "Du bekommst auch Erz, wenn die Lore an einer Weiche wartet."},
     {"Verluste ersetzen", "In der KASERNE kannst du gefallene Truppen mit Erz ersetzen.",
      "AUSBAU: Gebaeude bis Stufe 20, Truppen und Haendler bis Stufe 3."},
-    {"Minen und Wachtuerme", "Waehle unter BAUEN eine Mine oder einen Turm. Suche einen freien Platz.",
-     "Schienen entstehen von selbst. Tuerme feuern automatisch."},
+    {"Minen und Wachtuerme", "Unter BAUEN findest du Minen, Tuerme und Mauern.",
+     "Mauern halten Feinde auf. Schuetze dein Rathaus!"},
     {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
      "Waehle unter HANDEL eine Route, um ihm zu folgen."},
     {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",
@@ -38,7 +38,7 @@ constexpr Lesson lessons[]{
     {"Brummfels", "BRUMMFELS zeigt dir den Steingolem. Achte auf seine Stampfer.",
      "Beide Anfuehrer bleiben nach ihrer Niederlage besiegt."},
     {"Du bist bereit", "FERTIG bringt dich zu deiner Weltkarte zurueck.",
-     "Waehle dort ein Feld und starte dein Dorf mit GO INTO."}
+     "Waehle ein Gebiet. HEIMAT zeigt dein Dorf, M die Lage."}
 };
 
 SDL_FRect around(SDL_FPoint p, float w, float h) {
@@ -398,7 +398,7 @@ void Tutorial::drawCard(const Layout& ui) {
         y+=9*s;
     }
     const char* labels[]{"ZURUECK",stop==Ready ? "VON VORN" : paused ? "AUTO" : "PAUSE",
-                         stop==Ready ? "FERTIG" : stop==Map ? "GO INTO" : "WEITER"};
+                         stop==Ready ? "FERTIG" : stop==Map ? "ZUM DORF" : "WEITER"};
     for (const auto action : {Back,Play,Next}) {
         const auto rect=ui.buttons[action];
         const bool disabled=stop==Map && action==Back;
