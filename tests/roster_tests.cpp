@@ -141,6 +141,27 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
             }
         }
     });
+    // Sample the middle of each 160 ms cel and then the beginning of the next cycle.
+    atlas.update(0.08f);
+    for (int level=1;level<=3;++level) {
+        UnitMotion art;
+        art.level=level;
+        Campaign::Entity building;
+        for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower}) {
+            building.kind=kind;
+            for (bool enemy : {false,true}) {
+                building.enemy=enemy;
+                const auto first=draw(renderer,atlas,building,art);
+                std::set<Image> frames;
+                for (int i=0;i<8;++i) {
+                    frames.insert(draw(renderer,atlas,building,art));
+                    atlas.update(0.16f);
+                }
+                require(frames.size()==8,"Every building animates at all levels");
+                require(draw(renderer,atlas,building,art)==first,"Buildings loop after 1.28 seconds");
+            }
+        }
+    }
 }
 
 static void checkArtwork(SDL_Renderer* renderer) {
@@ -372,11 +393,14 @@ static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
         return mask;
     };
     for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower,Campaign::Depot}) {
-        const auto mask=shadow(kind,false,1,160,100);
-        require(mask.contains({0,0}) && mask.size()>120,"The shadow meets the foundation");
-        require(mask==shadow(kind,true,1,423,260),"The same sunlight follows both factions through a camera pan");
-        const auto enlarged=shadow(kind,false,2,400,200);
-        require(enlarged.size()>3*mask.size() && enlarged.size()<5*mask.size(),"Shadow scales with the building");
+        // The two factions have different roofs and flags. Pan each silhouette independently.
+        for (bool enemy : {false,true}) {
+            const auto mask=shadow(kind,enemy,1,160,100);
+            require(mask.contains({0,0}) && mask.size()>120,"The shadow meets the foundation");
+            require(mask==shadow(kind,enemy,1,423,260),"The shadow follows the building through a camera pan");
+            const auto enlarged=shadow(kind,enemy,2,400,200);
+            require(enlarged.size()>3*mask.size() && enlarged.size()<5*mask.size(),"Shadow scales with the building");
+        }
     }
     const auto mine=shadow(Campaign::Mine,false,1,160,100);
     const auto tower=shadow(Campaign::Tower,false,1,160,100);

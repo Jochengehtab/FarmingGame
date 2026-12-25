@@ -96,10 +96,18 @@ void Atlas::drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoin
     const int frame = clip.frame(pose.phase);
     const bool mirror = (motion.heading.x<0) != (contact.x<0);
     const auto flip = mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-    const SDL_FPoint pivot{static_cast<float>(clip.pivotX),static_cast<float>(clip.pivotY)};
+    // At recoil the left column of the salvo cell belongs to the dragonfly's
+    // wing. The three body sheets now include it, so keep it out of the shot.
+    const int inset=pose.index==RosterSprites::dragonflyShots+1 && frame>=43 && frame<=45 ? 1 : 0;
+    const SDL_FRect src{static_cast<float>(frame%clip.columns*clip.width+inset),
+                        static_cast<float>(clip.top+frame/clip.columns*clip.height),
+                        static_cast<float>(clip.width-inset),static_cast<float>(clip.height)};
+    const SDL_FPoint pivot{static_cast<float>(clip.pivotX-inset),static_cast<float>(clip.pivotY)};
     if (!motion.attackTarget || contact.x==0) {
-        FigureAnimations::drawCell(renderer,shots.get(),frame,clip.columns,clip.width,clip.height,pivot,
-                                    motion.attackTarget.value_or(anchor),scale,flip,{255,255,255,255},clip.top);
+        const auto point=motion.attackTarget.value_or(anchor);
+        const SDL_FRect dst{std::round(point.x-(mirror ? src.w-pivot.x : pivot.x)*scale),
+                            std::round(point.y-pivot.y*scale),src.w*scale,src.h*scale};
+        SDL_RenderTextureRotated(renderer,shots.get(),&src,&dst,0,nullptr,flip);
         return;
     }
 
@@ -115,11 +123,8 @@ void Atlas::drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoin
     const float angle = std::atan2(aim.y,aim.x)-std::atan2(art.y,art.x*stretch);
     const float travel = std::clamp((motion.phase-0.27f)/0.23f,0.0f,1.0f);
     const float correction = travel*(distance-std::hypot(art.x*stretch,art.y))/std::max(1.0f,distance);
-    const SDL_FRect src{static_cast<float>(frame%clip.columns*clip.width),
-                        static_cast<float>(clip.top+frame/clip.columns*clip.height),
-                        static_cast<float>(clip.width),static_cast<float>(clip.height)};
     const float x=pivot.x+origin.x;
-    const SDL_FPoint center{(mirror ? clip.width-x : x)*scale*stretch,(pivot.y+origin.y)*scale};
+    const SDL_FPoint center{(mirror ? src.w-x : x)*scale*stretch,(pivot.y+origin.y)*scale};
     const SDL_FRect dst{std::round(from.x+aim.x*correction-center.x),std::round(from.y+aim.y*correction-center.y),
                         src.w*scale*stretch,src.h*scale};
     SDL_RenderTextureRotated(renderer,shots.get(),&src,&dst,angle*180/SDL_PI_F,&center,flip);
@@ -172,12 +177,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
         scoutSide=FigureAnimations::load(renderer,"assets/scout_side_idle.png");
         scoutAttack=FigureAnimations::load(renderer,"assets/scout_combat.png");
     }
-    if (onlyKind <= StrategyCampaign::Tower) {
-        const auto path = getAssetPath("assets/camp_buildings.png");
-        buildingTexture = IMG_LoadTexture(renderer, path.c_str());
-        if (buildingTexture) SDL_SetTextureScaleMode(buildingTexture, SDL_SCALEMODE_NEAREST);
-        upgradedBuildings=FigureAnimations::load(renderer,"assets/village_levels.png");
-    }
+    if (onlyKind <= StrategyCampaign::Tower)
+        buildingTexture=FigureAnimations::load(renderer,"assets/village_motion.png");
     if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
         marshalCracks = loadCracks(renderer, "assets/marshal_cracks.png");
         marshalSwimCracks = loadCracks(renderer, "assets/marshal_swim_cracks.png");
@@ -199,7 +200,6 @@ Atlas::~Atlas() {
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
     if (healthBars) SDL_DestroyTexture(healthBars);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
-    if (upgradedBuildings) SDL_DestroyTexture(upgradedBuildings);
     if (marshalCracks) SDL_DestroyTexture(marshalCracks);
     if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
     if (marshalVines) SDL_DestroyTexture(marshalVines);
@@ -275,14 +275,8 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
 }
 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
-    if (upgradedBuildings && kind<=StrategyCampaign::Tower && (rank==2 || rank==3)) {
-        source=VillageLevelsArt::source(kind,enemy,rank);
-        return upgradedBuildings;
-    }
     if (buildingTexture && kind <= StrategyCampaign::Tower) {
-        const auto& sprite = design(kind, enemy);
-        source = {static_cast<float>(kind) * 64.0f, enemy ? 56.0f : 0.0f,
-                  sprite.width * 2.0f, sprite.height * 2.0f};
+        source=VillageLevelsArt::source(kind,enemy,rank,idleClock);
         return buildingTexture;
     }
     auto* texture = textures[enemy][kind];

@@ -35,7 +35,7 @@ static void checkWalkFrames(SDL_Renderer* renderer) {
             "Side unit gait advances one frame per four native pixels");
     require(std::abs(SpriteSequence::unitWalkAdvance({3.0f*pixelScale,3.0f*pixelScale})-1.0f/6.0f)<0.0001f,
             "Diagonal unit gait advances one frame per three horizontal pixels");
-    SDL_Surface* atlas = IMG_Load(getAssetPath("assets/roster_flower.png").c_str());
+    SDL_Surface* atlas = IMG_Load(getAssetPath("assets/roster_flower_1.png").c_str());
     constexpr int cell = SpriteSequence::cell;
     require(atlas != nullptr && atlas->w == cell * SpriteSequence::columns && atlas->h == cell * SpriteSequence::rowsPerUnit,
             "Hero atlas contains all walks, attacks and spin sequences");
@@ -227,7 +227,7 @@ static void checkHeadDetails() {
 }
 
 static void checkFlowerHero(SDL_Renderer* renderer) {
-    auto* land=FigureAnimations::load(renderer,"assets/roster_flower.png");
+    auto* land=FigureAnimations::load(renderer,"assets/roster_flower_1.png");
     auto* water=SwimSprites::load(renderer);
     require(land && water,"Load the plain flower hero on land and in water");
     FigureAnimations::Library gestures(renderer,true);
