@@ -21,18 +21,17 @@ std::uint64_t TileModel::terrainSeed() const {
 }
 
 SDL_FPoint TileModel::groundAtProjection(SDL_FPoint point) {
-    // Scan from the frontmost potential surface, matching the terrain draw order.
-    constexpr float maxElevation = 36.0f;
-    float previous = maxElevation;
-    for (float offset = maxElevation; offset >= 0.0f; offset -= 2.0f) {
-        const float projected = offset - getElevationAtWorld(point.x, point.y + offset);
-        if (projected <= 0.0f) {
-            const float span = previous - projected;
-            point.y += offset + (span > 0.0f ? -2.0f * projected / span : 0.0f);
-            break;
-        }
-        previous = projected;
+    // A terrace rises less than half a tile, so projected depth stays monotonic.
+    // Invert the same triangle surface used for movement and rendering.
+    float low = 0, high = maxElevation;
+    for (int i = 0; i < 16; ++i) {
+        const float offset = (low + high) * 0.5f;
+        const float height = getElevationAtWorld(point.x, point.y + offset);
+        if (height == offset) break;
+        if (height > offset) low = offset;
+        else high = offset;
     }
+    point.y += getElevationAtWorld(point.x, point.y + (low + high) * 0.5f);
     return point;
 }
 
@@ -44,19 +43,21 @@ TileModel::TerrainVertex TileModel::generateVertex(int x, int y) {
     const auto field = perlinNoise.normalizedOctave2D_01(
         (x - 0.5) * 0.038 + 137.2, (y - 0.5) * 0.038 - 83.4, 2, 0.28);
     const float trail = trailAtVertex(x, y);
-    const float transition = std::lerp(0.055f, 0.14f, trail);
-    float terrace = 3.0f;
-    for (const float level : {0.33f, 0.49f, 0.65f}) {
+    const float transition = std::lerp(0.038f, 0.15f, trail);
+    float terrace = lowland;
+    for (const float level : {0.32f, 0.44f, 0.56f, 0.68f}) {
         const float band = std::clamp((static_cast<float>(field) - level) / transition + 0.5f, 0.0f, 1.0f);
-        terrace += 11.0f * band * band * (3.0f - 2.0f * band);
+        terrace += terraceRise * band * band * (3.0f - 2.0f * band);
     }
     // A quadratic shore cap keeps the first dry row close to water level.
     // Its slope stays constant after four tiles to avoid a second cliff.
     const float shoreDistance = std::sqrt(static_cast<float>(distanceSquared));
     const float shore = shoreDistance <= 4 ? 1.1f * distanceSquared
-                                          : 17.6f + (shoreDistance - 4) * 9.2f;
+                                          : 17.6f + (shoreDistance - 4) * 11.0f;
     const float height = std::min(terrace, shore);
-    return {height, trail};
+    // The continuous riverbank is soil. Expose rock where a terrace actually emerges.
+    const float exposure = std::clamp((shore - terrace + 4.0f) / 8.0f, 0.22f, 1.0f);
+    return {height, trail, distanceSquared == shoreRadius * shoreRadius ? 1.0f : exposure};
 }
 
 int TileModel::shoreDistanceSquared(int x, int y) {

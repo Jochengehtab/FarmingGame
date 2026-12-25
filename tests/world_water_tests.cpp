@@ -241,13 +241,48 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(!coast.isWaterAt(TileModel::tileToWorld(64,64)) && coast.isWaterAt(TileModel::tileToWorld(64,65)),
           "The visual transition preserves the playable shoreline");
 
+    // The same land material must reveal relative height, even without trees
+    // and cliff textures in the distant view.
+    TileModel meadow({}, +[](int, int) { return Biome::GRASS; });
+    float valleyLight = 0, summitLight = 0;
+    bool front = false, side = false;
+    for (int y = 16; y < 112; ++y) {
+        for (int x = 16; x < 112; ++x) {
+            const auto v = TerrainArt::groundVertex(meadow, TILE_SIZE, {x,y});
+            front |= v.rock > 0.75f && v.side < 0.1f;
+            side |= v.rock > 0.75f && v.side > 0.9f;
+            if (v.rock > 0 || std::abs(v.light - 1) > 0.01f) continue;
+            const float light = 0.3f*v.color.r + 0.6f*v.color.g + 0.1f*v.color.b;
+            if (v.height == TileModel::lowland) valleyLight = light;
+            if (v.height == TileModel::maxElevation) summitLight = light;
+        }
+    }
+    check(valleyLight > 0 && summitLight > valleyLight + 0.2f, "High grass reads brighter than low grass at equal illumination");
+    check(front && side, "The terrain exposes both front and side faces");
+
     // A high-contrast material change lies exactly on a chunk boundary.
     TileModel split({}, +[](int x, int) { return x < 64 ? Biome::GRASS : Biome::SNOW; });
     TileRenderer field(renderer, split);
     field.reserveGround({-2000,0,4000,4000});
-    // This part of the seeded plateau is clear of steep slopes.
+    // Keep the original sloped crossing in the no-gaps check. Measure colour
+    // interpolation on a level stretch so relief cannot shadow just one sample.
     auto seam = TileModel::tileToWorld(63.5f,55.5f);
     seam.y -= split.getElevationAtVertex(64,56);
+    render(field, seam, 0.5f);
+    check(TerrainArt::groundVertex(split, TILE_SIZE, {64,56}).rock == 0,
+          "The snow line blends the ground across the sloped chunk seam");
+    int row = 24;
+    for (; row < 144; ++row) {
+        const float h = split.getElevationAtVertex(64,row);
+        bool flat = true;
+        for (int dy = -2; dy <= 2; ++dy)
+            for (int dx = -2; dx <= 2; ++dx)
+                flat &= split.getElevationAtVertex(64+dx,row+dy) == h;
+        if (flat) break;
+    }
+    check(row < 144, "The chunk seam includes a flat plateau");
+    seam = TileModel::tileToWorld(63.5f,row - 0.5f);
+    seam.y -= split.getElevationAtVertex(64,row);
     render(field, seam, 0.5f);
     const auto left = sample(cx-24,cy), middle = sample(cx,cy), right = sample(cx+24,cy);
     check(left.b+25 < middle.b && middle.b+25 < right.b, "Snow and grass share an intermediate tone at the seam");

@@ -196,6 +196,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_trade_1.png"
         "${ASSETS_DIR}/village_trade_2.png"
         "${ASSETS_DIR}/village_trade_3.png"
+        "${ASSETS_DIR}/terrain_ledge.png"
+        "${ASSETS_DIR}/terrain_frost.png"
         "${ASSETS_DIR}/village_motion.png"
         "${ASSETS_DIR}/village_posts.png"
         "${ASSETS_DIR}/health_bars.png"
@@ -278,7 +280,9 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     )
     target_link_libraries(roster_tests PRIVATE FarmingGameScenes)
     add_test(NAME roster COMMAND roster_tests)
-    foreach(target character_animation_tests scene_transition_tests roster_tests)
+    add_executable(world_water_tests tests/world_water_tests.cpp)
+    target_link_libraries(world_water_tests PRIVATE FarmingGameScenes)
+    foreach(target character_animation_tests scene_transition_tests roster_tests world_water_tests)
         if(TARGET FarmingGameAssets)
             add_dependencies(${target} FarmingGameAssets)
         else()
@@ -291,8 +295,6 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     endforeach()
     add_test(NAME scene_transition COMMAND scene_transition_tests)
 
-    add_executable(world_water_tests tests/world_water_tests.cpp)
-    target_link_libraries(world_water_tests PRIVATE FarmingGameScenes)
     add_test(NAME world_water COMMAND world_water_tests)
 
     add_executable(mountain_range_tests tests/mountain_range_tests.cpp)

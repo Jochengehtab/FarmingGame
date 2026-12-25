@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <array>
 #include <cmath>
 #include <map>
@@ -22,9 +23,14 @@ public:
                 style == Style::Shallow ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
         }
         foamTexture = WaterSurface::makeFoamTexture(renderer);
-        landTexture = TerrainArt::ground(renderer, false);
-        cliffTexture = TerrainArt::ground(renderer, true);
-        if (cliffTexture) SDL_SetTextureBlendMode(cliffTexture, SDL_BLENDMODE_BLEND);
+        landTexture = TerrainArt::ground(renderer);
+        cliffsArt = {IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge.png").c_str()),
+                     IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost.png").c_str())};
+        for (auto* texture : cliffsArt) {
+            if (!texture) continue;
+            SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+        }
         props = {TerrainArt::makeProp(renderer, TerrainArt::pine),
                  TerrainArt::makeProp(renderer, TerrainArt::pine, true),
                  TerrainArt::makeProp(renderer, TerrainArt::flowers),
@@ -38,7 +44,7 @@ public:
         for (auto* texture : waterTextures) if (texture) SDL_DestroyTexture(texture);
         if (foamTexture) SDL_DestroyTexture(foamTexture);
         if (landTexture) SDL_DestroyTexture(landTexture);
-        if (cliffTexture) SDL_DestroyTexture(cliffTexture);
+        for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
         for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
     }
 
@@ -65,7 +71,7 @@ private:
     SDL_Texture* foamTexture = nullptr;
     std::unordered_map<std::uint32_t, SDL_FPoint> riverVelocities;
     SDL_Texture* landTexture = nullptr;
-    SDL_Texture* cliffTexture = nullptr;
+    std::array<SDL_Texture*,2> cliffsArt{};
     std::array<TerrainArt::Prop,4> props{};
     std::vector<SDL_FRect> clearings;
     // Adjacent water tiles share both their projected corners and currents.
@@ -83,7 +89,7 @@ private:
                   int index, int stride);
     void drawWater(const WaterMesh& mesh, float zoom);
     struct Decoration { SDL_Texture* texture; SDL_FRect bounds; };
-    struct Cliff { SDL_Vertex vertices[4]; };
+    struct Cliff { SDL_Vertex vertices[4]; SDL_Texture* texture; };
     std::vector<Cliff> cliffs;
 
     struct GroundPatch {

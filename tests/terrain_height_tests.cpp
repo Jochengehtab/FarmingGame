@@ -14,7 +14,8 @@ static void checkHeight(bool condition, const char* message) {
 void checkTerrainHeights(SDL_Renderer* renderer) {
     TileModel world(Selection{}), repeated(Selection{});
     float minimum = TileModel::maxElevation, maximum = 0.0f;
-    bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false, sampledLedge = false, sampledPlateau = false;
+    bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false, sampledLedge = false;
+    std::array<bool, 5> plateaus{};
     for (int y = 0; y <= 96; y += 3) {
         for (int x = 0; x <= 96; x += 3) {
             const float h = world.getElevationAtVertex(x, y);
@@ -26,7 +27,17 @@ void checkTerrainHeights(SDL_Renderer* renderer) {
             const float stepY = std::abs(h - world.getElevationAtVertex(x, y + 1));
             checkHeight(stepX < 16 && stepY < 16, "Terrace edges retain valid isometric triangles");
             sampledLedge |= stepX > 7 || stepY > 7;
-            sampledPlateau |= h >= 14 && stepX < 0.001f && stepY < 0.001f;
+            if (stepX == 0 && stepY == 0) {
+                for (std::size_t i = 0; i < plateaus.size(); ++i)
+                    if (h == TileModel::lowland + i * TileModel::terraceRise) plateaus[i] = true;
+            }
+            // Screen-space clicks must still land on the rendered point on
+            // both sides of the diagonal, including terraces above the old cap.
+            for (float dx : {-0.33f, 0.33f}) {
+                const auto foot = TileModel::tileToWorld(x + dx, static_cast<float>(y));
+                const auto picked = world.groundAtProjection({foot.x, foot.y - world.getElevationAtWorld(foot.x, foot.y)});
+                checkHeight(std::abs(picked.y - foot.y) < 0.01f, "Projected orders and foundations follow the relief");
+            }
             if (TileModel::isWaterBiome(world.getBiome(x, y))) {
                 sampledWater = true;
                 checkHeight(h == 0 && world.getElevationAtVertex(x + 1, y) == 0
@@ -42,7 +53,8 @@ void checkTerrainHeights(SDL_Renderer* renderer) {
             }
         }
     }
-    checkHeight(sampledLedge && sampledPlateau, "Height map produces steep edges and level plateaus");
+    checkHeight(sampledLedge && std::all_of(plateaus.begin(), plateaus.end(), [](bool found){return found;}),
+                "The seeded map includes ledges and all five flat terraces");
     checkHeight(sampledWater && maximum - minimum > 12, "Visible relief exists alongside flat rivers and lakes");
     for (int y = 2; y < 64; y += 2) {
         const auto left = TileModel::tileToWorld(31.5f - 0.0001f, y + 0.25f);
