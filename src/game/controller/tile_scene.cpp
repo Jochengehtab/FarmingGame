@@ -598,6 +598,7 @@ void TileScene::update(const double dt) {
     saveClock+=dt;
     if (region.active && (saveClock>=30 || finished())) {
         saveClock=0;
+        pendingCheckpoint|=finished();
         saveVillage();
     }
     if (overview || finished()) return;

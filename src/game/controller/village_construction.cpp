@@ -1,5 +1,6 @@
 #include "tile_scene.h"
 #include <fstream>
+#include <chrono>
 
 namespace {
 using C=StrategyCampaign;
@@ -55,12 +56,23 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     return {};
 }
 
-bool TileScene::saveVillage() const {
+bool TileScene::saveVillage() {
     if (villageSave.empty()) return sceneManager.villageDirectory.empty();
+    if (pendingCheckpoint) {
+        // Keep the last playable autosave as well as the final state with its cutscene.
+        auto before=villageSave;
+        before+=".before-fall-"+std::to_string(std::chrono::system_clock::now().time_since_epoch().count())+".bak";
+        std::error_code ec;
+        if (std::filesystem::exists(villageSave,ec)) std::filesystem::copy_file(villageSave,before,ec);
+        if (ec) return false;
+        pendingCheckpoint=false;
+    }
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<"VILLAGE3 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings<<'\n';
+    out<<(region.active?"VILLAGE4 ":"VILLAGE3 ")<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
+    if (region.active) out<<' '<<(finished()?2:skeleton.raiders()?1:0);
+    out<<'\n';
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
         const auto& site=bases.buildings[i];
         const auto tile=TileModel::worldToTile(site.foot.x,site.foot.y);
@@ -68,6 +80,7 @@ bool TileScene::saveVillage() const {
     }
     upgrades.write(out);
     supplies.economy().writeHome(out);
+    if (region.active) supplies.economy().writeRivals(out);
     skeleton.writeBattle(out,*player,defenders);
     out.close();
     std::error_code error;
@@ -83,9 +96,12 @@ bool TileScene::restoreVillage() {
     std::string version;
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3") ||
+    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3" && version!="VILLAGE4") ||
         seed!=tileModel.terrainSeed() || count>512) return false;
 
+    int alert;
+    if (version=="VILLAGE4" && (!(in>>alert) || alert<0 || alert>2)) return false;
+    const bool legacyTracks=version=="VILLAGE1" || version=="VILLAGE2";
     // Validate the entire expansion before registering collisions, towers or income.
     auto village=bases;
     std::vector<const MineRoute*> tracks;
@@ -103,14 +119,14 @@ bool TileScene::restoreVillage() {
         Proposal plan{};
         plan.site={static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false,0};
         if (!planSite(plan,village,tracks).empty()) return false;
-        if (kind==C::Mine && version!="VILLAGE3") {
+        if (kind==C::Mine && legacyTracks) {
             auto& old=original.emplace_back(MineRoute::plan(tileModel,village,plan.site.foot,barracks[0],oldTracks,true,false));
             oldTracks.push_back(&old);
             lengths.push_back(old.length);
         }
         village.buildings.push_back(plan.site);
         if (kind==C::Mine) {
-            if (version=="VILLAGE3") lengths.push_back(plan.route.length);
+            if (!legacyTracks) lengths.push_back(plan.route.length);
             auto& line=extra.emplace_back();
             if (!line.build(renderer,tileModel,std::move(plan.route))) return false;
             tracks.push_back(&line.alignment());
@@ -121,10 +137,11 @@ bool TileScene::restoreVillage() {
         if (!supplies.readHome(in,lengths)) return false;
         for (const auto& site : added) upgrades.addSite(site);
     } else if (!upgrades.read(in,lengths,added)) return false;
+    if (version=="VILLAGE4" && (!region.active || !supplies.readRivals(in) || !(in>>std::ws).good())) return false;
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
-        if (version!="VILLAGE3") supplies.realign(rails.size(),line.alignment().length);
+        if (legacyTracks) supplies.realign(rails.size(),line.alignment().length);
         line.clearGround(tileRenderer);
         rails.push_back(std::move(line));
     }
@@ -133,6 +150,7 @@ bool TileScene::restoreVillage() {
 
 std::string TileScene::buildNotice() const {
     if (!panel.placement) return {};
+    if (bases.buildings.size()-initialBuildings>=512) return "BAUGRENZE ERREICHT";
     if (supplies.economy().ore(0)<supplies.economy().constructionPrice(*panel.placement)) return "ZU WENIG ERZ";
     if (!proposal) return {};
     if (!proposal->problem.empty()) return proposal->problem;
@@ -151,7 +169,7 @@ std::string TileScene::buildNotice() const {
 }
 
 void TileScene::buildAtSurvey() {
-    if (!buildNotice().empty() || bases.buildings.size()-initialBuildings>=512) return;
+    if (!buildNotice().empty()) return;
     auto& plan=*proposal;
     const bool mine=plan.site.kind==C::Mine;
     const float length=plan.route.length;

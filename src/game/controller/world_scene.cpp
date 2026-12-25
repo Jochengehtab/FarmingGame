@@ -2,6 +2,18 @@
 #include "scene_factory.h"
 #include "tutorial.h"
 #include <charconv>
+#include <fstream>
+
+namespace {
+int readAlert(const std::filesystem::path& path) {
+    std::ifstream in(path);
+    std::string version;
+    std::uint64_t id;
+    int count,alert;
+    if (in>>version>>id>>count && version=="VILLAGE4" && in>>alert && alert>=0 && alert<=2) return alert;
+    return 0;
+}
+}
 
 std::unique_ptr<Scene> makeWorldScene(SDL_Renderer* renderer, SceneManager& scenes) {
     return std::make_unique<WorldScene>(renderer, scenes);
@@ -17,7 +29,7 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
 {
     int w,h;
     SDL_GetRenderOutputSize(r,&w,&h);
-    camera.zoom=std::min(float(w)/MAP_WIDTH,float(h)/MAP_HEIGHT);
+    camera.zoom=std::max(.1f,std::min(float(w-60)/MAP_WIDTH,float(h-148)/MAP_HEIGHT));
     camera.offsetX=(w-MAP_WIDTH*camera.zoom)/2;
     camera.offsetY=(h-MAP_HEIGHT*camera.zoom)/2;
     // Only active saves are destinations. Archives and interrupted writes stay off the map.
@@ -31,15 +43,20 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
             const auto stop=file.data()+file.size()-4;
             const auto result=std::from_chars(file.data()+8,stop,id);
             if (result.ec!=std::errc{} || result.ptr!=stop) continue;
-            Point site{int(id>>16&65535),int(id&65535)};
+            // Use the original color as well as coordinates, including legacy village-0.
+            const Selection site{true,int(id>>16&65535),int(id&65535),
+                WorldModel::unpackColor(static_cast<std::uint32_t>(id>>32))};
             if (!inBounds(site.x,site.y)) continue;
-            regions.push_back(site);
+            regions.push_back({site,it->path(),readAlert(it->path())});
             std::error_code error;
             const auto saved=it->last_write_time(error);
-            if (!error && saved>latest) { last=site; latest=saved; }
+            if (!error && saved>latest) { last=regions.size()-1; latest=saved; }
         }
     }
-    ui.addButton("ZUM DORF", [this] { openRegion(last); });
+    ui.addButton("ZUM DORF", [this] {
+        if (last) visit(*last);
+        else openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
+    });
     ui.addButton("TUTORIAL", [this] {
         tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera);
     });
@@ -49,17 +66,27 @@ WorldScene::~WorldScene() = default;
 
 void WorldScene::openRegion(Point point) {
     float nearest=14.f;
-    for (const auto& site:regions) {
+    std::optional<std::size_t> match;
+    for (std::size_t i=0;i<regions.size();++i) {
+        const auto& site=regions[i].site;
         const float gap=std::hypot(float(point.x-site.x),float(point.y-site.y))*camera.zoom;
-        if (gap<nearest) { nearest=gap; last=site; }
+        if (gap<nearest) { nearest=gap; match=i; }
     }
-    if (nearest==14.f) {
-        if (!inBounds(point.x,point.y)) return;
-        last={point.x/PIXEL_SIZE*PIXEL_SIZE,point.y/PIXEL_SIZE*PIXEL_SIZE};
-        regions.push_back(last);
-    }
-    worldModel.selectTile(last.x,last.y);
-    sceneManager.enterScene(makeTileScene(renderer,sceneManager,worldModel.getSelection()));
+    if (match) return visit(*match);
+    if (!inBounds(point.x,point.y)) return;
+    worldModel.selectTile(point.x,point.y);
+    const auto& site=worldModel.getSelection();
+    const auto id=site.regionId();
+    regions.push_back({site,sceneManager.villageDirectory/("village-"+std::to_string(id)+".sav")});
+    visit(regions.size()-1);
+}
+
+void WorldScene::visit(std::size_t index) {
+    last=index;
+    returning=true;
+    const auto site=regions[index].site;
+    worldModel.selectTile(site.x,site.y);
+    sceneManager.enterScene(makeTileScene(renderer,sceneManager,site));
 }
 
 void WorldScene::handleEvent(SDL_Event& event) {
@@ -146,16 +173,31 @@ void WorldScene::render(double fps) {
     }
     worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
     if (capturing) return;
-    for (const auto& site:regions) {
+    if (returning && last && !sceneManager.villageDirectory.empty()) {
+        auto& current=regions[*last];
+        current.alert=readAlert(current.path);
+        returning=false;
+    }
+    int alerts=0;
+    for (const auto& [site,path,alert]:regions) {
         const SDL_FPoint p{site.x*camera.zoom+camera.offsetX,site.y*camera.zoom+camera.offsetY};
         FigureAnimations::drawCell(renderer,pins.get(),0,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
+        if (alert) {
+            ++alerts;
+            FigureAnimations::drawCell(renderer,pins.get(),alert==1?5:6,7,12,12,{6,6},
+                                       {p.x+12,p.y-10},2,SDL_FLIP_NONE);
+        }
     }
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     Text label(w>=550?2:1,{255,226,154,255},1,renderer);
-    label.drawText(20,20,"WELTKARTE   /   "+std::to_string(regions.size())+" GEBIETE",true,{22,28,47,238},10);
+    label.drawText(20,20,"WELTKARTE   /   "+std::to_string(regions.size())+(regions.size()==1?" GEBIET":" GEBIETE"),true,{22,28,47,238},10);
     label.setColor({238,246,221,255});
     label.drawText(20,50,regions.empty() ? "FELD WAEHLEN UND LAGE ANSEHEN" :
         "HAUS BESUCHEN ODER NEUES FELD WAEHLEN",true,{22,28,47,218},10);
+    if (alerts) {
+        label.setColor({255,204,101,255});
+        label.drawText(20,h-30,"PFEIL  ANGRIFF     !  RATHAUS GEFALLEN",true,{22,28,47,238},10);
+    }
     ui.render(fps,std::max(550,w-115));
 }

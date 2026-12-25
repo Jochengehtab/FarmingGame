@@ -50,12 +50,7 @@ public:
     }
 
     Exploration& explorationFor(const Selection& selection) {
-        const auto c = selection.selectionColor;
-        const auto key = (std::uint64_t{c.r} << 56) | (std::uint64_t{c.g} << 48)
-                       | (std::uint64_t{c.b} << 40) | (std::uint64_t{c.a} << 32)
-                       | (static_cast<std::uint64_t>(selection.x) << 16)
-                       | static_cast<std::uint64_t>(selection.y);
-        return explorationByWorld[key];
+        return explorationByWorld[selection.regionId()];
     }
 
 private:

@@ -180,6 +180,31 @@ public:
 
     void disconnect(std::size_t line) { routes.at(line).connected=false; }
 
+    // The two rival villages each have one founding mine. Keep their funds
+    // and delivery clocks when the player switches between regions.
+    void writeRivals(std::ostream& out) const {
+        out<<"RIVALS1";
+        for (int base : {1,2}) {
+            const auto& route=routes[base];
+            out<<' '<<ore(base)<<' '<<route.seconds<<' '<<route.production<<' '<<route.firstTrip;
+        }
+        out<<'\n';
+    }
+
+    bool readRivals(std::istream& in) {
+        std::string tag;
+        if (!(in>>tag) || tag!="RIVALS1") return false;
+        auto saved=*this;
+        for (int base : {1,2}) {
+            auto& route=saved.routes[base];
+            if (!(in>>saved.stocks[base].amount>>route.seconds>>route.production>>route.firstTrip) ||
+                saved.ore(base)<0 || !(route.seconds>=0 && route.seconds<route.period) ||
+                !(route.production>=0 && route.production<route.period)) return false;
+        }
+        *this=std::move(saved);
+        return true;
+    }
+
     void writeHome(std::ostream& out) const {
         out<<std::setprecision(std::numeric_limits<double>::max_digits10)<<ore(0)<<'\n';
         market.write(out);

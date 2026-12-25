@@ -70,7 +70,8 @@ private:
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
     bool restoreVillage();
-    bool saveVillage() const;
+    bool pendingCheckpoint=false;
+    bool saveVillage();
     Selection region;
     bool overview=false, backupFailed=false;
     Camera villageCamera;
