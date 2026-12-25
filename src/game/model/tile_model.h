@@ -190,6 +190,8 @@ public:
         });
     }
 
+    bool crossesStructure(SDL_FPoint from, SDL_FPoint to) const;
+
     bool canOccupy(SDL_FPoint foot) {
         for (const auto& base : structures) {
             if (std::abs(base.foot.x - foot.x) < base.halfWidth
