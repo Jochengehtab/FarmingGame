@@ -109,6 +109,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     else if (zoom <= 0.16f) raster = 0.16f;
     else if (zoom <= 0.25f) raster = 0.25f;
     else if (software && zoom <= 0.4f) raster = 0.32f;
+    if (economyMode) raster=std::min(raster,0.32f);
     const int span = static_cast<int>(std::round(size / raster));
     if (zoom <= 0.5f) {
         ox = std::round(ox);
@@ -192,7 +193,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
 
 void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float cameraOffsetX, float cameraOffsetY,
                                 int screenWidth, int screenHeight) {
-    cliffs.clear();
+    for (auto& faces : cliffs) faces.clear();
     const float invTileW = 1.0f / (cameraZoom * (TILE_WIDTH / 2.0f));
     const float invTileH = 1.0f / (cameraZoom * (TILE_HEIGHT / 2.0f));
 
@@ -262,7 +263,8 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             constexpr float materialWidth = WaterSurface::size * WaterSurface::worldPixelSize;
             SDL_Vertex vertices[4];
             Cliff front, side;
-            front.texture = side.texture = cliffsArt[biome == Biome::SNOW];
+            const auto frontMaterial = biome == Biome::SNOW ? Frost : Rock;
+            const auto sideMaterial = biome == Biome::SNOW ? FrostSide : RockSide;
             bool drawFront = false, drawSide = false;
             const bool textured = !water && cameraZoom > 0.25f;
             float rock = 0.0f, trail = 0.0f;
@@ -277,13 +279,14 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
                 vertices[i].tex_coord = {128.0f + world.x / materialWidth, 1.0f + world.y / materialWidth};
                 if (textured) {
-                    // Wrap one turf lip, rock face and shadow per terrace. Blend two
-                    // projections at bends so the grain never stretches along a side wall.
+                    // Across a side wall a terrace spans the long axis of the diamond.
+                    // The side sheets centre the same rock band in 44 rows instead of
+                    // 24. This narrows the band without clipping UVs at tile corners.
                     const float v = 1.0f + (TileModel::maxElevation - info.height) / TileModel::terraceRise;
                     const float light = std::min(1.0f, info.light);
                     const float a = info.rock * (1 - info.side), b = info.rock * info.side;
                     front.vertices[i] = {vertices[i].position, {light, light, light, a}, {320 + world.x / 128, v}};
-                    side.vertices[i] = {vertices[i].position, {light, light, light, b}, {world.y / 96, v}};
+                    side.vertices[i] = {vertices[i].position, {light, light, light, b}, {world.y / 128, v}};
                     drawFront |= a > 0;
                     drawSide |= b > 0;
                     rock = std::max(rock, info.rock);
@@ -291,8 +294,8 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 }
             }
             queueQuad(textured ? landTexture : nullptr, vertices, !bank);
-            if (drawFront && front.texture) cliffs.push_back(front);
-            if (drawSide && side.texture) cliffs.push_back(side);
+            if (drawFront) cliffs[frontMaterial].push_back(front);
+            if (drawSide) cliffs[sideMaterial].push_back(side);
             if (bank && !water) {
                 const Point neighbors[]{{tx,ty-1}, {tx+1,ty}, {tx,ty+1}, {tx-1,ty}};
                 const auto shallows = [&](std::size_t i) {
@@ -313,7 +316,10 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }
-    for (const auto& cliff : cliffs) queueQuad(cliff.texture, cliff.vertices, true);
+    // Keep front before side at bends, with one texture batch per material.
+    for (std::size_t i = 0; i < cliffs.size(); ++i)
+        if (cliffsArt[i])
+            for (const auto& cliff : cliffs[i]) queueQuad(cliffsArt[i], cliff.vertices, true);
     flushGeometry();
     drawWater(patch.water, cameraZoom);
     SDL_SetRenderDrawBlendMode(renderer, previousBlend);
