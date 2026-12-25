@@ -158,7 +158,8 @@ void StartMenu::activate(Action action,int step) {
     }
     case Master: case Music: case Effects: {
         int& level=settings.volume[action-Master];
-        level=(level+110+step*10)%110;
+        // Never jump from mute to full volume on a decrement.
+        level=step<0 ? std::max(0,level-10) : (level>=100 ? 0 : std::min(100,level+10));
         break;
     }
     default: binding=action-Up; break;
