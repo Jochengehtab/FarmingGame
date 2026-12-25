@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iomanip>
 #include <limits>
 #include <span>
+#include <string>
 #include <vector>
 #include "game/model/strategy_campaign.h"
 #include "game/model/village_trade.h"
@@ -35,9 +37,11 @@ public:
     void realign(std::size_t line, float length) {
         auto& r=routes.at(line);
         const double phase=r.seconds/(r.seconds<0 ? r.laying : r.period);
+        const double productionPhase=r.production/r.period;
         r.laying=std::max(1.0,length/96.0);
         r.period=deliverySeconds*std::max(1.0,length/240.0);
         r.seconds=phase*(phase<0 ? r.laying : r.period);
+        r.production=productionPhase*r.period;
     }
     const VillageTrade& trade() const { return market; }
     void connectTrader(int i, double length) { market.connect(i,length); }
@@ -86,61 +90,77 @@ public:
     void update(float elapsed, const std::array<Buildings,3>& buildings) {
         for (std::size_t i=0; i<stocks.size(); ++i)
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
-        // A trader can only spend ore already unloaded. Split long updates at
-        // home cart arrivals so a single long frame cannot delay a whole convoy.
         const bool trading=stocks[0].canHire && market.merchant(0).length>0;
-        if (!trading && !signals.shared()) {
-            advanceCarts(elapsed,buildings);
-            return;
-        }
         double remaining=std::isfinite(elapsed) ? std::max(0.f,elapsed) : 0;
         for (;;) {
+            // Split the economy only when a track opens or a trader can spend a new batch.
             double step=remaining;
-            if (signals.shared()) signals.begin();
             for (std::size_t i=0;i<routes.size();++i) {
                 auto& route=routes[i];
                 const bool enabled=route.connected && buildings[route.base].canDeliver();
+                if (!enabled) {
+                    route.firstTrip=true;
+                    route.seconds=std::min(route.seconds,0.0);
+                    route.production=0;
+                }
                 // A short branch may finish while its parent is still being laid.
-                // Keep the new cart at the mine until the entire exit exists.
                 const auto parent=signals.parent(i);
-                route.pending=parent<i && (routes[parent].seconds<0 || routes[parent].pending);
-                if (signals.shared() && enabled && route.seconds<0) step=std::min(step,-route.seconds);
-                if (signals.shared()) signals.approach(i,route.seconds,route.period,route.firstTrip,enabled && !route.pending);
-                if (trading && enabled && route.base==0) step=std::min(step,route.period-route.seconds);
+                route.active=enabled && route.seconds>=0 && (parent>=i || routes[parent].active);
+                if (enabled && route.seconds<0) step=std::min(step,-route.seconds);
+                if (trading && route.active && route.base==0) step=std::min(step,route.period-route.production);
             }
-            if (signals.shared()) step=signals.resolve(step);
-            if (trading && step>0) market.update(step,stocks[0].amount);
-            advanceCarts(step,buildings);
+            if (step>0) {
+                if (trading) market.update(step,stocks[0].amount);
+                for (std::size_t i=0;i<routes.size();++i) {
+                    auto& route=routes[i];
+                    if (route.seconds<0 && route.connected && buildings[route.base].canDeliver()) route.seconds+=step;
+                    if (!route.active) continue;
+                    const double deliveries=advanceClock(route.production,step,route.period);
+                    if (!deliveries) continue;
+                    auto& stock=stocks[route.base];
+                    stock.amount=static_cast<int>(std::min<double>(std::numeric_limits<int>::max(),
+                        stock.amount+deliveries*deliveryYield(i)));
+                }
+            }
+            advanceCarts(step);
             if (step<=0 || remaining-step==remaining) break;
             remaining=remaining-step<1e-6 ? 0 : remaining-step;
-            // Resolve once more on the exact boundary, including after loading a save.
             if (!signals.shared() && remaining<=0) break;
         }
     }
 
 private:
-    void advanceCarts(double elapsed, const std::array<Buildings,3>& buildings) {
-        for (std::size_t i=0;i<routes.size();++i) {
-            auto& route=routes[i];
-            if (!route.connected || !buildings[route.base].canDeliver()) {
-                route.firstTrip = true;
-                route.seconds = std::min(route.seconds, 0.0);
-                continue;
+    static double advanceClock(double& seconds, double elapsed, double period) {
+        seconds+=elapsed;
+        // Float frame times can land a fraction of a microsecond short of a full cycle.
+        constexpr double tolerance=1e-6;
+        if (seconds+tolerance<period) return 0;
+        const double cycles=std::floor((seconds+tolerance)/period);
+        seconds=std::max(0.0,seconds-cycles*period);
+        return cycles;
+    }
+
+    // Signal changes subdivide physical travel only. A stop never shifts a mine
+    // credit or gives a merchant an extra opportunity to depart.
+    void advanceCarts(double remaining) {
+        for (;;) {
+            double step=remaining;
+            if (signals.shared()) {
+                signals.begin();
+                for (std::size_t i=0;i<routes.size();++i) {
+                    const auto& route=routes[i];
+                    signals.approach(i,route.seconds,route.period,route.firstTrip,route.active);
+                }
+                step=signals.resolve(step);
             }
-            if (route.pending && route.seconds>=0) continue;
-            if (signals.waiting(i) || elapsed <= 0 || !std::isfinite(elapsed)) continue;
-            // Each track starts with a negative clock for laying sleepers. Only
-            // the remaining time advances the first load, even for a long frame.
-            route.seconds += elapsed;
-            // Float frame times can land a fraction of a microsecond short of arrival.
-            constexpr double tolerance = 1e-6;
-            if (route.seconds + tolerance < route.period) continue;
-            route.firstTrip = false;
-            const double deliveries = std::floor((route.seconds + tolerance) / route.period);
-            route.seconds = std::max(0.0, route.seconds - deliveries * route.period);
-            auto& stock = stocks[route.base];
-            stock.amount = static_cast<int>(std::min<double>(std::numeric_limits<int>::max(),
-                stock.amount + deliveries * deliveryYield(i)));
+            if (step<=0 || remaining-step==remaining) break;
+            for (std::size_t i=0;i<routes.size();++i) {
+                auto& route=routes[i];
+                if (route.active && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0)
+                    route.firstTrip=false;
+            }
+            remaining-=step;
+            if (remaining<=0) break;
         }
     }
 
@@ -164,6 +184,10 @@ public:
         market.write(out);
         for (const auto& r : routes)
             if (r.base==0) out<<r.seconds<<' '<<r.firstTrip<<'\n';
+        out<<"PRODUCTION1";
+        for (const auto& r : routes)
+            if (r.base==0) out<<' '<<r.production;
+        out<<'\n';
     }
 
     bool readHome(std::istream& in, std::span<const float> lengths) {
@@ -173,9 +197,21 @@ public:
             if (!std::isfinite(length) || length<=0) return false;
             saved.addMine(length);
         }
-        for (auto& r : saved.routes)
-            if (r.base==0 && (!(in>>r.seconds>>r.firstTrip) || !std::isfinite(r.seconds) ||
-                              r.seconds < -r.laying || r.seconds>=r.period)) return false;
+        for (auto& r : saved.routes) {
+            if (r.base!=0) continue;
+            if (!(in>>r.seconds>>r.firstTrip) || !std::isfinite(r.seconds) ||
+                r.seconds < -r.laying || r.seconds>=r.period) return false;
+            // Older saves used the cart's phase for the next credit.
+            r.production=std::max(0.0,r.seconds);
+        }
+        if (!in.eof()) in>>std::ws;
+        if (!in.eof()) {
+            std::string tag;
+            if (!(in>>tag) || tag!="PRODUCTION1") return false;
+            for (auto& r : saved.routes)
+                if (r.base==0 && (!(in>>r.production) || !std::isfinite(r.production) ||
+                    r.production<0 || r.production>=r.period || (r.seconds<0 && r.production!=0))) return false;
+        }
         *this=std::move(saved);
         return true;
     }
@@ -202,14 +238,13 @@ public:
     float deliveryProgress(std::size_t line) const {
         if (line >= routes.size()) return 0;
         const auto& route = routes[line];
-        return static_cast<float>(std::max(0.0, route.seconds) / route.period);
+        return static_cast<float>(route.production / route.period);
     }
 
-    // Use the very same clock as the credit. After the first drop the empty cart
-    // returns, loads at the mine and reaches the barracks at the next rollover.
+    // Loading, travel and unloading follow the physical trip, including stops.
     Cart cart(std::size_t line) const {
         if (line >= routes.size() || routes[line].seconds < 0) return {};
-        const float t = deliveryProgress(line);
+        const float t = static_cast<float>(routes[line].seconds / routes[line].period);
         const auto travel = [](float p) { return static_cast<float>(RailTraffic::travel(p)); };
         const bool first = routes[line].firstTrip;
         if (!first && t < 0.06f) return {1, 1 - t / 0.06f};
@@ -243,7 +278,8 @@ private:
         double seconds = 0;
         bool firstTrip = true, connected = true;
         int mineLevel = 1;
-        bool pending = false;
+        bool active = false;
+        double production = 0;
     };
     // The three founding mines start connected. New lines share the home stock.
     std::vector<Route> routes{{0},{1},{2}};
