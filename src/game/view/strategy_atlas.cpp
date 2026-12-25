@@ -181,6 +181,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
     }
     if (onlyKind <= StrategyCampaign::Tower)
         buildingTexture=FigureAnimations::load(renderer,"assets/village_motion.png");
+    if (onlyKind < 0)
+        postTexture=FigureAnimations::load(renderer,"assets/village_posts.png");
     if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
         marshalCracks = loadCracks(renderer, "assets/marshal_cracks.png");
         marshalSwimCracks = loadCracks(renderer, "assets/marshal_swim_cracks.png");
@@ -202,6 +204,7 @@ Atlas::~Atlas() {
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
     if (healthBars) SDL_DestroyTexture(healthBars);
     if (buildingTexture) SDL_DestroyTexture(buildingTexture);
+    if (postTexture) SDL_DestroyTexture(postTexture);
     if (marshalCracks) SDL_DestroyTexture(marshalCracks);
     if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
     if (marshalVines) SDL_DestroyTexture(marshalVines);
@@ -284,6 +287,12 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
     auto* texture = textures[enemy][kind];
     if (texture) source = {0,0,static_cast<float>(texture->w),static_cast<float>(texture->h)};
     return texture;
+}
+
+void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale, SDL_Color tint) const {
+    if (!postTexture || index<0 || index>=3 || !BuildingLevels::valid(rank)) return;
+    const int cell=8*((rank-1)*3+index)+VillageLevelsArt::frame(idleClock);
+    FigureAnimations::drawCell(renderer,postTexture,cell,8,32,32,{16,30},foot,scale,SDL_FLIP_NONE,tint);
 }
 
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
