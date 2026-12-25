@@ -258,6 +258,8 @@ public:
         }
     }
 
+    using CartSheets=FigureAnimations::RankedSheets<BuildingLevels::maximum>;
+
     struct CartPose {
         SDL_FPoint point{};
         float depth=0;

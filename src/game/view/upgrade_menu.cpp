@@ -2,7 +2,7 @@
 
 void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus, int ore,
                        const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
-                       const FigureAnimations::LevelSheets& traders) const {
+                       const FigureAnimations::LevelSheets& traders, const MineRail::CartSheets& carts) const {
     constexpr SDL_Color paper{250,238,208,255}, muted{170,184,199,255}, amber{255,202,99,255};
     constexpr SDL_Color ink{14,19,34,255}, navy{28,36,55,255}, moss{31,77,73,255};
     constexpr SDL_Color mint{107,227,178,255}, slate{66,83,101,255};
@@ -88,7 +88,12 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         const auto box=rect(left,top-55,113,53);
         fill(box,stage==rank?moss:navy);
         label(rect(left+5,top-54,28,51),std::to_string(stage),stage==rank?amber:muted);
-        portrait(focus,stage,{box.x+64*s,box.y+47*s},s*1.26f);
+        if (focus.tab==U::Village && levels.kind(focus.slot)==StrategyCampaign::Mine) {
+            portrait(focus,stage,{box.x+55*s,box.y+47*s},s*1.22f);
+            // Loaded broadside view with the same wheelbase and gauge as the track.
+            constexpr MineRail::CartPose loaded{{},0,96,{128,128},{{{-6,-3},{-6,3},{6,-3},{6,3}}}};
+            loaded.draw(renderer,carts.get(renderer,stage),{s*1.24f,box.x+94*s,box.y+41*s});
+        } else portrait(focus,stage,{box.x+64*s,box.y+47*s},s*1.26f);
     }
     label(rect(4,top+3,342,21),levels.name(focus)+"   STUFE "+std::to_string(rank)+"/"+std::to_string(limit),amber);
     label(rect(4,top+24,342,22),levels.effect(focus),paper);

@@ -192,9 +192,6 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_hits.png"
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
-        "${ASSETS_DIR}/mine_cart_1.png"
-        "${ASSETS_DIR}/mine_cart_2.png"
-        "${ASSETS_DIR}/mine_cart_3.png"
         "${ASSETS_DIR}/village_trade_1.png"
         "${ASSETS_DIR}/village_trade_2.png"
         "${ASSETS_DIR}/village_trade_3.png"
@@ -215,6 +212,10 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/scout_combat.png"
         "${ASSETS_DIR}/scout_side_idle.png"
 )
+
+foreach(level RANGE 1 20)
+    list(APPEND GAME_ASSETS "${ASSETS_DIR}/mine_cart_${level}.png")
+endforeach()
 
 if(APPLE)
     # macOS/iOS: Gather all files and register them as Apple Bundle resources.

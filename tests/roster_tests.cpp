@@ -460,6 +460,15 @@ static void checkHealthBars(SDL_Renderer* renderer) {
 }
 
 static void checkCartBends(SDL_Renderer* renderer, SDL_Surface* surface) {
+    MineRail::CartSheets carts{"assets/mine_cart.png"};
+    std::set<SDL_Texture*> variants;
+    for (int level=1;level<=BuildingLevels::maximum;++level) {
+        auto* sheet=carts.get(renderer,level);
+        require(sheet && sheet->w==256 && sheet->h==544 && variants.insert(sheet).second,
+                "Each mine level loads a separate sheet for all angles, loads and wheels");
+    }
+    require(carts.get(renderer,0)==carts.get(renderer,1) && carts.get(renderer,BuildingLevels::maximum+1)==carts.get(renderer,1),
+            "An invalid level falls back to the starting cart");
     // The pond forces a change from end-on through a diagonal to broadside.
     TileModel shore({},+[](int x,int y) {
         return x==67 && y>=63 && y<=65 ? Biome::SHALLOW_WATER : Biome::GRASS;

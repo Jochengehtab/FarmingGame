@@ -133,10 +133,16 @@ def village():
                                        for row in range(60) for f in range(8)])
     for name, size, columns, count in (("village_trade", (384, 108), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
-        images = [atlas(name+suffix, size) for suffix in ("_1", "_2", "_3")]
+        levels = 20 if name == "mine_cart" else 3
+        images = [atlas(f"{name}_{level}", size) for level in range(1, levels+1)]
         for i in range(count):
             check_distinct(f"{name} frame {i}",
                            [extract(image, i%columns*32, i//columns*32, 32, 32) for image in images])
+        if name == "mine_cart":
+            for level, image in enumerate(images, 1):
+                for view in range(32):
+                    check_distinct(f"cart {level} view {view}",
+                                   [extract(image, view%8*32, (view//8+4*load)*32, 32, 32) for load in range(4)])
         if name == "village_trade":
             for i in range(4):
                 check_distinct(f"cargo {i}", [extract(image, i*12, 96, 12, 12) for image in images])

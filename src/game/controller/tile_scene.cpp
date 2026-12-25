@@ -758,7 +758,7 @@ void TileScene::renderVillage(int winW, int winH) {
             drawTrade(drawable.trade/2,drawable.trade%2==0);
         } else if (drawable.cart) {
             const auto line=static_cast<std::size_t>(drawable.cart-carts.data());
-            drawable.cart->draw(renderer,mineCart.get(renderer,std::min(3,economy.mineLevel(line))),camera);
+            drawable.cart->draw(renderer,mineCart.get(renderer,economy.mineLevel(line)),camera);
         } else if (drawable.placement) {
             const auto& placement = *drawable.placement;
             StrategyCampaign::Entity sprite;
@@ -865,7 +865,7 @@ void TileScene::render(const double fps) {
         if (panel.upgrading) {
             const auto t=*panel.upgrading;
             UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy().ore(0),
-                campArt,friendArt,traders);
+                campArt,friendArt,traders,mineCart);
         }
     }
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game/view/village_panel.h"
+#include "game/view/mine_rail.h"
 
 struct UpgradeMenu {
     using U=VillageUpgrades;
@@ -29,5 +30,5 @@ struct UpgradeMenu {
 
     void draw(SDL_Renderer* renderer, const U& levels, U::Target focus, int ore,
               const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
-              const FigureAnimations::LevelSheets& traders) const;
+              const FigureAnimations::LevelSheets& traders, const MineRail::CartSheets& carts) const;
 };
