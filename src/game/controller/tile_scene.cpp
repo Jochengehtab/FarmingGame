@@ -687,7 +687,7 @@ void TileScene::update(const double dt) {
     if (overview || finished()) return;
 
     // Manual panning releases the camera without cancelling any unit orders.
-    const bool panning=captureScene.empty() && cameraPan.update(camera,dt);
+    const bool panning=captureScene.empty() && cameraPan.update(camera,dt,sceneManager.guestPan);
     if (panning || mouse.isDragging() || mouse.isPinching()) {
         freeCam = true;
         panel.following=-1;

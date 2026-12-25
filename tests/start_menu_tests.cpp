@@ -129,8 +129,13 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
 }
 
 struct Orders final : Scene {
-    int clicks=0,commands=0;
+    int clicks=0,commands=0,hovers=0,wheels=0,leaves=0;
     void handleEvent(SDL_Event& event) override {
+        if (event.type==SDL_EVENT_MOUSE_MOTION && event.motion.x>158 && event.motion.x<162 &&
+            event.motion.y>88 && event.motion.y<92) ++hovers;
+        if (event.type==SDL_EVENT_MOUSE_WHEEL && event.wheel.y>0 && event.wheel.mouse_x>158 &&
+            event.wheel.mouse_x<162 && event.wheel.mouse_y>88 && event.wheel.mouse_y<92) ++wheels;
+        if (event.type==SDL_EVENT_WINDOW_MOUSE_LEAVE) ++leaves;
         if (event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.x>158 && event.button.x<162 &&
             event.button.y>88 && event.button.y<92) ++clicks;
         if (event.type==SDL_EVENT_KEY_DOWN) {
@@ -151,6 +156,8 @@ void checkLan() {
     LanSession server;
     require(server.host(0),"Bind a dynamic test port");
     auto peer=std::make_unique<LanSession>();
+    GameSettings guestSettings;
+    require(guestSettings.bind(0,SDL_SCANCODE_I),"Set a guest-only camera binding");
     require(!peer->join("127.0.0.1:65536") && !peer->join("not-an-address") &&
         !peer->join("127.0.0.1:0"),"Invalid endpoints are rejected");
     const auto target=server.address();
@@ -186,15 +193,47 @@ void checkLan() {
     e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
     e.button.button=SDL_BUTTON_LEFT;
     e.button.x=240; e.button.y=180;
-    peer->control(e,480,360);
+    peer->control(e,480,360,guestSettings);
     e.type=SDL_EVENT_MOUSE_BUTTON_UP;
-    peer->control(e,480,360);
+    peer->control(e,480,360,guestSettings);
     e.type=SDL_EVENT_KEY_DOWN;
     e.key.scancode=SDL_SCANCODE_F11;
-    peer->control(e,480,360);
+    peer->control(e,480,360,guestSettings);
     e.key.scancode=SDL_SCANCODE_G;
-    peer->control(e,480,360);
+    peer->control(e,480,360,guestSettings);
     wait([&]{return received->clicks==1 && received->commands==1;},"Map a guest click and the village hotkey");
+    e={};
+    e.type=SDL_EVENT_MOUSE_MOTION;
+    e.motion.x=240; e.motion.y=180;
+    for (int i=0;i<500;++i) peer->control(e,480,360,guestSettings);
+    wait([&]{return received->hovers==1;},"Guest hover reaches the host without clicking");
+    e.motion.y=5;
+    peer->control(e,480,360,guestSettings);
+    wait([&]{return received->leaves==1;},"Entering a letterbox margin clears the hover");
+    e={};
+    e.type=SDL_EVENT_MOUSE_WHEEL;
+    e.wheel.y=1; e.wheel.mouse_x=240; e.wheel.mouse_y=180;
+    peer->control(e,480,360,guestSettings);
+    wait([&]{return received->wheels==1;},"Wheel zoom uses the guest pointer");
+    require(received->hovers==1 && received->clicks==1,"Mouse movement is coalesced and never clicks");
+    CameraPan pan;
+    Camera camera;
+    e={};
+    e.type=SDL_EVENT_KEY_DOWN;
+    e.key.scancode=SDL_SCANCODE_I;
+    peer->control(e,480,360,guestSettings);
+    wait([&]{return game.guestPan==1;},"Guest camera moves using its own bindings");
+    require(pan.update(camera,.05,game.guestPan) && camera.offsetY>0,"Host applies the guest direction");
+    e.type=SDL_EVENT_KEY_UP;
+    peer->control(e,480,360,guestSettings);
+    wait([&]{return game.guestPan==0;},"Releasing the guest key stops camera movement");
+    e.type=SDL_EVENT_KEY_DOWN;
+    e.key.scancode=SDL_SCANCODE_A;
+    peer->control(e,480,360,guestSettings);
+    wait([&]{return game.guestPan==2;},"A second guest direction reaches the host");
+    e.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+    peer->control(e,480,360,guestSettings);
+    wait([&]{return game.guestPan==0;},"Guest focus loss cannot leave the shared camera moving");
     SDL_SetRenderDrawColor(host.renderer,32,220,63,255);
     SDL_FRect patch{157,87,6,6};
     SDL_RenderFillRect(host.renderer,&patch);

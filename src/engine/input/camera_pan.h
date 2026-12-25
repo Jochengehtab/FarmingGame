@@ -22,9 +22,10 @@ public:
         if (event.key.scancode==keys[3]) right=held;
     }
 
-    bool update(Camera& camera, double dt) const {
+    bool update(Camera& camera, double dt, unsigned guest=0) const {
         // The map slides opposite to the view, at the same screen speed at every zoom.
-        const float x=static_cast<float>(left-right), y=static_cast<float>(up-down);
+        const float x=static_cast<float>((left || (guest&2))-(right || (guest&8)));
+        const float y=static_cast<float>((up || (guest&1))-(down || (guest&4)));
         if ((x==0 && y==0) || dt<=0) return false;
         constexpr float pixelsPerSecond=480;
         const float step=pixelsPerSecond*static_cast<float>(std::min(dt,0.1))/std::hypot(x,y);

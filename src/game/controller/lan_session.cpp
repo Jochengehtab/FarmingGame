@@ -78,7 +78,9 @@ using Bytes=std::vector<unsigned char>;
 constexpr int maxWidth=960,maxHeight=540;
 constexpr size_t limit=maxWidth*maxHeight*2+16;
 constexpr std::array keys{SDL_SCANCODE_B,SDL_SCANCODE_K,SDL_SCANCODE_G,SDL_SCANCODE_J,SDL_SCANCODE_M};
-constexpr unsigned char hello[]={'H','A','I','N',1};
+constexpr unsigned char hello[]={'H','A','I','N',2};
+// Opcodes 0..2 are frame acknowledgement and clicks, 3..7 are the village shortcuts.
+constexpr Uint8 hover=8,leave=9,zoomIn=10,zoomOut=11,pan=16;
 void append(Bytes& b, unsigned value) {
     b.push_back(static_cast<unsigned char>(value>>8));
     b.push_back(static_cast<unsigned char>(value));
@@ -101,7 +103,8 @@ struct LanSession::Link {
     size_t sent=0;
     int width=0,height=0;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
-    std::optional<SDL_FPoint> press;
+    std::optional<SDL_FPoint> press, cursor;
+    unsigned camera=0;
     unsigned char button=0;
 #ifdef _WIN32
     WSADATA data{};
@@ -231,6 +234,17 @@ void LanSession::poll(SceneManager* game,int w,int h) {
     if (l.status==Failed || l.status==Closed) return;
     if (SDL_GetTicks()-l.last>(l.status==Playing || l.connecting ? 12000u : 60000u)) { l.stop(); return; }
     if (l.connecting && !l.ready()) return;
+    // Coalesce high-rate pointer events to one position per guest tick.
+    if (l.cursor && l.output.size()<256) {
+        const auto p=*l.cursor;
+        if (p.x<0) l.output.push_back(leave);
+        else {
+            l.output.push_back(hover);
+            append(l.output,unsigned(p.x*65535));
+            append(l.output,unsigned(p.y*65535));
+        }
+        l.cursor.reset();
+    }
     l.flush();
     if (l.status==Failed) return;
     l.receive();
@@ -338,17 +352,55 @@ void LanSession::display(SDL_Renderer* renderer,int w,int h) {
     }
 }
 
-void LanSession::control(const SDL_Event& e,int w,int h) {
+void LanSession::control(const SDL_Event& e,int w,int h,const GameSettings& settings) {
     auto& l=*link;
-    if (l.server || l.status!=Playing || !l.texture || l.output.size()>256 || w<=0 || h<=0) return;
-    if (e.type==SDL_EVENT_KEY_DOWN && !e.key.repeat) {
-        const auto it=std::find(keys.begin(),keys.end(),e.key.scancode);
-        if (it!=keys.end()) l.output.push_back(Uint8(3+(it-keys.begin())));
+    if (l.server || l.status!=Playing || !l.texture || w<=0 || h<=0) return;
+    if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST || e.type==SDL_EVENT_WINDOW_MOUSE_LEAVE) {
+        l.cursor=SDL_FPoint{-1,-1};
+        if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
+            l.press.reset();
+            if (l.camera) l.output.push_back(pan);
+            l.camera=0;
+        }
+        return;
+    }
+    if (e.type==SDL_EVENT_KEY_UP || e.type==SDL_EVENT_KEY_DOWN) {
+        if (e.key.repeat) return;
+        const bool down=e.type==SDL_EVENT_KEY_DOWN;
+        if (down && l.output.size()>256) return;
+        const auto& bindings=settings.camera;
+        const auto direction=std::find(bindings.begin(),bindings.end(),e.key.scancode);
+        if (direction!=bindings.end()) {
+            const unsigned flag=1u<<(direction-bindings.begin());
+            const unsigned next=down ? l.camera|flag : l.camera&~flag;
+            if (next!=l.camera) l.output.push_back(Uint8(pan+next));
+            l.camera=next;
+        } else if (down) {
+            const auto it=std::find(keys.begin(),keys.end(),e.key.scancode);
+            if (it!=keys.end()) l.output.push_back(Uint8(3+(it-keys.begin())));
+        }
+        return;
+    }
+    const auto bounds=viewport(w,h,l.width,l.height);
+    if (e.type==SDL_EVENT_MOUSE_MOTION && !l.press) {
+        const SDL_FPoint point{e.motion.x,e.motion.y};
+        l.cursor=SDL_PointInRectFloat(&point,&bounds)
+            ? SDL_FPoint{(point.x-bounds.x)/bounds.w,(point.y-bounds.y)/bounds.h}
+            : SDL_FPoint{-1,-1};
+        return;
+    }
+    if (l.output.size()>256) return;
+    if (e.type==SDL_EVENT_MOUSE_WHEEL) {
+        const SDL_FPoint point{e.wheel.mouse_x,e.wheel.mouse_y};
+        if (!e.wheel.y || !SDL_PointInRectFloat(&point,&bounds)) return;
+        l.output.push_back(e.wheel.y>0 ? zoomIn : zoomOut);
+        append(l.output,unsigned((point.x-bounds.x)/bounds.w*65535));
+        append(l.output,unsigned((point.y-bounds.y)/bounds.h*65535));
         return;
     }
     if ((e.type!=SDL_EVENT_MOUSE_BUTTON_DOWN && e.type!=SDL_EVENT_MOUSE_BUTTON_UP) ||
         (e.button.button!=SDL_BUTTON_LEFT && e.button.button!=SDL_BUTTON_RIGHT)) return;
-    const auto bounds=viewport(w,h,l.width,l.height);
+    l.cursor.reset();
     SDL_FPoint point{(e.button.x-bounds.x)/bounds.w,(e.button.y-bounds.y)/bounds.h};
     if (e.type==SDL_EVENT_MOUSE_BUTTON_DOWN) {
         l.button=e.button.button;
@@ -371,14 +423,33 @@ void LanSession::Link::orders(SceneManager& game,int w,int h) {
             if (!inFlight) { stop(); return; }
             inFlight=false;
             last=SDL_GetTicks();
-        } else if (op<=2) {
-            if (input.size()-i<8) { --i; break; }
+        } else if (op==leave) {
+            e.type=SDL_EVENT_WINDOW_MOUSE_LEAVE;
+            game.handleEvent(e);
+        } else if (op>=pan && op<pan+16) {
+            game.guestPan=op-pan;
+        } else if (op<=2 || op==hover || op==zoomIn || op==zoomOut) {
+            if (input.size()-i<(op<=2 ? 8u : 4u)) { --i; break; }
             auto point=[&] {
                 const auto* p=input.data()+i;
                 i+=4;
                 return SDL_FPoint{word(p)*float(w)/65536.f,word(p+2)*float(h)/65536.f};
             };
-            const auto from=point(),to=point();
+            const auto from=point();
+            if (op==hover) {
+                e.type=SDL_EVENT_MOUSE_MOTION;
+                e.motion.x=from.x; e.motion.y=from.y;
+                game.handleEvent(e);
+                continue;
+            }
+            if (op==zoomIn || op==zoomOut) {
+                e.type=SDL_EVENT_MOUSE_WHEEL;
+                e.wheel.y=op==zoomIn ? 1.f : -1.f;
+                e.wheel.mouse_x=from.x; e.wheel.mouse_y=from.y;
+                game.handleEvent(e);
+                continue;
+            }
+            const auto to=point();
             e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
             e.button.down=true;
             e.button.button=op==1 ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;

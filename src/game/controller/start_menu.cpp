@@ -113,7 +113,7 @@ std::vector<StartMenu::Item> StartMenu::items() const {
         add(Music,105,level(1),0,78);
         add(Effects,105,level(2),84,78);
         for (int i=0;i<4;++i)
-            add(Action(Up+i),157,binding==i?"...":SDL_GetScancodeName(s.camera[i]),(i-1.5f)*63,58);
+            add(Action(Up+i),157,binding==i?"...":SDL_GetKeyName(SDL_GetKeyFromScancode(s.camera[i],SDL_KMOD_NONE,false)),(i-1.5f)*63,58);
         add(Reset,228,"STANDARD",-64,118);
         add(Back,228,"FERTIG",64,118);
     }
@@ -185,7 +185,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
         if (binding!=-1) { binding=-1; status.clear(); return; }
         return leave();
     }
-    if (lan && lan->state()==LanSession::Playing) return lan->control(event,w,h);
+    if (lan && lan->state()==LanSession::Playing) return lan->control(event,w,h,owner.settings);
     if (binding!=-1 && key) {
         if (owner.settings.bind(binding,code)) { status.clear(); binding=-1; }
         else status="TASTE BELEGT ODER UNGUELTIG";

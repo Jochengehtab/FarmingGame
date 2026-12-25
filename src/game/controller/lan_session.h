@@ -4,6 +4,7 @@
 #include <string>
 
 class SceneManager;
+struct GameSettings;
 
 // Two people share one camera and one authoritative simulation. Only the host
 // reads a village save. The guest receives the game's viewport and sends orders.
@@ -20,7 +21,7 @@ public:
     void poll(SceneManager* game, int width, int height);
     void publish(SDL_Renderer* renderer);
     void display(SDL_Renderer* renderer, int width, int height);
-    void control(const SDL_Event& event, int width, int height);
+    void control(const SDL_Event& event, int width, int height, const GameSettings& settings);
 private:
     struct Link;
     std::unique_ptr<Link> link;
