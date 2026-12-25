@@ -588,6 +588,31 @@ static void clickVillage(TileScene& scene, SDL_Surface* surface, SDL_FRect box, 
     }
 }
 
+// Match only the opaque sprite pixels, so terrain or wardrobe changes cannot
+// accidentally count as a selection marker. These interaction tests use zoom 1.
+static std::vector<SDL_FPoint> commandMarkers(SDL_Surface* surface,bool eyes=false,int left=0) {
+    const SDL_Rect region=eyes?SDL_Rect{18,16,14,11}:SDL_Rect{0,16,15,10};
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet(
+        IMG_Load(getAssetPath("assets/command.png").c_str()),SDL_DestroySurface);
+    require(sheet!=nullptr,"Load the command marker atlas");
+    struct Pixel { int x,y; Uint8 r,g,b; };
+    std::vector<Pixel> pattern;
+    for (int y=0;y<region.h;++y) for (int x=0;x<region.w;++x) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(sheet.get(),region.x+x,region.y+y,&r,&g,&b,&a),"Read marker sprite");
+        if (a==255) pattern.push_back({x,y,r,g,b});
+    }
+    require(!pattern.empty(),"The marker must have visible ink");
+    std::vector<SDL_FPoint> result;
+    for (int y=0;y<=surface->h-region.h;++y) for (int x=left;x<=surface->w-region.w;++x) {
+        if (std::all_of(pattern.begin(),pattern.end(),[&](Pixel p) {
+            Uint8 r,g,b,a;
+            return SDL_ReadSurfacePixel(surface,x+p.x,y+p.y,&r,&g,&b,&a) && p.r==r && p.g==g && p.b==b;
+        })) result.push_back({x+region.w*.5f,y+region.h*.5f});
+    }
+    return result;
+}
+
 static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,{});
@@ -598,17 +623,13 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
         event.key.down=down;
         scene.handleEvent(event);
     };
-    // Measure the selected hero's ring in the rendered scene, including camera follow.
+    // Measure the selected hero's arrow in the rendered scene, including camera follow.
     const auto marker=[&] {
         scene.render(60);
         SDL_RenderPresent(renderer);
-        for (int y=130;y<surface->h;++y) for (int x=0;x<surface->w;++x) {
-            Uint8 r,g,b,a;
-            if (SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a) && r==250 && g==210 && b==100)
-                return SDL_FPoint{static_cast<float>(x),static_cast<float>(y)};
-        }
-        require(false,"The selected hero stays in view during this short pan");
-        return SDL_FPoint{};
+        const auto arrows=commandMarkers(surface);
+        require(arrows.size()==1,"The selected hero stays in view during this short pan");
+        return arrows.front();
     };
     const auto near=[&](SDL_FPoint start,float dx,float dy) {
         const auto p=marker();
@@ -644,6 +665,35 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     scene.handleEvent(lost);
     scene.update(.1);
     require(near(followed,0,-48),"Losing focus stops a held camera key");
+
+    clickVillage(scene,surface,hud.village(0),false);
+    for (bool down:{true,false}) {
+        SDL_Event order{};
+        order.type=down?SDL_EVENT_MOUSE_BUTTON_DOWN:SDL_EVENT_MOUSE_BUTTON_UP;
+        order.button.button=SDL_BUTTON_RIGHT;
+        order.button.x=surface->w*.5f;
+        order.button.y=surface->h*.48f-65;
+        scene.handleEvent(order);
+    }
+    for (int i=0;i<68;++i) scene.update(.05);
+    SDL_Event move{};
+    move.type=SDL_EVENT_MOUSE_MOTION;
+    move.motion.x=move.motion.y=1;
+    scene.handleEvent(move);
+    marker();
+    const auto eyes=commandMarkers(surface,true);
+    require(eyes.size()==1,"The hall hides the hero but leaves an eye visible");
+    const SDL_FRect eye{eyes.front().x,eyes.front().y,0,0};
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    clickVillage(scene,surface,eye,false);
+    SDL_SetModState(SDL_KMOD_NONE);
+    scene.render(60);
+    SDL_RenderPresent(renderer);
+    require(commandMarkers(surface).empty() && !scene.handlesEscape(),
+            "Shift-clicking the eye deselects the hero without opening the building");
+    clickVillage(scene,surface,eye,true);
+    marker();
+    require(!scene.handlesEscape(),"Touch selects a hidden unit before its covering building");
 }
 
 static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -745,7 +795,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             press(hud.option(1));
             press({820,584,0,0});
         }
-        press(hud.levels(),true);
+        press(hud.workshop(),true);
         require(scene.handlesEscape(),"Escape belongs to the upgrade menu");
         press(team.buy());
         press(team.buy(),true);
@@ -785,10 +835,74 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
                 std::getline(in,line) && std::getline(in,line) && line=="295",
                 "Old save, taps, added tower, route locks, max-level cap and ore survive reopening");
     }
+    {
+        TileScene scene(renderer,scenes,{});
+        const auto key=[&](SDL_Scancode code,bool repeat=false) {
+            SDL_Event event{};
+            event.type=SDL_EVENT_KEY_DOWN;
+            event.key.scancode=code;
+            event.key.repeat=repeat;
+            scene.handleEvent(event);
+        };
+        const auto click=[&](SDL_FRect box,bool touch=false){clickVillage(scene,surface,box,touch);};
+        const auto move=[&](SDL_FRect box) {
+            SDL_Event motion{};
+            motion.type=SDL_EVENT_MOUSE_MOTION;
+            motion.motion.x=box.x+box.w/2;
+            motion.motion.y=box.y+box.h/2;
+            scene.handleEvent(motion);
+            scene.render(60);
+            SDL_RenderPresent(renderer);
+        };
+        key(SDL_SCANCODE_B);
+        key(SDL_SCANCODE_B,true);
+        require(scene.handlesEscape(),"Repeating B must not flicker or dismiss the construction menu");
+        click(hud.option(3));
+        require(scene.handlesEscape(),"The fourth construction choice enters hut placement");
+        key(SDL_SCANCODE_ESCAPE);
+        require(!scene.handlesEscape(),"Escape cancels hut placement");
+        key(SDL_SCANCODE_J);
+        require(scene.handlesEscape(),"J opens trade");
+        key(SDL_SCANCODE_K);
+        click(team.close(),true);
+        require(!scene.handlesEscape(),"K replaces trade with a touch-dismissible barracks");
+        key(SDL_SCANCODE_G);
+        click(village.buy());
+        key(SDL_SCANCODE_G);
+        require(!scene.handlesEscape(),"The village shortcut opens and closes the building list");
+        StrategySprites::Atlas atlas(renderer);
+        const auto hall=atlas.spriteBounds(Campaign::Hall,false,{w*.5f,h*.48f-26},2);
+        const auto actions=hud.actions(hall,w,h);
+        click(hud.village(0));
+        move(hall);
+        move(actions.info);
+        click(actions.info);
+        require(scene.handlesEscape(),"Moving from a building to Info opens its detail card");
+        click(village.close());
+        click(hud.village(0));
+        move(hall);
+        move(actions.upgrade);
+        click(actions.upgrade);
+        require(!scene.handlesEscape(),"An affordable hover upgrade stays in the scene");
+        click(hall,true);
+        require(scene.handlesEscape(),"A tap opens building details without a mouse hover");
+    }
+    {
+        std::ifstream in(file);
+        std::string line;
+        require(std::getline(in,line) && std::getline(in,line) && std::getline(in,line) &&
+                std::getline(in,line) && line=="5 3 1 1 1 2" && std::getline(in,line) &&
+                std::getline(in,line) && std::getline(in,line) && line=="115",
+                "G and a direct hover upgrade each raise the hall one level and deduct their own price");
+    }
     require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Remove isolated upgrade save");
     for (auto size : {Point{375,640},Point{640,360},Point{960,540}}) {
         const auto bar=VillagePanel::layout(size.x,size.y);
         const UpgradeMenu many(size.x,size.y,11);
+        const auto actions=bar.actions({size.x-15.f,4,50,50},size.x,size.y);
+        require(bar.stock().x>=4 && bar.village(2).x+bar.village(2).w<=size.x-4 &&
+                actions.info.y>bar.build().y+bar.build().h && actions.upgrade.x+actions.upgrade.w<size.x,
+                "The dock and the actions of a building at the edge remain clickable");
         require(many.pages==2 && many.item(7).y+many.item(7).h<=many.arrow(0).y &&
                 bar.levels().x+bar.levels().w<=size.x && bar.levels().y+bar.levels().h<many.y &&
                 many.buy().y+many.buy().h<size.y,"Long building lists fit below the HUD in both orientations");
@@ -863,14 +977,12 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
         button(SDL_EVENT_MOUSE_BUTTON_DOWN,box.x+box.w/2,box.y+box.h/2);
         button(SDL_EVENT_MOUSE_BUTTON_UP,box.x+box.w/2,box.y+box.h/2);
     };
-    // Count visible selection rings and marked health bars without accessing scene internals.
-    SDL_FPoint hero{};
+    // Count visible enemy target highlights without accessing scene internals.
     const auto pixels=[&](Uint8 red, Uint8 green, Uint8 blue, int left=0) {
         int count=0;
         for (int y=130;y<surface->h;++y) for (int x=left;x<surface->w;++x) {
             Uint8 r,g,b,a;
             if (SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a) && r==red && g==green && b==blue) {
-                if (hero.x==0) hero={x+17.0f,y-18.0f};
                 ++count;
             }
         }
@@ -878,8 +990,9 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     };
     scene.update(1.0/60);
     frame("home");
-    const int single=pixels(250,210,100);
-    require(single>0 && single<90,"Only the flower hero starts selected");
+    const auto arrows=commandMarkers(surface);
+    require(arrows.size()==1,"Only the flower hero starts selected");
+    const SDL_FPoint hero{arrows.front().x,arrows.front().y+30};
     button(SDL_EVENT_MOUSE_BUTTON_DOWN,260,150);
     SDL_Event drag{};
     drag.type=SDL_EVENT_MOUSE_MOTION;
@@ -890,15 +1003,13 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     frame("drag");
     button(SDL_EVENT_MOUSE_BUTTON_UP,850,715);
     frame("group");
-    const auto squad=pixels(250,210,100);
-    // Each 34 by 8 selection outline has at most 80 pixels before the sprite covers it.
-    constexpr int outline=2*(34+8)-4;
-    require(squad>outline*static_cast<int>(VillageRoster::home.size()),"The drag rectangle selects all seven friendly units");
+    const auto squad=commandMarkers(surface).size();
+    require(squad==1+VillageRoster::home.size(),"The drag rectangle selects all seven friendly units");
     SDL_SetModState(SDL_KMOD_SHIFT);
     click({hero.x,hero.y,0,0});
     SDL_SetModState(SDL_KMOD_NONE);
     frame("without-hero");
-    require(pixels(250,210,100)==squad-single,"Shift-click removes just the hero");
+    require(commandMarkers(surface).size()==squad-1,"Shift-click removes just the hero");
     SDL_Event tap{};
     tap.tfinger.fingerID=1;
     tap.tfinger.x=hero.x/surface->w;
@@ -908,10 +1019,11 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     tap.type=SDL_EVENT_FINGER_UP;
     scene.handleEvent(tap);
     frame("touch");
-    require(pixels(250,210,100)==squad,"A touch adds the hero to the same selection");
+    require(commandMarkers(surface).size()==squad,"A touch adds the hero to the same selection");
     click(hud.workshop());
     frame("barracks");
-    click(hud.card(0));
+    const UpgradeMenu team(surface->w,surface->h,7);
+    click(team.item(1));
     click(hud.workshop());
     click(hud.village(2));
     frame("golem");
@@ -924,13 +1036,13 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     for (int i=0;i<36;++i) scene.update(0.05);
     click(hud.village(0));
     frame("advance");
-    require(pixels(250,210,100,730)>60,"Members of the group advance together on the village");
+    require(commandMarkers(surface,false,730).size()>1,"Members of the group advance together on the village");
     SDL_Event escape{};
     escape.type=SDL_EVENT_KEY_DOWN;
     escape.key.scancode=SDL_SCANCODE_ESCAPE;
     scene.handleEvent(escape);
     frame("hero");
-    require(pixels(250,210,100)<90,"Escape returns selection to the hero");
+    require(commandMarkers(surface).size()==1,"Escape returns selection to the hero");
     click(hud.village(1));
     for (int i=0;i<164;++i) scene.update(0.05);
     frame("siege");
@@ -939,17 +1051,22 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     click(hud.workshop());
     frame("losses");
     const auto ready=[&](int i) {
-        const auto card=hud.card(i);
+        const auto card=team.item(i+1);
         Uint8 r,g,b,a;
-        return SDL_ReadSurfacePixel(surface,static_cast<int>(card.x+4),static_cast<int>(card.y+card.h-2),
+        return SDL_ReadSurfacePixel(surface,static_cast<int>(card.x+card.w/2),static_cast<int>(card.y+card.h-2),
                                     &r,&g,&b,&a) && r==255 && g==202 && b==99;
     };
     int fallen=0;
     while (fallen<static_cast<int>(VillageRoster::home.size()) && !ready(fallen)) ++fallen;
     require(fallen<static_cast<int>(VillageRoster::home.size()),"Casualties unlock replacements in the barracks");
-    click(hud.card(fallen));
+    click(team.item(fallen+1));
+    click(team.buy());
     frame("replacement");
-    require(!ready(fallen),"Buying the fallen troop fills that post again");
+    const auto restored=team.item(fallen+1);
+    Uint8 r,g,b,a;
+    require(!ready(fallen) &&
+            SDL_ReadSurfacePixel(surface,int(restored.x+80*team.s),int(restored.y+24*team.s),&r,&g,&b,&a) &&
+            r==107 && g==227 && b==178,"The replacement returns with a full life bar");
 }
 
 int main(int argc, char** argv) {
