@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <utility>
+#include "game/model/building_levels.h"
 #include "game/model/entities/player.h"
 #include "game/model/tile_model.h"
 #include "game/view/strategy_atlas.h"
@@ -104,8 +105,8 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.
-int SkeletonEncounter::changeLevel(int& level, int& health, int next) {
-    if (next<1 || next>3) return 0;
+int SkeletonEncounter::changeLevel(int& level, int& health, int next, int maximum) {
+    if (next<1 || next>maximum) return 0;
     const int delta = healthBonus(next)-healthBonus(level);
     if (health>0) health = std::max(1,health+delta);
     level = next;
@@ -115,13 +116,13 @@ int SkeletonEncounter::changeLevel(int& level, int& health, int next) {
 void SkeletonEncounter::setFighterLevel(std::size_t index, int next) {
     if (index>=enemies.size()) return;
     auto& fighter = enemies[index];
-    changeLevel(fighter.level,fighter.health,next);
+    changeLevel(fighter.level,fighter.health,next,fighter.isBuilding()?BuildingLevels::maximum:3);
 }
 
 void SkeletonEncounter::setFriendlyTowerLevel(std::size_t index, int next) {
     if (index>=friendlyTowers.size()) return;
     auto& tower = friendlyTowers[index];
-    changeLevel(tower.level,tower.health,next);
+    changeLevel(tower.level,tower.health,next,BuildingLevels::maximum);
 }
 
 void SkeletonEncounter::returnToPost(Fighter& fighter) {
@@ -224,7 +225,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
     }
     if (tower.victim) {
         tower.shotTime = towerFlight;
-        tower.cooldown = 1.15f;
+        tower.cooldown = BuildingLevels::cooldownMs(tower.level)/1000.f;
     }
     return false;
 }
@@ -242,7 +243,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
     for (auto& tower : friendlyTowers)
         if (updateTower(tower,elapsed,foot,grounded,allies))
-            strike(*tower.victim,tower.level,terrain);
+            strike(*tower.victim,BuildingLevels::damage(tower.level),terrain);
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
         if (enemy.isBuilding()) {
@@ -256,7 +257,8 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         const bool canHit = StrategyCampaign::flying(enemy.kind) ? (ally != nullptr || !player.isJumping())
                                                                  : ally ? dry(terrain,destination) : grounded;
         if (!enemy.isBuilding() && !updateEnemy(enemy,terrain,destination,canHit,enemy.victim.has_value(),elapsed)) continue;
-        const int damage = enemy.level + (enemy.isGolem() ? 1 : 0);
+        const int damage = enemy.kind==StrategyCampaign::Tower ? BuildingLevels::damage(enemy.level)
+                                                              : enemy.level + (enemy.isGolem() ? 1 : 0);
         if (ally) {
             if (ally->hitCooldown == 0) {
                 ally->health = std::max(0,ally->health-damage);

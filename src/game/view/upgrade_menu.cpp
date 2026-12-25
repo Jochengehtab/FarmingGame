@@ -30,9 +30,9 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     const auto portrait=[&](U::Target t,int rank,SDL_FPoint foot,float scale) {
         const int i=t.slot;
         if (t.tab==U::Trade) {
-            const int frame=12*(i/2)+(i%2?8:10);
-            if (auto* art=traders.get(renderer,rank))
-                FigureAnimations::drawCell(renderer,art,frame,12,32,32,{16,30},foot,scale*1.22f,SDL_FLIP_NONE);
+            if (i%2==0) atlas.drawPost(renderer,i/2,rank,foot,scale*1.22f);
+            else if (auto* art=traders.get(renderer,rank))
+                FigureAnimations::drawCell(renderer,art,12*(i/2)+8,12,32,32,{16,30},foot,scale*1.22f,SDL_FLIP_NONE);
         } else if (t.tab==U::Squad && (!i || !StrategyCampaign::flying(VillageRoster::home[i-1].kind))) {
             if (auto* art=friends.get(renderer,rank))
                 SpriteSequence::draw(renderer,art,0,i,foot,scale*(i?1.0f:1.13f),SDL_FLIP_HORIZONTAL);
@@ -61,13 +61,16 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         const float tx=box.x+46*s;
         label({tx,box.y+3*s,123*s,18*s},levels.name(t),current?amber:paper,true);
         const auto status=levels.blocked(t);
-        for (int j=0;j<3;++j) {
-            const auto color=j<rank?(rank==3?amber:mint):slate;
+        const int limit=U::maximum(t);
+        if (limit>3) {
+            label({tx,box.y+21*s,42*s,18*s},std::to_string(rank)+"/"+std::to_string(limit),rank==limit?amber:mint,true);
+        } else for (int j=0;j<3;++j) {
+            const auto color=j<rank?(rank==limit?amber:mint):slate;
             fill({tx+j*14*s,box.y+27*s,11*s,6*s},color);
         }
         const auto cost=levels.price(t);
-        const auto value=rank==3?"MAX":status.empty()?std::to_string(cost)+" ERZ":"GESPERRT";
-        label({tx+44*s,box.y+21*s,76*s,18*s},value,rank==3?amber:status.empty() && ore>=cost?mint:muted);
+        const auto value=rank==limit?"MAX":status.empty()?std::to_string(cost)+" ERZ":"GESPERRT";
+        label({tx+44*s,box.y+21*s,76*s,18*s},value,rank==limit?amber:status.empty() && ore>=cost?mint:muted);
     }
     if (pages>1) {
         for (int i=0;i<2;++i) {
@@ -78,21 +81,23 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     }
     const float top=totalHeight()-91;
     const auto rank=levels.level(focus);
-    for (int stage=1;stage<=3;++stage) {
-        const float left=3+(stage-1)*115.f;
+    const int limit=U::maximum(focus);
+    const int first=std::clamp(rank-1,1,limit-2);
+    for (int stage=first;stage<first+3;++stage) {
+        const float left=3+(stage-first)*115.f;
         const auto box=rect(left,top-55,113,53);
         fill(box,stage==rank?moss:navy);
         label(rect(left+5,top-54,28,51),std::to_string(stage),stage==rank?amber:muted);
         portrait(focus,stage,{box.x+64*s,box.y+47*s},s*1.26f);
     }
-    label(rect(4,top+3,342,21),levels.name(focus)+"   STUFE "+std::to_string(rank)+"/3",amber);
+    label(rect(4,top+3,342,21),levels.name(focus)+"   STUFE "+std::to_string(rank)+"/"+std::to_string(limit),amber);
     label(rect(4,top+24,342,22),levels.effect(focus),paper);
     const auto status=levels.blocked(focus);
     const int cost=levels.price(focus);
     const bool ready=status.empty() && ore>=cost;
     const auto button=buy();
     fill(button,ready?moss:navy);
-    const SDL_Color accent=rank==3?amber:ready?mint:muted;
+    const SDL_Color accent=rank==limit?amber:ready?mint:muted;
     fill({button.x,button.y+button.h-2*s,button.w,2*s},accent);
     const auto action=!status.empty()?status:ready?
         "AUFWERTEN   "+std::to_string(cost)+" ERZ":"NOCH "+std::to_string(cost-ore)+" ERZ";

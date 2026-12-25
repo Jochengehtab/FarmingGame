@@ -75,9 +75,11 @@ void checkVillageUpgrades() {
                       economy.ore(0)==before-price && levels.level(target)==rank+1,
                       "Each home slot upgrades separately and pays exactly once");
             }
-            const int balance=economy.ore(0);
-            check(!levels.buy(target) && levels.price(target)==0 && economy.ore(0)==balance,
-                  "Third level is final and never charged again");
+            if (tab==U::Squad || (tab==U::Trade && i%2)) {
+                const int balance=economy.ore(0);
+                check(!levels.buy(target) && levels.price(target)==0 && economy.ore(0)==balance,
+                      "Fighters and merchants stop at level three");
+            }
             if (tab==U::Village && i==3)
                 check(home.battle.friendlyTowerLevel(1)==1 && economy.deliveryYield(3)==8,
                       "Founding mine and tower upgrades leave later structures independent");
@@ -104,4 +106,50 @@ void checkVillageUpgrades() {
     std::istringstream in(snapshot);
     check(restored.levels.read(in,lengths,buildings) && restored.save()==snapshot,
           "All levels including added structures and both rival villages round trip");
+
+    home.supplies.update(18000,home.bases,home.battle);
+    for (auto tab : {U::Village,U::Trade}) {
+        for (int i=0;i<levels.count(tab);i+=tab==U::Village?1:2) {
+            U::Target target{tab,i};
+            for (int rank=3;rank<20;++rank) {
+                const int before=economy.ore(0), price=levels.price(target);
+                const auto oldEffect=levels.effect(target);
+                check(price>0 && levels.buy(target) && levels.level(target)==rank+1 &&
+                      economy.ore(0)==before-price && oldEffect!=levels.effect(target),
+                      "Every building upgrade costs ore and changes its effect");
+            }
+            const int balance=economy.ore(0);
+            check(!levels.buy(target) && !levels.price(target) && economy.ore(0)==balance,
+                  "No building exceeds twenty or charges again");
+            if (tab==U::Village && i==0) {
+                levels.updateRivals(35);
+                for (const auto& foe : home.battle.fighters())
+                    check(foe.level==(foe.kind==C::Hall?4:3),"Advanced rival upgrades follow the same building type");
+            }
+            if (tab==U::Village && i==3)
+                check(home.battle.friendlyTowerLevel(1)==3 && economy.mineLevel(3)==3,
+                      "New sites keep their own ranks past the original cap");
+        }
+    }
+    for (int i=0;i<80;++i) levels.updateRivals(35);
+    for (const auto& foe : home.battle.fighters())
+        check(foe.level==(foe.isBuilding()?20:3),"Only enemy buildings follow advanced village upgrades");
+    check(economy.deliveryYield(0)==63 && economy.deliveryYield(3)==63 &&
+          economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
+    const auto finalState=home.save();
+    Village resumed;
+    for (int row : {1,2,3}) {
+        auto invalid=finalState;
+        std::size_t start=0;
+        for (int j=0;j<row;++j) start=invalid.find('\n',start)+1;
+        start=invalid.find(' ',start)+1;
+        if (row==2) start=invalid.find(' ',start)+1; // merchant
+        invalid.replace(start,invalid.find(' ',start)-start,row==1?"21":"4");
+        std::istringstream bad(invalid);
+        check(!resumed.levels.read(bad,lengths,buildings) && resumed.save()==original,
+              "Invalid structure and rival ranks cannot partially overwrite the current game");
+    }
+    std::istringstream full(finalState);
+    check(resumed.levels.read(full,lengths,buildings) && resumed.save()==finalState,
+          "All buildings at level twenty survive a save and reload");
 }

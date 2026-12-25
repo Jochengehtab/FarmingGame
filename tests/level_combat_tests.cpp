@@ -68,6 +68,17 @@ void levelCombatTests(SDL_Renderer* renderer) {
     for (int i=0;i<6;++i) defense.update(0.1,hero,arena);
     check(defense.health()==4 && defense.fighters()[1].health==2,"Only the upgraded tower deals extra damage");
 
+    Battle fortress;
+    fortress.addFriendlyTower(home);
+    fortress.setFriendlyTowerLevel(0,20);
+    fortress.setFriendlyTowerLevel(0,21);
+    fortress.addFighter(at(40),C::Guard);
+    fortress.setFighterLevel(0,3);
+    fortress.setFighterLevel(0,4);
+    for (int i=0;i<6;++i) fortress.update(0.1,hero,arena);
+    check(fortress.friendlyTowerLevel(0)==20 && fortress.fighters()[0].level==3 && fortress.health()==3,
+          "The strongest tower hits for six and guards still stop at level three");
+
     const auto checkEnemy=[&](VillageRoster::Unit unit) {
         Battle battle;
         battle.addFighter(home,unit.kind,unit.look);
