@@ -114,6 +114,16 @@ def bee_shots():
 
 
 def village():
+    walls = atlas("village_walls", (224, 126))
+    check_distinct("wall levels and ruin", [extract(walls, i % 7 * 32, i // 7 * 42, 32, 42)
+                                            for i in range(21)])
+    pins = atlas("tactical_pins", (84, 12))
+    check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
+    endings = atlas("village_endings", (1280, 2160))
+    for story in range(3):
+        frames = [extract(endings, i % 8 * 160, (8 * story + i // 8) * 90, 160, 90) for i in range(64)]
+        for a, b in zip(frames, frames[1:]):
+            check_distinct(f"consecutive frames in ending {story}", [a, b])
     buildings = atlas("village_motion", (1920, 1664))
     offsets = (0, 60, 108, 156, 192)
     for kind, (w, h) in enumerate(((58, 52), (46, 38), (46, 36), (36, 46))):
