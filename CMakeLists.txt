@@ -279,6 +279,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/level_economy_tests.cpp
             tests/village_upgrade_tests.cpp
             tests/village_economy_tests.cpp
+            tests/rail_traffic_tests.cpp
     )
     target_link_libraries(roster_tests PRIVATE FarmingGameScenes)
     add_test(NAME roster COMMAND roster_tests)

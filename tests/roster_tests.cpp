@@ -14,6 +14,7 @@
 uint32_t g_tilesRendered=0;
 uint32_t g_glyphRectsDrawn=0;
 void checkVillageEconomy();
+void checkRailTraffic(SDL_Renderer* renderer);
 void levelEconomyTests();
 void checkVillageUpgrades();
 void levelCombatTests(SDL_Renderer* renderer);
@@ -965,6 +966,7 @@ int main(int argc, char** argv) {
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkCartBends(renderer,surface);
+    checkRailTraffic(renderer);
     checkMinecarts(renderer,surface);
     checkCameraPan(renderer,surface);
     checkConstruction(renderer,surface);
