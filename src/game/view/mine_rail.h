@@ -24,8 +24,9 @@ class MineRail {
     MineRoute route;
     std::vector<Sample> path;
     std::vector<SDL_FPoint> directions;
-    int baked=-1;
+    int baked=-1, turnout=-1;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> track{nullptr,SDL_DestroyTexture};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> steel{nullptr,SDL_DestroyTexture};
     SDL_FPoint origin{};
 
     static Sample between(const Sample& a,const Sample& b,float t) {
@@ -106,19 +107,25 @@ class MineRail {
         const auto wood=SDL_MapSurfaceRGB(surface,135,86,57);
         const auto grain=SDL_MapSurfaceRGB(surface,198,142,83);
         const auto iron=SDL_MapSurfaceRGB(surface,37,43,56);
-        const auto steel=SDL_MapSurfaceRGB(surface,170,174,175);
-        for (int i=0;i<length;++i) dab(i,0,11,shade);
-        for (int i=0;i<length;++i) dab(i,0,7,ballast);
-        for (int i=6;i<length;i+=20) {
+        const auto highlight=SDL_MapSurfaceRGB(surface,170,174,175);
+        // Only the spur needs fresh ballast. The bed ends just before the
+        // tie-in, while both rail heads carry on through the point blades.
+        const int bed=turnout<0 ? length : std::min(length,std::max(0,turnout-12));
+        for (int i=0;i<bed;++i) dab(i,0,11,shade);
+        for (int i=0;i<bed;++i) dab(i,0,7,ballast);
+        for (int i=6;i<bed;i+=20) {
             for (float side=-7;side<=7;side+=0.5f) dab(i,side,5,edge);
             for (float side=-7;side<=7;side+=0.5f) dab(i,side,4,wood);
             for (float side=-7;side<=7;side+=0.5f) dab(i,side,1,grain,1);
         }
+        const bool ok=SDL_UpdateTexture(track.get(),nullptr,surface->pixels,surface->pitch);
+        SDL_ClearSurface(surface,0,0,0,0);
+        const int tips=turnout<0 ? length : std::min(length,turnout+26);
         for (float side : {-gauge/2,gauge/2}) {
-            for (int i=0;i<length;++i) dab(i,side,3,iron);
-            for (int i=0;i<length;++i) dab(i,side,1,steel);
+            for (int i=0;i<tips;++i) dab(i,side,3,iron);
+            for (int i=0;i<tips;++i) dab(i,side,1,highlight);
         }
-        if (SDL_UpdateTexture(track.get(),nullptr,surface->pixels,surface->pitch)) baked=length;
+        if (ok && SDL_UpdateTexture(steel.get(),nullptr,surface->pixels,surface->pitch)) baked=length;
         SDL_DestroySurface(surface);
     }
 
@@ -133,18 +140,31 @@ public:
         easeBends(line);
         easeBends(line);
         path=spaced(line);
+        turnout=-1;
+        if (route.turnout>=0) {
+            auto joint=route.nodes[route.turnout];
+            joint.y-=terrain.getElevationAtWorld(joint.x,joint.y);
+            const auto distance=[&](Sample p){return std::hypot(p.point.x-joint.x,p.point.y-joint.y);};
+            turnout=static_cast<int>(std::min_element(path.begin(),path.end(),
+                [&](Sample a,Sample b){return distance(a)<distance(b);})-path.begin());
+        }
         // Every construction step reuses the same rail and sleeper directions.
         directions.resize(path.size());
         for (std::size_t i=0;i<path.size();++i) directions[i]=tangent(static_cast<float>(i));
-        const auto [left,right]=std::minmax_element(path.begin(),path.end(),
+        const auto finish=turnout<0 ? path.end() : path.begin()+std::min(static_cast<int>(path.size()),turnout+26);
+        const auto [left,right]=std::minmax_element(path.begin(),finish,
             [](auto a,auto b){return a.point.x<b.point.x;});
-        const auto [top,bottom]=std::minmax_element(path.begin(),path.end(),
+        const auto [top,bottom]=std::minmax_element(path.begin(),finish,
             [](auto a,auto b){return a.point.y<b.point.y;});
         origin={std::floor(left->point.x)-10,std::floor(top->point.y)-10};
         track.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,
                                         static_cast<int>(right->point.x-origin.x)+11,
                                         static_cast<int>(bottom->point.y-origin.y)+11));
         if (!track) return false;
+        steel.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,track->w,track->h));
+        if (!steel) return false;
+        SDL_SetTextureBlendMode(steel.get(),SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(steel.get(),SDL_SCALEMODE_NEAREST);
         SDL_SetTextureBlendMode(track.get(),SDL_BLENDMODE_BLEND);
         SDL_SetTextureScaleMode(track.get(),SDL_SCALEMODE_NEAREST);
         return true;
@@ -157,6 +177,10 @@ public:
         const int last=static_cast<int>(path.size())-1;
         if (last<=2*stop) return samples;
         const int count=(last+3)/4;
+        if (turnout>=0) {
+            samples.turnout=static_cast<int>(std::round(float(turnout)*count/last));
+            samples.parentLine=route.parentLine;
+        }
         for (int i=0;i<=count;++i) {
             const float t=static_cast<float>(i)/count;
             samples.track.push_back(at(last*t).point);
@@ -173,16 +197,26 @@ public:
         }
     }
 
-    void drawTrack(SDL_Renderer* renderer, const Camera& camera, float progress) {
+    void drawSteel(SDL_Renderer* renderer, const Camera& camera) const {
+        if (!steel || baked<=0) return;
+        const SDL_FRect dst{std::round(origin.x*camera.zoom+camera.offsetX),
+                            std::round(origin.y*camera.zoom+camera.offsetY),
+                            steel->w*camera.zoom,steel->h*camera.zoom};
+        SDL_RenderTexture(renderer,steel.get(),nullptr,&dst);
+    }
+
+    void drawTrack(SDL_Renderer* renderer, const Camera& camera, float progress, bool bedOnly=false) {
         if (!track || progress<=0) return;
         const int total=static_cast<int>(path.size());
         const int laid=progress>=1 ? total : static_cast<int>(total*progress)/20*20;
-        if (laid!=baked) bake(laid);
+        const int visible=turnout<0 ? laid : std::min(laid,turnout+26);
+        if (visible!=baked) bake(visible);
         const SDL_FRect dst{std::round(origin.x*camera.zoom+camera.offsetX),
                             std::round(origin.y*camera.zoom+camera.offsetY),
                             track->w*camera.zoom,track->h*camera.zoom};
         SDL_RenderTexture(renderer,track.get(),nullptr,&dst);
-        if (laid==total) return;
+        if (!bedOnly) drawSteel(renderer,camera);
+        if (laid==total || (turnout>=0 && laid>=turnout)) return;
 
         // A sleeper drops onto the surveyed line. A small spray of sparks
         // follows the active railhead as each new length locks into place.
@@ -208,27 +242,19 @@ public:
         if (!art) return;
         const auto& traffic=economy.traffic();
         for (const auto& joint : traffic.junctions()) {
-            int laid=0;
-            const RailTraffic::Branch* selected=nullptr;
-            bool occupied=false, waiting=false;
-            for (const auto& branch : joint.branches) {
-                if (economy.trackProgress(branch.line)<branch.progress) continue;
-                ++laid;
-                if (!selected) selected=&branch;
-                if (!traffic.controls(branch)) continue;
-                if (!traffic.waiting(branch.line)) {
-                    selected=&branch;
-                    occupied=true;
-                }
-                else waiting=true;
+            if (economy.trackProgress(joint.trunk.line)<joint.trunk.progress ||
+                economy.trackProgress(joint.spur.line)<joint.spur.progress) continue;
+            int frame=0;
+            for (const auto& passage : joint.journeys) {
+                if (!traffic.controls(passage)) continue;
+                if (traffic.waiting(passage.line)) { frame=2; break; }
+                frame=1;
             }
-            if (laid<2) continue;
-            const int frame=waiting ? 2 : occupied ? 1 : 0;
-            const SDL_FRect src{28.f*(frame%2),28.f*(frame/2),28,28};
-            const float size=28*camera.zoom;
-            const SDL_FRect dst{std::round(joint.point.x*camera.zoom+camera.offsetX-size/2),
-                                std::round(joint.point.y*camera.zoom+camera.offsetY-size/2),size,size};
-            SDL_RenderTextureRotated(renderer,art,&src,&dst,selected->angle,nullptr,SDL_FLIP_NONE);
+            const SDL_FRect src{12.f*(frame%2),12.f*(frame/2),12,12};
+            const float size=12*camera.zoom;
+            const SDL_FRect dst{std::round(joint.signal.x*camera.zoom+camera.offsetX-size/2),
+                                std::round((joint.signal.y-3)*camera.zoom+camera.offsetY-size/2),size,size};
+            SDL_RenderTexture(renderer,art,&src,&dst);
         }
     }
 

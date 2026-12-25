@@ -29,6 +29,16 @@ public:
 
     const RailTraffic& traffic() const { return signals; }
     void appendRail(RailTraffic::Path path) { signals.append(std::move(path)); }
+
+    // Old villages timed each trip along a separate approach. Keep the
+    // fraction of the trip (or construction work) when rebuilding the route.
+    void realign(std::size_t line, float length) {
+        auto& r=routes.at(line);
+        const double phase=r.seconds/(r.seconds<0 ? r.laying : r.period);
+        r.laying=std::max(1.0,length/96.0);
+        r.period=deliverySeconds*std::max(1.0,length/240.0);
+        r.seconds=phase*(phase<0 ? r.laying : r.period);
+    }
     const VillageTrade& trade() const { return market; }
     void connectTrader(int i, double length) { market.connect(i,length); }
     bool toggleTrader(int i) { return market.toggle(i); }
@@ -88,9 +98,14 @@ public:
             double step=remaining;
             if (signals.shared()) signals.begin();
             for (std::size_t i=0;i<routes.size();++i) {
-                const auto& route=routes[i];
+                auto& route=routes[i];
                 const bool enabled=route.connected && buildings[route.base].canDeliver();
-                if (signals.shared()) signals.approach(i,route.seconds,route.period,route.firstTrip,enabled);
+                // A short branch may finish while its parent is still being laid.
+                // Keep the new cart at the mine until the entire exit exists.
+                const auto parent=signals.parent(i);
+                route.pending=parent<i && (routes[parent].seconds<0 || routes[parent].pending);
+                if (signals.shared() && enabled && route.seconds<0) step=std::min(step,-route.seconds);
+                if (signals.shared()) signals.approach(i,route.seconds,route.period,route.firstTrip,enabled && !route.pending);
                 if (trading && enabled && route.base==0) step=std::min(step,route.period-route.seconds);
             }
             if (signals.shared()) step=signals.resolve(step);
@@ -112,6 +127,7 @@ private:
                 route.seconds = std::min(route.seconds, 0.0);
                 continue;
             }
+            if (route.pending && route.seconds>=0) continue;
             if (signals.waiting(i) || elapsed <= 0 || !std::isfinite(elapsed)) continue;
             // Each track starts with a negative clock for laying sleepers. Only
             // the remaining time advances the first load, even for a long frame.
@@ -227,6 +243,7 @@ private:
         double seconds = 0;
         bool firstTrip = true, connected = true;
         int mineLevel = 1;
+        bool pending = false;
     };
     // The three founding mines start connected. New lines share the home stock.
     std::vector<Route> routes{{0},{1},{2}};

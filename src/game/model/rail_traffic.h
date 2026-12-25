@@ -10,22 +10,30 @@ class RailTraffic {
 public:
     struct Path {
         std::vector<SDL_FPoint> track, carts;
+        int turnout=-1;
+        std::size_t parentLine=0;
     };
-    struct Branch {
+    struct Passage {
         std::size_t line;
-        float progress, angle;
+        float progress;
     };
     struct Junction {
-        SDL_FPoint point;
-        std::vector<Branch> branches;
+        SDL_FPoint point, signal;
+        // Two inlets and one shared exit. Any number of journeys may use them.
+        Passage trunk, spur;
+        std::vector<Passage> journeys;
     };
 
     void append(Path path);
     const auto& junctions() const { return switches; }
+    std::size_t parent(std::size_t line) const {
+        return line<lanes.size() && lanes[line].path.turnout>=0 ? lanes[line].path.parentLine : line;
+    }
     bool shared() const { return !claimed.empty(); }
     bool waiting(std::size_t line) const;
     bool hidden(std::size_t line) const;
-    bool controls(const Branch& branch) const;
+    bool controls(const Passage& branch) const;
+    std::size_t conflicts() const { return claimed.size(); }
 
     // Plan up to the next entry, exit or unloading event. A waiting clock
     // stays at its entry boundary until all conflicting routes are clear.
@@ -63,7 +71,7 @@ private:
     std::vector<Claim> claimed;
     std::uint64_t serial = 0;
 
-    void findSwitches(std::size_t a, std::size_t b);
+    void connect(std::size_t line);
     void findBlocks(std::size_t a, std::size_t b);
     void addBlock(std::size_t line, int first, int last);
 };
