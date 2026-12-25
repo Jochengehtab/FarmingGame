@@ -260,6 +260,26 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(valleyLight > 0 && summitLight > valleyLight + 0.2f, "High grass reads brighter than low grass at equal illumination");
     check(front && side, "The terrain exposes both front and side faces");
 
+    // At this bend the side projection used to stretch a single ledge across
+    // as many as 42 world pixels. Measure the warm rock against the green bank.
+    TileModel bend(Selection{true,732,480,{8,18,44,255}});
+    TileRenderer cliffs(renderer, bend);
+    auto corner = TileModel::tileToWorld(572.5f,573.5f);
+    corner.y -= bend.getElevationAtVertex(573,574);
+    for (const int zoom : {1,2}) {
+        render(cliffs, corner, static_cast<float>(zoom));
+        int widest = 0;
+        for (int dy = -14; dy <= 14; ++dy) {
+            int width = 0;
+            for (int dx = -48; dx <= 48; ++dx) {
+                const auto c = sample(cx + dx*zoom, cy + dy*zoom);
+                width += c.r > c.g - 5 && c.r > c.b + 8;
+            }
+            widest = std::max(widest, width);
+        }
+        check(widest >= 10 && widest <= 26, "Side ledge remains visible without horizontal streaks");
+    }
+
     // A high-contrast material change lies exactly on a chunk boundary.
     TileModel split({}, +[](int x, int) { return x < 64 ? Biome::GRASS : Biome::SNOW; });
     TileRenderer field(renderer, split);

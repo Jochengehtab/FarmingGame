@@ -25,7 +25,9 @@ public:
         foamTexture = WaterSurface::makeFoamTexture(renderer);
         landTexture = TerrainArt::ground(renderer);
         cliffsArt = {IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge.png").c_str()),
-                     IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost.png").c_str())};
+                     IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost.png").c_str()),
+                     IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge_side.png").c_str()),
+                     IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost_side.png").c_str())};
         for (auto* texture : cliffsArt) {
             if (!texture) continue;
             SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
@@ -48,7 +50,8 @@ public:
         for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
     }
 
-    void update(double dt) { waterTime += std::max(0.0, dt); }
+    void setEconomyMode(bool enabled) { economyMode=enabled; }
+    void update(double dt) { if (!economyMode) waterTime += std::max(0.0, dt); }
 
     void reserveGround(SDL_FRect area) {
         clearings.push_back(area);
@@ -65,13 +68,15 @@ public:
     void render(float zoom, float ox, float oy, int width, int height);
 
 private:
+    bool economyMode=false;
     MountainRange mountains;
     double waterTime = 0.0;
     std::array<SDL_Texture*, 3> waterTextures{};
     SDL_Texture* foamTexture = nullptr;
     std::unordered_map<std::uint32_t, SDL_FPoint> riverVelocities;
     SDL_Texture* landTexture = nullptr;
-    std::array<SDL_Texture*,2> cliffsArt{};
+    enum CliffMaterial { Rock, Frost, RockSide, FrostSide, CliffCount };
+    std::array<SDL_Texture*,CliffCount> cliffsArt{};
     std::array<TerrainArt::Prop,4> props{};
     std::vector<SDL_FRect> clearings;
     // Adjacent water tiles share both their projected corners and currents.
@@ -89,8 +94,8 @@ private:
                   int index, int stride);
     void drawWater(const WaterMesh& mesh, float zoom);
     struct Decoration { SDL_Texture* texture; SDL_FRect bounds; };
-    struct Cliff { SDL_Vertex vertices[4]; SDL_Texture* texture; };
-    std::vector<Cliff> cliffs;
+    struct Cliff { SDL_Vertex vertices[4]; };
+    std::array<std::vector<Cliff>,CliffCount> cliffs;
 
     struct GroundPatch {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
