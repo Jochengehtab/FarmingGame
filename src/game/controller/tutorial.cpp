@@ -15,30 +15,30 @@ struct Lesson {
 constexpr Lesson lessons[]{
     {"Deine Weltkarte", "Ein Klick auf die Welt oeffnet die Gebietskarte.",
      "Wir besuchen ein Beispieldorf. Dein Spielstand bleibt erhalten."},
-    {"Dein Zuhause", "Mit WASD bewegst du die Kamera. Das Mausrad zoomt.",
-     "HEIMAT bringt dich jederzeit zum Rathaus."},
+    {"Dein Zuhause", "Bewege die Kamera mit WASD oder deinen eigenen Tasten.",
+     "Das Mausrad zoomt. Die gruene Fahne zeigt dein Rathaus."},
     {"Der Blumenheld", "Mit den Pfeiltasten steuerst du den Helden.",
      "Mit der Leertaste springst du. Im Wasser schwimmst du."},
     {"Truppen befehligen", "Klicke eine Figur an oder ziehe einen Rahmen um mehrere.",
      "Klicke zum Laufen auf den Boden und zum Angriff auf einen Feind."},
     {"Erz aus der Mine", "Die Mine baut automatisch Erz ab.",
-     "Oben links siehst du den Vorrat deines Dorfes."},
+     "Oben neben dem Erzsymbol steht dein Vorrat."},
     {"Der Weg des Erzes", "Die Lore bringt Erz von der Mine zur Kaserne.",
      "Du bekommst auch Erz, wenn die Lore an einer Weiche wartet."},
-    {"Verluste ersetzen", "In der KASERNE kannst du gefallene Truppen mit Erz ersetzen.",
-     "AUSBAU: Gebaeude bis Stufe 20, Truppen und Haendler bis Stufe 3."},
-    {"Minen und Wachtuerme", "Unter BAUEN findest du Minen, Tuerme und Mauern.",
-     "Mauern halten Feinde auf. Schuetze dein Rathaus!"},
+    {"Verluste ersetzen", "K oeffnet die Kaserne. Werte Truppen auf oder ersetze sie.",
+     "G zeigt Leben und Ausbaustufen deiner Gebaeude."},
+    {"Minen und Wachtuerme", "Mit B baust du Minen, Tuerme, Mauern und Bauhuetten.",
+     "Zum Reparieren klicke den Bauarbeiter und dann sein Ziel an."},
     {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
-     "Waehle unter HANDEL eine Route, um ihm zu folgen."},
+     "Oeffne mit J den Handel und folge ihm auf seiner Route."},
     {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",
      "Das schaltet die Route zum Saegewerk frei."},
-    {"Der dunkle Marschall", "MARSCHALL zeigt dir sein Dorf. Seine Wachen bekommen Nachschub.",
-     "Zerstoere die feindliche Kaserne, um das zu stoppen."},
-    {"Brummfels", "BRUMMFELS zeigt dir den Steingolem. Achte auf seine Stampfer.",
+    {"Der dunkle Marschall", "Die violette Fahne zeigt das Dorf des Marschalls.",
+     "Zerstoere seine Kaserne, um den Nachschub zu stoppen."},
+    {"Brummfels", "Die orange Fahne zeigt Brummfels. Weiche seinen Stampfern aus.",
      "Beide Anfuehrer bleiben nach ihrer Niederlage besiegt."},
     {"Du bist bereit", "FERTIG bringt dich zu deiner Weltkarte zurueck.",
-     "Waehle ein Gebiet. HEIMAT zeigt dein Dorf, M die Lage."}
+     "Waehle ein Gebiet. G zeigt dein Dorf, M die Lage."}
 };
 
 SDL_FRect around(SDL_FPoint p, float w, float h) {
@@ -326,7 +326,7 @@ void Tutorial::render(WorldRenderer& world) {
     else {
         village.renderVillage(w,h);
         // Keep the real village controls visible without letting the demo issue orders.
-        VillagePanel{}.render(renderer,village.campArt,village.supplies,village.defenders,
+        VillagePanel{}.render(renderer,village.campArt,village.supplies,village.actionIcons.get(),
                               village.selected.count(),w,h,{},&village.traders);
     }
 

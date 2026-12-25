@@ -10,14 +10,14 @@
 class VillagePanel {
 public:
     using C=StrategyCampaign;
-    static constexpr std::array choices{C::Mine,C::Tower,C::Wall};
-    bool open=false, building=false, touchPreview=false, trading=false;
+    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut};
+    bool building=false, touchPreview=false, trading=false;
     int following=-1;
     std::optional<C::Kind> placement;
     std::optional<VillageUpgrades::Target> upgrading;
 
     void close() {
-        open=building=touchPreview=trading=false;
+        building=touchPreview=trading=false;
         following=-1;
         placement.reset();
         upgrading.reset();
@@ -25,25 +25,60 @@ public:
 
     bool buildingActive() const { return building || placement.has_value(); }
 
-    struct Layout {
-        float scale;
-        float column;
-        float row;
-        bool narrow;
-        float tradeScale;
+    bool active() const { return buildingActive() || trading || upgrading.has_value(); }
 
-        SDL_FRect build() const {
-            if (narrow) return {10,10+68*scale,97*scale,28*scale};
-            return {10+303*scale,10,90*scale,32*scale};
+    static const char* constructionName(C::Kind kind) {
+        switch (kind) {
+            case C::Mine: return "MINE";
+            case C::Wall: return "MAUER";
+            case C::BuilderHut: return "BAUHUETTE";
+            default: return "WACHTURM";
         }
-        SDL_FRect trade() const {
-            if (narrow) return {10+101*scale,10+68*scale,97*scale,28*scale};
-            return {10+303*scale,10+36*scale,90*scale,28*scale};
+    }
+
+    struct BuildingActions {
+        SDL_FRect info, upgrade;
+
+        bool contains(SDL_FPoint p, float extraHeight=0) const {
+            const SDL_FRect buttons{info.x,info.y,upgrade.x+upgrade.w-info.x,info.h+extraHeight};
+            return SDL_PointInRectFloat(&p,&buttons);
         }
-        SDL_FRect levels() const {
-            if (narrow) return {10+202*scale,10+68*scale,97*scale,28*scale};
-            return {10+397*scale,10,86*scale,64*scale};
+
+        void draw(SDL_Renderer* renderer, SDL_FPoint pointer, int cost, bool ready) const {
+            const auto label=[&](SDL_FRect r,const std::string& value,SDL_Color color) {
+                fill(renderer,r,SDL_PointInRectFloat(&pointer,&r)?SDL_Color{31,77,73,255}:SDL_Color{22,28,47,255});
+                fill(renderer,{r.x,r.y+r.h-2,r.w,2},color);
+                int size=static_cast<int>(r.h/14);
+                Text text(size,color,1,renderer);
+                while (size>1 && text.measureTextWidth(value)>r.w-4) text.setScale(--size);
+                text.drawText(r.x+(r.w-text.measureTextWidth(value))/2,r.y+(r.h-text.lineHeight())/2,value,false);
+            };
+            label(info,"INFO",{250,238,208,255});
+            label(upgrade,cost?"UPGRADE "+std::to_string(cost):"MAX",
+                  ready?SDL_Color{255,202,99,255}:SDL_Color{170,184,199,255});
         }
+    };
+
+    struct Layout {
+        float scale, column, row, tradeScale;
+        float start, dockScale;
+
+        SDL_FRect dock(float x=0, float w=404) const { return {start+x*dockScale,8,w*dockScale,32*dockScale}; }
+        SDL_FRect stock() const { return dock(0,84); }
+        SDL_FRect workshop() const { return dock(88,40); }
+        SDL_FRect build() const { return dock(130,40); }
+        SDL_FRect levels() const { return dock(172,40); }
+        SDL_FRect trade() const { return dock(214,40); }
+        SDL_FRect selection() const { return dock(258,48); }
+        SDL_FRect village(int i) const { return dock(310+32.f*i,30); }
+
+        BuildingActions actions(SDL_FRect building, int width, int height) const {
+            const float floor=workshop().y+workshop().h+3;
+            const float x=std::clamp(building.x+building.w/2-82*scale,4.f,std::max(4.f,width-164*scale-4));
+            const float y=std::clamp(building.y-27*scale,floor,std::max(floor,height-30*scale));
+            return {{x,y,53*scale,28*scale},{x+54*scale,y,110*scale,28*scale}};
+        }
+
         SDL_FRect ledger(float y, float h) const {
             return {10,option(0).y+y*tradeScale,299*tradeScale,h*tradeScale};
         }
@@ -54,36 +89,21 @@ public:
         }
         SDL_FRect upgrade() const { return ledger(181,44); }
         SDL_FRect option(int i) const {
-            auto r=card(i);
-            if (narrow) r.y+=32*scale;
-            return r;
+            return {10+(i%2)*column,14+32*dockScale+(i/2)*row,column-3,row-3};
         }
-        SDL_FRect message() const {
-            return {10,option(0).y,299*scale,28*scale};
-        }
+        SDL_FRect message() const { return ledger(0,28); }
 
         bool overControls(SDL_FPoint p) const {
-            const auto bar=message(), button=build(), market=trade(), ranks=levels();
-            return SDL_PointInRectFloat(&p,&button) || SDL_PointInRectFloat(&p,&market) ||
-                   SDL_PointInRectFloat(&p,&ranks) ||
-                   (p.x>=bar.x && p.x<=bar.x+bar.w && p.y>=10 && p.y<=bar.y+bar.h);
-        }
-
-        SDL_FRect stock() const { return {10,10,106*scale,32*scale}; }
-        SDL_FRect workshop() const { return {10+110*scale,10,114*scale,32*scale}; }
-        SDL_FRect selection() const { return {10+228*scale,10,71*scale,32*scale}; }
-        SDL_FRect village(int i) const { return {10+i*101*scale,10+36*scale,97*scale,28*scale}; }
-        SDL_FRect card(int i) const {
-            return {10+(i%2)*column,10+70*scale+(i/2)*row,column-3,row-3};
+            const auto bar=dock(), notice=message();
+            return SDL_PointInRectFloat(&p,&bar) || SDL_PointInRectFloat(&p,&notice);
         }
     };
 
     static Layout layout(int width, int height) {
-        const float scale=std::clamp(std::min(width/640.0f,height/460.0f),1.0f,2.0f);
-        constexpr float rows=static_cast<float>((VillageRoster::home.size()+1)/2);
-        const bool narrow=width<20+483*scale;
-        return {scale,std::min((width-18)/2.0f,192*scale),std::min((height-18-70*scale)/rows,62*scale),
-                narrow,std::clamp((height-18-(narrow?102:70)*scale)/225,0.65f,scale)};
+        const float scale=std::clamp(std::min(width/640.f,height/460.f),1.f,2.f);
+        const float dock=std::min((width-12)/404.f,scale);
+        return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/2,62*scale),
+                std::min({(height-20-32*dock)/225,(width-20)/299.f,scale}),(width-404*dock)*.5f,dock};
     }
 
     static void ore(SDL_Renderer* renderer, float x, float y, float s) {
@@ -98,9 +118,9 @@ public:
     }
 
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
-                const VillageSupplies& supplies, std::span<const SkeletonEncounter::Defender> allies,
+                const VillageSupplies& supplies, SDL_Texture* icons,
                 std::size_t selected, int width, int height, const std::string& notice = {},
-                const FigureAnimations::LevelSheets* traders = nullptr) const {
+                const FigureAnimations::LevelSheets* traders = nullptr, SDL_FPoint pointer={-1,-1}) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -120,53 +140,45 @@ public:
         const auto wallet=ui.stock();
         box(wallet,navy,{92,75,60,255});
         fill(renderer,{wallet.x,wallet.y+wallet.h-2*ui.scale,wallet.w*economy.deliveryProgress(0),2*ui.scale},amber);
-        ore(renderer,wallet.x+13*ui.scale,wallet.y+15*ui.scale,2*ui.scale);
-        label({wallet.x+21*ui.scale,wallet.y,wallet.w-21*ui.scale,wallet.h},std::to_string(economy.ore(0))+" ERZ",amber);
-        box(ui.workshop(),open?moss:navy,{92,209,161,255});
-        label(ui.workshop(),open?"SCHLIESSEN":"KASERNE",paper);
-        if (!open || !ui.narrow) {
-            box(ui.build(),buildingActive()?moss:navy,amber);
-            label(ui.build(),buildingActive()?"ABBRUCH":"BAUEN",paper);
-            const auto& trade=economy.trade();
-            const bool ready=trade.canUpgrade(economy.ore(0));
-            const auto tab=ui.trade();
-            box(tab,trading?moss:navy,ready?amber:SDL_Color{100,185,223,255});
-            label(tab,trading?"ZURUECK":"HANDEL "+std::to_string(trade.level())+(ready?"+":""),ready?amber:paper);
-            auto levels=ui.levels();
-            box(levels,upgrading?moss:navy,amber);
-            if (!ui.narrow) {
-                const float s=ui.scale, x=levels.x+levels.w/2;
-                for (int i=-3;i<=3;++i) {
-                    const float y=levels.y+(8+std::abs(i)*2)*s;
-                    for (int offset : {0,8}) fill(renderer,{x+(i*3-1.5f)*s,y+offset*s,3*s,5*s},amber);
-                }
-                levels.y+=28*s;
-                levels.h-=28*s;
+        const float s=ui.dockScale;
+        ore(renderer,wallet.x+11*s,wallet.y+15*s,1.8f*s);
+        label({wallet.x+21*s,wallet.y,wallet.w-21*s,wallet.h},std::to_string(economy.ore(0))+" ERZ",amber);
+        const auto icon=[&](SDL_FRect box,int index,float x) {
+            const SDL_FRect src{index*16.f,0,16,16};
+            const SDL_FRect dest{box.x+x*s,box.y+3*s,24*s,24*s};
+            if (icons) SDL_RenderTexture(renderer,icons,&src,&dest);
+        };
+        constexpr SDL_Color flags[]{{89,215,167,255},{213,129,237,255},{247,140,75,255}};
+        const bool marketReady=economy.trade().canUpgrade(economy.ore(0));
+        const SDL_FRect shortcuts[]{ui.workshop(),ui.build(),ui.levels(),ui.trade()};
+        constexpr const char* keys[]{"K","B","G","J"};
+        constexpr const char* tips[]{"KASERNE","BAUEN","DORF","HANDEL","HEIMAT","MARSCHALL","BRUMMFELS"};
+        const bool pressed[]{upgrading && upgrading->tab==VillageUpgrades::Squad,buildingActive(),
+                             upgrading && upgrading->tab!=VillageUpgrades::Squad,trading};
+        const SDL_Color borders[]{{92,209,161,255},amber,{119,198,231,255},marketReady?amber:muted};
+        for (int i=0;i<7;++i) {
+            const auto rect=i<4?shortcuts[i]:ui.village(i-4);
+            const bool hover=SDL_PointInRectFloat(&pointer,&rect);
+            box(rect,(i<4 && pressed[i]) || hover?moss:navy,i<4?borders[i]:flags[i-4]);
+            icon(rect,i,i<4?1.f:3.f);
+            if (i<4) label({rect.x+24*s,rect.y,16*s,rect.h},keys[i],paper);
+            if (hover && !active()) {
+                const SDL_FRect tip{std::clamp(rect.x-26*s,2.f,width-100*s),rect.y+rect.h+2,98*s,21*s};
+                fill(renderer,tip,navy);
+                label(tip,tips[i],paper);
             }
-            label(levels,upgrading?"ZURUECK":"AUSBAU",amber);
         }
         const auto count=ui.selection();
-        fill(renderer,count,navy);
-        for (int i=0;i<3;++i) {
-            const float x=count.x+(6+8*i)*ui.scale, y=count.y+(i==1?7:11)*ui.scale;
-            const auto ink=selected ? amber : muted;
-            fill(renderer,{x+ui.scale,y,4*ui.scale,4*ui.scale},ink);
-            fill(renderer,{x,y+5*ui.scale,6*ui.scale,8*ui.scale},ink);
-        }
-        label({count.x+33*ui.scale,count.y,35*ui.scale,count.h},std::to_string(selected),selected?amber:muted);
-        constexpr const char* names[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
-        constexpr SDL_Color flags[]{{89,215,167,255},{213,129,237,255},{247,140,75,255}};
-        for (int i=0;i<3;++i) {
-            box(ui.village(i),navy,flags[i]);
-            label(ui.village(i),names[i],supplies.buildings()[i].hall?paper:muted);
-        }
+        box(count,navy,selected?amber:muted);
+        icon(count,7,2);
+        label({count.x+25*s,count.y,22*s,count.h},std::to_string(selected),selected?amber:muted);
         if (trading) {
             const auto& trade=economy.trade();
             const auto& contracts=VillageTrade::contracts;
-            const float s=ui.tradeScale;
+            const float tradeSize=ui.tradeScale;
             fill(renderer,ui.ledger(0,225),{15,20,36,255});
             const auto line=[&](SDL_FRect card,float x,float y,float w,const std::string& value,SDL_Color color) {
-                label({card.x+x*s,card.y+y*s,w*s,18*s},value,color);
+                label({card.x+x*tradeSize,card.y+y*tradeSize,w*tradeSize,18*tradeSize},value,color);
             };
             const auto top=ui.ledger(0,42);
             box(top,navy,flags[0]);
@@ -182,7 +194,7 @@ public:
                 box(card,focus?moss:navy,{59,77,91,255});
                 if (auto* portrait=traders?traders->get(renderer,merchant.level):nullptr)
                     FigureAnimations::drawCell(renderer,portrait,12*i+8,12,32,32,{16,30},
-                        {card.x+18*s,card.y+36*s},s,SDL_FLIP_NONE,unlocked?paper:muted);
+                        {card.x+18*tradeSize,card.y+36*tradeSize},tradeSize,SDL_FLIP_NONE,unlocked?paper:muted);
                 const auto title=std::string(c.destination)+" "+std::to_string(c.cost)+" "+
                     (i?contracts[i-1].goods:"ERZ")+">"+std::to_string(trade.yield(i))+" "+(i==2?"WERKZ.":c.goods);
                 line(card,32,2,197,title,unlocked?paper:muted);
@@ -193,7 +205,7 @@ public:
                 else if (merchant.away()) {
                     status=merchant.atMarket()?"TAUSCH":merchant.returning()?"HEIMWEG":"HINWEG";
                     status+="  "+std::to_string(static_cast<int>(std::ceil(merchant.arrival()-merchant.time)))+" S";
-                    fill(renderer,{card.x,card.y+39*s,static_cast<float>(merchant.time/merchant.arrival())*229*s,3*s},amber);
+                    fill(renderer,{card.x,card.y+39*tradeSize,static_cast<float>(merchant.time/merchant.arrival())*229*tradeSize,3*tradeSize},amber);
                 } else if (!merchant.enabled) status="PAUSIERT";
                 else if (trade.full(i)) status="LAGER VOLL";
                 else if (!i) status="START AB "+std::to_string(VillageTrade::reserve+c.cost)+" ERZ";
@@ -231,42 +243,18 @@ public:
                 const auto bounds=atlas.spriteBounds(kind,false,{0,0},1);
                 const float size=(card.h-10)/std::max(bounds.w,bounds.h);
                 atlas.draw(renderer,sprite,{card.x+card.h/2,card.y+card.h-6},size);
-                text.setColor(paper);
-                text.drawText(card.x+card.h,card.y+card.h*.20f,kind==C::Mine?"MINE":kind==C::Wall?"MAUER":"TURM",false);
-                text.setColor(ready?amber:SDL_Color{255,163,126,255});
-                text.drawText(card.x+card.h,card.y+card.h*.56f,std::to_string(price)+" ERZ",false);
+                const float w=card.w-card.h;
+                label({card.x+card.h,card.y,w,card.h/2},constructionName(kind),paper);
+                label({card.x+card.h,card.y+card.h/2,w,card.h/2},std::to_string(price)+" ERZ",
+                      ready?amber:SDL_Color{255,163,126,255});
             }
         }
         if (placement) {
-            const bool mine=*placement==C::Mine;
             box(ui.message(),navy,notice.empty()?flags[0]:flags[2]);
             const auto price=std::to_string(economy.constructionPrice(*placement));
             const auto action=touchPreview?" ERZ   NOCHMAL TIPPEN":" ERZ   PLATZ WAEHLEN";
-            label(ui.message(),notice.empty()?(mine?"MINE ":*placement==C::Wall?"MAUER ":"TURM ")+price+action:notice,
+            label(ui.message(),notice.empty()?std::string(constructionName(*placement))+" "+price+action:notice,
                   notice.empty()?paper:amber);
-        }
-        if (!open) return;
-        for (std::size_t i=0;i<allies.size();++i) {
-            const auto card=ui.card(static_cast<int>(i));
-            const auto& unit=VillageRoster::home[i];
-            const bool alive=allies[i].health>0;
-            const bool ready=!alive && economy.canRecruit(0,unit.kind);
-            box(card,ready?moss:navy,ready?amber:SDL_Color{67,83,100,255});
-            StrategyCampaign::Entity sprite;
-            sprite.kind=unit.kind;
-            StrategySprites::UnitMotion pose;
-            pose.look=unit.look;
-            pose.level=allies[i].level;
-            const SDL_FPoint foot{card.x+card.h*0.46f,card.y+card.h*0.91f};
-            atlas.draw(renderer,sprite,foot,card.h/36.0f,paper,pose);
-            const float x=card.x+card.h;
-            text.setColor(paper);
-            text.setScale(font);
-            if (text.measureTextWidth(unit.name)>card.w-card.h-4) text.setScale(std::max(1,font-1));
-            text.drawText(x,card.y+card.h*0.22f,unit.name,false);
-            text.setColor(alive?muted:ready?amber:SDL_Color{241,154,117,255});
-            text.drawText(x,card.y+card.h*0.57f,alive?"IM FELD":
-                std::to_string(economy.recruitPrice(0,unit.kind))+" ERZ"+(ready?"  +":""),false);
         }
     }
 

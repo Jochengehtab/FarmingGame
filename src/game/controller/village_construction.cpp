@@ -82,6 +82,10 @@ bool TileScene::saveVillage() {
     supplies.economy().writeHome(out);
     if (region.active) supplies.economy().writeRivals(out);
     skeleton.writeBattle(out,*player,defenders);
+    if (!builders.empty()) {
+        out<<"BUILDERS1 "<<builders.size()<<'\n';
+        for (const auto& worker : builders) worker.write(out);
+    }
     out.close();
     std::error_code error;
     if (out) std::filesystem::rename(temp,villageSave,error);
@@ -114,7 +118,7 @@ bool TileScene::restoreVillage() {
     std::vector<float> lengths;
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
-        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall) ||
+        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
             x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
         Proposal plan{};
         plan.site={static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false,0};
@@ -145,7 +149,15 @@ bool TileScene::restoreVillage() {
         line.clearGround(tileRenderer);
         rails.push_back(std::move(line));
     }
-    return !region.active || skeleton.readBattle(in,*player,tileModel,defenders);
+    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
+    if (!builders.empty()) {
+        std::string tag;
+        std::size_t workers;
+        if (!(in>>tag>>workers) || tag!="BUILDERS1" || workers!=builders.size()) return false;
+        for (auto& worker : builders)
+            if (!worker.read(in,upgrades,tileModel)) return false;
+    }
+    return true;
 }
 
 std::string TileScene::buildNotice() const {
@@ -163,6 +175,8 @@ std::string TileScene::buildNotice() const {
     for (std::size_t i=0;i<defenders.size();++i)
         if (occupied(bases.allies[i].foot) || (defenders[i].health>0 && occupied(defenders[i].position)))
             return "TRUPPENPLATZ FREIHALTEN";
+    for (const auto& worker : builders)
+        if (occupied(worker.position)) return "BAUARBEITER IM WEG";
     for (const auto& foe : skeleton.fighters())
         if (foe.health>0 && occupied(foe.position)) return "FEIND IM WEG";
     return {};
@@ -183,8 +197,9 @@ void TileScene::buildAtSurvey() {
         return;
     }
     bases.buildings.push_back(plan.site);
-    registerBuilding(plan.site);
+    registerBuilding(bases.buildings.back());
     upgrades.addSite(plan.site);
+    if (plan.site.kind==C::BuilderHut) showRepairNotice("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN");
     if (mine) {
         line.clearGround(tileRenderer);
         supplies.appendRail(line.trafficPath());

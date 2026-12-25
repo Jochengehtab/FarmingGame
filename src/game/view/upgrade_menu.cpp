@@ -1,6 +1,6 @@
 #include "upgrade_menu.h"
 
-void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus, int ore,
+void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus, const VillageEconomy& economy,
                        const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
                        const FigureAnimations::LevelSheets& traders, const MineRail::CartSheets& carts) const {
     constexpr SDL_Color paper{250,238,208,255}, muted{170,184,199,255}, amber{255,202,99,255};
@@ -20,7 +20,10 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
                       box.y+(box.h-text.lineHeight())/2,value,false);
     };
     fill(bounds(),ink);
-    constexpr std::array tabs{"TRUPPEN","DORF","HANDEL"};
+    const auto ore=economy.ore(0);
+    constexpr std::array tabs{"KASERNE","DORF","HANDEL"};
+    fill(close(),navy);
+    label(close(),"X",paper);
     for (int i=0;i<3;++i) {
         const auto box=tab(i);
         fill(box,focus.tab==i?moss:navy);
@@ -57,27 +60,36 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         const auto box=item(n);
         fill(box,current?moss:navy);
         if (current) fill({box.x,box.y,3*s,box.h},amber);
-        portrait(t,rank,{box.x+23*s,box.y+38*s},s);
+        portrait(t,rank,{box.x+23*s,box.y+43*s},s);
         const float tx=box.x+46*s;
-        label({tx,box.y+3*s,123*s,18*s},levels.name(t),current?amber:paper,true);
-        const auto status=levels.blocked(t);
+        label({tx,box.y+1*s,box.w-48*s,16*s},levels.name(t),current?amber:paper,true);
+        const auto [hp,capacity]=levels.health(t);
+        const bool fallen=t.tab==U::Squad && i && hp<=0;
         const int limit=U::maximum(t);
-        if (limit>3) {
-            label({tx,box.y+21*s,42*s,18*s},std::to_string(rank)+"/"+std::to_string(limit),rank==limit?amber:mint,true);
-        } else for (int j=0;j<3;++j) {
-            const auto color=j<rank?(rank==limit?amber:mint):slate;
-            fill({tx+j*14*s,box.y+27*s,11*s,6*s},color);
+        const auto cost=fallen?economy.recruitPrice(0,VillageRoster::home[i-1].kind):levels.price(t);
+        const bool canReplace=fallen && economy.canRecruit(0,VillageRoster::home[i-1].kind);
+        const float space=box.w-92*s;
+        if (capacity>0) {
+            const SDL_Color life=hp*3<capacity?SDL_Color{255,142,107,255}:mint;
+            fill({tx,box.y+22*s,37*s,5*s},slate);
+            fill({tx,box.y+22*s,37*s*std::clamp(hp,0,capacity)/capacity,5*s},life);
+            const auto health=std::to_string(hp)+"/"+std::to_string(capacity)+" LP";
+            label({tx+44*s,box.y+17*s,space,16*s},fallen?"GEFALLEN":health,life,true);
         }
-        const auto cost=levels.price(t);
-        const auto value=rank==limit?"MAX":status.empty()?std::to_string(cost)+" ERZ":"GESPERRT";
-        label({tx+44*s,box.y+21*s,76*s,18*s},value,rank==limit?amber:status.empty() && ore>=cost?mint:muted);
+        const float line=box.y+(capacity?33:22)*s;
+        label({tx,line,42*s,17*s},std::to_string(rank)+"/"+std::to_string(limit),rank==limit?amber:muted,true);
+        const bool locked=!levels.blocked(t).empty();
+        const auto value=fallen?"ERSATZ":rank==limit?"MAX":locked?"GESPERRT":std::to_string(cost)+" ERZ";
+        const bool ready=fallen?canReplace:!locked && ore>=cost;
+        label({tx+44*s,line,space,17*s},value,canReplace?amber:ready?mint:muted,true);
+        if (canReplace) fill({box.x,box.y+box.h-2*s,box.w,2*s},amber);
     }
     if (pages>1) {
         for (int i=0;i<2;++i) {
             fill(arrow(i),navy);
             label(arrow(i),i?">":"<",paper);
         }
-        label(rect(70,36+rows*45.f,210,30),std::to_string(page+1)+" / "+std::to_string(pages),muted);
+        label(rect(70,36+rows*row,210,30),std::to_string(page+1)+" / "+std::to_string(pages),muted);
     }
     const float top=totalHeight()-91;
     const auto rank=levels.level(focus);
@@ -89,22 +101,31 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         fill(box,stage==rank?moss:navy);
         label(rect(left+5,top-54,28,51),std::to_string(stage),stage==rank?amber:muted);
         if (focus.tab==U::Village && levels.kind(focus.slot)==StrategyCampaign::Mine) {
-            portrait(focus,stage,{box.x+55*s,box.y+47*s},s*1.22f);
+            portrait(focus,stage,{box.x+55*widthScale,box.y+47*s},s*1.22f);
             // Loaded broadside view with the same wheelbase and gauge as the track.
             constexpr MineRail::CartPose loaded{{},0,96,{128,128},{{{-6,-3},{-6,3},{6,-3},{6,3}}}};
-            loaded.draw(renderer,carts.get(renderer,stage),{s*1.24f,box.x+94*s,box.y+41*s});
-        } else portrait(focus,stage,{box.x+64*s,box.y+47*s},s*1.26f);
+            loaded.draw(renderer,carts.get(renderer,stage),{s*1.24f,box.x+94*widthScale,box.y+41*s});
+        } else portrait(focus,stage,{box.x+64*widthScale,box.y+47*s},s*1.26f);
     }
-    label(rect(4,top+3,342,21),levels.name(focus)+"   STUFE "+std::to_string(rank)+"/"+std::to_string(limit),amber);
-    label(rect(4,top+24,342,22),levels.effect(focus),paper);
-    const auto status=levels.blocked(focus);
-    const int cost=levels.price(focus);
-    const bool ready=status.empty() && ore>=cost;
+    const auto [hp,capacity]=levels.health(focus);
+    const auto health=capacity?"   "+std::to_string(hp)+"/"+std::to_string(capacity)+" LP":"";
+    label(rect(4,top+3,342,21),levels.name(focus)+"   STUFE "+std::to_string(rank)+"/"+std::to_string(limit)+health,amber);
+    const bool hut=focus.tab==U::Village && levels.kind(focus.slot)==StrategyCampaign::BuilderHut;
+    const bool damaged=focus.tab==U::Village && hp<capacity;
+    if (hut || damaged) {
+        label(rect(4,top+21,342,14),hut?"ARBEITER ANKLICKEN, DANN ZIEL":"BAUARBEITER ZUM REPARIEREN SCHICKEN",mint);
+        label(rect(4,top+35,342,14),levels.effect(focus),paper);
+    } else label(rect(4,top+24,342,22),levels.effect(focus),paper);
+    const bool fallen=focus.tab==U::Squad && focus.slot && hp<=0;
+    const auto status=fallen?std::string{}:levels.blocked(focus);
+    const int cost=fallen?economy.recruitPrice(0,VillageRoster::home[focus.slot-1].kind):levels.price(focus);
+    const bool ready=fallen?economy.canRecruit(0,VillageRoster::home[focus.slot-1].kind):status.empty() && ore>=cost;
     const auto button=buy();
     fill(button,ready?moss:navy);
-    const SDL_Color accent=rank==limit?amber:ready?mint:muted;
+    const SDL_Color accent=rank==limit && !fallen?amber:ready?mint:muted;
     fill({button.x,button.y+button.h-2*s,button.w,2*s},accent);
     const auto action=!status.empty()?status:ready?
-        "AUFWERTEN   "+std::to_string(cost)+" ERZ":"NOCH "+std::to_string(cost-ore)+" ERZ";
+        (fallen?"ERSETZEN   ":"AUFWERTEN   ")+std::to_string(cost)+" ERZ":
+        ore<cost?"NOCH "+std::to_string(cost-ore)+" ERZ":"ERSATZ GESPERRT";
     label(button,action,ready?paper:accent);
 }

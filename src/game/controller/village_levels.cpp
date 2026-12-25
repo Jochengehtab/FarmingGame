@@ -8,6 +8,62 @@ int TileScene::buildingSlot(const IsoBases::Placement& site) const {
     return index<initialBuildings ? static_cast<int>(site.kind) : 4+static_cast<int>(index-initialBuildings);
 }
 
+std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen, int w, int h, bool keepHover) {
+    const auto hud=VillagePanel::layout(w,h);
+    const auto dock=hud.dock();
+    if (SDL_PointInRectFloat(&screen,&dock)) return {};
+    std::optional<BuildingHover> result;
+    float depth=-std::numeric_limits<float>::infinity();
+    for (const auto& building:bases.buildings) {
+        if (building.enemy) continue;
+        const auto p=projectFoot(building.foot);
+        const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+        const auto box=campArt.spriteBounds(building.kind,false,foot,2*camera.zoom);
+        const int slot=buildingSlot(building);
+        const bool current=keepHover && hovered && hovered->slot==slot;
+        const bool underPointer=building.foot.y>=depth && SDL_PointInRectFloat(&screen,&box);
+        if (!underPointer && !current) continue;
+        if ((building.kind==StrategyCampaign::Wall || building.kind==StrategyCampaign::Tower) &&
+            !upgrades.health({U::Village,slot}).first) continue;
+        const BuildingHover target{slot,hud.actions(box,w,h)};
+        // At low zoom a button is wider than the roof. Leave a path for diagonal pointer motion.
+        if (current && target.actions.contains(screen,std::min(box.h*.55f,24*hud.scale))) return target;
+        if (!underPointer) continue;
+        result=target;
+        depth=building.foot.y;
+    }
+    return result;
+}
+
+bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    const auto hit=buildingAt(screen,w,h);
+    if (!hit) return false;
+    if (upgrades.kind(hit->slot)==StrategyCampaign::Workshop)
+        toggleVillageMenu(SDL_SCANCODE_K,w,h);
+    else if (touch) chooseUpgrade({U::Village,hit->slot},w,h);
+    else return false;
+    return true;
+}
+
+void TileScene::drawBuildingHover(int w, int h) {
+    if (panel.active() || builderSelected() || draggingSelection || panStart || pointer.x<0 || pointer.y<0) {
+        hovered.reset();
+        return;
+    }
+    hovered=buildingAt(pointer,w,h,true);
+    if (!hovered) return;
+    if (obscuredUnitAt(pointer) || (!hovered->actions.contains(pointer) && builderAt(pointer))) {
+        hovered.reset();
+        return;
+    }
+    const U::Target target{U::Village,hovered->slot};
+    const int cost=upgrades.price(target);
+    const bool ready=upgrades.blocked(target).empty() && supplies.economy().ore(0)>=cost;
+    hovered->actions.draw(renderer,pointer,cost,ready);
+}
+
 SDL_FPoint TileScene::upgradeFoot(U::Target t) {
     if (t.tab==U::Squad) {
         if (!t.slot) return player->getVisualFootPosition();
@@ -29,6 +85,7 @@ SDL_FPoint TileScene::upgradeFoot(U::Target t) {
 }
 
 void TileScene::chooseUpgrade(U::Target t, int w, int h) {
+    hovered.reset();
     panel.upgrading=t;
     const auto card=UpgradeMenu(w,h,upgrades.count(t.tab)).bounds();
     const auto p=upgradeFoot(t);
@@ -45,12 +102,14 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
     const int count=upgrades.count(focus.tab);
     const UpgradeMenu menu(w,h,count);
     const auto hit=[&](SDL_FRect box){ return SDL_PointInRectFloat(&screen,&box); };
-    if (!hit(menu.bounds())) {
+    if (!hit(menu.bounds()) || hit(menu.close())) {
         panel.close();
         return;
     }
     if (hit(menu.buy())) {
-        upgrades.buy(focus);
+        if (focus.tab==U::Squad && focus.slot && upgrades.health(focus).first<=0) {
+            if (supplies.replace(focus.slot-1,bases,defenders)) allyOrders[focus.slot-1]={};
+        } else upgrades.buy(focus);
         return;
     }
     for (auto tab : {U::Squad,U::Village,U::Trade}) {

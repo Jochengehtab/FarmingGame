@@ -10,6 +10,7 @@
 #include "game/model/trade_road.h"
 #include "game/model/ally_attack.h"
 #include "game/model/village_upgrades.h"
+#include "game/model/village_builders.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
 #include "game/view/village_panel.h"
@@ -33,7 +34,7 @@ class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection);
     ~TileScene() override;
-    bool handlesEscape() const override { return overview || finished() || panel.buildingActive() || panel.trading || panel.upgrading.has_value(); }
+    bool handlesEscape() const override { return overview || finished() || panel.active() || builderSelected(); }
 
     void showOverview();
     void handleEvent(SDL_Event& event) override;
@@ -48,7 +49,6 @@ private:
     void updateVillage(double dt);
     void renderVillage(int winW, int winH);
     void drawVillageWorld(int width, int height);
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> villagePixels{nullptr,SDL_DestroyTexture};
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
     std::unique_ptr<Player> player;
@@ -60,6 +60,8 @@ private:
     StrategySprites::Atlas campArt;
     VillageSupplies supplies;
     VillagePanel panel;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
+        FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
     std::array<SDL_FPoint,3> houses{}, barracks{};
     std::vector<MineRail> rails;
     MineRail::CartSheets mineCart{"assets/mine_cart.png"};
@@ -121,10 +123,35 @@ private:
     void buildAtSurvey();
     void drawSurvey(const std::string& notice);
     void registerBuilding(const IsoBases::Placement& building);
+
+    std::vector<VillageBuilder> builders;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> builderArt{
+        FigureAnimations::load(renderer,"assets/village_builders.png"),SDL_DestroyTexture};
+    std::optional<std::size_t> selectedBuilder;
+    std::string repairNotice;
+    float noticeTime=0;
+    bool builderSelected() const { return selectedBuilder.has_value(); }
+    void cancelBuilder();
+    std::optional<std::size_t> builderAt(SDL_FPoint screen);
+    bool handleBuilderClick(SDL_FPoint screen);
+    void drawBuilderTools(int w,int h);
+    void updateBuilders(float elapsed);
+    void drawBuilder(std::size_t index);
+    SDL_FPoint workerFoot(SDL_FPoint position);
+    void showRepairNotice(const std::string& message);
     enum class Click { Mouse, Touch, Order };
     void handleWorldClick(SDL_FPoint screen, Click click, bool additive = false);
     bool handleVillageClick(SDL_FPoint screen, bool touch);
     void focusVillage(int base);
+    void toggleVillageMenu(SDL_Scancode key, int w, int h);
+    struct BuildingHover {
+        int slot;
+        VillagePanel::BuildingActions actions;
+    };
+    std::optional<BuildingHover> hovered;
+    std::optional<BuildingHover> buildingAt(SDL_FPoint screen, int w, int h, bool keepHover=false);
+    bool openBuildingAt(SDL_FPoint screen, bool touch);
+    void drawBuildingHover(int w, int h);
     void selectGroup(SDL_FRect area, bool additive);
     void orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point);
     void updateAllies(float elapsed);
@@ -134,7 +161,14 @@ private:
     void updateInteractions(float elapsed);
     SDL_FPoint allyVisualFoot(std::size_t index);
     SDL_FPoint projectFoot(SDL_FPoint foot);
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> commandArt{
+        FigureAnimations::load(renderer,"assets/command.png"),SDL_DestroyTexture};
+    struct UnitMarker { SDL_FPoint head; SDL_FRect eye{}; };
+    UnitMarker markerFor(std::size_t slot);
+    UnitMarker markerAt(SDL_FPoint p,SDL_FPoint foot,SDL_FRect box);
+    std::optional<std::size_t> obscuredUnitAt(SDL_FPoint screen);
     void drawSelection(SDL_FPoint foot);
+    void drawUnitMarkers();
 
     std::optional<SDL_FPoint> heroDestination;
     std::vector<UnitOrder> allyOrders;
@@ -148,7 +182,7 @@ private:
     // Bit 0 is the flower hero. Stable post numbers survive deaths and replacements.
     std::bitset<VillageRoster::home.size()+1> selected{1};
     std::optional<SDL_FPoint> dragStart, panStart;
-    SDL_FPoint pointer{};
+    SDL_FPoint pointer{-1,-1};
     bool draggingSelection = false;
     bool freeCam = false;
 
@@ -167,4 +201,5 @@ private:
     CameraPan cameraPan;
     UIManager ui;
     VirtualJoystick joystick;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> villagePixels{nullptr,SDL_DestroyTexture};
 };

@@ -134,6 +134,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/tile_scene.cpp
         src/game/controller/tactical_map.cpp
         src/game/controller/village_construction.cpp
+        src/game/controller/village_repairs.cpp
         src/game/controller/village_trade.cpp
         src/game/controller/village_levels.cpp
         src/game/view/friendly_gestures.cpp
@@ -206,9 +207,13 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/village_walls.png"
+        "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/mill.png"
+        "${ASSETS_DIR}/village_actions.png"
+        "${ASSETS_DIR}/village_builder_hut.png"
+        "${ASSETS_DIR}/village_builders.png"
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"

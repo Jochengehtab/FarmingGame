@@ -70,6 +70,7 @@ private:
     double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
     SDL_Texture* walls = nullptr;
+    SDL_Texture* builderHut = nullptr;
     SDL_Texture* buildingTexture = nullptr;
     SDL_Texture* postTexture = nullptr;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
