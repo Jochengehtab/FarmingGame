@@ -54,18 +54,40 @@ int SkeletonEncounter::approaching() const {
     return 0;
 }
 
+bool SkeletonEncounter::safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const {
+    // Don't seal the breach around a soldier or rebuild under the attacking force.
+    return distance(hero,site.position)>=36 &&
+        std::none_of(allies.begin(),allies.end(),[&](const auto& a){
+            return a.health>0 && distance(a.position,site.position)<36;
+        }) && std::none_of(enemies.begin(),enemies.end(),[&](const Fighter& f){
+            return f.health>0 && !f.isBuilding() && distance(f.position,site.position)<120;
+        });
+}
+
+bool SkeletonEncounter::repair(C::Kind kind, int index, TileModel& terrain, SDL_FPoint hero,
+                               std::span<const Defender> allies) {
+    if (outcome!=Ending::None || index<0) return false;
+    Fighter* site=nullptr;
+    if (kind==C::Hall && !index && stronghold.isBuilding() && stronghold.health>0) site=&stronghold;
+    if (kind==C::Wall && std::size_t(index)<walls.size()) site=&walls[index];
+    if (kind==C::Tower && std::size_t(index)<friendlyTowers.size()) site=&friendlyTowers[index];
+    if (!site || site->health>=site->maxHealth()) return false;
+    if (!site->health) {
+        if (!safeToRebuild(*site,hero,allies)) return false;
+        terrain.addStructureFootprint(site->position,site->buildingHalfWidth);
+        site->cooldown=0;
+    }
+    ++site->health;
+    return true;
+}
+
 void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies) {
     const auto foot=player.getFootPosition();
     for (auto& w : walls) {
         w.hitFlash=std::max(0.f,w.hitFlash-elapsed);
         if (w.health>0) continue;
         w.cooldown=std::max(0.f,w.cooldown-elapsed);
-        if (w.cooldown>0 || distance(foot,w.position)<36) continue;
-        const auto close=[&](const auto& f){return f.health>0 && distance(f.position,w.position)<36;};
-        if (std::any_of(allies.begin(),allies.end(),close) ||
-            std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& f){
-                return f.health>0 && !f.isBuilding() && distance(f.position,w.position)<120;
-            })) continue;
+        if (w.cooldown>0 || !safeToRebuild(w,foot,allies)) continue;
         w.health=w.maxHealth();
         terrain.addStructureFootprint(w.position,w.buildingHalfWidth);
     }
@@ -135,6 +157,7 @@ SDL_FPoint SkeletonEncounter::marchWaypoint(Fighter& f,TileModel& terrain,SDL_FP
 
 bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
     if (f.windup<=0 && f.strikeAnimation<=0) {
+        const int previous=f.siegeTarget;
         f.siegeTarget=0;
         // Breach the first segment blocking the approach. Ignore walls behind the attacker.
         const auto goal=attackPoint(stronghold,f.position);
@@ -151,8 +174,30 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
             nearest=d;
             f.siegeTarget=1+int(i);
         }
+        // Split off at most two attackers for a threat on the approach.
+        // Keep walls and a hall already within striking distance as priorities.
+        if (f.siegeTarget==0 && gap>strikeRange) {
+            nearest=towerRange;
+            for (std::size_t i=0;i<friendlyTowers.size();++i) {
+                const auto& tower=friendlyTowers[i];
+                const float dx=tower.position.x-f.position.x,dy=tower.position.y-f.position.y;
+                const float d=distance(tower.position,f.position);
+                const float x=(goal.x-f.position.x)/gap,y=(goal.y-f.position.y)/gap;
+                if (!tower.health || d>=nearest || dx*x+dy*y<0 || dx*x+dy*y>gap ||
+                    std::abs(dy*x-dx*y)>60 || !clearPath(terrain,f.position,attackPoint(tower,f.position),true))
+                    continue;
+                const int target=-2-int(i);
+                if (std::count_if(enemies.begin(),enemies.end(),[&](const Fighter& other){
+                    return &other!=&f && other.health>0 && other.raiding && other.siegeTarget==target;
+                })>=2) continue;
+                nearest=d;
+                f.siegeTarget=target;
+            }
+        }
+        if (previous!=f.siegeTarget) f.marchTime=0;
     }
-    auto& building=f.siegeTarget>0 ? walls.at(f.siegeTarget-1) : stronghold;
+    auto& building=f.siegeTarget>0 ? walls.at(f.siegeTarget-1) :
+                   f.siegeTarget<=-2 ? friendlyTowers.at(-2-f.siegeTarget) : stronghold;
     const auto p=attackPoint(building,f.position);
     if (!updateEnemy(f,terrain,p,building.health>0,true,elapsed) || building.health<=0) return false;
     building.hitFlash=.22f;
@@ -160,7 +205,9 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
     if (building.health>0) return false;
     if (&building!=&stronghold) {
         terrain.removeStructureFootprint(building.position);
-        building.cooldown=60;
+        building.shotTime=0;
+        building.victim.reset();
+        building.cooldown=building.kind==C::Wall ? 60.f : 0.f;
         return false;
     }
     outcome=playerHealth>0 ? Ending::Escape : f.base==2 ? Ending::Awakening : Ending::Pardon;
@@ -170,8 +217,16 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
 void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const {
     if (!stronghold.isBuilding()) return;
     const auto p=hero.getFootPosition();
-    out<<"DEFENCE1 "<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
+    const bool towerDamage=std::any_of(friendlyTowers.begin(),friendlyTowers.end(),[](const Fighter& t){
+        return t.health<t.maxHealth();
+    });
+    out<<(towerDamage ? "DEFENCE2 " : "DEFENCE1 ")<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
        <<playerHealth<<' '<<knockedOut<<' '<<p.x<<' '<<p.y<<'\n';
+    if (towerDamage) {
+        out<<friendlyTowers.size();
+        for (const auto& t:friendlyTowers) out<<' '<<t.health;
+        out<<'\n';
+    }
     for (const auto& w:walls) out<<w.health<<' '<<w.cooldown<<'\n';
     for (const auto& a:allies) out<<a.health<<' '<<a.position.x<<' '<<a.position.y<<'\n';
     for (const auto& f:enemies) out<<f.health<<' '<<f.position.x<<' '<<f.position.y<<' '<<f.raiding<<'\n';
@@ -189,13 +244,19 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
     auto saved=*this;
     auto units=std::vector<Defender>(allies.begin(),allies.end());
     if (!(in>>tag>>saved.wave>>saved.waveClock>>saved.stronghold.health>>end
-            >>saved.playerHealth>>saved.knockedOut>>point.x>>point.y) || tag!="DEFENCE1" ||
+            >>saved.playerHealth>>saved.knockedOut>>point.x>>point.y) || (tag!="DEFENCE1" && tag!="DEFENCE2") ||
         saved.wave<0 || saved.wave>100000000 || !(saved.waveClock>=0 && saved.waveClock<=150) ||
         saved.stronghold.health<0 || saved.stronghold.health>stronghold.maxHealth() ||
         end<0 || end>3 || (end==0)!=(saved.stronghold.health>0) ||
         saved.playerHealth<0 || saved.playerHealth>playerHealthLimit() || !valid(point) ||
         !(saved.knockedOut>=0 && saved.knockedOut<=25) || (saved.playerHealth==0)!=(saved.knockedOut>0)) return false;
     saved.outcome=static_cast<Ending>(end);
+    if (tag=="DEFENCE2") {
+        std::size_t count;
+        if (!(in>>count) || count!=saved.friendlyTowers.size()) return false;
+        for (auto& tower:saved.friendlyTowers)
+            if (!(in>>tower.health) || tower.health<0 || tower.health>tower.maxHealth()) return false;
+    }
     for (auto& w:saved.walls)
         if (!(in>>w.health>>w.cooldown) || w.health<0 || w.health>w.maxHealth() ||
             !(w.cooldown>=0 && w.cooldown<=60)) return false;
@@ -208,6 +269,7 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
     }
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());
+    for (const auto& t:friendlyTowers) if (!t.health) terrain.removeStructureFootprint(t.position);
     for (const auto& w:walls) if (!w.health) terrain.removeStructureFootprint(w.position);
     for (const auto& f:enemies) if (f.isBuilding() && !f.health) terrain.removeStructureFootprint(f.home);
     if (!hero.setFootPosition(point)) hero.setFootPosition(playerSpawn);

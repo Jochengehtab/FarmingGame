@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <utility>
+#include <limits>
 #include "game/model/building_levels.h"
 #include "game/model/entities/player.h"
 #include "game/model/tile_model.h"
@@ -55,16 +56,16 @@ void SkeletonEncounter::select(float x, float y, TileModel& terrain, const Strat
 }
 
 std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileModel& terrain,
-                                                       const StrategySprites::Atlas* atlas) const {
+                                                       const StrategySprites::Atlas* atlas, bool preferTower) const {
     std::optional<std::size_t> hit;
-    float best = 100;
+    float best = std::numeric_limits<float>::infinity();
+    bool towerHit=false;
     const SDL_FPoint click{x,y};
     for (std::size_t i = 0; i < enemies.size(); ++i) {
         const auto& enemy = enemies[i];
         if (enemy.health <= 0) continue;
         const auto p = enemy.position;
         const float base = p.y - terrain.getElevationAtWorld(p.x,p.y);
-        if (enemy.isBuilding() && !atlas) continue;
         auto box = atlas ? atlas->spriteBounds(enemy.kind, true, {p.x,base}, 2.0f,enemy.look)
                          : SDL_FRect{p.x-24,base-56,48,60};
         if (!enemy.isBuilding()) {
@@ -74,7 +75,13 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
         }
         if (!SDL_PointInRectFloat(&click,&box)) continue;
         const float gap = distance(click,{p.x,base-box.h*0.4f});
-        if (gap < best) { best = gap; hit = i; }
+        // An explicit attack order can pick a tower even with a guard in front of it.
+        const bool tower=preferTower && enemy.kind==StrategyCampaign::Tower;
+        if ((tower && !towerHit) || (tower==towerHit && gap<best)) {
+            best=gap;
+            hit=i;
+            towerHit=tower;
+        }
     }
     return hit;
 }
@@ -243,9 +250,11 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     if (contactAt>=0) updateStrike(terrain,foot,grounded);
     const bool autoAttack = target && inReach(terrain,foot,enemies[*target],strikeRange);
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
-    for (auto& tower : friendlyTowers)
-        if (updateTower(tower,elapsed,foot,grounded,allies))
+    for (auto& tower : friendlyTowers) {
+        tower.hitFlash=std::max(0.f,tower.hitFlash-elapsed);
+        if (tower.health>0 && updateTower(tower,elapsed,foot,grounded,allies))
             strike(*tower.victim,BuildingLevels::damage(tower.level),terrain);
+    }
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
         if (enemy.isBuilding()) {
@@ -263,7 +272,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
                     else enemy.siegeTarget=-1;
                 }
                 if (!enemy.victim) {
-                    if (enemy.siegeTarget<0 && (enemy.windup>0 || enemy.strikeAnimation>0))
+                    if (enemy.siegeTarget==-1 && (enemy.windup>0 || enemy.strikeAnimation>0))
                         updateEnemy(enemy,terrain,enemy.position,false,false,elapsed);
                     else if (siege(enemy,terrain,elapsed)) return;
                     continue;

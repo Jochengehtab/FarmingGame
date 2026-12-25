@@ -59,14 +59,20 @@ void checkVillageUpgrades() {
         check(home.supplies.upgradeMarket(),"Reach the next trading route");
         home.supplies.update(100,home.bases,home.battle);
     }
-    const std::array<IsoBases::Placement,4> buildings{{
-        {C::Tower,{},false},{C::Mine,{},false},{C::Wall,{64,32},false},{C::Wall,{96,48},false}}};
+    check(levels.health({U::Squad,0})==std::pair{5,5} && levels.health({U::Village,0})==std::pair{10,10} &&
+          levels.health({U::Village,1})==std::pair{7,7} && levels.health({U::Village,2})==std::pair{6,6} &&
+          levels.health({U::Village,3})==std::pair{8,8},"Hero and building capacities match the combat model");
+    const std::array<IsoBases::Placement,5> buildings{{
+        {C::Tower,{},false},{C::Mine,{},false},{C::Wall,{64,32},false},{C::Wall,{96,48},false},
+        {C::BuilderHut,{224,48},false}}};
     for (const auto& building : buildings) {
-        check(home.supplies.construct(building.kind,180),"Construct a second tower, mine and independent wall segments");
+        check(home.supplies.construct(building.kind,180),"Construct a second tower, mine, independent wall segments and builder hut");
         levels.addSite(building);
     }
     check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
           home.battle.wall(1).health==10,"Trade discount and initial wall strength");
+    check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,8})==std::pair{8,8} &&
+          buildings.back().buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
     check(!levels.buy({U::Village,5}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {
@@ -142,6 +148,8 @@ void checkVillageUpgrades() {
         check(foe.level==(foe.isBuilding()?20:3),"Only enemy buildings follow advanced village upgrades");
     check(economy.deliveryYield(0)==63 && economy.deliveryYield(3)==63 &&
           economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
+    check(levels.level({U::Village,8})==20 && levels.health({U::Village,8})==std::pair{46,46} &&
+          levels.effect({U::Village,8})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
     const auto finalState=home.save();
     Village resumed;
     for (int row : {1,2,3}) {

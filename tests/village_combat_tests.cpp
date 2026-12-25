@@ -7,6 +7,7 @@
 #include "game/model/entities/player.h"
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/tile_model.h"
+#include "game/model/village_builders.h"
 #include "game/view/strategy_atlas.h"
 
 namespace {
@@ -56,6 +57,13 @@ void checkRaids(SDL_Renderer* renderer) {
           "The attack and breach survive a round trip");
     for (int i=0;i<150 && raid.ending()==End::None;++i) raid.update(.25,hero,land);
     check(raid.ending()==End::Escape,"A standing hero escapes a fallen hall");
+    check(!raid.repair(C::Hall,0,land,hero.getFootPosition(),{}),"A lost village cannot be repaired");
+    auto breach=restored;
+    check(!breach.repair(C::Wall,0,land,hero.getFootPosition(),{}),"Do not entomb a raider in the breach");
+    breach.strike(0,100,land);
+    check(breach.repair(C::Wall,0,land,hero.getFootPosition(),{}) && breach.wall(0).health==1 && !land.canOccupy(wall),
+          "A safe breach can be rebuilt with one hammer hit before the original cooldown");
+    land.removeStructureFootprint(wall);
     restored.strike(0,100,land);
     restored.strike(1,100,land);
     for (int i=0;i<400;++i) restored.update(.25,hero,land);
@@ -85,6 +93,101 @@ void checkRaids(SDL_Renderer* renderer) {
         check(attack.ending()==(base==2?End::Awakening:End::Pardon) && attack.downTime()>0,
               "The winning force determines the fallen hero's ending");
     }
+}
+
+void checkBuilders(SDL_Renderer* renderer) {
+    const auto hall=TileModel::tileToWorld(30,30);
+    const SDL_FPoint tower{hall.x+128,hall.y},hut{hall.x-164,hall.y};
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    for (const auto& building : std::array<IsoBases::Placement,3>{{
+            {C::Hall,hall,false},{C::Tower,tower,false},{C::BuilderHut,hut,false}}})
+        land.addStructureFootprint(building.foot,building.buildingHalfWidth());
+    Player hero(renderer,&land);
+    Battle raid;
+    raid.defend(hall);
+    raid.addFriendlyTower(tower);
+    std::ostringstream data;
+    data<<"DEFENCE1 1 50 9 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n";
+    for (int dy : {-6,6,0}) {
+        const SDL_FPoint p{tower.x+46,tower.y+dy};
+        raid.addFighter(p,C::Guard);
+        raid.setFighterLevel(raid.fighters().size()-1,3);
+        data<<"9 "<<p.x<<' '<<p.y<<" 1\n";
+    }
+    std::istringstream loaded(data.str());
+    check(raid.readBattle(loaded,hero,land,{}) && raid.friendlyTower(0).health==8,
+          "Pre-tower saves load with fully operational defences");
+    auto restored=raid;
+    raid.update(.05,hero,land);
+    check(std::count_if(raid.fighters().begin(),raid.fighters().end(),[](const auto& f){
+        return f.siegeTarget==-2;
+    })==2,"Only two raiders split off to clear a tower on the approach");
+    for (int i=0;i<100 && raid.friendlyTower(0).health;++i) raid.update(.1,hero,land);
+    check(raid.friendlyTower(0).health==0 && !raid.friendlyTower(0).shotTime && land.canOccupy(tower),
+          "Raider attacks silence the tower, cancel projectiles and open the foundation");
+    std::ostringstream save;
+    raid.writeBattle(save,hero,{});
+    land.addStructureFootprint(tower,25);
+    std::istringstream bad("DEFENCE2 1 50 9 0 5 0 0 960 1 9\n");
+    check(!restored.readBattle(bad,hero,land,{}) && restored.friendlyTower(0).health==8,
+          "Excess tower health cannot overwrite the battle");
+    std::istringstream resume(save.str());
+    check(restored.readBattle(resume,hero,land,{}) && !restored.friendlyTower(0).health && land.canOccupy(tower),
+          "A destroyed tower stays out of service across reloads");
+    for (int i=0;i<5;++i) restored.update(.1,hero,land);
+    check(!restored.friendlyTower(0).shotTime && !restored.repair(C::Tower,0,land,hero.getFootPosition(),{}),
+          "A ruin cannot fire, and reconstruction waits for the raiders to leave");
+    for (int i=0;i<3;++i) restored.strike(i,100,land);
+
+    VillageSupplies supplies;
+    std::vector<Battle::Defender> allies;
+    VillageUpgrades levels{supplies,restored,allies};
+    levels.addSite({C::BuilderHut,hut,false});
+    VillageBuilder builder(4,hut,false),other(4,hut,true);
+    check(!builder.assign(1,levels,land) && !builder.assign(27,levels,land) &&
+          builder.assign(3,levels,land) && other.assign(0,levels,land),
+          "Each builder can take an independent job, only at damaged defences");
+    auto tick=[&](VillageBuilder& worker) {
+        worker.update(.1f,levels,restored,land,hero.getFootPosition(),allies);
+        check(land.canOccupy(worker.position),"Builders walk around the hall and stay outside restored foundations");
+    };
+    for (int i=0;i<18;++i) tick(builder);
+    std::ostringstream enRoute;
+    builder.write(enRoute);
+    VillageBuilder resumed(4,hut,false);
+    std::istringstream saved(enRoute.str()),corrupt("0 900 999 0");
+    check(!resumed.read(corrupt,levels,land) && resumed.read(saved,levels,land) && resumed.target==3 &&
+          std::abs(resumed.position.x-builder.position.x)<.01f,"An interrupted walk resumes with the same target");
+    bool hammered=false;
+    for (int i=0;i<310;++i) {
+        tick(resumed);
+        tick(other);
+        hammered|=resumed.motion==VillageBuilder::Hammering;
+    }
+    check(hammered && restored.hall().health==10 && restored.friendlyTower(0).health==8 && !land.canOccupy(tower) &&
+          resumed.target==-1 && resumed.motion==VillageBuilder::Idle && resumed.position.x==resumed.home.x &&
+          other.motion==VillageBuilder::Idle && !resumed.assign(3,levels,land),
+          "The crew repairs the hall and tower to capacity, then returns home");
+    // A diagonal run leaves just a narrow strip clear on each side.
+    const SDL_FPoint wall{hall.x-64,hall.y-96};
+    for (int i : {0,-1,1}) {
+        const SDL_FPoint p{wall.x+32*i,wall.y+16*i};
+        levels.addSite({C::Wall,p,false});
+        land.addStructureFootprint(p,18);
+    }
+    std::ostringstream wallData;
+    wallData<<"DEFENCE1 1 50 10 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n7 0\n10 0\n10 0\n";
+    for (const auto& foe : restored.fighters())
+        wallData<<0<<' '<<foe.position.x<<' '<<foe.position.y<<" 0\n";
+    std::istringstream missingStones(wallData.str());
+    check(restored.readBattle(missingStones,hero,land,{}) && other.assign(5,levels,land),
+          "A damaged segment remains accessible in a tight diagonal row");
+    for (int i=0;i<180;++i) tick(other);
+    check(restored.wall(0).health==10 && other.motion==VillageBuilder::Idle,
+          "The builder repairs a wall without clipping neighbouring foundations");
+    restored.addFighter({tower.x+50,tower.y},C::Guard);
+    restored.update(.1,hero,land);
+    check(restored.friendlyTower(0).shotTime>0,"A repaired tower resumes firing");
 }
 
 void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPoint home) {
@@ -232,6 +335,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
     checkRaids(renderer);
+    checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);
     checkEnemyAttacks(renderer,arena,hero,home);
