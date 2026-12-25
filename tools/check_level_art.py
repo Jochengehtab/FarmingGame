@@ -114,19 +114,23 @@ def bee_shots():
 
 
 def village():
-    buildings = atlas("village_motion", (1024, 672))
+    buildings = atlas("village_motion", (1920, 1664))
+    offsets = (0, 60, 108, 156, 192)
     for kind, (w, h) in enumerate(((58, 52), (46, 38), (46, 36), (36, 46))):
         for enemy in (0, 1):
             views = []
-            for rank in range(3):
+            for rank in range(20):
                 for frame in range(8):
-                    x = 256*(frame%4) + 64*kind
-                    y = 336*(frame//4) + 56*(2*rank+enemy)
-                    tile = extract(buildings, x, y, 64, 56)
+                    x = 384*(rank%5) + 192*(frame%2) + offsets[kind]
+                    y = 416*(rank//5) + 104*(frame//2) + 52*enemy
+                    tile = extract(buildings, x, y, offsets[kind+1]-offsets[kind], 52)
                     if any(any(line[(w if j<h else 0)*4+3::4]) for j, line in enumerate(tile)):
                         raise ValueError(f"Building outside renderer bounds at {x},{y}")
                     views.append(extract(buildings, x, y, w, h))
             check_distinct(f"building {kind} side {enemy}", views)
+    posts = atlas("village_posts", (256, 1920))
+    check_distinct("trade buildings", [extract(posts, 32*f, 32*row, 32, 32)
+                                       for row in range(60) for f in range(8)])
     for name, size, columns, count in (("village_trade", (384, 108), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
         images = [atlas(name+suffix, size) for suffix in ("_1", "_2", "_3")]

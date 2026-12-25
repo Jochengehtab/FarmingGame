@@ -40,6 +40,8 @@ public:
 
     void update(float elapsed) { idleClock+=elapsed; }
 
+    void drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale,
+                  SDL_Color tint={255,255,255,255}) const;
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                             StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1) const;
 
@@ -68,6 +70,7 @@ private:
     double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
     SDL_Texture* buildingTexture = nullptr;
+    SDL_Texture* postTexture = nullptr;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;

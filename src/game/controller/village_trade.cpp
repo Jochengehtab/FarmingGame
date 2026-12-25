@@ -54,22 +54,22 @@ void TileScene::drawTradePaths() {
 void TileScene::drawTrade(int index, bool stall) {
     const auto& trade=supplies.economy().trade();
     const auto& m=trade.merchant(index);
-    auto* texture=traders.get(renderer,stall?trade.postLevel(index):m.level);
-    if (!texture) return;
+    auto* texture=stall?nullptr:traders.get(renderer,m.level);
+    if (!stall && !texture) return;
     const auto& road=roads[index];
     const auto p=projectFoot(stall?road.stall:road.at(m.distance()));
     const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
     const float scale=camera.zoom*(stall?2.f:1.55f);
     const bool walking=m.away() && !m.atMarket();
-    const bool blink=std::fmod(tradeClock+index,3.8)<0.2;
-    const int frame=stall ? 10+blink : walking ? static_cast<int>(m.distance()/3.5)%8 :
+    const int frame=walking ? static_cast<int>(m.distance()/3.5)%8 :
         8+static_cast<int>(std::fmod(tradeClock+index,1.8)>0.95);
     const auto past=road.at(m.distance()-12), ahead=road.at(m.distance()+12);
     const bool left=!stall && ((ahead.x<past.x)!=m.returning());
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
     const SDL_Color tint=trade.unlocked(index)?SDL_Color{255,255,255,255}:SDL_Color{161,164,188,255};
     CharacterAnimation::renderGroundShadow(renderer,foot,scale);
-    FigureAnimations::drawCell(renderer,texture,12*index+frame,12,32,32,{16,30},foot,scale,flip,tint);
+    if (stall) campArt.drawPost(renderer,index,trade.postLevel(index),foot,scale,tint);
+    else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,32,32,{16,30},foot,scale,flip,tint);
     if (!stall && m.away()) {
         const int load=index+static_cast<int>(m.returning());
         const int bob=frame==1 || frame==5 || frame==9;
