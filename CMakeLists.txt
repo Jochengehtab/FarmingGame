@@ -188,6 +188,7 @@ file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png")
 set(GAME_ASSETS
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/roster_petals.png"
+        "${ASSETS_DIR}/roster_hits.png"
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_cart_1.png"
         "${ASSETS_DIR}/mine_cart_2.png"

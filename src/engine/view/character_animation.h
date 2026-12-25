@@ -168,23 +168,29 @@ public:
     [[nodiscard]] float attackDuration() const { return attackLength; }
 
     void renderImpact(SDL_Renderer* renderer, SDL_FPoint foot, SDL_FPoint target, float height, float zoom,
-                      float timeOffset=0) const {
+                      float timeOffset=0, int level=1) const {
         if (!petals || spinning || attackVariant<0 || attackRemaining<=timeOffset || isJumping() || swimming) return;
-        const int frame=attackClip().frame(1-(attackRemaining-timeOffset)/attackLength);
+        const auto& clip=attackClip();
+        const float phase=1-(attackRemaining-timeOffset)/attackLength;
+        const int frame=clip.frame(phase);
+        const int contact=clip.ends[contactFrames[attackVariant]-1];
+        const float ageMs=phase*clip.duration()-contact;
+        const SDL_FPoint point{target.x,target.y-height*zoom};
         if (attackVariant<3) {
+            if (impact.draw(renderer,point,zoom,level,ageMs/240,true)) return;
             const int age=frame-contactFrames[attackVariant];
             if (age==0 || age==1) {
-                target.y-=height*zoom;
-                FigureAnimations::drawCell(renderer,petals,8+age,8,64,56,{32,24},target,zoom*0.5f,SDL_FLIP_NONE);
+                FigureAnimations::drawCell(renderer,petals,8+age,8,64,56,{32,24},point,zoom*0.5f,SDL_FLIP_NONE);
             }
             return;
         }
         if (attackVariant==4) {
             if (frame>=17 && frame<38)
                 FigureAnimations::drawCell(renderer,petals,10+frame-17,8,64,56,{32,43},target,zoom,SDL_FLIP_NONE);
+            impact.draw(renderer,point,zoom,level,ageMs/240,true);
             return;
         }
-        target.y-=height*zoom;
+        target=point;
         if (frame>=17 && frame<23) {
             foot.y-=torsoHeight*zoom;
             const auto flight=[&](float t) {
@@ -199,6 +205,7 @@ public:
         } else if (frame>=23 && frame<33) {
             FigureAnimations::drawCell(renderer,petals,frame-23,8,64,56,{32,24},target,zoom,
                                        target.x>foot.x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+            impact.draw(renderer,point,zoom,level,ageMs/240,true);
         }
     }
 
@@ -330,6 +337,7 @@ private:
     FigureAnimations::LevelSheets landSheets{"assets/roster_flower.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* petals = nullptr;
+    FigureAnimations::LevelImpact impact;
     FigureAnimations::Library gestures;
     int attackVariant = -1;
     double idleGestureTime = 0;

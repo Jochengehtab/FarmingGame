@@ -130,10 +130,12 @@ void Atlas::drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoin
     SDL_RenderTextureRotated(renderer,shots.get(),&src,&dst,angle*180/SDL_PI_F,&center,flip);
 }
 
-static void drawImpact(SDL_Renderer* renderer, const UnitMotion& motion, float scale) {
+static void drawImpact(SDL_Renderer* renderer, const UnitMotion& motion, float scale,
+                       const FigureAnimations::LevelImpact& art) {
     if (motion.missed || !motion.attackTarget || motion.phase<0.5f || motion.phase>0.61f) return;
     const auto target=*motion.attackTarget;
     const float progress=std::max(0.0f,(motion.phase-0.5f)/0.11f);
+    if (art.draw(renderer,target,scale,motion.level,progress,false)) return;
     const float radius=(3+progress*6)*scale;
     SDL_SetRenderDrawColor(renderer,255,197,86,255);
     for (float dx : {-1.0f,1.0f}) for (float dy : {-1.0f,1.0f})
@@ -417,7 +419,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
                     drawShot(renderer,{RosterSprites::marshalShots+variant-3,phase},anchor,{},
                              {variant==3?-68.0f:0.0f,0},gestureScale,motion,true);
                 }
-                drawImpact(renderer,motion,pixelSize/2);
+                drawImpact(renderer,motion,pixelSize/2,impact);
                 return;
             }
         }
@@ -517,7 +519,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
                 FigureAnimations::pixelLine(renderer,from,to,1,scale);
             }
         }
-        drawImpact(renderer,motion,scale);
+        drawImpact(renderer,motion,scale,impact);
         return;
     }
     if (kind!=StrategyCampaign::Scout || !scout) return;
