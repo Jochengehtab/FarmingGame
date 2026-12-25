@@ -118,6 +118,9 @@ struct LanSession::Link {
         return false;
     }
     bool ready() {
+#ifndef _WIN32
+        if (peer>=FD_SETSIZE) return stop();
+#endif
         fd_set writes,errors;
         FD_ZERO(&writes); FD_ZERO(&errors);
         FD_SET(peer,&writes); FD_SET(peer,&errors);
