@@ -31,9 +31,11 @@ def main():
                 actual = stream.read(FRAME_BYTES)
                 total_error = samples = 0
                 for y in range(12, 94, 4):
+                    # Follow the same ground as the camera moves. A fixed screen
+                    # rectangle would pick up the mage approaching from the left.
                     for x in range(430, 550, 2):
-                        source = y * ROW_BYTES + (x - whole) * 4
-                        target = y * ROW_BYTES + x * 4
+                        source = y * ROW_BYTES + x * 4
+                        target = y * ROW_BYTES + (x + whole) * 4
                         for channel in range(3):
                             expected = (reference[source + channel] * (256 - fraction)
                                         + reference[source + channel - 4] * fraction + 128) >> 8
