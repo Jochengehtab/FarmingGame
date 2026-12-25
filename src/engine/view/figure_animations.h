@@ -28,19 +28,22 @@ inline SDL_Texture* loadLevel(SDL_Renderer* renderer, const char* path, int leve
 }
 
 // Fixed grids can show different levels simultaneously in the same scene.
-class LevelSheets {
+template<int Count>
+class RankedSheets {
     struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
     const char* path;
-    mutable std::array<std::unique_ptr<SDL_Texture,Release>,3> sheets;
+    mutable std::array<std::unique_ptr<SDL_Texture,Release>,Count> sheets;
 public:
-    explicit LevelSheets(const char* name) : path(name) {}
+    explicit RankedSheets(const char* name) : path(name) {}
     SDL_Texture* get(SDL_Renderer* renderer,int level=1) const {
-        const int index=level==2 || level==3 ? level-1 : 0;
+        const int index=level>=1 && level<=Count ? level-1 : 0;
         auto& current=sheets[index];
         if (!current) current.reset(loadLevel(renderer,path,index+1));
         return current ? current.get() : index ? get(renderer) : nullptr;
     }
 };
+
+using LevelSheets=RankedSheets<3>;
 
 template<class Clip>
 int frameAt(const Clip& clip, int ms) {
