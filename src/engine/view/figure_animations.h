@@ -91,7 +91,7 @@ public:
         }
         if (!texture) return false;
         const auto& clip = sheet.clips.at(pose.index);
-        // draw_roster_levels.py preserves the column count and frame times.
+        // The MCP exports preserve the column count and frame times.
         // The extra canvas belongs above and to either side of the original cel.
         const int side=current==1?0:6, above=current==1?0:8;
         int top=clip.top;
