@@ -59,9 +59,9 @@ private:
     VillagePanel panel;
     std::array<SDL_FPoint,3> houses{}, barracks{};
     std::vector<MineRail> rails;
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> mineCart{nullptr,SDL_DestroyTexture};
+    FigureAnimations::LevelSheets mineCart{"assets/mine_cart.png"};
     std::array<TradeRoad,3> roads;
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> traders{nullptr,SDL_DestroyTexture};
+    FigureAnimations::LevelSheets traders{"assets/village_trade.png"};
     double tradeClock=0;
     void startTrade();
     std::filesystem::path villageSave;
@@ -103,7 +103,7 @@ private:
     void updateAllies(float elapsed);
     FriendlyInteraction interaction;
     FriendlyGestures gestures;
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> friendArt{nullptr,SDL_DestroyTexture};
+    FigureAnimations::LevelSheets friendArt{"assets/roster_friends.png"};
     void updateInteractions(float elapsed);
     SDL_FPoint allyVisualFoot(std::size_t index);
     SDL_FPoint projectFoot(SDL_FPoint foot);
@@ -113,7 +113,6 @@ private:
     std::vector<UnitOrder> allyOrders;
     std::vector<SkeletonEncounter::Defender> defenders;
     VillageUpgrades upgrades{supplies,skeleton,defenders};
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> levelArt{nullptr,SDL_DestroyTexture};
     int buildingSlot(const IsoBases::Placement& site) const;
     SDL_FPoint upgradeFoot(VillageUpgrades::Target target);
     void chooseUpgrade(VillageUpgrades::Target target, int w, int h);

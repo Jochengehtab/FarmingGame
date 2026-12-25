@@ -22,7 +22,7 @@ public:
     void moveToward(SDL_FPoint goal, double dt);
     void jump();
     void update(double dt);
-    void render(SDL_Renderer* renderer, float zoom, float offsetX, float offsetY) const;
+    void render(SDL_Renderer* renderer, float zoom, float offsetX, float offsetY, int level=1) const;
 
     float getX() const { return x; }
     float getY() const { return y; }

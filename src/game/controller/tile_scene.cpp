@@ -1,6 +1,5 @@
 #include "tile_scene.h"
 #include "scene_factory.h"
-#include "game/view/village_levels_art.h"
 #include "game/view/upgrade_menu.h"
 #include <numbers>
 
@@ -59,9 +58,6 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
         }
-        mineCart.reset(FigureAnimations::load(renderer,"assets/mine_cart.png"));
-        friendArt.reset(FigureAnimations::load(renderer,"assets/roster_friends.png"));
-        levelArt.reset(FigureAnimations::load(renderer,"assets/village_levels.png"));
         for (int base=0;base<3;++base) {
             auto& rail=rails.emplace_back();
             auto route=MineRoute::plan(tileModel,bases,mines[base],barracks[base]);
@@ -490,7 +486,7 @@ SDL_FPoint TileScene::allyVisualFoot(std::size_t index) {
 }
 
 void TileScene::updateInteractions(float elapsed) {
-    if (!friendArt || !captureScene.empty()) return;
+    if (!captureScene.empty() || !friendArt.get(renderer)) return;
     FriendlyInteraction::Cast cast{};
     cast[0]={player->getFootPosition(),!heroDestination && !player->hasMoveInput() && !player->isMoving() &&
         !player->isJumping() && !player->isSwimming() && !player->isDiving() && !player->isEnteringWater() &&
@@ -732,7 +728,8 @@ void TileScene::renderVillage(int winW, int winH) {
     }
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;
-        campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot);
+        const auto rank=upgrades.level({VillageUpgrades::Village,buildingSlot(building)});
+        campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank);
         drawables.push_back({building.foot.y,&building,nullptr});
     }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
@@ -742,7 +739,7 @@ void TileScene::renderVillage(int winW, int winH) {
     for (const auto& fighter : skeleton.fighters()) {
         if (fighter.health<=0) continue;
         if (fighter.isBuilding())
-            campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position);
+            campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position,fighter.level);
         drawables.push_back({fighter.position.y,nullptr,&fighter});
     }
     drawables.push_back({player->getFootPosition().y,nullptr,nullptr});
@@ -754,7 +751,8 @@ void TileScene::renderVillage(int winW, int winH) {
         if (drawable.trade>=0) {
             drawTrade(drawable.trade/2,drawable.trade%2==0);
         } else if (drawable.cart) {
-            drawable.cart->draw(renderer,mineCart.get(),camera);
+            const auto line=static_cast<std::size_t>(drawable.cart-carts.data());
+            drawable.cart->draw(renderer,mineCart.get(renderer,economy.mineLevel(line)),camera);
         } else if (drawable.placement) {
             const auto& placement = *drawable.placement;
             StrategyCampaign::Entity sprite;
@@ -773,6 +771,7 @@ void TileScene::renderVillage(int winW, int winH) {
                 sprite.id=static_cast<int>(drawable.ally);
                 const auto& order=allyOrders[drawable.ally-1];
                 auto motion=order.motion;
+                motion.level=ally.level;
                 motion.look=VillageRoster::home[drawable.ally-1].look;
                 motion.attackSeed=order.attack.count;
                 if (motion.clip==StrategySprites::UnitClip::Attack &&
@@ -788,26 +787,23 @@ void TileScene::renderVillage(int winW, int winH) {
                     motion.attackTarget=SDL_FPoint{projected.x,projected.y-height};
                 }
                 if (gesture.facing && !StrategyCampaign::flying(sprite.kind)) {
-                    gestures.drawPerson(renderer,friendArt.get(),drawable.ally,foot,camera.zoom);
+                    gestures.drawPerson(renderer,friendArt.get(renderer,ally.level),drawable.ally,foot,camera.zoom);
                 } else {
                     if (gesture.facing) motion.clip=StrategySprites::UnitClip::Walk;
                     campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
                 }
                 if (ally.health < ally.maxHealth) {
                     const auto box = campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom,motion.look);
+                    const float height=ally.level>1 ? 45.f : 38.f;
                     const float top=StrategyCampaign::flying(sprite.kind) ? box.y :
-                        std::max(box.y,foot.y-(tileModel.isWaterAt(p) ? 28.f : 38.f)*camera.zoom);
+                        std::max(box.y,foot.y-(tileModel.isWaterAt(p) ? 28.f : height)*camera.zoom);
                     campArt.drawHealth(renderer,{foot.x,top-3*camera.zoom},camera.zoom,ally.health,ally.maxHealth,
                                        StrategySprites::HealthTone::Friendly);
                 }
-                const bool flying=StrategyCampaign::flying(sprite.kind);
-                VillageLevelsArt::badge(renderer,levelArt.get(),ally.level,
-                    {foot.x+(flying?23:16)*camera.zoom,foot.y-(flying?19:7)*camera.zoom},camera.zoom);
             } else {
-                campArt.draw(renderer,sprite,foot,2*camera.zoom);
-                const int rank=upgrades.level({VillageUpgrades::Village,buildingSlot(placement)});
-                VillageLevelsArt::building(renderer,levelArt.get(),sprite.kind,false,rank,
-                    campArt.spriteBounds(sprite.kind,false,foot,2*camera.zoom));
+                StrategySprites::UnitMotion appearance;
+                appearance.level=upgrades.level({VillageUpgrades::Village,buildingSlot(placement)});
+                campArt.draw(renderer,sprite,foot,2*camera.zoom,{255,255,255,255},appearance);
             }
         } else if (drawable.fighter) {
             bool marked=false;
@@ -816,16 +812,6 @@ void TileScene::renderVillage(int winW, int winH) {
                 if (selected.test(i+1) && target && &skeleton.fighters()[*target]==drawable.fighter) marked=true;
             }
             skeleton.renderEnemy(*drawable.fighter,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,marked);
-            const auto& foe=*drawable.fighter;
-            if (foe.level>1) {
-                const auto p=projectFoot(foe.position);
-                const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
-                if (foe.isBuilding())
-                    VillageLevelsArt::building(renderer,levelArt.get(),foe.kind,true,foe.level,
-                        campArt.spriteBounds(foe.kind,true,foot,2*camera.zoom));
-                else VillageLevelsArt::badge(renderer,levelArt.get(),foe.level,
-                    {foot.x+(foe.isGolem()?26:18)*camera.zoom,foot.y-7*camera.zoom},camera.zoom);
-            }
         } else {
             if (!panel.upgrading && selected.test(0) && captureScene.empty()) {
                 const auto foot = player->getVisualFootPosition();
@@ -835,16 +821,11 @@ void TileScene::renderVillage(int winW, int winH) {
                 const auto p=player->getVisualFootPosition();
                 const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
                 CharacterAnimation::renderGroundShadow(renderer,foot,2*camera.zoom*CharacterAnimation::heroScale);
-                gestures.drawPerson(renderer,friendArt.get(),0,foot,camera.zoom);
-            } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY);
-            if (skeleton.playerLevel()>1 && !player->isDiving()) {
-                const auto p=player->getVisualFootPosition();
-                VillageLevelsArt::badge(renderer,levelArt.get(),skeleton.playerLevel(),
-                    {(p.x+17)*camera.zoom+camera.offsetX,(p.y-7-player->getJumpHeight())*camera.zoom+camera.offsetY},camera.zoom);
-            }
+                gestures.drawPerson(renderer,friendArt.get(renderer,skeleton.playerLevel()),0,foot,camera.zoom);
+            } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY,skeleton.playerLevel());
         }
     }
-    gestures.drawProps(renderer,friendArt.get(),camera);
+    gestures.drawProps(renderer,friendArt.get(renderer),camera);
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
@@ -874,11 +855,11 @@ void TileScene::render(const double fps) {
         if (panel.placement) drawSurvey(notice);
         ui.render(fps,std::max(550,winW-115));
         if (!bases.buildings.empty())
-            panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice,traders.get());
+            panel.render(renderer,campArt,supplies,defenders,selected.count(),winW,winH,notice,&traders);
         if (panel.upgrading) {
             const auto t=*panel.upgrading;
             UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy().ore(0),
-                campArt,levelArt.get(),friendArt.get(),traders.get());
+                campArt,friendArt,traders);
         }
     }
 }

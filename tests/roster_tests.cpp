@@ -38,11 +38,10 @@ static void require(bool condition, const char* message) {
 static constexpr SDL_Color white{255,255,255,255};
 static constexpr SDL_FPoint anchor{96,96};
 
-static Image draw(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
-                  const Campaign::Entity& unit, UnitMotion motion) {
+static Image captureSprite(SDL_Renderer* renderer, const auto& paint) {
     SDL_SetRenderDrawColor(renderer,0,0,0,255);
     SDL_RenderClear(renderer);
-    atlas.draw(renderer,unit,anchor,2,white,motion);
+    paint();
     const SDL_Rect region{48,12,96,96};
     SDL_Surface* image=SDL_RenderReadPixels(renderer,&region);
     require(image!=nullptr,"Read character image");
@@ -57,6 +56,91 @@ static Image draw(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
     SDL_DestroySurface(image);
     require(visible>100,"Each motion must draw a figure at its anchor");
     return pixels;
+}
+
+static Image draw(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
+                  const Campaign::Entity& unit, UnitMotion motion) {
+    return captureSprite(renderer,[&]{atlas.draw(renderer,unit,anchor,2,white,motion);});
+}
+
+static void checkLevelArtwork(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer);
+    const auto compare=[](const char* name, const auto& poses) {
+        std::array<std::vector<Image>,3> ranks;
+        for (int level=1;level<=3;++level) poses(level,ranks[level-1]);
+        for (std::size_t pose=0;pose<ranks[0].size();++pose) {
+            for (int i=0;i<2;++i) for (int j=i+1;j<3;++j) {
+                if (ranks[i][pose]==ranks[j][pose]) {
+                    std::fprintf(stderr,"%s pose %zu repeats levels %d and %d\n",name,pose,i+1,j+1);
+                    require(false,"Every animation path selects the equipped sprite");
+                }
+            }
+        }
+    };
+    const auto team=[&](const auto& roster,bool enemy) {
+        for (const auto& role : roster) compare(role.name,[&](int level,std::vector<Image>& poses) {
+            Campaign::Entity unit;
+            unit.kind=role.kind;
+            unit.enemy=enemy;
+            UnitMotion motion;
+            motion.level=level;
+            motion.look=role.look;
+            motion.phase=0.15f;
+            for (auto facing : {SDL_FPoint{1,0},SDL_FPoint{-1,-1}}) {
+                motion.heading=facing;
+                for (auto clip : {UnitClip::Idle,UnitClip::Walk,UnitClip::Swim}) {
+                    if (Campaign::flying(role.kind) && clip==UnitClip::Swim) continue;
+                    motion.clip=clip;
+                    motion.idleSeconds=0;
+                    poses.push_back(draw(renderer,atlas,unit,motion));
+                    if (clip==UnitClip::Idle) {
+                        motion.idleSeconds=3.45;
+                        poses.push_back(draw(renderer,atlas,unit,motion));
+                    }
+                }
+                const int variants=role.look==TroopLook::Brummfels?1:role.kind==Campaign::DarkMarshal?5:3;
+                motion.clip=UnitClip::Attack;
+                for (int i=0;i<variants;++i) {
+                    motion.attackVariant=i;
+                    poses.push_back(draw(renderer,atlas,unit,motion));
+                }
+            }
+        });
+    };
+    team(VillageRoster::home,false);
+    team(VillageRoster::marshal,true);
+    team(VillageRoster::golem,true);
+    compare("Flower hero",[&](int level,std::vector<Image>& poses) {
+        CharacterAnimation hero(renderer);
+        const auto snapshot=[&] {
+            poses.push_back(captureSprite(renderer,[&]{hero.render(renderer,64,38,2,0,0,level);}));
+        };
+        snapshot();
+        hero.update(3.35,0,0,0);
+        snapshot();
+        hero.update(0.1,1,0,5);
+        snapshot();
+        for (int i=0;i<5;++i) {
+            hero.playAttack(false,{1,0});
+            hero.update(hero.attackDuration()/2,0,0,0);
+            snapshot();
+        }
+        hero.setSwimming(true);
+        hero.update(0.25,1,0,6);
+        snapshot();
+    });
+    compare("Village architecture",[&](int level,std::vector<Image>& poses) {
+        UnitMotion art;
+        art.level=level;
+        for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower}) {
+            Campaign::Entity building;
+            building.kind=kind;
+            for (bool enemy : {false,true}) {
+                building.enemy=enemy;
+                poses.push_back(draw(renderer,atlas,building,art));
+            }
+        }
+    });
 }
 
 static void checkArtwork(SDL_Renderer* renderer) {
@@ -843,6 +927,7 @@ int main(int argc, char** argv) {
     checkVillageCombat(renderer);
     checkReplacements();
     checkArtwork(renderer);
+    checkLevelArtwork(renderer);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkCartBends(renderer,surface);

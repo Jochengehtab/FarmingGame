@@ -19,7 +19,7 @@ struct UpgradeMenu {
         s=std::max(0.1f,std::min({hud.scale,(width-20)/350.f,(height-y-bottom)/totalHeight()}));
     }
 
-    float totalHeight() const { return 36+rows*45+(pages>1?33:0)+91.f; }
+    float totalHeight() const { return 36+rows*45+(pages>1?33:0)+149.f; }
     SDL_FRect rect(float left,float top,float w,float h) const { return {x+left*s,y+top*s,w*s,h*s}; }
     SDL_FRect bounds() const { return rect(0,0,350,totalHeight()); }
     SDL_FRect tab(int i) const { return rect(2+i*116.f,2,114,30); }
@@ -28,6 +28,6 @@ struct UpgradeMenu {
     SDL_FRect buy() const { return rect(4,totalHeight()-38,342,34); }
 
     void draw(SDL_Renderer* renderer, const U& levels, U::Target focus, int ore,
-              const StrategySprites::Atlas& atlas, SDL_Texture* art, SDL_Texture* friends,
-              SDL_Texture* traders) const;
+              const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
+              const FigureAnimations::LevelSheets& traders) const;
 };

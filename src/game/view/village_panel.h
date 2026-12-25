@@ -100,7 +100,7 @@ public:
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, std::span<const SkeletonEncounter::Defender> allies,
                 std::size_t selected, int width, int height, const std::string& notice = {},
-                SDL_Texture* traders = nullptr) const {
+                const FigureAnimations::LevelSheets* traders = nullptr) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -180,8 +180,9 @@ public:
                 const auto card=ui.route(i);
                 const bool focus=following==i;
                 box(card,focus?moss:navy,{59,77,91,255});
-                if (traders) FigureAnimations::drawCell(renderer,traders,12*i+8,12,32,32,{16,30},
-                    {card.x+18*s,card.y+36*s},s,SDL_FLIP_NONE,unlocked?paper:muted);
+                if (auto* portrait=traders?traders->get(renderer,merchant.level):nullptr)
+                    FigureAnimations::drawCell(renderer,portrait,12*i+8,12,32,32,{16,30},
+                        {card.x+18*s,card.y+36*s},s,SDL_FLIP_NONE,unlocked?paper:muted);
                 const auto title=std::string(c.destination)+" "+std::to_string(c.cost)+" "+
                     (i?contracts[i-1].goods:"ERZ")+">"+std::to_string(trade.yield(i))+" "+(i==2?"WERKZ.":c.goods);
                 line(card,32,2,197,title,unlocked?paper:muted);
@@ -255,6 +256,7 @@ public:
             sprite.kind=unit.kind;
             StrategySprites::UnitMotion pose;
             pose.look=unit.look;
+            pose.level=allies[i].level;
             const SDL_FPoint foot{card.x+card.h*0.46f,card.y+card.h*0.91f};
             atlas.draw(renderer,sprite,foot,card.h/36.0f,paper,pose);
             const float x=card.x+card.h;

@@ -11,19 +11,11 @@
 
 class CharacterAnimation {
 public:
-    explicit CharacterAnimation(SDL_Renderer* renderer) : swimAtlas(SwimSprites::load(renderer)), gestures(renderer,true) {
-        const auto path = getAssetPath("assets/roster_flower.png");
-        atlas = IMG_LoadTexture(renderer, path.c_str());
-        if (atlas) {
-            SDL_SetTextureScaleMode(atlas, SDL_SCALEMODE_NEAREST);
-            SDL_SetTextureBlendMode(atlas, SDL_BLENDMODE_BLEND);
-        } else {
-            SDL_Log("Failed to load %s: %s", path.c_str(), SDL_GetError());
-        }
+    explicit CharacterAnimation(SDL_Renderer* renderer) : gestures(renderer,true) {
         petals=FigureAnimations::load(renderer, "assets/roster_petals.png");
     }
 
-    ~CharacterAnimation() { SDL_DestroyTexture(petals); SDL_DestroyTexture(swimAtlas); SDL_DestroyTexture(atlas); }
+    ~CharacterAnimation() { SDL_DestroyTexture(petals); }
 
     CharacterAnimation(const CharacterAnimation&) = delete;
     CharacterAnimation& operator=(const CharacterAnimation&) = delete;
@@ -262,7 +254,7 @@ public:
     }
 
     void render(SDL_Renderer* renderer, float x, float y, float scale,
-                float timeOffset = 0, float walkOffset = 0) const {
+                float timeOffset = 0, float walkOffset = 0, int level = 1) const {
         if (scale <= 0.0f) return;
         const float height = getJumpHeight();
         SDL_FPoint foot{x + 16.0f * scale, y + 29.0f * scale};
@@ -276,7 +268,7 @@ public:
         const bool swimPose = (pose >= 16 && pose < 24) || (pose >= 26 && pose <= 29) || isDiving();
         const float landScale = scale * heroScale;
         const float pixelScale = landScale * sourceScale;
-        if (swimAtlas && swimPose) {
+        if (auto* swimAtlas=swimPose?swimSheets.get(renderer,level):nullptr) {
             if (isWaterTransitioning()) frame = 1 + (pose - 16) % SpriteSequence::steps;
             else if (walking) frame = SpriteSequence::walkingFrame(static_cast<float>(walkDistance / swimCycleDistance));
             const float depth = getDiveDepth();
@@ -285,11 +277,11 @@ public:
             SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, pixelScale, depth);
             return;
         }
-        if (!atlas) return;
+        constexpr SDL_Color white{255,255,255,255};
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
             const float progress=1.0f-(attackRemaining-timeOffset)/attackLength;
-            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,pixelScale,progress)) return;
+            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,pixelScale,progress,white,level)) return;
             frame = SpriteSequence::attackFrame(progress);
         } else {
             if (pose >= 16) {
@@ -311,9 +303,10 @@ public:
         }
         if (pose<4 && attackRemaining<=timeOffset) {
             const auto gesture=gestures.idlePose(0,facing,idleGestureTime+timeOffset);
-            if (gestures.drawIdle(renderer,0,facing,foot,pixelScale,gesture)) return;
+            if (gestures.drawIdle(renderer,0,facing,foot,pixelScale,gesture,white,level)) return;
         }
-        SpriteSequence::draw(renderer, atlas, frame, facing.row, foot, pixelScale, facing.flip, crop);
+        if (auto* atlas=landSheets.get(renderer,level))
+            SpriteSequence::draw(renderer, atlas, frame, facing.row, foot, pixelScale, facing.flip, crop);
     }
 
 private:
@@ -334,8 +327,8 @@ private:
     static constexpr double flightDuration = 0.60;
     static constexpr double landingDuration = 0.14;
     static constexpr float jumpHeight = 48.0f;
-    SDL_Texture* atlas = nullptr;
-    SDL_Texture* swimAtlas = nullptr;
+    FigureAnimations::LevelSheets landSheets{"assets/roster_flower.png"};
+    FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* petals = nullptr;
     FigureAnimations::Library gestures;
     int attackVariant = -1;
