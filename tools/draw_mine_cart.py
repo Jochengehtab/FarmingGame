@@ -11,7 +11,8 @@ OUTPUT = Path(__file__).resolve().parents[1] / "assets" / "mine_cart.png"
 SIZE, COLUMNS = 32, 8
 X, Y = 16, 23  # contact with the rail, also used by MineRail
 COLORS = {**PALETTE, "a": (220, 124, 39, 255), "A": (255, 191, 68, 255),
-          "Y": (255, 246, 177, 255), "c": (100, 55, 34, 255)}
+          "Y": (255, 246, 177, 255), "c": (100, 55, 34, 255),
+          "i": (132, 165, 187, 255), "I": (208, 235, 238, 255)}
 
 # Side and leading corner of the rim, from broadside to end-on. Opposite
 # corners share the same centre. Keep the tub upright even on a steep bend.
@@ -24,12 +25,13 @@ RIM = (
 )
 
 
-def cart(view, load):
+def cart(view, load, level=1):
     d = Drawing(SIZE, SIZE)
     x, y, u, v = RIM[min(view, 32-view)]
     if view > 16:
         x, u = -x, -u
     corners = ((x, y), (u, v), (-x, -y), (-u, -v))
+    metal, glint = (("b", "H"), ("i", "I"), ("a", "A"))[level-1]
 
     def point(i, height, scale=1):
         a, b = corners[i]
@@ -42,7 +44,7 @@ def cart(view, load):
     d.face("D", *(point(i, 13, .50) for i in range(4)), edge="")
     for i, j in ((0, 3), (3, 2)):
         if abs(corners[i][0]-corners[j][0]) > 1:
-            d.line("l", point(i, 15), point(j, 15))
+            d.line("l" if level==1 else glint, point(i, 15), point(j, 15))
 
     def rock(x, y):
         d.face("a", (x-4, y+1), (x-2, y-3), (x+2, y-3), (x+4, y), (x+2, y+4),
@@ -72,24 +74,39 @@ def cart(view, load):
         d.line("W", point(i, 7, .82), point(i+1, 7, .82))
         d.line("w", point(i, 6, .79), point(i+1, 6, .79))
         d.line("O", c, e)
+        if level>1:
+            d.line(metal, point(i, 6, .79), point(i+1, 6, .79))
+            if level==3:
+                d.line("R", point(i, 9, .88), point(i+1, 9, .88))
         if width >= 6:
             def brace(t, p, q):
                 return tuple(round(left+(right-left)*t) for left, right in zip(p, q))
 
             for t in (.2, .8):
                 top, bottom = brace(t, a, b), brace(t, c, e)
-                d.line("b", (top[0], top[1]+2), (bottom[0], bottom[1]-1))
-                d.rows[top[1]+3][top[0]] = "g"
+                if level>1:
+                    d.line("O", (top[0]+1, top[1]+2), (bottom[0]+1, bottom[1]-1))
+                d.line(metal, (top[0], top[1]+2), (bottom[0], bottom[1]-1))
+                d.rows[top[1]+3][top[0]] = "g" if level==1 else glint
         if width >= 10:
             mx, my = (a[0]+b[0])//2, (a[1]+b[1])//2+4
-            d.face("b", (mx-2, my), (mx, my-2), (mx+2, my), (mx, my+2))
-            d.rows[my][mx] = "g"
+            d.face(metal, (mx-2, my), (mx, my-2), (mx+2, my), (mx, my+2))
+            d.rows[my][mx] = ("g", "I", "T")[level-1]
+    if level>1:
+        # Reinforced corner posts extend above the lip on both sides.
+        for i in range(3):
+            x0, y0 = point(i, 14)
+            d.face(metal, (x0-1,y0-2), (x0+1,y0-2), (x0+1,y0+3), (x0-1,y0+3))
+            d.rows[y0-1][x0] = glint
+            if level==3:
+                d.line("A", (x0-1,y0-1), (x0+1,y0-1))
+                d.rows[y0][x0] = "Y"
     d.line("O", *(point(i, 14) for i in range(3)))
     for i in (0, 1):
         # A vanishing end wall must not flash a full-height white line.
         width = abs(corners[i][0]-corners[i+1][0])
         if width:
-            d.line("H" if width >= 4 else "m", point(i, 13), point(i+1, 13))
+            d.line(glint if width >= 4 else "m", point(i, 13), point(i+1, 13))
     return d.rows
 
 
@@ -108,8 +125,8 @@ def wheel(view):
     return d.rows
 
 
-def atlas():
-    cells = [cart(view, load) for load in range(4) for view in range(32)]
+def atlas(level=1):
+    cells = [cart(view, load, level) for load in range(4) for view in range(32)]
     cells.extend(wheel(view) for view in range(COLUMNS))
     return [sum(row, []) for start in range(0, len(cells), COLUMNS)
             for row in zip(*cells[start:start+COLUMNS])]
@@ -119,10 +136,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    pixels = atlas()
-    if args.check:
-        from export_pack_graphics import read_png
-        if not OUTPUT.exists() or read_png(OUTPUT) != read_png(png_bytes(pixels, palette=COLORS)):
-            parser.error(f"{OUTPUT} differs from the cart drawings")
-    else:
-        OUTPUT.write_bytes(png_bytes(pixels, palette=COLORS))
+    for level in (1, 2, 3):
+        target = OUTPUT if level==1 else OUTPUT.with_name(f"mine_cart_{level}.png")
+        data = png_bytes(atlas(level), palette=COLORS)
+        if args.check:
+            from export_pack_graphics import read_png
+            if not target.exists() or read_png(target) != read_png(data):
+                parser.error(f"{target} differs from the cart drawings")
+        else:
+            target.write_bytes(data)
