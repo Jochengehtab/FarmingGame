@@ -43,15 +43,20 @@ public:
         int level = 1;
 
         bool raiding = false;
-        int siegeTarget = -1; // 0 is the home hall, positive indices are wall segments
+        int siegeTarget = -1; // -1 idle, 0 hall, 1+i wall, -2-i tower
         SDL_FPoint marchPoint{};
         float marchTime = 0;
         bool isBuilding() const { return buildingHalfWidth > 0; }
         bool isGolem() const { return look == TroopLook::Brummfels; }
-        int maxHealth() const {
+        static int structureHealth(StrategyCampaign::Kind kind, int level) {
+            if (kind==StrategyCampaign::BuilderHut) return 8+healthBonus(level);
             if (kind==StrategyCampaign::Wall) return 10+4*(level-1);
             constexpr std::array buildingHealth{10, 7, 6, 8};
-            const int initial = isBuilding() ? buildingHealth[kind] : isGolem() ? 10 :
+            return buildingHealth[kind]+healthBonus(level);
+        }
+        int maxHealth() const {
+            if (isBuilding()) return structureHealth(kind,level);
+            const int initial = isGolem() ? 10 :
                                 kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
             return initial + healthBonus(level);
         }
@@ -83,14 +88,19 @@ public:
         building.health = building.maxHealth();
     }
     void addFriendlyTower(SDL_FPoint position) {
-        friendlyTowers.push_back({position,position,StrategyCampaign::Tower});
-        friendlyTowers.back().base = 0;
+        auto& tower=friendlyTowers.emplace_back(position,position,StrategyCampaign::Tower);
+        tower.base=0;
+        tower.buildingHalfWidth=25;
+        tower.health=tower.maxHealth();
     }
     enum class Ending { None, Escape, Awakening, Pardon };
     void defend(SDL_FPoint hall);
     void addWall(SDL_FPoint foot);
     void setWallLevel(int index,int next);
     const Fighter& wall(int index) const { return walls.at(index); }
+    const Fighter& friendlyTower(std::size_t index) const { return friendlyTowers.at(index); }
+    bool repair(StrategyCampaign::Kind kind, int index, TileModel& terrain, SDL_FPoint hero,
+                std::span<const Defender> allies);
     const Fighter& hall() const { return stronghold; }
     void setHallLevel(int next);
     int approaching() const;
@@ -129,12 +139,13 @@ public:
 
     void select(float x, float y, TileModel& terrain, const StrategySprites::Atlas* atlas = nullptr);
     std::optional<std::size_t> targetAt(float x, float y, TileModel& terrain,
-                                       const StrategySprites::Atlas* atlas = nullptr) const;
+                                       const StrategySprites::Atlas* atlas = nullptr, bool preferTower = false) const;
     void setTarget(std::optional<std::size_t> next) { target = next; }
     bool canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain,
                    float reach = strikeRange, bool allowWater = false) const;
     void strike(std::size_t index, int damage, TileModel& terrain);
     SDL_FPoint approach(std::size_t index, SDL_FPoint foot, TileModel& terrain, bool allowWater = false) const;
+    static bool clearPath(TileModel& terrain, SDL_FPoint a, SDL_FPoint b, bool allowWater = false);
     static SDL_FPoint movementWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint goal, bool allowWater);
 
     void assist(Player& player, TileModel* terrain = nullptr) const;
@@ -172,6 +183,7 @@ private:
     int wave=0;
     Ending outcome=Ending::None;
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
+    bool safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const;
     bool siege(Fighter& enemy,TileModel& terrain,float elapsed);
     SDL_FPoint marchWaypoint(Fighter& enemy,TileModel& terrain,SDL_FPoint goal);
     static constexpr float towerFlight = 0.3f;
@@ -202,5 +214,4 @@ private:
     static SDL_FPoint attackPoint(const Fighter& enemy, SDL_FPoint foot);
     static bool inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach, bool allowWater = false);
     static bool dry(TileModel& terrain, SDL_FPoint p);
-    static bool clearPath(TileModel& terrain, SDL_FPoint a, SDL_FPoint b, bool allowWater = false);
 };

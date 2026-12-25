@@ -94,4 +94,23 @@ void checkAllyAttacks() {
     worker.engage(SkeletonEncounter::attackDuration(C::Worker,0,false)*0.5f,C::Worker,ally,0,tower,terrain);
     requireAllyAttack(tower.health()==tower.fighters()[0].maxHealth()-1,
                       "Melee attacks use the building edge for range and contact");
+    const auto clickY=building.y-terrain.getElevationAtWorld(building.x,building.y)-22;
+    tower.addFighter(building,C::Guard);
+    requireAllyAttack(tower.targetAt(building.x,clickY,terrain,nullptr,true)==0,
+                      "An explicit order reaches a tower through an overlapping guard");
+    requireAllyAttack(!tower.canStrike(0,{foot.x+40,foot.y},terrain,AllyAttack::reach(C::Bee),true),
+                      "A second building still obstructs an aerial strike");
+    terrain.removeStructureFootprint({foot.x+16,foot.y});
+    for (auto kind:{C::Bee,C::Dragonfly}) {
+        AllyAttack flier;
+        Defender pilot{{foot.x+40,foot.y},3,3};
+        const int before=tower.health();
+        requireAllyAttack(flier.engage(0,kind,pilot,0,tower,terrain),"Fliers target the tower edge");
+        flier.engage(SkeletonEncounter::attackDuration(kind,0,false)*.5f,kind,pilot,0,tower,terrain);
+        requireAllyAttack(tower.health()==before-1,"Aerial hits damage the selected tower");
+    }
+    tower.strike(0,100,terrain);
+    requireAllyAttack(!tower.canStrike(0,foot,terrain) &&
+                      tower.targetAt(building.x,clickY,terrain,nullptr,true)==1 && terrain.canOccupy(building),
+                      "A fallen tower releases its footprint and cannot intercept further orders");
 }

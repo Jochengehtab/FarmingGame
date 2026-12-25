@@ -129,6 +129,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/lan_session.cpp
         src/game/controller/start_menu.cpp
         src/game/model/game_settings.cpp
+        src/game/model/village_builders.cpp
         src/game/controller/tutorial.cpp
         src/game/controller/tile_scene.cpp
         src/game/controller/tactical_map.cpp

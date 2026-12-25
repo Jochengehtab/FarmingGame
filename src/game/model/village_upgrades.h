@@ -16,6 +16,7 @@ class VillageUpgrades {
     struct Site {
         C::Kind kind;
         int number; // zero based among home sites of the same kind
+        int hutLevel=1;
         int line() const { return number ? number+2 : 0; } // tracks 1 and 2 belong to the rivals
     };
     std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0}};
@@ -44,11 +45,14 @@ public:
         if (tab==Village) return static_cast<int>(sites.size());
         return tab==Trade ? 2*static_cast<int>(VillageTrade::contracts.size()) : 0;
     }
-    int wallIndex(int slot) const { return sites.at(slot).number; }
+    int defenceIndex(int slot) const { return sites.at(slot).number; }
+    int wallIndex(int slot) const { return defenceIndex(slot); }
     C::Kind kind(int slot) const { return sites.at(slot).kind; }
     static constexpr int maximum(Target t) {
         return t.tab==Village || (t.tab==Trade && t.slot%2==0) ? BuildingLevels::maximum : 3;
     }
+    const SkeletonEncounter::Fighter* defence(int slot) const;
+    std::pair<int,int> health(Target t) const;
     int level(Target t) const;
     int price(Target t) const;
     std::string name(Target t) const;

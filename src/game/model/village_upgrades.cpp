@@ -6,6 +6,28 @@ constexpr std::array buildingPrice{60,45,35,40};
 constexpr std::array buildingNames{"RATHAUS","KASERNE","MINE","WACHTURM"};
 }
 
+const SkeletonEncounter::Fighter* VillageUpgrades::defence(int slot) const {
+    if (slot<0 || slot>=count(Village)) return nullptr;
+    const auto& site=sites[slot];
+    if (site.kind==C::Hall && battle.hall().isBuilding()) return &battle.hall();
+    if (site.kind==C::Wall) return &battle.wall(site.number);
+    if (site.kind==C::Tower) return &battle.friendlyTower(site.number);
+    return nullptr;
+}
+
+std::pair<int,int> VillageUpgrades::health(Target t) const {
+    if (t.slot<0 || t.slot>=count(t.tab)) return {};
+    if (t.tab==Squad) {
+        if (!t.slot) return {battle.remainingPlayerHealth(),battle.playerHealthLimit()};
+        const auto& unit=allies[t.slot-1];
+        return {unit.health,unit.maxHealth};
+    }
+    if (t.tab!=Village) return {};
+    if (const auto* building=defence(t.slot)) return {building->health,building->maxHealth()};
+    const int capacity=SkeletonEncounter::Fighter::structureHealth(kind(t.slot),level(t));
+    return {capacity,capacity};
+}
+
 int VillageUpgrades::level(Target t) const {
     const int i=t.slot;
     if (i<0 || i>=count(t.tab)) return 0;
@@ -13,6 +35,7 @@ int VillageUpgrades::level(Target t) const {
     if (t.tab==Trade) return i%2 ? stocks.trade().merchant(i/2).level : stocks.trade().postLevel(i/2);
     const auto site=sites[i];
     switch (site.kind) {
+        case C::BuilderHut: return site.hutLevel;
         case C::Hall: return stocks.hallLevel(0);
         case C::Workshop: return stocks.workshopLevel(0);
         case C::Wall: return battle.wall(site.number).level;
@@ -26,6 +49,7 @@ int VillageUpgrades::price(Target t) const {
     if (!rank || rank>=maximum(t)) return 0;
     if (t.tab==Squad) return rank*(t.slot ? guardPrice : heroPrice);
     if (t.tab==Trade) return rank*(t.slot%2 ? 25 : 40);
+    if (kind(t.slot)==C::BuilderHut) return rank*25;
     return rank*(kind(t.slot)==C::Wall ? 8 : buildingPrice[kind(t.slot)]);
 }
 
@@ -37,6 +61,7 @@ std::string VillageUpgrades::name(Target t) const {
         return i%2 ? names[i/2] : VillageTrade::contracts[i/2].destination;
     }
     const auto site=sites[i];
+    if (site.kind==C::BuilderHut) return "BAUHUETTE "+std::to_string(site.number+1);
     if (site.kind==C::Wall) return "MAUER "+std::to_string(site.number+1);
     std::string label=buildingNames[site.kind];
     if (site.kind==C::Mine || site.kind==C::Tower) label+=" "+std::to_string(1+site.number);
@@ -62,6 +87,7 @@ std::string VillageUpgrades::effect(Target t) const {
     }
     const auto site=sites[i];
     switch (site.kind) {
+        case C::BuilderHut: return change(100+10*(rank-1),10)+"% REPARATURTEMPO";
         case C::Hall: return "+"+change(rank-1,1)+" ERZ FUER ALLE MINEN";
         case C::Workshop: return progression(BuildingLevels::discount)+" ERZ RABATT AUF ERSATZ";
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+" LP";
@@ -81,6 +107,7 @@ std::string VillageUpgrades::blocked(Target t) const {
         if (!trade.merchant(t.slot/2).length) return "KEIN LANDWEG";
         if (!trade.unlocked(t.slot/2)) return std::string("AB ")+VillageTrade::names[t.slot/2]+" IM HANDEL";
     }
+    if (t.tab==Village && kind(t.slot)==C::Tower && !health(t).first) return "ERST REPARIEREN";
     if (t.tab==Village && kind(t.slot)==C::Mine && stocks.trackProgress(sites[t.slot].line())<1)
         return "GLEIS NOCH IM BAU";
     return {};
@@ -112,6 +139,7 @@ void VillageUpgrades::apply(Target t, int next) {
     } else {
         const auto site=sites[i];
         if (site.kind==C::Tower) battle.setFriendlyTowerLevel(site.number,next);
+        else if (site.kind==C::BuilderHut) sites[i].hutLevel=next;
         else if (site.kind==C::Wall) battle.setWallLevel(site.number,next);
         else applyBuilding(0,site.kind,site.line(),next);
     }
@@ -134,7 +162,7 @@ void VillageUpgrades::updateRivals(float elapsed) {
     std::array<int,4> limits;
     limits.fill(trained);
     for (int i=0;i<count(Village);++i)
-        if (kind(i)!=C::Wall) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
+        if (kind(i)<=C::Tower) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
     const auto& foes=battle.fighters();
     for (int base : {1,2}) {
         int lowest=BuildingLevels::maximum;
