@@ -20,6 +20,7 @@ class MineRail {
         float depth;
     };
     static constexpr float gauge=6.f;
+    static constexpr int stop=40;
     MineRoute route;
     std::vector<Sample> path;
     std::vector<SDL_FPoint> directions;
@@ -151,6 +152,19 @@ public:
 
     const MineRoute& alignment() const { return route; }
 
+    RailTraffic::Path trafficPath() const {
+        RailTraffic::Path samples;
+        const int last=static_cast<int>(path.size())-1;
+        if (last<=2*stop) return samples;
+        const int count=(last+3)/4;
+        for (int i=0;i<=count;++i) {
+            const float t=static_cast<float>(i)/count;
+            samples.track.push_back(at(last*t).point);
+            samples.carts.push_back(pose({t,1}).point);
+        }
+        return samples;
+    }
+
     void clearGround(TileRenderer& ground) const {
         // Keep trees in the bends. Reserve only the narrow track corridor.
         for (std::size_t i=0;i<path.size();i+=40) {
@@ -189,6 +203,35 @@ public:
             dab(i*(2+5*phase),-4-(9+i%2*4)*4*phase*(1-phase),2,{255,235,151});
     }
 
+    static void drawSwitches(SDL_Renderer* renderer, SDL_Texture* art, const Camera& camera,
+                             const VillageEconomy& economy) {
+        if (!art) return;
+        const auto& traffic=economy.traffic();
+        for (const auto& joint : traffic.junctions()) {
+            int laid=0;
+            const RailTraffic::Branch* selected=nullptr;
+            bool occupied=false, waiting=false;
+            for (const auto& branch : joint.branches) {
+                if (economy.trackProgress(branch.line)<branch.progress) continue;
+                ++laid;
+                if (!selected) selected=&branch;
+                if (!traffic.controls(branch)) continue;
+                if (!traffic.waiting(branch.line)) {
+                    selected=&branch;
+                    occupied=true;
+                }
+                else waiting=true;
+            }
+            if (laid<2) continue;
+            const int frame=waiting ? 2 : occupied ? 1 : 0;
+            const SDL_FRect src{28.f*(frame%2),28.f*(frame/2),28,28};
+            const float size=28*camera.zoom;
+            const SDL_FRect dst{std::round(joint.point.x*camera.zoom+camera.offsetX-size/2),
+                                std::round(joint.point.y*camera.zoom+camera.offsetY-size/2),size,size};
+            SDL_RenderTextureRotated(renderer,art,&src,&dst,selected->angle,nullptr,SDL_FLIP_NONE);
+        }
+    }
+
     struct CartPose {
         SDL_FPoint point{};
         float depth=0;
@@ -208,7 +251,6 @@ public:
     };
 
     CartPose pose(VillageEconomy::Cart cart) const {
-        constexpr int stop=40;
         if (path.size()<=2*stop) return {};
         const float i=stop+std::clamp(cart.position,0.f,1.f)*(static_cast<int>(path.size())-1-2*stop);
         const auto dir=tangent(i);

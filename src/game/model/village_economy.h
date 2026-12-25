@@ -8,6 +8,7 @@
 #include <vector>
 #include "game/model/strategy_campaign.h"
 #include "game/model/village_trade.h"
+#include "game/model/rail_traffic.h"
 
 class VillageEconomy {
 public:
@@ -26,6 +27,8 @@ public:
     static constexpr int orePerDelivery = 6;
     static constexpr double deliverySeconds = orePerDelivery / 2.5;
 
+    const RailTraffic& traffic() const { return signals; }
+    void appendRail(RailTraffic::Path path) { signals.append(std::move(path)); }
     const VillageTrade& trade() const { return market; }
     void connectTrader(int i, double length) { market.connect(i,length); }
     bool toggleTrader(int i) { return market.toggle(i); }
@@ -75,20 +78,28 @@ public:
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
         // A trader can only spend ore already unloaded. Split long updates at
         // home cart arrivals so a single long frame cannot delay a whole convoy.
-        if (!stocks[0].canHire || !market.merchant(0).length || !(elapsed>0) || !std::isfinite(elapsed)) {
+        const bool trading=stocks[0].canHire && market.merchant(0).length>0;
+        if (!trading && !signals.shared()) {
             advanceCarts(elapsed,buildings);
             return;
         }
-        double remaining=elapsed;
-        while (remaining>0) {
+        double remaining=std::isfinite(elapsed) ? std::max(0.f,elapsed) : 0;
+        for (;;) {
             double step=remaining;
-            if (buildings[0].canDeliver())
-                for (const auto& route : routes)
-                    if (route.base==0 && route.connected) step=std::min(step,route.period-route.seconds);
-            market.update(step,stocks[0].amount);
+            if (signals.shared()) signals.begin();
+            for (std::size_t i=0;i<routes.size();++i) {
+                const auto& route=routes[i];
+                const bool enabled=route.connected && buildings[route.base].canDeliver();
+                if (signals.shared()) signals.approach(i,route.seconds,route.period,route.firstTrip,enabled);
+                if (trading && enabled && route.base==0) step=std::min(step,route.period-route.seconds);
+            }
+            if (signals.shared()) step=signals.resolve(step);
+            if (trading && step>0) market.update(step,stocks[0].amount);
             advanceCarts(step,buildings);
-            if (remaining-step==remaining || remaining-step<1e-6) break;
-            remaining-=step;
+            if (step<=0 || remaining-step==remaining) break;
+            remaining=remaining-step<1e-6 ? 0 : remaining-step;
+            // Resolve once more on the exact boundary, including after loading a save.
+            if (!signals.shared() && remaining<=0) break;
         }
     }
 
@@ -101,7 +112,7 @@ private:
                 route.seconds = std::min(route.seconds, 0.0);
                 continue;
             }
-            if (elapsed <= 0 || !std::isfinite(elapsed)) continue;
+            if (signals.waiting(i) || elapsed <= 0 || !std::isfinite(elapsed)) continue;
             // Each track starts with a negative clock for laying sleepers. Only
             // the remaining time advances the first load, even for a long frame.
             route.seconds += elapsed;
@@ -183,7 +194,7 @@ public:
     Cart cart(std::size_t line) const {
         if (line >= routes.size() || routes[line].seconds < 0) return {};
         const float t = deliveryProgress(line);
-        const auto travel = [](float p) { return p * (0.6f + p * (1.2f - 0.8f * p)); };
+        const auto travel = [](float p) { return static_cast<float>(RailTraffic::travel(p)); };
         const bool first = routes[line].firstTrip;
         if (!first && t < 0.06f) return {1, 1 - t / 0.06f};
         if (!first && t < 0.40f) return {1 - travel((t - 0.06f) / 0.34f), 0};
@@ -221,6 +232,7 @@ private:
     std::vector<Route> routes{{0},{1},{2}};
     std::array<Stock,3> stocks{};
     VillageTrade market;
+    RailTraffic signals;
 
     void addMine(float length) {
         const double laying=std::max(1.0,length/96.0);

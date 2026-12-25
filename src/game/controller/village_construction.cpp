@@ -152,7 +152,9 @@ void TileScene::buildAtSurvey() {
     upgrades.addSite(plan.site);
     if (mine) {
         line.clearGround(tileRenderer);
+        supplies.appendRail(line.trafficPath());
         rails.push_back(std::move(line));
+        supplies.syncRails();
     }
     proposal.reset();
     panel.close();

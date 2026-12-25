@@ -121,6 +121,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
         src/game/model/village_upgrades.cpp
+        src/game/model/rail_traffic.cpp
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/controller/world_scene.cpp
@@ -190,6 +191,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_petals.png"
         "${ASSETS_DIR}/roster_hits.png"
         "${ASSETS_DIR}/roster_volley.png"
+        "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/mine_cart_1.png"
         "${ASSETS_DIR}/mine_cart_2.png"
         "${ASSETS_DIR}/mine_cart_3.png"
