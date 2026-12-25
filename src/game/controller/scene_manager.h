@@ -10,6 +10,7 @@ public:
     // Only the interactive application opts into persistent villages.
     std::filesystem::path villageDirectory;
     GameSettings settings;
+    unsigned guestPan=0; // Physical keys stay local. The second player sends four direction flags.
     unsigned worldSeed=123545;
     bool menuEnabled=false, menuRequested=false;
 

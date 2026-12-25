@@ -8,7 +8,7 @@ On the world map, **TUTORIAL** starts a guided tour of a separate example villag
 
 **Singleplayer** opens your existing worlds. **Storymode** currently opens a separate free-play map. **Einstellungen** saves graphics, frame rate, future audio levels and camera keys. Use the arrow keys or left/right clicks to change values.
 
-**Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Guests see a scaled game stream and can click, drag and use village shortcuts. Use a trusted network. Esc disconnects the guest.
+**Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Both players need the same build. Guests see a scaled game stream and can hover, click, drag, zoom and use their own camera keys and village shortcuts. Use a trusted network. Esc disconnects the guest.
 
 Choose a map tile and **Heimat** to play. Press **M** for the tactical map.
 
