@@ -306,10 +306,10 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_mine_cart.py" --check)
         add_test(NAME village_trade_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_village_trade.py" --check)
-        add_test(NAME village_levels_source
-                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_village_levels.py" --check)
-        add_test(NAME roster_levels_source
-                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_roster_levels.py" --check)
+        add_test(NAME village_level_art
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_level_art.py" village)
+        add_test(NAME roster_level_art
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_level_art.py" roster)
         add_test(NAME friendly_gestures_source
                 COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/draw_friendly_gestures.py" --check)
         add_test(NAME marshal_vine_source
