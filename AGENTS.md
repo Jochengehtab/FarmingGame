@@ -1,8 +1,14 @@
 # Projektregeln
 
-## Sprites
+## Pflicht für Grafiken und Animationen
 
-Alle neuen Sprites und Animationsframes von Hand auf dem Pixelraster zeichnen und mit einem Python-Skript als Bilddateien exportieren. Die Pixel dürfen direkt im Skript oder in vom Skript eingelesenen Rasterdateien definiert sein. Keine Bildgeneratoren für Sprite-Grafiken verwenden. Bestehende Skripte und Paletten wiederverwenden, wenn sie zum Sprite passen.
+- Verwende bei jedem Auftrag zu Spielgrafiken, Pixel-Art oder Animationen den MCP-Server `pixelart`. Das gilt auch für Teilaufgaben in Codeaufträgen, für alle Subagenten und unabhängig von Aufwand, Zeitdruck oder Bildanzahl.
+- Erstelle und bearbeite die Grafiken und Bewegungen selbst über `pixelart`. Das umfasst auch bestehende Sprites, Ausbaustufen, Ausrüstung, Gebäude, Gelände, UI-Grafiken, Effekte und ganze Szenen. Ein einzelner Testaufruf oder eine nachträgliche Vorschau erfüllt diese Pflicht bei Gestaltungsarbeiten nicht.
+- Skripte dürfen MCP-Aufrufe automatisieren, Exporte verlustfrei zu Spritesheets zusammenstellen, ins Spiel einbinden und testen. Ersetze die Gestaltung im MCP weder durch eigene Zeichen- oder Overlay-Skripte noch durch Bildgeneratoren.
+- Prüfe die letzte Fassung im MCP mit `preview`, bei Animationen zusätzlich mit `analyze` und vor dem Export mit `review`. Nenne im Abschlussbericht kurz die verwendeten MCP-Werkzeuge und die geprüften Ergebnisse.
+- Ist der Server nicht erreichbar oder fehlt eine Funktion, prüfe zuerst die lokale Einrichtung und mögliche Lösungen mit `pixelart`. Bleibt die Arbeit blockiert, melde den konkreten Grund. Wechsle das Verfahren nur mit ausdrücklicher Zustimmung des Nutzers.
+
+Zeichne neue Sprites und Animationsframes in `pixelart` von Hand auf dem Pixelraster. Verwende passende bestehende Paletten. Prüfe Ausbaustufen in den verwendeten Blickrichtungen und Bewegungen auch im Spiel.
 
 ## Codeänderungen
 
