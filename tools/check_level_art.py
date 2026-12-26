@@ -110,6 +110,17 @@ def has_planted_boot(rows, ground):
     return False
 
 
+def check_walk(label, poses, ground):
+    tops = []
+    for frame, rows in enumerate(poses):
+        if not has_planted_boot(rows, ground):
+            raise ValueError(f"No planted boot in {label} frame {frame}")
+        # Ignore single-pixel hat tips. The stride belongs in the legs.
+        tops.append(next(y for y, row in enumerate(rows) if sum(row[3::4]) >= 3*255))
+    if max(tops)-min(tops) > 1:
+        raise ValueError(f"Excessive vertical motion in {label}: {tops}")
+
+
 def fixed_roster(sheet):
     dimensions = {'flower': (1170, 540), 'camp': (2044, 1990), 'friends': (768, 384), 'swim': (1113, 795)}
     base = atlas("roster_" + sheet)
@@ -119,6 +130,7 @@ def fixed_roster(sheet):
         cracks, stride = atlas("marshal_cracks_native", (1378, 636)), 106
     elif sheet == 'swim':
         cracks, stride = atlas("marshal_swim_cracks_native", (371, 265)), 53
+    walks = {}
     for cell in cells(sheet):
         x, y, side = fixed_region(sheet, cell)
         original = extract(base, cell.x, cell.y, cell.w, cell.h)
@@ -128,9 +140,7 @@ def fixed_roster(sheet):
             check_distinct(f"{sheet} {cell}", variants)
         for rank, rows in enumerate(variants, 1):
             if occupied and sheet in ('flower', 'camp') and cell.direction < 5 and 1 <= cell.frame <= 6:
-                ground = {'hero': 79, 'marshal': 93}.get(cell.role, 64)
-                if not has_planted_boot(rows, ground):
-                    raise ValueError(f"No planted boot in {sheet} level {rank} {cell}")
+                walks.setdefault((cell.role, cell.direction, rank), []).append(rows)
             alpha = b"".join(rows)[3::4]
             if any(alpha) != occupied or not set(alpha) <= {0, 255}:
                 raise ValueError(f"Unexpected coverage in {sheet} {cell}")
@@ -138,6 +148,9 @@ def fixed_roster(sheet):
             mask = extract(cracks, cell.frame*stride, cell.direction*stride, stride, stride)
             if any(b"".join(mask)[3::4]) != occupied:
                 raise ValueError(f"Missing or stray crack art for {sheet} {cell}")
+    for (role, direction, rank), poses in walks.items():
+        ground = {'hero': 79, 'marshal': 93}.get(role, 64)
+        check_walk(f"{role} direction {direction} level {rank}", poses, ground)
 
 
 def roster(sheet):
@@ -169,6 +182,11 @@ def roster(sheet):
             if any(any(b"".join(rows)[3::4]) for rows in variants):
                 raise ValueError(f"Unexpected art in unused slot {sheet} {c}")
             continue
+        # Smoke rises above the golem, so only check contact on its walk.
+        if sheet == 'brummfels' and c.clip == 6:
+            for rank, pose in enumerate(variants, 1):
+                if not has_planted_boot(pose, pixels(c.py+above)):
+                    raise ValueError(f"No planted boot in Brummfels level {rank} frame {c.frame}")
         padding = bytes(4*side)
         padded = [bytes(4*(c.w+2*side))]*above + [padding+r+padding for r in original]
         check_distinct(f"{sheet} {c}", [padded, *variants])
@@ -211,6 +229,9 @@ def check_upgrade_steps(label, levels):
 
 
 def village():
+    builders = atlas("village_builders", (384, 288))
+    for row in (1, 4):
+        check_walk(f"builder row {row}", [extract(builders, i*48, row*48, 48, 48) for i in range(8)], 42)
     walls = atlas("village_walls", (448, 252))
     blocks = [extract(walls, i % 7 * 64, i // 7 * 84, 64, 84) for i in range(21)]
     check_distinct("wall levels and ruin", blocks)
@@ -281,8 +302,11 @@ def village():
             for level, image in enumerate(images, 1):
                 for row in range(3):
                     for action, start, end in (("walk", 0, 8), ("idle", 8, 10), ("stall", 10, 12)):
-                        check_distinct(f"trader {level} row {row} {action}",
-                                       [extract(image, f*cell, row*cell, cell, cell) for f in range(start, end)])
+                        poses = [extract(image, f*cell, row*cell, cell, cell) for f in range(start, end)]
+                        label = f"trader {level} row {row} {action}"
+                        check_distinct(label, poses)
+                        if action == "walk":
+                            check_walk(label, poses, 47)
             for i in range(4):
                 check_distinct(f"cargo {i}", [extract(image, i*19, 150, 19, 19) for image in images])
 
@@ -293,6 +317,10 @@ if __name__ == "__main__":
     if parser.parse_args().group == "village":
         village()
     else:
+        scout = atlas("character_animation", (128, 352))
+        for start in (4, 36):
+            check_walk(f"scout at {start}", [extract(scout, i%4*32, i//4*32, 32, 32)
+                                             for i in range(start, start+8)], 30)
         bee_shots()
         for name in SHEETS:
             roster(name)
