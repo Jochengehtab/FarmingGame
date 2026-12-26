@@ -117,8 +117,9 @@ void TileScene::renderOverview(int w,int h,double fps) {
         title.fitLabel(value,width,15,2);
         title.drawText(18,y,value,true,ink,6);
     };
-    row(16,i18n::tr("GEBIET ")+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE)+
-           "    "+status(skeleton),gold,std::min(w-36,std::max(510,w-150)));
+    const auto title=sceneManager.singleMap() ? sceneManager.worldName :
+        i18n::tr("GEBIET ")+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE);
+    row(16,title+"    "+status(skeleton),gold,std::min(w-36,std::max(510,w-150)));
     row(43,i18n::tr("GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER"),paper,w-36);
     row(h-29,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),paper,w-140);
     mapUI.render(fps,std::max(550,w-115));
@@ -306,6 +307,7 @@ void TileScene::renderEnding(int w,int h) {
         }
     } else {
         label(backupFailed ? i18n::tr("SICHERUNG FEHLGESCHLAGEN. KEIN NEUSTART.") :
+              sceneManager.singleMap() ? i18n::tr("NEUSTART SICHERT DIESE WELT UND SETZT SIE ZURUECK.") :
               i18n::tr("NEUSTART SICHERT NUR DIESES GEBIET UND SETZT ES ZURUECK."),top*.5f,gold,font);
         endingUI.render(0,w+10);
     }

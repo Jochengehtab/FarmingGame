@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SDL3/SDL.h>
+#include <memory>
 #include <utility>
 #include "game/audio/sound_events.h"
 
@@ -12,6 +13,7 @@ public:
     virtual bool combatMusic() const { return false; }
     virtual bool loading() const { return false; }
     virtual bool handlesEscape() const { return false; }
+    virtual void onReturn(std::unique_ptr<Scene>) {}
     virtual void handleEvent(SDL_Event& event) = 0;
     virtual void update(double dt) = 0;
     virtual void render(double fps) = 0;

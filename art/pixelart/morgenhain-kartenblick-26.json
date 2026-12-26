@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "morgenhain-kartenblick-26",
+  "width": 17,
+  "height": 17,
+  "palette": {
+    "I": "162235",
+    "G": "ffc15d",
+    "q": "fffdef",
+    "X": "fff393",
+    "Y": "e88b42"
+  },
+  "layers": [
+    {
+      "name": "focus",
+      "ops": [
+        "grid 0 0 .......III......./......IIGII....../.....IGGqGGI...../....IGXI.IYGI..../...IGXI...IYGI.../..IGXI.....IYGI../.IGXI.......IYGI./IIGI.........IGII/IGq....IqI....qGI/IIGI.........IGII/.IYGI.......IGXI./..IYGI.....IGXI../...IYGI...IGXI.../....IYGI.IGXI..../.....IGGqGGI...../......IIGII....../.......III......."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

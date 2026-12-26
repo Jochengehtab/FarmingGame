@@ -105,7 +105,7 @@ auto load(const char* path) {
 constexpr int hallLevel=10;
 constexpr int flagHeight=VillageLevelsArt::hallFlag(hallLevel,false,0).h;
 constexpr int hallHeight=int(VillageLevelsArt::cells[StrategyCampaign::Hall].h);
-constexpr float hallZ=20.25f, pathZ=13.5f;
+constexpr float hallZ=20.25f, towerZ=22.f, pathZ=13.5f;
 
 struct Scenery {
     Sprite peaks,hall,tower,barracks,flowers,stone;
@@ -273,7 +273,7 @@ struct Valley {
     void titleScenery(const Scenery& art,TileModel& world) {
         const auto& tree=art.trees;
         objects={{lane(hallZ),hallZ,4.75f,&art.hall,true},
-                 {11.6f,22.f,4.15f,&art.tower,true},
+                 {11.6f,towerZ,4.15f,&art.tower,true},
                  {5.4f,23.f,3.55f,&art.barracks,true},
                  {-9.55f,15.7f,3.45f,&tree[0]},{-9.15f,17.75f,2.7f,&tree[3]},
                  {6.6f,10.f,3.7f,&tree[0]},{6.7f,12.3f,2.4f,&tree[5]},{4.2f,20.2f,2.4f,&tree[0]},
@@ -343,7 +343,10 @@ Light haze(Light lit,float x,float z,const Sun& sun) {
 
 struct Stage {
     SDL_FPoint foot{};
-    SDL_Rect hall{};
+    SDL_Rect hall{},brazier{};
+    std::array<Sprite,12> fire;
+    struct Branch { int index; Light delta; };
+    std::array<std::vector<Branch>,2> breeze;
 };
 
 Light illuminate(const Sprite& src,int sx,int sy,float direction,int x,int y,int w,int h,int px,float z,bool building,const Sun& sun) {
@@ -377,7 +380,7 @@ float exposure(int x,int y) {
 // Reflect the same depth-tested geometry across the river plane. There is
 // no separate painted reflection and no need to render the world per frame.
 std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& sun) {
-    const Scenery art;
+    Scenery art;
     Valley valley(art,region,sun);
     const auto sunX=sun.x,sunSlope=sun.slope,sunSide=sun.side;
     const auto altitude=region ? valley.at(0,hallZ).altitude : 0.f;
@@ -440,33 +443,67 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
         }
     }
 
-    for (const auto& obj:valley.objects) {
+    if (!region) {
+        auto sheet=load("assets/sunrise_fire.png");
+        if (sheet) for (int i=0;i<int(stage.fire.size());++i)
+            stage.fire[i].read(sheet.get(),{i%4*24,i/4*26,24,26});
+    }
+    const auto place=[&](const Object& obj,std::vector<Pixel>& target) {
         const auto& src=*obj.sprite;
-        if (!src.h) continue;
+        if (!src.h) return;
         const float scale=focal/obj.z;
         const int h=std::max(1,int(scale*obj.size)), w=std::max(1,h*src.w/src.h);
         const int left=int(width*.5f+scale*obj.x)-w/2;
         const int foot=horizon+int(scale*(cameraHeight-valley.at(obj.x,obj.z).altitude));
         const int plane=horizon+int(scale*cameraHeight);
-        if (left>=width || left+w<=0 || foot-h>=height) continue;
+        if (left>=width || left+w<=0 || foot-h>=height) return;
         if (obj.sprite==&art.hall) stage.hall={left,foot-h,w,h};
+        const bool fire=obj.sprite==&art.tower && stage.fire.front().w;
+        if (fire) {
+            // The new flame has three spare rows above the old sparks. Align
+            // its last lit row with the lip of the original stone brazier.
+            const int bottom=foot-h+(21*h+src.h-1)/src.h;
+            const int span=(24*w+src.w/2)/src.w;
+            stage.brazier={left+(w-span)/2,bottom-span,span,(26*h+src.h/2)/src.h};
+        }
         const float direction=left+w*.5f>sunX ? -1.f : 1.f;
         for (int y=0;y<h;++y) for (int x=std::max(0,-left);x<w && x+left<width;++x) {
             const int sx=x*src.w/w, sy=y*src.h/h;
             // The wind strip includes the tops of the turrets. Leave the sky
             // behind it intact when the cloth folds back across the mast.
             if (obj.sprite==&art.hall && sy<flagHeight) continue;
+            if (fire && sy<21) continue;
             if (!src.at(sx,sy).a) continue;
             const int px=x+left,py=foot-h+y;
             const auto lit=illuminate(src,sx,sy,region ? 1.f : direction,x,y,w,h,px,obj.z,obj.building,sun);
             for (int line:{py,2*plane-py}) {
                 if (line<0 || line>=height) continue;
-                auto& out=view[line*width+px];
+                auto& out=target[line*width+px];
                 // Reflections may only replace visible water, never dry land
                 // or an object already drawn on the opposite bank.
                 if (line!=py && !out.water) continue;
                 if (obj.z<=out.depth+.25f) out={lit,obj.z,line!=py};
             }
+        }
+    };
+    // Project the two MCP branch poses using the same occlusion and light as
+    // the still trees. Keep just the changed texels, not two extra panoramas.
+    if (region) {
+        for (const auto& obj:valley.objects) place(obj,view);
+        return view;
+    }
+    auto wind=load("assets/sunrise_wind.png");
+    auto ground=wind ? view : std::vector<Pixel>{};
+    for (const auto& obj:valley.objects) place(obj,view);
+    if (wind) for (int side=0;side<2;++side) {
+        for (int i=0;i<6;++i) art.trees[i].read(wind.get(),{144+i*24,side*24,24,24});
+        auto pose=side==0 ? ground : std::move(ground);
+        for (const auto& obj:valley.objects) place(obj,pose);
+        for (int i=0;i<width*height;++i) {
+            if (view[i].water) continue;
+            const auto delta=pose[i].light+view[i].light*(-1);
+            if (delta.r || delta.g || delta.b)
+                stage.breeze[side].push_back({i,delta*exposure(i%width,i/width)});
         }
     }
     return view;
@@ -497,7 +534,7 @@ void soften(std::vector<Light>& input,int radius,std::vector<Light>& tmp,int w=w
     pass(w,h,1,w);
     pass(h,w,w,1);
 }
-// Preserve the pristine valley behind the two moving areas. Two extra rows
+// Preserve the pristine valley behind the moving sprites. Two extra rows
 // and columns on each side supply both diffusion passes without a seam.
 struct Patch {
     SDL_Rect box;
@@ -533,7 +570,8 @@ struct Patch {
                 const int x=px-dest.x, u=x*src.w/dest.w, sx=flip ? src.w-1-u : u;
                 if (!src.at(sx,sy).a) continue;
                 const float side=sun.live ? (flip ? -1.f : 1.f) : (flip ? 1.f : -1.f);
-                work[i]=illuminate(src,sx,sy,side,x,y,dest.w,dest.h,px,z,roof || z==hallZ,sun)*exposure(px,py);
+                const bool lit=roof || z==hallZ || (!sun.live && z==towerZ);
+                work[i]=illuminate(src,sx,sy,side,x,y,dest.w,dest.h,px,z,lit,sun)*exposure(px,py);
             }
         }
     }
@@ -604,6 +642,9 @@ struct Sunrise::Animation {
     static constexpr double travel=2.4, visit=2*travel+FriendlyInteraction::duration;
     Stage stage;
     Patch roof,path;
+    struct Leaf { int index; Light rest,delta; };
+    std::array<std::vector<Leaf>,2> leaves;
+    int lastSide=-1;
     std::array<Sprite,24> flags;
     std::array<Cycle,5> idle;
     std::array<Cycle,2> wings;
@@ -615,14 +656,15 @@ struct Sunrise::Animation {
     Kind kind{};
     bool guestFirst=false;
     double start=0,arrival=0,lastTick=-1;
-    int lastFlag=-1;
-    const Cel* lastIdle=nullptr;
+    std::array<float,12> firelight{};
 
     Animation(Stage s,const std::vector<Pixel>& view,const std::vector<Light>& light,unsigned seed)
-        : stage(s),
-          roof({s.hall.x-5,s.hall.y-5,s.hall.w+10,s.hall.h*flagHeight/hallHeight+11},view,light),
-          path({int(s.foot.x)-95,int(s.foot.y)-155,width,260},view,light),
+        : stage(std::move(s)),
+          roof({stage.hall.x-5,stage.hall.y-5,width,96},view,light),
+          path({int(stage.foot.x)-95,int(stage.foot.y)-155,width,260},view,light),
           random(seed ? seed : unsigned(SDL_GetPerformanceCounter())) {
+        for (size_t i=0;i<stage.fire.size();++i)
+            for (auto c:stage.fire[i].pixels) firelight[i]+=c.g/64000.f;
         auto sheet=load("assets/village_wind.png");
         for (int i=0;i<int(flags.size());++i)
             flags[i].read(sheet.get(),VillageLevelsArt::hallFlag(hallLevel,false,i));
@@ -719,19 +761,75 @@ struct Sunrise::Animation {
             paint(friends[5][mark.prop],mark.point,false,mark.size,false);
     }
 
+    // Blur the wind once outside the two live patches. Inside them, apply the
+    // raw changes before drawing the actors so leaves never show through them.
+    void cacheWind(const std::vector<Light>& still,const std::vector<Pixel>& view,
+                   std::vector<Light>& scratch,std::vector<Light>& tmp) {
+        for (int side=0;side<2;++side) {
+            std::fill(scratch.begin(),scratch.end(),Light{});
+            for (const auto& branch:stage.breeze[side]) scratch[branch.index]=branch.delta;
+            soften(scratch,1,tmp);
+            soften(scratch,1,tmp);
+            for (int i=0;i<width*height;++i) {
+                const auto d=scratch[i];
+                if ((d.r || d.g || d.b) && !view[i].water) leaves[side].push_back({i,still[i],d});
+            }
+            std::erase_if(stage.breeze[side],[&](const Stage::Branch& b) {
+                const SDL_Point p{b.index%width,b.index/width};
+                return !SDL_PointInRect(&p,&roof.box) && !SDL_PointInRect(&p,&path.box);
+            });
+        }
+    }
+
+    void weather(std::vector<Uint32>& pixels,double t) {
+        const int flag=VillageLevelsArt::flagFrame(t);
+        // Poses 8..15 fold across the mast. Ease through the rest drawing
+        // at the crossover, with each gust travelling across the hillside.
+        const int side=flag>=12;
+        const float strength=unit((std::abs(flag-11.5f)-.5f)/4);
+        std::array<float,width> gust;
+        const float phase=float(std::fmod(t,60.0))*std::numbers::pi_v<float>/30;
+        for (int x=0;x<width;++x) {
+            const float dx=(side ? -1.f : 1.f)*x;
+            gust[x]=strength*(.43f+.20f*std::sin(phase*19-dx*.016f)+.10f*std::sin(phase*31-dx*.043f));
+        }
+        if (lastSide>=0 && lastSide!=side)
+            for (const auto& leaf:leaves[lastSide]) pixels[leaf.index]=leaf.rest.rgba();
+        lastSide=side;
+        for (const auto& leaf:leaves[side])
+            pixels[leaf.index]=(leaf.rest+leaf.delta*gust[leaf.index%width]).rgba();
+        for (const auto& branch:stage.breeze[side]) {
+            const SDL_Point p{branch.index%width,branch.index/width};
+            auto& area=SDL_PointInRect(&p,&roof.box) ? roof : path;
+            const int i=(p.y-area.box.y)*area.box.w+p.x-area.box.x;
+            area.work[i]=area.base[i]+branch.delta*gust[p.x];
+        }
+        roof.stamp(flags[flag],stage.hall,false,true);
+        const auto& b=stage.brazier;
+        if (!b.w) return;
+        const int frame=int(std::fmod(t,1.08)/.09)%12;
+        roof.stamp(stage.fire[frame],b,false,false,towerZ);
+        // Light on the stone lip follows the actual amount of flame.
+        const int cx=b.x+b.w/2,cy=b.y+b.h*2/3;
+        for (int y=cy-30;y<=cy+30;++y) for (int x=cx-30;x<=cx+30;++x) {
+            const SDL_Point p{x,y};
+            if (!SDL_PointInRect(&p,&roof.box)) continue;
+            const int i=(y-roof.box.y)*roof.box.w+x-roof.box.x;
+            const float falloff=unit(1-(sq(float(x-cx))+sq(float(y-cy)))/900);
+            if (roof.depth[i]>=towerZ-.25f)
+                roof.work[i]=roof.work[i]+sunlight*(.26f*firelight[frame]*sq(falloff));
+        }
+    }
+
     bool draw(std::vector<Uint32>& pixels,double time,GameSettings::Quality quality) {
         const int fps=quality==GameSettings::High ? 24 : quality==GameSettings::Balanced ? 16 : 10;
         const double t=std::floor(time*fps)/fps;
         if (t==lastTick) return false;
         lastTick=t;
-        const int flag=VillageLevelsArt::flagFrame(t);
-        const bool windy=flag!=lastFlag;
-        if (windy) {
-            roof.reset();
-            roof.stamp(flags[flag],stage.hall,false,true);
-            roof.finish(pixels);
-            lastFlag=flag;
-        }
+        roof.reset();
+        path.reset();
+        weather(pixels,t);
+        roof.finish(pixels);
         while (t>=arrival+visit) {
             start=arrival+visit;
             gesture=(gesture+1)%idle.size();
@@ -742,10 +840,7 @@ struct Sunrise::Animation {
             const double elapsed=t-start;
             const auto& cycle=idle[gesture];
             current=elapsed*1000<cycle.clip.duration() ? &cycle.at(elapsed) : &idle[0].frames.front();
-            if (current==lastIdle) return windy;
         }
-        lastIdle=current;
-        path.reset();
         if (current) paint(*current);
         else encounter(t-arrival);
         path.finish(pixels);
@@ -955,14 +1050,17 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
     soften(glow,9,tmp);
     soften(glow,9,tmp);
     for (size_t i=0;i<view.size();++i) frame[i]=frame[i]+glow[i]*.23f;
-    if (!village) animation=std::make_unique<Animation>(stage,view,frame,seed);
+    if (!village) animation=std::make_unique<Animation>(std::move(stage),view,frame,seed);
     else {
         // Keep the landscape diffused behind sharp, moving silhouettes.
         soften(frame,1,tmp);
         film=std::make_unique<Film>(*village,sun,view,frame);
     }
     soften(frame,1,tmp);
-    if (!village) soften(frame,1,tmp);
+    if (animation) {
+        soften(frame,1,tmp);
+        animation->cacheWind(frame,view,glow,tmp);
+    }
     pixels.resize(view.size());
     reflection.resize(view.size());
     for (size_t i=0;i<view.size();++i) {

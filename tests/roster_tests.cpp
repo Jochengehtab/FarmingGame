@@ -182,6 +182,31 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
     }
 }
 
+static void checkBladeTransitions(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer);
+    Campaign::Entity knight;
+    knight.kind=Campaign::Blade;
+    constexpr SDL_FPoint headings[]={{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1},{1,0},{1,1}};
+    for (int level=1;level<=3;++level) for (const auto heading:headings) {
+        UnitMotion pose{heading};
+        pose.level=level;
+        pose.idleSeconds=0;
+        const auto guard=draw(renderer,atlas,knight,pose);
+        pose.clip=UnitClip::Attack;
+        std::set<Image> hits;
+        for (int variant=0;variant<3;++variant) {
+            pose.attackVariant=variant;
+            for (float edge:{0.f,1.f}) {
+                pose.phase=edge;
+                require(draw(renderer,atlas,knight,pose)==guard,"Blade returns to the same guard at both attack boundaries");
+            }
+            pose.phase=.5f;
+            hits.insert(draw(renderer,atlas,knight,pose));
+        }
+        require(hits.size()==3 && !hits.contains(guard),"Blade has three distinct contact poses");
+    }
+}
+
 static void checkArtwork(SDL_Renderer* renderer) {
     StrategySprites::Atlas atlas(renderer);
     std::set<Image> distinct;
@@ -514,6 +539,58 @@ static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     light.sky.strength=0;
     require(sample(L::Builder).center>60 && sample(L::Trader).center>60,
             "Builders and merchants retain ground contact through twilight");
+}
+
+static void checkBeeShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
+    VillageLight light(renderer);
+    StrategySprites::Atlas atlas(renderer,Campaign::Bee);
+    UnitMotion motion;
+    const auto sample=[&](int id=0) {
+        SDL_SetRenderDrawColor(renderer,180,200,220,255);
+        SDL_RenderClear(renderer);
+        atlas.drawBeeShadow(light,{180,100},2,id,motion);
+        SDL_FlushRenderer(renderer);
+        Image mask;
+        for (int y=96;y<160;++y) for (int x=100;x<420;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read bee silhouette");
+            mask.push_back(200-g);
+        }
+        return mask;
+    };
+    std::set<Image> ranks;
+    for (int level=1;level<=3;++level) {
+        motion.level=level;
+        motion.idleSeconds=0;
+        const auto raised=sample();
+        ranks.insert(raised);
+        motion.idleSeconds=.16;
+        const auto lowered=sample();
+        const auto area=[](const Image& image) {
+            return std::count_if(image.begin(),image.end(),[](auto depth){return depth>15;});
+        };
+        require(area(raised)>area(lowered)+60,"Raised wings cast a larger shadow than folded wings");
+        motion.idleSeconds=.96;
+        require(sample()==raised,"Shadow follows the 24-frame hover loop");
+        motion.heading.x=-1;
+        require(sample()!=raised,"The wing silhouette turns with the bee");
+        motion.heading.x=1;
+    }
+    require(ranks.size()==3,"Bee shadows use the equipped wings");
+    motion.clip=UnitClip::Walk;
+    const auto start=sample();
+    atlas.update(.16f);
+    require(sample()!=start,"Flying uses the atlas clock even with the idle timer paused");
+    motion.clip=UnitClip::Attack;
+    motion.phase=.5f;
+    motion.attackTarget=SDL_FPoint{340,100};
+    const auto dash=sample();
+    motion.attackTarget->x+=50;
+    require(sample()!=dash,"The dash shadow follows the target at impact");
+    motion.attackVariant=1;
+    const auto bolt=sample();
+    motion.attackVariant=2;
+    require(bolt!=dash && sample()!=bolt,"Different attacks cast their own silhouettes");
 }
 
 static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1500,10 +1577,12 @@ int main(int argc, char** argv) {
     checkAttackArt(renderer);
     checkVillageCombat(renderer);
     checkReplacements();
+    checkBladeTransitions(renderer);
     checkArtwork(renderer);
     checkLevelArtwork(renderer);
     checkDayCycle(renderer,surface);
     checkFigureShadows(renderer,surface);
+    checkBeeShadows(renderer,surface);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkMineEntrance(renderer,surface);

@@ -13,6 +13,7 @@
 
 struct Camera;
 class TileModel;
+class VillageLight;
 
 namespace StrategySprites {
 
@@ -51,6 +52,8 @@ public:
                             StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1,
                             Daylight sky={}) const;
 
+    void drawBeeShadow(const VillageLight& light, SDL_FPoint foot, float zoom, int id,
+                       const UnitMotion& motion, float lift=0) const;
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
     void deferHealth() { deferBars=true; }

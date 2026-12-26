@@ -81,12 +81,14 @@
 
     // region_load.cpp
     {"GEBIET WIRD GELADEN", "LOADING REGION"},
+    {"WELT WIRD GELADEN", "LOADING WORLD"},
+    {"NEUSTART SICHERT DIESE WELT UND SETZT SIE ZURUECK.", "RESTARTING BACKS UP AND RESETS THIS WORLD."},
+    {"NEU BEGINNEN sichert den Spielstand und startet diese Welt neu.", "START OVER backs up your save and restarts this world."},
 
     // world_scene.cpp
     {"ZUM DORF", "ENTER VILLAGE"},
     {"TUTORIAL", "TUTORIAL"},
     {"MENUE", "MENU"},
-    {"WELTKARTE   /   ", "WORLD MAP   /   "},
     {" GEBIET", " REGION"},
     {" GEBIETE", " REGIONS"},
     {"FELD WAEHLEN UND LAGE ANSEHEN", "SELECT A TILE TO SCOUT THE AREA"},
@@ -97,7 +99,6 @@
     // tile_scene.cpp
     {"HEIMAT", "HOME"},
     {"NEU BEGINNEN", "START OVER"},
-    {"WELT", "WORLD"},
     {"KLICKE AUF BODEN, BAUM ODER BESCHAEDIGTES GEBAEUDE", "CLICK THE GROUND, A TREE OR A DAMAGED BUILDING"},
     {"BAUARBEITER KOENNEN NICHT ANGREIFEN", "BUILDERS CANNOT ATTACK"},
     {"KEIN FREIER LANDWEG", "NO CLEAR LAND ROUTE"},
@@ -220,7 +221,6 @@
     {"MAX", "MAX"},
     {"DORFMENUE", "TOWN MENU"},
     {"UEBERSICHT", "OVERVIEW"},
-    {"WELTKARTE", "WORLD MAP"},
     {"RESERVE ", "RESERVE "},
     {"ERZ", "ORE"},
     {"{0} {1} {2}>{3} {4}", "{0} {1} {2}>{3} {4}"},
@@ -311,7 +311,9 @@
     {"PILZSAMMLER", "MUSHROOM PICKER"},
 
     // tutorial.cpp
-    {"Deine Weltkarte", "Your world map"},
+    {"Deine Karte", "Your map"},
+    {"Tippe auf einen Ort, um ihn in deiner Welt anzusehen.", "Tap a location to see it in your world."},
+    {"UEBERSICHT zeigt alle Doerfer. Mit {0} oeffnest du die Karte.", "OVERVIEW shows all villages. Press {0} to open the map."},
     {"Klicke auf die Karte, um ein Gebiet zu betreten.", "Click the map to enter a region."},
     {"Diese Tour zeigt ein Beispieldorf. Dein Spielstand bleibt unberuehrt.", "This tour uses a sample village. Your saved game stays untouched."},
     {"Drei Doerfer", "Three villages"},
@@ -369,13 +371,13 @@
     {"Im Dorfmenue schaltest du die Geschichte ein und aus.", "Turn the story on or off in the town menu."},
     {"Folge dem Herz zum Rathaus. Antworte beim vierten Schlag mit Leertaste oder Tippen.", "Follow the heart to the town hall. Press Space or tap on beat four."},
     {"Du bist bereit", "You are ready"},
-    {"FERTIG bringt dich zurueck. Waehle auf der Weltkarte ein Gebiet.", "DONE takes you back. Choose a region on the world map."},
-    {"Mit DORFMENUE und WELTKARTE verlaesst du das Dorf wieder.", "Use TOWN MENU and WORLD MAP to leave the village."},
+    {"FERTIG bringt dich zurueck. Waehle einen Ort auf der Karte.", "DONE takes you back. Choose a location on the map."},
+    {"Mit DORFMENUE und KARTE kommst du zur Karte zurueck.", "Use TOWN MENU and MAP to return to the map."},
     {"AUTO", "AUTO"},
     {"ZUM GEBIET", "ENTER REGION"},
     {"WEITER", "NEXT"},
     {"Bewege die Kamera mit {0} und zoome mit dem Mausrad.", "Move the camera with {0} and zoom with the mouse wheel."},
-    {"UEBERSICHT oder {0} zeigt alle drei Doerfer. WELTKARTE bringt dich zurueck.", "OVERVIEW or {0} shows all three villages. WORLD MAP takes you back."},
+    {"UEBERSICHT oder {0} zeigt alle drei Doerfer. KARTE bringt dich zurueck.", "OVERVIEW or {0} shows all three villages. MAP takes you back."},
     {"DORF oder {0} zeigt Leben und Stufen aller Gebaeude. Das Limit ist 20.", "VILLAGE or {0} shows building health and levels. The limit is 20."},
     {"Oeffne mit {0} die Kaserne. Waehle eine Figur und dann AUFWERTEN.", "Press {0} to open the barracks. Select a unit, then UPGRADE."},
     {"Oeffne BAUEN mit {0}. Waehle ein Gebaeude und dann einen freien Platz.", "Press {0} to open BUILD. Pick a building and then a free site."},

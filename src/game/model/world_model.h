@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <functional>
 #include <queue>
+#include <optional>
 #include <vector>
 #include "game/model/entities/player.h"
 #include "game/core/consts.h"
@@ -14,13 +15,23 @@ class WorldModel {
 public:
     enum class WaterKind : std::uint8_t { None, Sea, Lake, River };
 
-    WorldModel(unsigned seed=storySeed) : worldSeed(seed),perlin(seed) {
+    WorldModel(unsigned seed=storySeed, std::optional<Selection> solo={}) : worldSeed(seed),perlin(seed) {
+        if (solo) {
+            projectVillage(*solo);
+            return;
+        }
         // Drainage only needs one elevation per logical map pixel during generation.
         std::vector<double> heights(gridWidth * gridHeight);
         pixels.resize(MAP_WIDTH * MAP_HEIGHT);
         generatePixelArtTerrain(heights);
         generateWaterways(heights);
     }
+
+    // Continuous tile coordinates, with the same north corner as the isometric view.
+    static SDL_FPoint mapPoint(SDL_FPoint tile);
+    static std::optional<SDL_FPoint> tileAt(SDL_FPoint point);
+    std::optional<SDL_FPoint> home;
+    bool singleMap=false;
 
     ~WorldModel() {
         delete player;
@@ -120,6 +131,7 @@ private:
     std::uint32_t worldSeed;
     siv::PerlinNoise perlin;
 
+    void projectVillage(const Selection& site);
     void generatePixelArtTerrain(std::vector<double>& heights) {
         constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
         constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;

@@ -185,7 +185,7 @@ public:
             entry(ui.levels(),2,i18n::tr("DORF"),{119,198,231,255});
             entry(ui.trade(),3,i18n::tr("HANDEL"),economy.trade().canUpgrade(economy.ore(0))?amber:muted);
             entry(ui.overview(),10,i18n::tr("UEBERSICHT"),amber);
-            entry(ui.world(),11,i18n::tr("WELTKARTE"),{92,209,161,255});
+            entry(ui.world(),11,i18n::tr("KARTE"),{92,209,161,255});
         }
         constexpr const char* tips[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
         for (int i=0;i<3;++i) {

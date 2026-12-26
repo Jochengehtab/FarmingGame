@@ -32,7 +32,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     tileRenderer.setQuality(sm.settings.quality);
     mapUI.addButton(i18n::tr("HEIMAT"), [this] { leaveOverview(); focusVillage(0); });
     endingUI.addButton(i18n::tr("NEU BEGINNEN"), [this] { restartRegion(); });
-    endingUI.addButton(i18n::tr("WELT"), [this] { returnToWorld(); });
+    endingUI.addButton(i18n::tr("KARTE"), [this] { returnToWorld(); });
     player = std::make_unique<Player>(renderer, &tileModel);
     if (!prepared) populateVillage();
 }
@@ -172,6 +172,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
         const auto action=sceneManager.settings.shortcut(event.key.scancode);
         if (action==GameSettings::Map) {
+            if (sceneManager.singleMap()) return returnToWorld();
             if (overview) return leaveOverview();
             if (region.active) return showOverview();
         } else if (action!=GameSettings::ShortcutCount) {
@@ -302,6 +303,29 @@ void TileScene::handleEvent(SDL_Event& event) {
 SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
     foot.y -= tileModel.getElevationAtWorld(foot.x,foot.y);
     return foot;
+}
+
+void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
+    if (finished()) return;
+    if (overview) leaveOverview();
+    panel.close();
+    panel.following=-1;
+    hovered.reset();
+    proposal.reset();
+    dragStart.reset();
+    panStart.reset();
+    draggingSelection=false;
+    freeCam=true;
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    if (!tile && !bases.buildings.empty()) {
+        focusVillage(0);
+    } else if (tile) {
+        const auto p=projectFoot(TileModel::tileToWorld(tile->x,tile->y));
+        camera.offsetX=w*.5f-p.x*camera.zoom;
+        camera.offsetY=h*.5f-p.y*camera.zoom;
+    }
+    MapViewport{w,h}.limitVillage(camera,tileModel);
 }
 
 void TileScene::focusVillage(int base) {
@@ -1042,6 +1066,25 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     std::stable_sort(drawables.begin(),drawables.end(),[](const Drawable& a,const Drawable& b) {
         return a.depth < b.depth;
     });
+    const auto allyMotion=[&](std::size_t i) {
+        const auto& order=allyOrders[i];
+        auto motion=order.motion;
+        motion.level=defenders[i].level;
+        motion.look=VillageRoster::home[i].look;
+        motion.attackSeed=order.attack.count;
+        if (motion.clip==StrategySprites::UnitClip::Attack &&
+            (order.attack.victim || StrategyCampaign::flying(bases.allies[i].kind))) {
+            const auto& enemy=skeleton.fighters()[order.attack.targetSlot];
+            const auto point=order.attack.target;
+            motion.missed=!order.attack.victim;
+            const auto projected=workerFoot(point);
+            const auto box=campArt.spriteBounds(enemy.kind,true,projected,2*camera.zoom,enemy.look);
+            const float height=tileModel.isWaterAt(point)?12*camera.zoom:box.h*0.5f;
+            motion.attackTarget=SDL_FPoint{projected.x,projected.y-height};
+        }
+        if (gestures.figures[i+1].facing) motion.clip=StrategySprites::UnitClip::Walk;
+        return motion;
+    };
     // Cast onto the tracks and ground before any actor can cover a shadow.
     if (!warmIndex) {
         using L=VillageLight;
@@ -1060,6 +1103,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             const auto& gesture=gestures.figures[i+1];
             auto ground=workerFoot(p);
             ground.x+=gesture.flight.x*camera.zoom;
+            if (kind==StrategyCampaign::Bee) {
+                campArt.drawBeeShadow(light,ground,camera.zoom,static_cast<int>(i+1),allyMotion(i),-gesture.flight.y);
+                continue;
+            }
             const bool left=gesture.facing ? gesture.facing<0 : allyOrders[i].motion.heading.x<0;
             light.figureShadow(ground,camera.zoom,L::figureFor(kind,false),left,-gesture.flight.y);
         }
@@ -1113,27 +1160,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
                 sprite.id=static_cast<int>(drawable.ally);
-                const auto& order=allyOrders[drawable.ally-1];
-                auto motion=order.motion;
-                motion.level=ally.level;
-                motion.look=VillageRoster::home[drawable.ally-1].look;
-                motion.attackSeed=order.attack.count;
-                if (motion.clip==StrategySprites::UnitClip::Attack &&
-                    (order.attack.victim || StrategyCampaign::flying(sprite.kind))) {
-                    const auto& enemy=skeleton.fighters()[order.attack.targetSlot];
-                    const auto point=order.attack.target;
-                    motion.missed=!order.attack.victim;
-                    const auto target=projectFoot(point);
-                    const SDL_FPoint projected{target.x*camera.zoom+camera.offsetX,
-                                               target.y*camera.zoom+camera.offsetY};
-                    const auto box=campArt.spriteBounds(enemy.kind,true,projected,2*camera.zoom,enemy.look);
-                    const float height=tileModel.isWaterAt(point)?12*camera.zoom:box.h*0.5f;
-                    motion.attackTarget=SDL_FPoint{projected.x,projected.y-height};
-                }
+                const auto motion=allyMotion(drawable.ally-1);
                 if (gesture.facing && !StrategyCampaign::flying(sprite.kind)) {
                     gestures.drawPerson(renderer,friendArt.get(renderer,ally.level),drawable.ally,foot,camera.zoom);
                 } else {
-                    if (gesture.facing) motion.clip=StrategySprites::UnitClip::Walk;
                     campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,motion);
                 }
                 if (ally.health < ally.maxHealth) {

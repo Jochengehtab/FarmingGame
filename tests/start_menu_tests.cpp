@@ -2,6 +2,7 @@
 #include <SDL3_image/SDL_image.h>
 #include "game/core/consts.h"
 #include "game/controller/start_menu.h"
+#include "game/controller/scene_factory.h"
 #include "game/i18n/language.h"
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
@@ -132,7 +133,7 @@ void checkMenuVisitors() {
     Screen screen(960,540);
     Sunrise landscape(screen.renderer,123);
     const auto render=[&](double seconds) {
-        // With camera drift and water turned off, only the actors and wind move.
+        // Hold the camera and water still to isolate the moving sprites.
         landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy);
         return screen.sample();
     };
@@ -144,20 +145,48 @@ void checkMenuVisitors() {
         }
         return hash;
     };
-    const auto flags=[&] { return region(730,143,154,46); };
+    const auto flags=[&] { return region(730,143,130,46); };
     const auto hero=[&] { return region(715,360,68,106); };
-    const auto visitor=[&] { return region(818,348,72,112); };
+    // Sample the path clear of the maple, and the clock below the roofline.
+    const auto visitor=[&] { return region(810,348,18,112); };
+    const auto clock=[&] { return region(741,211,80,36); };
+    const auto fire=[&] { return region(872,180,36,37); };
+    const auto tip=[&] {
+        // Centre of the amber leaves above the trunk on the river bank.
+        int weighted=0,total=0;
+        for (int y=267;y<291;++y) for (int x=410;x<505;++x) {
+            const auto* p=static_cast<const Uint8*>(screen.image->pixels)+screen.image->pitch*y+4*x;
+            const int amber=std::max(0,p[0]-p[2]-60);
+            weighted+=x*amber;
+            total+=amber;
+        }
+        require(total>0,"The maple is visible");
+        return float(weighted)/total;
+    };
     render(0);
-    const auto east=flags(),rest=hero(),clear=visitor(),roof=region(741,207,80,40);
+    const auto east=flags(),rest=hero(),clear=visitor(),roof=clock(),flame=fire();
+    const auto trunk=region(450,332,9,23),nearTrunk=region(902,459,10,16),water=region(239,401,100,60);
+    const auto branches=region(58,305,39,30);
+    render(.1);
+    require(east==flags() && flame!=fire(),"The tower fire flickers between flag frames");
     render(.4);
     require(east!=flags(),"Cloth flutters even before the first change of wind");
     render(1.4);
     require(rest!=hero() && clear==visitor(),"The hero plays an idle animation before the visit");
+    const float right=tip();
+    require(branches!=region(58,305,39,30),"A breeze reaches the opposite bank even before changing direction");
     const auto together=render(7.5);
     require(clear!=visitor() && rest!=hero(),"An ally reaches the hero and the hero turns to respond");
     require(together==render(7.5),"No new pose or visitor on a second draw of the same instant");
+    render(8.3);
+    const float still=tip();
     render(10.3);
-    require(east!=flags() && roof==region(741,207,80,40),"Only the flag strip changes when the wind turns");
+    require(east!=flags() && roof==clock(),"The clock stays fixed when the flags turn");
+    require(right>still+.5f && tip()<still-.5f && right-tip()<7,
+            "The maple leans gently with the flags, settling as the cloth folds");
+    require(trunk==region(450,332,9,23) && nearTrunk==region(902,459,10,16),
+            "Branches move without shifting either trunk");
+    require(water==region(239,401,100,60),"The breeze leaves economy water undisturbed");
     render(13.8);
     require(clear==visitor(),"The visitor leaves the path clear without trails");
 }
@@ -388,8 +417,19 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         }
         require(!menu.loading(),"The first complete tactical frame is ready");
     };
+    click(menu,209,127);
+    require(!menu.loading(),"The ocean outside the playable diamond is not a second world");
     click(menu,410,270);
     finishVisit();
+    const auto west=draw();
+    key(menu,keys[GameSettings::Map]);
+    draw();
+    click(menu,620,285,true);
+    require(!menu.loading() && draw()!=west,"A tap on the same map moves the live camera to the east");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    draw();
+    click(menu,410,270);
+    require(!menu.loading() && draw()==west,"A return click reopens the exact ground without a simulation step");
     key(menu,keys[GameSettings::Barracks]);
     draw();
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -410,7 +450,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     const auto original=contents(*savedVillages.begin());
     const auto pin=std::stoull(savedVillages.begin()->stem().string().substr(8));
-    const auto selected=WorldModel(created.front().seed).selectionAt(int(pin>>16&65535),int(pin&65535));
+    const Selection selected{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},created.front().seed};
     require(selected.regionId()==pin &&
             original.starts_with("VILLAGE7 "+std::to_string(TileModel(selected).terrainSeed())+" "),
             "The normal map and its isometric save both use the entered seed");
@@ -445,8 +485,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(twin.size()==2 && twin.front().seed==created.front().seed && twin.front().id!=created.front().id,
             "Pasting a seed creates a separate world");
     draw();
-    click(menu,410,270);
+    click(menu,607,251,true);
     finishVisit();
+    require(draw()!=west,"A different first click on the same seed opens a different location");
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -488,6 +529,81 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         key(menu,SDL_SCANCODE_ESCAPE);
     }
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
+}
+
+void checkOldMap(Screen& screen,const std::filesystem::path& root) {
+    namespace fs=std::filesystem;
+    SceneManager sm;
+    sm.worldName="Old landscape";
+    sm.worldSeed=739;
+    sm.chronicle=SceneManager::Hidden;
+    sm.villageDirectory=root/"old-map";
+    require(fs::create_directory(sm.villageDirectory),"Isolate the old village saves");
+    const WorldModel old(sm.worldSeed);
+    const auto first=old.selectionAt(120,72),latest=old.selectionAt(676,640);
+    for (auto site:{first,latest}) {
+        auto village=std::make_unique<TileScene>(screen.renderer,sm,site);
+    }
+    const auto previous=sm.villagePath(first.regionId()),current=sm.villagePath(latest.regionId());
+    const auto before=fs::file_time_type::clock::now()-std::chrono::hours(2);
+    fs::last_write_time(previous,before);
+    fs::last_write_time(current,before+std::chrono::hours(1));
+    const auto untouched=fs::last_write_time(previous), lastWrite=fs::last_write_time(current);
+    sm.setScene(makeWorldScene(screen.renderer,sm));
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.down=true;
+    e.button.x=620;
+    e.button.y=285;
+    sm.handleEvent(e);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    e.button.down=false;
+    sm.handleEvent(e);
+    require(sm.loading(),"An old world still enters the isometric view");
+    const auto start=SDL_GetTicks();
+    while (sm.loading() && SDL_GetTicks()-start<10000) {
+        sm.update(.04);
+        sm.render(60);
+        screen.sample();
+        SDL_Delay(1);
+    }
+    require(!sm.loading() && sm.returnToPreviousAfterEvent(),"An old singleplayer world can return to its map");
+    e={};
+    sm.handleEvent(e);
+    sm.setScene(nullptr);
+    require(fs::last_write_time(previous)==untouched && fs::last_write_time(current)>lastWrite,
+            "An old world reuses its last played village and preserves all other saves");
+    int count=0;
+    for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
+    require(count==2,"A map click in a legacy world cannot add a village");
+}
+
+void checkProjection() {
+    for (const SDL_FPoint tile : {SDL_FPoint{0,0},{0,TILE_SIZE-1.f},{TILE_SIZE-1.f,0},
+                                  {TILE_SIZE-1.f,TILE_SIZE-1.f},{731.25f,71.625f}}) {
+        const auto point=WorldModel::mapPoint(tile);
+        const auto result=WorldModel::tileAt(point);
+        require(result && std::hypot(result->x-tile.x,result->y-tile.y)<.001f,
+                "The four outer tile centers and fractional positions survive a map round trip");
+    }
+    const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},315};
+    WorldModel map(site.worldSeed,site);
+    TileModel terrain(site);
+    std::array<std::set<std::uint32_t>,8> colors;
+    int samples=0;
+    for (int y=0;y<MAP_HEIGHT;y+=13) for (int x=0;x<MAP_WIDTH;x+=17) {
+        const auto tile=WorldModel::tileAt({x+.5f,y+.5f});
+        if (!tile) continue;
+        const auto biome=terrain.getBiome(int(tile->x+.5f),int(tile->y+.5f));
+        const auto color=map.getPixels()[idx(x,y)];
+        for (int i=0;i<8;++i) if (i!=int(biome))
+            require(!colors[i].contains(color),"Two different playable biomes never share a map color");
+        colors[int(biome)].insert(color);
+        require(colors[int(biome)].size()<=5,"One color per terrace for the same biome");
+        ++samples;
+    }
+    require(samples>4000 && map.home,"The whole terrain and a real home marker are available");
 }
 
 void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
@@ -1026,6 +1142,8 @@ int main() {
         checkMenuVisitors();
         checkMenu(screen,dir);
         checkWorldPages(screen,dir);
+        checkProjection();
+        checkOldMap(screen,dir);
         checkReadingFont(screen);
         checkStory(screen,dir);
         checkLan();

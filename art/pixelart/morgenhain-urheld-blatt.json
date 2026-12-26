@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "morgenhain-urheld-blatt",
+  "width": 32,
+  "height": 12,
+  "palette": {
+    "0": "218630",
+    "1": "1c822c",
+    "2": "0c3915",
+    "W": "136925",
+    "T": "177029",
+    "F": "177329",
+    "E": "177729",
+    "g": "218631",
+    "A": "0d511d",
+    "B": "5bbe48",
+    "C": "1c7e2d",
+    "D": "1a7b2c",
+    "G": "55b946",
+    "H": "6dcc50",
+    "I": "6bcb51",
+    "J": "6acb4f",
+    "K": "54b843",
+    "L": "176f27",
+    "M": "cf657e",
+    "N": "0d511c",
+    "O": "0e521d",
+    "P": "58bb44",
+    "Q": "1d802e",
+    "R": "d1dcdf",
+    "S": "fefefe",
+    "U": "136a25",
+    "V": "146c27",
+    "X": "4bb140",
+    "Y": "66c74d",
+    "Z": "66c64d",
+    "a": "5cbf49",
+    "b": "0b4d1b",
+    "c": "1d7f2c",
+    "d": "d0dbde",
+    "e": "1f8430",
+    "f": "1d832f",
+    "h": "59be45",
+    "i": "0e511d",
+    "j": "0c4c1b",
+    "k": "1c7f2c",
+    "l": "d0dadd",
+    "m": "d3dee0",
+    "n": "20842f",
+    "o": "0d4e1c",
+    "p": "0b4c1b",
+    "q": "1a7d2c",
+    "r": "cfdadc",
+    "s": "becace",
+    "t": "20822f",
+    "u": "0b4a1a",
+    "v": "3f2313",
+    "w": "83482a",
+    "x": "7a4225",
+    "y": "7b4326",
+    "z": "d4dfe2"
+  },
+  "layers": [
+    {
+      "name": "blatt",
+      "ops": [
+        "rep 2 0 1 grid 0 0 AABBCCDDEEFFGGHHIIJJKKLLMMNNOOOO",
+        "rep 2 0 1 grid 0 2 AAPPQQRRSSSSTTUUVVUUWWXXYYZZaaOO",
+        "rep 2 0 1 grid 2 4 bbccddSSSSSSSSSSSSSSeeffgghhii",
+        "rep 2 0 1 grid 2 6 jjkkllSSSSSSSSSSSSSSSSmmnnoo",
+        "rep 2 0 1 grid 2 8 ppqqrrSSSSSSSSSSSSSSSSssttuu",
+        "rep 2 0 1 grid 2 10 vvwwxxyyzzSSSSSSSSSS001122"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

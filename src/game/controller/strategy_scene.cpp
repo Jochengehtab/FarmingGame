@@ -331,51 +331,56 @@ void StrategyScene::rect(float x,float y,float w,float h,SDL_Color color) {
     SDL_RenderFillRect(renderer,&box);
 }
 
+std::pair<SDL_FPoint,float> StrategyScene::attackPoint(const Campaign::Entity& e) {
+    const float s=camera.zoom;
+    const auto* enemy=game.find(e.spriteTargetId);
+    auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
+    const float height=enemy? (Campaign::swimming(*enemy) ? 12*s :
+        enemy->id==Campaign::heroId ? CharacterAnimation::torsoHeight*s :
+        spriteAtlas.spriteBounds(enemy->kind,enemy->enemy,target,2*s).h*0.5f):25*s;
+    return std::pair{target,height};
+}
+
+StrategySprites::UnitMotion StrategyScene::unitMotion(const Campaign::Entity& e) {
+    using StrategySprites::UnitClip;
+    StrategySprites::UnitMotion motion{e.spriteHeading};
+    const float skillAge=Campaign::abilityCooldown-e.skill+tickRemainder;
+    if (Campaign::swimming(e))
+        motion={e.spriteHeading,e.spriteMoving ? UnitClip::Swim : UnitClip::SwimIdle,
+                std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
+    else if (!e.enemy && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
+        motion={e.spriteHeading,UnitClip::Spin,skillAge/SpriteSequence::spinDuration};
+    else if (e.spriteAttack>tickRemainder)
+        motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackDuration(e.kind))};
+    else if (e.spriteMoving)
+        motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
+    motion.attackVariant=e.spriteAttackVariant;
+    motion.attackSeed=e.spriteAttackCount;
+    if (motion.clip==UnitClip::Attack) {
+        const auto [target,height]=attackPoint(e);
+        motion.attackTarget=SDL_FPoint{target.x,target.y-height};
+    }
+    return motion;
+}
+
 void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const float s=camera.zoom;
     const bool selected=std::find(selection.begin(),selection.end(),e.id)!=selection.end();
     const bool building=Campaign::structure(e.kind);
     const bool mainHero=e.id==Campaign::heroId;
-    const bool swimming=Campaign::swimming(e);
     const auto bounds=mainHero ? CharacterAnimation::heroBounds(p,s)
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
     const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
     if (selected) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,gold);
-    const auto attackPoint=[&]() {
-        const auto* enemy=game.find(e.spriteTargetId);
-        auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
-        const float height=enemy? (Campaign::swimming(*enemy) ? 12*s :
-            enemy->id==Campaign::heroId ? CharacterAnimation::torsoHeight*s :
-            spriteAtlas.spriteBounds(enemy->kind,enemy->enemy,target,2*s).h*0.5f):25*s;
-        return std::pair{target,height};
-    };
     if (mainHero) {
         heroAnimation.render(renderer,std::round(p.x-32*s),std::round(p.y-58*s),2*s,
                              tickRemainder,heroSpeed*tickRemainder,1,false);
         if (e.spriteAttack>tickRemainder) {
-            const auto [target,height]=attackPoint();
+            const auto [target,height]=attackPoint(e);
             heroAnimation.renderImpact(renderer,p,target,height/s,s,tickRemainder);
         }
     } else {
-        using StrategySprites::UnitClip;
-        StrategySprites::UnitMotion motion{e.spriteHeading};
-        const float skillAge=Campaign::abilityCooldown-e.skill+tickRemainder;
-        if (swimming)
-            motion={e.spriteHeading,e.spriteMoving ? UnitClip::Swim : UnitClip::SwimIdle,
-                    std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
-        else if (!e.enemy && Campaign::fighter(e.kind) && skillAge<SpriteSequence::spinDuration)
-            motion={e.spriteHeading,UnitClip::Spin,skillAge/SpriteSequence::spinDuration};
-        else if (e.spriteAttack>tickRemainder)
-            motion={e.spriteHeading,UnitClip::Attack,1.0f-(e.spriteAttack-tickRemainder)/(e.kind==Campaign::DarkMarshal ? Campaign::vineDuration : Campaign::attackDuration(e.kind))};
-        else if (e.spriteMoving)
-            motion={e.spriteHeading,UnitClip::Walk,std::fmod(e.spriteWalk+tickRemainder*e.spriteWalkRate,1.0f)};
-        motion.attackVariant=e.spriteAttackVariant;
-        motion.attackSeed=e.spriteAttackCount;
-        if (motion.clip==UnitClip::Attack) {
-            const auto [target,height]=attackPoint();
-            motion.attackTarget=SDL_FPoint{target.x,target.y-height};
-        }
-        spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},motion);
+        spriteAtlas.draw(renderer,e,p,2*s,{255,255,255,255},unitMotion(e));
     }
 
     if (building) {
@@ -463,6 +468,8 @@ void StrategyScene::render(double) {
                 spriteAtlas.drawBuildingShadow(renderer,terrain,camera,e->kind,e->enemy,
                                               TileModel::tileToWorld(e->x,e->y),1,ground.light.sky);
                 ground.light.lamp(foot,camera.zoom,e->kind);
+            } else if (e->kind==Campaign::Bee && e->id!=Campaign::heroId) {
+                spriteAtlas.drawBeeShadow(ground.light,foot,camera.zoom,e->id,unitMotion(*e));
             } else if (!Campaign::swimming(*e)) {
                 const auto figure=e->id==Campaign::heroId ? VillageLight::Flower : VillageLight::figureFor(e->kind,e->enemy);
                 ground.light.figureShadow(foot,camera.zoom,figure,e->spriteHeading.x<0);
