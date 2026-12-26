@@ -18,6 +18,7 @@ void checkVillageEconomy() {
     Economy economy;
     economy.update(1.2f,sites);
     require(economy.ore(0)==0 && economy.deliveryProgress(0)==0.5f, "No ore before the first delivery");
+    require(economy.orePerSecond(0)==2.5,"Show the sustained rate before the first load arrives");
     sites[1].mine=false;
     sites[2].depot=false;
     economy.update(10.8f,sites);
@@ -33,6 +34,8 @@ void checkVillageEconomy() {
     sites[1].mine=true;
     sites[2].depot=true;
     economy.update(1.2f,sites);
+    require(economy.orePerSecond(0)==0 && economy.orePerSecond(1)==2.5,
+            "The local rate stops with the hall and excludes rival mines");
     require(!economy.canRecruit(0,C::Worker) && economy.deliveryProgress(0)==0,
             "A lost house stops spending and collection");
     for (int base : {1,2}) {
@@ -94,12 +97,15 @@ void checkVillageEconomy() {
     require(extension.construct(C::Mine,192) && extension.ore(0)==35 &&
             extension.construct(C::Mine,288) && extension.ore(0)==10,"Each new mine pays once");
     extension.update(1,sites);
+    require(extension.orePerSecond(0)==2.5,"Unfinished tracks add no production");
     require(extension.trackProgress(3)==0.5f && extension.trackProgress(4)<0.5f &&
             extension.cart(3).load==0 && extension.ore(0)==10,"No cargo during track construction");
     extension.update(2,sites);
     require(extension.trackProgress(4)==1 && extension.cart(3).load==1 && extension.cart(4).position==0 &&
             extension.ore(0)==16,"Independent lines use only time left after construction");
     extension.update(1.4f,sites);
+    require(std::abs(extension.orePerSecond(0)-(5+6/2.88))<1e-6,
+            "Each active home mine contributes its own yield divided by its trip duration");
     require(extension.ore(0)==22 && extension.cart(3).position==1 && extension.ore(1)==66,
             "A new line credits its own arrival without affecting another village");
     extension.update(1.48f,sites);
@@ -155,6 +161,8 @@ void checkVillageEconomy() {
             && trade.ore(0)==before-120+(tools-4)*VillageTrade::salePrice && !trade.upgradeMarket(),
             "The trading town sells surplus tools only after paying for the final upgrade");
     before=trade.ore(0);
+    require(std::abs(trade.orePerSecond(0)-16/2.4)<1e-6 && trade.orePerSecond(1)==2.5,
+            "Count the trading bonus for local mines without counting individual sales");
     const auto oldSales=market.merchant(2).deliveries;
     const auto rival=trade.ore(1);
     if (mill.enabled) trade.toggleTrader(0);
