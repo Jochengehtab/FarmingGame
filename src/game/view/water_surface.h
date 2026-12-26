@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <vector>
 #include "game/model/day_cycle.h"
+#include "game/model/wind.h"
 #include "engine/view/water_sprites.h"
 
 namespace WaterSurface {
@@ -35,6 +36,17 @@ inline float noise(float x, float y, int columns, int rows) {
     return std::lerp(std::lerp(value(x0, y0), value(x0 + 1, y0), u),
                      std::lerp(value(x0, y0 + 1), value(x0 + 1, y0 + 1), u), v);
 }
+
+// Seven 13x5 cels from morgenhain-windwelle, in the offshore palette.
+inline constexpr std::array<WaterSprites::SurfaceFrame,7> windCrest{{
+    {{ ".............", ".............", "....1111.....", "...111.......", "............." }},
+    {{ ".............", ".......1.....", "....11221....", "...1111......", "............." }},
+    {{ ".............", "......111....", "...1122321...", "..122111.....", "....11......." }},
+    {{ ".............", ".....11221...", "...12233321..", ".11222111..1.", "...11........" }},
+    {{ ".............", ".....1112....", "..1223312211.", ".112211..11..", "....11......." }},
+    {{ ".............", "......11.....", "...12211211..", "..111...11...", "............." }},
+    {{ ".............", ".............", "....111111...", "...111..1....", "............." }},
+}};
 
 inline constexpr std::array<WaterSprites::SurfaceFrame, 3> crests{{
     {{ ".............", "......1......", "...123321.11.", ".12122111....", "....11......." }},

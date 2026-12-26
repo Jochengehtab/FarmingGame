@@ -1135,8 +1135,8 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
 void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings::Quality quality,int minuteOfDay) {
     if (!texture || w<=0 || h<=0) return;
     const bool still=quality==GameSettings::Economy;
-    // The two wave trains meet again every twelve seconds.
-    const int tick=still ? 0 : int(std::fmod(time,12)*24);
+    // The surface follows the flags while the underlying river keeps flowing.
+    const int tick=still ? 0 : int(std::fmod(time,VillageWind::period)*24);
     const int frame=quality==GameSettings::Balanced ? tick-tick%2 : tick;
     bool animated=!film && animation->draw(pixels,time,quality,minuteOfDay);
     if (frame!=lastFrame) {
@@ -1145,7 +1145,8 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
             for (int i=0;i<1024;++i) table[i]=std::sin(i*std::numbers::pi_v<float>/512);
             return table;
         }();
-        const int a=frame*1024/96,b=frame*1024/72;
+        const int a=film ? frame*1024/96 : -int(std::round(VillageWind::travel(frame/24.)*256));
+        const int b=frame*1024/72;
         for (const auto& p:river) {
             const int i=p.y*width+p.x;
             const auto ripple=[&](int y) {

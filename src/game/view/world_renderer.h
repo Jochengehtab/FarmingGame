@@ -32,7 +32,6 @@ public:
             SDL_SetTextureScaleMode(waterTexture, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(waterTexture, SDL_BLENDMODE_BLEND);
             cacheWaterCells();
-            refreshWater(0);
         }
     }
 
@@ -45,14 +44,14 @@ public:
     }
 
     void update(double dt) {
-        constexpr double framesPerSecond = 10.0;
-        const auto previousFrame = std::floor(waterTime * framesPerSecond);
         waterTime += std::max(0.0, dt);
-        const auto frame = std::floor(waterTime * framesPerSecond);
-        if (waterTexture && frame != previousFrame) refreshWater(frame);
     }
 
     void render(const float zoom, const float offX, const float offY) {
+        // The scene sets the sky just before drawing. Balanced quality samples
+        // the water less often, but the wind still turns with the village flags.
+        const double frame=std::floor(waterTime*10);
+        if (waterTexture && frame!=waterFrame) refreshWater(frame);
         // Sync texture if model changed
         if (worldModel.isDirty()) {
             SDL_UpdateTexture(texture, nullptr, worldModel.getPixels().data(), MAP_WIDTH * sizeof(uint32_t));
@@ -87,7 +86,7 @@ private:
     static constexpr int shelf = 28;
     SDL_Texture* ocean = nullptr;
     SDL_Texture* shore = nullptr;
-    double waterFrame = 0, oceanFrame = -1;
+    double waterFrame = -1, oceanFrame = -1, windTravel = 0;
 
     struct WaterCell {
         WorldModel::WaterKind kind;
@@ -152,11 +151,10 @@ private:
                 if (phase >= 0.72) continue;
                 const double life = phase / 0.72;
                 const int strength = static_cast<int>(75.0 * std::sin(life * 3.141592653589793));
-                const int left = gx + static_cast<int>((hash >> 8) & 15u)
-                               + static_cast<int>(life * (2 + (hash >> 24) % 5));
-                const int top = gy + static_cast<int>((hash >> 12) & 15u)
-                              - static_cast<int>(life * (1 + (hash >> 27) % 4));
-                const auto& crest = WaterSurface::crests[(hash >> 29) % WaterSurface::crests.size()];
+                const double speed=1.1+((hash>>24)&7u)*.17;
+                const int left=gx+int((hash>>8)&15u)+int(std::round(windTravel*speed));
+                const int top=gy+int((hash>>12)&15u);
+                const auto& crest=WaterSurface::windCrest[size_t(life*WaterSurface::windCrest.size())];
                 WaterSprites::forEachPixel(crest, (hash & 256u) != 0, [&](int x, int y, int tone) {
                     x += left;
                     y += top;
@@ -197,7 +195,7 @@ private:
 
     static int seaLight(int x, int y, int phase) {
         const auto& light = waveLights();
-        return light[static_cast<unsigned>(x * 3 + y * 5 + phase) % light.size()] / 2;
+        return light[static_cast<unsigned>(x * 6 + y * 3 - phase) % light.size()] / 2;
     }
 
     static std::uint32_t litWater(std::uint32_t pixel, int light) {
@@ -252,7 +250,7 @@ private:
         void* pixels = nullptr;
         int pitch = 0;
         if (!SDL_LockTexture(ocean, nullptr, &pixels, &pitch)) return;
-        const int phase = static_cast<int>(std::fmod(waterFrame * 2.0, WaterSurface::size));
+        const int phase=int(std::round(windTravel*10));
         for (int y = 0; y < oceanSize; ++y) {
             auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + y * pitch);
             for (int x = 0; x < oceanSize; ++x)
@@ -305,15 +303,16 @@ private:
 
     void refreshWater(double frame) {
         waterFrame = frame;
+        windTravel=VillageWind::travel(light.sky.windSeconds>=0 ? light.sky.windSeconds : frame/10.);
         using Kind = WorldModel::WaterKind;
         using WaterSurface::Style;
         constexpr int tidePeriod = WaterSurface::size * 6;
         const int tide = static_cast<int>(std::fmod(frame * 0.5, tidePeriod));
         // Keep the lake texture fixed and animate the light on its surface.
         for (auto& lake : lakes)
-            lake.phase = static_cast<int>(std::fmod(frame * lake.speed, WaterSurface::size));
+            lake.phase = int(std::round(windTravel * lake.speed * 5));
         const auto& waveLight = waveLights();
-        const int seaPhase = static_cast<int>(std::fmod(frame * 2.0, WaterSurface::size));
+        const int seaPhase=int(std::round(windTravel*10));
         constexpr auto deepWater = WaterSurface::rgba(DEEP_WATER);
         // Use the full coordinate range to preserve the exact authored foam pattern.
         static const auto foamColors = [] {
@@ -358,7 +357,7 @@ private:
                     const auto lightAt = [&](int phase) {
                         return waveLight[static_cast<unsigned>(phase) % waveLight.size()];
                     };
-                    // Wind carries small highlights right/up while local ripples pulse in place.
+                    // The wind moves the highlights, not the lake bed or shore foam.
                     const int wind = lightAt(6 * sx - lake.windSlope * sy - lake.phase);
                     const int ripple = lightAt(8 * sx + 11 * sy) * lightAt(lake.phase + lake.patternY) / 7;
                     surfaceLight = wind / 2 + ripple;

@@ -8,6 +8,7 @@
 #include "game/view/tile_renderer.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
+#include "game/view/village_levels_art.h"
 
 uint32_t g_tilesRendered = 0;
 
@@ -69,6 +70,94 @@ static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Sur
     for (float zoom : {0.1f, 0.173f, 0.45f, 0.87f, 1.3f, 12.5f}) {
         snapshot(zoom, -2484.75f * zoom, -1941.4f * zoom);
         snapshot(zoom, 1831.6f, 1237.9f);
+    }
+}
+
+static void checkWind(SDL_Renderer* renderer,SDL_Surface* surface) {
+    using VillageWind::travel;
+    for (int tick=0;tick<375;++tick) {
+        const double t=(tick+.5)*VillageWind::tick;
+        const double velocity=(travel(t+.001)-travel(t-.001))/.002;
+        const bool west=VillageLevelsArt::flagFrame(t)>=12;
+        check(west ? velocity<0 : velocity>0,"Wave travel follows the flag on both sides of each turn");
+        check(std::abs(travel(t+DayCycle::period)-travel(t))<1e-8,"Wind repeats across saved days");
+    }
+    for (int start:VillageWind::turns) {
+        const double turn=(start+VillageWind::folds/2)*VillageWind::tick;
+        check(std::abs(travel(turn+.05)-travel(turn))<.003 &&
+              std::abs(travel(turn-.05)-travel(turn))<.003,"Waves slow down as the flag folds around its mast");
+    }
+    check(std::abs(travel(59.999)-travel(60.001))<.003,"No wave jump when a wind cycle wraps");
+
+    WorldModel world;
+    WorldRenderer map(renderer,world);
+    // Keep the sun fixed. Compare each brightness change with its left and
+    // right neighbours, separately for the ocean inside and outside the map.
+    for (bool offshore:{false,true}) for (bool west:{false,true}) {
+        const auto snapshot=[&](double time) {
+            map.light.sky.windSeconds=time;
+            map.update(.11);
+            map.render(.5f,offshore?1200.f:0.f,0);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const double start=west ? 14. : 3.;
+        const auto a=snapshot(start),b=snapshot(start+.8);
+        const auto blue=[](uint32_t p) { return int(reinterpret_cast<Uint8*>(&p)[2]); };
+        long long motion=0;
+        for (int y=0;y<surface->h;y+=2) for (int x=4;x<surface->w-4;x+=2) {
+            if (!offshore && world.getWaterKindAt(float(x*2),float(y*2))!=WorldModel::WaterKind::Sea) continue;
+            const int i=y*surface->w+x;
+            motion+=(blue(a[i-2])-blue(a[i+2]))*(blue(b[i])-blue(a[i]));
+        }
+        check(west ? motion<0 : motion>0,"Open sea crests and light move downwind on both sides of the map edge");
+    }
+
+    // Sample one lake phase on either side of the first turn. Its ripples
+    // should travel back through the same positions, even at half update rate.
+    const auto lakes=[&](double time) {
+        map.light.sky.windSeconds=time;
+        map.update(.21);
+        map.render(.5f,0,0);
+        SDL_RenderPresent(renderer);
+        const auto image=copyFrame(surface);
+        std::vector<uint32_t> result;
+        for (int y=0;y<surface->h;y+=2) for (int x=0;x<surface->w;x+=2)
+            if (world.getLakeIdAt(2*x,2*y)>=0) result.push_back(image[y*surface->w+x]);
+        return result;
+    };
+    const auto initial=lakes(4);
+    check(initial!=lakes(7),"Lake highlights move with the breeze");
+    double begin=10,end=20;
+    for (int i=0;i<32;++i) {
+        const double t=(begin+end)/2;
+        if (travel(t)>travel(4)) begin=t;
+        else end=t;
+    }
+    check(initial==lakes(end),"Reversing wind returns lake reflections to their original phase");
+
+    TileModel sea(Selection{},+[](int,int){return Biome::DEEP_WATER;});
+    TileRenderer village(renderer,sea);
+    const auto sample=[&](double time) {
+        village.light.sky.windSeconds=time;
+        village.update(.11);
+        village.render(1.5f,480,-900,960,540);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    for (bool west:{false,true}) {
+        const double start=west ? 14. : 3.;
+        const auto a=sample(start),b=sample(start+1);
+        // A water texel covers three output pixels at this zoom.
+        const int dx=3*int(std::round(travel(start+1)*5)-std::round(travel(start)*5));
+        const int dy=-3*int(std::round(travel(start+1)*2)-std::round(travel(start)*2));
+        int withWind=0,againstWind=0;
+        for (int y=30;y<surface->h-30;y+=3) for (int x=30;x<surface->w-30;x+=3) {
+            const int i=y*surface->w+x,offset=dy*surface->w+dx;
+            withWind+=a[i]==b[i+offset];
+            againstWind+=a[i]==b[i-offset];
+        }
+        check(withWind>againstWind,"Isometric sea and reflections turn with the flag");
     }
 }
 
@@ -827,6 +916,7 @@ int main() {
         check(world.getSelection().x == selection.x && world.getSelection().y == selection.y,
               "The decorative ocean cannot replace the selected world");
     }
+    checkWind(renderer,surface);
     checkPlayableWater(renderer, surface);
     checkWaterGlints(renderer, surface);
     checkSpriteReflections(renderer, surface);

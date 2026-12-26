@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include "game/model/building_levels.h"
+#include "game/model/wind.h"
 #include "game/view/strategy_sprites.h"
 
 namespace VillageLevelsArt {
@@ -11,12 +12,12 @@ inline int frame(double seconds) { return static_cast<int>(seconds/0.16)%8; }
 // Each direction has eight flutter poses. The eight intermediate poses
 // collapse the fabric around the mast and unfold it on the opposite side.
 inline int flagFrame(double seconds) {
-    const int tick=static_cast<int>(std::fmod(seconds,60.0)/.16);
+    const int tick=static_cast<int>(std::fmod(seconds,VillageWind::period)/VillageWind::tick);
     bool west=false;
-    for (const int change : {48,153,215,323}) {
+    for (const int change : VillageWind::turns) {
         if (tick<change) break;
         const int phase=tick-change;
-        if (phase<8) return west ? 15-phase : 8+phase;
+        if (phase<VillageWind::folds) return west ? 15-phase : 8+phase;
         west=!west;
     }
     return (west ? 16 : 0)+frame(seconds);
