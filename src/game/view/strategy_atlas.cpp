@@ -255,6 +255,7 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
         if (onlyKind<0) posts.load(renderer,buildingFiles[2],columnWidths[2]);
         if (onlyKind<0 || onlyKind==StrategyCampaign::Depot) depot.load(renderer,buildingFiles[3],columnWidths[3]);
     }
+    if (builderHut.at(0)) hutSmoke.reset(FigureAnimations::load(renderer,"assets/village_hut_smoke.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
     healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
@@ -460,10 +461,33 @@ void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const
     SDL_SetRenderDrawBlendMode(renderer,previous);
 }
 
+// The smoke has its own 32-frame cycle and fades upwards. Only the hut casts a shadow.
+static void drawHutSmoke(SDL_Renderer* renderer, SDL_Texture* smoke, int frame, int level,
+                         SDL_FPoint foot, float scale, SDL_Color tint) {
+    // The vent sits at (54,9) in the 72x60 hut, two pixels higher under the gold cap.
+    // Match drawCell's rounded origin even when the camera is between integer zooms.
+    const float x=std::round(foot.x-36*scale)+std::round(46*scale);
+    const float rim=std::round(foot.y-60*scale)+std::round((level>=14?7:9)*scale);
+    const float y=rim-std::round(31*scale), size=std::round(32*scale);
+    const float u=(frame%8)/8.f, v=(frame/8)/4.f;
+    const SDL_FColor high{tint.r/255.f,tint.g/255.f,tint.b/255.f,0};
+    const SDL_FColor low{high.r,high.g,high.b,.58f*tint.a/255.f};
+    const SDL_Vertex quad[]={
+        {{x,y},high,{u,v}}, {{x+size,y},high,{u+.125f,v}},
+        {{x+size,y+size},low,{u+.125f,v+.25f}}, {{x,y+size},low,{u,v+.25f}}
+    };
+    constexpr int indices[]{0,1,2,0,2,3};
+    SDL_RenderGeometry(renderer,smoke,quad,4,indices,6);
+}
+
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
                  SDL_Color tint, UnitMotion motion) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
     if (entity.kind==StrategyCampaign::BuilderHut) {
+        if (hutSmoke) {
+            const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
+            drawHutSmoke(renderer,hutSmoke.get(),frame,motion.level,foot,pixelSize/2,tint);
+        }
         if (auto* hut=builderHut.at(idleClock)) FigureAnimations::drawCell(renderer,hut,
             motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
         return;
