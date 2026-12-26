@@ -92,7 +92,7 @@ void TileScene::populateVillage() {
         for (int base=0;base<3;++base) {
             auto& rail=rails.emplace_back();
             auto route=MineRoute::plan(tileModel,bases,mines[base],depots[base]);
-            if (rail.build(renderer,tileModel,std::move(route))) rail.clearGround(tileRenderer);
+            if (rail.build(renderer,tileModel,std::move(route))) rail.clearGround(tileRenderer,tileModel);
             else {
                 SDL_Log("Could not connect the starting mine in village %d",base);
                 supplies.disconnect(base);
@@ -129,6 +129,7 @@ TileScene::~TileScene() {
 void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto [kind,foot,enemy,base]=building;
     tileModel.addStructureFootprint(foot,building.buildingHalfWidth());
+    tileModel.reserveTrees(foot,building.buildingHalfWidth()+8,24);
     // Keep tree crowns out of the foundation and its patch of shaded ground.
     const auto anchor=projectFoot(foot);
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
@@ -413,12 +414,12 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
             if (!additive) selected={*own};
             else if (!selected.erase(*own)) selected.insert(*own);
             if (*own>=firstBuilder() && selected.contains(*own))
-                showRepairNotice("KLICKE AUF DEN BODEN ODER EIN BESCHAEDIGTES GEBAEUDE");
+                showRepairNotice("KLICKE AUF BODEN, BAUM ODER BESCHAEDIGTES GEBAEUDE");
             return;
         }
     }
 
-    if (!enemy && builderSelected() && handleRepairClick(screen)) return;
+    if (!enemy && builderSelected() && (handleRepairClick(screen) || handleTreeClick(click))) return;
     if (!forceOrder && !enemy && openBuildingAt(screen,source==Click::Touch)) return;
     orderGroup(enemy,TileModel::clampWorldFoot(tileModel.groundAtProjection(click)));
 }

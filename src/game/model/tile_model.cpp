@@ -1,5 +1,7 @@
 #include "tile_model.h"
 #include <random>
+#include <istream>
+#include <ostream>
 
 TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, int))
     : terrainOverride(terrainOverride) {
@@ -9,6 +11,103 @@ TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, i
 
 std::uint64_t TileModel::terrainSeed() const {
     return selection.regionId();
+}
+
+namespace {
+// Visit only the diamond cells whose slightly offset trunks can touch this rectangle.
+template<class Visit>
+void nearTrunks(TileModel& terrain, SDL_FPoint center, float rx, float ry, Visit visit) {
+    const auto p=TileModel::worldToTile(center.x,center.y);
+    const float range=(rx+6)/TILE_WIDTH+(ry+3)/TILE_HEIGHT;
+    for (int y=std::max(0,int(std::ceil(p.y-range)));y<=std::min(TILE_SIZE-1,int(p.y+range));++y)
+        for (int x=std::max(0,int(std::ceil(p.x-range)));x<=std::min(TILE_SIZE-1,int(p.x+range));++x) {
+            const auto t=terrain.tree(y*TILE_SIZE+x);
+            if (t && std::abs(t->foot.x-center.x)<=rx && std::abs(t->foot.y-center.y)<=ry && visit(*t)) return;
+        }
+}
+}
+
+std::optional<TileModel::Tree> TileModel::tree(int id) {
+    if (id<0 || id>=TILE_SIZE*TILE_SIZE) return {};
+    const int x=id%TILE_SIZE, y=id/TILE_SIZE;
+    const auto biome=getBiome(x,y);
+    if (biome!=Biome::GRASS && biome!=Biome::FOREST && biome!=Biome::SNOW) return {};
+    const auto seed=terrainSeed();
+    auto hash=std::uint32_t(id)^std::uint32_t(seed)^std::uint32_t(seed>>32);
+    hash=(hash^(hash>>16))*0x7feb352du;
+    hash=(hash^(hash>>15))*0x846ca68bu;
+    hash^=hash>>16;
+    // Continuous patches cross chunk boundaries. A separate roll leaves gaps inside a stand.
+    const double grove=perlinNoise.noise2D(x*.108+19.7,y*.108-31.3);
+    const double cover=biome==Biome::FOREST ? .56 : biome==Biome::SNOW ? .29 : .08;
+    if ((hash&1023)/1024.0>=std::clamp(cover+grove*1.25,.025,.84) ||
+        clearings.contains(id) || felled(id)) return {};
+    auto foot=tileToWorld(x,y);
+    foot.x+=int((hash>>10)%13)-6;
+    foot.y+=int((hash>>15)%7)-3;
+    for (const auto& village:villages) {
+        const auto hall=tileToWorld(village.x-2,village.y-2);
+        // Keep a first hut possible even when the village starts inside a forest.
+        const float dx=(foot.x-hall.x)/448, dy=(foot.y-hall.y-80)/256;
+        if (dx*dx+dy*dy<1) return {};
+    }
+    if (stairsAt(x,y) || (stairsAt(x-1,y)&1) || (stairsAt(x,y-1)&2)) return {};
+    const float h=getElevationAtVertex(x,y);
+    for (int j=0;j<2;++j) for (int i=0;i<2;++i) {
+        const auto v=terrainAtVertex(x+i,y+j);
+        if (v.trail>.29f || v.height<=0 || std::abs(v.height-h)>3.f) return {};
+    }
+    return Tree{id,int((hash>>20)%6)+(biome==Biome::SNOW?6:0),foot};
+}
+
+std::optional<TileModel::Tree> TileModel::treeIn(SDL_FPoint center,float halfWidth,float halfHeight) {
+    std::optional<Tree> hit;
+    nearTrunks(*this,center,halfWidth,halfHeight,[&](const Tree& t) {
+        hit=t;
+        return true;
+    });
+    return hit;
+}
+
+void TileModel::reserveTrees(SDL_FPoint center,float halfWidth,float halfHeight) {
+    nearTrunks(*this,center,halfWidth,halfHeight,[&](const Tree& t) {
+        clearings.insert(t.id);
+        return false;
+    });
+}
+
+bool TileModel::felled(int id) const {
+    const auto it=cuts.find(id);
+    return it!=cuts.end() && it->second>=treeHits;
+}
+
+bool TileModel::chop(int id) {
+    return tree(id) && ++cuts[id]==treeHits;
+}
+
+void TileModel::writeTrees(std::ostream& out) const {
+    if (cuts.empty()) return;
+    out<<"WOODLAND1 "<<cuts.size()<<'\n';
+    for (const auto& [id,hits]:cuts) out<<id<<' '<<hits<<'\n';
+}
+
+bool TileModel::readTrees(std::istream& in) {
+    // Older villages end immediately after the workers or battle.
+    if (in.eof() || (in>>std::ws).eof()) {
+        cuts.clear();
+        return !in.bad();
+    }
+    std::string tag;
+    int count;
+    if (!(in>>tag>>count) || tag!="WOODLAND1" || count<0 || count>TILE_SIZE*TILE_SIZE) return false;
+    decltype(cuts) saved;
+    for (int i=0;i<count;++i) {
+        int id,hits;
+        if (!(in>>id>>hits) || id<0 || id>=TILE_SIZE*TILE_SIZE || hits<1 || hits>treeHits ||
+            !saved.emplace(id,hits).second) return false;
+    }
+    cuts=std::move(saved);
+    return true;
 }
 
 bool TileModel::crossesStructure(SDL_FPoint from, SDL_FPoint to) const {

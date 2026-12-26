@@ -118,6 +118,7 @@ private:
         IsoBases::Placement site;
         MineRoute route;
         std::string problem;
+        std::optional<TileModel::Tree> blocker;
     };
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
@@ -131,12 +132,16 @@ private:
     std::vector<VillageBuilder> builders;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> builderArt{
         FigureAnimations::load(renderer,"assets/village_builders.png"),SDL_DestroyTexture};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> axeArt{
+        FigureAnimations::load(renderer,"assets/village_axes.png"),SDL_DestroyTexture};
     std::string repairNotice;
     float noticeTime=0;
     std::size_t firstBuilder() const { return defenders.size()+1; }
     bool builderSelected() const { return !selected.empty() && *selected.rbegin()>=firstBuilder(); }
     std::optional<std::size_t> builderAt(SDL_FPoint screen);
     bool handleRepairClick(SDL_FPoint screen);
+    bool handleTreeClick(SDL_FPoint projected);
+    void markTree(const TileModel::Tree& tree);
     void drawBuilderTools(int w,int h);
     void updateBuilders(float elapsed);
     void drawBuilder(std::size_t index);

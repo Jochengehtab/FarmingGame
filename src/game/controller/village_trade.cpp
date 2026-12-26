@@ -12,9 +12,11 @@ void TileScene::startTrade() {
         }
         supplies.connectTrader(i,road.path.length);
         tileModel.addStructureFootprint(road.stall,28);
+        tileModel.reserveTrees(road.stall,34,24);
         const auto foot=projectFoot(road.stall);
         tileRenderer.reserveGround({foot.x-33,foot.y-12,66,34});
         for (float d=0;d<road.path.length;d+=24) {
+            tileModel.reserveTrees(road.at(d),16,16);
             const auto p=projectFoot(road.at(d));
             tileRenderer.reserveGround({p.x-14,p.y-14,28,28});
         }

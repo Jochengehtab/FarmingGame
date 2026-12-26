@@ -61,10 +61,36 @@ bool TileScene::handleRepairClick(SDL_FPoint screen) {
     return true;
 }
 
+bool TileScene::handleTreeClick(SDL_FPoint projected) {
+    const auto tree=tileRenderer.treeAt(projected);
+    if (!tree) return false;
+    bool started=false;
+    for (auto it=selected.lower_bound(firstBuilder());it!=selected.end();++it)
+        if (builders[*it-firstBuilder()].fell(tree->id,tileModel)) started=true;
+    showRepairNotice(started ? "BAUM WIRD GEFAELLT" : "KEIN FREIER LANDWEG");
+    return true;
+}
+
+void TileScene::markTree(const TileModel::Tree& tree) {
+    const auto foot=workerFoot(tree.foot);
+    const float s=std::clamp(camera.zoom,1.f,1.8f);
+    // Keep the target above the two worker selection arrows at the trunk.
+    const float top=foot.y-46*camera.zoom-(panel.placement?0:14*s);
+    const SDL_FRect src{0,16,15,10},dst{foot.x-7.5f*s,top-10*s,15*s,10*s};
+    SDL_RenderTexture(renderer,commandArt.get(),&src,&dst);
+}
+
 void TileScene::updateBuilders(float elapsed) {
     noticeTime=std::max(0.f,noticeTime-elapsed);
     for (auto& worker:builders) {
+        const int treeId=worker.treeId;
         const auto result=worker.update(elapsed,upgrades,skeleton,tileModel,player->getFootPosition(),defenders);
+        if (result==VillageBuilder::Felled) {
+            const auto foot=projectFoot(TileModel::tileToWorld(treeId%TILE_SIZE,treeId/TILE_SIZE));
+            tileRenderer.invalidateFoliage({foot.x-32,foot.y-54,64,62});
+            if (proposal && proposal->blocker && proposal->blocker->id==treeId) proposal.reset();
+            showRepairNotice(supplies.storeWood() ? "BAUM GEFAELLT   +1 HOLZ" : "BAUM GEFAELLT   HOLZLAGER VOLL");
+        }
         if (result==VillageBuilder::Completed) showRepairNotice("REPARATUR ABGESCHLOSSEN");
         if (result==VillageBuilder::Obstructed) showRepairNotice("BAUWEG BLOCKIERT");
         if (result==VillageBuilder::Unsafe && noticeTime<=0)
@@ -77,13 +103,18 @@ void TileScene::drawBuilder(std::size_t index) {
     const auto foot=workerFoot(worker.position);
     CharacterAnimation::renderGroundShadow(renderer,foot,1.5f*camera.zoom);
     if (!panel.upgrading && selected.contains(firstBuilder()+index)) drawSelection(foot);
-    const int row=(worker.red ? 3 : 0)+worker.motion;
+    const bool chopping=worker.motion==VillageBuilder::Chopping;
+    const int row=chopping ? int(worker.red) : (worker.red ? 3 : 0)+worker.motion;
     const int cell=8*row+std::min(7,int(8*worker.phase));
-    if (builderArt) FigureAnimations::drawCell(renderer,builderArt.get(),cell,8,48,48,{24,42},foot,
+    auto* art=chopping ? axeArt.get() : builderArt.get();
+    if (art) FigureAnimations::drawCell(renderer,art,cell,8,48,48,{24,42},foot,
         camera.zoom,worker.left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
 }
 
 void TileScene::drawBuilderTools(int w,int h) {
+    for (const auto& worker:builders)
+        if (worker.treeId>=0)
+            if (const auto tree=tileModel.tree(worker.treeId)) markTree(*tree);
     if (noticeTime<=0) return;
     const auto& message=repairNotice;
     Text text(2,{250,238,208,255},1,renderer);

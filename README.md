@@ -13,7 +13,7 @@ On the world map, **TUTORIAL** starts a guided tour of a separate example villag
 Choose a map tile and **Heimat** to play. Click or tap **Dorfmen?** for barracks, construction, village upgrades and trade. The default key for the tactical map is **M**.
 
 - **K** opens the barracks for troop levels and replacement costs. **G** shows building health and upgrades. Hover over a building for **Info** or **Upgrade**.
-- **B** opens construction. A builder hut costs 50 ore before discounts and supplies two workers. Select one, then a damaged town hall, wall or tower. Hut upgrades speed up repairs.
+- **B** opens construction. A builder hut costs 50 ore before discounts and supplies two workers. Select a worker, then click a damaged building to repair it or a tree to fell it. Trees block new buildings and tracks. Three axe hits clear a tree and add one wood if storage has room. Hut upgrades speed up both jobs.
 - **J** opens trade routes. Follow merchants, pause a route or upgrade the market.
 - Click a friendly unit or its eye marker behind a building. Drag to select a group. Gold rings and arrows mark selected troops. Click the ground to move. Right-click a hostile tower to attack it even when a guard overlaps it.
 - Hold **WASD** to pan the isometric camera. Panning stops merchant tracking. Click **HEIMAT** to return to your village.

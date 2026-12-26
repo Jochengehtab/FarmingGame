@@ -95,6 +95,41 @@ void checkRaids(SDL_Renderer* renderer) {
     }
 }
 
+void checkWoodland() {
+    const auto biome=+[](int x,int) {
+        return x<48 ? Biome::SHALLOW_WATER : x<80 ? Biome::FOREST : Biome::SNOW;
+    };
+    TileModel land({},biome), again({},biome);
+    std::array<bool,12> seen{};
+    bool grove=false;
+    for (int y=48;y<88;++y) for (int x=40;x<120;++x) {
+        const int id=y*TILE_SIZE+x;
+        const auto tree=land.tree(id);
+        const auto copy=again.tree(id);
+        check(bool(tree)==bool(copy),"The same region always produces the same woodland");
+        if (!tree) continue;
+        check(x>=48 && !land.stairsAt(x,y) && !land.isWaterAt(tree->foot),
+              "Trunks stay clear of water and stairs");
+        check(tree->art>=0 && tree->art<12 && (tree->art>=6)==(x>=80) &&
+              tree->art==copy->art && tree->foot.x==copy->foot.x && tree->foot.y==copy->foot.y,
+              "Tree art and root offsets are stable, with winter art in snow");
+        seen[tree->art]=true;
+        if (x<79 && land.tree(id+1) && land.tree(id+TILE_SIZE) && land.tree(id+TILE_SIZE+1))
+            grove=true;
+    }
+    check(grove && std::all_of(seen.begin(),seen.end(),[](bool found){return found;}),
+          "Forests include contiguous stands and all six summer and winter variants");
+    const auto tree=land.treeIn(TileModel::tileToWorld(64,64),160,160);
+    check(tree && !land.chop(tree->id) && land.tree(tree->id),"An initial blow leaves the tree standing");
+    std::stringstream save;
+    land.writeTrees(save);
+    check(again.readTrees(save) && !again.chop(tree->id) && again.chop(tree->id) &&
+          !again.chop(tree->id) && !again.treeIn(tree->foot,1,1),
+          "Partial hits resume and only the third hit yields wood");
+    std::istringstream bad("WOODLAND1 2 17 1 17 2");
+    check(!again.readTrees(bad) && again.felled(tree->id),"Duplicate tree records cannot overwrite progress");
+}
+
 void checkBuilders(SDL_Renderer* renderer) {
     const auto hall=TileModel::tileToWorld(30,30);
     const SDL_FPoint tower{hall.x+128,hall.y},hut{hall.x-164,hall.y};
@@ -173,8 +208,11 @@ void checkBuilders(SDL_Renderer* renderer) {
     check(loadedWorker.motion==VillageBuilder::Idle && loadedWorker.position.x==rally.x &&
           loadedWorker.position.y==rally.y && loadedWorker.assign(3,levels,land),
           "A parked builder stays put across a reload and can take a fresh repair");
-    check(loadedWorker.read(old,levels,land,false,false) && loadedWorker.motion==VillageBuilder::Walking,
+    check(loadedWorker.read(old,levels,land,false,1) && loadedWorker.motion==VillageBuilder::Walking,
           "Builders from older saves without an explicit order still return home");
+    std::istringstream prior("128 1105 -1 0 128 1105");
+    check(loadedWorker.read(prior,levels,land,false,2) && loadedWorker.treeId==-1,
+          "A saved ground order from before forestry has no tree target");
     for (int i=0;i<18;++i) tick(builder);
     std::ostringstream enRoute;
     builder.write(enRoute);
@@ -358,6 +396,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     TileModel arena(Selection{},+[](int,int){return Biome::GRASS;});
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
+    checkWoodland();
     checkRaids(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);

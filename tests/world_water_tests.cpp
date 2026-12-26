@@ -285,6 +285,7 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     // A high-contrast material change lies exactly on a chunk boundary.
     TileModel split({}, +[](int x, int) { return x < 64 ? Biome::GRASS : Biome::SNOW; });
     TileRenderer field(renderer, split);
+    split.reserveTrees({0,2000},2000,2000);
     field.reserveGround({-2000,0,4000,4000});
     // Keep the original sloped crossing in the no-gaps check. Measure colour
     // interpolation on a level stretch so relief cannot shadow just one sample.
@@ -366,6 +367,7 @@ static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) 
     view.reserveGround({4096,4096,96,64});
     check(before == draw(view) && g_tilesRendered == 0, "A distant build leaves visible ground cached");
     const SDL_FRect clearing{-80,center.y-80,160,160};
+    forest.reserveTrees(center,80,80);
     view.reserveGround(clearing);
     const auto after = draw(view);
     check(after != before && g_tilesRendered > 0 && g_tilesRendered < full,

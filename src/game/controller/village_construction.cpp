@@ -29,6 +29,18 @@ bool TileScene::survey(SDL_FPoint screen) {
     for (const auto& track : rails) tracks.push_back(&track.alignment());
     plan.problem=tileModel.coversStairs(foot,plan.site.buildingHalfWidth())
         ? "TREPPE FREIHALTEN" : planSite(plan,bases,tracks);
+    // New construction needs a cleared site. Saved foundations and pre-existing
+    // tracks instead reserve their original corridors during world generation.
+    if (plan.problem.empty()) {
+        plan.blocker=tileModel.treeIn(foot,plan.site.buildingHalfWidth()+8,24);
+        if (plan.blocker) plan.problem="ZUERST BAUM AM BAUPLATZ FAELLEN";
+        else for (auto p:plan.route.points) {
+            plan.blocker=tileModel.treeIn(p,13,13);
+            if (!plan.blocker) continue;
+            plan.problem="ZUERST BAUM AM GLEIS FAELLEN";
+            break;
+        }
+    }
     return false;
 }
 
@@ -83,10 +95,11 @@ bool TileScene::saveVillage() {
     if (region.active) supplies.economy().writeRivals(out);
     skeleton.writeBattle(out,*player,defenders);
     if (!builders.empty()) {
-        out<<"BUILDERS2 "<<builders.size()<<'\n';
+        out<<"BUILDERS3 "<<builders.size()<<'\n';
         out.precision(std::numeric_limits<float>::max_digits10);
         for (const auto& worker : builders) worker.write(out);
     }
+    tileModel.writeTrees(out);
     out.close();
     std::error_code error;
     if (out) std::filesystem::rename(temp,villageSave,error);
@@ -155,18 +168,20 @@ bool TileScene::restoreVillage(std::istream& in, const std::string& version, std
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
         if (legacyTracks) supplies.realign(rails.size(),line.alignment().length);
-        line.clearGround(tileRenderer);
+        line.clearGround(tileRenderer,tileModel);
         rails.push_back(std::move(line));
     }
     if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders,legacy)) return false;
     if (!builders.empty()) {
         std::string tag;
         std::size_t workers;
-        if (!(in>>tag>>workers) || (tag!="BUILDERS1" && tag!="BUILDERS2") || workers!=builders.size()) return false;
+        if (!(in>>tag>>workers) || workers!=builders.size()) return false;
+        const int format=tag=="BUILDERS3" ? 3 : tag=="BUILDERS2" ? 2 : tag=="BUILDERS1" ? 1 : 0;
+        if (!format) return false;
         for (auto& worker : builders)
-            if (!worker.read(in,upgrades,tileModel,legacy,tag=="BUILDERS2")) return false;
+            if (!worker.read(in,upgrades,tileModel,legacy,format)) return false;
     }
-    return true;
+    return tileModel.readTrees(in);
 }
 
 std::string TileScene::buildNotice() const {
@@ -210,7 +225,7 @@ void TileScene::buildAtSurvey() {
     upgrades.addSite(plan.site);
     if (plan.site.kind==C::BuilderHut) showRepairNotice("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN");
     if (mine) {
-        line.clearGround(tileRenderer);
+        line.clearGround(tileRenderer,tileModel);
         supplies.appendRail(line.trafficPath());
         rails.push_back(std::move(line));
         supplies.syncRails();
@@ -249,6 +264,10 @@ void TileScene::drawSurvey(const std::string& notice) {
                                {center.x,center.y+h},{center.x-w,center.y}};
     color(ink);
     SDL_RenderLines(renderer,outline,5);
+    if (proposal->blocker) {
+        markTree(*proposal->blocker);
+        return;
+    }
     C::Entity sprite;
     sprite.kind=site.kind;
     campArt.draw(renderer,sprite,center,2*camera.zoom,valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});
