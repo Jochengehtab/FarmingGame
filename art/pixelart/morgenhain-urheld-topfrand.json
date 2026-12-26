@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "morgenhain-urheld-topfrand",
+  "width": 36,
+  "height": 8,
+  "palette": {
+    "y": "101010",
+    "N": "141414",
+    "b": "151515",
+    "M": "242424",
+    "v": "422514",
+    "w": "474747",
+    "a": "545454",
+    "l": "555454",
+    "j": "693920",
+    "A": "3e2313",
+    "B": "a5603a",
+    "C": "ae6840",
+    "D": "b56e44",
+    "E": "a15c37",
+    "F": "d48d57",
+    "G": "d48e58",
+    "H": "d48c57",
+    "I": "d28c55",
+    "J": "cdd9dc",
+    "K": "ccd8db",
+    "L": "1e842f",
+    "O": "3d2213",
+    "P": "b26c43",
+    "Q": "e6aa71",
+    "R": "e4a870",
+    "S": "e6ab71",
+    "T": "8e4e2d",
+    "U": "8e4d2d",
+    "V": "8d4d2c",
+    "W": "8f502f",
+    "X": "8f4f2e",
+    "Y": "63351e",
+    "Z": "0c0d0c",
+    "c": "3a2011",
+    "d": "e6ab72",
+    "e": "e6ac73",
+    "f": "e5a970",
+    "g": "e4a970",
+    "h": "e4a86f",
+    "i": "af683f",
+    "k": "0c0c0c",
+    "m": "3f2313",
+    "n": "8f502d",
+    "o": "c07749",
+    "p": "e7ac73",
+    "q": "e9ad74",
+    "r": "e6aa70",
+    "s": "e5aa71",
+    "t": "e5a870",
+    "u": "bd7447",
+    "x": "4b4b4a"
+  },
+  "layers": [
+    {
+      "name": "topfrand",
+      "ops": [
+        "rep 2 0 1 grid 2 0 AABBCCDDEEFFGGHHIIJJKKLLMMNN",
+        "rep 2 0 1 grid 2 2 OOPPQQRRSSTTUUVVTTWWXXYYZZaabb",
+        "rep 2 0 1 grid 2 4 ccCCddeeddffgghhhhffiijjkkllbb",
+        "rep 2 0 1 grid 0 6 mmnnooppqqrrsshhssffttuuvvkkwwxxyyyy"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

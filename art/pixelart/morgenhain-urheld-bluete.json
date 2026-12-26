@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "morgenhain-urheld-bluete",
+  "width": 28,
+  "height": 14,
+  "palette": {
+    "A": "c23468",
+    "B": "bf3265",
+    "C": "f585ad",
+    "D": "f485ae",
+    "E": "f483ab",
+    "F": "f583ac",
+    "G": "fdc6db",
+    "H": "fdd4e5",
+    "I": "fdd5e5",
+    "J": "fed4e5",
+    "K": "e55f90",
+    "L": "c33167",
+    "M": "f99dc0",
+    "N": "f992b8",
+    "O": "f68cb3",
+    "P": "f58cb3",
+    "Q": "f691b6",
+    "R": "f793b8",
+    "S": "f99dbf",
+    "T": "c33568",
+    "U": "c43569",
+    "V": "fa96bb",
+    "W": "f997bc",
+    "X": "fa99be",
+    "Y": "fefefe",
+    "Z": "f795ba",
+    "a": "f99ec0",
+    "b": "c23366",
+    "c": "c63469",
+    "d": "f995ba",
+    "e": "f993b9",
+    "f": "f78eb4",
+    "g": "c13266",
+    "h": "0d511c",
+    "i": "0d501b",
+    "j": "0e531d",
+    "k": "c5376a",
+    "l": "f999bc",
+    "m": "fdcee1",
+    "n": "f891b6",
+    "o": "c33367",
+    "p": "0f541f",
+    "q": "5ec04c",
+    "r": "6ccc52",
+    "s": "69ca50",
+    "t": "6aca50",
+    "u": "48aa41",
+    "v": "4bb041",
+    "w": "4eb244",
+    "x": "50b244",
+    "y": "d2dee0",
+    "z": "c4366b"
+  },
+  "layers": [
+    {
+      "name": "bluete",
+      "ops": [
+        "rep 2 0 1 grid 12 0 AABBCCDDEEFF",
+        "rep 2 0 1 grid 10 2 AAGGHHIIIIIIJJKK",
+        "rep 2 0 1 grid 10 4 LLMMNNOOPPQQRRSSTT",
+        "rep 2 0 1 grid 8 6 UUVVWWXXYYYYYYZZaabb",
+        "rep 2 0 1 grid 8 8 ccddeeYYYYYYYYYYffgg",
+        "rep 2 0 1 grid 2 10 hhiijjkkllmmYYYYYYYYYYnnoo",
+        "rep 2 0 1 grid 0 12 ppqqrrssttuuvvwwxxyyYYmmNNzz"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}
