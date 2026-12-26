@@ -422,6 +422,33 @@ static void checkDayCycle(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(window.r>ground.r+100 && window.r-ground.r>window.b-ground.b+40,
             "The mine lantern adds warm light to the blue ground");
 
+    VillageBuilder builder(5,{},false);
+    const auto shine=[&](VillageBuilder::Motion motion,SDL_FPoint target,float night) {
+        SDL_SetRenderDrawColor(renderer,30,30,30,255);
+        SDL_RenderClear(renderer);
+        light.sky.night=night;
+        builder.motion=motion;
+        light.headlamp(builder,{100,100},target,1);
+        SDL_FlushRenderer(renderer);
+    };
+    shine(VillageBuilder::Walking,{152,100},1);
+    const auto pool=sample(152,100);
+    require(pool.r>80 && pool.r>pool.b && sample(103,71).r>160 && sample(48,100).r==30,
+            "The walking lamp lights the helmet and the path ahead");
+    builder.left=true;
+    shine(VillageBuilder::Walking,{48,100},.6f);
+    require(sample(48,100).r>30 && sample(48,100).r<pool.r && sample(152,100).r==30,
+            "The light follows a turn and fades at twilight");
+    builder.phase=5.f/8;
+    for (auto work:{VillageBuilder::Hammering,VillageBuilder::Chopping}) {
+        shine(work,{82,work==VillageBuilder::Chopping ? 100.f : 84.f},1);
+        require(sample(93,73).r>160 && sample(82,91).r>55,"Lamp tracks the head and tool contact");
+    }
+    shine(VillageBuilder::Idle,{82,100},1);
+    require(sample(93,73).r==30 && sample(82,91).r==30,"Resting builders switch off their lamps");
+    shine(VillageBuilder::Chopping,{82,100},noon.night);
+    require(sample(93,73).r==30 && sample(82,91).r==30,"Daylight needs no work lamp");
+
     cycle.advance(DayCycle::period*7/24);
     const auto morning=cycle.light();
     cycle.advance(DayCycle::period*10/24);

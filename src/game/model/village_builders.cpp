@@ -183,6 +183,23 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
     return Busy;
 }
 
+std::optional<SDL_FPoint> VillageBuilder::lampTarget(const VillageUpgrades& village,TileModel& terrain) const {
+    if (motion==Walking && !route.empty()) {
+        // Follow the current leg, not the destination beyond a bend or a wall.
+        const auto next=route.back();
+        const float distance=gap(position,next);
+        if (distance<=48) return next;
+        return SDL_FPoint{std::lerp(position.x,next.x,48/distance),std::lerp(position.y,next.y,48/distance)};
+    }
+    if (motion==Hammering) {
+        if (const auto* site=village.defence(target)) return site->position;
+    }
+    if (motion==Chopping && treeId>=0) {
+        if (const auto tree=terrain.tree(treeId)) return tree->foot;
+    }
+    return std::nullopt;
+}
+
 void VillageBuilder::write(std::ostream& out) const {
     const auto goal=route.empty()?position:route.front();
     out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<' '<<goal.x<<' '<<goal.y<<' '<<treeId<<'\n';

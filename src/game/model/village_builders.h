@@ -1,6 +1,8 @@
 #pragma once
 
 #include "game/model/village_upgrades.h"
+#include <algorithm>
+#include <optional>
 
 // One of a pair hired with a hut. Jobs use stable home-site numbers, never
 // pointers into the growing building, wall or tower vectors.
@@ -16,6 +18,8 @@ public:
     bool assign(int slot, const VillageUpgrades& village, TileModel& terrain);
     Result update(float dt, const VillageUpgrades& village, SkeletonEncounter& battle,
                   TileModel& terrain, SDL_FPoint hero, std::span<const SkeletonEncounter::Defender> allies);
+    int cel() const { return std::clamp(int(8*phase),0,7); }
+    std::optional<SDL_FPoint> lampTarget(const VillageUpgrades& village,TileModel& terrain) const;
     void write(std::ostream& out) const;
     bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain,
               bool legacy=false, int version=3);

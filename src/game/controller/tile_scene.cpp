@@ -1106,6 +1106,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     if (skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (!warmIndex) {
         light.finish();
+        if (light.sky.night>0) for (const auto& worker:builders) {
+            if (const auto aim=worker.lampTarget(upgrades,tileModel))
+                light.headlamp(worker,workerFoot(worker.position),workerFoot(*aim),camera.zoom);
+        }
         campArt.flushHealth(renderer);
         if (panel.upgrading) drawUpgradeMarker();
         if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
