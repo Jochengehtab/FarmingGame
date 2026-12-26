@@ -147,6 +147,14 @@ def movement(root, check):
 
 def head_motion(folder, role, tags):
     """Follow the replacement head cels, or the torso track on the two spell clips."""
+    if role == "marshal":
+        # Pixelart tracks the same rose pixel in all five views at native sprite resolution.
+        tracks = read_json(ROOT / "art/pixelart/marshal-rose-motion.json")
+        for _ in DIRECTIONS:
+            for tag in tags:
+                yield tuple(map(tuple, tracks[tag]))
+        return
+
     def anchor(op):
         kind, x, y, _ = op.split(maxsplit=3)
         if kind != "grid":

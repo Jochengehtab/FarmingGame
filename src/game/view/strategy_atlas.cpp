@@ -621,7 +621,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             if (gestures.drawIdle(renderer,column+1,direction,foot,pixelSize/2,pose,tint,motion.level,body)) {
                 if (body) return;
                 if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
-                                                                         pose.phase,foot,gestureScale,direction.flip));
+                                                                         pose.phase,foot,pixelSize/2,direction.flip));
                 return;
             }
         }
@@ -635,7 +635,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
                 if (corrupted) {
                     const auto& clip=variant<3 ? RosterSprites::marshal.clips[direction.row*8+5+variant]
                                                : RosterSprites::eclipse.clips[direction.row*2+variant-3];
-                    drawCracks(0,FigureAnimations::headAnchor(clip,phase,foot,gestureScale,direction.flip));
+                    drawCracks(0,FigureAnimations::headAnchor(clip,phase,foot,pixelSize/2,direction.flip));
                 }
                 if (corrupted && variant>=3) {
                     static constexpr SDL_FPoint hands[5]{{0,-6},{-17,-7},{-20,-13},{-21,-11},{0,-32}};
