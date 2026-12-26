@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <memory>
 #include <string>
+#include "game/audio/sound_events.h"
 
 class SceneManager;
 struct GameSettings;
@@ -20,7 +21,10 @@ public:
     void approve();
     void poll(SceneManager* game, int width, int height);
     bool combatMusic() const;
-    void publish(SDL_Renderer* renderer,bool combat);
+    float villageNight() const;
+    void queueSounds(SoundMask sounds);
+    SoundMask takeSounds();
+    void publish(SDL_Renderer* renderer,bool combat,float night=-1);
     void display(SDL_Renderer* renderer, int width, int height);
     void control(const SDL_Event& event, int width, int height, const GameSettings& settings);
 private:

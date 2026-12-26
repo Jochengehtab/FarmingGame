@@ -8,6 +8,8 @@
 #include <vector>
 #include "engine/view/roster_timing.h"
 #include "game/model/village_roster.h"
+#include "game/audio/sound_events.h"
+#include <utility>
 
 class Player;
 class TileModel;
@@ -134,6 +136,7 @@ public:
     [[nodiscard]] int health() const { return enemies.empty() ? 0 : enemies.front().health; }
     [[nodiscard]] int remainingPlayerHealth() const { return playerHealth; }
     [[nodiscard]] bool hasTarget() const { return target.has_value(); }
+    SoundMask takeSounds() { return std::exchange(sounds,0u); }
     [[nodiscard]] bool playerInCombat() const {
         return hasTarget() || pendingStrike || attackTime>0 || playerHitCooldown>0;
     }
@@ -201,6 +204,7 @@ private:
     static constexpr float towerFlight = 0.3f;
     static constexpr float hitRecovery = 0.5f;
     int playerHealth = playerMaxHealth, heroLevel = 1;
+    SoundMask sounds=0;
     float attackTime = 0, playerHitCooldown = 0;
     Attack attack = Attack::Slash;
     std::optional<Attack> pendingStrike;

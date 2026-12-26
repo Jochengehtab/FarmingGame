@@ -243,6 +243,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
                    f.siegeTarget<=-2 ? friendlyTowers.at(-2-f.siegeTarget) : stronghold;
     const auto p=attackPoint(building,f.position);
     if (!updateEnemy(f,terrain,p,building.health>0,true,elapsed) || building.health<=0) return false;
+    sounds|=cue(Sound::Hit);
     building.hitFlash=.22f;
     building.health=std::max(0,building.health-f.siegeDamage());
     if (building.health>0) return false;

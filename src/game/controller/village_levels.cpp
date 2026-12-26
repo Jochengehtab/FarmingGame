@@ -110,8 +110,11 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
     }
     if (hit(menu.buy())) {
         if (focus.tab==U::Squad && focus.slot && upgrades.health(focus).first<=0) {
-            if (supplies.replace(focus.slot-1,bases,defenders)) allyOrders[focus.slot-1]={};
-        } else upgrades.buy(focus);
+            if (supplies.replace(focus.slot-1,bases,defenders)) {
+                allyOrders[focus.slot-1]={};
+                playSound(Sound::Coin);
+            }
+        } else if (upgrades.buy(focus)) playSound(Sound::Upgrade);
         return;
     }
     for (auto tab : {U::Squad,U::Village,U::Trade}) {

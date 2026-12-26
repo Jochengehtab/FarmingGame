@@ -109,6 +109,7 @@ bool VillageBuilder::assign(int slot,const VillageUpgrades& village,TileModel& t
 
 VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& village,SkeletonEncounter& battle,
         TileModel& terrain,SDL_FPoint hero,std::span<const SkeletonEncounter::Defender> allies) {
+    toolContact=false;
     const auto* site=village.defence(target);
     if (treeId>=0 && terrain.felled(treeId)) {
         treeId=-1;
@@ -172,7 +173,8 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
     phase=std::fmod(progress,1.f);
     // Both tools make contact on frame five.
     constexpr float contact=5.f/8;
-    if (std::floor(progress-contact)<=std::floor(prior-contact)) return Busy;
+    toolContact=std::floor(progress-contact)>std::floor(prior-contact);
+    if (!toolContact) return Busy;
     if (tree) {
         if (terrain.chop(treeId)) {
             treeId=-1;

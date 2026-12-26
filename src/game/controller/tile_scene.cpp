@@ -317,6 +317,7 @@ void TileScene::focusVillage(int base) {
 }
 
 void TileScene::toggleVillageMenu(GameSettings::Shortcut action, int w, int h) {
+    playSound(Sound::Click);
     using U=VillageUpgrades;
     const bool closing=(action==GameSettings::Build && panel.buildingActive()) ||
         (action==GameSettings::Trade && panel.trading) ||
@@ -369,8 +370,9 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         return true;
     }
     if (panel.trading) {
-        if (hit(layout.upgrade())) supplies.upgradeMarket();
-        else if (!hit(layout.ledger(0,225))) panel.close();
+        if (hit(layout.upgrade())) {
+            if (supplies.upgradeMarket()) playSound(Sound::Upgrade);
+        } else if (!hit(layout.ledger(0,225))) panel.close();
         else for (int i=0;i<3;++i) {
             if (!hit(layout.route(i))) continue;
             if (hit(layout.toggle(i))) supplies.toggleTrader(i);
@@ -401,8 +403,8 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     }
     if (!touch && hovered && hovered->actions.contains(screen) && !obscuredUnitAt(screen)) {
         const VillageUpgrades::Target target{VillageUpgrades::Village,hovered->slot};
-        if (hit(hovered->actions.info) || (hit(hovered->actions.upgrade) && !upgrades.buy(target)))
-            chooseUpgrade(target,w,h);
+        if (hit(hovered->actions.upgrade) && upgrades.buy(target)) playSound(Sound::Upgrade);
+        else if (hit(hovered->actions.info) || hit(hovered->actions.upgrade)) chooseUpgrade(target,w,h);
         hovered.reset();
         return true;
     }
@@ -471,6 +473,7 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
         if (!count) showRepairNotice(i18n::tr("BAUARBEITER KOENNEN NICHT ANGREIFEN"));
     }
     if (!count) return;
+    playSound(Sound::Order);
     const int columns=static_cast<int>(std::ceil(std::sqrt(count)));
     const int rows=(count+columns-1)/columns;
     int slot=0;
@@ -563,7 +566,9 @@ void TileScene::updateAllies(float elapsed) {
             }
         }
         auto& attack=order.attack;
+        const auto previous=attack.count;
         const bool hold=attack.engage(elapsed,kind,ally,order.enemy,skeleton,tileModel);
+        if (previous!=attack.count) playSound(flying || kind==StrategyCampaign::Spark ? Sound::Magic : Sound::Slash);
         if (attack.phase<1) {
             order.motion.heading={attack.target.x-ally.position.x,attack.target.y-ally.position.y};
             order.motion.clip=UnitClip::Attack;
@@ -759,12 +764,18 @@ bool TileScene::combatMusic() const {
 }
 
 void TileScene::updateVillage(double dt) {
-    if (skeleton.remainingPlayerHealth()>0) player->update(dt);
+    if (skeleton.remainingPlayerHealth()>0) sounds|=player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
+    sounds|=skeleton.takeSounds();
     if (!finished()) updateBuilders(static_cast<float>(std::clamp(dt,0.0,0.25)));
     updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
+    const auto& trade=supplies.economy().trade();
+    std::array<int,VillageTrade::contracts.size()> deliveries{};
+    for (int i=0;i<int(deliveries.size());++i) deliveries[i]=trade.merchant(i).deliveries;
     supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    for (int i=0;i<int(deliveries.size());++i)
+        if (trade.merchant(i).deliveries>deliveries[i]) playSound(Sound::Coin);
     if (region.active && !finished() && initialBuildings)
         updateRivalConstruction(static_cast<float>(std::max(0.0,dt)));
     upgrades.updateRivals(static_cast<float>(std::max(0.0,dt)));

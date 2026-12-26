@@ -308,11 +308,11 @@ void checkWorldMovement(SDL_Renderer* renderer) {
     player.update(0.42);
     check(player.isJumping() && player.getWaterParticleCount() == 0,
           "Stopping input in midair still waits for actual water contact");
-    player.update(0.04);
+    check(player.update(0.04)==cue(Sound::Splash),"Splash instead of a dry landing on the contact frame");
     check(!player.isJumping() && player.isSwimming() && player.isDiving() && player.getWaterParticleCount() >= 10,
           "Water contact creates a radial splash and switches directly to the swimming entry");
     const auto landingParticles = player.getWaterParticleCount();
-    player.update(0.05);
+    check(!player.update(0.05),"Stay quiet while submerged");
     check(player.getWaterParticleCount() <= landingParticles,
           "The landing splash is emitted once, not once per swimming frame");
     const auto afterLanding = foot(player);
@@ -332,7 +332,7 @@ void checkWorldMovement(SDL_Renderer* renderer) {
     check(place(player, shoreLand), "Place jumper for a frame that spans the entire flight");
     player.jump();
     player.handleJoystick(-shoreX / shoreLength * 0.3f, -shoreY / shoreLength * 0.3f);
-    player.update(0.85);
+    check(player.update(0.85)==cue(Sound::Splash),"Detect the splash even across a whole jump");
     check(player.isSwimming() && player.getWaterParticleCount() >= 10,
           "A long frame spanning water contact still emits the landing splash");
 

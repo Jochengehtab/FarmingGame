@@ -57,6 +57,7 @@ bool TileScene::handleRepairClick(SDL_FPoint screen) {
     bool assigned=false;
     for (auto it=selected.lower_bound(firstBuilder());it!=selected.end();++it)
         if (builders[*it-firstBuilder()].assign(slot,upgrades,tileModel)) assigned=true;
+    if (assigned) playSound(Sound::Order);
     if (assigned) showRepairNotice(i18n::tr("REPARATUR   ")+upgrades.name({U::Village,slot}));
     else showRepairNotice(i18n::tr("KEIN FREIER LANDWEG"));
     return true;
@@ -68,6 +69,7 @@ bool TileScene::handleTreeClick(SDL_FPoint projected) {
     bool started=false;
     for (auto it=selected.lower_bound(firstBuilder());it!=selected.end();++it)
         if (builders[*it-firstBuilder()].fell(tree->id,tileModel)) started=true;
+    if (started) playSound(Sound::Order);
     showRepairNotice(started ? i18n::tr("BAUM WIRD GEFAELLT") : i18n::tr("KEIN FREIER LANDWEG"));
     return true;
 }
@@ -86,6 +88,7 @@ void TileScene::updateBuilders(float elapsed) {
     for (auto& worker:builders) {
         const int treeId=worker.treeId;
         const auto result=worker.update(elapsed,upgrades,skeleton,tileModel,player->getFootPosition(),defenders);
+        if (worker.toolContact) playSound(treeId>=0 ? Sound::Chop : Sound::Hammer);
         if (result==VillageBuilder::Felled) {
             const auto foot=projectFoot(TileModel::tileToWorld(treeId%TILE_SIZE,treeId/TILE_SIZE));
             tileRenderer.invalidateFoliage({foot.x-32,foot.y-54,64,62});

@@ -41,6 +41,7 @@ public:
     ~TileScene() override;
     bool handlesEscape() const override { return reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
 
+    float villageNight() const override { return dayCycle.light().night; }
     bool combatMusic() const override;
     void showOverview();
     void handleEvent(SDL_Event& event) override;

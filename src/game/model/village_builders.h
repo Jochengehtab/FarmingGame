@@ -27,6 +27,7 @@ public:
     SDL_FPoint home, position;
     bool red, left;
     Motion motion=Idle;
+    bool toolContact=false;
     float phase=0;
     int target=-1, treeId=-1;
 

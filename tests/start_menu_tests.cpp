@@ -88,13 +88,16 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
         }
         menu.handleEvent(e);
     };
+    menu.takeSounds();
     mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,278,206);
     require(settings.volume[0]==25,"Pressing the master track sets its absolute value");
     mouse(SDL_EVENT_MOUSE_MOTION,312,206);
     require(settings.volume[0]==50,"Dragging updates the mix before release");
     mouse(SDL_EVENT_MOUSE_MOTION,5,205);
     require(settings.volume[0]==0,"Dragging below the range mutes the master");
+    require(!menu.takeSounds(),"Dragging volume does not fire a stream of clicks");
     mouse(SDL_EVENT_MOUSE_BUTTON_UP,608,466);
+    require(menu.takeSounds()==cue(Sound::Click),"Preview the selected level once on release");
     require(menu.handlesEscape() && settings.volume==std::array{100,60,80},
             "Dragging across another channel to Done only changes the original slider");
     key(menu,SDL_SCANCODE_RIGHT);
@@ -923,7 +926,7 @@ void checkLan() {
             if (peer) {
                 peer->poll(nullptr,480,360);
                 if (peer->state()==LanSession::Playing) {
-                    server.publish(host.renderer,combat);
+                    server.publish(host.renderer,combat,combat ? .5f : -1.f);
                     peer->display(guest.renderer,480,360);
                     SDL_RenderPresent(guest.renderer);
                 }
@@ -945,9 +948,14 @@ void checkLan() {
     wait([&]{return red()>220;},"First frame reaches a differently sized guest");
     require(!peer->combatMusic(),"The guest starts with village music");
     combat=true;
+    server.queueSounds(cue(Sound::Magic));
+    server.queueSounds(cue(Sound::Order));
     wait([&]{return peer->combatMusic();},"The guest receives the attack cue even on an unchanged screen");
+    require(peer->villageNight()==.5f && peer->takeSounds()==(cue(Sound::Magic)|cue(Sound::Order)),
+            "A slower LAN frame retains both local sound cues and twilight");
     combat=false;
     wait([&]{return !peer->combatMusic();},"The host can return the guest to village music");
+    require(peer->villageNight()<0 && !peer->takeSounds(),"The next frame stops ambience without replaying effects");
     SDL_Event e{};
     e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
     e.button.button=SDL_BUTTON_LEFT;

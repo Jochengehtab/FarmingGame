@@ -19,6 +19,7 @@
 #include <charconv>
 #include <cmath>
 #include <vector>
+#include <utility>
 
 namespace {
 #ifdef _WIN32
@@ -78,7 +79,8 @@ using Bytes=std::vector<unsigned char>;
 constexpr int maxWidth=960,maxHeight=540;
 constexpr size_t limit=maxWidth*maxHeight*2+16;
 static_assert(GameSettings::ShortcutCount==5);
-constexpr unsigned char hello[]={'H','A','I','N',3};
+constexpr unsigned char hello[]={'H','A','I','N',4};
+static_assert(int(Sound::Count)<=16);
 // Opcodes 0..2 are frame acknowledgement and clicks, 3..7 are the village shortcuts.
 constexpr Uint8 hover=8,leave=9,zoomIn=10,zoomOut=11,pan=16;
 void append(Bytes& b, unsigned value) {
@@ -96,6 +98,8 @@ struct LanSession::Link {
     State status=Closed;
     Socket listener=invalid,peer=invalid;
     bool server=false, connecting=false, inFlight=false, combat=false;
+    SoundMask sounds=0;
+    float night=-1;
     std::string address;
     Uint64 last=0, next=0;
     Bytes input,output;
@@ -165,6 +169,9 @@ LanSession::LanSession():link(std::make_unique<Link>()) {}
 LanSession::~LanSession()=default;
 LanSession::State LanSession::state() const { return link->status; }
 bool LanSession::combatMusic() const { return link->status==Playing && link->combat; }
+float LanSession::villageNight() const { return link->status==Playing ? link->night : -1; }
+void LanSession::queueSounds(SoundMask sounds) { link->sounds|=sounds; }
+SoundMask LanSession::takeSounds() { return std::exchange(link->sounds,0u); }
 std::string LanSession::address() const { return link->address; }
 
 bool LanSession::host(unsigned short port) {
@@ -262,7 +269,7 @@ void LanSession::poll(SceneManager* game,int w,int h) {
 
 // Send changed spans of RGB565 pixels. One outstanding frame at a time keeps a
 // slow link from accumulating seconds of stale frames. No desktop capture.
-void LanSession::publish(SDL_Renderer* renderer,bool combat) {
+void LanSession::publish(SDL_Renderer* renderer,bool combat,float night) {
     auto& l=*link;
     if (!l.server || l.status!=Playing || !l.output.empty() || l.inFlight || SDL_GetTicks()<l.next) return;
     l.next=SDL_GetTicks()+83;
@@ -302,10 +309,12 @@ void LanSession::publish(SDL_Renderer* renderer,bool combat) {
         for (auto pixel:l.pixels) append(data,pixel);
         data[4]=1;
     }
-    // Send only the battle cue. Guests mix the music locally at their own volume.
+    // Audio stays local. Append only the events since the last frame and day/night mix.
     if (combat) data[4]|=2;
     const auto size=data.size()-8;
     data[5]=Uint8(size>>16); data[6]=Uint8(size>>8); data[7]=Uint8(size);
+    append(data,takeSounds());
+    data.push_back(night<0 ? 255 : Uint8(std::round(std::clamp(night,0.f,1.f)*254)));
     l.inFlight=true;
     l.flush();
 }
@@ -322,7 +331,8 @@ void LanSession::display(SDL_Renderer* renderer,int w,int h) {
         const bool raw=(data[4]&1)!=0;
         if (!x || !y || x>maxWidth || y>maxHeight || data[4]>3 || size>size_t(x*y*2) || size%2 ||
             (raw && size!=size_t(x*y*2))) { l.stop(); return; }
-        if (data.size()>=8+size) {
+        const auto audio=8+size;
+        if (data.size()>=audio+3) {
             if (l.width!=x || l.height!=y) {
                 l.texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGB565,SDL_TEXTUREACCESS_STREAMING,x,y));
                 if (!l.texture) { l.stop(); return; }
@@ -345,7 +355,9 @@ void LanSession::display(SDL_Renderer* renderer,int w,int h) {
             if (i!=l.pixels.size()) { l.stop(); return; }
             SDL_UpdateTexture(l.texture.get(),nullptr,l.pixels.data(),2*x);
             l.combat=(data[4]&2)!=0;
-            data.erase(data.begin(),data.begin()+8+size);
+            l.sounds|=word(data.data()+audio);
+            l.night=data[audio+2]==255 ? -1.f : data[audio+2]/254.f;
+            data.erase(data.begin(),data.begin()+audio+3);
             l.output.push_back(0);
             l.last=SDL_GetTicks();
             l.flush();

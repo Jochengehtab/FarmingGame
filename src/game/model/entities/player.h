@@ -3,6 +3,7 @@
 #include "engine/input/keyboard.h"
 #include "engine/view/character_animation.h"
 #include "engine/view/water_particles.h"
+#include "game/audio/sound_events.h"
 
 class TileModel;
 
@@ -21,7 +22,7 @@ public:
     void handleJoystick(float joyX, float joyY);
     void moveToward(SDL_FPoint goal, double dt);
     void jump();
-    void update(double dt);
+    SoundMask update(double dt);
     void render(SDL_Renderer* renderer, float zoom, float offsetX, float offsetY, int level=1) const;
 
     float getX() const { return x; }

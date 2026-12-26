@@ -323,7 +323,7 @@ static void checkJump(SDL_Renderer* renderer) {
 static void checkMovement(SDL_Renderer* renderer) {
     Player player(renderer);
     player.handleJoystick(1, 1);
-    player.update(0.5);
+    require(player.update(0.5)==cue(Sound::Step),"Walking produces a footfall");
     const float dx = player.getX() - 100;
     const float dy = player.getY() - 100;
     require(std::abs(std::hypot(dx, dy) - 48) < 0.01f, "Diagonal movement keeps walking speed");
@@ -331,10 +331,11 @@ static void checkMovement(SDL_Renderer* renderer) {
     player.jump();
     const float beforeJumpX = player.getX();
     player.handleJoystick(1, 0);
-    player.update(0.2);
+    require(player.update(0.2)==cue(Sound::Jump),"A jump replaces footsteps");
     require(player.isJumping() && player.getX() > beforeJumpX, "Player can move while jumping");
     const float beforeIdleX = player.getX();
-    player.update(1.0);
+    require(player.update(1.0)==cue(Sound::Land),"Emit a single landing even across a slow frame");
+    require(!player.update(0.02),"Standing still does not play footsteps");
     require(!player.isMoving() && player.getX() == beforeIdleX, "Released input stops movement");
     require(!player.isJumping(), "Jump does not repeat without another press");
 }

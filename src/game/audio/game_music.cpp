@@ -1,25 +1,67 @@
 #include "game_music.h"
 #include "game/core/consts.h"
 #include <algorithm>
-#include <array>
 #include <cmath>
 
-bool MusicMix::load() {
-    const auto read=[](const char* path,Buffer& track) {
-        SDL_AudioSpec format{};
-        Uint8* data=nullptr;
-        Uint32 bytes=0;
-        if (!SDL_LoadWAV(getAssetPath(path).c_str(),&format,&data,&bytes)) return false;
-        track.reset(data);
-        if (format.format!=SDL_AUDIO_S16LE || format.freq!=rate || format.channels!=2 ||
-            bytes!=frames*2*sizeof(Sint16)) return SDL_SetError("Invalid soundtrack format or length in %s",path);
-        return true;
-    };
-    return read("assets/morgentau.wav",village) && read("assets/glutwacht.wav",battle);
+bool MusicMix::Buffer::load(const char* path,int channels,int length) {
+    SDL_AudioSpec format{};
+    Uint8* data=nullptr;
+    Uint32 size=0;
+    if (!SDL_LoadWAV(getAssetPath(path).c_str(),&format,&data,&size)) return false;
+    bytes.reset(data);
+    if (format.format!=SDL_AUDIO_S16LE || format.freq!=rate || format.channels!=channels ||
+        size!=length*channels*sizeof(Sint16)) return SDL_SetError("Invalid audio format or length in %s",path);
+    return true;
 }
 
-void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume) {
+float MusicMix::Buffer::sample(int offset) const {
+    Uint16 value;
+    SDL_memcpy(&value,bytes.get()+offset*sizeof(value),sizeof(value));
+    return static_cast<Sint16>(SDL_Swap16LE(value));
+}
+
+bool MusicMix::load(unsigned first) {
+    song=first%songs;
+    return score[0].village.load("assets/morgentau.wav",2,frames) &&
+           score[0].battle.load("assets/glutwacht.wav",2,frames) &&
+           score[1].village.load("assets/apfelmarkt.wav",2,frames) &&
+           score[1].battle.load("assets/feldwacht.wav",2,frames) &&
+           score[2].village.load("assets/gluehmoos.wav",2,frames) &&
+           score[2].battle.load("assets/kesselfeuer.wav",2,frames) &&
+           daytime.load("assets/hainluft.wav",2,ambientFrames) &&
+           nighttime.load("assets/nachtluft.wav",2,ambientFrames) &&
+           bank.load("assets/dorfklaenge.wav",1,rate*variants*int(cues.size()));
+}
+
+void MusicMix::trigger(SoundMask sounds,int elapsed) {
+    // Limit each kind independently so a crowd can't drown out a single command.
+    struct Level { float gain; int intervalMs; };
+    static constexpr Level levels[]={
+        {.23f,55}, {.17f,120}, {.31f,170}, {.33f,120}, {.44f,300}, {.22f,245}, // UI and movement
+        {.33f,150}, {.46f,115}, {.37f,260}, {.66f,300}, // combat
+        {.34f,170}, {.32f,170}, {.47f,225}, {.43f,200}, {.29f,260}, {.26f,90} // village
+    };
+    static_assert(std::size(levels)==static_cast<int>(Sound::Count));
+    for (std::size_t n=0;n<cues.size();++n) {
+        auto& state=cues[n];
+        if ((sounds & cue(Sound(n))) && !state.cooldown) {
+            // Reuse a finished slot first, otherwise replace the oldest tail.
+            auto& voice=*std::max_element(voices.begin(),voices.end(),
+                [](auto a,auto b){ return a.position<b.position; });
+            voice={int(n*variants+state.take)*rate,0,levels[n].gain};
+            state.take=(state.take+1)%variants;
+            state.cooldown=rate*levels[n].intervalMs/1000;
+        }
+        state.cooldown=std::max(0,state.cooldown-elapsed);
+    }
+}
+
+void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float effects,
+                      SoundMask sounds,float night) {
     constexpr int fade=4*beat;
+    trigger(effects>0 ? sounds : 0,int(stereo.size()/2));
+    const float dusk=std::clamp(night,0.f,1.f);
+    const float dayTarget=night<0 ? 0 : 1-dusk;
     for (std::size_t i=0;i+1<stereo.size();i+=2) {
         // Start on an eighth note. Bridge pauses between blows, then release
         // over a full bar. A new attack reverses the fade from its current gain.
@@ -28,36 +70,61 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume) {
         if (hold>0 && !fighting) --hold;
         blend=std::clamp(blend+(attack?2:-1),0,fade);
         gain+=std::clamp(volume-gain,-1.f/1200,1.f/1200);
+        fxGain+=std::clamp(effects-fxGain,-1.f/480,1.f/480);
+        dayGain+=std::clamp(dayTarget-dayGain,-1.f/12000,1.f/12000);
+        nightGain+=std::clamp(dusk-nightGain,-1.f/12000,1.f/12000);
+
+        float foley=0;
+        for (auto& voice:voices) {
+            if (voice.position>=rate) continue;
+            if (fxGain==0) voice.position=rate;
+            else foley+=bank.sample(voice.start+voice.position++)*voice.level;
+        }
+
         const float t=float(blend)/fade;
         const float smooth=t*t*(3-2*t);
-        // Equal-power blend with headroom for the shared melodic accents.
         const float calm=.64f*std::sqrt(1-smooth);
         const float action=.89f*std::sqrt(smooth);
+        // Overlap one full bar of the next pair, preserving both combat phase
+        // and tempo. Never restart the opening bar after the overlap.
+        const int into=cursor-(frames-fade);
+        const float next=float(std::max(0,into))/fade;
         for (int ch=0;ch<2;++ch) {
-            const auto offset=(cursor*2+ch)*sizeof(Sint16);
-            const auto sample=[offset](const Buffer& buffer) {
-                Sint16 value;
-                SDL_memcpy(&value,buffer.get()+offset,sizeof(value));
-                return static_cast<Sint16>(SDL_Swap16LE(static_cast<Uint16>(value)));
+            const auto bar=[&](const Pair& pair,int pos) {
+                return calm*pair.village.sample(pos*2+ch)+action*pair.battle.sample(pos*2+ch);
             };
-            const float value=gain*(calm*sample(village)+action*sample(battle));
-            stereo[i+ch]=static_cast<Sint16>(std::clamp(value,-32768.f,32767.f));
+            float music=bar(score[song],cursor);
+            if (into>=0) music=std::sqrt(1-next)*music+std::sqrt(next)*bar(score[(song+1)%songs],into);
+            const int index=outside*2+ch;
+            const float air=.24f*(dayGain*daytime.sample(index)+nightGain*nighttime.sample(index));
+            float value=gain*music+fxGain*(foley+air);
+            // Soft knee only on loud coincident transients.
+            if (std::abs(value)>26000)
+                value=std::copysign(26000+6760*std::tanh((std::abs(value)-26000)/6760),value);
+            stereo[i+ch]=static_cast<Sint16>(value);
         }
-        if (++cursor==frames) cursor=0;
+        if (++outside==ambientFrames) outside=0;
+        if (++cursor==frames) {
+            song=(song+1)%songs;
+            cursor=fade;
+        }
     }
 }
 
 bool GameMusic::start(const GameSettings& settings) {
-    if (!SDL_InitSubSystem(SDL_INIT_AUDIO) || !mix.load()) return false;
+    if (!SDL_InitSubSystem(SDL_INIT_AUDIO) || !mix.load(SDL_GetPerformanceCounter()%MusicMix::songs)) return false;
     update(false,settings);
     const SDL_AudioSpec format{SDL_AUDIO_S16,2,MusicMix::rate};
     device.reset(SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&format,supply,this));
     return device && SDL_ResumeAudioStreamDevice(device.get());
 }
 
-void GameMusic::update(bool fighting,const GameSettings& settings) {
+void GameMusic::update(bool fighting,const GameSettings& settings,SoundMask sounds,float nightLevel) {
     combat.store(fighting,std::memory_order_relaxed);
     volume.store(settings.musicVolume(),std::memory_order_relaxed);
+    effects.store(settings.effectsVolume(),std::memory_order_relaxed);
+    night.store(nightLevel,std::memory_order_relaxed);
+    if (sounds && settings.effectsVolume()>0) pending.fetch_or(sounds);
 }
 
 void SDLCALL GameMusic::supply(void* self,SDL_AudioStream* stream,int requested,int) {
@@ -65,8 +132,10 @@ void SDLCALL GameMusic::supply(void* self,SDL_AudioStream* stream,int requested,
     std::array<Sint16,1024> samples;
     while (requested>0) {
         const int count=std::min(512,1+(requested-1)/4);
+        const auto sounds=music.pending.exchange(0);
         music.mix.render(std::span(samples).first(2*count),music.combat.load(std::memory_order_relaxed),
-                         music.volume.load(std::memory_order_relaxed));
+                         music.volume.load(std::memory_order_relaxed),music.effects.load(std::memory_order_relaxed),
+                         sounds,music.night.load(std::memory_order_relaxed));
         if (!SDL_PutAudioStreamData(stream,samples.data(),count*4)) return;
         requested-=count*4;
     }
