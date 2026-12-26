@@ -10,18 +10,13 @@ static bool endOfRoute(SDL_FPoint foot, SDL_FPoint next, SDL_FPoint goal) {
     return gap<=.01f || (next.x==goal.x && next.y==goal.y && gap<2.f);
 }
 
-std::unique_ptr<Scene> makeTileScene(SDL_Renderer* renderer, SceneManager& scenes, const Selection& selection) {
-    auto tile=std::make_unique<TileScene>(renderer, scenes, selection);
-    if (selection.active) tile->showOverview();
-    return tile;
-}
-
-TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selection)
+TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selection,
+                     StrategySprites::Atlas::Preparation* prepared)
     : renderer(r),
       sceneManager(sm),
       tileModel(selection),
       tileRenderer(renderer, tileModel),
-      campArt(renderer),
+      campArt(renderer,-1,prepared),
       dummyEvent(),
       mouse(camera),
       ui(renderer),
@@ -36,6 +31,10 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     endingUI.addButton("NEU BEGINNEN", [this] { restartRegion(); });
     endingUI.addButton("WELT", [this] { returnToWorld(); });
     player = std::make_unique<Player>(renderer, &tileModel);
+    if (!prepared) populateVillage();
+}
+
+void TileScene::populateVillage() {
     // The old single-player spawn is at the tip of the map. Leave room for
     // both rival villages and for the viewport around each hall.
     bool placed=false;
@@ -90,8 +89,8 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         }
         if (region.active) skeleton.defend(houses[0]);
         initialBuildings=bases.buildings.size();
-        if (!sm.villageDirectory.empty()) {
-            villageSave=sm.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
+        if (!sceneManager.villageDirectory.empty()) {
+            villageSave=sceneManager.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
             if (!restoreVillage()) {
                 SDL_Log("Could not load village data. Leaving the original save untouched.");
                 villageSave.clear();
@@ -838,8 +837,11 @@ bool TileScene::captureComplete() const {
     return captureScene == "camp" || captureActionFinished;
 }
 
-void TileScene::renderVillage(int winW, int winH) {
-    tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
+    // During loading only visit the next few drawables. This uses exactly
+    // the same sheets, levels and poses as the first playable frame.
+    const auto deadline=warmIndex ? SDL_GetTicksNS()+5500000 : 0;
+    if (!warmIndex) tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
     struct Drawable {
         float depth;
         const IsoBases::Placement* placement;
@@ -864,19 +866,21 @@ void TileScene::renderVillage(int winW, int winH) {
     }
     for (std::size_t i=0;i<rails.size();++i) {
         const float laid=economy.trackProgress(i);
-        rails[i].drawTrack(renderer,camera,laid,true);
+        if (!warmIndex) rails[i].drawTrack(renderer,camera,laid,true);
         if (laid<1 || !supplies.buildings()[economy.village(i)].canDeliver() || economy.traffic().hidden(i)) continue;
         carts[i]=rails[i].pose(economy.cart(i));
         drawables.push_back({carts[i].depth,nullptr,nullptr,0,&carts[i]});
     }
     // Ballast and sleepers never paint over a neighbouring rail.
-    for (std::size_t i=0;i<rails.size();++i)
-        if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
-    MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
+    if (!warmIndex) {
+        for (std::size_t i=0;i<rails.size();++i)
+            if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
+        MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
+    }
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;
         const auto rank=upgrades.level({VillageUpgrades::Village,buildingSlot(building)});
-        if (upgrades.health({VillageUpgrades::Village,buildingSlot(building)}).first>0)
+        if (!warmIndex && upgrades.health({VillageUpgrades::Village,buildingSlot(building)}).first>0)
             campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank);
         drawables.push_back({building.foot.y,&building,nullptr});
     }
@@ -886,7 +890,7 @@ void TileScene::renderVillage(int winW, int winH) {
     }
     for (const auto& fighter : skeleton.fighters()) {
         if (fighter.health<=0) continue;
-        if (fighter.isBuilding())
+        if (!warmIndex && fighter.isBuilding())
             campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position,fighter.level);
         drawables.push_back({fighter.position.y,nullptr,&fighter});
     }
@@ -897,7 +901,13 @@ void TileScene::renderVillage(int winW, int winH) {
         return a.depth < b.depth;
     });
     if (panel.upgrading) drawUpgradeMarker();
-    for (const auto& drawable : drawables) {
+    const auto start=warmIndex ? *warmIndex : 0;
+    for (size_t slot=start;slot<drawables.size();++slot) {
+        if (warmIndex) {
+            if (slot>start && SDL_GetTicksNS()>=deadline) return float(slot)/drawables.size();
+            *warmIndex=slot+1;
+        }
+        const auto& drawable=drawables[slot];
         if (drawable.builder>=0) {
             drawBuilder(drawable.builder);
         } else if (drawable.trade>=0) {
@@ -991,6 +1001,7 @@ void TileScene::renderVillage(int winW, int winH) {
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
+    return 1.f;
 }
 
 void TileScene::render(const double fps) {

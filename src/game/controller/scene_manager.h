@@ -34,6 +34,7 @@ public:
         return returnPending;
     }
 
+    bool loading() const { return activeScene && activeScene->loading(); }
     bool handlesEscape() const { return activeScene && activeScene->handlesEscape(); }
 
     void handleEvent(SDL_Event& event) {

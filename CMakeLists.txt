@@ -126,6 +126,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/controller/world_scene.cpp
+        src/game/controller/region_load.cpp
         src/game/controller/lan_session.cpp
         src/game/controller/start_menu.cpp
         src/game/model/game_settings.cpp
@@ -210,6 +211,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/menu.png"
+        "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/sunrise.png"
         "${ASSETS_DIR}/village_levels.png"

@@ -32,7 +32,8 @@
 
 class TileScene : public Scene {
 public:
-    TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection);
+    TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection,
+              StrategySprites::Atlas::Preparation* prepared=nullptr);
     ~TileScene() override;
     bool handlesEscape() const override { return overview || finished() || panel.active() || builderSelected(); }
 
@@ -46,8 +47,11 @@ public:
 
 private:
     friend class Tutorial;
+    friend class RegionLoad;
+    void fitOverview(int w,int h);
     void updateVillage(double dt);
-    void renderVillage(int winW, int winH);
+    void populateVillage();
+    float renderVillage(int winW, int winH, size_t* warmIndex=nullptr);
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
     std::unique_ptr<Player> player;

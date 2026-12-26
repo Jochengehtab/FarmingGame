@@ -225,6 +225,14 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     fs::remove(folder);
 }
 
+// A cached view can draw the entire scene without generating a new tile.
+static bool villageMenuVisible(SDL_Surface* screen) {
+    const auto bar=VillagePanel::layout(screen->w,screen->h).menu();
+    Uint8 r,g,b,a;
+    return SDL_ReadSurfacePixel(screen,static_cast<int>(bar.x+bar.w/2),static_cast<int>(bar.y+bar.h)-1,
+                                &r,&g,&b,&a) && r==92 && g==209 && b==161;
+}
+
 static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surface* screen) {
     const auto folder=std::filesystem::temp_directory_path()/("tour-test-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(folder),"Prepare isolated save directory");
@@ -242,11 +250,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     const auto village=[&] {
         scenes.render(60);
         SDL_RenderPresent(renderer);
-        // A pan over cached terrain can draw the entire scene without generating a tile.
-        const auto bar=hud.menu();
-        Uint8 r,g,b,a;
-        return SDL_ReadSurfacePixel(screen,static_cast<int>(bar.x+bar.w/2),static_cast<int>(bar.y+bar.h)-1,
-                                    &r,&g,&b,&a) && r==92 && g==209 && b==161;
+        return villageMenuVisible(screen);
     };
     const auto highlighted=[&](SDL_FRect tab) {
         Uint8 r,g,b,a;
@@ -817,7 +821,7 @@ int main() {
             WatchedWorld(SDL_Renderer* renderer, SceneManager& scenes, int& frames)
                 : WorldScene(renderer, scenes), frames(frames) {}
             void render(double fps) override {
-                ++frames;
+                if (!loading()) ++frames;
                 WorldScene::render(fps);
             }
         private:
@@ -828,16 +832,62 @@ int main() {
         scenes.setScene(std::make_unique<WatchedWorld>(renderer, scenes, worldFrames));
         const float buttonX = 640.0f - 20.0f * uiScale - 5.0f;
         const float buttonY = 480.0f - 20.0f * uiScale - 5.0f;
+        // Abort after the map has begun to populate the terrain cache.
+        const auto cancelled=std::filesystem::temp_directory_path()/("cancel-visit-"+std::to_string(SDL_GetPerformanceCounter()));
+        require(std::filesystem::create_directory(cancelled),"Isolate cancelled visit");
+        scenes.villageDirectory=cancelled;
+        click(scenes,320,240,true);
+        require(scenes.loading() && scenes.handlesEscape(),"Touch starts a cancellable visit");
+        g_tilesRendered=0;
+        const auto timeout=SDL_GetTicks()+10000;
+        while (!g_tilesRendered && SDL_GetTicks()<timeout) {
+            scenes.update(.04);
+            scenes.render(60);
+            SDL_RenderPresent(renderer);
+            SDL_Delay(1);
+        }
+        require(g_tilesRendered && scenes.loading(),"Warm terrain before passing control to the village");
+        SDL_Event cancel{};
+        cancel.type=SDL_EVENT_KEY_DOWN;
+        cancel.key.scancode=SDL_SCANCODE_ESCAPE;
+        scenes.handleEvent(cancel);
+        require(!scenes.loading() && !scenes.handlesEscape() && std::filesystem::is_empty(cancelled),
+                "Escape during loading leaves the map playable and writes no save");
+        scenes.villageDirectory.clear();
+        std::filesystem::remove(cancelled);
         bool marshalRendered = false;
         for (int cycle = 0; cycle < 3; ++cycle) {
-            click(scenes, 100.0f + cycle * 40.0f, 100.0f + cycle * 20.0f);
-            require(scenes.handlesEscape(),"Choosing a world cell opens the tactical map");
+            click(scenes, 100.0f + cycle * 40.0f, 100.0f + cycle * 20.0f,cycle==1);
+            require(scenes.loading(),"Mouse and touch start a transition from the map");
+            click(scenes,buttonX,buttonY,true);
+            const auto deadline=SDL_GetTicks()+10000;
+            bool curtain=false,animated=false;
+            unsigned first=0;
+            while (scenes.loading() && SDL_GetTicks()<deadline) {
+                scenes.update(.04);
+                scenes.render(60);
+                SDL_RenderPresent(renderer);
+                Uint8 r,g,b,a;
+                if (SDL_ReadSurfacePixel(surface,0,0,&r,&g,&b,&a) && r==16 && g==28 && b==52) {
+                    unsigned hash=1;
+                    for (int y=96;y<275;y+=2) for (int x=156;x<484;x+=2) {
+                        require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read the island animation");
+                        hash=hash*31+r;
+                    }
+                    if (!curtain) first=hash;
+                    else if (first!=hash) animated=true;
+                    curtain=true;
+                }
+                SDL_Delay(1);
+            }
+            require(curtain && animated,"The animated island covers the partially prepared world");
+            require(!scenes.loading() && scenes.handlesEscape(),"A second tap during loading cannot skip the tactical map");
             click(scenes, buttonX, buttonY, cycle == 1);
             require(!scenes.handlesEscape(),"Heimat switches to direct orders");
             scenes.update(1.0 / 60.0);
-            g_tilesRendered = 0;
             scenes.render(60);
-            require(g_tilesRendered > 0, "Heimat switches to the playable tile scene");
+            SDL_RenderPresent(renderer);
+            require(villageMenuVisible(surface), "Heimat switches to the playable tile scene");
             const auto target = VillagePanel::layout(640,480).village(1);
             click(scenes, target.x+target.w/2, target.y+target.h/2, cycle==1);
             scenes.render(60);

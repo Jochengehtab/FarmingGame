@@ -11,12 +11,14 @@
 #include "engine/ui/ui_manager.h"
 
 class Tutorial;
+class RegionLoad;
 
 class WorldScene : public Scene {
 public:
     WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager);
     ~WorldScene() override;
-    bool handlesEscape() const override { return tutorial!=nullptr; }
+    bool loading() const override { return journey!=nullptr; }
+    bool handlesEscape() const override { return tutorial || journey; }
 
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
@@ -34,8 +36,10 @@ private:
     std::vector<Region> regions;
     std::optional<std::size_t> last;
     bool returning=false;
+    void renderMap(double fps);
     void openRegion(Point point);
-    void visit(std::size_t index);
+    void visit(std::size_t index,bool added=false);
+    std::unique_ptr<RegionLoad> journey;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pins{
         FigureAnimations::load(renderer,"assets/tactical_pins.png"),SDL_DestroyTexture};
     bool capturing = false;

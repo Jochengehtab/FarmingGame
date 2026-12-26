@@ -62,7 +62,7 @@ void TileScene::handleOverview(SDL_Event& event,int w,int h) {
     freeCam=true;
 }
 
-void TileScene::renderOverview(int w,int h,double fps) {
+void TileScene::fitOverview(int w,int h) {
     auto lo=projectFoot(houses[0]),hi=lo;
     const auto include=[&](SDL_FPoint foot) {
         const auto p=projectFoot(foot);
@@ -76,6 +76,10 @@ void TileScene::renderOverview(int w,int h,double fps) {
     camera.zoom=std::clamp(std::min((w-88)/(hi.x-lo.x+128),(h-174)/(hi.y-lo.y+96)),.15f,.95f);
     camera.offsetX=(w-(lo.x+hi.x)*camera.zoom)*.5f;
     camera.offsetY=(h-(lo.y+hi.y)*camera.zoom)*.5f+6;
+}
+
+void TileScene::renderOverview(int w,int h,double fps) {
+    fitOverview(w,h);
     renderVillage(w,h);
 
     const float size=w>=850 && h>=480 ? 2.f : 1.f;

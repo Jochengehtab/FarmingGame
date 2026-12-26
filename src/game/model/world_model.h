@@ -27,16 +27,17 @@ public:
     }
 
     void selectTile(const int worldX, const int worldY) {
-        if (!inBounds(worldX, worldY)) return;
+        if (inBounds(worldX,worldY)) selection=selectionAt(worldX,worldY);
+    }
+
+    Selection selectionAt(int worldX,int worldY) const {
+        if (!inBounds(worldX,worldY)) return {};
 
         // Snap to grid logic
         const int sx = worldX / PIXEL_SIZE * PIXEL_SIZE;
         const int sy = worldY / PIXEL_SIZE * PIXEL_SIZE;
 
-        selection.active = true;
-        selection.x = sx;
-        selection.y = sy;
-        selection.selectionColor = unpackColor(pixels[idx(sx, sy)]);
+        return {true,sx,sy,unpackColor(pixels[idx(sx,sy)])};
     }
 
     void setPixel(const int x, const int y, const int r, const int g, const int b, const int a) {
