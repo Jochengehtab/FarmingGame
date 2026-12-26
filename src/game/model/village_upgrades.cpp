@@ -80,7 +80,8 @@ std::string VillageUpgrades::effect(Target t) const {
     };
     if (t.tab==Squad) {
         const int life=i ? allies[i-1].maxHealth : battle.playerHealthLimit();
-        return change(life,2)+" LP    "+change(rank,1)+" SCHADEN";
+        return change(life,2)+" LP   "+change(rank,1)+" SCHADEN   "+
+               progression(BuildingLevels::towerProtection)+" TURMSCHUTZ";
     }
     if (t.tab==Trade) {
         if (i%2) return change(100+(rank-1)*20,20)+"% REISETEMPO";
@@ -94,7 +95,7 @@ std::string VillageUpgrades::effect(Target t) const {
         case C::Workshop: return progression(BuildingLevels::discount)+" ERZ RABATT AUF ERSATZ";
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+" LP";
         case C::Mine: return change(stocks.deliveryYield(stocks.mineLine(0,site.number)),2)+" ERZ JE LADUNG";
-        default: return progression(BuildingLevels::damage)+" SCHADEN    "+
+        default: return "MAX. "+progression(BuildingLevels::damage)+" SCHADEN   "+
                         progression(BuildingLevels::cooldownMs)+" MS";
     }
 }
