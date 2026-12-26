@@ -491,7 +491,7 @@ static void checkDayCycle(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
     std::istringstream old(" WOODLAND1 0");
     DayCycle legacy;
-    require(legacy.read(old) && legacy.hour()==12 && old.peek()=='W',"Leave legacy forest data intact");
+    require(!legacy.read(old) && legacy.hour()==12,"A missing day record is invalid");
 }
 
 static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -539,6 +539,105 @@ static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     light.sky.strength=0;
     require(sample(L::Builder).center>60 && sample(L::Trader).center>60,
             "Builders and merchants retain ground contact through twilight");
+}
+
+static void checkMovingShadows(SDL_Renderer* renderer,SDL_Surface* surface) {
+    VillageLight light(renderer);
+    StrategySprites::Atlas atlas(renderer);
+    constexpr SDL_FPoint foot{168,100};
+    constexpr float zoom=2;
+    const auto sample=[&](auto paint) {
+        SDL_SetRenderDrawColor(renderer,180,200,220,255);
+        const SDL_FRect ground{0,0,420,210};
+        SDL_RenderFillRect(renderer,&ground);
+        paint();
+        SDL_FlushRenderer(renderer);
+        Image mask;
+        mask.reserve(420*210);
+        for (int y=0;y<210;++y) {
+            const auto* row=static_cast<const Uint8*>(surface->pixels)+y*surface->pitch;
+            for (int x=0;x<420;++x) {
+                const auto* p=row+x*4;
+                require(p[0]<=180 && p[1]<=200 && p[2]<=220,"The shadow pass never paints a coloured sprite or projectile");
+                mask.push_back(200-p[1]);
+            }
+        }
+        return mask;
+    };
+    const auto blank=sample([]{});
+    const auto unit=[&](Campaign::Kind kind,bool enemy,TroopLook look,int level) {
+        Campaign::Entity e;
+        e.kind=kind;
+        e.enemy=enemy;
+        UnitMotion m;
+        m.look=look;
+        m.level=level;
+        m.idleSeconds=0;
+        const auto shade=[&] {
+            return sample([&]{atlas.drawShadow(renderer,light,e,foot,zoom,m);});
+        };
+        const auto idle=shade();
+        require(idle!=blank && idle==shade(),"A stationary figure casts a stable silhouette");
+        m.clip=UnitClip::Walk;
+        const auto stride=shade();
+        m.phase=.34f;
+        atlas.update(.16f);
+        require(stride!=shade(),"Every walking or flying unit moves its shadow");
+        m.heading.x=-1;
+        m.clip=UnitClip::Attack;
+        m.attackTarget=SDL_FPoint{60,64};
+        const int variants=look==TroopLook::Brummfels || kind==Campaign::Scout ? 1 :
+                           kind==Campaign::DarkMarshal ? 5 : 3;
+        for (int i=0;i<variants;++i) {
+            m.attackVariant=i;
+            m.phase=.1f;
+            const auto windup=shade();
+            m.phase=.52f;
+            const auto hit=shade();
+            m.phase=.84f;
+            require(hit!=blank && (windup!=hit || hit!=shade()),"Each attack changes its projected pose");
+        }
+        m.clip=UnitClip::Swim;
+        require(shade()==blank,"Swimmers leave the ground shadow behind");
+    };
+    for (int rank=1;rank<=3;++rank) {
+        for (auto u:VillageRoster::home) unit(u.kind,false,u.look,rank);
+        for (auto u:VillageRoster::marshal) unit(u.kind,true,u.look,rank);
+        for (auto u:VillageRoster::golem) unit(u.kind,true,u.look,rank);
+        CharacterAnimation hero(renderer);
+        const auto shade=[&] {
+            return sample([&]{
+                SpriteSequence::Cell cell;
+                hero.render(renderer,foot.x-32*zoom,foot.y-58*zoom,2*zoom,0,0,rank,false,&cell);
+                light.cast(foot,zoom,VillageLight::Flower,cell,hero.getJumpHeight());
+            });
+        };
+        const auto rest=shade();
+        hero.update(.15,1,0,8);
+        require(rest!=blank && rest!=shade(),"The flower hero's stance changes with his step");
+        for (int i=0;i<5;++i) {
+            hero.playAttack(false,{1,0});
+            const auto start=shade();
+            hero.update(hero.attackDuration()*.5,0,0,0);
+            require(start!=shade(),"The hero's shadow follows all five strikes");
+        }
+    }
+    unit(Campaign::Scout,false,TroopLook::Standard,1);
+    for (bool builder:{true,false}) {
+        auto* sheet=FigureAnimations::load(renderer,builder?"assets/village_axes.png":"assets/village_trade_1.png");
+        require(sheet,"Load the builder or trader");
+        const auto shade=[&](int frame) {
+            return sample([&]{
+                SpriteSequence::Cell cell;
+                const int side=builder ? 48 : 50;
+                FigureAnimations::drawCell(renderer,sheet,frame,builder?8:12,side,side,
+                    builder?SDL_FPoint{24,42}:SDL_FPoint{25,47},foot,zoom,SDL_FLIP_HORIZONTAL,white,0,&cell);
+                light.cast(foot,zoom,builder?VillageLight::Builder:VillageLight::Trader,cell);
+            });
+        };
+        require(shade(0)!=shade(3),"The axe and the trader's stride change the shadow");
+        SDL_DestroyTexture(sheet);
+    }
 }
 
 static void checkBeeShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -957,19 +1056,28 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(!scene.handlesEscape(),"Touch selects a hidden unit before its covering building");
 }
 
+// Start with an actual current-format village, then fund construction and upgrades.
+static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes) {
+    const auto path=scenes.villagePath(0);
+    std::filesystem::remove(path);
+    { TileScene fresh(renderer,scenes,{}); }
+    std::ifstream input(path);
+    std::vector<std::string> lines;
+    for (std::string line;std::getline(input,line);) lines.push_back(line);
+    input.close();
+    require(lines.size()>5 && lines[0].starts_with(SceneManager::villageFormat),"Create a current village fixture");
+    lines[5]="600"; // Header and four upgrade rows precede the stock.
+    std::ofstream out(path);
+    for (const auto& line:lines) out<<line<<'\n';
+}
+
 static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const auto folder=std::filesystem::temp_directory_path()/("builder-test-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(folder),"Isolate builder movement tests from player saves");
     scenes.villageDirectory=folder;
     const auto file=folder/"village-0.sav";
-    const auto seed=[&]() {
-        std::ofstream out(file);
-        out<<"VILLAGE1 0 0\n600\n";
-        VillageTrade{}.write(out);
-        out<<"0 1\n";
-    };
-    seed();
+    fundVillage(renderer,scenes);
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto click=[&](SDL_FRect box, bool touch=false){clickVillage(*scene,surface,box,touch);};
@@ -1051,7 +1159,7 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     scene.reset();
 
     // The poplar south-east of the hut blocks a watchtower until the workers clear it.
-    seed();
+    fundVillage(renderer,scenes);
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     build(3,{820,584,0,0});
     markers(1);
@@ -1165,16 +1273,38 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     {
         std::ifstream saved(folder/"village-0.sav");
         std::string version;
-        require(saved>>version && version=="VILLAGE6","Remember the expanded terrain on reload");
+        require(saved>>version && version==SceneManager::villageFormat,"Remember the expanded terrain on reload");
     }
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto restored=view(0);
     require(restored.left==current.left && restored.right==current.right &&
             restored.cargo==current.cargo && restored.rim==current.rim,
             "Revisiting a village restores the added mines, railway construction and cart loads");
+    // The trade road passes directly behind this plot, with the barracks
+    // diagonally below it. A tower fits without displacing either.
+    click(hud.menu());
+    click(hud.build());
+    click(hud.option(1));
+    move.motion.x=808;
+    move.motion.y=320;
+    scene->handleEvent(move);
+    require(view(0).valid>60,"A free tower foundation beside the barracks previews in green");
+    click({808,320,0,0});
+    require(!scene->handlesEscape(),"The previewed tower can be built");
     scene.reset();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    const auto expanded=view(0);
+    require(expanded.left==current.left && expanded.right==current.right,
+            "The village actually reloads with the tower and both railway lines");
+    scene.reset();
+    {
+        std::ifstream saved(folder/"village-0.sav");
+        std::string version;
+        int seed,count;
+        require(saved>>version>>seed>>count && count==3,"The new tower and both mines survive a reload");
+    }
     require(std::filesystem::remove(folder/"village-0.sav") && std::filesystem::remove(folder),
-            "Closing the village twice leaves a single economic save");
+            "Revisiting the village leaves a single economic save");
 }
 
 static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1183,12 +1313,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     scenes.villageDirectory=std::filesystem::temp_directory_path()/("levels-test-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate upgrade tests from player saves");
     const auto file=scenes.villageDirectory/"village-0.sav";
-    {
-        std::ofstream out(file);
-        out<<"VILLAGE1 0 0\n600\n";
-        VillageTrade{}.write(out);
-        out<<"0 1\n";
-    }
+    fundVillage(renderer,scenes);
     const int w=surface->w,h=surface->h;
     const auto hud=VillagePanel::layout(w,h);
     const UpgradeMenu team(w,h,7), village(w,h,6), trade(w,h,6);
@@ -1237,12 +1362,12 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         visit(first);
         std::ifstream in(file);
         std::string line;
-        require(std::getline(in,line) && line=="VILLAGE5 0 1 -1" && std::getline(in,line) &&
+        require(std::getline(in,line) && line==std::string(SceneManager::villageFormat)+" 0 1 -1" && std::getline(in,line) &&
                 std::getline(in,line) && line=="7 3 1 1 1 1 2 1" &&
                 std::getline(in,line) && line=="6 1 1 1 1 2 2" &&
                 std::getline(in,line) && line=="6 1 2 1 1 1 1" &&
                 std::getline(in,line) && std::getline(in,line) && line=="265",
-                "Old save, taps, depot, added tower, route locks, max-level cap and ore survive reopening");
+                "Taps, depot, added tower, route locks, max-level cap and ore survive reopening");
     }
     {
         TileScene scene(renderer,scenes,{});
@@ -1583,6 +1708,7 @@ int main(int argc, char** argv) {
     checkDayCycle(renderer,surface);
     checkFigureShadows(renderer,surface);
     checkBeeShadows(renderer,surface);
+    checkMovingShadows(renderer,surface);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkMineEntrance(renderer,surface);

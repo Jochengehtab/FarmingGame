@@ -54,7 +54,7 @@ void TileScene::drawTradePaths() {
     }
 }
 
-void TileScene::drawTrade(int index, bool stall) {
+void TileScene::drawTrade(int index, bool stall,SpriteSequence::Cell* body) {
     const auto& trade=supplies.economy().trade();
     const auto& m=trade.merchant(index);
     auto* texture=stall?nullptr:traders.get(renderer,m.level);
@@ -74,7 +74,8 @@ void TileScene::drawTrade(int index, bool stall) {
     const SDL_Color tint=trade.unlocked(index)?SDL_Color{255,255,255,255}:SDL_Color{161,164,188,255};
     if (stall) CharacterAnimation::renderGroundShadow(renderer,foot,scale);
     if (stall) campArt.drawPost(renderer,index,trade.postLevel(index),foot,scale,tint);
-    else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,50,50,{25,47},foot,camera.zoom,flip,tint);
+    else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,50,50,{25,47},foot,camera.zoom,flip,tint,0,body);
+    if (body) return;
     if (!stall && m.away()) {
         const int load=index+static_cast<int>(m.returning());
         const int bob=walking ? (frame%4<2 ? 1 : 0) : (frame==9 ? 2 : 0);

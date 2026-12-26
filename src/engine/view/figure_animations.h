@@ -53,12 +53,14 @@ int frameAt(const Clip& clip, int ms) {
 
 inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, int columns,
                      int width, int height, SDL_FPoint pivot, SDL_FPoint anchor, float scale,
-                     SDL_FlipMode flip, SDL_Color tint = {255,255,255,255}, int top = 0) {
+                     SDL_FlipMode flip, SDL_Color tint = {255,255,255,255}, int top = 0,
+                     SpriteSequence::Cell* body = nullptr) {
     if (flip == SDL_FLIP_HORIZONTAL) pivot.x=width-pivot.x;
     const SDL_FRect source{static_cast<float>(index%columns*width),static_cast<float>(top+index/columns*height),
                            static_cast<float>(width),static_cast<float>(height)};
     const SDL_FRect target{std::round(anchor.x-pivot.x*scale),std::round(anchor.y-pivot.y*scale),
                            width*scale,height*scale};
+    if (body) { *body={texture,source,target,flip}; return; }
     SDL_SetTextureColorMod(texture,tint.r,tint.g,tint.b);
     SpriteSequence::ReflectionPass::reflect(renderer,texture,source,target,flip);
     SDL_RenderTextureRotated(renderer,texture,&source,&target,0,nullptr,flip);
@@ -97,7 +99,8 @@ class Texture {
 public:
     template<std::size_t N>
     bool draw(SDL_Renderer* renderer, const RosterSprites::Sheet<N>& sheet, RosterSprites::Pose pose,
-              SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint, int level=1) const {
+              SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint, int level=1,
+              SpriteSequence::Cell* body=nullptr) const {
         if (level<1 || level>3) level=1;
         if (!texture || current!=level) {
             texture.reset(loadLevel(renderer,sheet.path,level));
@@ -111,7 +114,7 @@ public:
         const auto& clip = sheet.clips.at(pose.index);
         drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width,clip.height,
                  {static_cast<float>(clip.pivotX),static_cast<float>(clip.pivotY)},
-                 anchor,scale,flip,tint,clip.top);
+                 anchor,scale,flip,tint,clip.top,body);
         return true;
     }
 
@@ -141,20 +144,22 @@ public:
     }
 
     bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
-                  float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}, int level=1) const {
+                  float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}, int level=1,
+                  SpriteSequence::Cell* body=nullptr) const {
         if (pose.index<0 || !available(role,facing)) return false;
-        return textures[role].draw(renderer,roles[role],pose,foot,scale,facing.flip,tint,level);
+        return textures[role].draw(renderer,roles[role],pose,foot,scale,facing.flip,tint,level,body);
     }
 
     bool drawAttack(SDL_Renderer* renderer, int role, int variant, SpriteSequence::Facing facing,
-                    SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}, int level=1) const {
+                    SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}, int level=1,
+                    SpriteSequence::Cell* body=nullptr) const {
         if (!available(role,facing)) return false;
         if ((hero || role==8) && variant>=3) {
             const auto& sheet = hero ? rose : eclipse;
-            return special.draw(renderer,sheet,{facing.row*2+(variant-3)%2,phase},foot,scale,facing.flip,tint,level);
+            return special.draw(renderer,sheet,{facing.row*2+(variant-3)%2,phase},foot,scale,facing.flip,tint,level,body);
         }
         const int clip = facing.row*8 + 5 + std::max(0,variant)%3;
-        return textures[role].draw(renderer,roles[role],{clip,phase},foot,scale,facing.flip,tint,level);
+        return textures[role].draw(renderer,roles[role],{clip,phase},foot,scale,facing.flip,tint,level,body);
     }
 
 private:

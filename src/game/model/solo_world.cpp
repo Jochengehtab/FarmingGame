@@ -5,6 +5,8 @@
 
 namespace fs=std::filesystem;
 namespace {
+constexpr std::string_view headerTag="WORLD2 ";
+
 std::string trim(std::string name) {
     const auto start=name.find_first_not_of(' ');
     return start==name.npos ? "" : name.substr(start,name.find_last_not_of(' ')-start+1);
@@ -19,21 +21,12 @@ bool store(const fs::path& dir,const SoloWorld& world) {
     const auto file=dir/"world.txt";
     const auto pending=dir/"world.tmp";
     std::ofstream out(pending);
-    out<<"WORLD1 "<<world.seed<<'\n'<<world.name<<'\n';
+    out<<headerTag<<world.seed<<'\n'<<world.name<<'\n';
     out.close();
     if (!out) return false;
     std::error_code error;
     fs::rename(pending,file,error);
     return !error;
-}
-
-bool hasVillages(const fs::path& directory) {
-    std::error_code error;
-    for (fs::directory_iterator it(directory,error),end; !error && it!=end; it.increment(error)) {
-        const auto file=it->path().filename().u8string();
-        if (file.starts_with(u8"village-") && file.ends_with(u8".sav")) return true;
-    }
-    return false;
 }
 }
 
@@ -66,7 +59,7 @@ std::optional<std::uint32_t> SoloWorld::parseSeed(std::string_view text) {
 }
 
 fs::path SoloWorld::folder() const {
-    return id ? fs::path("worlds")/std::to_string(id) : fs::path{};
+    return fs::path("worlds")/std::to_string(id);
 }
 
 std::vector<SoloWorld> SoloWorld::list(const fs::path& root) {
@@ -81,14 +74,12 @@ std::vector<SoloWorld> SoloWorld::list(const fs::path& root) {
         if (!fs::is_directory(it->symlink_status(ec))) continue;
         std::ifstream in(it->path()/"world.txt");
         std::string header,name;
-        if (!std::getline(in,header) || !header.starts_with("WORLD1 ") ||
+        if (!std::getline(in,header) || !header.starts_with(headerTag) ||
             !std::getline(in,name) || !valid(name)) continue;
-        const auto seed=parseSeed(std::string_view(header).substr(7));
+        const auto seed=parseSeed(std::string_view(header).substr(headerTag.size()));
         if (seed) worlds.push_back({*id,name,*seed});
     }
     std::sort(worlds.begin(),worlds.end(),[](const auto& a,const auto& b){return a.id>b.id;});
-    // The original shared map remains playable with or without the story tracker.
-    if (hasVillages(root) || hasVillages(root/"story")) worlds.push_back({0,"Morgenhain",storySeed});
     return worlds;
 }
 

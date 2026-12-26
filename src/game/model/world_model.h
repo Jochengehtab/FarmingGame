@@ -24,6 +24,10 @@ public:
         std::vector<double> heights(gridWidth * gridHeight);
         pixels.resize(MAP_WIDTH * MAP_HEIGHT);
         generatePixelArtTerrain(heights);
+        relief.resize(heights.size());
+        for (size_t i=0;i<heights.size();++i)
+            if (heights[i]>=seaLevel)
+                relief[i]=Uint8(std::min(255.,4+(heights[i]-seaLevel)*440));
         generateWaterways(heights);
     }
 
@@ -32,6 +36,15 @@ public:
     static std::optional<SDL_FPoint> tileAt(SDL_FPoint point);
     std::optional<SDL_FPoint> home;
     bool singleMap=false;
+    // Heights in quarter map pixels. Lighting must never change selection colors or seeds.
+    int reliefStep() const { return singleMap ? 2 : PIXEL_SIZE; }
+    const auto& getRelief() const { return relief; }
+    // Both maps store the top-left pixel and distance upstream from the
+    // outlet in tenths of a water cell (one pixel on the village projection).
+    struct StreamPixel { int pixel, distance; };
+    const auto& getStreams() const { return streams; }
+    const auto& getSprings() const { return springs; }
+    const auto& getSourceRocks() const { return sourceRocks; }
 
     ~WorldModel() {
         delete player;
@@ -88,20 +101,21 @@ public:
     [[nodiscard]] WaterKind getWaterKindAt(float x, float y) const {
         const int px = static_cast<int>(std::floor(x)), py = static_cast<int>(std::floor(y));
         if (!inBounds(px, py)) return WaterKind::None;
-        return waterKinds[(py / PIXEL_SIZE) * gridWidth + px / PIXEL_SIZE];
+        return waterKinds[singleMap ? idx(px,py) : (py / PIXEL_SIZE) * gridWidth + px / PIXEL_SIZE];
     }
 
     [[nodiscard]] int getLakeIdAt(int x, int y) const {
-        if (!inBounds(x, y)) return -1;
+        if (singleMap || !inBounds(x, y)) return -1;
         return lakeIds[(y / PIXEL_SIZE) * gridWidth + x / PIXEL_SIZE];
     }
 
     [[nodiscard]] SDL_FPoint getRiverFlowAt(float x, float y) const {
         if (getWaterKindAt(x, y) != WaterKind::River) return {0, 0};
-        const int gx = static_cast<int>(x) / PIXEL_SIZE, gy = static_cast<int>(y) / PIXEL_SIZE;
-        const int next = downstream[gy * gridWidth + gx];
+        const int step=singleMap ? 1 : PIXEL_SIZE, width=MAP_WIDTH/step;
+        const int gx = static_cast<int>(x) / step, gy = static_cast<int>(y) / step;
+        const int next = downstream[gy * width + gx];
         float dx, dy;
-        if (next >= 0) { dx = static_cast<float>(next % gridWidth - gx); dy = static_cast<float>(next / gridWidth - gy); }
+        if (next >= 0) { dx = static_cast<float>(next % width - gx); dy = static_cast<float>(next / width - gy); }
         else { dx = gx == 0 ? -1.0f : gx == gridWidth - 1 ? 1.0f : 0.0f;
                dy = gy == 0 ? -1.0f : gy == gridHeight - 1 ? 1.0f : 0.0f; }
         const float length = std::hypot(dx, dy);
@@ -124,14 +138,20 @@ private:
     std::vector<WaterKind> waterKinds;
     std::vector<int> lakeIds;
     std::vector<int> downstream;
+    std::vector<StreamPixel> streams;
+    std::vector<int> springs;
+    std::vector<std::pair<int,Uint32>> sourceRocks;
     Player* player = nullptr;
     Selection selection;
     std::vector<uint32_t> pixels;
+    std::vector<Uint8> relief;
     bool dirty = true;
     std::uint32_t worldSeed;
     siv::PerlinNoise perlin;
 
     void projectVillage(const Selection& site);
+    void routeMountainStreams();
+    void feedHeadwaters(const std::vector<int>& order);
     void generatePixelArtTerrain(std::vector<double>& heights) {
         constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
         constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;
@@ -258,6 +278,7 @@ private:
             // Rivers have their own restrained blue-green tone, distinct from sea depth.
             fillBlock(cell % gridWidth * PIXEL_SIZE, cell / gridWidth * PIXEL_SIZE, 34, 110, 164, 255);
         }
+        feedHeadwaters(order);
     }
 
     void fillBlock(const int x0, const int y0, const int r, const int g, const int b, const int a) {

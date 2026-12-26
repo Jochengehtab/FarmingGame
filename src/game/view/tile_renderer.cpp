@@ -91,7 +91,7 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
 void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
     mirror={zoom,ox,oy,width,height};
     // The playable terrain masks the backdrop, including the near slopes.
-    mountains.render(renderer, model, extent, zoom, ox, oy, width, height, waterTime);
+    mountains.render(renderer, model, extent, zoom, ox, oy, width, height, windSeconds());
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
         GroundPatch direct;
         renderGround(direct, zoom, ox, oy, width, height);
@@ -655,10 +655,9 @@ void TileRenderer::drawWater(const WaterMesh& mesh, float zoom) {
     waterLight.apply(waterTextures,foamTexture);
     constexpr float patternWidth = WaterSurface::size * WaterSurface::worldPixelSize;
     const double tick = std::floor(waterTime * 10.0);
-    const auto offset = [](double pixels) {
-        return float(std::fmod(std::floor(pixels), WaterSurface::size)) * WaterSurface::worldPixelSize;
-    };
-    const SDL_FPoint drift{offset(tick*0.5), -offset(tick*0.2)};
+    const double travel=VillageWind::travel(std::floor(windSeconds()*10)/10);
+    const SDL_FPoint drift{float(std::round(travel*5))*WaterSurface::worldPixelSize,
+                           -float(std::round(travel*2))*WaterSurface::worldPixelSize};
     const auto uv = [&](int id, bool river, float age) {
         const auto& s = mesh.samples[id];
         const float dx = river ? s.velocity.x*age : drift.x;

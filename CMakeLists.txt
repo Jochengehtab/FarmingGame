@@ -153,6 +153,8 @@ add_library(FarmingGameScenes STATIC
         src/game/view/strategy_atlas.cpp
         src/game/view/tile_renderer.cpp
         src/game/view/village_light.cpp
+        src/game/view/world_light.cpp
+        src/game/view/world_renderer.cpp
         src/game/view/sunrise.cpp
         src/game/view/mountain_range.cpp
         src/game/view/water_surface.cpp
@@ -236,9 +238,13 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/command.png"
+        "${ASSETS_DIR}/village_site.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"
+        "${ASSETS_DIR}/map_light.png"
+        "${ASSETS_DIR}/map_mountains.png"
+        "${ASSETS_DIR}/map_springs.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/morgenhain_crest.png"
@@ -246,6 +252,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/sunrise.png"
         "${ASSETS_DIR}/sunrise_wind.png"
         "${ASSETS_DIR}/sunrise_fire.png"
+        "${ASSETS_DIR}/sunrise_clock.png"
         "${ASSETS_DIR}/village_actions.png"
         "${ASSETS_DIR}/tutorial_pointer.png"
         "${ASSETS_DIR}/village_builder_hut.png"

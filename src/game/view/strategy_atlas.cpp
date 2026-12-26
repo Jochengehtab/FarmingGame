@@ -533,9 +533,20 @@ static void drawHutSmoke(SDL_Renderer* renderer, SDL_Texture* smoke, int frame, 
     SDL_RenderGeometry(renderer,smoke,quad,4,indices,6);
 }
 
+// Only the solid layers of the machines cast shadows. These MCP cells
+// follow the same clip order and frame times as their full-colour sheets.
+template<size_t N>
+static int shadowCell(const RosterSprites::Sheet<N>& sheet,RosterSprites::Pose pose) {
+    int index=sheet.clips[pose.index].frame(pose.phase);
+    for (int i=0;i<pose.index;++i) index+=int(sheet.clips[i].ends.size());
+    return index;
+}
+
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
-                 SDL_Color tint, UnitMotion motion) const {
+                 SDL_Color tint, UnitMotion motion,SpriteSequence::Cell* body) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
+    if (body && (entity.kind<StrategyCampaign::Worker || entity.kind>StrategyCampaign::Dragonfly ||
+                 motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle)) return;
     if (entity.kind==StrategyCampaign::BuilderHut) {
         if (hutSmoke) {
             const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
@@ -559,12 +570,19 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         else if (motion.clip==UnitClip::Swim) pose={7,motion.phase};
         else if (motion.clip==UnitClip::SwimIdle) pose={7,0};
         static constexpr auto golemSheet=levelSheet(brummfels,1000);
-        golemArt.draw(renderer,golemSheet,pose,foot,pixelSize/2,
-                      motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE,tint,motion.level);
+        const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        if (body) {
+            if (auto* mask=golemShade.get(renderer,motion.level)) {
+                FigureAnimations::drawCell(renderer,mask,shadowCell(golemSheet,pose),20,94,67,
+                                           {45,67},foot,pixelSize/2,flip,tint,0,body);
+                return;
+            }
+        }
+        golemArt.draw(renderer,golemSheet,pose,foot,pixelSize/2,flip,tint,motion.level,body);
         return;
     }
     if (StrategyCampaign::extraFighter(entity.kind)) {
-        drawExtraFighter(renderer,entity,foot,pixelSize/2,tint,motion);
+        drawExtraFighter(renderer,entity,foot,pixelSize/2,tint,motion,body);
         return;
     }
     const int column = unitColumn(entity.kind, entity.enemy);
@@ -600,7 +618,8 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             // The knight returns to the first guard cel between gestures. Its
             // pivot matches the attacks even when the odd-width walk sheet flips.
             if (entity.kind==StrategyCampaign::Blade && pose.index<0) pose={direction.row*8,0};
-            if (gestures.drawIdle(renderer,column+1,direction,foot,pixelSize/2,pose,tint,motion.level)) {
+            if (gestures.drawIdle(renderer,column+1,direction,foot,pixelSize/2,pose,tint,motion.level,body)) {
+                if (body) return;
                 if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
                                                                          pose.phase,foot,gestureScale,direction.flip));
                 return;
@@ -609,7 +628,8 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         if (motion.clip==UnitClip::Attack) {
             const int variant=std::clamp(motion.attackVariant,0,corrupted?4:2);
             const float phase=campPhase(motion.phase,column,variant);
-            if (gestures.drawAttack(renderer,column+1,variant,direction,foot,pixelSize/2,phase,tint,motion.level)) {
+            if (gestures.drawAttack(renderer,column+1,variant,direction,foot,pixelSize/2,phase,tint,motion.level,body)) {
+                if (body) return;
                 if (entity.kind==StrategyCampaign::Archer)
                     drawArrows(renderer,motion,foot,gestureScale,variant);
                 if (corrupted) {
@@ -638,10 +658,10 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             frame = SpriteSequence::attackFrame(motion.phase);
         if (motion.clip == UnitClip::Spin && column >= 1 && column <= 3)
             direction = {SpriteSequence::directions, SDL_FLIP_NONE};
-        SDL_SetTextureColorMod(unitTexture, tint.r, tint.g, tint.b);
+        if (!body) SDL_SetTextureColorMod(unitTexture, tint.r, tint.g, tint.b);
         SpriteSequence::draw(renderer,unitTexture,SpriteSequence::camp(column,frame,direction.row),
-                             foot,pixelSize/2,direction.flip);
-        drawCracks(frame,foot);
+                             foot,pixelSize/2,direction.flip,0,body);
+        if (!body) drawCracks(frame,foot);
         return;
     }
     SDL_FRect source{};
@@ -692,6 +712,24 @@ static RosterSprites::Pose flightPose(bool bee, double elapsed, const UnitMotion
     return pose;
 }
 
+void Atlas::drawShadow(SDL_Renderer* renderer,const VillageLight& light,const StrategyCampaign::Entity& entity,
+                       SDL_FPoint ground,float zoom,const UnitMotion& motion,float lift) const {
+    if (motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle) return;
+    if (entity.kind==StrategyCampaign::Bee) {
+        drawBeeShadow(light,ground,zoom,entity.id,motion,lift);
+        return;
+    }
+    const auto figure=motion.look==TroopLook::Brummfels ? VillageLight::Brummfels :
+                      VillageLight::figureFor(entity.kind,entity.enemy);
+    if (zoom<.24f || light.sky.strength<=.02f) {
+        light.figureShadow(ground,zoom,figure,motion.heading.x<0,lift);
+        return;
+    }
+    SpriteSequence::Cell body;
+    draw(renderer,entity,{ground.x,ground.y-lift*zoom},2*zoom,{255,255,255,255},motion,&body);
+    light.cast(ground,zoom,figure,body,lift);
+}
+
 void Atlas::drawBeeShadow(const VillageLight& light, SDL_FPoint foot, float zoom, int id,
                           const UnitMotion& motion, float lift) const {
     SDL_FPoint center{foot.x,foot.y-30*zoom};
@@ -700,7 +738,7 @@ void Atlas::drawBeeShadow(const VillageLight& light, SDL_FPoint foot, float zoom
 }
 
 void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
-                              float scale, SDL_Color tint, const UnitMotion& motion) const {
+                              float scale, SDL_Color tint, const UnitMotion& motion,SpriteSequence::Cell* body) const {
     const auto kind=entity.kind;
     const double elapsed=idleClock+entity.id*0.17f;
     const bool attacking=motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin;
@@ -713,8 +751,15 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
         const auto& texture=(bee ? beeGestures : dragonflyGestures)[std::clamp(motion.level,1,3)-1];
         SDL_FPoint center{foot.x,foot.y-(bee?30:33)*scale};
         const auto pose=flightPose(bee,elapsed,motion,center,scale);
-        texture.draw(renderer,sheet,pose,center,scale,flip,tint,motion.level);
-        if (!attacking) return;
+        if (body && !bee) {
+            if (auto* mask=dragonflyShade.get(renderer,motion.level)) {
+                FigureAnimations::drawCell(renderer,mask,shadowCell(sheet,pose),20,78,59,
+                                           {48,36},center,scale,flip,tint,0,body);
+                return;
+            }
+        }
+        texture.draw(renderer,sheet,pose,center,scale,flip,tint,motion.level,body);
+        if (body || !attacking) return;
         const int variant=pose.index-5;
         if (variant>0) {
             const int shot=(bee?RosterSprites::beeShots:RosterSprites::dragonflyShots)+variant-1;
@@ -751,22 +796,22 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
     const bool rear=direction>=3;
     if (attacking && scoutAttack) {
         const int frame=(rear?6:0)+std::min(5,static_cast<int>(phase*6));
-        FigureAnimations::drawCell(renderer,scoutAttack,frame,6,48,40,{24,34},foot,scale*2,flip,tint);
+        FigureAnimations::drawCell(renderer,scoutAttack,frame,6,48,40,{24,34},foot,scale*2,flip,tint,0,body);
         return;
     }
     const bool swimming=motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle;
     if (swimming) {
         const int frame=motion.clip==UnitClip::Swim?static_cast<int>(motion.phase*8)%8:0;
-        FigureAnimations::drawCell(renderer,scout,16+frame,4,32,32,{16,28},foot,scale*2,flip,tint);
+        FigureAnimations::drawCell(renderer,scout,16+frame,4,32,32,{16,28},foot,scale*2,flip,tint,0,body);
     } else if (motion.clip==UnitClip::Walk) {
         const int frame=(rear?36:4)+static_cast<int>(motion.phase*8)%8;
-        FigureAnimations::drawCell(renderer,scout,frame,4,32,32,{16,30},foot,scale*2,flip,tint);
+        FigureAnimations::drawCell(renderer,scout,frame,4,32,32,{16,30},foot,scale*2,flip,tint,0,body);
     } else if (direction==2 && scoutSide) {
         FigureAnimations::drawCell(renderer,scoutSide,static_cast<int>(elapsed*5)%4,4,32,32,{16,30},
-                                   foot,scale*2,flip,tint);
+                                   foot,scale*2,flip,tint,0,body);
     } else {
         const int frame=(rear?32:0)+static_cast<int>(elapsed*5)%4;
-        FigureAnimations::drawCell(renderer,scout,frame,4,32,32,{16,30},foot,scale*2,flip,tint);
+        FigureAnimations::drawCell(renderer,scout,frame,4,32,32,{16,30},foot,scale*2,flip,tint,0,body);
     }
 }
 

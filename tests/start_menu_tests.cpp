@@ -7,6 +7,7 @@
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
 #include "game/model/world_model.h"
+#include "game/view/world_renderer.h"
 #include <sstream>
 #include "engine/input/camera_pan.h"
 #include <cstdio>
@@ -132,9 +133,9 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
 void checkMenuVisitors() {
     Screen screen(960,540);
     Sunrise landscape(screen.renderer,123);
-    const auto render=[&](double seconds) {
-        // Hold the camera and water still to isolate the moving sprites.
-        landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy);
+    const auto render=[&](double seconds,int minuteOfDay=0) {
+        // Hold the camera, clock and water still to isolate the moving sprites.
+        landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy,minuteOfDay);
         return screen.sample();
     };
     const auto region=[&](int left,int top,int w,int h) {
@@ -189,6 +190,19 @@ void checkMenuVisitors() {
     require(water==region(239,401,100,60),"The breeze leaves economy water undisturbed");
     render(13.8);
     require(clear==visitor(),"The visitor leaves the path clear without trails");
+
+    // Change the wall clock without advancing the menu animation.
+    const auto at=[&](int minute) {
+        render(13.8,minute);
+        return clock();
+    };
+    const auto midnight=at(0);
+    require(midnight==at(12*60),"Midnight and noon share a dial");
+    require(midnight!=at(23*60+59) && midnight==at(0),"The minute hand wraps at midnight");
+    require(midnight!=at(3*60),"The hour hand moves while the minute hand stays at twelve");
+    const auto halfPast=at(3*60+30);
+    require(halfPast==at(15*60+30) && halfPast!=at(15*60+31),"The clock follows local minutes on a 12-hour dial");
+    require(midnight==at(0),"Setting the clock back leaves no old hands");
 }
 
 void checkPanorama() {
@@ -419,6 +433,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     click(menu,209,127);
     require(!menu.loading(),"The ocean outside the playable diamond is not a second world");
+    click(menu,480,105);
+    require(!menu.loading(),"The mountain belt outside the northern tip is scenery");
     click(menu,410,270);
     finishVisit();
     const auto west=draw();
@@ -452,7 +468,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto pin=std::stoull(savedVillages.begin()->stem().string().substr(8));
     const Selection selected{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},created.front().seed};
     require(selected.regionId()==pin &&
-            original.starts_with("VILLAGE7 "+std::to_string(TileModel(selected).terrainSeed())+" "),
+            original.starts_with(std::string(SceneManager::villageFormat)+" "+std::to_string(TileModel(selected).terrainSeed())+" "),
             "The normal map and its isometric save both use the entered seed");
     click(menu,480,230);
     draw();
@@ -506,14 +522,15 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
-    const auto storySaves=villages(dir);
+    const auto storySaves=villages(dir/"worlds"/"story");
     require(storySaves.size()==1 && contents(*savedVillages.begin())==beforeStory,
             "Fixed story does not modify a custom solo world");
     const auto fixed=WorldModel(storySeed).selectionAt(MAP_WIDTH/2,MAP_HEIGHT/2);
-    require(*storySaves.begin()==sm.villagePath(fixed.regionId()) &&
-            contents(*storySaves.begin()).starts_with("VILLAGE7 "+std::to_string(fixed.regionId())+" "),
+    require(storySaves.begin()->filename()==sm.villagePath(fixed.regionId()).filename() &&
+            contents(*storySaves.begin()).starts_with(std::string(SceneManager::villageFormat)+" "+
+                                                       std::to_string(TileModel(fixed).terrainSeed())+" "),
             "Story uses the original seed even when another map was selected");
-    require(SoloWorld::list(dir).back().id==0,"Original shared saves stay accessible");
+    require(SoloWorld::list(dir).size()==2,"The story is not a custom singleplayer world");
     std::ifstream shared(*storySaves.begin());
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
@@ -525,31 +542,42 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         draw();
         click(menu,480,136.f+48*i);
         worlds.insert(draw());
-        require(std::filesystem::is_directory(dir/demos[i]),"Each test world owns its saves");
+        require(std::filesystem::is_directory(dir/"worlds"/demos[i]),"Each test world owns its saves");
         key(menu,SDL_SCANCODE_ESCAPE);
     }
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
 }
 
-void checkOldMap(Screen& screen,const std::filesystem::path& root) {
+void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     namespace fs=std::filesystem;
     SceneManager sm;
-    sm.worldName="Old landscape";
+    sm.worldName="Central village";
     sm.worldSeed=739;
     sm.chronicle=SceneManager::Hidden;
-    sm.villageDirectory=root/"old-map";
-    require(fs::create_directory(sm.villageDirectory),"Isolate the old village saves");
-    const WorldModel old(sm.worldSeed);
-    const auto first=old.selectionAt(120,72),latest=old.selectionAt(676,640);
-    for (auto site:{first,latest}) {
+    sm.villageDirectory=root/"solo-map";
+    require(fs::create_directory(sm.villageDirectory),"Isolate the village saves");
+    const Selection centre{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},sm.worldSeed};
+    const auto other=WorldModel(sm.worldSeed).selectionAt(120,72);
+    for (auto site:{centre,other}) {
         auto village=std::make_unique<TileScene>(screen.renderer,sm,site);
     }
-    const auto previous=sm.villagePath(first.regionId()),current=sm.villagePath(latest.regionId());
+    const auto previous=sm.villagePath(other.regionId()),current=sm.villagePath(centre.regionId());
+    const auto contents=[&] {
+        std::ifstream in(current);
+        return std::string(std::istreambuf_iterator<char>(in),{});
+    };
+    auto late=contents();
+    const auto clock=late.find("DAY1 360\n");
+    require(clock!=std::string::npos,"New village starts at noon");
+    late.replace(clock,8,"DAY1 525");
+    std::ofstream(current)<<late;
     const auto before=fs::file_time_type::clock::now()-std::chrono::hours(2);
-    fs::last_write_time(previous,before);
-    fs::last_write_time(current,before+std::chrono::hours(1));
+    fs::last_write_time(previous,before+std::chrono::hours(1));
+    fs::last_write_time(current,before);
     const auto untouched=fs::last_write_time(previous), lastWrite=fs::last_write_time(current);
+    sm.settings.quality=GameSettings::Economy;
     sm.setScene(makeWorldScene(screen.renderer,sm));
+    sm.update(15);
     SDL_Event e{};
     e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
     e.button.button=SDL_BUTTON_LEFT;
@@ -560,7 +588,7 @@ void checkOldMap(Screen& screen,const std::filesystem::path& root) {
     e.type=SDL_EVENT_MOUSE_BUTTON_UP;
     e.button.down=false;
     sm.handleEvent(e);
-    require(sm.loading(),"An old world still enters the isometric view");
+    require(sm.loading(),"A solo world enters the isometric view");
     const auto start=SDL_GetTicks();
     while (sm.loading() && SDL_GetTicks()-start<10000) {
         sm.update(.04);
@@ -568,18 +596,31 @@ void checkOldMap(Screen& screen,const std::filesystem::path& root) {
         screen.sample();
         SDL_Delay(1);
     }
-    require(!sm.loading() && sm.returnToPreviousAfterEvent(),"An old singleplayer world can return to its map");
+    require(!sm.loading() && sm.returnToPreviousAfterEvent(),"A solo world can return to its map");
+    DayCycle dusk;
+    dusk.advance(180);
+    require(std::abs(sm.villageNight()-dusk.light().night)<.001f,
+            "The map inherits the central village time and advances even with still water");
     e={};
     sm.handleEvent(e);
+    sm.update(90);
     sm.setScene(nullptr);
+    require(contents().find("DAY1 630\n")!=std::string::npos,"Time spent on the map persists with the parked village");
     require(fs::last_write_time(previous)==untouched && fs::last_write_time(current)>lastWrite,
-            "An old world reuses its last played village and preserves all other saves");
+            "A newer unrelated region never overrides the central village");
     int count=0;
     for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
-    require(count==2,"A map click in a legacy world cannot add a village");
+    require(count==2,"A map click in a solo world cannot add a village");
+
+    // A previous format in this slot must not be rewritten by the scene destructor.
+    auto obsolete=contents();
+    obsolete.replace(0,SceneManager::villageFormat.size(),"VILLAGE7");
+    std::ofstream(current)<<obsolete;
+    { TileScene ignored(screen.renderer,sm,centre); }
+    require(contents()==obsolete,"An incompatible village stays untouched");
 }
 
-void checkProjection() {
+void checkProjection(Screen& screen) {
     for (const SDL_FPoint tile : {SDL_FPoint{0,0},{0,TILE_SIZE-1.f},{TILE_SIZE-1.f,0},
                                   {TILE_SIZE-1.f,TILE_SIZE-1.f},{731.25f,71.625f}}) {
         const auto point=WorldModel::mapPoint(tile);
@@ -592,7 +633,8 @@ void checkProjection() {
     TileModel terrain(site);
     std::array<std::set<std::uint32_t>,8> colors;
     int samples=0;
-    for (int y=0;y<MAP_HEIGHT;y+=13) for (int x=0;x<MAP_WIDTH;x+=17) {
+    // Sample the inset diamond more densely to retain coverage at the edges.
+    for (int y=0;y<MAP_HEIGHT;y+=11) for (int x=0;x<MAP_WIDTH;x+=13) {
         const auto tile=WorldModel::tileAt({x+.5f,y+.5f});
         if (!tile) continue;
         const auto biome=terrain.getBiome(int(tile->x+.5f),int(tile->y+.5f));
@@ -604,6 +646,45 @@ void checkProjection() {
         ++samples;
     }
     require(samples>4000 && map.home,"The whole terrain and a real home marker are available");
+
+    // At half zoom the output pixels correspond exactly to the map relief.
+    require(screen.image->w==MAP_WIDTH/2 && screen.image->h==MAP_HEIGHT/2 &&
+            map.getRelief().size()==size_t(screen.image->w*screen.image->h),"Map lighting test covers the full relief");
+    WorldRenderer view(screen.renderer,map);
+    const auto slopes=[&](const DayCycle& clock) {
+        view.light.sky=clock.light();
+        view.render(.5f,0,0);
+        SDL_RenderPresent(screen.renderer);
+        std::vector<int> green;
+        std::array<int,4> sides{};
+        for (int y=0;y<screen.image->h;++y) for (int x=0;x<screen.image->w;++x) {
+            const int i=y*screen.image->w+x;
+            const auto h=map.getRelief()[i];
+            if (h<80 || WorldModel::tileAt({2*x+1.f,2*y+1.f})) continue;
+            require(map.getWaterKindAt(2*x+1.f,2*y+1.f)==WorldModel::WaterKind::None,
+                    "Offshore waves cannot cover the map mountains");
+            const auto* row=static_cast<Uint8*>(screen.image->pixels)+y*screen.image->pitch;
+            ++sides[(x>=screen.image->w/2)+2*(y>=screen.image->h/2)];
+            green.push_back(row[4*x+1]);
+        }
+        for (int count:sides) require(count>250,"Mountains enclose all four sides of the playable area");
+        return green;
+    };
+    DayCycle clock;
+    clock.advance(19*30);
+    const auto morning=slopes(clock);
+    clock.advance(10*30);
+    const auto evening=slopes(clock);
+    clock.advance(7*30);
+    const auto night=slopes(clock);
+    int east=0,west=0,dim=0;
+    for (size_t i=0;i<morning.size();++i) {
+        east+=morning[i]>evening[i]+15;
+        west+=evening[i]>morning[i]+15;
+        dim+=night[i]<morning[i] && night[i]<evening[i];
+    }
+    require(morning.size()>1000 && east>200 && west>200 && dim>morning.size()/2,
+            "The peaks outside the playable tiles catch opposite light at dawn and dusk and dim at night");
 }
 
 void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
@@ -617,8 +698,14 @@ void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
         const auto world=SoloWorld::create(dir,"Aue "+std::to_string(i),i);
         require(world && world->seed==i,"Create independent worlds including seed zero");
     }
-    std::ofstream(dir/"worlds"/"4"/"world.txt")<<"WORLD1 -2\nInvalid\n";
-    require(SoloWorld::list(dir).size()==5,"An invalid world file leaves the other worlds accessible");
+    const auto old=dir/"worlds"/"4"/"world.txt";
+    std::ofstream(old)<<"WORLD2 -2\nInvalid\n";
+    require(SoloWorld::list(dir).size()==5,"An invalid seed does not hide other worlds");
+    std::ofstream(old)<<"WORLD1 12\nFormer world\n";
+    std::ofstream(dir/"village-0.sav")<<"VILLAGE7 0 0 0\n";
+    std::filesystem::create_directories(dir/"story");
+    std::ofstream(dir/"story"/"village-0.sav")<<"VILLAGE7 0 0 0\n";
+    require(SoloWorld::list(dir).size()==5,"Old metadata, root villages and separate story saves are not listed");
     SceneManager sm;
     sm.villageDirectory=dir;
     StartMenu menu(screen.renderer,sm);
@@ -639,6 +726,14 @@ void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.handlesEscape() && SoloWorld::list(dir).size()==5,"Cancelling a random world writes nothing");
+    const auto occupied=dir/"worlds"/"7";
+    std::filesystem::create_directory(occupied);
+    std::ofstream(occupied/"world.txt")<<"WORLD1 12\nFormer world\n";
+    const auto fresh=SoloWorld::create(dir,"New world",12);
+    std::string header;
+    std::ifstream saved(occupied/"world.txt");
+    require(fresh && fresh->id==8 && std::getline(saved,header) && header=="WORLD1 12",
+            "A new world never overwrites an incompatible slot");
 }
 
 void checkReadingFont(Screen& screen) {
@@ -959,24 +1054,17 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
             "The ending preserves buildings, villagers, combat and time");
     village.reset();
 
-    // An old independent story checkpoint may be adopted explicitly.
-    const auto legacy=dir/"story";
-    std::filesystem::create_directories(legacy);
-    const auto older=legacy/path.filename();
-    std::ofstream(older)<<paused.substr(0,paused.find("PULSE1"));
-    std::ofstream(legacy/"pulse.txt")<<"PULSE1 13 0 0\n";
-    require(sm.villagePath(0)==path,"A legacy field never shadows an existing singleplayer village");
+    const auto old=dir/"story";
+    std::filesystem::create_directories(old);
+    std::ofstream(old/path.filename())<<paused;
+    std::ofstream(old/"pulse.txt")<<"PULSE1 13 0 0\n";
     sm.chronicle=SceneManager::Following;
     std::filesystem::remove(path);
-    require(sm.villagePath(0)==older,"An old free-world village is still reachable");
+    require(sm.villagePath(0)==path,"A separate story directory is never used as a fallback");
     visit();
-    advance();
-    advance();
+    reach();
     village.reset();
-    std::ifstream imported(older);
-    const std::string contents(std::istreambuf_iterator<char>(imported),{});
-    require(contents.find("PULSE1 13 0 0")!=std::string::npos,"The legacy chapter can continue in the existing village");
-    require(!std::filesystem::exists(path),"Continuing a legacy village does not create a second village");
+    require(state(T::Wake).memories==0,"A fresh village ignores outside story checkpoints");
     // Leaving the line blank has its own saved response and still needs the manual brake.
     T blank{T::Consent,T::complete,T::generator};
     blank.choose(1);
@@ -986,11 +1074,6 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(safe.read(save) && safe.step==T::Blank,"Resume the forged signature after declining to write");
     safe.choose(0);
     require(safe.step==T::Wheel && safe.memories==T::complete,"Silence also leads to the brake with all memories");
-    for (const auto& [id,original]:{std::pair{16,T::Door},{17,T::Record},{18,T::Wheel},
-                                   {24,T::Choice},{25,T::Beacon},{26,T::Silence}}) {
-        std::istringstream old("PULSE1 "+std::to_string(id)+" 4 15");
-        require(safe.read(old) && safe.step==original,"Old checkpoints keep their meanings");
-    }
     safe={};
     for (const auto& data:{"PULSE1 99 0 0","PULSE1 0 2 0","PULSE1 0 0 17","BAD 0 0 0"}) {
         std::istringstream input(data);
@@ -1142,8 +1225,8 @@ int main() {
         checkMenuVisitors();
         checkMenu(screen,dir);
         checkWorldPages(screen,dir);
-        checkProjection();
-        checkOldMap(screen,dir);
+        checkProjection(screen);
+        checkSoloMap(screen,dir);
         checkReadingFont(screen);
         checkStory(screen,dir);
         checkLan();

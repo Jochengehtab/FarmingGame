@@ -11,6 +11,7 @@ public:
     const bool added;
     bool singleMap=false;
     std::optional<SDL_FPoint> target;
+    std::optional<DayCycle> arrival;
     bool showMap() const { return elapsed<fadeIn; }
     void drawCached(const std::function<void()>& paint);
     std::unique_ptr<TileScene> update(SceneManager& scenes,double dt);

@@ -266,11 +266,13 @@ public:
     }
 
     void render(SDL_Renderer* renderer, float x, float y, float scale,
-                float timeOffset = 0, float walkOffset = 0, int level = 1, bool groundShadow = true) const {
+                float timeOffset = 0, float walkOffset = 0, int level = 1, bool groundShadow = true,
+                SpriteSequence::Cell* body = nullptr) const {
         if (scale <= 0.0f) return;
         const float height = getJumpHeight();
         SDL_FPoint foot{x + 16.0f * scale, y + 29.0f * scale};
-        if (groundShadow && !swimming && waterTransition == WaterTransition::None)
+        if (body && (swimming || waterTransition!=WaterTransition::None)) return;
+        if (!body && groundShadow && !swimming && waterTransition == WaterTransition::None)
             renderShadow(renderer, foot.x, foot.y, scale * heroScale, height);
         foot.y -= height * scale * 0.5f;
         auto facing = direction;
@@ -293,7 +295,7 @@ public:
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
             const float progress=1.0f-(attackRemaining-timeOffset)/attackLength;
-            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,scale/2,progress,white,level)) return;
+            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,scale/2,progress,white,level,body)) return;
             frame = SpriteSequence::attackFrame(progress);
         } else {
             if (pose >= 16) {
@@ -315,10 +317,10 @@ public:
         }
         if (pose<4 && attackRemaining<=timeOffset) {
             const auto gesture=gestures.idlePose(0,facing,idleGestureTime+timeOffset);
-            if (gestures.drawIdle(renderer,0,facing,foot,scale/2,gesture,white,level)) return;
+            if (gestures.drawIdle(renderer,0,facing,foot,scale/2,gesture,white,level,body)) return;
         }
         if (auto* atlas=landSheets.get(renderer,level))
-            SpriteSequence::draw(renderer, atlas, SpriteSequence::flower(frame,facing.row), foot, scale/2, facing.flip, crop);
+            SpriteSequence::draw(renderer, atlas, SpriteSequence::flower(frame,facing.row), foot, scale/2, facing.flip, crop, body);
     }
 
 private:

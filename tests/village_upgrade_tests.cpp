@@ -53,13 +53,9 @@ void checkVillageUpgrades() {
         saved<<"7 1 1 1 1 1 1 1\n5 2 3 4 5 6\n6 1 1 1 1 1 1\n10 1 1 2 2 3 3 4 4 5 5\n";
         prior.supplies.economy().writeHome(saved);
         const std::array<IsoBases::Placement,1> added{{{C::Tower,{},false}}};
-        check(prior.levels.read(saved,{},added,true) && prior.levels.level({U::Village,1})==3 &&
-              prior.levels.name({U::Village,4})=="ERZLAGER" && prior.levels.level({U::Village,4})==1 &&
-              prior.levels.level({U::Village,5})==6 && prior.battle.friendlyTowerLevel(1)==6,
-              "Old saves insert the depot without transferring barracks or additional tower levels");
-        for (const auto& foe : prior.battle.fighters())
-            if (foe.isBuilding())
-                check(foe.level==(foe.kind==C::Depot?1:2+int(foe.kind)),"Rival depots start at one in old saves");
+        const auto initial=prior.save();
+        check(!prior.levels.read(saved,{},added) && prior.save()==initial,
+              "Reject old upgrade rows without depots before applying any levels");
     }
     {
         Village town;

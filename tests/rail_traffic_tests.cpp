@@ -255,14 +255,9 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     works.update(4,villages);
     requireRail(works.trackProgress(4)==1 && works.deliveryProgress(4)==0,"Wait until the trunk is ready");
     requireRail(works.orePerSecond(0)==2.5,"An unfinished trunk keeps its branches out of the rate");
-    const auto laid=works.trackProgress(3);
-    works.realign(3,480);
-    requireRail(works.trackProgress(3)==laid,"Keep construction progress when migrating an old route");
-    works.update(2,villages);
+    works.update(2.1f,villages);
     requireRail(works.deliveryProgress(4)>0,"Dispatch when the trunk reaches the depot");
     const auto trip=works.deliveryProgress(4);
-    works.realign(4,384);
-    requireRail(works.deliveryProgress(4)==trip,"Keep the delivery phase when rerouting");
     works.destroyMine(0,1);
     works.update(1,villages);
     requireRail(!works.running(3) && works.running(4) && works.deliveryProgress(4)>trip,

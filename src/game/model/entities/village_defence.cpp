@@ -261,23 +261,17 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
 void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const {
     if (!stronghold.isBuilding()) return;
     const auto p=hero.getFootPosition();
-    const bool towerDamage=std::any_of(friendlyTowers.begin(),friendlyTowers.end(),[](const Fighter& t){
-        return t.health<t.maxHealth();
-    });
-    out<<(towerDamage ? "DEFENCE2 " : "DEFENCE1 ")<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
+    out<<"DEFENCE2 "<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
        <<playerHealth<<' '<<knockedOut<<' '<<p.x<<' '<<p.y<<'\n';
-    if (towerDamage) {
-        out<<friendlyTowers.size();
-        for (const auto& t:friendlyTowers) out<<' '<<t.health;
-        out<<'\n';
-    }
+    out<<friendlyTowers.size();
+    for (const auto& t:friendlyTowers) out<<' '<<t.health;
+    out<<'\n';
     for (const auto& w:walls) out<<w.health<<' '<<w.cooldown<<'\n';
     for (const auto& a:allies) out<<a.health<<' '<<a.position.x<<' '<<a.position.y<<'\n';
     for (const auto& f:enemies) out<<f.health<<' '<<f.position.x<<' '<<f.position.y<<' '<<f.raiding<<'\n';
 }
 
-bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies,bool legacy) {
-    if (in.eof() || (in>>std::ws).eof()) return true; // saves predating raids
+bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies) {
     std::string tag;
     int end;
     SDL_FPoint point;
@@ -288,35 +282,25 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
     auto saved=*this;
     auto units=std::vector<Defender>(allies.begin(),allies.end());
     if (!(in>>tag>>saved.wave>>saved.waveClock>>saved.stronghold.health>>end
-            >>saved.playerHealth>>saved.knockedOut>>point.x>>point.y) || (tag!="DEFENCE1" && tag!="DEFENCE2") ||
+            >>saved.playerHealth>>saved.knockedOut>>point.x>>point.y) || tag!="DEFENCE2" ||
         saved.wave<0 || saved.wave>100000000 || !(saved.waveClock>=0 && saved.waveClock<=150) ||
         saved.stronghold.health<0 || saved.stronghold.health>stronghold.maxHealth() ||
         end<0 || end>3 || (end==0)!=(saved.stronghold.health>0) ||
         saved.playerHealth<0 || saved.playerHealth>playerHealthLimit() || !valid(point) ||
         !(saved.knockedOut>=0 && saved.knockedOut<=25) || (saved.playerHealth==0)!=(saved.knockedOut>0)) return false;
     saved.outcome=static_cast<Ending>(end);
-    if (tag=="DEFENCE2") {
-        std::size_t count;
-        if (!(in>>count) || count!=saved.friendlyTowers.size()) return false;
-        for (auto& tower:saved.friendlyTowers)
-            if (!(in>>tower.health) || tower.health<0 || tower.health>tower.maxHealth()) return false;
-    }
+    std::size_t count;
+    if (!(in>>count) || count!=saved.friendlyTowers.size()) return false;
+    for (auto& tower:saved.friendlyTowers)
+        if (!(in>>tower.health) || tower.health<0 || tower.health>tower.maxHealth()) return false;
     for (auto& w:saved.walls)
         if (!(in>>w.health>>w.cooldown) || w.health<0 || w.health>w.maxHealth() ||
             !(w.cooldown>=0 && w.cooldown<=60)) return false;
     for (auto& a:units)
         if (!(in>>a.health>>a.position.x>>a.position.y) || a.health<0 || a.health>a.maxHealth || !valid(a.position)) return false;
     for (auto& f:saved.enemies) {
-        if (legacy && f.kind==StrategyCampaign::Depot) continue;
         if (!(in>>f.health>>f.position.x>>f.position.y>>f.raiding) || f.health<0 ||
             f.health>f.maxHealth() || !valid(f.position)) return false;
-        if (legacy && f.kind==StrategyCampaign::Workshop) {
-            // The old barracks occupied what is now the rail depot.
-            if (std::none_of(saved.enemies.begin(),saved.enemies.end(),[&](const auto& other) {
-                return other.kind==StrategyCampaign::Depot && other.base==f.base && distance(f.position,other.home)<=.01f;
-            })) return false;
-            f.position=f.home;
-        }
         if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
     }
     *this=std::move(saved);

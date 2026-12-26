@@ -19,7 +19,7 @@ struct Selection {
     int y = 0;
     Color selectionColor = {0, 0, 0, 0};
 
-    std::uint32_t worldSeed=storySeed;
+    std::uint32_t worldSeed=0;
 
     // Save names encode a reversible map pin, independently of the terrain generator.
     std::uint64_t regionId() const {

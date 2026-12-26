@@ -13,6 +13,7 @@
 
 class Player;
 class TileModel;
+class VillageLight;
 namespace StrategySprites { class Atlas; }
 
 class SkeletonEncounter {
@@ -120,7 +121,7 @@ public:
     Ending ending() const { return outcome; }
     float downTime() const { return knockedOut; }
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
-    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies,bool legacy=false);
+    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
     void revive(std::size_t fighterIndex);
     void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
     void setFighterLevel(std::size_t index, int next);
@@ -169,7 +170,7 @@ public:
     void update(double dt, Player& player, TileModel& terrain, std::span<Defender> allies = {});
 
     void renderEnemy(const Fighter& enemy, SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
-                     float zoom, float ox, float oy, bool marked = false) const;
+                     float zoom, float ox, float oy, bool marked = false,const VillageLight* shadows=nullptr) const;
 
     void renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                            float zoom, float ox, float oy) const;

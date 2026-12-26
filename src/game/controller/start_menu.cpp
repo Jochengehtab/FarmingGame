@@ -114,10 +114,8 @@ std::vector<StartMenu::Item> StartMenu::items() const {
             entries.back().world=i;
             add(CopySeed,y,std::to_string(worlds[i].seed),57,80,28);
             entries.back().world=i;
-            if (worlds[i].id) {
-                add(EditWorld,y,"",115,28,28);
-                entries.back().world=i;
-            }
+            add(EditWorld,y,"",115,28,28);
+            entries.back().world=i;
         }
         if (firstWorld) add(Previous,188,"<",-69,46,19);
         if (firstWorld+pageSize<int(worlds.size())) add(Next,188,">",69,46,19);
@@ -174,10 +172,10 @@ void StartMenu::activate(Action action,int step) {
     case Solo: case OpenWorld: case NewWorld: case EditWorld: case CopySeed:
     case Next: case Previous: case WorldName: case Seed: case Roll: case Paste: case Confirm:
         return worldAction(action);
-    case Story: start("",storySeed,SceneManager::Following); break;
-    case Demo1: start("demo-mira",86231); break;
-    case Demo2: start("demo-finn",45325); break;
-    case Demo3: start("demo-noa",91912); break;
+    case Story: start("worlds/story",storySeed,SceneManager::Following); break;
+    case Demo1: start("worlds/demo-mira",86231); break;
+    case Demo2: start("worlds/demo-finn",45325); break;
+    case Demo3: start("worlds/demo-noa",91912); break;
     case Multi: change(Multiplayer); break;
     case Options: change(Settings); break;
     case Reset: settings={}; i18n::select(settings.language); binding=-1; break;
@@ -200,7 +198,7 @@ void StartMenu::activate(Action action,int step) {
         break;
     case Accept:
         lan->approve();
-        start("coop",owner.worldSeed);
+        start("worlds/coop",owner.worldSeed);
         break;
     case Graphics: settings.quality=GameSettings::Quality((settings.quality+3+step)%3); break;
     case Rate: {
@@ -478,12 +476,8 @@ void StartMenu::render(double fps) {
                 if (int(worlds.size())>pageSize)
                     label(std::to_string(firstWorld/pageSize+1)+" / "+
                           std::to_string((worlds.size()+pageSize-1)/pageSize),0,188,1,ivory);
-                if (status.empty()) {
-                    if (const auto& entry=entries[focus]; entry.action==EditWorld)
-                        label(i18n::tr("UMBENENNEN"),0,208,1,gold);
-                    else if (entry.world>=0 && !worlds[entry.world].id)
-                        label(i18n::tr("URSPRUENGLICHE WELT MIT STORY"),0,208,1,gold);
-                }
+                if (status.empty() && entries[focus].action==EditWorld)
+                    label(i18n::tr("UMBENENNEN"),0,208,1,gold);
             }
         } else if (page==WorldForm) {
             label(editing<0 ? i18n::tr("NEUE WELT") : i18n::tr("UMBENENNEN"),0,25,2,gold);

@@ -21,8 +21,7 @@ public:
     int cel() const { return std::clamp(int(8*phase),0,7); }
     std::optional<SDL_FPoint> lampTarget(const VillageUpgrades& village,TileModel& terrain) const;
     void write(std::ostream& out) const;
-    bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain,
-              bool legacy=false, int version=3);
+    bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain);
 
     SDL_FPoint home, position;
     bool red, left;

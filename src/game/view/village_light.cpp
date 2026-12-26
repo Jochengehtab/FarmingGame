@@ -39,8 +39,12 @@ VillageLight::Figure VillageLight::figureFor(StrategyCampaign::Kind kind,bool en
     }
 }
 
+void VillageLight::cast(SDL_FPoint foot,float zoom,Figure figure,const SpriteSequence::Cell& body,float lift) const {
+    if (body.texture) figureShadow(foot,zoom,figure,body.flip==SDL_FLIP_HORIZONTAL,lift,{},1,&body);
+}
+
 void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool left,float lift,
-                                RosterSprites::Pose pose,int level) const {
+                                RosterSprites::Pose pose,int level,const SpriteSequence::Cell* body) const {
     if (!figures || zoom<=0) return;
     // Width, height and distance of the lower edge above the ground.
     struct Size { float width,height,clearance=0; };
@@ -53,7 +57,7 @@ void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool le
     const bool project=zoom>=.24f && sky.strength>.02f;
     SDL_Texture* mask=figures.get();
     SDL_FRect uv{(figure%4)*.25f,(figure/4)*.25f,.25f,.25f};
-    if (figure==Bee && pose.index>=0 && pose.index<int(RosterSprites::bee.clips.size())) {
+    if (!body && figure==Bee && pose.index>=0 && pose.index<int(RosterSprites::bee.clips.size())) {
         const auto frame=RosterSprites::bee.clips[pose.index].frame(pose.phase);
         const auto& cel=BeeShadows::frames[std::clamp(level,1,3)-1][BeeShadows::offsets[pose.index]+frame];
         foot.x+=(left ? -cel.x : cel.x)*zoom;
@@ -96,7 +100,16 @@ void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool le
     int count=3;
     // At overview scale a small oval reads more clearly than a one-pixel pose.
     if (project) {
-        if (mask==beeShadows.get()) {
+        if (body) {
+            // The cell includes transparent margins. Fold its actual baseline
+            // onto the ground so jumps, bent knees and asymmetric grips keep
+            // their position when the atlas is flipped.
+            mask=body->texture;
+            const auto src=body->source,dst=body->target;
+            uv={src.x/mask->w,src.y/mask->h,src.w/mask->w,src.h/mask->h};
+            projection(quads+12,uv,{dst.x+dst.w*.5f,ground.y},dst.w,dst.h,sky,
+                       flying?.39f:.41f,ground.y-dst.y-dst.h);
+        } else if (mask==beeShadows.get()) {
             // The 56x48 wing cell has 18 pixels below the thorax, 30 above.
             projection(quads+12,uv,ground,56*zoom,48*zoom,sky,.39f,std::max(0.f,12+lift)*zoom);
         } else projection(quads+12,uv,ground,width*zoom,height*zoom,sky,flying?.39f:.41f,h*zoom);
@@ -171,9 +184,8 @@ void VillageLight::headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPo
     glow({40,top+36,24,24},origin,22,22,1);
 }
 
-void VillageLight::finish() {
-    // Relight the completed world, including water, the distant peaks and
-    // combat effects. UI elements and the tactical map have their own colours.
+// Use the same ambient light for terrain and water on both sides of the map transition.
+void VillageLight::grade(SDL_Renderer* renderer,const Daylight& sky) {
     const float warm=sky.warmth, night=sky.night;
     if (warm>0 || night>0) {
         SDL_BlendMode blend;
@@ -192,6 +204,11 @@ void VillageLight::finish() {
         SDL_SetRenderDrawColor(renderer,color.r,color.g,color.b,color.a);
         SDL_SetRenderDrawBlendMode(renderer,blend);
     }
+}
+
+void VillageLight::finish() {
+    grade(renderer,sky);
+    const float night=sky.night;
     if (lights.empty()) return;
     SDL_SetTextureBlendMode(texture.get(),SDL_BLENDMODE_ADD);
     const auto glow=[&](const Glow& lamp,SDL_FRect src,float scale,float power) {

@@ -8,6 +8,7 @@
 #include "game/view/tile_renderer.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
+#include "game/view/village_levels_art.h"
 
 uint32_t g_tilesRendered = 0;
 
@@ -69,6 +70,94 @@ static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Sur
     for (float zoom : {0.1f, 0.173f, 0.45f, 0.87f, 1.3f, 12.5f}) {
         snapshot(zoom, -2484.75f * zoom, -1941.4f * zoom);
         snapshot(zoom, 1831.6f, 1237.9f);
+    }
+}
+
+static void checkWind(SDL_Renderer* renderer,SDL_Surface* surface) {
+    using VillageWind::travel;
+    for (int tick=0;tick<375;++tick) {
+        const double t=(tick+.5)*VillageWind::tick;
+        const double velocity=(travel(t+.001)-travel(t-.001))/.002;
+        const bool west=VillageLevelsArt::flagFrame(t)>=12;
+        check(west ? velocity<0 : velocity>0,"Wave travel follows the flag on both sides of each turn");
+        check(std::abs(travel(t+DayCycle::period)-travel(t))<1e-8,"Wind repeats across saved days");
+    }
+    for (int start:VillageWind::turns) {
+        const double turn=(start+VillageWind::folds/2)*VillageWind::tick;
+        check(std::abs(travel(turn+.05)-travel(turn))<.003 &&
+              std::abs(travel(turn-.05)-travel(turn))<.003,"Waves slow down as the flag folds around its mast");
+    }
+    check(std::abs(travel(59.999)-travel(60.001))<.003,"No wave jump when a wind cycle wraps");
+
+    WorldModel world;
+    WorldRenderer map(renderer,world);
+    // Keep the sun fixed. Compare each brightness change with its left and
+    // right neighbours, separately for the ocean inside and outside the map.
+    for (bool offshore:{false,true}) for (bool west:{false,true}) {
+        const auto snapshot=[&](double time) {
+            map.light.sky.windSeconds=time;
+            map.update(.11);
+            map.render(.5f,offshore?1200.f:0.f,0);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const double start=west ? 14. : 3.;
+        const auto a=snapshot(start),b=snapshot(start+.8);
+        const auto blue=[](uint32_t p) { return int(reinterpret_cast<Uint8*>(&p)[2]); };
+        long long motion=0;
+        for (int y=0;y<surface->h;y+=2) for (int x=4;x<surface->w-4;x+=2) {
+            if (!offshore && world.getWaterKindAt(float(x*2),float(y*2))!=WorldModel::WaterKind::Sea) continue;
+            const int i=y*surface->w+x;
+            motion+=(blue(a[i-2])-blue(a[i+2]))*(blue(b[i])-blue(a[i]));
+        }
+        check(west ? motion<0 : motion>0,"Open sea crests and light move downwind on both sides of the map edge");
+    }
+
+    // Sample one lake phase on either side of the first turn. Its ripples
+    // should travel back through the same positions, even at half update rate.
+    const auto lakes=[&](double time) {
+        map.light.sky.windSeconds=time;
+        map.update(.21);
+        map.render(.5f,0,0);
+        SDL_RenderPresent(renderer);
+        const auto image=copyFrame(surface);
+        std::vector<uint32_t> result;
+        for (int y=0;y<surface->h;y+=2) for (int x=0;x<surface->w;x+=2)
+            if (world.getLakeIdAt(2*x,2*y)>=0) result.push_back(image[y*surface->w+x]);
+        return result;
+    };
+    const auto initial=lakes(4);
+    check(initial!=lakes(7),"Lake highlights move with the breeze");
+    double begin=10,end=20;
+    for (int i=0;i<32;++i) {
+        const double t=(begin+end)/2;
+        if (travel(t)>travel(4)) begin=t;
+        else end=t;
+    }
+    check(initial==lakes(end),"Reversing wind returns lake reflections to their original phase");
+
+    TileModel sea(Selection{},+[](int,int){return Biome::DEEP_WATER;});
+    TileRenderer village(renderer,sea);
+    const auto sample=[&](double time) {
+        village.light.sky.windSeconds=time;
+        village.update(.11);
+        village.render(1.5f,480,-900,960,540);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    for (bool west:{false,true}) {
+        const double start=west ? 14. : 3.;
+        const auto a=sample(start),b=sample(start+1);
+        // A water texel covers three output pixels at this zoom.
+        const int dx=3*int(std::round(travel(start+1)*5)-std::round(travel(start)*5));
+        const int dy=-3*int(std::round(travel(start+1)*2)-std::round(travel(start)*2));
+        int withWind=0,againstWind=0;
+        for (int y=30;y<surface->h-30;y+=3) for (int x=30;x<surface->w-30;x+=3) {
+            const int i=y*surface->w+x,offset=dy*surface->w+dx;
+            withWind+=a[i]==b[i+offset];
+            againstWind+=a[i]==b[i-offset];
+        }
+        check(withWind>againstWind,"Isometric sea and reflections turn with the flag");
     }
 }
 
@@ -383,11 +472,11 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
 
     // At this bend the side projection used to stretch a single ledge across
     // as many as 42 world pixels. Measure the warm rock against the green bank.
-    TileModel bend(Selection{true,732,480,{8,18,44,255}});
+    TileModel bend(Selection{true,732,480,{8,18,44,255},storySeed});
     TileRenderer cliffs(renderer, bend);
-    const auto face = TerrainArt::groundVertex(bend,TILE_SIZE,{588,571});
+    const auto face = TerrainArt::groundVertex(bend,TILE_SIZE,{252,200});
     check(face.side > .9f && face.rock > .75f, "The fixture samples an exposed side wall");
-    auto corner = TileModel::tileToWorld(587.5f,570.5f);
+    auto corner = TileModel::tileToWorld(251.5f,199.5f);
     corner.y -= face.height;
     for (const int zoom : {1,2}) {
         render(cliffs, corner, static_cast<float>(zoom));
@@ -532,6 +621,82 @@ static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(g_tilesRendered > 0, "Panning beyond the cached margin renders the new terrain");
 }
 
+static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
+    using Kind=WorldModel::WaterKind;
+    for (unsigned seed:{315u,739u,0xffffffffu}) {
+        const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},seed};
+        WorldModel map(seed,site);
+        const auto kind=[&](int i) { return map.getWaterKindAt(float(i%MAP_WIDTH),float(i/MAP_WIDTH)); };
+        const auto height=[&](int i) { return map.getRelief()[(i/MAP_WIDTH/2)*(MAP_WIDTH/2)+(i%MAP_WIDTH)/2]; };
+        const auto next=[&](int i) {
+            const auto v=map.getRiverFlowAt(float(i%MAP_WIDTH),float(i/MAP_WIDTH));
+            check(std::abs(std::hypot(v.x,v.y)-1)<.0001f,"Every stream pixel has a direction");
+            return i+int(std::round(v.x))+MAP_WIDTH*int(std::round(v.y));
+        };
+        check(!map.getSprings().empty(),"Projected map contains mountain springs");
+        std::vector<int> distance(MAP_WIDTH*MAP_HEIGHT);
+        for (auto [i,d]:map.getStreams()) {
+            check(kind(i)==Kind::River && !distance[i],"A confluence shares one downstream current");
+            distance[i]=d;
+        }
+        size_t visited=0;
+        for (int spring:map.getSprings()) {
+            check(height(spring)>=56 && !WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f}),
+                  "Headwater flows from high rock outside the playable tiles");
+            for (int other:map.getSprings()) if (other!=spring)
+                check(std::abs(spring%MAP_WIDTH-other%MAP_WIDTH)>=9 || std::abs(spring/MAP_WIDTH-other/MAP_WIDTH)>=9,
+                      "Spring sprites do not overlap");
+            int i=spring;
+            while (kind(i)==Kind::River && distance[i]>0) {
+                const int n=next(i);
+                check(height(i)>=height(n),"The channel bed never climbs towards its mouth");
+                check(distance[i]>std::abs(distance[n]),"Every step reduces the remaining distance around a bend");
+                distance[i]=-distance[i];
+                ++visited;
+                i=n;
+            }
+            check(distance[i]<0 || (kind(i)==Kind::Lake && height(i)==0),
+                  "Every source reaches another stream or an inland basin without a gap");
+        }
+        check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
+        if (seed!=315) continue;
+
+        WorldRenderer view(renderer,map);
+        const auto sample=[&](int x,int y) {
+            view.render(1,-float(x),-float(y));
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const int ox=(MAP_WIDTH-surface->w)/2,oy=(MAP_HEIGHT-surface->h)/2;
+        const auto before=sample(ox,oy);
+        view.update(.2);
+        const auto after=sample(ox,oy);
+        int downstream=0,upstream=0;
+        for (int y=1;y<surface->h-1;++y) for (int x=1;x<surface->w-1;++x) {
+            const int i=idx(ox+x,oy+y),p=y*surface->w+x;
+            if (kind(i)!=Kind::River) {
+                if (WorldModel::tileAt({float(ox+x)+.5f,float(oy+y)+.5f}))
+                    check(before[p]==after[p],"Narrow currents never repaint terrain or still water");
+                continue;
+            }
+            const int n=next(i);
+            if (kind(n)!=Kind::River) continue;
+            const int q=(n/MAP_WIDTH-oy)*surface->w+n%MAP_WIDTH-ox;
+            downstream+=before[p]==after[q];
+            upstream+=before[q]==after[p];
+        }
+        check(downstream>upstream+100,"Rendered highlights follow the actual current through turns");
+        const int s=map.getSprings().front(),sx=s%MAP_WIDTH,sy=s/MAP_WIDTH;
+        const auto first=sample(sx-4,sy-4);
+        view.update(.1);
+        const auto second=sample(sx-4,sy-4);
+        int changes=0;
+        for (int y=0;y<9;++y) for (int x=0;x<9;++x)
+            changes+=first[y*surface->w+x]!=second[y*surface->w+x];
+        check(changes>=2,"The animated rock spring survives composition with map lighting");
+    }
+}
+
 static void checkSeeds() {
     WorldModel first(0),repeat(0),other(4294967295u);
     check(first.getPixels()==repeat.getPixels(),"The same seed recreates the entire world map");
@@ -568,10 +733,14 @@ int main() {
     check(SDL_Init(SDL_INIT_VIDEO), "Initialize headless world-water renderer");
     checkSeeds();
     WorldModel world;
-    const auto legacy=world.selectionAt(100,300);
-    check(TileModel(legacy).terrainSeed()==legacy.regionId(),"Original story terrain is preserved");
+    const auto story=world.selectionAt(100,300);
+    auto recoloured=story;
+    recoloured.selectionColor={};
+    check(TileModel(story).terrainSeed()==TileModel(recoloured).terrainSeed(),"Story terrain follows the same seed rules as named worlds");
     using Kind = WorldModel::WaterKind;
     int sea = 0, rivers = 0, lakes = 0;
+    constexpr int stride=MAP_WIDTH/PIXEL_SIZE;
+    std::vector<bool> fed(world.getRelief().size());
     SDL_Point river{};
     for (int y = 2; y < MAP_HEIGHT; y += PIXEL_SIZE) for (int x = 2; x < MAP_WIDTH; x += PIXEL_SIZE) {
         const auto kind = world.getWaterKindAt(x, y);
@@ -583,7 +752,13 @@ int main() {
         }
         river = {x, y};
         check(std::abs(std::hypot(flow.x, flow.y) - 1.0f) < 0.0001f, "Every river cell has a normalized flow direction");
-        const auto next = world.getWaterKindAt(x + std::round(flow.x) * PIXEL_SIZE, y + std::round(flow.y) * PIXEL_SIZE);
+        const int nx=x+int(std::round(flow.x))*PIXEL_SIZE,ny=y+int(std::round(flow.y))*PIXEL_SIZE;
+        const auto next = world.getWaterKindAt(float(nx),float(ny));
+        if (inBounds(nx,ny)) {
+            const int cell=y/PIXEL_SIZE*stride+x/PIXEL_SIZE,below=ny/PIXEL_SIZE*stride+nx/PIXEL_SIZE;
+            check(world.getRelief()[cell]>=world.getRelief()[below],"Regional rivers never flow uphill");
+            fed[below]=true;
+        }
         check(next != Kind::None || x < PIXEL_SIZE || y < PIXEL_SIZE || x >= MAP_WIDTH - PIXEL_SIZE || y >= MAP_HEIGHT - PIXEL_SIZE,
               "Rivers join another river, a lake, the sea or the map boundary without dry gaps");
         if (rivers % 37 == 0) {
@@ -598,6 +773,17 @@ int main() {
         }
     }
     check(sea > 100 && rivers > 100, "The main map contains distinct ocean and river networks");
+    check(world.getStreams().size()==size_t(rivers) && !world.getSourceRocks().empty(),
+          "Every regional channel is animated and its sources have rock relief");
+    int springs=0;
+    for (auto [i,d]:world.getStreams()) {
+        const int cell=i/MAP_WIDTH/PIXEL_SIZE*stride+i%MAP_WIDTH/PIXEL_SIZE;
+        if (fed[cell]) continue;
+        check(world.getRelief()[cell]>=64 && std::find(world.getSprings().begin(),world.getSprings().end(),i)!=world.getSprings().end(),
+              "Every regional river starts on a high spring");
+        ++springs;
+    }
+    check(springs>0 && size_t(springs)==world.getSprings().size(),"No duplicate or missing headwaters");
     check(world.getPixels()[idx(river.x, river.y)] != WorldModel::packColor(SHALLOW_WATER.r, SHALLOW_WATER.g, SHALLOW_WATER.b, 255),
           "River channels have a distinct color from coastal sea water");
     check(world.getWaterKindAt(-0.1f, 0) == Kind::None && world.getWaterKindAt(MAP_WIDTH, 0) == Kind::None,
@@ -606,6 +792,7 @@ int main() {
     auto* surface = SDL_CreateSurface(960, 540, SDL_PIXELFORMAT_RGBA32);
     auto* renderer = SDL_CreateSoftwareRenderer(surface);
     check(renderer != nullptr, "Create world-water preview renderer");
+    checkMountainStreams(renderer,surface);
     {
         WorldRenderer view(renderer, world);
         auto snapshot = [&] {
@@ -690,6 +877,36 @@ int main() {
         }), "Separate lakes animate on different ticks");
 
         checkOuterOcean(view, renderer, surface);
+        DayCycle sun;
+        sun.advance(20*30); // 08:00
+        view.light.sky=sun.light();
+        const auto morning=snapshot();
+        sun.advance(8*30); // 16:00
+        view.light.sky=sun.light();
+        const auto afternoon=snapshot();
+        sun.advance(8*30);
+        view.light.sky=sun.light();
+        const auto midnight=snapshot();
+        const auto green=[](const uint32_t& p) { return reinterpret_cast<const Uint8*>(&p)[1]; };
+        int brighter[2]{},darker[2]{};
+        int landDay=0,landNight=0,waterDay=0,waterNight=0;
+        for (int y=0;y<540;y+=2) for (int x=0;x<960;x+=2) {
+            const int i=y*960+x;
+            if (world.getWaterKindAt(x*2,y*2)==Kind::None) {
+                const int delta=green(morning[i])-green(afternoon[i]);
+                brighter[y/270]+=delta>12;
+                darker[y/270]+=delta<-12;
+                landDay+=green(second[i]);
+                landNight+=green(midnight[i]);
+            } else {
+                waterDay+=green(second[i]);
+                waterNight+=green(midnight[i]);
+            }
+        }
+        for (int half:{0,1})
+            check(brighter[half]>100 && darker[half]>100,"Morning and afternoon light reach both halves of the map");
+        check(landNight<landDay*.8 && waterNight<waterDay*.8,"Land and water share the village night");
+        check(snapshot()==midnight,"The light is stable while simulation time is paused");
         check(world.getPixels() == terrain && !world.isDirty(), "Water animation never changes terrain colors or selection seeds");
         world.selectTile(river.x, river.y);
         const auto selection = world.getSelection();
@@ -701,6 +918,7 @@ int main() {
         check(world.getSelection().x == selection.x && world.getSelection().y == selection.y,
               "The decorative ocean cannot replace the selected world");
     }
+    checkWind(renderer,surface);
     checkPlayableWater(renderer, surface);
     checkWaterGlints(renderer, surface);
     checkSpriteReflections(renderer, surface);

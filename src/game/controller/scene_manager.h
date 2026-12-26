@@ -1,6 +1,7 @@
 #pragma once
 #include <filesystem>
 #include <memory>
+#include <string_view>
 #include "scene.h"
 #include "game/model/exploration.h"
 #include "game/model/game_settings.h"
@@ -9,24 +10,13 @@ class SceneManager {
 public:
     // Only the interactive application opts into persistent villages.
     std::filesystem::path villageDirectory;
-    // New solo worlds each have their own directory. The original map still
-    // carries the story chapters. LAN and demos opt out.
+    // Story progress belongs to its village. LAN and demos opt out.
     enum Chronicle { Disabled, Hidden, Following };
     Chronicle chronicle=Disabled;
 
+    static constexpr std::string_view villageFormat="VILLAGE8";
     std::filesystem::path villagePath(std::uint64_t id) const {
-        const auto name="village-"+std::to_string(id)+".sav";
-        const auto current=villageDirectory/name;
-        if (chronicle!=Disabled && !villageDirectory.empty()) {
-            // Recover older free-world villages in place. Never replace a
-            // singleplayer village if both profiles used the same field.
-            std::error_code ec;
-            if (!std::filesystem::exists(current,ec) && !ec) {
-                const auto old=villageDirectory/"story"/name;
-                if (std::filesystem::is_regular_file(old,ec)) return old;
-            }
-        }
-        return current;
+        return villageDirectory/("village-"+std::to_string(id)+".sav");
     }
 
     GameSettings settings;

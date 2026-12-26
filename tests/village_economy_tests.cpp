@@ -238,12 +238,10 @@ void checkVillageEconomy() {
     legacy<<"1.2 1\n";
     std::istringstream old(legacy.str());
     Economy resumed;
-    require(resumed.readHome(old,{}) && resumed.deliveryProgress(0)==0.5f,"Old saves inherit the cart phase");
-    resumed.update(1.2f,sites);
-    require(resumed.ore(0)==18,"First credit after migration is neither lost nor duplicated");
+    require(!resumed.readHome(old,{}) && resumed.ore(0)==0,"Production clocks are mandatory");
     for (auto suffix : {"PRODUCTION1", "PRODUCTION1 -1", "PRODUCTION1 2.4"}) {
         std::istringstream invalid(legacy.str()+suffix);
-        require(!resumed.readHome(invalid,{}) && resumed.ore(0)==18,"Reject corrupt production clocks atomically");
+        require(!resumed.readHome(invalid,{}) && resumed.ore(0)==0,"Reject corrupt production clocks atomically");
     }
     Economy corrupt;
     std::istringstream bad("999 4 25 1 0 0");

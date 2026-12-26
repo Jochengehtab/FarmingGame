@@ -1,9 +1,13 @@
 #include "world_model.h"
 #include "game/model/iso_bases.h"
+#include <SDL3_image/SDL_image.h>
 #include <future>
+#include <memory>
+#include <random>
 
 namespace {
-constexpr float span=MAP_WIDTH*.5f;
+constexpr float center=MAP_WIDTH*.5f;
+constexpr float span=center-124; // Leave room for the summits at both lateral tips.
 constexpr float pitch=span/TILE_SIZE;
 constexpr float north=(MAP_HEIGHT-span)*.5f;
 // RGBA columns from the reviewed pixelart sheet morgenhain-kartenrelief-26.
@@ -17,14 +21,127 @@ constexpr std::uint32_t colors[8][5]{
     {0x5b5864ff,0x6e6672ff,0x897d81ff,0xa79592ff,0xc2afa5ff}, // Rock
     {0xa0b9ccff,0xb6caddff,0xcbdbe8ff,0xe3edf3ff,0xfff9e0ff}, // Snow
 };
+
+// The three MCP profiles encode wooded skirts, granite and snow in ascending
+// brightness. Merge by elevation so overlapping ridges share a continuous crest.
+struct Summit {
+    Color rock{};
+    float height=0;
+};
+constexpr int reliefWidth=MAP_WIDTH/2;
+std::array<Color,192*40> mountainArt() {
+    std::array<Color,192*40> art{};
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet{
+        IMG_Load(getAssetPath("assets/map_mountains.png").c_str()),SDL_DestroySurface};
+    if (!sheet || sheet->w!=192 || sheet->h!=40) {
+        SDL_Log("Could not load map mountains: %s",SDL_GetError());
+        return art;
+    }
+    for (int y=0;y<40;++y) for (int x=0;x<192;++x) {
+        auto& c=art[y*192+x];
+        SDL_ReadSurfacePixel(sheet.get(),x,y,&c.r,&c.g,&c.b,&c.a);
+    }
+    return art;
+}
+
+std::vector<Summit> peaks(unsigned seed) {
+    std::vector<Summit> result(reliefWidth*(MAP_HEIGHT/2));
+    const auto art=mountainArt();
+    std::mt19937 random(seed);
+    constexpr int groups=20;
+    for (int sy : {-1,1}) for (int sx : {-1,1}) for (int i=0;i<=groups;++i) {
+        if ((i==0 && sx<0) || (i==groups && sy<0)) continue;
+        const float t=(i==0 || i==groups) ? float(i)/groups : (i+float(random()%41)*.01f-.2f)/groups;
+        const float distance=std::min(26.f+float(random()%22),32.f+(1-t)*95);
+        const float radius=span+2*distance;
+        const int cx=int((center+sx*t*radius)*.5f);
+        const int cy=int((MAP_HEIGHT*.5f+sy*(1-t)*radius*.5f)*.5f);
+        const int w=34+int(random()%(i==groups ? 17 : 32));
+        const int h=w*(54+int(random()%16))/100;
+        const int variant=int(random()%3);
+        const bool flip=random()%2;
+        for (int v=0;v<h;++v) for (int u=0;u<w;++u) {
+            const int x=cx+u-w/2,y=cy+v-h/2;
+            if (x<0 || y<0 || x>=reliefWidth || y>=MAP_HEIGHT/2) continue;
+            const int px=(flip?w-1-u:u)*64/w;
+            const auto c=art[(v*40/h)*192+variant*64+px];
+            if (!c.a) continue;
+            const float altitude=(5+(c.r+c.g+c.b-180)*.055f)*(.62f+.008f*w);
+            auto& cell=result[y*reliefWidth+x];
+            if (altitude>cell.height) cell={c,altitude};
+        }
+    }
+    return result;
+}
+}
+
+// On the regional map the catchment threshold identifies a river, but its
+// first cell can be in the middle of a plain. Follow its drainage tree back
+// to the highest contributing ground. Keep the original selection colours:
+// these are part of the save key even underneath new headwaters and rocks.
+void WorldModel::feedHeadwaters(const std::vector<int>& order) {
+    const auto origin=[](int i) { return idx(i%gridWidth*PIXEL_SIZE,i/gridWidth*PIXEL_SIZE); };
+    std::vector<int> high(relief.size(),-1);
+    std::vector<bool> fed(relief.size());
+    std::vector<int> heads;
+    for (auto it=order.rbegin();it!=order.rend();++it) {
+        const int i=*it,n=downstream[i];
+        if (high[i]<0 || relief[i]>relief[high[i]]) high[i]=i;
+        if (waterKinds[i]==WaterKind::River && !fed[i]) heads.push_back(i);
+        if (n<0) continue;
+        if (waterKinds[i]==WaterKind::River) fed[n]=true;
+        if (high[n]<0 || relief[high[i]]>relief[high[n]]) high[n]=high[i];
+    }
+
+    for (int i:heads) {
+        const int source=high[i];
+        for (int j=source;j!=i;j=downstream[j]) waterKinds[j]=WaterKind::River;
+        springs.push_back(origin(source));
+        relief[source]=std::max<Uint8>(relief[source],64);
+    }
+
+    // Merge neighbouring rock profiles only after every channel is known.
+    const auto art=mountainArt();
+    std::mt19937 random(worldSeed);
+    std::vector<Uint32> rocks(relief.size());
+    for (int i:heads) {
+        const int source=high[i];
+        const int w=12+int(random()%8),h=w*2/3,variant=int(random()%3);
+        for (int v=0;v<h;++v) for (int u=0;u<w;++u) {
+            const int x=source%gridWidth+u-w/2,y=source/gridWidth+v-h/2;
+            if (x<0 || y<0 || x>=gridWidth || y>=gridHeight) continue;
+            const int k=y*gridWidth+x;
+            if (waterKinds[k]!=WaterKind::None) continue;
+            const auto c=art[(v*40/h)*192+variant*64+u*64/w];
+            if (!c.a) continue;
+            const auto altitude=Uint8((c.r+c.g+c.b)/5);
+            if (rocks[k] && altitude<=relief[k]) continue;
+            relief[k]=std::max(relief[k],altitude);
+            rocks[k]=packColor(c.r,c.g,c.b,c.a);
+        }
+    }
+    for (int i=0;i<int(rocks.size());++i)
+        if (rocks[i]) sourceRocks.emplace_back(origin(i),rocks[i]);
+
+    // Priority flood visits outlets before tributaries, including flats.
+    // Carry the filled level upstream so a visible bend never runs uphill.
+    std::vector<int> distance(relief.size());
+    for (int i:order) if (waterKinds[i]==WaterKind::River) {
+        const int n=downstream[i];
+        if (n>=0) {
+            relief[i]=std::max(relief[i],relief[n]);
+            distance[i]=distance[n]+(i%gridWidth!=n%gridWidth && i/gridWidth!=n/gridWidth ? 14 : 10);
+        }
+        streams.push_back({origin(i),distance[i]});
+    }
 }
 
 SDL_FPoint WorldModel::mapPoint(SDL_FPoint tile) {
-    return {span+(tile.x-tile.y)*pitch,north+(tile.x+tile.y+1)*pitch*.5f};
+    return {center+(tile.x-tile.y)*pitch,north+(tile.x+tile.y+1)*pitch*.5f};
 }
 
 std::optional<SDL_FPoint> WorldModel::tileAt(SDL_FPoint point) {
-    const float across=(point.x-span)*.5f;
+    const float across=(point.x-center)*.5f;
     const float down=point.y-north;
     const float x=(down+across)/pitch, y=(down-across)/pitch;
     if (!(x>=0 && y>=0 && x<TILE_SIZE && y<TILE_SIZE)) return {};
@@ -36,7 +153,7 @@ void WorldModel::projectVillage(const Selection& site) {
     TileModel terrain(site);
     IsoBases bases;
     std::array<SDL_FPoint,3> halls{};
-    if (bases.findStart(terrain,{},true)) {
+    if (bases.findStart(terrain)) {
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) halls[building.base]=building.foot;
         home=TileModel::worldToTile(halls[0].x,halls[0].y);
@@ -47,9 +164,8 @@ void WorldModel::projectVillage(const Selection& site) {
     // offshore water outside the diamond and draw thin rivers at map resolution.
     const auto sea=packColor(DEEP_WATER.r,DEEP_WATER.g,DEEP_WATER.b,255);
     pixels.assign(MAP_WIDTH*MAP_HEIGHT,sea);
-    waterKinds.assign(gridWidth*gridHeight,WaterKind::Sea);
-    lakeIds.assign(gridWidth*gridHeight,-1);
-    downstream.assign(gridWidth*gridHeight,-1);
+    relief.assign(MAP_WIDTH*MAP_HEIGHT/4,0);
+    waterKinds.assign(pixels.size(),WaterKind::Sea);
     // Each quadrant owns its chunk cache and whole water cells. Only the
     // main thread touches SDL and uploads the completed map.
     static_assert(MAP_WIDTH%(2*PIXEL_SIZE)==0 && MAP_HEIGHT%(2*PIXEL_SIZE)==0);
@@ -61,8 +177,15 @@ void WorldModel::projectVillage(const Selection& site) {
             const auto biome=source.getBiome(tx,ty);
             const int level=TileModel::isWaterBiome(biome) ? 0 : source.terrace(tx,ty);
             pixels[idx(x,y)]=colors[static_cast<int>(biome)][level];
-            const int cell=y/PIXEL_SIZE*gridWidth+x/PIXEL_SIZE;
-            if (!TileModel::isWaterBiome(biome)) waterKinds[cell]=WaterKind::None;
+            const int cell=idx(x,y);
+            if (TileModel::isWaterBiome(biome)) {
+                waterKinds[cell]=source.isRiverTile(tx,ty) ? WaterKind::River : WaterKind::Lake;
+            } else {
+                waterKinds[cell]=WaterKind::None;
+                // Average each 2x2 patch, preserving terraces and forest canopies.
+                // The four samples together give height in quarter pixels.
+                relief[y/2*(MAP_WIDTH/2)+x/2]+=Uint8(2+4*level+(biome==Biome::FOREST?3:0));
+            }
         }
     };
     const auto quadrant=[&](int x,int y) {
@@ -77,4 +200,218 @@ void WorldModel::projectVillage(const Selection& site) {
     east.get();
     south.get();
     corner.get();
+
+    // Continue the nearest playable bank into foothills, then let the outer
+    // slopes meet the sea. Only exterior pixels participate in this pass.
+    const auto summits=peaks(site.worldSeed);
+    for (int y=0;y<MAP_HEIGHT;y+=2) for (int x=0;x<MAP_WIDTH;x+=2) {
+        const float dx=x+1-center,dy=y+1-MAP_HEIGHT*.5f;
+        const float d=std::abs(dx)*.5f+std::abs(dy)-span*.5f;
+        if (d<-.75f || d>98) continue;
+        const int index=y/2*reliefWidth+x/2;
+        const auto& peak=summits[index];
+        const float crag=float(perlin.octave2D(dx/64,dy/39,4));
+        // The visible south faces need a broader run down to the shore.
+        const float coast=std::min((dy>0?69.f:55.f)+crag*20,60.f+(span-std::abs(dx))*.18f);
+        if (d>coast && !peak.height) continue;
+        const float scale=(span-3)/(span+2*d);
+        const int bx=int(center+dx*scale),by=int(MAP_HEIGHT*.5f+dy*scale);
+        const auto bank=unpackColor(pixels[idx(bx,by)]);
+        const float shoulder=std::clamp((d+crag*7)/17,0.f,1.f);
+        const float base=relief[by/2*reliefWidth+bx/2]*.25f;
+        const float hill=std::clamp((coast-d)*.6f,1.f,std::max(1.f,8.f+crag*5));
+        const float altitude=std::lerp(base,std::max(hill,peak.height),shoulder);
+        const auto ground=peak.height ? peak.rock :
+            unpackColor(colors[int(crag<0?Biome::FOREST:Biome::GRASS)][crag>.38f?1:0]);
+        const auto pixel=packColor(int(std::lerp(float(bank.r),float(ground.r),shoulder)),
+                                   int(std::lerp(float(bank.g),float(ground.g),shoulder)),
+                                   int(std::lerp(float(bank.b),float(ground.b),shoulder)),255);
+        for (int j=y;j<=y+1;++j) for (int i=x;i<=x+1;++i) {
+            if (d<1 && tileAt({i+.5f,j+.5f})) continue;
+            pixels[idx(i,j)]=pixel;
+            relief[index]+=Uint8(std::round(altitude));
+            waterKinds[idx(i,j)]=WaterKind::None;
+        }
+    }
+    routeMountainStreams();
+}
+
+// The tile generator traces contours. On the map these can close on themselves
+// or touch several sides of the range. Only run a current through water that
+// connects a real mountain spring to a receiving basin.
+void WorldModel::routeMountainStreams() {
+    constexpr int W=MAP_WIDTH, infinity=1<<28;
+    constexpr int offsets[]{-W-1,-W,-W+1,-1,1,W-1,W,W+1};
+    const auto length=[](int d) { return std::abs(d)==1 || std::abs(d)==W ? 10 : 14; };
+    const auto edge=[](int i) {
+        return std::abs(i%W+.5f-center)*.5f+std::abs(i/W+.5f-MAP_HEIGHT*.5f)-span*.5f;
+    };
+    const auto height=[&](int i)->Uint8& { return relief[(i/W/2)*reliefWidth+(i%W)/2]; };
+    // One inlet per contiguous stretch of wet bank. Work in map pixels so
+    // even a one-pixel tributary remains navigable at the sharpest bends.
+    std::vector<int> inlets;
+    for (int sy:{-1,1}) for (int sx:{-1,1}) {
+        int begin=-1;
+        const auto bank=[&](int k) {
+            return idx(int(center)+(sx>0?k:-1-k),MAP_HEIGHT/2+sy*(int(span)/2-(k+1)/2)-(sy>0));
+        };
+        for (int k=0;k<int(span);++k) {
+            if (k<int(span)-1 && waterKinds[bank(k)]==WaterKind::River) {
+                if (begin<0) begin=k;
+            } else if (begin>=0) {
+                inlets.push_back(bank((begin+k-1)/2));
+                begin=-1;
+            }
+        }
+    }
+
+    // Distance to dry land biases drainage towards the centre of a channel.
+    // The playable diamond is inset, so all eight neighbours are in bounds.
+    std::vector<Uint8> width(pixels.size());
+    std::vector<int> queue;
+    for (int i=0;i<int(pixels.size());++i) if (waterKinds[i]==WaterKind::River) {
+        width[i]=255;
+        for (int d:offsets) if (waterKinds[i+d]==WaterKind::None) {
+            width[i]=1;
+            queue.push_back(i);
+            break;
+        }
+    }
+    for (size_t j=0;j<queue.size();++j) {
+        const int i=queue[j];
+        for (int d:offsets) if (width[i+d]>width[i]+1) {
+            width[i+d]=width[i]+1;
+            queue.push_back(i+d);
+        }
+    }
+    downstream.assign(pixels.size(),-1);
+    std::vector<int> cost(pixels.size(),infinity);
+    using Node=std::pair<int,int>;
+    for (int inlet:inlets) {
+        if (cost[inlet]!=infinity) continue;
+        // Prefer an existing lake. Otherwise the broadest inland pool in this
+        // connected bed receives its tributaries. Never drain back up a ridge.
+        std::priority_queue<Node,std::vector<Node>,std::greater<>> frontier;
+        queue.assign(1,inlet);
+        cost[inlet]=infinity-1;
+        int outlet=inlet;
+        float best=0;
+        for (size_t j=0;j<queue.size();++j) {
+            const int i=queue[j];
+            const float score=std::min(-edge(i),100.f)*width[i];
+            if (score>best) { best=score; outlet=i; }
+            for (int d:offsets) {
+                const int n=i+d;
+                if (cost[n]!=infinity) continue;
+                if (width[n]) {
+                    cost[n]=infinity-1;
+                    queue.push_back(n);
+                } else if (waterKinds[n]==WaterKind::Lake) {
+                    cost[n]=0;
+                    frontier.emplace(0,n);
+                }
+            }
+        }
+        if (frontier.empty()) {
+            cost[outlet]=0;
+            frontier.emplace(0,outlet);
+        }
+        // Route backwards from the outlets. Every pointer strictly decreases
+        // cost, so two streams stay together after a confluence.
+        while (!frontier.empty()) {
+            const auto [distance,i]=frontier.top();
+            frontier.pop();
+            if (cost[i]!=distance) continue;
+            for (int d:offsets) {
+                const int n=i+d;
+                if (!width[n]) continue;
+                const int next=distance+length(d)*(2+8/width[n]);
+                if (next>=cost[n]) continue;
+                cost[n]=next;
+                downstream[n]=i;
+                frontier.emplace(next,n);
+            }
+        }
+    }
+    for (auto& kind:waterKinds) if (kind==WaterKind::River) kind=WaterKind::Lake;
+
+    for (int inlet:inlets) {
+        // A winding bank can cross the edge twice within a handful of pixels.
+        // Feed that channel once instead of placing two neighbouring spouts.
+        int reach=0;
+        for (int i=inlet;downstream[i]>=0 && waterKinds[i]!=WaterKind::River && reach<12;i=downstream[i])
+            ++reach;
+        if (reach<12) continue;
+        // Search the unplayable foothills for the nearest exposed rock face.
+        // Penalize climbs in the downstream direction and avoid existing beds.
+        std::priority_queue<Node,std::vector<Node>,std::greater<>> frontier;
+        frontier.emplace(0,inlet);
+        queue.clear();
+        int source=-1;
+        while (!frontier.empty()) {
+            const auto [distance,i]=frontier.top();
+            frontier.pop();
+            if (i!=inlet && distance!=cost[i]) continue;
+            if (distance>1200) break;
+            if (i%W<12 || i%W>=W-12 || i/W<12 || i/W>=MAP_HEIGHT-12) continue;
+            if (edge(i)>=16 && height(i)>=56 && !width[i]) { source=i; break; }
+            for (int d:offsets) {
+                const int n=i+d;
+                if (waterKinds[n]!=WaterKind::None || edge(n)<0 || width[n]==2) continue;
+                // Follow small gullies instead of cutting a straight line
+                // across every flat stretch of the foothills.
+                const int bend=int(6*perlin.noise2D((n%W)/8.,(n/W)/6.));
+                const int next=distance+std::max(5,length(d)+bend)+std::max(0,height(i)-height(n))*3;
+                if (next>=cost[n]) continue;
+                if (cost[n]==infinity) queue.push_back(n);
+                cost[n]=next;
+                downstream[n]=i;
+                frontier.emplace(next,n);
+            }
+        }
+        for (int i:queue) cost[i]=infinity;
+        if (source<0) continue;
+        springs.push_back(source);
+        // Outside the diamond use the bank mask for spring clearance. Leave
+        // room for the 9x9 source art and keep the next brook off its rocks.
+        for (int y=-12;y<=12;++y) for (int x=-12;x<=12;++x) {
+            const int n=source+y*W+x;
+            width[n]=std::max<Uint8>(width[n],std::max(std::abs(x),std::abs(y))<=5 ? 2 : 1);
+        }
+        queue.clear();
+        int end=source;
+        while (downstream[end]>=0 && waterKinds[end]!=WaterKind::River) {
+            queue.push_back(end);
+            end=downstream[end];
+        }
+        int distance=waterKinds[end]==WaterKind::River ? cost[end] : 0;
+        if (!distance) height(end)=0;
+        for (auto it=queue.rbegin();it!=queue.rend();++it) {
+            const int i=*it;
+            distance+=length(downstream[i]-i);
+            cost[i]=distance;
+            waterKinds[i]=WaterKind::River;
+            streams.push_back({i,distance});
+            // Carve the channel out of the averaged bank relief. Water in the
+            // playable valley is at level zero, including single-pixel bends.
+            if (edge(i)<0) {
+                height(i)=0;
+            } else {
+                pixels[i]=colors[int(Biome::SHALLOW_WATER)][0];
+                // Cut into the sloping rock and taper down to the valley.
+                height(i)=std::min(height(i),Uint8(std::min(76.f,4*edge(i))));
+            }
+        }
+    }
+    // Several pixels share one lighting sample. Grade upstream until even
+    // adjacent branches sharing a sample have no uphill step towards a lake.
+    bool changed;
+    do {
+        changed=false;
+        for (const auto& stream:streams) {
+            auto& h=height(stream.pixel);
+            const auto below=height(downstream[stream.pixel]);
+            if (h<below) { h=below; changed=true; }
+        }
+    } while (changed);
 }

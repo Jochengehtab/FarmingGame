@@ -16,12 +16,12 @@ StoryMemory::StoryMemory(SDL_Renderer* r)
     : renderer(r),art(FigureAnimations::load(r,"assets/story_works.png"),SDL_DestroyTexture),
       press(FigureAnimations::load(r,"assets/story_override.png"),SDL_DestroyTexture),
       shaft(FigureAnimations::load(r,"assets/story_shaft.png"),SDL_DestroyTexture),
-      hero(r),marshal(r,C::DarkMarshal),bee(r,C::Bee),golem(r,C::Guard) {
+      light(r),hero(r),marshal(r,C::DarkMarshal),bee(r,C::Bee),golem(r,C::Guard) {
     hero.faceWhileIdle(1);
 }
 
-void StoryMemory::begin(const Tale& tale,bool importing) {
-    trial.begin(tale,importing);
+void StoryMemory::begin(const Tale& tale) {
+    trial.begin(tale);
     if (tale.step==Tale::Clash || tale.step==Tale::Repeat || tale.step==Tale::Rattle)
         contact=hero.playAttack(false,{1,0},1.35f);
 }
@@ -121,7 +121,7 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
     const auto foot=dash?point(dashX,108-at(height)):point(home,108);
     const auto foe=dash?point(tale.step==Tale::Rattle?83:at(cloak),106):point(cam+(group?181.f:228.f),106);
     const auto rock=point(cam+(tale.step==Tale::Descent?238.f:266.f),107);
-    const auto actor=[&](StrategySprites::Atlas& atlas,C::Kind kind,SDL_FPoint anchor,bool attacking) {
+    const auto actor=[&](StrategySprites::Atlas& atlas,C::Kind kind,SDL_FPoint anchor,bool attacking,bool shadows) {
         C::Entity e;
         e.kind=kind;
         // The camp sheet stores the marshal only in its second faction.
@@ -144,15 +144,24 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
             motion.missed=!core;
             motion.attackTarget=core?point(672,51):SDL_FPoint{foot.x,foot.y-9*s};
         }
-        if (kind!=C::Bee) CharacterAnimation::renderGroundShadow(renderer,anchor,kind==C::Guard?2*s:s);
-        atlas.draw(renderer,e,anchor,s*2,{255,255,255,255},motion);
+        if (shadows) {
+            const float altitude=kind==C::Bee ? 26.f : 0.f;
+            atlas.drawShadow(renderer,light,e,{anchor.x,anchor.y+altitude*s},s,motion,altitude);
+        } else atlas.draw(renderer,e,anchor,s*2,{255,255,255,255},motion);
     };
-    if (group) actor(golem,C::Guard,rock,tale.step==Tale::Stomp || tale.step==Tale::Circuit);
-    if (!lab && tale.step>=Tale::Order)
-        actor(marshal,C::DarkMarshal,foe,tale.step==Tale::Order || tale.step==Tale::Ray || tale.step==Tale::Signal);
-    if (tale.step>=Tale::Needle && !lab)
-        actor(bee,C::Bee,point(cam+(tale.step==Tale::Needle?201.f:tale.step==Tale::Descent?78.f:49.f),82),false);
-    hero.render(renderer,foot.x-32*s,foot.y-58*s,2*s);
+    for (bool shadows:{true,false}) {
+        if (group) actor(golem,C::Guard,rock,tale.step==Tale::Stomp || tale.step==Tale::Circuit,shadows);
+        if (!lab && tale.step>=Tale::Order)
+            actor(marshal,C::DarkMarshal,foe,tale.step==Tale::Order || tale.step==Tale::Ray || tale.step==Tale::Signal,shadows);
+        if (tale.step>=Tale::Needle && !lab)
+            actor(bee,C::Bee,point(cam+(tale.step==Tale::Needle?201.f:tale.step==Tale::Descent?78.f:49.f),82),false,shadows);
+        SpriteSequence::Cell body;
+        hero.render(renderer,foot.x-32*s,foot.y-58*s,2*s,0,0,1,false,shadows ? &body : nullptr);
+        if (shadows) {
+            const auto floor=point(dash?dashX:home,108);
+            light.cast(floor,s,VillageLight::Flower,body,hero.getJumpHeight()+(floor.y-foot.y)/s);
+        }
+    }
     if (shaft && tale.step==Tale::Descent) {
         const int frame=int(age/.07f)%12;
         const SDL_FRect src{52.f*(frame%4),16+160.f*(frame/4),52,128};
@@ -217,13 +226,6 @@ struct Layout {
         return icon;
     }
 };
-
-StoryLine dialogue(const Tale& tale,bool importing) {
-    if (importing) return {"DER VIERTE SCHLAG",
-        "Im alten Spielstand liegt eine Erinnerung. Willst du sie in diesem Dorf fortsetzen? Dein Dorf bleibt erhalten.",
-        "FORTSETZEN","VON VORN"};
-    return tale.line();
-}
 } // namespace
 
 void TileScene::loadStoryArt() {
@@ -302,7 +304,7 @@ void TileScene::followStory(int w,int h) {
     if (!tale) tale.emplace();
     if (tale->exploring()) tale->station=goal.station;
     if (!memory) memory=std::make_unique<StoryMemory>(renderer);
-    memory->begin(*tale,legacyTale.has_value());
+    memory->begin(*tale);
     reading=true;
     storyDismissed=false;
     cameraPan={};
@@ -313,11 +315,7 @@ void TileScene::followStory(int w,int h) {
 }
 
 void TileScene::respond(int answer) {
-    if (legacyTale) {
-        if (!answer) tale=legacyTale;
-        legacyTale.reset();
-        reading=false;
-    } else if (tale->ended() && !answer) {
+    if (tale->ended() && !answer) {
         reading=false;
         sceneManager.chronicle=SceneManager::Hidden;
     } else {
@@ -326,7 +324,7 @@ void TileScene::respond(int answer) {
         // Inspect the machine at this building.
         tale->choose(answer);
         if (returning || before!=tale->destination()) reading=false;
-        if (reading) memory->begin(*tale,false);
+        if (reading) memory->begin(*tale);
     }
     storyDismissed=!reading && tale->step==Tale::Wake;
     skeleton.setTruces(tale->allies());
@@ -362,7 +360,7 @@ bool TileScene::storyEvent(const SDL_Event& event,int w,int h) {
     auto& trial=memory->trial;
     const auto task=trial.task;
     const bool brake=task==StoryTrial::Brake,wire=task==StoryTrial::Wire,tape=task==StoryTrial::Tape;
-    const auto line=dialogue(*tale,legacyTale.has_value());
+    const auto line=tale->line();
     const int count=wire?2*trial.columns:tape?4:line.second?2:1;
     const Layout layout(w,h);
     const auto close=[&] {
@@ -516,7 +514,7 @@ void TileScene::drawStory(int w,int h) {
         }
         return;
     }
-    const auto line=dialogue(*tale,legacyTale.has_value());
+    const auto line=tale->line();
     const SDL_FRect src{0,73,32,32};
     if (tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
         tale->step==Tale::Valley || tale->step==Tale::Gate || tale->step==Tale::Beacon)

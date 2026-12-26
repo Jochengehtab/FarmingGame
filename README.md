@@ -6,7 +6,7 @@ The main map distinguishes ocean, lakes and river channels. Ocean water shimmers
 
 On the world map, **TUTORIAL** starts a guided tour of the tactical map, village controls, construction, trade, combat and story mode in a separate demo. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
 
-**Singleplayer** and **Storymode** share your map and villages. Toggle [Der vierte Schlag](docs/der-vierte-schlag.md) in the village menu. Click the book or press Enter to follow a clue. Use the arrow keys and Enter or tap an answer. Esc closes the dialogue. Progress saves with each village.
+**Singleplayer** gives each named world its own village. **Storymode** has a separate regional map. During development, only the current world format is supported. Older saves stay on disk and are hidden from the world list. Toggle [Der vierte Schlag](docs/der-vierte-schlag.md) in the village menu. Click the book or press Enter to follow a clue. Use the arrow keys and Enter or tap an answer. Esc closes the dialogue. Progress saves with each village.
 
 **Einstellungen** saves graphics, frame rate, future audio levels and key bindings. Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
 

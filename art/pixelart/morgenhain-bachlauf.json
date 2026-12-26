@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "morgenhain-bachlauf",
+  "width": 32,
+  "height": 1,
+  "palette": {
+    "d": "455566",
+    "t": "72787c",
+    "s": "596772",
+    "l": "929292",
+    "r": "abaaa1",
+    "b": "92adbf",
+    "c": "b9cddd",
+    "w": "e1ebee",
+    "e": "f9f8e6",
+    "f": "325c4a",
+    "p": "667a66",
+    "u": "17355e",
+    "a": "25567b",
+    "x": "327db1",
+    "v": "48a2c6",
+    "i": "8ad1ce",
+    "h": "b5e5e6"
+  },
+  "layers": [
+    {
+      "name": "stroemung",
+      "ops": [
+        "grid 0 0 aaaxxxxvvihivxxxaaxxxvixxxaaaaaa"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

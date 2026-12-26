@@ -85,7 +85,6 @@ private:
     void startTrade();
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
-    bool spaciousVillage=true;
     std::vector<std::size_t> rivalSites; // Global building indices skipped by the home upgrade menu.
     static constexpr int rivalLimit=2; // per village and building kind, including destroyed sites
     static constexpr int searchRadius=10;
@@ -98,13 +97,13 @@ private:
     std::array<RivalPlan,2> rivalPlans{{{32},{42}}};
     void updateRivalConstruction(float elapsed);
     bool expandVillage(int base, StrategyCampaign::Kind kind, RivalPlan& plan);
-    bool readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites);
-    bool restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites);
+    bool readLayout(std::istream& in, std::vector<IsoBases::Placement>& sites);
+    bool restoreVillage(std::istream& in, std::span<const IsoBases::Placement> sites);
     bool pendingCheckpoint=false;
     bool saveVillage();
     Selection region;
     // The chronicle belongs to this village, including while its hints are hidden.
-    std::optional<FourthBeat> tale, legacyTale;
+    std::optional<FourthBeat> tale;
     std::unique_ptr<StoryMemory> memory;
     decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, pulse{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
     bool reading=false, storySaveFailed=false, storyDismissed=false, storyPaused=false;
@@ -149,7 +148,7 @@ private:
     bool inGrove=false;
     void prepareFilm(bool grove);
     void drawTradePaths();
-    void drawTrade(int index, bool stall);
+    void drawTrade(int index, bool stall,SpriteSequence::Cell* body=nullptr);
     void followTrader(int index);
 
     struct UnitOrder {
@@ -166,15 +165,16 @@ private:
         MineRoute route;
         std::string problem;
         std::optional<TileModel::Tree> blocker;
+        std::optional<SDL_FPoint> obstruction;
     };
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
     bool survey(SDL_FPoint screen);
     std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks);
     void checkGround(Proposal& plan, std::span<const MineRoute* const> tracks);
-    std::string occupancy(const IsoBases::Placement& site) const;
+    std::string occupancy(Proposal& plan) const;
     bool construct(Proposal& plan);
-    std::string buildNotice() const;
+    std::string buildNotice();
     void buildAtSurvey();
     void drawSurvey(const std::string& notice);
     void registerBuilding(const IsoBases::Placement& building);
@@ -194,7 +194,7 @@ private:
     void markTree(const TileModel::Tree& tree);
     void drawBuilderTools(int w,int h);
     void updateBuilders(float elapsed);
-    void drawBuilder(std::size_t index);
+    void drawBuilder(std::size_t index,SpriteSequence::Cell* body=nullptr);
     SDL_FPoint workerFoot(SDL_FPoint position);
     void showRepairNotice(const std::string& message);
     enum class Click { Mouse, Touch, Order };
@@ -221,6 +221,8 @@ private:
     SDL_FPoint projectFoot(SDL_FPoint foot);
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> commandArt{
         FigureAnimations::load(renderer,"assets/command.png"),SDL_DestroyTexture};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> siteArt{
+        FigureAnimations::load(renderer,"assets/village_site.png"),SDL_DestroyTexture};
     struct UnitMarker { SDL_FPoint head; SDL_FRect eye{}; };
     UnitMarker markerFor(std::size_t slot);
     UnitMarker markerAt(SDL_FPoint p,SDL_FPoint foot,SDL_FRect box);

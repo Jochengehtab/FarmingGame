@@ -10,8 +10,6 @@ TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, i
 }
 
 std::uint64_t TileModel::terrainSeed() const {
-    // Retain the original terrain and save headers for the pre-seed map.
-    if (selection.worldSeed==storySeed) return selection.regionId();
     // Only the seed and snapped cell choose the noise field. A change to
     // the map palette must not move mountains or forests to different tiles.
     const std::uint64_t cell=selection.regionId()&0xffffffffULL;
@@ -102,17 +100,11 @@ bool TileModel::chop(int id) {
 }
 
 void TileModel::writeTrees(std::ostream& out) const {
-    if (cuts.empty()) return;
     out<<"WOODLAND1 "<<cuts.size()<<'\n';
     for (const auto& [id,hits]:cuts) out<<id<<' '<<hits<<'\n';
 }
 
 bool TileModel::readTrees(std::istream& in) {
-    // Older villages end immediately after the workers or battle.
-    if (in.eof() || (in>>std::ws).eof()) {
-        cuts.clear();
-        return !in.bad();
-    }
     std::string tag;
     int count;
     if (!(in>>tag>>count) || tag!="WOODLAND1" || count<0 || count>TILE_SIZE*TILE_SIZE) return false;
@@ -164,14 +156,14 @@ int TileModel::terrace(int x,int y) {
     return chunk.levels[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
 }
 
-void TileModel::levelVillages(const std::array<SDL_FPoint,3>& halls, bool spacious) {
+void TileModel::levelVillages(const std::array<SDL_FPoint,3>& halls) {
     // The village sites are known after the dry-ground search and before
     // the first frame. Keep foundations and the paths between them level.
     std::vector<VillageSite> sites;
     for (auto hall:halls) {
         const auto p=worldToTile(hall.x,hall.y);
         const int x=int(p.x)+2, y=int(p.y)+2;
-        sites.push_back({x,y,terrace(x,y),spacious && sites.empty()});
+        sites.push_back({x,y,terrace(x,y),sites.empty()});
     }
     villages=std::move(sites);
     elevationSlots.fill(0);

@@ -102,16 +102,16 @@ void TileScene::updateBuilders(float elapsed) {
     }
 }
 
-void TileScene::drawBuilder(std::size_t index) {
+void TileScene::drawBuilder(std::size_t index,SpriteSequence::Cell* body) {
     const auto& worker=builders[index];
     const auto foot=workerFoot(worker.position);
-    if (!panel.upgrading && selected.contains(firstBuilder()+index)) drawSelection(foot);
+    if (!body && !panel.upgrading && selected.contains(firstBuilder()+index)) drawSelection(foot);
     const bool chopping=worker.motion==VillageBuilder::Chopping;
     const int row=chopping ? int(worker.red) : (worker.red ? 3 : 0)+worker.motion;
     const int cell=8*row+worker.cel();
     auto* art=chopping ? axeArt.get() : builderArt.get();
     if (art) FigureAnimations::drawCell(renderer,art,cell,8,48,48,{24,42},foot,
-        camera.zoom,worker.left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+        camera.zoom,worker.left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE,{255,255,255,255},0,body);
 }
 
 void TileScene::drawBuilderTools(int w,int h) {

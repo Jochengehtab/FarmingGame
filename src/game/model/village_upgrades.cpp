@@ -207,14 +207,14 @@ void VillageUpgrades::write(std::ostream& out) const {
     out<<'\n';
 }
 
-bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra, bool legacy) {
+bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra) {
     std::size_t rivals=0;
     std::vector<int> owners;
     for (const auto& site:extra) {
         if (site.enemy) ++rivals;
         if (site.kind==C::Mine) owners.push_back(site.base);
     }
-    if (owners.size()!=lengths.size() || (legacy && rivals)) return false;
+    if (owners.size()!=lengths.size()) return false;
     const auto foes=battle.fighters().size();
     std::array<std::vector<int>,4> ranks;
     const auto readRow=[&](int row, std::size_t expected) {
@@ -229,14 +229,8 @@ bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std
         }
         return true;
     };
-    if (legacy && foes<2) return false;
-    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()-rivals-(legacy?1:0)) ||
-        !readRow(Trade,count(Trade)) || !readRow(3,foes+rivals-(legacy?2:0))) return false;
-    if (legacy) {
-        ranks[Village].insert(ranks[Village].begin()+C::Depot,1);
-        ranks[3].resize(foes,1);
-    }
-
+    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()-rivals) ||
+        !readRow(Trade,count(Trade)) || !readRow(3,foes+rivals)) return false;
     // Travel times in the save already refer to the upgraded speeds. Validate
     // the whole ledger on a copy before touching the live battle or treasury.
     auto saved=stocks;

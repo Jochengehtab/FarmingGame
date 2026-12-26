@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "id": "morgenhain-rosenmini",
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "I": "1d1930",
+    "K": "3b2237",
+    "B": "67363b",
+    "N": "a55239",
+    "Y": "e27c45",
+    "W": "ffb460",
+    "X": "fff0a1",
+    "Z": "fff3d4",
+    "q": "fffef9",
+    "D": "741d49",
+    "P": "af285f",
+    "p": "d74375",
+    "R": "f56694",
+    "r": "ff9bb5",
+    "s": "ffced3",
+    "t": "f584ac",
+    "E": "fcafbe",
+    "U": "ff566d",
+    "S": "093c39",
+    "g": "146236",
+    "u": "238c3e",
+    "v": "68cb4e",
+    "h": "dbf766",
+    "V": "49959a",
+    "L": "286a53",
+    "l": "a6ea5d",
+    "o": "ffe469",
+    "F": "87a49f",
+    "f": "c6d6cc",
+    "e": "fffae6",
+    "m": "ffa76e",
+    "a": "4f5190",
+    "b": "7e5351",
+    "c": "98432c",
+    "d": "b46038",
+    "i": "37537a",
+    "k": "e5a0a6",
+    "G": "23344a",
+    "T": "285971",
+    "j": "b58cb4",
+    "w": "fffed2",
+    "x": "e68a81",
+    "y": "bb6b7f",
+    "z": "654875",
+    "Q": "62dec1",
+    "H": "f99e58",
+    "C": "f6c95d",
+    "O": "091626",
+    "A": "356459",
+    "n": "eb9e63",
+    "J": "18304a",
+    "M": "b67548"
+  },
+  "layers": [
+    {
+      "name": "mini",
+      "ops": [
+        "grid 0 0 ...OOOOOOOOOO.../..OCCCjIIIICCO../.OCjkzIsrrRpPIO./OkkkzIqsPprrpDIO/OoXwwIrprsRpPpIO/OwqqIXRssrpDrPIO/OowIIslRPrvRpDIO/OxxXhlvvrvuvuvIO/OzyzIvuuguuggSIO/OizIIluSgggSIizO/OVWHIXvuguSSIGJO/OTJIXWnnnNBKIiJO/OITKHdNNNBIKTGIO/.OIKWHnnNBIIGO../..OIIYNNBKJIOO../...OOOOOOOOOO...",
+        "dot W 8 11",
+        "dot s 11 3",
+        "dot v 13 6",
+        "dot h 6 6",
+        "dot I 4 7",
+        "dot X 5 7",
+        "dot x 3 6",
+        "dot I 3 7 4 6",
+        "dot v 13 6",
+        "dot h 4 7"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

@@ -91,6 +91,9 @@ private:
     GameSettings::Quality quality=GameSettings::High;
     MountainRange mountains;
     double waterTime = 0.0;
+    double windSeconds() const {
+        return quality==GameSettings::Economy || light.sky.windSeconds<0 ? waterTime : light.sky.windSeconds;
+    }
     WaterSurface::Lighting waterLight;
     struct MirrorView { float zoom=0,ox=0,oy=0; int width=0,height=0; } mirror;
     struct Span { int row; float left,right; };

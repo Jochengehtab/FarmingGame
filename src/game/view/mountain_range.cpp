@@ -1,4 +1,5 @@
 #include "mountain_range.h"
+#include "game/model/wind.h"
 #include "game/model/tile_model.h"
 #include "game/view/terrain_art.h"
 #include "game/view/visible_texture.h"
@@ -334,8 +335,9 @@ struct View {
         int pitch=0;
         void* pixels=nullptr;
         if (!SDL_LockTexture(texture,nullptr,&pixels,&pitch)) return false;
-        const float wind=static_cast<float>(std::fmod(seconds*4.5,512.));
-        const float mist=static_cast<float>(std::fmod(seconds*11.3,512.));
+        const auto travel=VillageWind::travel(seconds);
+        const float wind=float(travel*4.5);
+        const float mist=float(travel*11.3);
         for (int j=0;j<texture->h;++j) {
             auto* row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(pixels)+j*pitch);
             const float y=(y0+j)*scale/zoom;
@@ -358,12 +360,14 @@ struct View {
         for (auto peak : peaks) {
             if (peak.x==0 && peak.y==0) continue;
             const float cx=peak.x*zoom+ox, cy=peak.y*zoom+oy;
-            if (cx<-110*zoom || cx>width+16*zoom || cy<-16*zoom || cy>height+60*zoom) continue;
+            if (cx<-115*zoom || cx>width+115*zoom || cy<-16*zoom || cy>height+60*zoom) continue;
             for (int i=0;i<flakes;++i) {
                 const auto h=WaterSprites::hashCell(int(peak.x)+i,int(peak.y));
-                const float t=static_cast<float>(std::fmod(seconds*(.52+(h&255)*.001)+(h>>16)/65536.,1.));
+                const double rate=(32+(h&15))/VillageWind::period;
+                const float t=float(std::fmod(seconds*rate+(h>>16)/65536.,1.));
                 const float lift=4*t*(1-t);
-                const float dx=t*(54+(h>>24)%45)+int((h>>8)%28)-14;
+                const float drift=float((VillageWind::travel(seconds)-VillageWind::travel(seconds-t/rate))*rate);
+                const float dx=drift*(54+(h>>24)%45)+int((h>>8)%28)-14;
                 const float dy=t*9-lift*(10+(h>>16)%21)+int(h%14)-7;
                 const float x=std::round(cx+zoom*dx), y=std::round(cy+zoom*dy);
                 const float s=std::max(1.f,std::round(zoom*2));

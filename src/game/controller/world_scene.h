@@ -36,6 +36,7 @@ private:
     std::optional<Selection> findRegions();
     WorldModel worldModel;
     WorldRenderer worldView;
+    DayCycle mapTime;
     std::unique_ptr<class TileScene> parked;
     std::optional<SDL_FPoint> focus, cursor;
     void onReturn(std::unique_ptr<Scene> scene) override;

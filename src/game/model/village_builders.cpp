@@ -207,20 +207,17 @@ void VillageBuilder::write(std::ostream& out) const {
     out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<' '<<goal.x<<' '<<goal.y<<' '<<treeId<<'\n';
 }
 
-bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain,bool legacy,int version) {
-    SDL_FPoint p,goal=home;
-    int slot;
+bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain) {
+    SDL_FPoint p,goal;
+    int slot,savedTree;
     float time;
     const auto inWorld=[](SDL_FPoint point) {
         const auto tile=TileModel::worldToTile(point.x,point.y);
         return tile.x>=-.5f && tile.y>=-.5f && tile.x<TILE_SIZE-.5f && tile.y<TILE_SIZE-.5f;
     };
-    if (!(in>>p.x>>p.y>>slot>>time) || !(time>=0 && time<=1) || !inWorld(p)) return false;
-    if (version>=2 && (!(in>>goal.x>>goal.y) || !inWorld(goal))) return false;
-    int savedTree=-1;
-    if (version>=3 && (!(in>>savedTree) || savedTree<-1 || savedTree>=TILE_SIZE*TILE_SIZE ||
-                       (savedTree>=0 && slot!=-1))) return false;
-    if (legacy && slot>=StrategyCampaign::Depot && slot<village.count(VillageUpgrades::Village)) ++slot;
+    if (!(in>>p.x>>p.y>>slot>>time>>goal.x>>goal.y>>savedTree) || !(time>=0 && time<=1) ||
+        !inWorld(p) || !inWorld(goal) || savedTree<-1 || savedTree>=TILE_SIZE*TILE_SIZE ||
+        (savedTree>=0 && slot!=-1)) return false;
     if (slot!=-1 && !village.defence(slot)) return false;
     const auto* site=village.defence(slot);
     position=terrain.canOccupy(p) && !terrain.isWaterAt(p) ? p : home;

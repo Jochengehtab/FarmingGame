@@ -255,9 +255,10 @@ float Player::getElevation() const {
     return terrain ? terrain->getElevationAtWorld(x + footX, y + footY) : 0.0f;
 }
 
-void Player::render(SDL_Renderer* renderer, const float zoom, const float offsetX, const float offsetY, int level) const {
-    waterParticles.render(renderer, zoom, offsetX, offsetY, false);
+void Player::render(SDL_Renderer* renderer, const float zoom, const float offsetX, const float offsetY, int level,
+                    SpriteSequence::Cell* body) const {
+    if (!body) waterParticles.render(renderer, zoom, offsetX, offsetY, false);
     const auto visual = getVisualPosition();
-    animation.render(renderer, visual.x * zoom + offsetX, visual.y * zoom + offsetY, 2.0f * zoom,0,0,level,false);
-    waterParticles.render(renderer, zoom, offsetX, offsetY, true);
+    animation.render(renderer, visual.x * zoom + offsetX, visual.y * zoom + offsetY, 2.0f * zoom,0,0,level,false,body);
+    if (!body) waterParticles.render(renderer, zoom, offsetX, offsetY, true);
 }

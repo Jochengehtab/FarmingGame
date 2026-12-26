@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "morgenhain-bauplatz",
+  "width": 64,
+  "height": 96,
+  "palette": {
+    "D": "171a30",
+    "B": "303549",
+    "G": "88ffb1",
+    "g": "2aae80",
+    "L": "ecffb6",
+    "R": "ff776d",
+    "r": "c34346",
+    "Y": "ffd57a",
+    "W": "fff6d0",
+    "M": "622847"
+  },
+  "layers": [
+    {
+      "name": "platz",
+      "ops": [
+        "poly D 0 18 27 3 36 3 63 18 63 21 36 36 27 36 0 21",
+        "poly G 1 19 27 4 36 4 62 19 62 20 36 35 27 35 1 20",
+        "poly g 4 20 28 5 35 5 59 20 35 34 28 34",
+        "poly D 6 20 28 6 35 6 57 20 35 33 28 33",
+        "poly - 7 20 28 7 35 7 56 20 35 32 28 32",
+        "grid 0 17 ..DD../.DGGgD/DLLGGG/DLLGGG/.DGGgD/..DD..",
+        "grid 58 17 ..DD../DgGGD./GGGLLD/GGGLLD/DgGGD./..DD..",
+        "line L 9 24 16 28",
+        "line L 47 28 54 24",
+        "grid 25 28 ....DDDDDD..../...DggggggD.../..DgDDDDDDgD../.DgDDDDDDGGgD./DgDDDDDDGGDDgD/DgDGGDDGGDDDgD/DgDDGGGGDDDDgD/.DgDDGGDDDDgD./..DggDDDDggD../...DDggggDD.../.....DDDD....."
+      ]
+    },
+    {
+      "name": "gesperrt",
+      "ops": [
+        "poly D 0 58 27 43 36 43 63 58 63 61 36 76 27 76 0 61",
+        "poly R 1 59 27 44 36 44 62 59 62 60 36 75 27 75 1 60",
+        "poly r 4 60 28 45 35 45 59 60 35 74 28 74",
+        "poly D 6 60 28 46 35 46 57 60 35 73 28 73",
+        "poly - 7 60 28 47 35 47 56 60 35 72 28 72",
+        "grid 0 57 ..DD../.DRRrD/DYYRRR/DYYRRR/.DRRrD/..DD..",
+        "grid 58 57 ..DD../DrRRD./RRRYYD/RRRYYD/DrRRD./..DD..",
+        "line Y 9 64 16 68",
+        "line Y 47 68 54 64",
+        "grid 25 68 ....DDDDDD..../...DrrrrrrD.../..DrDDDDDDrD../.DrDRRDDRRDrD./DrDDDRRRRDDDrD/DrDDDDRRDDDDrD/DrDDDRRRRDDDrD/.DrDRRDDRRDrD./..DrrDDDDrrD../...DDrrrrDD.../.....DDDD....."
+      ]
+    },
+    {
+      "name": "hindernis",
+      "ops": [
+        "grid 24 80 ...DDDDDDDDDD.../..DYYYYYYYYYYD../.DYWWWWWWWWWWYD./.DYRRRRDDRRRRYD./.DYRRRRDDRRRRYD./.DYRRRRDDRRRRYD./.DYRRRRDDRRRRYD./.DYRRRRRRRRRRYD./.DYRRRRDDRRRRYD./.DYrrRRDDRRrrYD./..DYYrrrrrrYYD../...DDYYYYYYDD.../.....DYYYYD...../......DYYD....../.......DD......."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}
