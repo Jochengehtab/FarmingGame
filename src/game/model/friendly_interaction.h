@@ -101,6 +101,7 @@ private:
     }
     static bool clear(SDL_FPoint a, SDL_FPoint b, TileModel& terrain) {
         if (std::abs(a.y-b.y)>88 || std::hypot(a.x-b.x,a.y-b.y)>140) return false;
+        if (terrain.crossesLedge(a,b)) return false;
         for (int i=0;i<=16;++i) {
             const float t=i/16.f;
             const SDL_FPoint p{std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)};

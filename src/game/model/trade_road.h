@@ -45,26 +45,29 @@ struct TradeRoad {
                 options.push_back(p);
             }
             std::stable_sort(options.begin(),options.end(),[&](auto a,auto b){return gap(a,ideal)<gap(b,ideal);});
+            auto& road=roads[i];
+            // A stall close as the crow flies may require a long detour via
+            // stairs. Keep the shortest fallback if no nearby site fits.
+            const float preferredLength=gap(door,ideal)*1.25f;
             for (auto p : options) {
                 // A market stall has the footprint of a small mine.
                 const IsoBases::Placement site{StrategyCampaign::Mine,p,false};
-                if (!terrain.fitsSurfaceRect(p,32,22) ||
+                if (!terrain.fitsSurfaceRect(p,32,22) || terrain.coversStairs(p,site.buildingHalfWidth()) ||
                     std::any_of(existing.begin(),existing.end(),[&](auto route){return route->crosses(site);})) continue;
                 village.buildings.push_back(site);
                 auto path=MineRoute::plan(terrain,village,door,p,existing,false);
-                if (path.points.empty()) {
-                    village.buildings.pop_back();
-                    continue;
-                }
-                auto& road=roads[i];
+                village.buildings.pop_back();
+                if (path.points.empty() || (!road.path.points.empty() && path.length>=road.path.length)) continue;
                 road.stall=p;
                 road.path=std::move(path);
-                road.distances.push_back(0);
-                for (std::size_t j=1;j<road.path.points.size();++j)
-                    road.distances.push_back(road.distances.back()+gap(road.path.points[j-1],road.path.points[j]));
-                existing.push_back(&road.path);
-                break;
+                if (road.path.length<=preferredLength) break;
             }
+            if (road.path.points.empty()) continue;
+            village.buildings.push_back({StrategyCampaign::Mine,road.stall,false});
+            road.distances.push_back(0);
+            for (std::size_t j=1;j<road.path.points.size();++j)
+                road.distances.push_back(road.distances.back()+gap(road.path.points[j-1],road.path.points[j]));
+            existing.push_back(&road.path);
         }
         return roads;
     }

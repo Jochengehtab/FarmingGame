@@ -24,7 +24,7 @@ bool Player::findSurfacePosition(SDL_FPoint& foot, bool water) {
                 || !terrain->fitsSurface(candidate, water) || !terrain->canOccupy(candidate)) continue;
             // Do not jump across a rock or a dry peninsula to another channel.
             const int steps = std::max(1, static_cast<int>(std::ceil(std::sqrt(distance) / 2.0f)));
-            bool clear = true;
+            bool clear = !terrain->crossesLedge(foot,candidate);
             for (int step = 1; step <= steps && clear; ++step) {
                 const float t = static_cast<float>(step) / steps;
                 const SDL_FPoint point{foot.x + ox * t, foot.y + oy * t};
@@ -130,7 +130,7 @@ void Player::update(const double dt) {
             const SDL_FPoint requested{nextX - x, nextY - y};
             SDL_FPoint foot{nextX + footX, nextY + footY};
             if (terrain) foot = TileModel::clampWorldFoot(foot);
-            if (terrain && !terrain->canOccupy(foot)) return false;
+            if (terrain && (!terrain->canOccupy(foot) || terrain->crossesLedge(previous,foot))) return false;
             if (terrain && !animation.isJumping()) {
                 const bool wet = TileModel::isWaterBiome(terrain->getBiomeAtWorld(foot.x, foot.y));
                 if (wet && animation.isLeavingWater()) return false;
@@ -148,6 +148,7 @@ void Player::update(const double dt) {
                 }
                 if ((foot.x - previous.x) * requested.x + (foot.y - previous.y) * requested.y < -0.001f) return false;
                 if (adjusted) {
+                    if (terrain->crossesLedge(previous,foot)) return false;
                     shoreStart = getShorePosition();
                     shoreVisualActive = true;
                 }

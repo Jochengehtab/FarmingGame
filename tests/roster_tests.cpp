@@ -590,7 +590,7 @@ static void clickVillage(TileScene& scene, SDL_Surface* surface, SDL_FRect box, 
 
 // Match only the opaque sprite pixels, so terrain or wardrobe changes cannot
 // accidentally count as a selection marker. These interaction tests use zoom 1.
-static std::vector<SDL_FPoint> commandMarkers(SDL_Surface* surface,bool eyes=false,int left=0) {
+static std::vector<SDL_FPoint> commandMarkers(SDL_Surface* surface,bool eyes=false) {
     const SDL_Rect region=eyes?SDL_Rect{18,16,14,11}:SDL_Rect{0,16,15,10};
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet(
         IMG_Load(getAssetPath("assets/command.png").c_str()),SDL_DestroySurface);
@@ -604,7 +604,7 @@ static std::vector<SDL_FPoint> commandMarkers(SDL_Surface* surface,bool eyes=fal
     }
     require(!pattern.empty(),"The marker must have visible ink");
     std::vector<SDL_FPoint> result;
-    for (int y=0;y<=surface->h-region.h;++y) for (int x=left;x<=surface->w-region.w;++x) {
+    for (int y=0;y<=surface->h-region.h;++y) for (int x=0;x<=surface->w-region.w;++x) {
         if (std::all_of(pattern.begin(),pattern.end(),[&](Pixel p) {
             Uint8 r,g,b,a;
             return SDL_ReadSurfacePixel(surface,x+p.x,y+p.y,&r,&g,&b,&a) && p.r==r && p.g==g && p.b==b;
@@ -1051,7 +1051,8 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     frame("drag");
     button(SDL_EVENT_MOUSE_BUTTON_UP,850,715);
     frame("group");
-    const auto squad=commandMarkers(surface).size();
+    auto formation=commandMarkers(surface);
+    const auto squad=formation.size();
     require(squad==1+VillageRoster::home.size(),"The drag rectangle selects all seven friendly units");
     SDL_SetModState(SDL_KMOD_SHIFT);
     click({hero.x,hero.y,0,0});
@@ -1085,7 +1086,15 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     for (int i=0;i<36;++i) scene.update(0.05);
     click(hud.village(0));
     frame("advance");
-    require(commandMarkers(surface,false,730).size()>1,"Members of the group advance together on the village");
+    // The route now depends on stair positions. Check the whole formation's
+    // progress from its start instead of testing a fixed screen coordinate.
+    auto advanced=commandMarkers(surface);
+    require(advanced.size()==squad,"The entire group remains selected on the way to the village");
+    const auto byX=[](SDL_FPoint a,SDL_FPoint b){return a.x<b.x;};
+    std::sort(formation.begin(),formation.end(),byX);
+    std::sort(advanced.begin(),advanced.end(),byX);
+    for (size_t i=0;i<squad;++i)
+        require(advanced[i].x>=formation[i].x+TILE_WIDTH,"Members of the group advance together on the village");
     SDL_Event escape{};
     escape.type=SDL_EVENT_KEY_DOWN;
     escape.key.scancode=SDL_SCANCODE_ESCAPE;

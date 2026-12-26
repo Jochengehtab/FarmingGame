@@ -6,12 +6,97 @@
 #include <cstdlib>
 #include "game/model/tile_model.h"
 #include "game/model/entities/player.h"
+#include "game/model/entities/skeleton_encounter.h"
 
 static void checkHeight(bool condition, const char* message) {
     if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
 }
 
+static void checkStairs(SDL_Renderer* renderer) {
+    TileModel terrain({}), other({});
+    // Visit the same area in reverse order to expose chunk or stair-block seams.
+    for (int y=103;y>=8;--y) for (int x=103;x>=8;--x) other.stairsAt(x,y);
+    // The old field produced small, closed depressions at these coordinates.
+    // Flood each contour so a change of absolute height won't mask a new pit.
+    for (Point center : {Point{85,264},Point{151,372},Point{392,707},Point{319,127}}) {
+        for (int level=terrain.terrace(center.x,center.y);level<4;++level) {
+            std::vector<Point> area{center};
+            for (std::size_t i=0;i<area.size() && area.size()<40;++i) {
+                for (Point d : {Point{1,0},Point{-1,0},Point{0,1},Point{0,-1}}) {
+                    const Point p{area[i].x+d.x,area[i].y+d.y};
+                    if (terrain.terrace(p.x,p.y)>level) continue;
+                    if (std::none_of(area.begin(),area.end(),[&](Point q){return q.x==p.x && q.y==p.y;}))
+                        area.push_back(p);
+                }
+            }
+            checkHeight(area.size()>=40,"No small isolated crater remains at a former hollow");
+        }
+    }
+    int open=0, closed=0, detours=0;
+    bool walked=false, jumped=false;
+    for (int y=8;y<=103;++y) for (int x=8;x<=103;++x) {
+        const auto mask=terrain.stairsAt(x,y);
+        checkHeight(mask==other.stairsAt(x,y) && terrain.terrace(x,y)==other.terrace(x,y),
+                    "The same region always has the same cliffs and stairs");
+        for (int bit : {1,2}) {
+            const int dx=bit==1,dy=bit==2;
+            const auto a=TileModel::tileToWorld(x,y), b=TileModel::tileToWorld(x+dx,y+dy);
+            const int delta=terrain.terrace(x+dx,y+dy)-terrain.terrace(x,y);
+            const bool stairs=mask&bit;
+            checkHeight(std::abs(delta)<=1 && (!stairs || (delta && !terrain.isWaterAt(a) && !terrain.isWaterAt(b))),
+                        "Every stair connects successive dry terraces");
+            const bool blocked=delta && !stairs;
+            checkHeight(terrain.crossesLedge(a,b)==blocked && terrain.crossesLedge(b,a)==blocked,
+                        "Only rendered crossings admit movement in both directions");
+            if (!delta) continue;
+            const auto corner=TileModel::tileToWorld(x+1,y+1);
+            checkHeight(terrain.crossesLedge(a,corner) && terrain.crossesLedge(corner,a),
+                        "A diagonal across the very end of a ledge cannot skip a stair");
+            if (stairs) {
+                ++open;
+                const auto edgeA=TileModel::tileToWorld(x+.48f*dy,y+.48f*dx);
+                const auto edgeB=TileModel::tileToWorld(x+dx+.48f*dy,y+dy+.48f*dx);
+                checkHeight(terrain.crossesLedge(edgeA,edgeB),"A stair does not unlock the adjoining corners");
+                if (!walked) {
+                    checkHeight(terrain.coversStairs(a,28),"Construction preserves the stair landing");
+                    Player hero(renderer,&terrain);
+                    checkHeight(hero.setFootPosition(a),"Stand at the foot of a stair");
+                    for (auto target : {b,a}) {
+                        for (int i=0;i<12;++i) { hero.moveToward(target,.05); hero.update(.05); }
+                        auto p=hero.getFootPosition();
+                        checkHeight(std::hypot(p.x-target.x,p.y-target.y)<1,"Walk up and down the same stair");
+                    }
+                    walked=true;
+                }
+                continue;
+            }
+            ++closed;
+            if (!jumped) {
+                Player hero(renderer,&terrain);
+                checkHeight(hero.setFootPosition(a),"Place the hero beside a blocked drop");
+                hero.jump();
+                hero.moveToward(b,.4);
+                hero.update(.4);
+                checkHeight(terrain.crossesLedge(hero.getFootPosition(),b),"A jump cannot bypass a cliff");
+                jumped=true;
+            }
+            if (detours>=20 || closed%9!=0) continue;
+            auto p=a;
+            for (int step=0;step<40 && std::hypot(p.x-b.x,p.y-b.y)>1;++step) {
+                const auto q=SkeletonEncounter::movementWaypoint(terrain,p,b,true);
+                checkHeight(!terrain.crossesLedge(p,q),"A smoothed route never cuts across a cliff");
+                p=q;
+            }
+            checkHeight(std::hypot(p.x-b.x,p.y-b.y)<1,"A unit finds a detour via stairs to the neighbouring tile");
+            ++detours;
+        }
+    }
+    checkHeight(open>20 && closed>open*3 && walked && jumped && detours==20,
+                "Stairs are selective and tested on a range of actual ledges");
+}
+
 void checkTerrainHeights(SDL_Renderer* renderer) {
+    checkStairs(renderer);
     TileModel world(Selection{}), repeated(Selection{});
     float minimum = TileModel::maxElevation, maximum = 0.0f;
     bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false, sampledLedge = false;
