@@ -283,6 +283,7 @@ void StrategyScene::update(double dt) {
     if (!mapOpen) cameraPan.update(camera,dt);
     const float elapsed=static_cast<float>(std::clamp(dt,0.0,0.25));
     tickRemainder+=elapsed;
+    dayCycle.advance(elapsed);
     ground.update(elapsed);
     spriteAtlas.update(elapsed);
     while (tickRemainder>=0.1f) {
@@ -430,6 +431,7 @@ void StrategyScene::render(double) {
     SDL_GetRenderOutputSize(renderer,&width,&height);
     if (mapOpen) drawMap();
     else {
+        ground.light.sky=dayCycle.light();
         ground.render(camera.zoom,camera.offsetX,camera.offsetY,width,height);
         for (int i=0;i<5;++i) {
             if (!game.regions[i].explored) continue;
@@ -447,9 +449,19 @@ void StrategyScene::render(double) {
             if (p.x>=-100 && p.x<=width+100 && p.y>=-50 && p.y<=height+145) visible.push_back(&e);
         }
         std::stable_sort(visible.begin(),visible.end(),[](auto* a,auto* b){return a->x+a->y<b->x+b->y;});
-        for (auto* e:visible)
-            if (Campaign::structure(e->kind))
-                spriteAtlas.drawBuildingShadow(renderer,terrain,camera,e->kind,e->enemy,TileModel::tileToWorld(e->x,e->y));
+        for (auto* e:visible) {
+            const auto foot=project(e->x,e->y);
+            if (Campaign::structure(e->kind)) {
+                spriteAtlas.drawBuildingShadow(renderer,terrain,camera,e->kind,e->enemy,
+                                              TileModel::tileToWorld(e->x,e->y),1,ground.light.sky);
+                ground.light.lamp(foot,camera.zoom,e->kind);
+            } else if (!Campaign::swimming(*e)) {
+                const bool flying=Campaign::flying(e->kind);
+                ground.light.shadow(foot,camera.zoom,flying?VillageLight::Wings:VillageLight::Person,
+                                    flying?20.f:38.f,flying?36.f:22.f,flying?30.f:0.f);
+            }
+        }
+        spriteAtlas.deferHealth();
         for (auto* e:visible) drawUnit(*e,project(e->x,e->y));
         for (const auto& vine:game.vines) {
             const auto* caster=game.find(vine.caster);
@@ -462,6 +474,8 @@ void StrategyScene::render(double) {
             const float t=1.0f-shot.remaining/0.27f;
             rect(std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)-17*camera.zoom,6*camera.zoom,3*camera.zoom,gold);
         }
+        ground.light.finish();
+        spriteAtlas.flushHealth(renderer);
         if (dragStart && !placement && std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>8) {
             SDL_SetRenderDrawColor(renderer,friendly.r,friendly.g,friendly.b,255);
             const SDL_FRect box{std::min(pointer.x,dragStart->x),std::min(pointer.y,dragStart->y),

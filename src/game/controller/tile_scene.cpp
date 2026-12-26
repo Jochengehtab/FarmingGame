@@ -711,6 +711,7 @@ void TileScene::updateVillage(double dt) {
     tradeClock+=dt;
     for (std::size_t i=0;i<defenders.size();++i)
         if (defenders[i].health<=0) selected.erase(i+1);
+    dayCycle.advance(dt);
     tileRenderer.update(dt);
     campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
 }
@@ -888,7 +889,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     // During loading only visit the next few drawables. This uses exactly
     // the same sheets, levels and poses as the first playable frame.
     const auto deadline=warmIndex ? SDL_GetTicksNS()+5500000 : 0;
-    if (!warmIndex) tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+    auto& light=tileRenderer.light;
+    if (!warmIndex) {
+        light.sky=dayCycle.light();
+        tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+        campArt.deferHealth();
+    }
     struct Drawable {
         float depth;
         const IsoBases::Placement* placement;
@@ -927,8 +933,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;
         const auto rank=upgrades.level({VillageUpgrades::Village,buildingSlot(building)});
-        if (!warmIndex && upgrades.health({VillageUpgrades::Village,buildingSlot(building)}).first>0)
-            campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank);
+        if (!warmIndex && upgrades.health({VillageUpgrades::Village,buildingSlot(building)}).first>0) {
+            campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank,light.sky);
+            light.lamp(workerFoot(building.foot),camera.zoom,building.kind);
+        }
         drawables.push_back({building.foot.y,&building,nullptr});
     }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
@@ -937,8 +945,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     }
     for (const auto& fighter : skeleton.fighters()) {
         if (fighter.health<=0) continue;
-        if (!warmIndex && fighter.isBuilding())
-            campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position,fighter.level);
+        if (!warmIndex && fighter.isBuilding()) {
+            campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position,fighter.level,light.sky);
+            light.lamp(workerFoot(fighter.position),camera.zoom,fighter.kind);
+        }
         drawables.push_back({fighter.position.y,nullptr,&fighter});
     }
     for (std::size_t i=0;i<builders.size();++i)
@@ -947,7 +957,37 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     std::stable_sort(drawables.begin(),drawables.end(),[](const Drawable& a,const Drawable& b) {
         return a.depth < b.depth;
     });
-    if (panel.upgrading) drawUpgradeMarker();
+    // Cast onto the tracks and ground before any actor can cover a shadow.
+    if (!warmIndex) {
+        const auto body=[&](SDL_FPoint p,float height,float width,float lift=0.f) {
+            if (!tileModel.isWaterAt(p))
+                light.shadow(workerFoot(p),camera.zoom,VillageLight::Person,height,width,lift);
+        };
+        if (skeleton.remainingPlayerHealth())
+            body(player->getFootPosition(),40,23,player->getJumpHeight());
+        for (const auto& worker:builders) body(worker.position,34,21);
+        const auto unit=[&](SDL_FPoint p,StrategyCampaign::Kind kind,bool golem,float rise) {
+            if (StrategyCampaign::flying(kind))
+                light.shadow(workerFoot(p),camera.zoom,VillageLight::Wings,20,36,30+rise);
+            else if (golem) body(p,55,47);
+            else if (kind==StrategyCampaign::DarkMarshal) body(p,51,33);
+            else body(p,37,22);
+        };
+        for (std::size_t i=0;i<defenders.size();++i)
+            if (defenders[i].health>0)
+                unit(defenders[i].position,bases.allies[i].kind,false,-gestures.figures[i+1].flight.y);
+        for (const auto& f:skeleton.fighters())
+            if (f.health>0 && !f.isBuilding()) unit(f.position,f.kind,f.isGolem(),0);
+        for (int i=0;i<3;++i) {
+            const auto& road=roads[i];
+            if (road.path.points.empty()) continue;
+            light.shadow(workerFoot(road.stall),camera.zoom,VillageLight::Cart,48,55);
+            if (economy.trade().unlocked(i)) body(road.at(economy.trade().merchant(i).distance()),34,20);
+        }
+        for (const auto& cart:carts)
+            if (cart.cell>=0) light.shadow({cart.point.x*camera.zoom+camera.offsetX,cart.point.y*camera.zoom+camera.offsetY},
+                                           camera.zoom,VillageLight::Cart,18,22);
+    }
     const auto start=warmIndex ? *warmIndex : 0;
     for (size_t slot=start;slot<drawables.size();++slot) {
         if (warmIndex) {
@@ -973,7 +1013,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (drawable.ally) {
                 const auto& gesture=gestures.figures[drawable.ally];
                 const SDL_FPoint ground{foot.x,foot.y-gesture.flight.y*camera.zoom};
-                if (!tileModel.isWaterAt(p)) CharacterAnimation::renderGroundShadow(renderer,ground,2*camera.zoom);
+                if (!StrategyCampaign::flying(sprite.kind) && !tileModel.isWaterAt(p))
+                    CharacterAnimation::renderGroundShadow(renderer,ground,2*camera.zoom);
                 if (!panel.upgrading && selected.contains(drawable.ally)) drawSelection(ground);
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
@@ -1048,7 +1089,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
-    if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
+    if (!warmIndex) {
+        light.finish();
+        campArt.flushHealth(renderer);
+        if (panel.upgrading) drawUpgradeMarker();
+        if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
+    }
     return 1.f;
 }
 

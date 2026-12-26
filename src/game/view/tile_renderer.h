@@ -10,13 +10,15 @@
 #include "game/view/water_surface.h"
 #include "game/view/terrain_art.h"
 #include "game/view/mountain_range.h"
+#include "game/view/village_light.h"
 #include "game/model/tile_model.h"
 #include "game/model/game_settings.h"
 extern uint32_t g_tilesRendered;
 class TileRenderer {
 public:
+    VillageLight light;
     TileRenderer(SDL_Renderer* renderer, TileModel& model, int extent = TILE_SIZE)
-            : renderer(renderer), model(model), extent(extent) {
+            : light(renderer), renderer(renderer), model(model), extent(extent) {
         using WaterSurface::Style;
         for (const auto style : {Style::Deep, Style::Shallow, Style::River}) {
             waterTextures[static_cast<std::size_t>(style)] = WaterSurface::makeTexture(
@@ -70,7 +72,7 @@ public:
     void invalidateFoliage(SDL_FRect area) {
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
-            if (entry.second.decorations.empty()) return false;
+            if (entry.second.decorations.empty() && entry.second.canopy.empty()) return false;
             const SDL_FRect bounds{float(x*span-40),float(y*span-40),float(span+80),float(span+80)};
             return SDL_HasRectIntersectionFloat(&area, &bounds);
         });
@@ -112,12 +114,16 @@ private:
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
+    struct TreeStamp { SDL_FPoint foot; int art; };
+    std::vector<TreeStamp> visibleTrees;
+    void drawTrees(float zoom,float ox,float oy);
     struct GroundPatch {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
         WaterMesh water;
         struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; };
         std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
+        std::vector<TreeStamp> canopy;
         double tick = -1;
         Uint64 used = 0;
     };

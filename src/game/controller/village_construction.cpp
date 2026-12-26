@@ -99,6 +99,7 @@ bool TileScene::saveVillage() {
         out.precision(std::numeric_limits<float>::max_digits10);
         for (const auto& worker : builders) worker.write(out);
     }
+    dayCycle.write(out);
     tileModel.writeTrees(out);
     out.close();
     std::error_code error;
@@ -181,6 +182,7 @@ bool TileScene::restoreVillage(std::istream& in, const std::string& version, std
         for (auto& worker : builders)
             if (!worker.read(in,upgrades,tileModel,legacy,format)) return false;
     }
+    if (!dayCycle.read(in)) return false;
     return tileModel.readTrees(in);
 }
 

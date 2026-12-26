@@ -57,6 +57,7 @@ private:
     std::unique_ptr<Player> player;
 
     TileModel tileModel;
+    DayCycle dayCycle;
     TileRenderer tileRenderer;
     IsoBases bases;
     SkeletonEncounter skeleton;

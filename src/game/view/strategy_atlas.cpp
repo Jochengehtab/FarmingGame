@@ -4,8 +4,6 @@
 #include "engine/view/swim_sprites.h"
 #include "engine/view/camera.h"
 #include "game/model/tile_model.h"
-#include "game/view/terrain_art.h"
-#include <numbers>
 
 namespace StrategySprites {
 
@@ -293,9 +291,20 @@ Atlas::~Atlas() {
         for (auto* texture : faction) if (texture) SDL_DestroyTexture(texture);
 }
 
+void Atlas::flushHealth(SDL_Renderer* renderer) {
+    deferBars=false;
+    for (const auto& bar:bars)
+        drawHealth(renderer,bar.bottom,bar.zoom,bar.health,bar.capacity,bar.tone);
+    bars.clear();
+}
+
 void Atlas::drawHealth(SDL_Renderer* renderer, SDL_FPoint bottom, float zoom, int health, int capacity,
                        HealthTone tone) const {
     if (!healthBars || zoom<=0 || health<=0 || capacity<=0) return;
+    if (deferBars) {
+        bars.push_back({bottom,zoom,health,capacity,tone});
+        return;
+    }
     // Keep the ornament on whole pixels. At map scale use the small, plain
     // version so the display never hides the unit it belongs to.
     const bool small=zoom<0.75f;
@@ -404,7 +413,7 @@ void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foo
 }
 
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
-                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank) const {
+                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank, Daylight sky) const {
     if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall && kind!=StrategyCampaign::BuilderHut) || (onlyKind>=0 && onlyKind!=kind)) return;
     SDL_FRect source{};
     auto* texture=buildingArt(kind,enemy,rank,source);
@@ -413,11 +422,8 @@ void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const
     const float s=camera.zoom, base=terrain.getElevationAtWorld(ground.x,ground.y);
     const SDL_FPoint foot{std::round(ground.x*s+camera.offsetX),std::round((ground.y-base)*s+camera.offsetY)};
     const auto box=spriteBounds(kind,enemy,{},2);
-    // Project the same light as the terrain through the isometric tile axes.
-    // The top of the sprite lands furthest away from the foundation.
-    const auto ray=TileModel::tileToWorld(TerrainArt::sunX,TerrainArt::sunY);
-    constexpr float length=TerrainArt::sunZ*TILE_WIDTH/std::numbers::sqrt2_v<float>;
-    const SDL_FPoint cast{ray.x/length,ray.y/length};
+    // The roof moves with the sun, the near edge stays pinned to the plinth.
+    const auto cast=sky.cast;
     constexpr int cols=4, rows=2;
     std::array<SDL_Vertex,(cols+1)*(rows+1)> vertices{};
     std::array<int,cols*rows*6> indices{};
@@ -436,7 +442,7 @@ void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const
         const float travel=height+drop;
         const int k=j*(cols+1)+i;
         vertices[k]={{foot.x+(x+cast.x*travel)*s,foot.y+(y+cast.y*travel+drop)*s},
-                     {0,0,0,0.32f-0.10f*t},
+                     {0,0,0,sky.strength*(0.32f-0.10f*t)},
                      {(source.x+u*source.w)/texture->w,(source.y+(1-t)*source.h)/texture->h}};
         if (i<cols && j<rows)
             for (int offset : {0,1,cols+2,0,cols+2,cols+1}) indices[count++]=k+offset;
