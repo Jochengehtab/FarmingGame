@@ -18,7 +18,7 @@ public:
     [[nodiscard]] bool isDragging() const { return dragging; }
     [[nodiscard]] bool isPinching() const { return pinching; }
 
-    void calculateZoom(SDL_Event &event) const {
+    void calculateZoom(SDL_Event &event, float minimumZoom = 0.1f) const {
         const float mouseX = event.wheel.mouse_x;
         const float mouseY = event.wheel.mouse_y;
         const float steps = event.wheel.y;
@@ -28,7 +28,7 @@ public:
         constexpr float base = 1.1f;
         const float scaleFactor = std::pow(base, steps);
 
-        applyZoomAtPoint(scaleFactor, mouseX, mouseY);
+        applyZoomAtPoint(scaleFactor, mouseX, mouseY, minimumZoom);
     }
 
     void calculateMotionOffset(SDL_Event &event) {
@@ -83,7 +83,8 @@ public:
         }
     }
 
-    std::optional<ClickEvent> handleTouch(SDL_Event &event, const float screenWidth, const float screenHeight) {
+    std::optional<ClickEvent> handleTouch(SDL_Event &event, const float screenWidth, const float screenHeight,
+                                          float minimumZoom = 0.1f) {
         const SDL_FingerID fid = event.tfinger.fingerID;
         const SDL_FPoint currentPos = {event.tfinger.x, event.tfinger.y};
 
@@ -148,7 +149,7 @@ public:
                     // Calculate current distance between fingers
                     const float currentDist = std::hypot(x2 - x1, y2 - y1);
 
-                    if (pinching) {
+                    if (pinching && lastPinchDist > 0) {
                         // Calculate the center of the pinch (the anchor point)
                         const float centerX = (x1 + x2) / 2.0f;
                         const float centerY = (y1 + y2) / 2.0f;
@@ -157,7 +158,7 @@ public:
                         // If currentDist > lastPinchDist, we are zooming IN
                         const float ratio = currentDist / lastPinchDist;
 
-                        applyZoomAtPoint(ratio, centerX, centerY);
+                        applyZoomAtPoint(ratio, centerX, centerY, minimumZoom);
                     }
 
                     // Update state for the next frame
@@ -177,14 +178,12 @@ private:
     struct Tap { SDL_FingerID finger; SDL_FPoint start; Uint64 startTime; };
     std::optional<Tap> tap;
     // Helper to reuse logic between Wheel and Touch
-    void applyZoomAtPoint(const float scaleFactor, const float anchorX, const float anchorY) const {
+    void applyZoomAtPoint(float scaleFactor, float anchorX, float anchorY, float minimumZoom) const {
+        const float newZoom = std::clamp(camera.zoom * scaleFactor, minimumZoom, 12.5f);
+        if (newZoom == camera.zoom) return;
         // World coords under the anchor before zoom
         const float worldX = (anchorX - camera.offsetX) / camera.zoom;
         const float worldY = (anchorY - camera.offsetY) / camera.zoom;
-
-        // Apply scale
-        float newZoom = camera.zoom * scaleFactor;
-        newZoom = std::clamp(newZoom, 0.1f, 12.5f);
 
         // Update offsets to keep the anchor point fixed
         camera.offsetX = anchorX - worldX * newZoom;

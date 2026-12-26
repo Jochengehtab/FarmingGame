@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include "map_camera.h"
 #include "scene_factory.h"
 #include "game/view/upgrade_menu.h"
 #include <numbers>
@@ -191,7 +192,7 @@ void TileScene::handleEvent(SDL_Event& event) {
             }
             break;
         case SDL_EVENT_MOUSE_WHEEL: {
-            mouse.calculateZoom(event);
+            mouse.calculateZoom(event,MapCamera::villageZoom(winW,winH));
             break;
         }
         case SDL_EVENT_FINGER_DOWN:
@@ -200,7 +201,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_FINGER_CANCELED: {
             pointer={-1,-1};
             hovered.reset();
-            if (const auto tap = mouse.handleTouch(event, static_cast<float>(winW), static_cast<float>(winH)))
+            if (const auto tap = mouse.handleTouch(event,float(winW),float(winH),MapCamera::villageZoom(winW,winH)))
                 handleWorldClick({static_cast<float>(tap->screenX),static_cast<float>(tap->screenY)},Click::Touch,true);
             break;
         }
@@ -245,6 +246,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         default:
             break;
     }
+    if (!overview) MapCamera::limitVillage(camera,winW,winH,tileModel);
 }
 
 SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
@@ -717,10 +719,9 @@ void TileScene::update(const double dt) {
     if (player->hasMoveInput()) panel.following=-1;
     if (panel.following>=0) followTrader(panel.following);
 
-    // Only enforce border constraints if we are not in manual Free Cam mode
+    int winW, winH;
+    SDL_GetRenderOutputSize(renderer, &winW, &winH);
     if (!freeCam) {
-        int winW, winH;
-        SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
         // Get the player's active screen coordinates
         const auto visual = player->getVisualPosition();
@@ -744,6 +745,7 @@ void TileScene::update(const double dt) {
             camera.offsetY -= (screenY - (static_cast<float>(winH) - marginY));
         }
     }
+    if (captureScene.empty()) MapCamera::limitVillage(camera,winW,winH,tileModel);
 }
 
 bool TileScene::prepareCapture(std::string_view scene, int fps) {

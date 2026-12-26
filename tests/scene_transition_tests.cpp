@@ -7,6 +7,7 @@
 #include <cstring>
 #include <memory>
 #include "game/controller/world_scene.h"
+#include "game/controller/map_camera.h"
 #include "game/controller/tile_scene.h"
 #include <fstream>
 #include "game/model/entities/skeleton_encounter.h"
@@ -42,6 +43,56 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     event.type = touch ? SDL_EVENT_FINGER_UP : SDL_EVENT_MOUSE_BUTTON_UP;
     if (!touch) event.button.down = false;
     scenes.handleEvent(event);
+}
+
+static void checkCameraLimits() {
+    for (const auto [w,h]:{Point{640,480},Point{390,810},Point{3840,2160},Point{2560,720}}) {
+        Camera map{.1f,1e6f,-1e6f};
+        MapCamera::limitWorld(map,w,h);
+        require(std::abs(map.offsetX*2+MAP_WIDTH*map.zoom-w)<.01f &&
+                std::abs(map.offsetY*2+MAP_HEIGHT*map.zoom-h)<.01f,
+                "Zooming out shows the centred world even after extreme drags and resizes");
+        map={12.5f,-1e6f,1e6f};
+        MapCamera::limitWorld(map,w,h);
+        require(map.offsetX+MAP_WIDTH*map.zoom==w-30 && map.offsetY==74,
+                "The opposite corners stay accessible at maximum zoom");
+    }
+    Camera camera;
+    Mouse mouse(camera);
+    const auto minimum=MapCamera::villageZoom(1280,720);
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_WHEEL;
+    e.wheel.y=-500;
+    e.wheel.mouse_x=200;
+    e.wheel.mouse_y=300;
+    mouse.calculateZoom(e,minimum);
+    const auto fixed=camera;
+    for (int i=0;i<100;++i) mouse.calculateZoom(e,minimum);
+    require(camera.zoom==minimum && fixed.offsetX==camera.offsetX && fixed.offsetY==camera.offsetY,
+            "Repeated zoom-out at the limit cannot drift the anchor");
+    e={};
+    const auto finger=[&](SDL_EventType type,SDL_FingerID id,float x) {
+        e.type=type;
+        e.tfinger.fingerID=id;
+        e.tfinger.x=x;
+        e.tfinger.y=.5f;
+        mouse.handleTouch(e,1280,720,minimum);
+    };
+    finger(SDL_EVENT_FINGER_DOWN,1,.25f);
+    finger(SDL_EVENT_FINGER_DOWN,2,.75f);
+    for (float x:{.6f,.25f,.25f,.55f}) finger(SDL_EVENT_FINGER_MOTION,2,x);
+    require(camera.zoom==minimum && std::isfinite(camera.offsetX),"Overlapping fingers cannot break the camera");
+
+    TileModel terrain(Selection{});
+    for (float zoom:{minimum,1.f,12.5f}) for (float x:{-1e6f,-4000.f,0.f,4000.f,1e6f})
+        for (float y:{-1e6f,1e6f}) {
+            camera={zoom,640-x*zoom,360-y*zoom};
+            MapCamera::limitVillage(camera,1280,720,terrain);
+            const auto foot=terrain.groundAtProjection({(640-camera.offsetX)/zoom,(360-camera.offsetY)/zoom});
+            const auto tile=TileModel::worldToTile(foot.x,foot.y);
+            require(std::min(tile.x,tile.y)>-.01f && std::max(tile.x,tile.y)<TILE_SIZE-1+.01f,
+                    "The village view stays on the raised diamond at all four edges and tips");
+        }
 }
 
 static void checkVillageRaster() {
@@ -811,6 +862,7 @@ int main() {
 
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     require(SDL_Init(SDL_INIT_VIDEO), "Initialize headless video");
+    checkCameraLimits();
     auto* surface = SDL_CreateSurface(640, 480, SDL_PIXELFORMAT_RGBA32);
     require(surface != nullptr, "Create test surface");
     auto* renderer = SDL_CreateSoftwareRenderer(surface);

@@ -1,4 +1,5 @@
 #include "strategy_scene.h"
+#include "map_camera.h"
 
 namespace {
 using Campaign = StrategyCampaign;
@@ -228,7 +229,7 @@ void StrategyScene::handleEvent(SDL_Event& event) {
             }
             break;
         case SDL_EVENT_MOUSE_WHEEL:
-            if (!mapOpen) mouse.calculateZoom(event);
+            if (!mapOpen) mouse.calculateZoom(event,MapCamera::villageZoom(width,height));
             break;
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
             if (event.button.button==SDL_BUTTON_LEFT) dragStart=pointer=SDL_FPoint{event.button.x,event.button.y};
@@ -271,16 +272,20 @@ void StrategyScene::handleEvent(SDL_Event& event) {
                     groupFinger.reset();
                     dragStart.reset();
                 }
-            } else if (const auto tap=mouse.handleTouch(event,static_cast<float>(width),static_cast<float>(height)))
+            } else if (const auto tap=mouse.handleTouch(event,float(width),float(height),MapCamera::villageZoom(width,height)))
                 click(tap->screenX,tap->screenY,false);
             break;
         }
         default: break;
     }
+    if (!mapOpen) MapCamera::limitVillage(camera,width,height,terrain,Campaign::size);
 }
 
 void StrategyScene::update(double dt) {
-    if (!mapOpen) cameraPan.update(camera,dt);
+    if (!mapOpen) {
+        cameraPan.update(camera,dt);
+        MapCamera::limitVillage(camera,width,height,terrain,Campaign::size);
+    }
     const float elapsed=static_cast<float>(std::clamp(dt,0.0,0.25));
     tickRemainder+=elapsed;
     ground.update(elapsed);

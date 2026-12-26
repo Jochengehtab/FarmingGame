@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include "map_camera.h"
 #include "scene_factory.h"
 #include <chrono>
 
@@ -59,6 +60,7 @@ void TileScene::handleOverview(SDL_Event& event,int w,int h) {
     camera.zoom=std::max(1.f,camera.zoom);
     camera.offsetX=w*.5f-focus.x*camera.zoom;
     camera.offsetY=h*.5f-focus.y*camera.zoom;
+    MapCamera::limitVillage(camera,w,h,tileModel);
     freeCam=true;
 }
 
