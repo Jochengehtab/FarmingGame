@@ -1,6 +1,12 @@
 #include "application.h"
+#include "game/i18n/language.h"
 #include "start_menu.h"
+#include "game/audio/game_music.h"
 #include "engine/ui/text.h"
+#if defined(SDL_PLATFORM_LINUX) && !defined(SDL_PLATFORM_ANDROID)
+#include <SDL3_image/SDL_image.h>
+#include "game/core/consts.h"
+#endif
 #include <cstdio> // For std::snprintf
 #include <algorithm> // For std::max
 
@@ -45,6 +51,12 @@ bool Application::init() {
         return false;
     }
 
+#if defined(SDL_PLATFORM_LINUX) && !defined(SDL_PLATFORM_ANDROID)
+    if (auto* icon=IMG_Load(getAssetPath("assets/morgenhain_icon.png").c_str())) {
+        SDL_SetWindowIcon(window,icon);
+        SDL_DestroySurface(icon);
+    }
+#endif
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     // Boot default scene
@@ -61,6 +73,9 @@ bool Application::init() {
 }
 
 void Application::run() {
+    GameMusic music;
+    if (!music.start(sceneManager.settings))
+        SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Music unavailable: %s",SDL_GetError());
     SDL_Event event;
     bool showDiagnostics = false;
 
@@ -152,6 +167,7 @@ void Application::run() {
         // Measure update step performance
         const Uint64 startUpdate = SDL_GetPerformanceCounter();
         sceneManager.update(dt);
+        music.update(sceneManager.combatMusic(),sceneManager.settings);
         const Uint64 endUpdate = SDL_GetPerformanceCounter();
         updateAccum += static_cast<double>(endUpdate - startUpdate) / static_cast<double>(perfFreq);
 
@@ -172,12 +188,12 @@ void Application::run() {
                 drawY += static_cast<float>(debugText.lineHeight() + 6);
             };
             drawLine("FPS: %.1f", fpsDisplay);
-            drawLine("Frame Time: %.2f ms (Max: %.2f ms)", frameDisplay, maxFrameDisplay);
-            drawLine("Events: %.2f ms (%.1f ev/f)", eventDisplay, eventCountDisplay);
-            drawLine("Update: %.2f ms", updateDisplay);
-            drawLine("Render: %.2f ms", renderDisplay);
-            drawLine("Rendered Tiles: %u", g_tilesRendered);
-            drawLine("Font Rectangles: %u", g_glyphRectsDrawn);
+            drawLine("%s: %.2f ms (Max: %.2f ms)", i18n::tr("Bildzeit"), frameDisplay, maxFrameDisplay);
+            drawLine("%s: %.2f ms (%.1f %s)", i18n::tr("Ereignisse"), eventDisplay, eventCountDisplay, i18n::tr("E/B"));
+            drawLine("%s: %.2f ms", i18n::tr("Simulation"), updateDisplay);
+            drawLine("%s: %.2f ms", i18n::tr("Darstellung"), renderDisplay);
+            drawLine("%s: %u", i18n::tr("Gezeichnete Felder"), g_tilesRendered);
+            drawLine("%s: %u", i18n::tr("Schriftrechtecke"), g_glyphRectsDrawn);
         }
 
         SDL_RenderPresent(renderer);

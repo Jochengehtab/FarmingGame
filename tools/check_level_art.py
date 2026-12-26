@@ -90,6 +90,37 @@ def fixed_region(sheet, cell):
     return index % 28*73, index // 28*73, 73
 
 
+def has_planted_boot(rows, ground):
+    # A sole must span at least four pixels and connect to the body, even
+    # when the other foot is off the ground. Allow diagonal pixel edges.
+    strip = [row[3::4] for row in rows[ground-15:ground]]
+    sole = strip[-1]
+    toes = [x for x in range(len(sole)-3) if sole[x:x+4] == b"\xff"*4]
+    pending = [(x, len(strip)-1) for x in toes]
+    seen = set(pending)
+    while pending:
+        x, y = pending.pop()
+        if y == 0:
+            return True
+        for v in range(y-1, min(len(strip), y+2)):
+            for u in range(max(0, x-1), min(len(sole), x+2)):
+                if strip[v][u] and (u, v) not in seen:
+                    seen.add((u, v))
+                    pending.append((u, v))
+    return False
+
+
+def check_walk(label, poses, ground):
+    tops = []
+    for frame, rows in enumerate(poses):
+        if not has_planted_boot(rows, ground):
+            raise ValueError(f"No planted boot in {label} frame {frame}")
+        # Ignore single-pixel hat tips. The stride belongs in the legs.
+        tops.append(next(y for y, row in enumerate(rows) if sum(row[3::4]) >= 3*255))
+    if max(tops)-min(tops) > 1:
+        raise ValueError(f"Excessive vertical motion in {label}: {tops}")
+
+
 def fixed_roster(sheet):
     dimensions = {'flower': (1170, 540), 'camp': (2044, 1990), 'friends': (768, 384), 'swim': (1113, 795)}
     base = atlas("roster_" + sheet)
@@ -99,6 +130,7 @@ def fixed_roster(sheet):
         cracks, stride = atlas("marshal_cracks_native", (1378, 636)), 106
     elif sheet == 'swim':
         cracks, stride = atlas("marshal_swim_cracks_native", (371, 265)), 53
+    walks = {}
     for cell in cells(sheet):
         x, y, side = fixed_region(sheet, cell)
         original = extract(base, cell.x, cell.y, cell.w, cell.h)
@@ -106,7 +138,9 @@ def fixed_roster(sheet):
         variants = [extract(image, x, y, side, side) for image in levels]
         if occupied:
             check_distinct(f"{sheet} {cell}", variants)
-        for rows in variants:
+        for rank, rows in enumerate(variants, 1):
+            if occupied and sheet in ('flower', 'camp') and cell.direction < 5 and 1 <= cell.frame <= 6:
+                walks.setdefault((cell.role, cell.direction, rank), []).append(rows)
             alpha = b"".join(rows)[3::4]
             if any(alpha) != occupied or not set(alpha) <= {0, 255}:
                 raise ValueError(f"Unexpected coverage in {sheet} {cell}")
@@ -114,6 +148,9 @@ def fixed_roster(sheet):
             mask = extract(cracks, cell.frame*stride, cell.direction*stride, stride, stride)
             if any(b"".join(mask)[3::4]) != occupied:
                 raise ValueError(f"Missing or stray crack art for {sheet} {cell}")
+    for (role, direction, rank), poses in walks.items():
+        ground = {'hero': 79, 'marshal': 93}.get(role, 64)
+        check_walk(f"{role} direction {direction} level {rank}", poses, ground)
 
 
 def roster(sheet):
@@ -145,6 +182,11 @@ def roster(sheet):
             if any(any(b"".join(rows)[3::4]) for rows in variants):
                 raise ValueError(f"Unexpected art in unused slot {sheet} {c}")
             continue
+        # Smoke rises above the golem, so only check contact on its walk.
+        if sheet == 'brummfels' and c.clip == 6:
+            for rank, pose in enumerate(variants, 1):
+                if not has_planted_boot(pose, pixels(c.py+above)):
+                    raise ValueError(f"No planted boot in Brummfels level {rank} frame {c.frame}")
         padding = bytes(4*side)
         padded = [bytes(4*(c.w+2*side))]*above + [padding+r+padding for r in original]
         check_distinct(f"{sheet} {c}", [padded, *variants])
@@ -168,10 +210,36 @@ def bee_shots():
                 raise ValueError(f"Bee lens must stay with its owner in {sheet} {c}")
 
 
+def check_upgrade_steps(label, levels):
+    # Compare the same animation phase. Ignore faint tint shifts and transparent padding.
+    previous = None
+    for level, rows in enumerate(levels, 1):
+        sprite = b"".join(rows)
+        if previous is not None:
+            area = changed = 0
+            for i in range(0, len(sprite), 4):
+                if not (sprite[i+3] or previous[i+3]):
+                    continue
+                area += 1
+                if sprite[i+3] != previous[i+3] or any(abs(sprite[j]-previous[j]) >= 38 for j in range(i, i+3)):
+                    changed += 1
+            if changed * 20 < area:
+                raise ValueError(f"{label} levels {level-1} and {level} differ on less than 5% of visible pixels")
+        previous = sprite
+
+
 def village():
+    builders = atlas("village_builders", (384, 288))
+    for row in (1, 4):
+        check_walk(f"builder row {row}", [extract(builders, i*48, row*48, 48, 48) for i in range(8)], 42)
     walls = atlas("village_walls", (448, 252))
-    check_distinct("wall levels and ruin", [extract(walls, i % 7 * 64, i // 7 * 84, 64, 84)
-                                            for i in range(21)])
+    blocks = [extract(walls, i % 7 * 64, i // 7 * 84, 64, 84) for i in range(21)]
+    check_distinct("wall levels and ruin", blocks)
+    check_upgrade_steps("wall", blocks[:20])
+    hut = atlas("village_builder_hut", (576, 1200))
+    huts = [extract(hut, frame*72, rank*60, 72, 60) for rank in range(20) for frame in range(8)]
+    check_distinct("builder hut", huts)
+    check_upgrade_steps("builder hut", huts[::8])
     pins = atlas("tactical_pins", (84, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
     for story in ("escape", "awakening", "pardon"):
@@ -204,14 +272,19 @@ def village():
                         raise ValueError(f"Building outside renderer bounds at {x},{y}")
                     views.append(extract(buildings, x, y, w, h))
             check_distinct(f"building {kind} side {enemy}", views)
+            check_upgrade_steps(f"building {kind} side {enemy}", views[::8])
     depot = atlas("village_depot", (1296, 1360))
     doors = [extract(depot, col*81, rank*68, 81, 68) for rank in range(20) for col in range(16)]
     check_distinct("ore depot", doors)
+    for side in range(2):
+        check_upgrade_steps(f"ore depot side {side}", doors[8*side::16])
     if any(door[-1][x*4:x*4+4] != bytes((170, 174, 175, 255)) for door in doors for x in (37, 43)):
         raise ValueError("Depot rails do not meet the track")
     posts = atlas("village_posts", (1024, 1920))
-    check_distinct("trade buildings", [extract(posts, (i%16)*64, (i//16)*64, 64, 64)
-                                       for i in range(60*8)])
+    shops = [extract(posts, (i%16)*64, (i//16)*64, 64, 64) for i in range(60*8)]
+    check_distinct("trade buildings", shops)
+    for kind in range(3):
+        check_upgrade_steps(f"trade building {kind}", shops[8*kind::24])
     for name, size, columns, count in (("village_trade", (600, 169), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
         cell = size[0]//columns
@@ -229,8 +302,11 @@ def village():
             for level, image in enumerate(images, 1):
                 for row in range(3):
                     for action, start, end in (("walk", 0, 8), ("idle", 8, 10), ("stall", 10, 12)):
-                        check_distinct(f"trader {level} row {row} {action}",
-                                       [extract(image, f*cell, row*cell, cell, cell) for f in range(start, end)])
+                        poses = [extract(image, f*cell, row*cell, cell, cell) for f in range(start, end)]
+                        label = f"trader {level} row {row} {action}"
+                        check_distinct(label, poses)
+                        if action == "walk":
+                            check_walk(label, poses, 47)
             for i in range(4):
                 check_distinct(f"cargo {i}", [extract(image, i*19, 150, 19, 19) for image in images])
 
@@ -241,6 +317,10 @@ if __name__ == "__main__":
     if parser.parse_args().group == "village":
         village()
     else:
+        scout = atlas("character_animation", (128, 352))
+        for start in (4, 36):
+            check_walk(f"scout at {start}", [extract(scout, i%4*32, i//4*32, 32, 32)
+                                             for i in range(start, start+8)], 30)
         bee_shots()
         for name in SHEETS:
             roster(name)

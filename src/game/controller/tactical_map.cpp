@@ -1,6 +1,9 @@
 #include "tile_scene.h"
+#include "game/i18n/language.h"
 #include "map_camera.h"
 #include "scene_factory.h"
+#include "game/view/defeat_shot.h"
+#include "game/view/sunrise.h"
 #include <chrono>
 
 namespace {
@@ -12,11 +15,11 @@ void centered(Text& text,float x,float y,const std::string& line) {
 }
 
 std::string status(const SkeletonEncounter& battle) {
-    const auto seconds=[](float time) { return std::to_string(int(std::ceil(time)))+" S"; };
-    if (battle.downTime()>0) return "HELD KEHRT IN "+seconds(battle.downTime())+" ZURUECK";
-    if (const int count=battle.raiders()) return "ANGRIFF   /   "+std::to_string(count)+" FEINDE UNTERWEGS";
-    if (const int base=battle.approaching()) return std::string(names[base])+" GREIFT IN "+seconds(battle.nextRaid())+" AN";
-    return "KEIN ANGRIFF IN SICHT";
+    const auto seconds=[](float time) { return std::to_string(int(std::ceil(time)))+i18n::tr(" S"); };
+    if (battle.downTime()>0) return i18n::format("HELD KEHRT IN {0} ZURUECK",{seconds(battle.downTime())});
+    if (const int count=battle.raiders()) return i18n::format("ANGRIFF   /   {0} FEINDE UNTERWEGS",{std::to_string(count)});
+    if (const int base=battle.approaching()) return i18n::format("{0} GREIFT IN {1} AN",{i18n::tr(names[base]),seconds(battle.nextRaid())});
+    return i18n::tr("KEIN ANGRIFF IN SICHT");
 }
 }
 
@@ -92,13 +95,14 @@ void TileScene::drawOverviewPins(int w,int h) {
     if (skeleton.remainingPlayerHealth()) pin(3,player->getFootPosition(),size+1);
     for (const auto& f:skeleton.fighters()) {
         if (f.kind==StrategyCampaign::Hall) health[f.base]=f.health;
-        if (!f.isBuilding() && f.health>0 && !f.raiding) pin(4,f.position,size);
+        if (!f.isBuilding() && f.health>0 && !f.raiding) pin(skeleton.allied(f.base)?3:4,f.position,size);
     }
     for (int base=0;base<3;++base) {
-        const auto p=pin(health[base]?base:6,houses[base],size+1);
-        Text label(int(size),base==0?mint:paper,1,renderer);
-        centered(label,p.x,p.y-17-12*size,std::string(names[base])+"  "+
-            (health[base]?std::to_string(health[base])+" LP":"GEFALLEN"));
+        const bool friendly=base==0 || skeleton.allied(base);
+        const auto p=pin(health[base]?(friendly?0:base):6,houses[base],size+1);
+        Text label(int(size),friendly?mint:paper,1,renderer);
+        centered(label,p.x,p.y-17-12*size,std::string(i18n::tr(names[base]))+"  "+
+            (health[base]?std::to_string(health[base])+i18n::tr(" LP"):i18n::tr("GEFALLEN")));
     }
     for (const auto& f:skeleton.fighters()) if (f.raiding && f.health>0) pin(5,f.position,size+1);
 }
@@ -108,20 +112,24 @@ void TileScene::renderOverview(int w,int h,double fps) {
     renderVillage(w,h);
     drawOverviewPins(w,h);
 
-    Text title(w>=520?2:1,gold,1,renderer);
-    title.drawText(18,16,"GEBIET "+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE)+
-                   "    "+status(skeleton),true,ink,9);
-    title.setColor(paper);
-    title.setScale(w>=940?2:1);
-    title.drawText(18,43,"GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER",true,ink,9);
-    title.drawText(18,h-29,"ORT ANKLICKEN ZUM ZOOMEN",true,ink,9);
+    const auto row=[&](float y,const std::string& value,SDL_Color color,float width) {
+        Text title(2,color,1,renderer);
+        title.fitLabel(value,width,15,2);
+        title.drawText(18,y,value,true,ink,6);
+    };
+    row(16,i18n::tr("GEBIET ")+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE)+
+           "    "+status(skeleton),gold,std::min(w-36,std::max(510,w-150)));
+    row(43,i18n::tr("GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER"),paper,w-36);
+    row(h-29,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),paper,w-140);
     mapUI.render(fps,std::max(550,w-115));
 }
 
 void TileScene::renderWarning(int w,int h) {
     if (!skeleton.raiders() && !skeleton.downTime() && (!skeleton.approaching() || skeleton.nextRaid()>25)) return;
-    Text text(w>=740?2:1,gold,1,renderer);
-    text.drawText(19,h-32,status(skeleton)+"   /   RATHAUS "+std::to_string(skeleton.hall().health)+" LP",true,ink,9);
+    Text text(2,gold,1,renderer);
+    const auto warning=status(skeleton)+i18n::tr("   /   RATHAUS ")+std::to_string(skeleton.hall().health)+i18n::tr(" LP");
+    text.fitLabel(warning,w-38,16,2);
+    text.drawText(19,h-32,warning,true,ink,9);
 }
 
 void TileScene::restartRegion() {
@@ -138,6 +146,70 @@ void TileScene::restartRegion() {
     sceneManager.replaceAfterEvent(std::make_unique<TileScene>(renderer,sceneManager,region));
 }
 
+// Stretch the remaining wind-up, never the damage itself. Multiple hits and
+// interrupted attacks use the current battle clock on every simulation step.
+double TileScene::approachFall(double dt) {
+    using namespace DefeatShot;
+    const auto left=skeleton.lethalHallHitIn(.46f);
+    const auto step=std::clamp(dt,0.,.25)*fps;
+    if (!left) {
+        fallFrame=std::max(0.,fallFrame-2*step);
+        return dt;
+    }
+    if (!fallFrame) {
+        dragStart.reset();
+        panStart.reset();
+        draggingSelection=false;
+        if (!hallImpact) hallImpact.reset(FigureAnimations::load(renderer,"assets/village_hall_impact.png"));
+    }
+    const float previous=sample(strike,fallFrame);
+    fallFrame=std::min(contact,fallFrame+step);
+    if (fallFrame==contact || previous>=1) return std::min(double(left),dt);
+    return left*(sample(strike,fallFrame)-previous)/(1-previous);
+}
+
+void TileScene::updateFall(double dt) {
+    using namespace DefeatShot;
+    const double next=fallFrame+std::clamp(dt,0.,.25)*fps;
+    const float elapsed=.23f*(sample(follow,next-contact)-sample(follow,fallFrame-contact));
+    skeleton.finishHallStrike(elapsed);
+    tileRenderer.update(elapsed);
+    campArt.update(elapsed);
+    if (next>=DefeatShot::film) {
+        fallFrame=0;
+        endingTime=(next-DefeatShot::film)/fps;
+    } else fallFrame=next;
+}
+
+static void fadeToBlack(SDL_Renderer* renderer,double frame) {
+    const auto alpha=Uint8(std::lround(255*DefeatShot::sample(DefeatShot::black,frame-DefeatShot::contact)));
+    if (!alpha) return;
+    SDL_BlendMode previous;
+    SDL_GetRenderDrawBlendMode(renderer,&previous);
+    SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer,0,0,0,alpha);
+    SDL_RenderFillRect(renderer,nullptr);
+    SDL_SetRenderDrawBlendMode(renderer,previous);
+}
+
+void TileScene::renderFall(int w,int h) {
+    using namespace DefeatShot;
+    // Keep the playable camera intact in case the defenders save the hall.
+    const Camera start=camera;
+    const auto hall=projectFoot(skeleton.hall().position);
+    const auto box=campArt.spriteBounds(StrategyCampaign::Hall,false,hall,2);
+    const float x=box.x+box.w*.5f, y=box.y+box.h*.58f;
+    const float aim=sample(pan,fallFrame);
+    const float target=std::min({Camera::maxZoom,w*.64f/box.w,h*.68f/box.h});
+    camera.zoom=std::lerp(start.zoom,target,sample(zoom,fallFrame));
+    camera.offsetX=std::lerp(x*start.zoom+start.offsetX,w*.5f,aim)-x*camera.zoom;
+    camera.offsetY=std::lerp(y*start.zoom+start.offsetY,h*.5f,aim)-y*camera.zoom;
+    renderVillage(w,h);
+    camera=start;
+    fadeToBlack(renderer,fallFrame);
+    if (fallFrame>=63 && !film) prepareFilm(false);
+}
+
 void TileScene::handleEnding(SDL_Event& event,int w,int h) {
     if (endingTime>=storyDuration) {
         if (!endingUI.handleEvent(event,w,h) && event.type==SDL_EVENT_KEY_DOWN &&
@@ -150,72 +222,94 @@ void TileScene::handleEnding(SDL_Event& event,int w,int h) {
         endingTime=storyDuration;
 }
 
+void TileScene::prepareFilm(bool grove) {
+    using C=StrategyCampaign;
+    VillageFilm take{tileModel,houses[0],dayCycle.light(),int(skeleton.ending()),skeleton.playerLevel(),1,grove,{}};
+    if (grove) {
+        // Find an actual surviving stand in this region. Look out from a
+        // dry clearing, preserving the local elevation and felled trees.
+        const auto center=TileModel::worldToTile(take.hall.x,take.hall.y);
+        float best=0;
+        for (int dy=-40;dy<=40;++dy) for (int dx=-40;dx<=40;++dx) {
+            const int x=int(center.x)+dx,y=int(center.y)+dy;
+            if (x<6 || y<6 || x>=TILE_SIZE-4 || y>=TILE_SIZE-4) continue;
+            const auto tree=tileModel.tree(y*TILE_SIZE+x);
+            if (!tree) continue;
+            const auto clearing=TileModel::tileToWorld(x-4,y-4);
+            if (!tileModel.fitsSurface(clearing,false) || !tileModel.canOccupy(clearing)) continue;
+            float score=2.f-std::hypot(float(dx),float(dy))*.025f;
+            for (int row=-2;row<=2;++row) for (int col=-2;col<=2;++col)
+                if (tileModel.tree((y+row)*TILE_SIZE+x+col)) ++score;
+            if (score>best) {
+                best=score;
+                take.hall=TileModel::tileToWorld(x-1,y-1);
+            }
+        }
+    }
+    for (const auto& building:bases.buildings) {
+        if (building.enemy || building.kind==C::Hall) continue;
+        const VillageUpgrades::Target site{VillageUpgrades::Village,buildingSlot(building)};
+        if (upgrades.health(site).first>0)
+            take.sites.push_back({building.foot,building.kind,upgrades.level(site),false});
+    }
+    for (const auto& f:skeleton.fighters()) {
+        if (f.isBuilding() && f.health>0) take.sites.push_back({f.position,f.kind,f.level,true});
+        if (take.ending==2 ? f.isGolem() : f.kind==C::DarkMarshal) take.opponentLevel=f.level;
+    }
+    film.reset();
+    film=std::make_unique<Sunrise>(renderer,take);
+    inGrove=grove;
+}
+
 void TileScene::renderEnding(int w,int h) {
     struct Story {
-        const char* prefix;
         const char* title;
         std::array<const char*,5> lines;
     };
     static constexpr Story films[]{
-        {"assets/village_escape_","DIE LETZTE FLUCHT",
+        {"DIE LETZTE FLUCHT",
             {"Im Turm verstummt die Glocke.", "Ein einziger Samen bleibt.",
-             "Hinter dir bricht der Steg.", "", "Am Horizont liegt fruchtbares Land."}},
-        {"assets/village_awakening_","ERWACHEN IM MONDHAIN",
-            {"Brummfels holt zum letzten Schritt aus.", "", "Ein Tropfen weckt dich.",
-             "Die Luft riecht nach Regen.", "Du kennst diesen Wald nicht."}},
-        {"assets/village_pardon_","DIE GNADE DES MARSCHALLS",
-            {"Die Halle schweigt.", "Der Marschall hebt die Klinge.",
-             "", "Das Schwert sinkt.", "Geh. Lass wieder etwas wachsen."}}
+             "Die Wachen kommen.", "Du folgst seinem Licht.", "Hier wird wieder etwas wachsen."}},
+        {"ERWACHEN IM MONDHAIN",
+            {"Brummfels holt zum letzten Schritt aus.", "Der Boden gibt nach.", "Ein Licht zwischen den Zweigen.",
+             "Ein Tropfen weckt dich.", "Wie bist du hierhergekommen?"}},
+        {"DIE GNADE DES MARSCHALLS",
+            {"Die Halle schweigt.", "Der Marschall sammelt seine Kraft.",
+             "Er erkennt das Licht in dir.", "Er laesst dich gehen.", "Geh. Lass wieder etwas wachsen."}}
     };
-    const auto& film=films[static_cast<int>(skeleton.ending())-1];
+    const auto& scene=films[static_cast<int>(skeleton.ending())-1];
     SDL_SetRenderDrawColor(renderer,10,10,26,255);
     SDL_RenderClear(renderer);
-
-    // Each 4x5 page fits a 2048px texture. Keep only the current page and its successor.
-    constexpr int width=480, height=240, columns=4, perPage=columns*5;
-    const int frame=std::min(storyFrames-1,static_cast<int>(endingTime/frameSeconds));
-    const int page=frame/perPage, cell=frame%perPage;
-    const auto loadPage=[&](int index) {
-        const auto path=film.prefix+std::to_string(index)+".png";
-        return FigureAnimations::load(renderer,path.c_str());
-    };
-    if (page!=storyPage) {
-        if (page==storyPage+1 && nextStoryPage) story=std::move(nextStoryPage);
-        else {
-            nextStoryPage.reset();
-            story.reset(loadPage(page));
-        }
-        storyPage=page;
-    }
-    if (cell==perPage-5 && !nextStoryPage && (page+1)*perPage<storyFrames)
-        nextStoryPage.reset(loadPage(page+1));
-
+    const bool awakening=skeleton.ending()==SkeletonEncounter::Ending::Awakening;
+    const bool grove=awakening && endingTime>=2*shotSeconds;
+    if (!film || inGrove!=grove) prepareFilm(grove);
+    film->render(renderer,w,h,endingTime,sceneManager.settings.quality);
     const float scale=std::min(w/480.f,h/270.f);
-    const float top=std::round((h-height*scale)*.5f);
-    const SDL_FRect image{std::round((w-width*scale)*.5f),top,width*scale,height*scale};
-    const SDL_FRect source{float(cell%columns*width),float(cell/columns*height),width,height};
-    if (story) SDL_RenderTexture(renderer,story.get(),&source,&image);
+    const float top=std::round((h-240*scale)*.5f);
 
     const auto label=[&](const char* line,float y,SDL_Color color,int font) {
         Text text(font,color,1,renderer);
-        while (text.getScale()>1 && text.measureTextWidth(line)>w-16) text.setScale(text.getScale()-1);
+        text.fitLabel(line,w-16,top-2,font);
         text.drawText(std::round((w-text.measureTextWidth(line))*.5f),
-                      std::round(y-text.lineHeight()*.5f),line,false);
+                      std::round(y-text.labelHeight(line)*.5f),line,false);
     };
     const int font=std::clamp(int(scale*1.8f),1,4);
     if (endingTime<storyDuration) {
-        const int shot=frame/framesPerShot;
-        if (shot==0) label(film.title,top*.5f,gold,font);
-        const auto line=film.lines[shot];
+        const int shot=std::min(4,int(endingTime/shotSeconds));
+        if (shot==0) label(i18n::tr(scene.title),top*.5f,gold,font);
+        const auto line=i18n::tr(scene.lines[shot]);
         if (*line) label(line,h-top*.5f,paper,font);
         if (shot==0 && w>=520) {
             Text hint(w>=740?2:1,{176,173,190,255},1,renderer);
-            const char* skip="KLICK / LEERTASTE";
+            const char* skip=i18n::tr("KLICK / LEERTASTE");
             hint.drawText(float(w-12-hint.measureTextWidth(skip)),std::round((top-hint.lineHeight())*.5f),skip,false);
         }
     } else {
-        label(backupFailed ? "SICHERUNG FEHLGESCHLAGEN. KEIN NEUSTART." :
-              "NEUSTART SICHERT NUR DIESES GEBIET UND SETZT ES ZURUECK.",top*.5f,gold,font);
+        label(backupFailed ? i18n::tr("SICHERUNG FEHLGESCHLAGEN. KEIN NEUSTART.") :
+              i18n::tr("NEUSTART SICHERT NUR DIESES GEBIET UND SETZT ES ZURUECK."),top*.5f,gold,font);
         endingUI.render(0,w+10);
     }
+    fadeToBlack(renderer,DefeatShot::film+endingTime*DefeatShot::fps);
+    if (awakening && std::abs(endingTime-2*shotSeconds)<.8)
+        fadeToBlack(renderer,DefeatShot::film+std::abs(endingTime-2*shotSeconds)*DefeatShot::fps);
 }

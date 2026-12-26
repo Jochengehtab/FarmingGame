@@ -32,14 +32,16 @@
 #endif
 
 class StoryMemory;
+class Sunrise;
 
 class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection,
               StrategySprites::Atlas::Preparation* prepared=nullptr);
     ~TileScene() override;
-    bool handlesEscape() const override { return reading || overview || finished() || panel.active() || builderSelected(); }
+    bool handlesEscape() const override { return reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
 
+    bool combatMusic() const override;
     void showOverview();
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;
@@ -101,9 +103,9 @@ private:
     // The chronicle belongs to this village, including while its hints are hidden.
     std::optional<FourthBeat> tale, legacyTale;
     std::unique_ptr<StoryMemory> memory;
-    decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
-    bool reading=false, storySaveFailed=false;
-    int response=0;
+    decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, pulse{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
+    bool reading=false, storySaveFailed=false, storyDismissed=false, storyPaused=false;
+    float storyClock=0;
     struct Objective {
         FourthBeat::Place place;
         SDL_FPoint foot;
@@ -118,11 +120,15 @@ private:
     bool storyClick(SDL_FPoint point,int w,int h);
     bool storyEvent(const SDL_Event& event,int w,int h);
     void drawStory(int w,int h);
+    void filmVillage(int w,int h,SDL_FRect stage);
     bool overview=false, backupFailed=false;
     Camera villageCamera;
-    double saveClock=0, endingTime=0;
-    static constexpr int framesPerShot=40, storyFrames=5*framesPerShot;
-    static constexpr double frameSeconds=.08, storyDuration=storyFrames*frameSeconds;
+    double saveClock=0, endingTime=0, fallFrame=0;
+    double approachFall(double dt);
+    void updateFall(double dt);
+    void renderFall(int w,int h);
+    decltype(actionIcons) hallImpact{nullptr,SDL_DestroyTexture};
+    static constexpr double shotSeconds=3.2, storyDuration=5*shotSeconds;
     bool finished() const { return skeleton.ending()!=SkeletonEncounter::Ending::None; }
     void returnToWorld();
     void leaveOverview();
@@ -136,9 +142,9 @@ private:
     UIManager mapUI{renderer}, endingUI{renderer};
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pins{
         FigureAnimations::load(renderer,"assets/tactical_pins.png"),SDL_DestroyTexture};
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> story{nullptr,SDL_DestroyTexture};
-    decltype(story) nextStoryPage{nullptr,SDL_DestroyTexture};
-    int storyPage=-1;
+    std::unique_ptr<Sunrise> film;
+    bool inGrove=false;
+    void prepareFilm(bool grove);
     void drawTradePaths();
     void drawTrade(int index, bool stall);
     void followTrader(int index);

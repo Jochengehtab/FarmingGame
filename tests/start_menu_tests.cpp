@@ -1,7 +1,11 @@
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include "game/core/consts.h"
 #include "game/controller/start_menu.h"
+#include "game/i18n/language.h"
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
+#include "game/model/world_model.h"
 #include <sstream>
 #include "engine/input/camera_pan.h"
 #include <cstdio>
@@ -45,6 +49,13 @@ void key(Scene& menu,SDL_Scancode code) {
     menu.handleEvent(e);
 }
 
+void typeText(Scene& menu,const char* text) {
+    SDL_Event e{};
+    e.type=SDL_EVENT_TEXT_INPUT;
+    e.text.text=text;
+    menu.handleEvent(e);
+}
+
 void click(Scene& menu,float x,float y,bool touch=false) {
     SDL_Event e{};
     if (touch) {
@@ -62,30 +73,118 @@ void click(Scene& menu,float x,float y,bool touch=false) {
     menu.handleEvent(e);
 }
 
+void checkSliders(StartMenu& menu,GameSettings& settings) {
+    auto mouse=[&](Uint32 type,float x,float y) {
+        SDL_Event e{};
+        e.type=type;
+        if (type==SDL_EVENT_MOUSE_MOTION) {
+            e.motion.x=x;
+            e.motion.y=y;
+            e.motion.state=SDL_BUTTON_LMASK;
+        } else {
+            e.button.x=x;
+            e.button.y=y;
+            e.button.button=SDL_BUTTON_LEFT;
+        }
+        menu.handleEvent(e);
+    };
+    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,278,206);
+    require(settings.volume[0]==25,"Pressing the master track sets its absolute value");
+    mouse(SDL_EVENT_MOUSE_MOTION,312,206);
+    require(settings.volume[0]==50,"Dragging updates the mix before release");
+    mouse(SDL_EVENT_MOUSE_MOTION,5,205);
+    require(settings.volume[0]==0,"Dragging below the range mutes the master");
+    mouse(SDL_EVENT_MOUSE_BUTTON_UP,608,466);
+    require(menu.handlesEscape() && settings.volume==std::array{100,60,80},
+            "Dragging across another channel to Done only changes the original slider");
+    key(menu,SDL_SCANCODE_RIGHT);
+    require(settings.volume[0]==100,"Increasing full volume does not wrap to mute");
+    key(menu,SDL_SCANCODE_HOME);
+    key(menu,SDL_SCANCODE_LEFT);
+    require(settings.volume[0]==0,"Keyboard adjustments stop at mute");
+    key(menu,SDL_SCANCODE_END);
+    key(menu,SDL_SCANCODE_LEFT);
+    require(settings.volume[0]==99,"Keyboard adjusts by one percent");
+
+    auto touch=[&](Uint32 type,SDL_FingerID finger,float x) {
+        SDL_Event e{};
+        e.type=type;
+        e.tfinger.fingerID=finger;
+        e.tfinger.x=x/960;
+        e.tfinger.y=206.f/540;
+        menu.handleEvent(e);
+    };
+    touch(SDL_EVENT_FINGER_DOWN,1,480);
+    touch(SDL_EVENT_FINGER_MOTION,1,514);
+    touch(SDL_EVENT_FINGER_UP,2,648);
+    require(settings.volume==std::array{99,75,80},"Only the initiating finger controls music");
+    touch(SDL_EVENT_FINGER_CANCELED,1,0);
+    touch(SDL_EVENT_FINGER_MOTION,1,412);
+    require(settings.volume[1]==75,"Cancelling a touch releases its grip");
+    click(menu,352,466);
+    require(settings.volume==GameSettings{}.volume,"Reset restores the three volume sliders");
+}
+
+void checkMenuVisitors() {
+    Screen screen(960,540);
+    Sunrise landscape(screen.renderer,123);
+    const auto render=[&](double seconds) {
+        // With camera drift and water turned off, only the actors and wind move.
+        landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy);
+        return screen.sample();
+    };
+    const auto region=[&](int left,int top,int w,int h) {
+        unsigned hash=0;
+        for (int y=top;y<top+h;++y) {
+            const auto* row=static_cast<const Uint8*>(screen.image->pixels)+screen.image->pitch*y;
+            for (int x=4*left;x<4*(left+w);++x) hash=hash*31+row[x];
+        }
+        return hash;
+    };
+    const auto flags=[&] { return region(730,143,154,46); };
+    const auto hero=[&] { return region(715,360,68,106); };
+    const auto visitor=[&] { return region(818,348,72,112); };
+    render(0);
+    const auto east=flags(),rest=hero(),clear=visitor(),roof=region(741,207,80,40);
+    render(.4);
+    require(east!=flags(),"Cloth flutters even before the first change of wind");
+    render(1.4);
+    require(rest!=hero() && clear==visitor(),"The hero plays an idle animation before the visit");
+    const auto together=render(7.5);
+    require(clear!=visitor() && rest!=hero(),"An ally reaches the hero and the hero turns to respond");
+    require(together==render(7.5),"No new pose or visitor on a second draw of the same instant");
+    render(10.3);
+    require(east!=flags() && roof==region(741,207,80,40),"Only the flag strip changes when the wind turns");
+    render(13.8);
+    require(clear==visitor(),"The visitor leaves the path clear without trails");
+}
+
 void checkPanorama() {
     // At both extremes of the camera drift the entire viewport must be
     // covered, with room around the sun even on a 32:9 display.
     for (SDL_Point size : {SDL_Point{375,667},SDL_Point{1440,405}}) {
         Screen screen(size.x,size.y);
         Sunrise landscape(screen.renderer);
-        for (double time : {16.36,49.09}) {
+        for (double time : {7.5,12.5,16.36,49.09}) {
             SDL_SetRenderDrawColor(screen.renderer,255,0,255,255);
             SDL_RenderClear(screen.renderer);
             landscape.render(screen.renderer,size.x,size.y,time,GameSettings::High);
             SDL_RenderPresent(screen.renderer);
-            int sun=0;
+            int sun=0,rose=0;
             for (int y=0;y<size.y;++y) {
                 const auto* row=static_cast<const Uint8*>(screen.image->pixels)+y*screen.image->pitch;
                 for (int x=0;x<size.x;++x) {
                     const auto* p=row+x*4;
                     require(p[0]!=255 || p[1]!=0 || p[2]!=255,"No exposed background around the moving panorama");
-                    if (y<size.y/3 && p[0]>245 && p[1]>235 && p[2]>224) {
+                    if (y>size.y/2 && p[0]>175 && p[0]>p[1]*1.5f && p[2]>p[1]*1.1f) ++rose;
+                    if (time>=16 && y<size.y/3 && p[0]>245 && p[1]>235 && p[2]>224) {
                         require(y>2 && x>2 && x<size.x-3,"The solar disc must clear the crop");
                         ++sun;
                     }
                 }
             }
-            require(sun>500,"Keep the sunrise visible in portrait and ultrawide");
+            if (time==7.5) require(rose>70,"Frame the hero during the first visit even at extreme aspect ratios");
+            if (time>=16) require(sun>500,"Keep the sunrise visible in portrait and ultrawide");
         }
     }
 }
@@ -102,6 +201,18 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         require(SDL_ReadSurfacePixel(screen.image,x,y,&c.r,&c.g,&c.b,&c.a),"Read a title screen pixel");
         return c;
     };
+    // At 960x540 the crest shows the 48px launcher portrait at double size.
+    auto* badge=IMG_Load(getAssetPath("assets/morgenhain_icon.png").c_str());
+    require(badge && badge->w==48 && badge->h==48,"Load the flower hero app icon");
+    for (int y=0;y<badge->h;++y) for (int x=0;x<badge->w;++x) {
+        SDL_Color pixel{};
+        require(SDL_ReadSurfacePixel(badge,x,y,&pixel.r,&pixel.g,&pixel.b,&pixel.a),"Read icon pixel");
+        if (!pixel.a) continue;
+        const auto actual=sample(432+2*x,16+2*y);
+        require(actual.r==pixel.r && actual.g==pixel.g && actual.b==pixel.b,
+                "The title crest matches the app portrait without cropping or stretching");
+    }
+    SDL_DestroySurface(badge);
     const auto sun=sample(197,117), sky=sample(197,12);
     require(sun.r>235 && sun.g>220 && sky.b>sky.r && sky.r+100<sun.r,
             "The lit sky and sun are visible outside the title");
@@ -144,11 +255,44 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,352,466);
     require(sm.settings.shortcuts==GameSettings{}.shortcuts && sm.settings.camera==GameSettings{}.camera,
             "Standard restores both rows of keys");
+    click(menu,480,112,true);
+    require(sm.settings.language=="en" && std::string_view(i18n::tr("SPRACHE"))=="LANGUAGE",
+            "Touch changes language immediately");
+    require(i18n::format("{1} {0}",{"B","A"})=="A B" &&
+            i18n::format("{0}",{"{1}","B"})=="{1}","Fallback messages can reorder values without recursion");
+    require(std::string_view(i18n::tr(VillageTrade::contracts[0].goodsName(4)))=="GRAIN" &&
+            std::string_view(i18n::tr(VillageTrade::contracts[1].goodsName(3)))=="WOOD",
+            "The mill and sawmill keep the same goods name for larger loads");
+    const auto& forge=VillageTrade::contracts[2];
+    require(std::string_view(i18n::tr(forge.goodsName(1)))=="TOOL" &&
+            std::string_view(i18n::tr(forge.goodsName(0)))=="TOOLS" &&
+            std::string_view(i18n::tr(forge.goodsName(4)))=="TOOLS","Trade deliveries use the right unit");
+    require(i18n::format("+{0},{1} ERZ/S",{"2","5"})=="+2.5 ORE/S" &&
+            i18n::format("{0} GREIFT IN {1} AN",{"BRUMMFELS","90 S"})=="BRUMMFELS ATTACKS IN 90 S",
+            "The HUD localizes rates and incoming raids");
+    require(std::string_view(i18n::tr(FourthBeat{}.line().voice))=="THE FOURTH BEAT   PROLOGUE",
+            "English is active in the chronicle");
+    const auto english=draw();
+    key(menu,SDL_SCANCODE_LEFT);
+    require(sm.settings.language=="de" && draw()!=english,"Same settings focus renders different labels");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(sm.settings.language=="en","Enter selects the next language");
+    checkSliders(menu,sm.settings);
+    require(sm.settings.language=="de" && std::string_view(i18n::tr("SPRACHE"))=="SPRACHE",
+            "Defaults restore German on screen");
+    click(menu,480,112);
     click(menu,352,112);
     click(menu,608,112);
     click(menu,312,210);
-    click(menu,480,210);
-    click(menu,648,210);
+    click(menu,446,210,true);
+    click(menu,716,210);
+    draw();
+    require(sample(262,206).g>140 && sample(350,206).g<100 && sample(640,206).g>140,
+            "The volume tracks show filled and empty sections at the chosen values");
+    key(menu,SDL_SCANCODE_HOME);
+    draw();
+    require(sample(640,206).g<100,"The effects track empties at zero");
+    key(menu,SDL_SCANCODE_END);
     click(menu,291,302);
     key(menu,SDL_SCANCODE_I);
     constexpr std::array keys{SDL_SCANCODE_Y,SDL_SCANCODE_H,SDL_SCANCODE_T,SDL_SCANCODE_U,SDL_SCANCODE_1};
@@ -162,12 +306,13 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,608,456);
     require(!menu.handlesEscape(),"Done returns home");
     GameSettings saved;
-    require(saved.load(dir) && saved.fps==120 && saved.quality==GameSettings::Economy &&
-        saved.volume==std::array{90,70,90} && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==keys,
+    require(saved.load(dir) && saved.language=="en" && saved.fps==120 && saved.quality==GameSettings::Economy &&
+        saved.volume==std::array{50,25,100} && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==keys,
         "Restore graphics, volume and custom keys");
-    const auto economy=draw();
+    const auto economy=draw(),quietWater=water();
     menu.update(.8);
-    require(economy==draw(),"Low graphics keeps a static backdrop");
+    draw();
+    require(quietWater==water(),"Low graphics keeps the water and camera still");
     CameraPan pan;
     Camera camera;
     SDL_Event e{};
@@ -186,10 +331,50 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     std::ofstream(dir/"settings.txt")<<"SETTINGS1 1 60 70 50 30 12 4 22 7";
     require(saved.load(dir) && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==GameSettings{}.shortcuts,
             "Older settings retain custom camera keys and inherit the default commands");
+    require(saved.language=="de","Legacy settings default to German");
+    const std::string values=" 1 60 70 50 30 26 4 22 7 5 14 10 13 16";
+    std::ofstream(dir/"settings.txt")<<"SETTINGS2"<<values;
+    require(saved.load(dir) && saved.language=="de" && saved.volume[1]==50,"Migrate shortcut settings");
+    std::ofstream(dir/"settings.txt")<<"SETTINGS3"<<values<<" unknown";
+    require(saved.load(dir) && saved.language=="de" && saved.volume[0]==70,"Unknown locale preserves the mix");
+    std::ofstream(dir/"settings.txt")<<"SETTINGS3"<<values;
+    require(!saved.load(dir),"Reject truncated settings");
     require(sm.settings.save(dir),"Overwrite an old settings file");
+    {
+        SceneManager reopened;
+        reopened.villageDirectory=dir;
+        require(reopened.settings.load(dir),"Load saved language on restart");
+        i18n::select("de");
+        StartMenu restored(screen.renderer,reopened);
+        require(std::string_view(i18n::tr("SPRACHE"))=="LANGUAGE","The menu starts in the saved language");
+        click(restored,480,418);
+        key(restored,SDL_SCANCODE_DOWN);
+        key(restored,SDL_SCANCODE_LEFT);
+        key(restored,SDL_SCANCODE_ESCAPE);
+        require(std::string_view(i18n::tr("SPRACHE"))=="SPRACHE" && saved.load(dir) && saved.language=="de" &&
+                saved.shortcuts==keys,"Escape saves the switch back to German without resetting shortcuts");
+        i18n::select(sm.settings.language);
+    }
     click(menu,480,230);
+    const auto empty=draw();
+    require(menu.handlesEscape() && empty!=economy,"Singleplayer opens the world picker");
+    const auto island=sample(460,189);
+    require(island.g>150 && island.g>island.r && island.g>island.b,
+            "The empty world picker displays the green island from the world icons");
+    click(menu,372,466,true);
+    typeText(menu,"Blue Hills");
+    key(menu,SDL_SCANCODE_TAB);
+    typeText(menu,"4294967296");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(SoloWorld::list(dir).empty(),"Overflow must not create a world with the generated seed");
+    typeText(menu,"4294967295");
+    require(draw()!=empty,"The create screen shows the entered name and seed");
+    key(menu,SDL_SCANCODE_RETURN);
+    const auto created=SoloWorld::list(dir);
+    require(created.size()==1 && created.front().name=="Blue Hills" && created.front().seed==4294967295u,
+            "The named world and its seed persist before visiting any village");
     const auto single=draw();
-    require(menu.handlesEscape() && single!=economy,"Singleplayer opens the map");
+    const auto slot=dir/created.front().folder();
     const auto finishVisit=[&] {
         require(menu.loading(),"Entering a region from singleplayer starts the loading screen");
         const auto start=SDL_GetTicks();
@@ -208,36 +393,84 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.handlesEscape(),"Escape goes from roster to village to map to menu");
-    const auto villages=[&] {
+    const auto villages=[](const std::filesystem::path& folder) {
         std::set<std::filesystem::path> saves;
-        for (const auto& file:std::filesystem::directory_iterator(dir))
+        for (const auto& file:std::filesystem::directory_iterator(folder))
             if (file.path().extension()==".sav") saves.insert(file.path());
         return saves;
     };
-    const auto savedVillages=villages();
-    require(savedVillages.size()==1,"Leaving the region saves one village");
+    const auto savedVillages=villages(slot);
+    require(savedVillages.size()==1 && villages(dir).empty(),"Only the active world owns the new village");
+    const auto contents=[](const std::filesystem::path& file) {
+        std::ifstream in(file);
+        return std::string(std::istreambuf_iterator<char>(in),{});
+    };
+    const auto original=contents(*savedVillages.begin());
+    const auto pin=std::stoull(savedVillages.begin()->stem().string().substr(8));
+    const auto selected=WorldModel(created.front().seed).selectionAt(int(pin>>16&65535),int(pin&65535));
+    require(selected.regionId()==pin &&
+            original.starts_with("VILLAGE7 "+std::to_string(TileModel(selected).terrainSeed())+" "),
+            "The normal map and its isometric save both use the entered seed");
     click(menu,480,230);
+    draw();
+    click(menu,594,122,true);
+    char* copied=SDL_GetClipboardText();
+    require(copied && std::string(copied)=="4294967295","Copy the world seed without the caption");
+    SDL_free(copied);
+    click(menu,710,122);
+    typeText(menu,"New Name");
+    key(menu,SDL_SCANCODE_RETURN);
+    const auto renamed=SoloWorld::list(dir);
+    require(renamed.size()==1 && renamed.front().name=="New Name" && renamed.front().seed==created.front().seed &&
+            renamed.front().folder()==created.front().folder(),"Rename keeps seed and save path");
+    click(menu,366,122,true);
     draw();
     click(menu,910,490,true); // Zum Dorf
     finishVisit();
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
-    require(!menu.handlesEscape() && villages()==savedVillages,"Reopening the saved village reuses the same region");
-    click(menu,480,346);
+    require(!menu.handlesEscape() && villages(slot)==savedVillages,"Reopening the saved village reuses the same region");
+    require(contents(*savedVillages.begin()).starts_with(original.substr(0,original.find('\n'))),
+            "Reopening a pin reconstructs the saved terrain seed");
+    click(menu,480,230);
+    click(menu,372,466);
+    typeText(menu,"Twin");
+    click(menu,646,248,true);
+    click(menu,480,382,true);
+    const auto twin=SoloWorld::list(dir);
+    require(twin.size()==2 && twin.front().seed==created.front().seed && twin.front().id!=created.front().id,
+            "Pasting a seed creates a separate world");
     draw();
-    require(!std::filesystem::exists(dir/"story"),"Story opens the singleplayer map without a second profile");
-    click(menu,910,490,true);
+    click(menu,410,270);
     finishVisit();
     key(menu,SDL_SCANCODE_ESCAPE);
-    key(menu,SDL_SCANCODE_RETURN);
-    for (int i=0;i<60;++i) menu.update(.05);
-    key(menu,SDL_SCANCODE_RETURN);
-    key(menu,SDL_SCANCODE_RETURN);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
-    require(villages()==savedVillages,"Story and singleplayer share one village");
-    std::ifstream shared(*savedVillages.begin());
+    const auto twinVillages=villages(dir/twin.front().folder());
+    require(twinVillages.size()==1 && twinVillages.begin()->filename()==savedVillages.begin()->filename() &&
+            contents(*twinVillages.begin()).starts_with(original.substr(0,original.find('\n'))),
+            "A copied seed reproduces the same village in its own folder");
+    const auto beforeStory=contents(*savedVillages.begin());
+    sm.worldSeed=17;
+    click(menu,480,346);
+    draw();
+    click(menu,910,490,true);
+    finishVisit();
+    for (int i=0;i<80;++i) menu.update(.05);
+    draw();
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    const auto storySaves=villages(dir);
+    require(storySaves.size()==1 && contents(*savedVillages.begin())==beforeStory,
+            "Fixed story does not modify a custom solo world");
+    const auto fixed=WorldModel(storySeed).selectionAt(MAP_WIDTH/2,MAP_HEIGHT/2);
+    require(*storySaves.begin()==sm.villagePath(fixed.regionId()) &&
+            contents(*storySaves.begin()).starts_with("VILLAGE7 "+std::to_string(fixed.regionId())+" "),
+            "Story uses the original seed even when another map was selected");
+    require(SoloWorld::list(dir).back().id==0,"Original shared saves stay accessible");
+    std::ifstream shared(*storySaves.begin());
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -252,6 +485,82 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         key(menu,SDL_SCANCODE_ESCAPE);
     }
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
+}
+
+void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
+    require(SoloWorld::parseSeed("0")==0 && !SoloWorld::parseSeed("-1") &&
+            !SoloWorld::parseSeed("123x") && !SoloWorld::parseSeed(""),"Only whole unsigned seeds are valid");
+    require(SoloWorld::display("M\xC3\xBChlental")=="MUEhlental","German names fit the pixel font");
+    const auto dir=root/"multi";
+    require(!SoloWorld::create(dir,"   ",0),"Reject a blank name");
+    require(!SoloWorld::create(dir,"Bad\nname",0),"Reject control characters");
+    for (unsigned i=0;i<6;++i) {
+        const auto world=SoloWorld::create(dir,"Aue "+std::to_string(i),i);
+        require(world && world->seed==i,"Create independent worlds including seed zero");
+    }
+    std::ofstream(dir/"worlds"/"4"/"world.txt")<<"WORLD1 -2\nInvalid\n";
+    require(SoloWorld::list(dir).size()==5,"An invalid world file leaves the other worlds accessible");
+    SceneManager sm;
+    sm.villageDirectory=dir;
+    StartMenu menu(screen.renderer,sm);
+    click(menu,480,230);
+    menu.render(60);
+    click(menu,618,376,true);
+    click(menu,594,122,true);
+    char* copied=SDL_GetClipboardText();
+    require(copied && std::string(copied)=="0","The last page includes the original seed zero");
+    SDL_free(copied);
+    click(menu,342,376);
+    click(menu,594,122);
+    copied=SDL_GetClipboardText();
+    require(copied && std::string(copied)=="5","Previous returns to the newest slot");
+    SDL_free(copied);
+    click(menu,372,466);
+    click(menu,538,248);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape() && SoloWorld::list(dir).size()==5,"Cancelling a random world writes nothing");
+}
+
+void checkReadingFont(Screen& screen) {
+    Text text(2,{255,255,255,255},1,screen.renderer,Text::Reading);
+    const auto sample=[&](const std::string& value) {
+        SDL_SetRenderDrawColor(screen.renderer,0,0,0,255);
+        SDL_RenderClear(screen.renderer);
+        text.drawText(0,0,value,false);
+        SDL_RenderPresent(screen.renderer);
+        unsigned hash=0;
+        for (int y=0;y<text.lineHeight();++y) for (int x=0;x<16;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(screen.image,x,y,&r,&g,&b,&a),"Read a glyph");
+            hash=hash*31+r;
+        }
+        return hash;
+    };
+    require(sample("a")!=sample("A") && sample("0")!=sample("O") &&
+            sample("I")!=sample("l") && sample("1")!=sample("I"),"Keep case, digits and letters distinct");
+    require(text.labelHeight("Milla")==14 && text.labelHeight("Sprung")==18,
+            "Leave room under the baseline for descenders");
+    for (const char* locale:{"de","en"}) {
+        i18n::select(locale);
+        const auto check=[&](const StoryLine& line) {
+            const std::string body=i18n::tr(line.words);
+            const auto rows=text.wrap(body,356);
+            require(rows.size()<=5,"A phone fits the translated dialogue at double size");
+            std::string joined;
+            for (const auto& row:rows) {
+                require(text.measureTextWidth(row)<=356,"No word crosses the edge of the dialogue");
+                if (!joined.empty()) joined+=' ';
+                joined+=row;
+            }
+            require(joined==body,"Wrapping preserves every word");
+        };
+        for (int step=0;step<FourthBeat::Count;++step)
+            check(FourthBeat{FourthBeat::Step(step)}.line());
+        for (const auto& line:FourthBeat::machines) check(line);
+        for (const auto& line:FourthBeat::fragments) check(line);
+    }
+    i18n::select("de");
 }
 
 void checkStory(Screen& screen,const std::filesystem::path& dir) {
@@ -271,7 +580,10 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         require(start!=std::string::npos,"The village contains a chapter");
         std::istringstream in(data.substr(start));
         T saved;
-        require(saved.read(in) && saved.step==expected,"The expected chapter is saved with the village");
+        require(saved.read(in),"The saved chapter is valid");
+        if (saved.step!=expected) std::fprintf(stderr,"Expected step %d, got %d at station %d\n",
+                                               int(expected),int(saved.step),saved.station);
+        require(saved.step==expected,"The expected chapter is saved with the village");
         return saved;
     };
     std::unique_ptr<TileScene> village;
@@ -280,8 +592,26 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         if (choice) key(*village,SDL_SCANCODE_RIGHT);
         key(*village,SDL_SCANCODE_RETURN);
     };
-    const auto walk=[&] {
-        for (int i=0;i<60;++i) village->update(.05);
+    const auto tick=[&](int count) {
+        for (int i=0;i<count;++i) village->update(.05);
+    };
+    const auto reach=[&] {
+        if (!village->handlesEscape()) advance();
+        for (int i=0;i<500 && !village->handlesEscape();++i) tick(1);
+        require(village->handlesEscape(),"The village pathfinder reaches the next clue");
+    };
+    const auto knock=[&](bool touch=false) {
+        tick(53);
+        if (touch) click(*village,455,504,true);
+        else key(*village,SDL_SCANCODE_SPACE);
+        tick(15);
+    };
+    const auto wire=[&](std::initializer_list<int> turns) {
+        for (int n:turns) {
+            for (int j=0;j<n;++j) advance();
+            key(*village,SDL_SCANCODE_RIGHT);
+        }
+        tick(15);
     };
     const auto draw=[&] {
         village->render(60);
@@ -302,14 +632,22 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(sm.chronicle==SceneManager::Following,"Resume the chronicle in the same scene");
     click(*village,480,470,true);
     require(!village->handlesEscape(),"The hero must reach the hall first");
-    walk();
-    advance();
-    require(village->handlesEscape(),"Arrival unlocks the first memory");
+    for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
+    require(village->handlesEscape(),"Reaching the town hall starts the prologue automatically");
     const auto opening=draw();
-    advance();
+    for (int i=0;i<10;++i) advance();
+    require(village->handlesEscape(),"Pressing Enter cannot bypass the first beat");
+    knock(true);
     state(T::Needle);
     const auto paused=read();
-    walk();
+    SDL_Event focus{};
+    focus.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+    village->handleEvent(focus);
+    tick(240);
+    require(read()==paused,"An unfocused window cannot skip the rest of a film");
+    focus.type=SDL_EVENT_WINDOW_FOCUS_GAINED;
+    village->handleEvent(focus);
+    tick(50);
     key(*village,SDL_SCANCODE_B);
     key(*village,SDL_SCANCODE_ESCAPE);
     require(!village->handlesEscape() && draw()!=opening,"Escape closes the dialogue in the village");
@@ -322,7 +660,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     sm.chronicle=SceneManager::Following;
     visit();
     advance();
-    advance();
+    tick(220);
     state(T::Order);
     require(!village->handlesEscape(),"The next clue requires the real marshal");
     // Select a group around the hall, then use the normal attack orders
@@ -346,14 +684,12 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         advance();
         require(!village->handlesEscape(),"Scouting cannot skip a boss encounter");
         click(*village,480,249);
-        for (int i=0;i<60 && !village->handlesEscape();++i) {
-            for (int n=0;n<6;++n) village->update(.05);
-            advance();
-        }
+        for (int i=0;i<360 && !village->handlesEscape();++i) tick(1);
         require(village->handlesEscape(),"A squad approaching the boss unlocks its memory");
     };
     meetBoss();
-    advance();
+    require(village->combatMusic(),"The beam brings in combat music");
+    knock();
     state(T::Ray);
     advance();
     advance();
@@ -363,27 +699,35 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance(1);
     state(T::Repeat);
     advance();
-    advance();
-    state(T::Truce);
+    knock();
+    require(state(T::Truce).allies()==1,"The Marshal lays down his arms");
     advance();
     require(!village->handlesEscape(),"Return to the map to find Brummfels");
     meetBoss();
     advance();
     advance(1);
     state(T::Rattle);
-    advance();
+    knock();
+    require(state(T::Brother).allies()==2,"Brummfels calls off the second army");
     advance();
     state(T::Descent);
-    advance();
-    for (int i=0;i<6 && !village->handlesEscape();++i) {
-        walk();
-        advance();
-    }
-    require(village->handlesEscape(),"The same hero returns from Brummfels to his mine");
+    reach();
     advance();
     state(T::Workshop);
-    advance();
-    advance();
+    reach();
+    const auto pump=draw();
+    key(*village,SDL_SCANCODE_SPACE);
+    SDL_Event release{};
+    release.type=SDL_EVENT_KEY_UP;
+    release.key.scancode=SDL_SCANCODE_SPACE;
+    tick(6);
+    village->handleEvent(release);
+    require(state(T::Workshop).found()==0,"Releasing the brake early cannot recover a fragment");
+    key(*village,SDL_SCANCODE_SPACE);
+    tick(39);
+    require(draw()!=pump,"Brake pressure builds while holding");
+    village->handleEvent(release);
+    tick(15);
     require(state(T::Memory).memories==2,"The mine reveals the steam pump before other machines");
     key(*village,SDL_SCANCODE_ESCAPE);
     village.reset();
@@ -392,27 +736,51 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance();
     require(state(T::Workshop).found()==1,"Resume a memory without duplicating its fragment");
     for (int i=0;i<3;++i) {
-        advance();
-        walk();
-        advance();
-        require(village->handlesEscape(),"The village pathfinder reaches the next clue");
-        advance();
+        reach();
+        draw();
+        // Inspect the checkpoint of the machine we actually reached, in any order.
+        SDL_Event save{};
+        save.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+        village->handleEvent(save);
+        save.type=SDL_EVENT_WINDOW_FOCUS_GAINED;
+        village->handleEvent(save);
+        const auto station=state(T::Workshop).station;
+        if (station==0) {
+            click(*village,808,146,true);
+            key(*village,SDL_SCANCODE_RIGHT);
+            wire({1,1,1});
+        } else if (station==2) wire({1,2,1,2,1,0});
+        else {
+            require(station==3,"Only the tape recorder is left");
+            tick(76);
+            advance();
+            require(state(T::Workshop).found()==i+1,"Forward playback repeats the clue");
+            tick(76);
+            click(*village,602,505,true);
+            key(*village,SDL_SCANCODE_2);
+            key(*village,SDL_SCANCODE_4);
+            key(*village,SDL_SCANCODE_1);
+            tick(15);
+        }
         require(state(T::Memory).found()==i+2,"A new site contributes exactly one fragment");
         advance();
     }
     require(state(T::Workshop).found()==4,"Four village sites unlock the generator");
-    advance();
-    walk();
-    advance();
+    reach();
     advance();
     state(T::Door);
     for (auto next:{T::Record,T::Hands,T::Revision,T::Brake,T::Watch,T::Flood,T::Valley,T::Consent}) {
         advance();
         state(next);
+        if (next==T::Watch || next==T::Consent) {
+            require(!village->handlesEscape(),"The radio call moves between the real tower and the depot");
+            reach();
+        }
     }
     const auto consent=draw();
     advance();
     state(T::Refusal);
+    tick(24);
     require(draw()!=consent,"The writing machine completes the player's refusal");
     key(*village,SDL_SCANCODE_ESCAPE);
     village.reset();
@@ -433,7 +801,9 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance();
     advance(1);
     state(T::Latch);
-    advance();
+    const auto latch=read();
+    draw();
+    wire({1,2,2,1,2,2});
     state(T::Gate);
     advance();
     state(T::Choice);
@@ -442,6 +812,22 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     state(T::Silence);
     const auto silence=draw();
     village.reset();
+    for (const auto size:{SDL_Point{375,667},SDL_Point{1440,405}}) {
+        Screen other(size.x,size.y);
+        std::ofstream(path)<<latch;
+        village=std::make_unique<TileScene>(other.renderer,sm,region);
+        advance();
+        village->render(60);
+        const auto unlit=other.sample();
+        const bool phone=size.x==375;
+        click(*village,phone?217:940,phone?214:109);
+        village->render(60);
+        require(unlit!=other.sample(),"The first elbow responds inside the portrait and ultrawide stage");
+        key(*village,SDL_SCANCODE_RIGHT);
+        wire({2,2,1,2,2});
+        state(T::Gate);
+        village.reset();
+    }
     std::ofstream(path)<<choice;
     visit();
     advance();
@@ -529,6 +915,7 @@ void checkLan() {
         !peer->join("127.0.0.1:0"),"Invalid endpoints are rejected");
     const auto target=server.address();
     require(peer->join("127.0.0.1"+target.substr(target.find(':'))),"Start a loopback connection");
+    bool combat=false;
     const auto wait=[&](auto condition,const char* why) {
         const auto start=SDL_GetTicks();
         while (!condition() && SDL_GetTicks()-start<5000) {
@@ -536,7 +923,7 @@ void checkLan() {
             if (peer) {
                 peer->poll(nullptr,480,360);
                 if (peer->state()==LanSession::Playing) {
-                    server.publish(host.renderer);
+                    server.publish(host.renderer,combat);
                     peer->display(guest.renderer,480,360);
                     SDL_RenderPresent(guest.renderer);
                 }
@@ -556,6 +943,11 @@ void checkLan() {
         return r;
     };
     wait([&]{return red()>220;},"First frame reaches a differently sized guest");
+    require(!peer->combatMusic(),"The guest starts with village music");
+    combat=true;
+    wait([&]{return peer->combatMusic();},"The guest receives the attack cue even on an unchanged screen");
+    combat=false;
+    wait([&]{return !peer->combatMusic();},"The host can return the guest to village music");
     SDL_Event e{};
     e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
     e.button.button=SDL_BUTTON_LEFT;
@@ -623,7 +1015,10 @@ int main() {
     {
         Screen screen(960,540);
         checkPanorama();
+        checkMenuVisitors();
         checkMenu(screen,dir);
+        checkWorldPages(screen,dir);
+        checkReadingFont(screen);
         checkStory(screen,dir);
         checkLan();
     }

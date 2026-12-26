@@ -1,4 +1,5 @@
 #include "region_load.h"
+#include "game/i18n/language.h"
 
 namespace {
 float smooth(float t) {
@@ -33,7 +34,12 @@ std::unique_ptr<TileScene> RegionLoad::update(SceneManager& scenes,double dt) {
         stage=Layout;
     } else if (stage==Layout) {
         village->populateVillage();
-        village->showOverview();
+        if (scenes.chronicle==SceneManager::Following && village->storyFrame && !village->tale &&
+            !village->finished()) {
+            int w,h;
+            SDL_GetRenderOutputSize(renderer,&w,&h);
+            village->followStory(w,h);
+        } else village->showOverview();
         goal=.47f;
         stage=Ground;
     } else if (stage==Ground) {
@@ -41,6 +47,7 @@ std::unique_ptr<TileScene> RegionLoad::update(SceneManager& scenes,double dt) {
         SDL_GetRenderOutputSize(renderer,&w,&h);
         if (w<=0 || h<=0) return {};
         if (village->overview) village->fitOverview(w,h);
+        village->tileRenderer.light.sky=village->dayCycle.light();
         auto& c=village->camera;
         const float fraction=village->finished()?1.f:village->tileRenderer.prepareGround(c.zoom,c.offsetX,c.offsetY,w,h);
         goal=std::max(goal,.47f+.25f*fraction);
@@ -115,7 +122,7 @@ void RegionLoad::render(double fps) {
         Text text(size,color,1,renderer);
         text.drawText(std::round(cx-text.measureTextWidth(value)*.5f),std::round(cy+y*scale),value,false);
     };
-    label(std::max(1,int(scale)),17,"GEBIET WIRD GELADEN",{255,226,154,alpha});
+    label(std::max(1,int(scale)),17,i18n::tr("GEBIET WIRD GELADEN"),{255,226,154,alpha});
     label(std::max(1,int(scale*.7f)),44,std::to_string(site.x/PIXEL_SIZE)+" / "+
           std::to_string(site.y/PIXEL_SIZE),{161,191,211,alpha});
     SDL_SetRenderDrawBlendMode(renderer,blend);

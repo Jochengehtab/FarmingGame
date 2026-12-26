@@ -60,7 +60,8 @@ android {
 // Modern Gradle task to copy assets without causing directory conflicts
 tasks.register('copyGameAssets', Sync) {
     from '../../assets'
-    include '*.png', '*.json'
+    include '*.png', '*.json', '*.wav'
+    exclude 'village_escape_*.png', 'village_awakening_*.png', 'village_pardon_*.png'
     into 'src/main/assets/assets'
 }
 

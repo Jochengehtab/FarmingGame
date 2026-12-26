@@ -48,6 +48,7 @@ public:
         SDL_FPoint marchPoint{};
         float marchTime = 0;
         bool isBuilding() const { return buildingHalfWidth > 0; }
+        int siegeDamage() const { return level+(isGolem()?4:0); }
         bool isGolem() const { return look == TroopLook::Brummfels; }
         static int structureHealth(StrategyCampaign::Kind kind, int level) {
             if (kind==StrategyCampaign::BuilderHut) return 8+healthBonus(level);
@@ -107,9 +108,13 @@ public:
                 std::span<const Defender> allies);
     const Fighter& hall() const { return stronghold; }
     void setHallLevel(int next);
+    void setTruces(int count);
+    bool allied(int base) const { return base>0 && base<=truces; }
     int approaching() const;
     float nextRaid() const { return waveClock; }
     int raiders() const;
+    float lethalHallHitIn(float horizon) const;
+    void finishHallStrike(float seconds);
     Ending ending() const { return outcome; }
     float downTime() const { return knockedOut; }
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
@@ -134,7 +139,7 @@ public:
     }
     [[nodiscard]] bool threatened(SDL_FPoint foot) const {
         return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& enemy) {
-            if (enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
+            if (allied(enemy.base) || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
             const float range=enemy.isBuilding() ? towerRange : detectionRange(enemy.kind);
             return distance(enemy.position,foot)<=range;
         });
@@ -144,7 +149,9 @@ public:
     void select(float x, float y, TileModel& terrain, const StrategySprites::Atlas* atlas = nullptr);
     std::optional<std::size_t> targetAt(float x, float y, TileModel& terrain,
                                        const StrategySprites::Atlas* atlas = nullptr, bool preferTower = false) const;
-    void setTarget(std::optional<std::size_t> next) { target = next; }
+    void setTarget(std::optional<std::size_t> next) {
+        target=next && *next<enemies.size() && !allied(enemies[*next].base) ? next : std::nullopt;
+    }
     bool canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain,
                    float reach = strikeRange, bool allowWater = false) const;
     void strike(std::size_t index, int damage, TileModel& terrain);
@@ -183,6 +190,7 @@ private:
     std::vector<Fighter> friendlyTowers;
     std::vector<Fighter> walls;
     Fighter stronghold{};
+    int truces=0;
     float waveClock=90, knockedOut=0;
     int wave=0;
     Ending outcome=Ending::None;

@@ -23,7 +23,7 @@ set(SDL_TEST_LIBRARY    OFF CACHE BOOL "Disable SDL test library" FORCE)
 set(SDL_TESTS           OFF CACHE BOOL "Disable SDL tests" FORCE)
 set(SDL_HAPTIC          OFF CACHE BOOL "Disable SDL haptic subsystem" FORCE)
 set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
-set(SDL_AUDIO           OFF CACHE BOOL "Build SDL audio support")
+set(SDL_AUDIO           ON  CACHE BOOL "Build SDL audio support" FORCE)
 set(SDL_CAMERA          OFF CACHE BOOL "Build SDL camera support")
 
 # Desktop packages ship just the game and its assets. Only Android loads SDL via JNI.
@@ -122,6 +122,7 @@ target_include_directories(FarmingGame PRIVATE
 )
 # Build the shared gameplay sources once for the game and tests.
 add_library(FarmingGameScenes STATIC
+        src/game/audio/game_music.cpp
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
         src/game/model/entities/village_defence.cpp
@@ -129,11 +130,14 @@ add_library(FarmingGameScenes STATIC
         src/game/model/rail_traffic.cpp
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
+        src/game/model/solo_world.cpp
         src/game/controller/world_scene.cpp
         src/game/controller/region_load.cpp
         src/game/controller/lan_session.cpp
         src/game/controller/start_menu.cpp
+        src/game/controller/world_menu.cpp
         src/game/controller/village_story.cpp
+        src/game/i18n/language.cpp
         src/game/model/game_settings.cpp
         src/game/model/village_builders.cpp
         src/game/controller/tutorial.cpp
@@ -166,6 +170,8 @@ set(GAME_PCH
 target_precompile_headers(FarmingGameScenes PRIVATE ${GAME_PCH})
 target_link_libraries(FarmingGame PRIVATE FarmingGameScenes)
 if(WIN32)
+    enable_language(RC)
+    target_sources(FarmingGame PRIVATE platform/windows/morgenhain.rc)
     target_link_libraries(FarmingGameScenes PUBLIC ws2_32)
 endif()
 
@@ -212,11 +218,9 @@ endif()
 # Define the source assets directory
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
 file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png")
-file(GLOB ENDING_ASSETS CONFIGURE_DEPENDS
-        "${ASSETS_DIR}/village_escape_*.png"
-        "${ASSETS_DIR}/village_awakening_*.png"
-        "${ASSETS_DIR}/village_pardon_*.png")
 set(GAME_ASSETS
+        "${ASSETS_DIR}/morgentau.wav"
+        "${ASSETS_DIR}/glutwacht.wav"
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/roster_petals.png"
         "${ASSETS_DIR}/roster_hits.png"
@@ -225,8 +229,11 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/menu.png"
+        "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/morgenhain.png"
+        "${ASSETS_DIR}/morgenhain_crest.png"
+        "${ASSETS_DIR}/morgenhain_icon.png"
         "${ASSETS_DIR}/sunrise.png"
         "${ASSETS_DIR}/village_actions.png"
         "${ASSETS_DIR}/tutorial_pointer.png"
@@ -235,15 +242,23 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_builders.png"
         "${ASSETS_DIR}/village_trees.png"
         "${ASSETS_DIR}/village_light.png"
+        "${ASSETS_DIR}/water_light.png"
         "${ASSETS_DIR}/builder_lamp.png"
         "${ASSETS_DIR}/figure_shadows.png"
         "${ASSETS_DIR}/story_works.png"
+        "${ASSETS_DIR}/story_beat.png"
+        "${ASSETS_DIR}/story_override.png"
+        "${ASSETS_DIR}/story_shaft.png"
         "${ASSETS_DIR}/chronicle.png"
         "${ASSETS_DIR}/village_axes.png"
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"
-        ${ENDING_ASSETS}
+        "${ASSETS_DIR}/village_embers.png"
+        "${ASSETS_DIR}/village_wake_1.png"
+        "${ASSETS_DIR}/village_wake_2.png"
+        "${ASSETS_DIR}/village_wake_3.png"
+        "${ASSETS_DIR}/village_hall_impact.png"
         "${ASSETS_DIR}/village_trade_1.png"
         "${ASSETS_DIR}/village_trade_2.png"
         "${ASSETS_DIR}/village_trade_3.png"
@@ -276,6 +291,15 @@ if(APPLE)
     # macOS/iOS: Gather all files and register them as Apple Bundle resources.
     # This automatically packages them inside FarmingGame.app/Contents/Resources/
     set(APPLE_RESOURCES ${GAME_ASSETS})
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Assets.xcassets")
+        set_target_properties(FarmingGame PROPERTIES XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME AppIcon)
+    else()
+        set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/morgenhain.icns")
+        set_target_properties(FarmingGame PROPERTIES MACOSX_BUNDLE_ICON_FILE morgenhain.icns)
+    endif()
+    target_sources(FarmingGame PRIVATE "${APP_ICON}")
+    set_source_files_properties("${APP_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
     # Associate resources with the binary
     target_sources(FarmingGame PRIVATE ${APPLE_RESOURCES})
@@ -345,7 +369,10 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     add_executable(start_menu_tests tests/start_menu_tests.cpp)
     target_link_libraries(start_menu_tests PRIVATE FarmingGameScenes)
     add_test(NAME start_menu COMMAND start_menu_tests)
-    foreach(target character_animation_tests scene_transition_tests roster_tests world_water_tests start_menu_tests)
+    add_executable(music_tests tests/music_tests.cpp)
+    target_link_libraries(music_tests PRIVATE FarmingGameScenes)
+    add_test(NAME music COMMAND music_tests)
+    foreach(target character_animation_tests scene_transition_tests roster_tests world_water_tests start_menu_tests music_tests)
         if(TARGET FarmingGameAssets)
             add_dependencies(${target} FarmingGameAssets)
         else()
@@ -366,6 +393,8 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
 
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
+        add_test(NAME language_catalogs
+                COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/language_catalogs.py")
         add_test(NAME character_pixel_source
                 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/export_original_characters.py" --check)
         add_test(NAME health_bar_source
