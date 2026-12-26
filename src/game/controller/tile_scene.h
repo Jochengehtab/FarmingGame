@@ -80,6 +80,7 @@ private:
     void startTrade();
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
+    bool spaciousVillage=true;
     bool readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites);
     bool restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites);
     bool pendingCheckpoint=false;

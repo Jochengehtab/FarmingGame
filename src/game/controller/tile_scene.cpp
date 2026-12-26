@@ -50,18 +50,10 @@ void TileScene::populateVillage() {
             sites.clear();
         }
     }
-    // The old single-player spawn is at the tip of the map. Leave room for
-    // both rival villages and for the viewport around each hall.
-    bool placed=false;
-    for (int tile=64; !placed && tile<TILE_SIZE-64; tile+=16) {
-        for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
-            const auto foot=TileModel::tileToWorld(p.x,p.y);
-            if (bases.place(tileModel,foot,sites) && player->setFootPosition(foot)) {
-                placed=true;
-                break;
-            }
-        }
-    }
+    // Existing layouts must keep their original foundations, railways and trees.
+    spaciousVillage=!saved.is_open() || version=="VILLAGE6";
+    const auto start=bases.findStart(tileModel,sites,spaciousVillage);
+    bool placed=start && player->setFootPosition(*start);
     if (!placed) placed=bases.place(tileModel,player->getFootPosition(),sites);
     if (!placed) {
         villageSave.clear();
@@ -80,7 +72,7 @@ void TileScene::populateVillage() {
         deploy(2,VillageRoster::golem);
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
-        tileModel.levelVillages(houses);
+        tileModel.levelVillages(houses,spaciousVillage);
         std::array<SDL_FPoint,3> mines{};
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;

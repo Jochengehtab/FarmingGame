@@ -193,7 +193,7 @@ public:
     }
 
     bool crossesStructure(SDL_FPoint from, SDL_FPoint to) const;
-    void levelVillages(const std::array<SDL_FPoint,3>& halls);
+    void levelVillages(const std::array<SDL_FPoint,3>& halls, bool spacious=true);
     int terrace(int x,int y);
     // Each tile owns its two forward edges. Bits 1 and 2 lead to +x and +y.
     Uint8 stairsAt(int x,int y);
@@ -219,7 +219,7 @@ private:
     std::unordered_map<int,int> cuts;
     struct StructureFootprint { SDL_FPoint foot; float halfWidth; };
     std::vector<StructureFootprint> structures;
-    struct VillageSite { int x,y,level; };
+    struct VillageSite { int x,y,level; bool spacious; };
     std::vector<VillageSite> villages;
     Biome (*terrainOverride)(int, int);
     siv::PerlinNoise perlinNoise;

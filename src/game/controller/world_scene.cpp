@@ -12,7 +12,7 @@ int readAlert(const std::filesystem::path& path) {
     std::string version;
     std::uint64_t id;
     int count,alert;
-    if (in>>version>>id>>count && (version=="VILLAGE4" || version=="VILLAGE5") && in>>alert && alert>=0 && alert<=2) return alert;
+    if (in>>version>>id>>count && (version=="VILLAGE4" || version=="VILLAGE5" || version=="VILLAGE6") && in>>alert && alert>=0 && alert<=2) return alert;
     return 0;
 }
 }

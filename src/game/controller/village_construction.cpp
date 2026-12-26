@@ -82,7 +82,7 @@ bool TileScene::saveVillage() {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<"VILLAGE5 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
+    out<<(spaciousVillage?"VILLAGE6 ":"VILLAGE5 ")<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
     out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
     out<<'\n';
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
@@ -112,11 +112,11 @@ bool TileScene::saveVillage() {
 bool TileScene::readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites) {
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3" && version!="VILLAGE4" && version!="VILLAGE5") ||
+    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3" && version!="VILLAGE4" && version!="VILLAGE5" && version!="VILLAGE6") ||
         seed!=tileModel.terrainSeed() || count>512) return false;
 
     int alert;
-    const bool legacy=version!="VILLAGE5";
+    const bool legacy=version!="VILLAGE5" && version!="VILLAGE6";
     const bool regional=version=="VILLAGE4" || (!legacy && region.active);
     if ((regional || !legacy) && (!(in>>alert) || (regional ? alert<0 || alert>2 : alert!=-1))) return false;
     for (std::size_t i=0;i<count;++i) {
@@ -129,7 +129,7 @@ bool TileScene::readLayout(std::istream& in, std::string& version, std::vector<I
 }
 
 bool TileScene::restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites) {
-    const bool legacy=version!="VILLAGE5";
+    const bool legacy=version!="VILLAGE5" && version!="VILLAGE6";
     const bool regional=version=="VILLAGE4" || (!legacy && region.active);
     const bool legacyTracks=version=="VILLAGE1" || version=="VILLAGE2";
     // Validate the entire expansion before registering collisions, towers or income.
