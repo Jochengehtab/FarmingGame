@@ -32,6 +32,7 @@ inline void draw(SDL_Renderer* renderer, SDL_Texture* texture, int character, in
     const SDL_FRect source{float(column*stride),float(row*stride),float(side),visible};
     const SDL_FRect target{std::round(foot.x-side*zoom/2),std::round(foot.y-(waterline-depth)*zoom),
                            side*zoom,visible*zoom};
+    SpriteSequence::ReflectionPass::reflect(renderer,texture,source,target,facing.flip);
     SDL_RenderTextureRotated(renderer, texture, &source, &target, 0, nullptr, facing.flip);
 }
 

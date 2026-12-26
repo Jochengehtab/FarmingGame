@@ -6,6 +6,7 @@
 #include <vector>
 #include "game/model/world_model.h"
 #include "game/view/tile_renderer.h"
+#include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
 
 uint32_t g_tilesRendered = 0;
@@ -139,6 +140,58 @@ static void checkWaterGlints(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(sample(1)==first && sample(2)!=first,"Reflections animate once per two water ticks");
     check(sample(16)==first,"The 1.6 second reflection loop closes");
     SDL_DestroyTexture(texture);
+}
+
+static void checkSpriteReflections(SDL_Renderer* renderer,SDL_Surface* surface) {
+    // A diagonal shoreline cuts through the reflected sprite. Reuse an actual
+    // walking cel so its outline, transparency and facing matter to the test.
+    TileModel shore({},+[](int x,int){return x<100 ? Biome::SAND : Biome::SHALLOW_WATER;});
+    TileRenderer view(renderer,shore);
+    auto* atlas=FigureAnimations::loadLevel(renderer,"assets/roster_flower.png",1);
+    check(atlas,"Load the hero walking atlas");
+    const auto center=TileModel::tileToWorld(99.4f,100);
+    const SDL_FPoint foot{480,240};
+    constexpr float zoom=3;
+    const auto snapshot=[&](bool enabled,int frame,int lift=0,SDL_FlipMode flip=SDL_FLIP_NONE) {
+        view.render(zoom,foot.x-center.x*zoom,foot.y-center.y*zoom,surface->w,surface->h);
+        {
+            SpriteSequence::ReflectionPass pass(enabled ? renderer : nullptr,
+                [&](float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode facing) {
+                    view.reflect(depth,texture,src,dst,facing);
+                });
+            pass.depth=center.y;
+            SpriteSequence::draw(renderer,atlas,SpriteSequence::flower(frame,2),{foot.x,foot.y-lift},zoom,flip);
+        }
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto plain=snapshot(false,1);
+    const auto reflected=snapshot(true,1);
+    const auto next=snapshot(true,3);
+    const auto turned=snapshot(true,1,0,SDL_FLIP_HORIZONTAL);
+    const auto raised=snapshot(true,1,42);
+    int coverage=0,motion=0,reverse=0,bottom=0,lifted=0;
+    for (int y=0;y<surface->h;++y) for (int x=0;x<surface->w;++x) {
+        const int i=y*surface->w+x;
+        if (plain[i]!=reflected[i]) {
+            check(y>=foot.y,"The real sprite keeps its original opacity and tint");
+            check(shore.isWaterAt({center.x+(x-foot.x)/zoom,center.y+(y-foot.y)/zoom}),
+                  "Reflections stop at the diagonal shore");
+            ++coverage;
+            bottom=y;
+            motion+=reflected[i]!=next[i];
+            reverse+=reflected[i]!=turned[i];
+        }
+        if (y>foot.y && plain[i]!=raised[i]) lifted=y;
+    }
+    check(coverage>500 && motion>80 && reverse>80,"The water mirrors the current pose and facing");
+    check(std::abs(lifted-bottom-42)<=6,"A jump moves the reflected head down by the same height");
+    check(snapshot(false,1)==plain,"A finished water pass leaves no ghost or tint on the atlas");
+    const auto& waves=WaterSurface::ripples();
+    const auto sameShift=[](auto a,auto b){return a.shift==b.shift;};
+    check(!std::equal(waves[0].begin(),waves[0].end(),waves[1].begin(),sameShift),
+          "The animated MCP ripple profiles are installed");
+    SDL_DestroyTexture(atlas);
 }
 
 static void checkWaterLighting(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -650,6 +703,7 @@ int main() {
     }
     checkPlayableWater(renderer, surface);
     checkWaterGlints(renderer, surface);
+    checkSpriteReflections(renderer, surface);
     checkWaterLighting(renderer, surface);
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);

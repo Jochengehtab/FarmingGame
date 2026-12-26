@@ -3,6 +3,8 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <utility>
 
 namespace SpriteSequence {
 
@@ -77,12 +79,40 @@ inline Pose camp(int role, int frame, int row) {
     return {index%28*73,index/28*73,73,64};
 }
 
+// The village can project the exact atlas cell being drawn, including a
+// cropped swimmer or a flying unit. UI previews never enter this pass.
+class ReflectionPass {
+    static constexpr auto key="morgenhain.sprite.reflection";
+    SDL_PropertiesID props;
+    using Project=std::function<void(float,SDL_Texture*,SDL_FRect,SDL_FRect,SDL_FlipMode)>;
+    Project project;
+public:
+    float depth=0;
+    ReflectionPass(SDL_Renderer* renderer,Project draw)
+        : props(renderer ? SDL_GetRendererProperties(renderer) : 0),project(std::move(draw)) {
+        if (props) SDL_SetPointerProperty(props,key,this);
+    }
+    ReflectionPass(const ReflectionPass&)=delete;
+    ReflectionPass& operator=(const ReflectionPass&)=delete;
+    void finish() {
+        if (props) SDL_ClearProperty(props,key);
+        props=0;
+    }
+    ~ReflectionPass() { finish(); }
+
+    static void reflect(SDL_Renderer* renderer,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip) {
+        const auto* pass=static_cast<ReflectionPass*>(SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),key,nullptr));
+        if (pass) pass->project(pass->depth,texture,src,dst,flip);
+    }
+};
+
 inline void draw(SDL_Renderer* renderer, SDL_Texture* atlas, Pose pose,
                  SDL_FPoint foot, float zoom, SDL_FlipMode flip, int croppedRows = 0) {
     if (croppedRows>=pose.side) return;
     const SDL_FRect source{float(pose.x),float(pose.y),float(pose.side),float(pose.side-croppedRows)};
     const SDL_FRect destination{std::round(foot.x-source.w*zoom/2),
                                 std::round(foot.y-pose.baseline*zoom),source.w*zoom,source.h*zoom};
+    ReflectionPass::reflect(renderer,atlas,source,destination,flip);
     SDL_RenderTextureRotated(renderer, atlas, &source, &destination, 0, nullptr, flip);
 }
 

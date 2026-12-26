@@ -89,6 +89,7 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
 }
 
 void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
+    mirror={zoom,ox,oy,width,height};
     // The playable terrain masks the backdrop, including the near slopes.
     mountains.render(renderer, model, extent, zoom, ox, oy, width, height, waterTime);
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
@@ -282,6 +283,83 @@ static SDL_FRect treeBounds(SDL_FPoint root,SDL_FRect source,float zoom) {
     return {std::floor(root.x-w/2+.5f),root.y-h,w,h};
 }
 
+// Mirror around the water plane at the object's unraised world depth.
+// Elevation, jumps and wing motion increase the gap between the images.
+void TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip) {
+    const auto [zoom,ox,oy,width,height]=mirror;
+    if (!texture || zoom<.25f || dst.w<=0 || dst.h<=0) return;
+    const float plane=std::floor(depth*zoom+oy+.5f);
+    const float base=2*plane-dst.y;
+    const float top=std::max(plane,base-dst.h);
+    const float left=(dst.x-ox)/zoom-3,right=left+dst.w/zoom+6;
+    if (top>=height || base<=0 || right*zoom+ox<=0 || left*zoom+ox>=width) return;
+
+    // Intersect horizontal strips with the same inset shoreline used for
+    // drawing the water. Adjacent diamonds are merged before blending.
+    const float step=WaterSurface::worldPixelSize*(zoom>=.5f ? 1 : 2);
+    const float nearY=(top-oy)/zoom,farY=(base-oy)/zoom;
+    const auto a=TileModel::worldToTile(left,nearY),b=TileModel::worldToTile(right,farY);
+    const auto c=TileModel::worldToTile(right,nearY),d=TileModel::worldToTile(left,farY);
+    wetSpans.clear();
+    for (int y=std::max(0,int(std::round(c.y)));y<extent && y<=d.y+.5f;++y)
+        for (int x=std::max(0,int(std::round(a.x)));x<extent && x<=b.x+.5f;++x) {
+            if (!TileModel::isWaterBiome(model.getBiome(x,y))) continue;
+            const SDL_FPoint p[]{lightingAt({x,y}).water,lightingAt({x+1,y}).water,
+                                 lightingAt({x+1,y+1}).water,lightingAt({x,y+1}).water};
+            const int first=int(std::floor(std::max(nearY,p[0].y)/step));
+            for (int row=first;row*step<std::min(farY,p[2].y);++row) {
+                const float v=(row+.5f)*step;
+                float lo=right,hi=left;
+                for (int i=0;i<4;++i) {
+                    const auto u=p[i],w=p[(i+1)%4];
+                    if ((u.y>v)==(w.y>v)) continue;
+                    const float cut=std::lerp(u.x,w.x,(v-u.y)/(w.y-u.y));
+                    lo=std::min(lo,cut);
+                    hi=std::max(hi,cut);
+                }
+                if (lo<hi && hi>left && lo<right) wetSpans.push_back({row,lo,hi});
+            }
+        }
+    if (wetSpans.empty()) return;
+    std::sort(wetSpans.begin(),wetSpans.end(),[](Span a,Span b) {
+        return a.row==b.row ? a.left<b.left : a.row<b.row;
+    });
+    SDL_FColor tint;
+    SDL_GetTextureColorModFloat(texture,&tint.r,&tint.g,&tint.b);
+    SDL_GetTextureAlphaModFloat(texture,&tint.a);
+    for (size_t i=0;i<wetSpans.size();) {
+        auto [row,lo,hi]=wetSpans[i++];
+        while (i<wetSpans.size() && wetSpans[i].row==row && wetSpans[i].left<=hi+.01f)
+            hi=std::max(hi,wetSpans[i++].right);
+        const float y0=std::max(top,std::floor(row*step*zoom+oy+.5f));
+        const float y1=std::min(base,std::floor((row+1)*step*zoom+oy+.5f));
+        if (y1<=y0 || y1<=0 || y0>=height) continue;
+        const auto wave=waterLight.ripple(int(row*step/WaterSurface::worldPixelSize));
+        const float distance=std::max(0.f,(row+.5f)*step-depth);
+        const float origin=dst.x+std::round(wave.shift*zoom*std::min(1.f,distance/22));
+        const float x0=std::max(origin,std::floor((lo+step)*zoom+ox+.5f));
+        const float x1=std::min(origin+dst.w,std::floor((hi-step)*zoom+ox+.5f));
+        if (x1<=x0) continue;
+        const auto uv=[&](float x,float y) {
+            float u=std::clamp((x-origin)/dst.w,0.f,1.f);
+            const float v=std::clamp((base-y)/dst.h,0.f,1.f);
+            if (flip==SDL_FLIP_HORIZONTAL) u=1-u;
+            return SDL_FPoint{(src.x+u*src.w)/texture->w,(src.y+v*src.h)/texture->h};
+        };
+        const float fade=.82f/(1+distance/116);
+        const SDL_FColor color{tint.r*.81f,tint.g*.94f,tint.b*wave.blue,
+                               tint.a*wave.opacity*fade*(1-.28f*light.sky.night)};
+        const SDL_Vertex strip[]{{{x0,y0},color,uv(x0,y0)},{{x1,y0},color,uv(x1,y0)},
+                                 {{x1,y1},color,uv(x1,y1)},{{x0,y1},color,uv(x0,y1)}};
+        queueQuad(texture,strip);
+    }
+    flushGeometry();
+    // SDL's software backend can reduce a strip to a tinted texture copy.
+    // Restore both mods before the real sprite (or another atlas cell) draws.
+    SDL_SetTextureColorModFloat(texture,tint.r,tint.g,tint.b);
+    SDL_SetTextureAlphaModFloat(texture,tint.a);
+}
+
 void TileRenderer::drawTrees(float zoom,float ox,float oy) {
     if (visibleTrees.empty()) return;
     std::sort(visibleTrees.begin(),visibleTrees.end(),[](const auto& a,const auto& b) {
@@ -291,6 +369,8 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy) {
         return SDL_FPoint{std::floor(tree.foot.x*zoom+ox+.5f),std::floor(tree.foot.y*zoom+oy+.5f)};
     };
     SDL_Vertex quad[4];
+    for (const auto& tree:visibleTrees)
+        reflect(tree.depth,trees,tree.source,treeBounds(anchor(tree),tree.source,zoom),SDL_FLIP_NONE);
     if (light.sky.strength>.02f) {
         for (const auto& tree:visibleTrees) {
             const auto src=tree.source;
@@ -492,7 +572,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 if (cameraZoom>=.25f) {
                     const float u=p.x*cameraZoom+cameraOffsetX,v=p.y*cameraZoom+cameraOffsetY;
                     if (!patch.texture || (u>=0 && u<screenWidth && v>=0 && v<screenHeight))
-                        patch.canopy.push_back({p,treeSource(*tree)});
+                        patch.canopy.push_back({p,treeSource(*tree),tree->foot.y});
                     continue;
                 }
                 const auto src=treeSource(*tree);
