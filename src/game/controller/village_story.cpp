@@ -140,7 +140,7 @@ struct Layout {
     }
 };
 
-Tale::Line dialogue(const Tale& tale,bool importing) {
+StoryLine dialogue(const Tale& tale,bool importing) {
     if (importing) return {"DER VIERTE SCHLAG",
         "Im alten Spielstand liegt eine Erinnerung. Willst du sie in diesem Dorf fortsetzen? Dein Dorf bleibt erhalten.",
         "FORTSETZEN","VON VORN"};

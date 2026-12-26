@@ -6,6 +6,13 @@
 #include <ostream>
 #include <string>
 
+struct StoryLine {
+    const char* voice;
+    const char* words;
+    const char* first;
+    const char* second=nullptr;
+};
+
 // Shared memories unlocked by the hero in a village. The events in a
 // memory never resurrect a fallen leader or change the live battle.
 struct FourthBeat {
@@ -38,14 +45,7 @@ struct FourthBeat {
     bool visited() const { return (memories & (1u<<station))!=0; }
     int found() const { return std::popcount(memories); }
 
-    struct Line {
-        const char* voice;
-        const char* words;
-        const char* first;
-        const char* second=nullptr;
-    };
-
-    static constexpr std::array<Line,5> machines{{
+    static constexpr std::array<StoryLine,5> machines{{
         {"1708   GLASKUGEL", "Ein roter Faden schlingt sich um eine Wurzel. Sie ist durch das Schluesselloch gewachsen und hat den Riegel von innen geoeffnet.",
          "DEM FADEN FOLGEN"},
         {"1819   DAMPFPUMPE", "Zwei kurze Stoesse, ein langer. An der Kurbel klebt ein Zettel. Bitte beim Lesen das Rad festhalten.",
@@ -57,7 +57,7 @@ struct FourthBeat {
         {"WERK NULL   REAKTOR", "Vier Leitungen laufen hier zusammen. Jede Maschine birgt ein Stueck eurer gemeinsamen Erinnerung. Sucht die fehlenden Spuren.",
          "ZUR FEHLENDEN SPUR"}
     }};
-    static constexpr std::array<Line,4> fragments{{
+    static constexpr std::array<StoryLine,4> fragments{{
         {"BLUMENHELD   1708", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle vier Herzen. An Schmerzen hatte ich nicht gedacht.",
          "ZURUECK INS DORF"},
         {"BRUMMFELS   1819", "Meine erste Hand zerbrach am Schwungrad. Fuer die zweite nahm ich Granit. Acht Jahre hielt ich das Rad. Dann brachte Milla mir einen Keil.",
@@ -68,7 +68,7 @@ struct FourthBeat {
          "ZURUECK INS DORF"}
     }};
 
-    Line line() const {
+    StoryLine line() const {
         switch (step) {
         case Wake: return {"DER VIERTE SCHLAG   PROLOG",
             "Ein Draht unter dem Rathaus vibriert. Zweimal kurz, einmal lang. Du erinnerst dich an Erde im Mund. An deine Finger, die von innen ans Glas klopfen.",
