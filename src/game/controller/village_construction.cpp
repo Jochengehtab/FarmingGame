@@ -1,6 +1,7 @@
 #include "tile_scene.h"
 #include <fstream>
 #include <chrono>
+#include <limits>
 
 namespace {
 using C=StrategyCampaign;
@@ -82,7 +83,8 @@ bool TileScene::saveVillage() {
     if (region.active) supplies.economy().writeRivals(out);
     skeleton.writeBattle(out,*player,defenders);
     if (!builders.empty()) {
-        out<<"BUILDERS1 "<<builders.size()<<'\n';
+        out<<"BUILDERS2 "<<builders.size()<<'\n';
+        out.precision(std::numeric_limits<float>::max_digits10);
         for (const auto& worker : builders) worker.write(out);
     }
     out.close();
@@ -160,9 +162,9 @@ bool TileScene::restoreVillage(std::istream& in, const std::string& version, std
     if (!builders.empty()) {
         std::string tag;
         std::size_t workers;
-        if (!(in>>tag>>workers) || tag!="BUILDERS1" || workers!=builders.size()) return false;
+        if (!(in>>tag>>workers) || (tag!="BUILDERS1" && tag!="BUILDERS2") || workers!=builders.size()) return false;
         for (auto& worker : builders)
-            if (!worker.read(in,upgrades,tileModel,legacy)) return false;
+            if (!worker.read(in,upgrades,tileModel,legacy,tag=="BUILDERS2")) return false;
     }
     return true;
 }
