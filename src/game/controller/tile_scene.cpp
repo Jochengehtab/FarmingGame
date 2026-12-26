@@ -1131,6 +1131,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (cart.cell>=0) light.cartShadow({cart.point.x*camera.zoom+camera.offsetX,cart.point.y*camera.zoom+camera.offsetY},
                                                camera.zoom,18,22);
     }
+    SpriteSequence::ReflectionPass reflections(warmIndex ? nullptr : renderer,
+        [&](float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip) {
+            tileRenderer.reflect(depth,texture,src,dst,flip);
+        });
     const auto start=warmIndex ? *warmIndex : 0;
     for (size_t slot=start;slot<drawables.size();++slot) {
         if (warmIndex) {
@@ -1138,6 +1142,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             *warmIndex=slot+1;
         }
         const auto& drawable=drawables[slot];
+        reflections.depth=drawable.depth;
         if (drawable.builder>=0) {
             drawBuilder(drawable.builder);
         } else if (drawable.trade>=0) {
@@ -1222,6 +1227,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY,skeleton.playerLevel());
         }
     }
+    reflections.finish();
     gestures.drawProps(renderer,friendArt.get(renderer),camera);
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);

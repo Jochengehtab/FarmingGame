@@ -89,6 +89,7 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
 }
 
 void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
+    mirror={zoom,ox,oy,width,height};
     // The playable terrain masks the backdrop, including the near slopes.
     mountains.render(renderer, model, extent, zoom, ox, oy, width, height, waterTime);
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
@@ -134,7 +135,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         oy = std::round(oy);
     }
     const float step = span * zoom;
-    // A trunk just outside the viewport can still cast a shadow into it.
+    // Even the largest crown casts at most 81 world units at low sun.
     const int margin=raster<.25f ? 8 : int(std::ceil(88*zoom));
     const int left = static_cast<int>(std::floor((-ox-margin)/step));
     const int top = static_cast<int>(std::floor((-oy-margin)/step));
@@ -151,7 +152,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             if (!patch.texture) return false;
             SDL_SetTextureScaleMode(patch.texture.get(), SDL_SCALEMODE_NEAREST);
             // Interior patches fully cover their background.
-            const bool edge = distance + span*0.75f + TileModel::maxElevation + 48 >= half;
+            const bool edge = distance + span*0.75f + TileModel::maxElevation + float(TileModel::Tree::Large) >= half;
             SDL_SetTextureBlendMode(patch.texture.get(), edge ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
         }
         if (patch.tick >= 0 && (patch.water.tileCount == 0 ||
@@ -180,7 +181,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         for (int x = left; x*step+ox < width+margin; ++x) {
             const float dx = std::abs((x+0.5f)*span);
             const float distance = dx*0.5f + dy;
-            if (distance > half + span*0.75f + TileModel::maxElevation + 48) continue;
+            if (distance > half + span*0.75f + TileModel::maxElevation + float(TileModel::Tree::Large)) continue;
             auto& patch = patches[{x,y,span}];
             if (progress) {
                 ++total;
@@ -261,19 +262,120 @@ void TileRenderer::drawRelief(float zoom,float ox,float oy) {
     SDL_SetRenderDrawBlendMode(renderer,previous);
 }
 
+// Snap once in world space so the crown, its shadow and picking share the
+// ground pixel grid, including where a tall tree overlaps animated water.
+static SDL_FPoint treeRoot(TileModel& model,SDL_FPoint p) {
+    constexpr float step=WaterSurface::worldPixelSize;
+    const auto snap=[](float v) { return std::floor(v/step+.5f)*step; };
+    return {snap(p.x),snap(p.y-model.getElevationAtWorld(p.x,p.y))};
+}
+
+// Six species in each summer/winter pair. The original 24px pair stays
+// at the top for the menu, followed by the 16px and 32px MCP drawings.
+static SDL_FRect treeSource(const TileModel::Tree& tree) {
+    const float side=float(tree.size)/2;
+    const float top=tree.size==TileModel::Tree::Medium ? 0.f : tree.size==TileModel::Tree::Small ? 48.f : 80.f;
+    return {(tree.art%6)*side,top+(tree.art/6)*side,side,float(tree.height())/2};
+}
+
+static SDL_FRect treeBounds(SDL_FPoint root,SDL_FRect source,float zoom) {
+    const float w=std::round(2*source.w*zoom),h=std::round(2*source.h*zoom);
+    return {std::floor(root.x-w/2+.5f),root.y-h,w,h};
+}
+
+// Mirror around the water plane at the object's unraised world depth.
+// Elevation, jumps and wing motion increase the gap between the images.
+void TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip) {
+    const auto [zoom,ox,oy,width,height]=mirror;
+    if (!texture || zoom<.25f || dst.w<=0 || dst.h<=0) return;
+    const float plane=std::floor(depth*zoom+oy+.5f);
+    const float base=2*plane-dst.y;
+    const float top=std::max(plane,base-dst.h);
+    const float left=(dst.x-ox)/zoom-3,right=left+dst.w/zoom+6;
+    if (top>=height || base<=0 || right*zoom+ox<=0 || left*zoom+ox>=width) return;
+
+    // Intersect horizontal strips with the same inset shoreline used for
+    // drawing the water. Adjacent diamonds are merged before blending.
+    const float step=WaterSurface::worldPixelSize*(zoom>=.5f ? 1 : 2);
+    const float nearY=(top-oy)/zoom,farY=(base-oy)/zoom;
+    const auto a=TileModel::worldToTile(left,nearY),b=TileModel::worldToTile(right,farY);
+    const auto c=TileModel::worldToTile(right,nearY),d=TileModel::worldToTile(left,farY);
+    wetSpans.clear();
+    for (int y=std::max(0,int(std::round(c.y)));y<extent && y<=d.y+.5f;++y)
+        for (int x=std::max(0,int(std::round(a.x)));x<extent && x<=b.x+.5f;++x) {
+            if (!TileModel::isWaterBiome(model.getBiome(x,y))) continue;
+            const SDL_FPoint p[]{lightingAt({x,y}).water,lightingAt({x+1,y}).water,
+                                 lightingAt({x+1,y+1}).water,lightingAt({x,y+1}).water};
+            const int first=int(std::floor(std::max(nearY,p[0].y)/step));
+            for (int row=first;row*step<std::min(farY,p[2].y);++row) {
+                const float v=(row+.5f)*step;
+                float lo=right,hi=left;
+                for (int i=0;i<4;++i) {
+                    const auto u=p[i],w=p[(i+1)%4];
+                    if ((u.y>v)==(w.y>v)) continue;
+                    const float cut=std::lerp(u.x,w.x,(v-u.y)/(w.y-u.y));
+                    lo=std::min(lo,cut);
+                    hi=std::max(hi,cut);
+                }
+                if (lo<hi && hi>left && lo<right) wetSpans.push_back({row,lo,hi});
+            }
+        }
+    if (wetSpans.empty()) return;
+    std::sort(wetSpans.begin(),wetSpans.end(),[](Span a,Span b) {
+        return a.row==b.row ? a.left<b.left : a.row<b.row;
+    });
+    SDL_FColor tint;
+    SDL_GetTextureColorModFloat(texture,&tint.r,&tint.g,&tint.b);
+    SDL_GetTextureAlphaModFloat(texture,&tint.a);
+    for (size_t i=0;i<wetSpans.size();) {
+        auto [row,lo,hi]=wetSpans[i++];
+        while (i<wetSpans.size() && wetSpans[i].row==row && wetSpans[i].left<=hi+.01f)
+            hi=std::max(hi,wetSpans[i++].right);
+        const float y0=std::max(top,std::floor(row*step*zoom+oy+.5f));
+        const float y1=std::min(base,std::floor((row+1)*step*zoom+oy+.5f));
+        if (y1<=y0 || y1<=0 || y0>=height) continue;
+        const auto wave=waterLight.ripple(int(row*step/WaterSurface::worldPixelSize));
+        const float distance=std::max(0.f,(row+.5f)*step-depth);
+        const float origin=dst.x+std::round(wave.shift*zoom*std::min(1.f,distance/22));
+        const float x0=std::max(origin,std::floor((lo+step)*zoom+ox+.5f));
+        const float x1=std::min(origin+dst.w,std::floor((hi-step)*zoom+ox+.5f));
+        if (x1<=x0) continue;
+        const auto uv=[&](float x,float y) {
+            float u=std::clamp((x-origin)/dst.w,0.f,1.f);
+            const float v=std::clamp((base-y)/dst.h,0.f,1.f);
+            if (flip==SDL_FLIP_HORIZONTAL) u=1-u;
+            return SDL_FPoint{(src.x+u*src.w)/texture->w,(src.y+v*src.h)/texture->h};
+        };
+        const float fade=.82f/(1+distance/116);
+        const SDL_FColor color{tint.r*.81f,tint.g*.94f,tint.b*wave.blue,
+                               tint.a*wave.opacity*fade*(1-.28f*light.sky.night)};
+        const SDL_Vertex strip[]{{{x0,y0},color,uv(x0,y0)},{{x1,y0},color,uv(x1,y0)},
+                                 {{x1,y1},color,uv(x1,y1)},{{x0,y1},color,uv(x0,y1)}};
+        queueQuad(texture,strip);
+    }
+    flushGeometry();
+    // SDL's software backend can reduce a strip to a tinted texture copy.
+    // Restore both mods before the real sprite (or another atlas cell) draws.
+    SDL_SetTextureColorModFloat(texture,tint.r,tint.g,tint.b);
+    SDL_SetTextureAlphaModFloat(texture,tint.a);
+}
+
 void TileRenderer::drawTrees(float zoom,float ox,float oy) {
     if (visibleTrees.empty()) return;
-    std::sort(visibleTrees.begin(),visibleTrees.end(),[](auto a,auto b) {
+    std::sort(visibleTrees.begin(),visibleTrees.end(),[](const auto& a,const auto& b) {
         return a.foot.y==b.foot.y ? a.foot.x<b.foot.x : a.foot.y<b.foot.y;
     });
-    const auto anchor=[&](TreeStamp tree) {
+    const auto anchor=[&](const TreeStamp& tree) {
         return SDL_FPoint{std::floor(tree.foot.x*zoom+ox+.5f),std::floor(tree.foot.y*zoom+oy+.5f)};
     };
     SDL_Vertex quad[4];
+    for (const auto& tree:visibleTrees)
+        reflect(tree.depth,trees,tree.source,treeBounds(anchor(tree),tree.source,zoom),SDL_FLIP_NONE);
     if (light.sky.strength>.02f) {
-        for (auto tree:visibleTrees) {
-            const SDL_FRect uv{(tree.art%6)/6.f,(tree.art/6)*.5f,1/6.f,.5f};
-            VillageLight::projection(quad,uv,anchor(tree),48*zoom,46*zoom,light.sky,.36f);
+        for (const auto& tree:visibleTrees) {
+            const auto src=tree.source;
+            const SDL_FRect uv{src.x/trees->w,src.y/trees->h,src.w/trees->w,src.h/trees->h};
+            VillageLight::projection(quad,uv,anchor(tree),src.w*2*zoom,src.h*2*zoom,light.sky,.36f);
             // Pixel edges must move by the same amount on both sides of the viewport.
             for (auto& vertex:quad) {
                 vertex.position.x=std::floor(vertex.position.x+.5f);
@@ -283,12 +385,9 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy) {
         }
         flushGeometry();
     }
-    const float size=std::round(48*zoom);
-    for (auto tree:visibleTrees) {
-        const auto p=anchor(tree);
-        const SDL_FRect src{24.f*(tree.art%6),24.f*(tree.art/6),24,24};
-        const SDL_FRect dst{std::floor(p.x-size/2+.5f),p.y-std::round(46*zoom),size,size};
-        SDL_RenderTexture(renderer,trees,&src,&dst);
+    for (const auto& tree:visibleTrees) {
+        const auto dst=treeBounds(anchor(tree),tree.source,zoom);
+        SDL_RenderTexture(renderer,trees,&tree.source,&dst);
     }
 }
 
@@ -297,20 +396,21 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     if (!trees) return {};
     const auto tile=TileModel::worldToTile(projected.x,projected.y);
     std::optional<TileModel::Tree> hit;
-    float depth=-1;
+    SDL_FPoint front{};
     for (int y=std::max(0,int(tile.y)-1);y<=std::min(extent-1,int(tile.y)+5);++y)
         for (int x=std::max(0,int(tile.x)-1);x<=std::min(extent-1,int(tile.x)+5);++x) {
             const auto t=model.tree(y*TILE_SIZE+x);
             if (!t) continue;
-            const auto p=t->foot;
-            const float bottom=p.y-model.getElevationAtWorld(p.x,p.y);
-            const int u=int(std::floor((projected.x-p.x+24)/2));
-            const int v=int(std::floor((projected.y-bottom+46)/2));
-            if (u<0 || v<0 || u>=24 || v>=24 || bottom<depth) continue;
+            const auto p=treeRoot(model,t->foot);
+            if (hit && (p.y<front.y || (p.y==front.y && p.x<front.x))) continue;
+            const auto src=treeSource(*t);
+            const int u=int(std::floor((projected.x-p.x)/2+src.w/2));
+            const int v=int(std::floor((projected.y-p.y)/2+src.h));
+            if (u<0 || v<0 || u>=src.w || v>=src.h) continue;
             Uint8 r,g,b,a;
-            if (SDL_ReadSurfacePixel(treePixels.get(),24*(t->art%6)+u,24*(t->art/6)+v,&r,&g,&b,&a) && a) {
+            if (SDL_ReadSurfacePixel(treePixels.get(),int(src.x)+u,int(src.y)+v,&r,&g,&b,&a) && a) {
                 hit=t;
-                depth=bottom;
+                front=p;
             }
         }
     return hit;
@@ -349,7 +449,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     auto tr = screenToMap(float(screenWidth), 0);
     // Raised tiles with their flat base below the viewport can still be visible.
     // Include tree crowns rooted just below this patch.
-    const float lowerEdge = screenHeight + (TileModel::maxElevation + 48) * cameraZoom;
+    const float lowerEdge = screenHeight + (TileModel::maxElevation + float(TileModel::Tree::Large)) * cameraZoom;
     auto bl = screenToMap(0, lowerEdge);
     auto br = screenToMap(float(screenWidth), lowerEdge);
 
@@ -466,20 +566,18 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 placeStairs(patch,tx,ty,cameraZoom,cameraOffsetX,cameraOffsetY);
             else if (const auto tree=model.tree(ty*TILE_SIZE+tx)) {
                 if (!trees) continue;
-                const auto p=tree->foot;
-                const float y=p.y-model.getElevationAtWorld(p.x,p.y);
+                const auto p=treeRoot(model,tree->foot);
                 // Only the patch containing the root owns a dynamic tree.
                 // At the furthest overview the whole tree is just a few pixels.
                 if (cameraZoom>=.25f) {
-                    const float u=p.x*cameraZoom+cameraOffsetX,v=y*cameraZoom+cameraOffsetY;
+                    const float u=p.x*cameraZoom+cameraOffsetX,v=p.y*cameraZoom+cameraOffsetY;
                     if (!patch.texture || (u>=0 && u<screenWidth && v>=0 && v<screenHeight))
-                        patch.canopy.push_back({{p.x,y},tree->art});
+                        patch.canopy.push_back({p,treeSource(*tree),tree->foot.y});
                     continue;
                 }
-                const float size=std::round(48*cameraZoom);
-                const SDL_FRect dst{std::floor(p.x*cameraZoom+cameraOffsetX-size*.5f+.5f),
-                    std::floor((y-46)*cameraZoom+cameraOffsetY+.5f),size,size};
-                patch.decorations.push_back({trees,dst,{24.f*(tree->art%6),24.f*(tree->art/6),24,24}});
+                const auto src=treeSource(*tree);
+                const SDL_FPoint root{std::floor(p.x*cameraZoom+cameraOffsetX+.5f),std::floor(p.y*cameraZoom+cameraOffsetY+.5f)};
+                patch.decorations.push_back({trees,treeBounds(root,src,cameraZoom),src});
             } else if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
                 placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }

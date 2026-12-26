@@ -342,6 +342,7 @@ Light haze(Light lit,float x,float z,const Sun& sun) {
 }
 
 struct Stage {
+    float cameraHeight=eye;
     SDL_FPoint foot{};
     SDL_Rect hall{},brazier{};
     std::array<Sprite,12> fire;
@@ -385,6 +386,7 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
     const auto sunX=sun.x,sunSlope=sun.slope,sunSide=sun.side;
     const auto altitude=region ? valley.at(0,hallZ).altitude : 0.f;
     const float cameraHeight=eye+altitude;
+    stage.cameraHeight=cameraHeight;
     if (region) stage.hall={width/2,horizon+int(eye*focal/hallZ),0,0};
     const float xPath=lane(pathZ);
     stage.foot={std::floor(width*.5f+focal*xPath/pathZ),
@@ -534,8 +536,8 @@ void soften(std::vector<Light>& input,int radius,std::vector<Light>& tmp,int w=w
     pass(w,h,1,w);
     pass(h,w,w,1);
 }
-// Preserve the pristine valley behind the moving sprites. Two extra rows
-// and columns on each side supply both diffusion passes without a seam.
+// Preserve the pristine valley behind the moving sprites. Menu patches
+// have two extra rows and columns for the two diffusion passes.
 struct Patch {
     SDL_Rect box;
     std::vector<Light> base,work,tmp;
@@ -546,7 +548,6 @@ struct Patch {
         const SDL_Rect screen{0,0,width,height};
         SDL_GetRectIntersection(&area,&screen,&box);
         base.resize(box.w*box.h);
-        tmp.resize(base.size());
         depth.resize(base.size());
         for (int y=0;y<box.h;++y) for (int x=0;x<box.w;++x) {
             const int i=y*box.w+x, j=(box.y+y)*width+box.x+x;
@@ -577,11 +578,15 @@ struct Patch {
     }
 
     void finish(std::vector<Uint32>& pixels) {
-        soften(work,1,tmp,box.w,box.h);
-        if (!sun.live) soften(work,1,tmp,box.w,box.h);
-        const int right=box.w-(box.x+box.w==width ? 0 : 2);
-        const int bottom=box.h-(box.y+box.h==height ? 0 : 2);
-        for (int y=2;y<bottom;++y) for (int x=2;x<right;++x)
+        if (!sun.live) {
+            tmp.resize(work.size());
+            soften(work,1,tmp,box.w,box.h);
+            soften(work,1,tmp,box.w,box.h);
+        }
+        const int pad=sun.live ? 0 : 2;
+        const int right=box.w-(box.x+box.w==width ? 0 : pad);
+        const int bottom=box.h-(box.y+box.h==height ? 0 : pad);
+        for (int y=pad;y<bottom;++y) for (int x=pad;x<right;++x)
             pixels[(box.y+y)*width+box.x+x]=work[y*box.w+x].rgba();
     }
 };
@@ -854,6 +859,9 @@ struct Sunrise::Film {
     Patch stage;
     int ending,lastTick=-1;
     bool grove;
+    float cameraHeight;
+    int rippleFrame=0;
+    std::vector<bool> water;
     std::array<Cel,12> gestures;
     std::array<Cel,6> steps;
     std::array<Cel,13> marshal;
@@ -862,8 +870,11 @@ struct Sunrise::Film {
     Cycle engine,stomp;
     Cel seed;
 
-    Film(const VillageFilm& region,const Sun& sun,const std::vector<Pixel>& view,const std::vector<Light>& light)
-        : stage({0,144,width,height-144},view,light),ending(region.ending),grove(region.grove) {
+    Film(const VillageFilm& region,const Sun& sun,const std::vector<Pixel>& view,const std::vector<Light>& light,
+         float eyeHeight)
+        : stage({0,144,width,height-144},view,light),ending(region.ending),grove(region.grove),cameraHeight(eyeHeight) {
+        water.reserve(stage.base.size());
+        for (size_t i=0;i<stage.base.size();++i) water.push_back(view[i+stage.box.y*width].water);
         stage.sun=sun;
         const auto ranked=[](const char* name,int level) {
             const auto path=std::string("assets/roster_")+name+"_"+std::to_string(std::clamp(level,1,3))+".png";
@@ -927,17 +938,42 @@ struct Sunrise::Film {
             const int left=dest.x+int(distance*(ax-sun.x-pivot));
             for (int x=std::max(0,left);x<std::min(width,left+int(k*cel.w));++x) {
                 const int sx=int((x-left)/k),i=(y-stage.box.y)*width+x;
-                if (cel.at(flip ? cel.w-1-sx : sx,sy).a && stage.depth[i]>=z/(1+distance)-.5f)
+                if (!water[i] && cel.at(flip ? cel.w-1-sx : sx,sy).a && stage.depth[i]>=z/(1+distance)-.5f)
                     stage.work[i]=stage.work[i]*(1-.47f*sun.day.strength*unit(1-distance));
             }
         }
         stage.stamp(cel,dest,flip,false,z);
+        // Use the panorama's plane and depth buffer for the moving cast too.
+        // Leave the light mote (screen space) and the near bank untouched.
+        if (z<=1) return;
+        const bool atSurface=ax>=0 && ax<width && ay>=stage.box.y && ay<height &&
+                             water[(ay-stage.box.y)*width+ax];
+        const int plane=atSurface ? ay : horizon+int(cameraHeight*focal/z);
+        if (plane>=height) return;
+        const auto& waves=WaterSurface::ripples()[rippleFrame];
+        for (int y=plane+1;y<height && 2*plane-y>=dest.y;++y) {
+            const int py=2*plane-y;
+            if (py<stage.box.y || py>=dest.y+dest.h) continue;
+            const auto wave=waves[(y/2)%64];
+            const int shift=int(std::round(wave.shift*unit((y-plane)/30.f)));
+            const int sy=(py-dest.y)*cel.h/dest.h;
+            for (int x=std::max(0,dest.x);x<std::min(width,dest.x+dest.w);++x) {
+                if (x+shift<0 || x+shift>=width) continue;
+                const int target=(y-stage.box.y)*width+x+shift,source=(py-stage.box.y)*width+x;
+                if (!water[target] || stage.depth[target]+.25f<z || stage.depth[source]+.25f<z) continue;
+                const int u=(x-dest.x)*cel.w/dest.w;
+                if (!cel.at(flip ? cel.w-1-u : u,sy).a) continue;
+                stage.work[target]=mix(stage.work[target],stage.work[source]*Light{.81f,.94f,wave.blue},
+                                       wave.opacity*.78f/(1+(y-plane)/120.f));
+            }
+        }
     }
 
     bool draw(std::vector<Uint32>& pixels,double seconds,GameSettings::Quality quality) {
         const int tick=int(seconds*(quality==GameSettings::Economy ? 10 : 20));
         if (tick==lastTick) return false;
         lastTick=tick;
+        rippleFrame=quality==GameSettings::Economy ? 0 : int(std::fmod(seconds*5,8));
         stage.reset();
         const auto shot=VillageShots::at(ending,seconds);
         const float t=float(seconds);
@@ -1010,7 +1046,7 @@ Sunrise::Sunrise(SDL_Renderer* renderer,const VillageFilm& village) : Sunrise(re
 Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village) {
     texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,width,height));
     if (!texture) return;
-    SDL_SetTextureScaleMode(texture.get(),SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureScaleMode(texture.get(),village ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
     Stage stage;
     const Sun sun(village);
     const auto sunX=sun.x,sunY=sun.y;
@@ -1050,14 +1086,11 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
     soften(glow,9,tmp);
     soften(glow,9,tmp);
     for (size_t i=0;i<view.size();++i) frame[i]=frame[i]+glow[i]*.23f;
-    if (!village) animation=std::make_unique<Animation>(std::move(stage),view,frame,seed);
-    else {
-        // Keep the landscape diffused behind sharp, moving silhouettes.
+    if (village) {
+        film=std::make_unique<Film>(*village,sun,view,frame,stage.cameraHeight);
+    } else {
+        animation=std::make_unique<Animation>(std::move(stage),view,frame,seed);
         soften(frame,1,tmp);
-        film=std::make_unique<Film>(*village,sun,view,frame);
-    }
-    soften(frame,1,tmp);
-    if (animation) {
         soften(frame,1,tmp);
         animation->cacheWind(frame,view,glow,tmp);
     }

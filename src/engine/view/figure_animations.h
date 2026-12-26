@@ -60,6 +60,7 @@ inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, in
     const SDL_FRect target{std::round(anchor.x-pivot.x*scale),std::round(anchor.y-pivot.y*scale),
                            width*scale,height*scale};
     SDL_SetTextureColorMod(texture,tint.r,tint.g,tint.b);
+    SpriteSequence::ReflectionPass::reflect(renderer,texture,source,target,flip);
     SDL_RenderTextureRotated(renderer,texture,&source,&target,0,nullptr,flip);
 }
 

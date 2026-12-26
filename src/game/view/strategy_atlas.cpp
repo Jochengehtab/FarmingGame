@@ -653,6 +653,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     if (pixels.w <= 0 || pixels.h <= 0) return;
     SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
     if (tint.a!=255) SDL_SetTextureAlphaMod(texture,tint.a);
+    SpriteSequence::ReflectionPass::reflect(renderer,texture,source,pixels,SDL_FLIP_NONE);
     SDL_RenderTexture(renderer, texture, &source, &pixels);
     if (tint.a!=255) SDL_SetTextureAlphaMod(texture,255);
 }

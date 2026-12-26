@@ -69,6 +69,11 @@ public:
     }
 
     std::optional<TileModel::Tree> treeAt(SDL_FPoint projected);
+    void invalidateTree(SDL_FPoint root) {
+        // A cell centre can differ from its jittered trunk by six units.
+        constexpr float span=TileModel::Tree::Large;
+        invalidateFoliage({root.x-span/2-6,root.y-span-6,span+12,span+14});
+    }
     void invalidateFoliage(SDL_FRect area) {
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
@@ -80,12 +85,16 @@ public:
 
     void render(float zoom, float ox, float oy, int width, int height);
     float prepareGround(float zoom,float ox,float oy,int width,int height);
+    void reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip);
 
 private:
     GameSettings::Quality quality=GameSettings::High;
     MountainRange mountains;
     double waterTime = 0.0;
     WaterSurface::Lighting waterLight;
+    struct MirrorView { float zoom=0,ox=0,oy=0; int width=0,height=0; } mirror;
+    struct Span { int row; float left,right; };
+    std::vector<Span> wetSpans;
     std::array<SDL_Texture*, 3> waterTextures{};
     SDL_Texture* foamTexture = nullptr;
     std::unordered_map<std::uint32_t, SDL_FPoint> riverVelocities;
@@ -115,7 +124,7 @@ private:
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
-    struct TreeStamp { SDL_FPoint foot; int art; };
+    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; };
     std::vector<TreeStamp> visibleTrees;
     std::vector<Point> visibleSlopes;
     void drawRelief(float zoom,float ox,float oy);

@@ -69,7 +69,11 @@ std::optional<TileModel::Tree> TileModel::tree(int id) {
         const auto v=terrainAtVertex(x+i,y+j);
         if (v.trail>.29f || v.height<=0 || std::abs(v.height-h)>3.f) return {};
     }
-    return Tree{id,int((hash>>20)%6)+(biome==Biome::SNOW?6:0),foot};
+    // Keep tree IDs, species and root positions independent of size. Tall trees
+    // are a little more common inside a stand, saplings along its edges.
+    const double growth=((hash*0x9e3779b9u)>>24)/256.0+grove*.24;
+    const auto size=growth<.28 ? Tree::Small : growth<.78 ? Tree::Medium : Tree::Large;
+    return Tree{id,int((hash>>20)%6)+(biome==Biome::SNOW?6:0),foot,size};
 }
 
 std::optional<TileModel::Tree> TileModel::treeIn(SDL_FPoint center,float halfWidth,float halfHeight) {

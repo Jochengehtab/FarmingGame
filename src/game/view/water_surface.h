@@ -100,6 +100,10 @@ inline SDL_Texture* makeFoamTexture(SDL_Renderer* renderer) {
     return makeTexture(renderer, pixels.data(), foamDepth, SDL_BLENDMODE_BLEND);
 }
 
+struct Ripple { float shift=0, opacity=.6f, blue=1; };
+using Ripples=std::array<std::array<Ripple,64>,8>;
+const Ripples& ripples();
+
 // The isometric view has its own mutable textures. The world map and menu
 // keep the shared, immutable daytime patterns.
 class Lighting {
@@ -108,6 +112,7 @@ public:
     void set(const Daylight& sky, double tick, bool reflections);
     void apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam);
     unsigned revision() const { return version; }
+    Ripple ripple(int row) const { return ripples()[std::max(0,frame)][unsigned(row)%64]; }
 
 private:
     // Each MCP ramp holds seven tones per material, four foam colors and a glint.

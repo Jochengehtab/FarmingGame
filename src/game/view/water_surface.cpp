@@ -91,6 +91,27 @@ Surface makeSurface(Style style, bool drawMarks) {
     return pixels;
 }
 
+static Ripples loadRipples() {
+    Ripples waves{};
+    // MCP ripple profiles: one row per glint frame. Red displaces the
+    // mirrored image sideways, green and blue control transmission and tint.
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> profile(
+        IMG_Load(getAssetPath("assets/water_reflection.png").c_str()),SDL_DestroySurface);
+    if (profile && profile->w==64 && profile->h==8) {
+        for (int f=0;f<8;++f) for (int x=0;x<64;++x) {
+            SDL_Color c;
+            if (SDL_ReadSurfacePixel(profile.get(),x,f,&c.r,&c.g,&c.b,&c.a))
+                waves[f][x]={(c.r-128)/32.f,c.g/255.f,c.b/255.f};
+        }
+    }
+    return waves;
+}
+
+const Ripples& ripples() {
+    static const auto waves=loadRipples();
+    return waves;
+}
+
 Lighting::Lighting() {
     // pixelart sheet: 3 columns of 128 x 65. The first row contains four
     // palette strips. The other 64 rows are the animated reflection mask.
