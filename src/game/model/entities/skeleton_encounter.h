@@ -34,6 +34,7 @@ public:
         float cooldown = 0, hitFlash = 0, windup = 0, walkTime = 0, walkPhase = 0;
         SDL_FPoint shotTarget{};
         float shotTime = 0;
+        float towerHitCooldown = 0;
         float buildingHalfWidth = 0;
         std::optional<std::size_t> victim = std::nullopt;
         int attackVariant = -1;
@@ -68,6 +69,9 @@ public:
         float hitCooldown = 0;
         int level = 1;
 
+        static int startingHealth(StrategyCampaign::Kind kind) {
+            return (StrategyCampaign::maxHealth(kind)+15)/16;
+        }
         void setLevel(int next) { maxHealth += changeLevel(level,health,next); }
     };
 
@@ -187,6 +191,7 @@ private:
     bool siege(Fighter& enemy,TileModel& terrain,float elapsed);
     SDL_FPoint marchWaypoint(Fighter& enemy,TileModel& terrain,SDL_FPoint goal);
     static constexpr float towerFlight = 0.3f;
+    static constexpr float hitRecovery = 0.5f;
     int playerHealth = playerMaxHealth, heroLevel = 1;
     float attackTime = 0, playerHitCooldown = 0;
     Attack attack = Attack::Slash;

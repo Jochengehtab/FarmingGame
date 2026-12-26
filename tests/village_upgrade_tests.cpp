@@ -111,6 +111,9 @@ void checkVillageUpgrades() {
     Village home;
     auto& levels=home.levels;
     const auto& economy=home.supplies.economy();
+    check(levels.effect({U::Squad,0}).find("0 > 1 TURMSCHUTZ")!=std::string::npos &&
+          levels.effect({U::Village,3}).find("MAX. 1 > 2 SCHADEN")!=std::string::npos,
+          "The upgrade menu distinguishes tower protection from maximum shot damage");
     check(!levels.buy({U::Squad,0}) && levels.level({U::Squad,0})==1,"No upgrades on credit");
     home.supplies.update(1000,home.bases,home.battle);
     levels.updateRivals(1000);
@@ -211,6 +214,8 @@ void checkVillageUpgrades() {
           economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
     check(levels.level({U::Village,9})==20 && levels.health({U::Village,9})==std::pair{46,46} &&
           levels.effect({U::Village,9})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
+    check(levels.effect({U::Squad,1}).find("2 TURMSCHUTZ")!=std::string::npos &&
+          levels.effect({U::Village,3})=="MAX. 4 SCHADEN   790 MS","Show final protection, damage and firing interval");
     const auto finalState=home.save();
     Village resumed;
     for (int row : {1,2,3}) {

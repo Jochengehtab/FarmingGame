@@ -95,7 +95,7 @@ void TileScene::populateVillage() {
         supplies.update(0,bases,skeleton);
         allyOrders.resize(bases.allies.size());
         for (const auto& post : bases.allies) {
-            const int hp=(StrategyCampaign::maxHealth(post.kind)+15)/16;
+            const int hp=SkeletonEncounter::Defender::startingHealth(post.kind);
             defenders.push_back({post.foot,hp,hp});
         }
         if (region.active) skeleton.defend(houses[0]);
