@@ -459,6 +459,41 @@ static void checkHealthBars(SDL_Renderer* renderer) {
             "The campaign gauge has a continuous, proportional fill");
 }
 
+static void checkMineEntrance(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel terrain({},+[](int,int){return Biome::GRASS;});
+    StrategySprites::Atlas atlas(renderer,Campaign::Mine);
+    constexpr int cx=400,cy=280;
+    for (int tile:{64,141}) for (int turn:{-1,0,1}) {
+        const int row=tile==64 ? 64 : 76;
+        const auto mine=TileModel::tileToWorld(tile,row);
+        const auto station=TileModel::tileToWorld(tile+5+3*turn,row+5-3*turn);
+        const float floor=mine.y-terrain.getElevationAtWorld(mine.x,mine.y);
+        MineRail rail;
+        require(rail.build(renderer,terrain,MineRoute::plan(terrain,{},mine,station)),"Plan a mine entrance");
+        const auto cart=rail.pose({0,1});
+        require(cart.depth>mine.y && std::abs(cart.point.y-floor-2)<.05f &&
+                std::abs(cart.point.x-mine.x)<.05f && cart.cell%32==16,
+                "The loaded cart faces forward in the doorway even just before a bend");
+        constexpr float zoom=4;
+        const Camera camera{zoom,cx-mine.x*zoom,cy-floor*zoom};
+        SDL_SetRenderDrawColor(renderer,0,0,0,255);
+        SDL_RenderClear(renderer);
+        rail.drawTrack(renderer,camera,1);
+        Campaign::Entity sprite{};
+        sprite.kind=Campaign::Mine;
+        sprite.enemy=tile!=64;
+        UnitMotion motion;
+        motion.level=turn==-1 ? 1 : turn==0 ? 10 : 20;
+        atlas.draw(renderer,sprite,{cx,cy},2*zoom,{255,255,255,255},motion);
+        SDL_RenderPresent(renderer);
+        for (int side:{-3,3}) for (int y=cy-4;y<cy+4;++y) for (int x=0;x<4;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,cx+4*side+x,y,&r,&g,&b,&a) && r==170 && g==174 && b==175,
+                    "Both steel rails meet the drawn mine rails without a gap or sideways step");
+        }
+    }
+}
+
 static void checkCartBends(SDL_Renderer* renderer, SDL_Surface* surface) {
     MineRail::CartSheets carts{"assets/mine_cart.png"};
     std::set<SDL_Texture*> variants;
@@ -1150,6 +1185,7 @@ int main(int argc, char** argv) {
     checkLevelArtwork(renderer);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
+    checkMineEntrance(renderer,surface);
     checkCartBends(renderer,surface);
     checkRailTraffic(renderer);
     checkMinecarts(renderer,surface);
