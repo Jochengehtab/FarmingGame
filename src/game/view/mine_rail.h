@@ -20,8 +20,10 @@ class MineRail {
         float depth;
     };
     static constexpr float gauge=6.f;
-    static constexpr int stop=40;
+    static constexpr int stop=40; // Half-pixel samples before the station.
+    static constexpr int tunnel=12; // Projected pixels inside the mine.
     MineRoute route;
+    int loadingStop() const { return route.nodes.empty() ? stop : 2*(tunnel+2); }
     std::vector<Sample> path;
     std::vector<SDL_FPoint> directions;
     int baked=-1, turnout=-1;
@@ -54,10 +56,10 @@ class MineRail {
 
     // Round local bends on the projected rail, leaving the surveyed route and
     // both doors fixed. A straight or constant-grade section stays straight.
-    static void easeBends(std::vector<Sample>& line) {
+    static void easeBends(std::vector<Sample>& line,int straight) {
         const auto source=line;
-        for (int i=1,last=static_cast<int>(line.size())-1;i<last;++i) {
-            const int radius=std::min({16,i,last-i});
+        for (int i=straight+1,last=static_cast<int>(line.size())-1;i<last;++i) {
+            const int radius=std::min({16,i-straight,last-i});
             SDL_FPoint sum{};
             float depth=0;
             for (int j=i-radius;j<=i+radius;++j) {
@@ -131,14 +133,25 @@ class MineRail {
 
 public:
     bool build(SDL_Renderer* renderer, TileModel& terrain, MineRoute planned) {
-        if (planned.points.empty()) return false;
+        if (planned.points.size()<2) return false;
         route=std::move(planned);
         baked=-1;
         std::vector<Sample> line;
         for (auto [x,y] : route.points) line.push_back({{x,y-terrain.getElevationAtWorld(x,y)},y});
+        if (!route.nodes.empty()) {
+            // The mine has a level floor even on a hillside. Extend only the
+            // drawn spur so the surveyed length, delivery and build times stay fixed.
+            const auto entrance=route.points.front();
+            const float floor=entrance.y+MineRoute::mineInset;
+            const float base=floor-terrain.getElevationAtWorld(entrance.x,floor);
+            line.front()={{entrance.x,base-tunnel},floor-tunnel};
+            line[1].point.y=base+(line[1].depth-floor);
+        }
         line=spaced(line);
-        easeBends(line);
-        easeBends(line);
+        // Both axles must be straight under the lintel, even on an immediate turn.
+        const int straight=route.nodes.empty() ? 0 : 2*(tunnel+6);
+        easeBends(line,straight);
+        easeBends(line,straight);
         path=spaced(line);
         turnout=-1;
         if (route.turnout>=0) {
@@ -280,7 +293,8 @@ public:
 
     CartPose pose(VillageEconomy::Cart cart) const {
         if (path.size()<=2*stop) return {};
-        const float i=stop+std::clamp(cart.position,0.f,1.f)*(static_cast<int>(path.size())-1-2*stop);
+        const int start=loadingStop();
+        const float i=start+std::clamp(cart.position,0.f,1.f)*(static_cast<int>(path.size())-1-start-stop);
         const auto dir=tangent(i);
         // A 12-pixel wheelbase is foreshortened towards the camera, just
         // like the tub. Each axle has its own tangent on a bend.
@@ -295,7 +309,7 @@ public:
         constexpr int views=32;
         const int view=(views+static_cast<int>(std::round(angle*views/std::numbers::pi_v<float>)))%views;
         const int load=static_cast<int>(std::round(3*std::clamp(cart.load,0.f,1.f)));
-        const int phase=static_cast<int>((i-stop)/4)%4;
+        const int phase=static_cast<int>((i-start)/4)%4;
         const auto wheel=[&](SDL_FPoint direction) {
             const bool endOn=std::abs(direction.x)<0.6f;
             const bool backwards=endOn ? direction.y<0 : direction.x<0;

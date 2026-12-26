@@ -355,7 +355,9 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
     if (kind>=StrategyCampaign::Hall && kind<=StrategyCampaign::Tower) {
         const auto& cell=VillageLevelsArt::cells[kind];
         const float zoom=pixelSize/2;
-        return {foot.x-cell.w*zoom/2,foot.y-cell.h*zoom,cell.w*zoom,cell.h*zoom};
+        // The odd-width mine has a central pixel column shared with the track raster.
+        const float pivot=std::floor(cell.w/2);
+        return {foot.x-pivot*zoom,foot.y-cell.h*zoom,cell.w*zoom,cell.h*zoom};
     }
     if (kind==StrategyCampaign::Depot) pixelSize *= 1.5f;
     if (kind == StrategyCampaign::DarkMarshal) pixelSize *= 1.45f;
