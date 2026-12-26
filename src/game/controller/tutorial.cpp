@@ -175,7 +175,7 @@ void Tutorial::go(Stop page) {
         village.tileModel.readTrees(untouched);
         village.noticeTime=0;
         const auto p=village.projectFoot(tree->foot);
-        village.tileRenderer.invalidateFoliage({p.x-36,p.y-58,72,72});
+        village.tileRenderer.invalidateTree(p);
     }
     from=village.camera;
     if (page==Map) from=mapStart;
@@ -337,7 +337,8 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
                 const auto foot=village.projectFoot(tree->foot);
                 const auto worker=village.projectFoot(village.builders.front().position);
                 const auto box=around({worker.x,worker.y-18},36,43);
-                const auto target=around({foot.x,foot.y-18},44,44);
+                const float height=float(tree->height());
+                const auto target=around({foot.x,foot.y-height/2},float(tree->size),height);
                 SDL_FRect frame;
                 SDL_GetRectUnionFloat(&box,&target,&frame);
                 const bool done=village.tileModel.felled(tree->id);

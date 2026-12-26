@@ -69,6 +69,11 @@ public:
     }
 
     std::optional<TileModel::Tree> treeAt(SDL_FPoint projected);
+    void invalidateTree(SDL_FPoint root) {
+        // A cell centre can differ from its jittered trunk by six units.
+        constexpr float span=TileModel::Tree::Large;
+        invalidateFoliage({root.x-span/2-6,root.y-span-6,span+12,span+14});
+    }
     void invalidateFoliage(SDL_FRect area) {
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
@@ -115,7 +120,7 @@ private:
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
-    struct TreeStamp { SDL_FPoint foot; int art; };
+    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; };
     std::vector<TreeStamp> visibleTrees;
     std::vector<Point> visibleSlopes;
     void drawRelief(float zoom,float ox,float oy);

@@ -78,7 +78,7 @@ void TileScene::markTree(const TileModel::Tree& tree) {
     const auto foot=workerFoot(tree.foot);
     const float s=std::clamp(camera.zoom,1.f,1.8f);
     // Keep the target above the two worker selection arrows at the trunk.
-    const float top=foot.y-46*camera.zoom-(panel.placement?0:14*s);
+    const float top=foot.y-tree.height()*camera.zoom-(panel.placement?0:14*s);
     const SDL_FRect src{0,16,15,10},dst{foot.x-7.5f*s,top-10*s,15*s,10*s};
     SDL_RenderTexture(renderer,commandArt.get(),&src,&dst);
 }
@@ -91,7 +91,7 @@ void TileScene::updateBuilders(float elapsed) {
         if (worker.toolContact) playSound(treeId>=0 ? Sound::Chop : Sound::Hammer);
         if (result==VillageBuilder::Felled) {
             const auto foot=projectFoot(TileModel::tileToWorld(treeId%TILE_SIZE,treeId/TILE_SIZE));
-            tileRenderer.invalidateFoliage({foot.x-32,foot.y-54,64,62});
+            tileRenderer.invalidateTree(foot);
             if (proposal && proposal->blocker && proposal->blocker->id==treeId) proposal.reset();
             showRepairNotice(supplies.storeWood() ? i18n::tr("BAUM GEFAELLT   +1 HOLZ") : i18n::tr("BAUM GEFAELLT   HOLZLAGER VOLL"));
         }

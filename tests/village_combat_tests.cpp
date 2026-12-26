@@ -4,11 +4,13 @@
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
+#include <set>
 #include "game/model/entities/player.h"
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/tile_model.h"
 #include "game/model/village_builders.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/tile_renderer.h"
 
 namespace {
 using C = StrategyCampaign;
@@ -138,12 +140,14 @@ void checkRaids(SDL_Renderer* renderer) {
     }
 }
 
-void checkWoodland() {
+void checkWoodland(SDL_Renderer* renderer) {
     const auto biome=+[](int x,int) {
         return x<48 ? Biome::SHALLOW_WATER : x<80 ? Biome::FOREST : Biome::SNOW;
     };
     TileModel land({},biome), again({},biome);
-    std::array<bool,12> seen{};
+    std::array<std::set<TileModel::Tree::Size>,12> seen{};
+    TileModel sample({},biome);
+    TileRenderer view(renderer,sample);
     bool grove=false;
     for (int y=48;y<88;++y) for (int x=40;x<120;++x) {
         const int id=y*TILE_SIZE+x;
@@ -154,14 +158,25 @@ void checkWoodland() {
         check(x>=48 && !land.stairsAt(x,y) && !land.isWaterAt(tree->foot),
               "Trunks stay clear of water and stairs");
         check(tree->art>=0 && tree->art<12 && (tree->art>=6)==(x>=80) &&
-              tree->art==copy->art && tree->foot.x==copy->foot.x && tree->foot.y==copy->foot.y,
+              tree->art==copy->art && tree->size==copy->size &&
+              tree->foot.x==copy->foot.x && tree->foot.y==copy->foot.y,
               "Tree art and root offsets are stable, with winter art in snow");
-        seen[tree->art]=true;
+        if (!seen[tree->art].contains(tree->size) && sample.tree(id)) {
+            // Isolate a specimen so adjacent crowns cannot intercept the click.
+            for (int j=-3;j<=3;++j) for (int i=-3;i<=3;++i)
+                if (i || j) sample.reserveTrees(TileModel::tileToWorld(x+i,y+j),6,3);
+            const auto p=tree->foot;
+            const float top=p.y-sample.getElevationAtWorld(p.x,p.y)-tree->height();
+            const auto hit=view.treeAt({p.x+1,top+13});
+            check(hit && hit->id==id,"A worker can select the upper crown of each tree size");
+            check(!view.treeAt({p.x-tree->size/2+1,top+1}),"Clear crown corners are not clickable");
+            seen[tree->art].insert(tree->size);
+        }
         if (x<79 && land.tree(id+1) && land.tree(id+TILE_SIZE) && land.tree(id+TILE_SIZE+1))
             grove=true;
     }
-    check(grove && std::all_of(seen.begin(),seen.end(),[](bool found){return found;}),
-          "Forests include contiguous stands and all six summer and winter variants");
+    check(grove && std::all_of(seen.begin(),seen.end(),[](const auto& sizes){return sizes.size()==3;}),
+          "All six summer and winter species grow in three sizes in contiguous stands");
     const auto tree=land.treeIn(TileModel::tileToWorld(64,64),160,160);
     check(tree && !land.chop(tree->id) && land.tree(tree->id),"An initial blow leaves the tree standing");
     std::stringstream save;
@@ -465,7 +480,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     TileModel arena(Selection{},+[](int,int){return Biome::GRASS;});
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
-    checkWoodland();
+    checkWoodland(renderer);
     checkRaids(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
