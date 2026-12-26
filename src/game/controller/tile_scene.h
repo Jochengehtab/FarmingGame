@@ -142,7 +142,7 @@ private:
     void handleWorldClick(SDL_FPoint screen, Click click, bool additive = false);
     bool handleVillageClick(SDL_FPoint screen, bool touch);
     void focusVillage(int base);
-    void toggleVillageMenu(SDL_Scancode key, int w, int h);
+    void toggleVillageMenu(GameSettings::Shortcut action, int w, int h);
     struct BuildingHover {
         int slot;
         VillagePanel::BuildingActions actions;

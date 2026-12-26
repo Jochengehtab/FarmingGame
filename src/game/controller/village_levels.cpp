@@ -41,7 +41,7 @@ bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
     const auto hit=buildingAt(screen,w,h);
     if (!hit) return false;
     if (upgrades.kind(hit->slot)==StrategyCampaign::Workshop)
-        toggleVillageMenu(SDL_SCANCODE_K,w,h);
+        toggleVillageMenu(GameSettings::Barracks,w,h);
     else if (touch) chooseUpgrade({U::Village,hit->slot},w,h);
     else return false;
     return true;

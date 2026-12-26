@@ -59,7 +59,7 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
         else openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
     });
     ui.addButton("TUTORIAL", [this] {
-        tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera);
+        tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera,sceneManager.settings);
     });
     if (sm.menuEnabled) ui.addButton("MENUE",[this] { sceneManager.menuRequested=true; });
 }

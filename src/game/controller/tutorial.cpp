@@ -6,41 +6,6 @@ namespace {
 constexpr SDL_Color gold{255,201,88,255}, paper{255,244,218,255}, mint{119,228,190,255};
 constexpr SDL_Color ink{22,28,47,255};
 
-struct Lesson {
-    const char* title;
-    const char* first;
-    const char* second;
-};
-
-constexpr Lesson lessons[]{
-    {"Deine Weltkarte", "Ein Klick auf die Welt oeffnet die Gebietskarte.",
-     "Wir besuchen ein Beispieldorf. Dein Spielstand bleibt erhalten."},
-    {"Dein Zuhause", "Bewege die Kamera mit WASD oder deinen eigenen Tasten.",
-     "Das Mausrad zoomt. Die gruene Fahne zeigt dein Rathaus."},
-    {"Der Blumenheld", "Mit den Pfeiltasten steuerst du den Helden.",
-     "Mit der Leertaste springst du. Im Wasser schwimmst du."},
-    {"Truppen befehligen", "Klicke eine Figur an oder ziehe einen Rahmen um mehrere.",
-     "Klicke zum Laufen auf den Boden und zum Angriff auf einen Feind."},
-    {"Erz aus der Mine", "Die Mine baut automatisch Erz ab.",
-     "Oben neben dem Erzsymbol steht dein Vorrat."},
-    {"Der Weg des Erzes", "Die Lore bringt Erz von der Mine zur Kaserne.",
-     "Du bekommst auch Erz, wenn die Lore an einer Weiche wartet."},
-    {"Verluste ersetzen", "K oeffnet die Kaserne. Werte Truppen auf oder ersetze sie.",
-     "G zeigt Leben und Ausbaustufen deiner Gebaeude."},
-    {"Minen und Wachtuerme", "Mit B baust du Minen, Tuerme, Mauern und Bauhuetten.",
-     "Zum Reparieren klicke den Bauarbeiter und dann sein Ziel an."},
-    {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
-     "Oeffne mit J den Handel und folge ihm auf seiner Route."},
-    {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",
-     "Das schaltet die Route zum Saegewerk frei."},
-    {"Der dunkle Marschall", "Die violette Fahne zeigt das Dorf des Marschalls.",
-     "Zerstoere seine Kaserne, um den Nachschub zu stoppen."},
-    {"Brummfels", "Die orange Fahne zeigt Brummfels. Weiche seinen Stampfern aus.",
-     "Beide Anfuehrer bleiben nach ihrer Niederlage besiegt."},
-    {"Du bist bereit", "FERTIG bringt dich zu deiner Weltkarte zurueck.",
-     "Waehle ein Gebiet. G zeigt dein Dorf, M die Lage."}
-};
-
 SDL_FRect around(SDL_FPoint p, float w, float h) {
     return {p.x-w/2,p.y-h/2,w,h};
 }
@@ -68,9 +33,41 @@ void brackets(SDL_Renderer* renderer, SDL_FRect box, float size) {
 }
 } // namespace
 
-Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start)
+Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const GameSettings& settings)
     : renderer(r), village(r,preview,Selection{}), mapStart(start), from(start) {
-    static_assert(std::size(lessons)==Ready+1);
+    const auto key=[&](GameSettings::Shortcut action) {
+        return std::string(GameSettings::keyName(settings.shortcuts[action]));
+    };
+    std::string cameraKeys;
+    for (auto code:settings.camera) cameraKeys+=GameSettings::keyName(code);
+    lessons=std::to_array<Lesson>({
+        {"Deine Weltkarte", "Ein Klick auf die Welt oeffnet die Gebietskarte.",
+         "Wir besuchen ein Beispieldorf. Dein Spielstand bleibt erhalten."},
+        {"Dein Zuhause", "Bewege die Kamera mit "+cameraKeys+".",
+         "Das Mausrad zoomt. Die gruene Fahne zeigt dein Rathaus."},
+        {"Der Blumenheld", "Mit den Pfeiltasten steuerst du den Helden.",
+         "Mit der Leertaste springst du. Im Wasser schwimmst du."},
+        {"Truppen befehligen", "Klicke eine Figur an oder ziehe einen Rahmen um mehrere.",
+         "Klicke zum Laufen auf den Boden und zum Angriff auf einen Feind."},
+        {"Erz aus der Mine", "Die Mine baut automatisch Erz ab.",
+         "Oben neben dem Erzsymbol steht dein Vorrat."},
+        {"Der Weg des Erzes", "Die Lore bringt Erz von der Mine zur Kaserne.",
+         "Du bekommst auch Erz, wenn die Lore an einer Weiche wartet."},
+        {"Verluste ersetzen", "Oeffne die Kaserne im Dorfmenue oder mit "+key(GameSettings::Barracks)+".",
+         key(GameSettings::Village)+" zeigt Leben und Ausbaustufen deiner Gebaeude."},
+        {"Minen und Wachtuerme", "Mit "+key(GameSettings::Build)+" baust du Minen, Tuerme, Mauern und Bauhuetten.",
+         "Zum Reparieren klicke den Bauarbeiter und dann sein Ziel an."},
+        {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
+         "Oeffne mit "+key(GameSettings::Trade)+" den Handel und folge ihm auf seiner Route."},
+        {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",
+         "Das schaltet die Route zum Saegewerk frei."},
+        {"Der dunkle Marschall", "Die violette Fahne zeigt das Dorf des Marschalls.",
+         "Zerstoere seine Kaserne, um den Nachschub zu stoppen."},
+        {"Brummfels", "Die orange Fahne zeigt Brummfels. Weiche seinen Stampfern aus.",
+         "Beide Anfuehrer bleiben nach ihrer Niederlage besiegt."},
+        {"Du bist bereit", "FERTIG bringt dich zu deiner Weltkarte zurueck.",
+         "Waehle ein Gebiet. "+key(GameSettings::Village)+" zeigt dein Dorf, "+key(GameSettings::Map)+" die Lage."}
+    });
     village.camera=start;
     const auto& selection=world.getSelection();
     if (selection.active) {
@@ -93,7 +90,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start)
 
 Tutorial::Layout Tutorial::layout(int width, int height) const {
     const auto hud=VillagePanel::layout(width,height);
-    const float top=stop==Map ? 0.f : hud.trade().y+hud.trade().h+6;
+    const float top=stop==Map ? 0.f : hud.menu().y+hud.menu().h+6;
     const int font=std::clamp(std::min(width/310,height/230),height>=360 ? 2 : 1,4);
     const float s=static_cast<float>(font);
     const float gap=3*s;
@@ -101,8 +98,7 @@ Tutorial::Layout Tutorial::layout(int width, int height) const {
     const float buttonH=std::max(32.f,16*s);
     Layout ui{};
     const Text text(font,paper,1,renderer);
-    for (const auto* line : {lessons[stop].first,lessons[stop].second}) {
-        std::string rest=line;
+    for (auto rest : {lessons[stop].first,lessons[stop].second}) {
         while (text.measureTextWidth(rest)>w-14*s) {
             auto cut=rest.rfind(' ');
             while (cut!=std::string::npos && text.measureTextWidth(rest.substr(0,cut))>w-14*s)
@@ -261,8 +257,7 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
         case Barracks:
         case Build: {
             const auto kind=stop==Home ? C::Hall : stop==Mine ? C::Mine : stop==Barracks ? C::Workshop : C::Tower;
-            const auto tab=stop==Home ? hud.village(0) : stop==Mine ? hud.stock() :
-                           stop==Barracks ? hud.workshop() : hud.build();
+            const auto tab=stop==Home ? hud.village(0) : stop==Mine ? hud.stock() : hud.menu();
             for (const auto& building : village.bases.buildings) {
                 if (building.base==0 && building.kind==kind) {
                     const auto foot=village.projectFoot(building.foot);
@@ -287,7 +282,7 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
             if (road.path.points.empty()) break;
             const auto foot=village.projectFoot(stop==Mill ? road.stall : road.at(economy.trade().merchant(0).distance()));
             const auto box=stop==Mill ? around({foot.x,foot.y-35},73,85) : around({foot.x,foot.y-21},46,53);
-            return fixed(box,hud.trade());
+            return fixed(box,hud.menu());
         }
         case Marshal:
         case Golem:

@@ -654,6 +654,7 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     clickVillage(scene,surface,hud.village(0),false);
     require(near(home,0,0),"Returning home finds the hero at the original position");
+    clickVillage(scene,surface,hud.menu(),false);
     clickVillage(scene,surface,hud.trade(),false);
     clickVillage(scene,surface,hud.route(0),false);
     const auto followed=marker();
@@ -726,6 +727,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
         return v;
     };
     const SDL_FRect east{820,584,0,0}, west{245,565,0,0};
+    click(hud.menu());
     click(hud.build());
     click(hud.option(0));
     click(east);
@@ -746,6 +748,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto first=view(150);
     require(first.right>laying.right+75 && first.rim>=10 && first.cargo>=6,"The new mine dispatches its own loaded cart");
     view(1009);
+    click(hud.menu(),true);
     click(hud.build(),true);
     click(hud.option(0),true);
     click(west,true);
@@ -754,10 +757,12 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(west,true);
     const auto both=view(120);
     require(both.left>250 && both.right>250,"Second tap lays the western track without removing the eastern line");
+    click(hud.menu());
     click(hud.build());
     click(hud.option(1));
     click({480,584,0,0});
     require(view(0).blocked>80,"Building a tower cannot obstruct a track that is being laid");
+    click(hud.menu());
     click(hud.build());
     require(!view(0).blocked,"Cancel clears the placement preview");
     const auto current=view(0);
@@ -791,10 +796,12 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         TileScene scene(renderer,scenes,{});
         const auto press=[&](SDL_FRect box,bool touch=false){clickVillage(scene,surface,box,touch);};
         if (first) {
+            press(hud.menu());
             press(hud.build());
             press(hud.option(1));
             press({820,584,0,0});
         }
+        press(hud.menu(),true);
         press(hud.workshop(),true);
         require(scene.handlesEscape(),"Escape belongs to the upgrade menu");
         press(team.buy());
@@ -854,6 +861,21 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             scene.render(60);
             SDL_RenderPresent(renderer);
         };
+        click(hud.menu(),true);
+        require(scene.handlesEscape(),"The village menu opens on a tap");
+        click(hud.menu());
+        require(!scene.handlesEscape(),"The menu button closes the dropdown");
+        click(hud.menu());
+        key(SDL_SCANCODE_ESCAPE);
+        require(!scene.handlesEscape(),"Escape dismisses the dropdown");
+        click(hud.menu());
+        click({12,220,0,0});
+        require(!scene.handlesEscape(),"Clicking outside dismisses the dropdown");
+        click(hud.menu(),true);
+        click(hud.levels(),true);
+        require(scene.handlesEscape(),"The village entry opens the building list");
+        click(village.close());
+        require(!scene.handlesEscape(),"Closing a panel does not leave a hidden menu open");
         key(SDL_SCANCODE_B);
         key(SDL_SCANCODE_B,true);
         require(scene.handlesEscape(),"Repeating B must not flicker or dismiss the construction menu");
@@ -870,6 +892,17 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         click(village.buy());
         key(SDL_SCANCODE_G);
         require(!scene.handlesEscape(),"The village shortcut opens and closes the building list");
+        const auto defaults=scenes.settings.shortcuts;
+        constexpr std::array bindings{SDL_SCANCODE_N,SDL_SCANCODE_H,SDL_SCANCODE_T,SDL_SCANCODE_1};
+        for (int i=0;i<4;++i) {
+            require(scenes.settings.bind(4+i,bindings[i]),"Assign a custom shortcut");
+            key(defaults[i]);
+            require(!scene.handlesEscape(),"An unbound shortcut no longer opens a panel");
+            key(bindings[i]);
+            require(scene.handlesEscape(),"A custom shortcut opens its panel");
+            key(bindings[i]);
+            require(!scene.handlesEscape(),"A custom shortcut closes its panel");
+        }
         StrategySprites::Atlas atlas(renderer);
         const auto hall=atlas.spriteBounds(Campaign::Hall,false,{w*.5f,h*.48f-26},2);
         const auto actions=hud.actions(hall,w,h);
@@ -896,15 +929,29 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
                 "G and a direct hover upgrade each raise the hall one level and deduct their own price");
     }
     require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Remove isolated upgrade save");
+    {
+        SceneManager local;
+        TileScene region(renderer,local,Selection{true,112,64,{62,140,60,255}});
+        require(local.settings.bind(4+GameSettings::Map,SDL_SCANCODE_P),"Rebind the tactical map");
+        for (auto code : {SDL_SCANCODE_M,SDL_SCANCODE_P,SDL_SCANCODE_M,SDL_SCANCODE_P}) {
+            SDL_Event e{};
+            e.type=SDL_EVENT_KEY_DOWN;
+            e.key.scancode=code;
+            const bool before=region.handlesEscape();
+            region.handleEvent(e);
+            require(region.handlesEscape()==(code==SDL_SCANCODE_P ? !before : before),
+                    "Only the assigned map key toggles the regional overview");
+        }
+    }
     for (auto size : {Point{375,640},Point{640,360},Point{960,540}}) {
         const auto bar=VillagePanel::layout(size.x,size.y);
         const UpgradeMenu many(size.x,size.y,11);
         const auto actions=bar.actions({size.x-15.f,4,50,50},size.x,size.y);
         require(bar.stock().x>=4 && bar.village(2).x+bar.village(2).w<=size.x-4 &&
-                actions.info.y>bar.build().y+bar.build().h && actions.upgrade.x+actions.upgrade.w<size.x,
+                actions.info.y>bar.menu().y+bar.menu().h && actions.upgrade.x+actions.upgrade.w<size.x,
                 "The dock and the actions of a building at the edge remain clickable");
         require(many.pages==2 && many.item(7).y+many.item(7).h<=many.arrow(0).y &&
-                bar.levels().x+bar.levels().w<=size.x && bar.levels().y+bar.levels().h<many.y &&
+                bar.menu().x+bar.menu().w<=size.x && bar.menu().y+bar.menu().h<many.y &&
                 many.buy().y+many.buy().h<size.y,"Long building lists fit below the HUD in both orientations");
     }
 }
@@ -925,6 +972,7 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto wait=[&](int seconds) {
         for (int i=0;i<20*seconds;++i) scene.update(0.05);
     };
+    click(hud.menu());
     click(hud.trade());
     click(hud.toggle(0),true);
     wait(60);
@@ -943,10 +991,10 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     wait(110);
     require(ready(),"The smith sends tools back with the third merchant");
     click(hud.upgrade());
-    click(hud.trade());
+    click(hud.menu());
     click(hud.build());
     const auto small=VillagePanel::layout(375,640);
-    require(small.build().x+small.build().w<=small.trade().x &&
+    require(small.workshop().x+small.workshop().w<=small.build().x && small.build().y+small.build().h<=small.trade().y &&
             small.upgrade().y+small.upgrade().h<640 && small.toggle(0).x+small.toggle(0).w<=375,
             "The trade controls fit a narrow screen without obscuring construction");
 }
@@ -1020,11 +1068,12 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     scene.handleEvent(tap);
     frame("touch");
     require(commandMarkers(surface).size()==squad,"A touch adds the hero to the same selection");
+    click(hud.menu());
     click(hud.workshop());
     frame("barracks");
     const UpgradeMenu team(surface->w,surface->h,7);
     click(team.item(1));
-    click(hud.workshop());
+    click(team.close());
     click(hud.village(2));
     frame("golem");
     click(hud.village(1));
@@ -1048,6 +1097,7 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     frame("siege");
     for (int i=0;i<160;++i) scene.update(0.05);
     frame("battle");
+    click(hud.menu());
     click(hud.workshop());
     frame("losses");
     const auto ready=[&](int i) {

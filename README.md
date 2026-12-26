@@ -6,11 +6,11 @@ The main map distinguishes ocean, lakes and river channels. Ocean water shimmers
 
 On the world map, **TUTORIAL** starts a guided tour of a separate example village. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
 
-**Singleplayer** opens your existing worlds. **Storymode** currently opens a separate free-play map. **Einstellungen** saves graphics, frame rate, future audio levels and camera keys. Use the arrow keys or left/right clicks to change values.
+**Singleplayer** opens your existing worlds. **Storymode** currently opens a separate free-play map. **Einstellungen** saves graphics, frame rate, future audio levels and key bindings. Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
 
 **Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Both players need the same build. Guests see a scaled game stream and can hover, click, drag, zoom and use their own camera keys and village shortcuts. Use a trusted network. Esc disconnects the guest.
 
-Choose a map tile and **Heimat** to play. Press **M** for the tactical map.
+Choose a map tile and **Heimat** to play. Click or tap **Dorfmen?** for barracks, construction, village upgrades and trade. The default key for the tactical map is **M**.
 
 - **K** opens the barracks for troop levels and replacement costs. **G** shows building health and upgrades. Hover over a building for **Info** or **Upgrade**.
 - **B** opens construction. A builder hut costs 50 ore before discounts and supplies two workers. Select one, then a damaged town hall, wall or tower. Hut upgrades speed up repairs.

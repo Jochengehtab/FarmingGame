@@ -243,7 +243,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
         scenes.render(60);
         SDL_RenderPresent(renderer);
         // A pan over cached terrain can draw the entire scene without generating a tile.
-        const auto bar=hud.workshop();
+        const auto bar=hud.menu();
         Uint8 r,g,b,a;
         return SDL_ReadSurfacePixel(screen,static_cast<int>(bar.x+bar.w/2),static_cast<int>(bar.y+bar.h)-1,
                                     &r,&g,&b,&a) && r==92 && g==209 && b==161;
@@ -277,9 +277,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
         require(village(),"Every village stop renders the live map");
         if (page==3) require(highlighted(hud.selection()),"Troop selection is highlighted");
         if (page==4) require(highlighted(hud.stock()),"The mine explains the ore counter");
-        if (page==6) require(highlighted(hud.workshop()),"The barracks tab is highlighted");
-        if (page==7) require(highlighted(hud.build()),"Construction is highlighted");
-        if (page==8) require(highlighted(hud.trade()),"The merchant points to the trade menu");
+        if (page>=6 && page<=9) require(highlighted(hud.menu()),"The tour points to the collapsed village menu");
         if (page==10) require(highlighted(hud.village(1)),"The tour visits the marshal");
         if (page==11) require(highlighted(hud.village(2)),"The tour visits Brummfels");
     }
