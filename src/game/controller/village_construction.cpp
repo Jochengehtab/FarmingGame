@@ -1,5 +1,6 @@
 #include "tile_scene.h"
 #include <fstream>
+#include <iomanip>
 #include <chrono>
 #include <limits>
 
@@ -21,12 +22,18 @@ bool TileScene::survey(SDL_FPoint screen) {
     if (proposal && proposal->site.kind==kind && proposal->site.foot.x==foot.x && proposal->site.foot.y==foot.y)
         return true;
 
-    // Terrain, foundations and other tracks remain fixed during a placement.
+    // A rival construction invalidates this preview in updateRivalConstruction.
     // Moving units and the treasury are checked separately, including on click.
     auto& plan=proposal.emplace();
     plan.site={kind,foot,false,0};
     std::vector<const MineRoute*> tracks;
     for (const auto& track : rails) tracks.push_back(&track.alignment());
+    checkGround(plan,tracks);
+    return false;
+}
+
+void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tracks) {
+    const auto foot=plan.site.foot;
     plan.problem=tileModel.coversStairs(foot,plan.site.buildingHalfWidth())
         ? "TREPPE FREIHALTEN" : planSite(plan,bases,tracks);
     // New construction needs a cleared site. Saved foundations and pre-existing
@@ -41,20 +48,20 @@ bool TileScene::survey(SDL_FPoint screen) {
             break;
         }
     }
-    return false;
 }
 
 std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks) {
     const auto foot=plan.site.foot;
     const auto kind=plan.site.kind;
-    if (gap(foot,kind==C::Mine?depots[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
+    const int base=plan.site.base;
+    if (gap(foot,kind==C::Mine?depots[base]:houses[base])>MineRoute::reach) return "ZU WEIT VOM DORF";
     if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return "TROCKENEN BODEN WAEHLEN";
     for (const auto& building : village.buildings) {
         if (kind==C::Wall && building.kind==C::Wall) {
             if (gap(building.foot,foot)<1) return "MAUER STEHT HIER";
             continue;
         }
-        if (building.enemy && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
+        if (building.base!=base && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
         if (building.overlaps(kind,foot)) return "GEBAEUDE IM WEG";
     }
     for (const auto& road : roads)
@@ -62,10 +69,85 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     for (const auto* track : tracks)
         if (track->crosses(plan.site)) return "GLEIS FREIHALTEN";
     if (kind==C::Mine) {
-        plan.route=MineRoute::plan(tileModel,village,foot,depots[0],tracks);
+        plan.route=MineRoute::plan(tileModel,village,foot,depots[base],tracks);
         if (plan.route.points.empty()) return "KEIN WEG ZUM ERZLAGER";
     }
     return {};
+}
+
+void TileScene::updateRivalConstruction(float elapsed) {
+    for (int base : {1,2}) {
+        auto& plan=rivalPlans[base-1];
+        plan.delay=std::max(0.f,plan.delay-elapsed);
+        if (plan.delay>0) continue;
+        const auto& buildings=supplies.buildings()[base];
+        if (!buildings.hall || !buildings.workshop) continue;
+        int mines=0,towers=0;
+        for (auto index:rivalSites) {
+            const auto& site=bases.buildings[index];
+            if (site.base!=base) continue;
+            if (site.kind==C::Mine) ++mines;
+            else ++towers;
+        }
+        // The Marshal fortifies first, Brummfels expands production first.
+        // Destroyed sites still count so a siege can permanently weaken a village.
+        const bool canMine=buildings.depot && mines<rivalLimit;
+        const bool canFortify=towers<rivalLimit;
+        if (!canMine && !canFortify) continue;
+        const bool preferMine=mines<towers || (base==2 && mines==towers);
+        const auto kind=canMine && (!canFortify || preferMine!=plan.alternate) ? C::Mine : C::Tower;
+        const auto& economy=supplies.economy();
+        const int reserve=VillageEconomy::price(C::Guard);
+        if (economy.ore(base)<economy.constructionPrice(kind,base)+reserve) continue;
+        if (expandVillage(base,kind,plan)) {
+            plan={constructionInterval};
+            // A cached player preview may now overlap the new foundation or track.
+            proposal.reset();
+        } else if (plan.probe) {
+            plan.delay=.25f;
+        } else {
+            // A blocked approach to the depot must not stall tower construction.
+            plan.alternate=!plan.alternate;
+            plan.delay=8;
+        }
+    }
+}
+
+bool TileScene::expandVillage(int base, C::Kind kind, RivalPlan& plan) {
+    // Prefer short hauls and cover the approach facing the player's settlement.
+    const auto hall=houses[base];
+    const auto tile=TileModel::worldToTile(hall.x,hall.y);
+    const float toward=210.f/gap(hall,houses[0]);
+    const auto target=kind==C::Mine ? depots[base] :
+        SDL_FPoint{hall.x+toward*(houses[0].x-hall.x),hall.y+toward*(houses[0].y-hall.y)};
+    std::vector<SDL_FPoint> options;
+    for (int y=-searchRadius;y<=searchRadius;++y) for (int x=-searchRadius;x<=searchRadius;++x) {
+        const auto p=TileModel::tileToWorld(tile.x+x,tile.y+y);
+        const float distance=gap(p,hall);
+        if (distance>=120 && distance<=300) options.push_back(p);
+    }
+    std::stable_sort(options.begin(),options.end(),[&](auto a,auto b){return gap(a,target)<gap(b,target);});
+    std::vector<const MineRoute*> tracks;
+    for (const auto& track:rails) tracks.push_back(&track.alignment());
+    // Bound the number of route searches per update, even on a wooded island.
+    int budget=4;
+    while (plan.probe<options.size()) {
+        const auto p=options[plan.probe++];
+        Proposal candidate{};
+        candidate.site={kind,p,true,base};
+        if (!occupancy(candidate.site).empty()) continue;
+        const auto nearby=[&](SDL_FPoint f){return gap(p,f)<170;};
+        if (nearby(player->getFootPosition()) || std::any_of(defenders.begin(),defenders.end(),
+            [&](const auto& unit){return unit.health>0 && nearby(unit.position);})) continue;
+        if (kind==C::Tower && std::any_of(bases.buildings.begin(),bases.buildings.end(),[&](const auto& site) {
+            return site.base==base && site.kind==C::Tower && gap(p,site.foot)<150;
+        })) continue;
+        checkGround(candidate,tracks);
+        if (candidate.problem.empty() && construct(candidate)) return true;
+        if (!--budget) return false;
+    }
+    plan.probe=0;
+    return false;
 }
 
 bool TileScene::saveVillage() {
@@ -82,13 +164,19 @@ bool TileScene::saveVillage() {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<(spaciousVillage?"VILLAGE6 ":"VILLAGE5 ")<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
+    out<<(region.active?"VILLAGE7 ":spaciousVillage?"VILLAGE6 ":"VILLAGE5 ")<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
     out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
+    if (region.active) {
+        out<<' '<<spaciousVillage<<std::setprecision(std::numeric_limits<float>::max_digits10);
+        for (const auto& plan:rivalPlans) out<<' '<<plan.delay<<' '<<plan.probe<<' '<<plan.alternate;
+    }
     out<<'\n';
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
         const auto& site=bases.buildings[i];
         const auto tile=TileModel::worldToTile(site.foot.x,site.foot.y);
-        out<<site.kind<<' '<<std::lround(tile.x)<<' '<<std::lround(tile.y)<<'\n';
+        out<<site.kind<<' '<<std::lround(tile.x)<<' '<<std::lround(tile.y);
+        if (region.active) out<<' '<<site.base;
+        out<<'\n';
     }
     upgrades.write(out);
     supplies.economy().writeHome(out);
@@ -112,24 +200,43 @@ bool TileScene::saveVillage() {
 bool TileScene::readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites) {
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3" && version!="VILLAGE4" && version!="VILLAGE5" && version!="VILLAGE6") ||
-        seed!=tileModel.terrainSeed() || count>512) return false;
-
+    if (!(in>>version>>seed>>count) || seed!=tileModel.terrainSeed()) return false;
+    const bool shared=version=="VILLAGE7";
+    const bool legacy=version=="VILLAGE1" || version=="VILLAGE2" || version=="VILLAGE3" || version=="VILLAGE4";
+    if ((!legacy && !shared && version!="VILLAGE5" && version!="VILLAGE6") ||
+        count>512+(shared?4*rivalLimit:0)) return false;
     int alert;
-    const bool legacy=version!="VILLAGE5" && version!="VILLAGE6";
     const bool regional=version=="VILLAGE4" || (!legacy && region.active);
     if ((regional || !legacy) && (!(in>>alert) || (regional ? alert<0 || alert>2 : alert!=-1))) return false;
+    bool spacious=version=="VILLAGE6";
+    auto plans=rivalPlans;
+    if (shared) {
+        if (!regional || !(in>>spacious)) return false;
+        constexpr int width=2*searchRadius+1;
+        for (auto& plan:plans)
+            if (!(in>>plan.delay>>plan.probe>>plan.alternate) ||
+                !(plan.delay>=0 && plan.delay<=constructionInterval) || plan.probe>width*width) return false;
+    }
+    int home=0;
+    std::array<std::array<int,2>,3> projects{};
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
         if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
             x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
-        sites.push_back({static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false});
+        int base=0;
+        if (shared && (!(in>>base) || base<0 || base>2)) return false;
+        if (base) {
+            if ((kind!=C::Tower && kind!=C::Mine) || ++projects[base][kind==C::Mine]>rivalLimit) return false;
+        } else if (++home>512) return false;
+        sites.push_back({static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),base!=0,base});
     }
+    spaciousVillage=spacious;
+    rivalPlans=plans;
     return true;
 }
 
 bool TileScene::restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites) {
-    const bool legacy=version!="VILLAGE5" && version!="VILLAGE6";
+    const bool legacy=version!="VILLAGE5" && version!="VILLAGE6" && version!="VILLAGE7";
     const bool regional=version=="VILLAGE4" || (!legacy && region.active);
     const bool legacyTracks=version=="VILLAGE1" || version=="VILLAGE2";
     // Validate the entire expansion before registering collisions, towers or income.
@@ -196,13 +303,17 @@ bool TileScene::restoreVillage(std::istream& in, const std::string& version, std
 
 std::string TileScene::buildNotice() const {
     if (!panel.placement) return {};
-    if (bases.buildings.size()-initialBuildings>=512) return "BAUGRENZE ERREICHT";
+    if (bases.buildings.size()-initialBuildings-rivalSites.size()>=512) return "BAUGRENZE ERREICHT";
     if (supplies.economy().ore(0)<supplies.economy().constructionPrice(*panel.placement)) return "ZU WENIG ERZ";
     if (!proposal) return {};
     if (!proposal->problem.empty()) return proposal->problem;
-    const auto p=proposal->site.foot;
+    return occupancy(proposal->site);
+}
+
+std::string TileScene::occupancy(const IsoBases::Placement& site) const {
+    const auto p=site.foot;
     const auto occupied=[&](SDL_FPoint f) {
-        const bool wall=proposal->site.kind==C::Wall;
+        const bool wall=site.kind==C::Wall;
         return std::abs(p.x-f.x)<(wall?26:54) && std::abs(p.y-f.y)<(wall?18:40);
     };
     if (occupied(player->getFootPosition()) || occupied(heroSpawn)) return "HELDENPLATZ FREIHALTEN";
@@ -211,39 +322,42 @@ std::string TileScene::buildNotice() const {
             return "TRUPPENPLATZ FREIHALTEN";
     for (const auto& worker : builders)
         if (occupied(worker.position)) return "BAUARBEITER IM WEG";
-    for (const auto& foe : skeleton.fighters())
+    for (const auto& foe : skeleton.fighters()) {
         if (foe.health>0 && occupied(foe.position)) return "FEIND IM WEG";
+        if (!foe.isBuilding() && occupied(foe.home)) return "TRUPPENPLATZ FREIHALTEN";
+    }
     return {};
 }
 
 void TileScene::buildAtSurvey() {
     if (!buildNotice().empty()) return;
-    auto& plan=*proposal;
+    const bool repeat=proposal->site.kind==C::Wall;
+    if (!construct(*proposal)) return;
+    if (proposal->site.kind==C::BuilderHut) showRepairNotice("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN");
+    proposal.reset();
+    if (!repeat) panel.close();
+    else panel.touchPreview=false;
+}
+
+bool TileScene::construct(Proposal& plan) {
     const bool mine=plan.site.kind==C::Mine;
     const float length=plan.route.length;
     MineRail line;
     if (mine && !line.build(renderer,tileModel,std::move(plan.route))) {
         plan.problem="GLEIS NICHT VERFUEGBAR";
-        return;
+        return false;
     }
-    if (!supplies.construct(plan.site.kind,length)) {
-        proposal.reset();
-        return;
-    }
+    if (!supplies.construct(plan.site.kind,length,plan.site.base)) return false;
     bases.buildings.push_back(plan.site);
     registerBuilding(bases.buildings.back());
     upgrades.addSite(plan.site);
-    if (plan.site.kind==C::BuilderHut) showRepairNotice("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN");
     if (mine) {
         line.clearGround(tileRenderer,tileModel);
         supplies.appendRail(line.trafficPath());
         rails.push_back(std::move(line));
         supplies.syncRails();
     }
-    const bool repeat=plan.site.kind==C::Wall;
-    proposal.reset();
-    if (!repeat) panel.close();
-    else panel.touchPreview=false;
+    return true;
 }
 
 void TileScene::drawSurvey(const std::string& notice) {

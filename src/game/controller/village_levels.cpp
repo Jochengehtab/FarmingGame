@@ -5,7 +5,9 @@ using U=VillageUpgrades;
 
 int TileScene::buildingSlot(const IsoBases::Placement& site) const {
     const auto index=static_cast<std::size_t>(&site-bases.buildings.data());
-    return index<initialBuildings ? static_cast<int>(site.kind) : VillageUpgrades::foundingSites+static_cast<int>(index-initialBuildings);
+    if (index<initialBuildings) return static_cast<int>(site.kind);
+    const auto rivals=std::lower_bound(rivalSites.begin(),rivalSites.end(),index)-rivalSites.begin();
+    return VillageUpgrades::foundingSites+static_cast<int>(index-initialBuildings-rivals);
 }
 
 std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen, int w, int h, bool keepHover) {
