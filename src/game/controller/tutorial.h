@@ -8,7 +8,7 @@ class WorldRenderer;
 // The tour owns its camera and a separate, unsaved example village.
 class Tutorial {
 public:
-    Tutorial(SDL_Renderer* renderer, const WorldModel& world, Camera start);
+    Tutorial(SDL_Renderer* renderer, const WorldModel& world, Camera start, const GameSettings& settings);
     bool handleEvent(const SDL_Event& event); // true closes the tour
     void update(double dt, WorldRenderer& world);
     void render(WorldRenderer& world);
@@ -16,6 +16,11 @@ public:
 private:
     enum Stop { Map, Home, Hero, Squad, Mine, Track, Barracks, Build, Trade, Mill, Marshal, Golem, Ready };
     enum Action { Back, Play, Next, Close, None };
+    struct Lesson {
+        const char* title;
+        std::string first, second;
+    };
+    std::array<Lesson,Ready+1> lessons;
     struct Layout {
         SDL_FRect card;
         std::array<SDL_FRect,4> buttons;

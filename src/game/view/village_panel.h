@@ -11,13 +11,13 @@ class VillagePanel {
 public:
     using C=StrategyCampaign;
     static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut};
-    bool building=false, touchPreview=false, trading=false;
+    bool menuOpen=false, building=false, touchPreview=false, trading=false;
     int following=-1;
     std::optional<C::Kind> placement;
     std::optional<VillageUpgrades::Target> upgrading;
 
     void close() {
-        building=touchPreview=trading=false;
+        menuOpen=building=touchPreview=trading=false;
         following=-1;
         placement.reset();
         upgrading.reset();
@@ -25,7 +25,7 @@ public:
 
     bool buildingActive() const { return building || placement.has_value(); }
 
-    bool active() const { return buildingActive() || trading || upgrading.has_value(); }
+    bool active() const { return menuOpen || buildingActive() || trading || upgrading.has_value(); }
 
     static const char* constructionName(C::Kind kind) {
         switch (kind) {
@@ -63,17 +63,23 @@ public:
         float scale, column, row, tradeScale;
         float start, dockScale;
 
-        SDL_FRect dock(float x=0, float w=404) const { return {start+x*dockScale,8,w*dockScale,32*dockScale}; }
+        static constexpr float dockWidth=334;
+        SDL_FRect dock(float x=0, float w=dockWidth) const { return {start+x*dockScale,8,w*dockScale,32*dockScale}; }
         SDL_FRect stock() const { return dock(0,84); }
-        SDL_FRect workshop() const { return dock(88,40); }
-        SDL_FRect build() const { return dock(130,40); }
-        SDL_FRect levels() const { return dock(172,40); }
-        SDL_FRect trade() const { return dock(214,40); }
-        SDL_FRect selection() const { return dock(258,48); }
-        SDL_FRect village(int i) const { return dock(310+32.f*i,30); }
+        SDL_FRect menu() const { return dock(88,96); }
+        SDL_FRect selection() const { return dock(188,48); }
+        SDL_FRect village(int i) const { return dock(240+32.f*i,30); }
+
+        SDL_FRect entry(int i) const {
+            return {start+(2+136*(i%2))*dockScale,8+(36+44*(i/2))*dockScale,132*dockScale,40*dockScale};
+        }
+        SDL_FRect workshop() const { return entry(0); }
+        SDL_FRect build() const { return entry(1); }
+        SDL_FRect levels() const { return entry(2); }
+        SDL_FRect trade() const { return entry(3); }
 
         BuildingActions actions(SDL_FRect building, int width, int height) const {
-            const float floor=workshop().y+workshop().h+3;
+            const float floor=menu().y+menu().h+3;
             const float x=std::clamp(building.x+building.w/2-82*scale,4.f,std::max(4.f,width-164*scale-4));
             const float y=std::clamp(building.y-27*scale,floor,std::max(floor,height-30*scale));
             return {{x,y,53*scale,28*scale},{x+54*scale,y,110*scale,28*scale}};
@@ -101,9 +107,9 @@ public:
 
     static Layout layout(int width, int height) {
         const float scale=std::clamp(std::min(width/640.f,height/460.f),1.f,2.f);
-        const float dock=std::min((width-12)/404.f,scale);
+        const float dock=std::min((width-12)/Layout::dockWidth,scale);
         return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/2,62*scale),
-                std::min({(height-20-32*dock)/225,(width-20)/299.f,scale}),(width-404*dock)*.5f,dock};
+                std::min({(height-20-32*dock)/225,(width-20)/299.f,scale}),(width-Layout::dockWidth*dock)*.5f,dock};
     }
 
     static void ore(SDL_Renderer* renderer, float x, float y, float s) {
@@ -145,23 +151,31 @@ public:
         label({wallet.x+21*s,wallet.y,wallet.w-21*s,wallet.h},std::to_string(economy.ore(0))+" ERZ",amber);
         const auto icon=[&](SDL_FRect box,int index,float x) {
             const SDL_FRect src{index*16.f,0,16,16};
-            const SDL_FRect dest{box.x+x*s,box.y+3*s,24*s,24*s};
+            const SDL_FRect dest{box.x+x*s,box.y+box.h/2-13*s,24*s,24*s};
             if (icons) SDL_RenderTexture(renderer,icons,&src,&dest);
         };
         constexpr SDL_Color flags[]{{89,215,167,255},{213,129,237,255},{247,140,75,255}};
-        const bool marketReady=economy.trade().canUpgrade(economy.ore(0));
-        const SDL_FRect shortcuts[]{ui.workshop(),ui.build(),ui.levels(),ui.trade()};
-        constexpr const char* keys[]{"K","B","G","J"};
-        constexpr const char* tips[]{"KASERNE","BAUEN","DORF","HANDEL","HEIMAT","MARSCHALL","BRUMMFELS"};
-        const bool pressed[]{upgrading && upgrading->tab==VillageUpgrades::Squad,buildingActive(),
-                             upgrading && upgrading->tab!=VillageUpgrades::Squad,trading};
-        const SDL_Color borders[]{{92,209,161,255},amber,{119,198,231,255},marketReady?amber:muted};
-        for (int i=0;i<7;++i) {
-            const auto rect=i<4?shortcuts[i]:ui.village(i-4);
+        const auto menu=ui.menu();
+        box(menu,menuOpen || SDL_PointInRectFloat(&pointer,&menu)?moss:navy,{92,209,161,255});
+        label({menu.x,menu.y,menu.w-21*s,menu.h},"DORFMENUE",paper);
+        icon(menu,menuOpen?9:8,71);
+        if (menuOpen) {
+            constexpr const char* names[]{"KASERNE","BAUEN","DORF","HANDEL"};
+            const bool marketReady=economy.trade().canUpgrade(economy.ore(0));
+            const SDL_Color borders[]{{92,209,161,255},amber,{119,198,231,255},marketReady?amber:muted};
+            for (int i=0;i<4;++i) {
+                const auto rect=ui.entry(i);
+                box(rect,SDL_PointInRectFloat(&pointer,&rect)?moss:navy,borders[i]);
+                icon(rect,i,6);
+                label({rect.x+30*s,rect.y,rect.w-32*s,rect.h},names[i],paper);
+            }
+        }
+        constexpr const char* tips[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
+        for (int i=0;i<3;++i) {
+            const auto rect=ui.village(i);
             const bool hover=SDL_PointInRectFloat(&pointer,&rect);
-            box(rect,(i<4 && pressed[i]) || hover?moss:navy,i<4?borders[i]:flags[i-4]);
-            icon(rect,i,i<4?1.f:3.f);
-            if (i<4) label({rect.x+24*s,rect.y,16*s,rect.h},keys[i],paper);
+            box(rect,hover?moss:navy,flags[i]);
+            icon(rect,i+4,3);
             if (hover && !active()) {
                 const SDL_FRect tip{std::clamp(rect.x-26*s,2.f,width-100*s),rect.y+rect.h+2,98*s,21*s};
                 fill(renderer,tip,navy);

@@ -128,18 +128,19 @@ void TileScene::handleEvent(SDL_Event& event) {
     if (finished()) return handleEnding(event,winW,winH);
     if (!bases.buildings.empty() && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat &&
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
-        const auto key=event.key.scancode;
-        if (key==SDL_SCANCODE_K || key==SDL_SCANCODE_B || key==SDL_SCANCODE_G || key==SDL_SCANCODE_J) {
+        const auto action=sceneManager.settings.shortcut(event.key.scancode);
+        if (action==GameSettings::Map) {
+            if (overview) return leaveOverview();
+            if (region.active) return showOverview();
+        } else if (action!=GameSettings::ShortcutCount) {
             if (overview) leaveOverview();
             dragStart.reset();
             panStart.reset();
             draggingSelection=false;
-            return toggleVillageMenu(key,winW,winH);
+            return toggleVillageMenu(action,winW,winH);
         }
     }
     if (overview) return handleOverview(event,winW,winH);
-    if (region.active && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_M)
-        return showOverview();
 
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
@@ -256,20 +257,20 @@ void TileScene::focusVillage(int base) {
     proposal.reset();
 }
 
-void TileScene::toggleVillageMenu(SDL_Scancode key, int w, int h) {
+void TileScene::toggleVillageMenu(GameSettings::Shortcut action, int w, int h) {
     using U=VillageUpgrades;
-    const bool closing=(key==SDL_SCANCODE_B && panel.buildingActive()) ||
-        (key==SDL_SCANCODE_J && panel.trading) ||
-        (panel.upgrading && (key==SDL_SCANCODE_K ? panel.upgrading->tab==U::Squad :
-                             key==SDL_SCANCODE_G && panel.upgrading->tab==U::Village));
+    const bool closing=(action==GameSettings::Build && panel.buildingActive()) ||
+        (action==GameSettings::Trade && panel.trading) ||
+        (panel.upgrading && (action==GameSettings::Barracks ? panel.upgrading->tab==U::Squad :
+                             action==GameSettings::Village && panel.upgrading->tab==U::Village));
     cancelBuilder();
     hovered.reset();
     panel.close();
     proposal.reset();
     if (closing) return;
-    if (key==SDL_SCANCODE_B) panel.building=true;
-    else if (key==SDL_SCANCODE_J) panel.trading=true;
-    else if (key==SDL_SCANCODE_G) chooseUpgrade({U::Village,0},w,h);
+    if (action==GameSettings::Build) panel.building=true;
+    else if (action==GameSettings::Trade) panel.trading=true;
+    else if (action==GameSettings::Village) chooseUpgrade({U::Village,0},w,h);
     else {
         int slot=0;
         if (selected.count()==1) while (!selected.test(slot)) ++slot;
@@ -283,13 +284,26 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto layout=VillagePanel::layout(w,h);
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
-    if (hit(layout.workshop())) { toggleVillageMenu(SDL_SCANCODE_K,w,h); return true; }
-    if (hit(layout.build())) { toggleVillageMenu(SDL_SCANCODE_B,w,h); return true; }
-    if (hit(layout.levels())) { toggleVillageMenu(SDL_SCANCODE_G,w,h); return true; }
-    if (hit(layout.trade())) { toggleVillageMenu(SDL_SCANCODE_J,w,h); return true; }
+    if (hit(layout.menu())) {
+        const bool open=!panel.menuOpen;
+        cancelBuilder();
+        hovered.reset();
+        panel.close();
+        proposal.reset();
+        panel.menuOpen=open;
+        return true;
+    }
     if (hit(layout.stock()) || hit(layout.selection())) return true;
     for (int base=0;base<3;++base) {
         if (hit(layout.village(base))) { focusVillage(base); return true; }
+    }
+    if (panel.menuOpen) {
+        if (hit(layout.workshop())) toggleVillageMenu(GameSettings::Barracks,w,h);
+        else if (hit(layout.build())) toggleVillageMenu(GameSettings::Build,w,h);
+        else if (hit(layout.levels())) toggleVillageMenu(GameSettings::Village,w,h);
+        else if (hit(layout.trade())) toggleVillageMenu(GameSettings::Trade,w,h);
+        else panel.close();
+        return true;
     }
     if (panel.upgrading) {
         handleUpgradeClick(screen,w,h);

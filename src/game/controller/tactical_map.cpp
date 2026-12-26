@@ -47,7 +47,7 @@ void TileScene::handleOverview(SDL_Event& event,int w,int h) {
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) saveVillage();
     if (mapUI.handleEvent(event,w,h)) return;
     if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat &&
-        (event.key.scancode==SDL_SCANCODE_ESCAPE || event.key.scancode==SDL_SCANCODE_M))
+        event.key.scancode==SDL_SCANCODE_ESCAPE)
         return leaveOverview();
     SDL_FPoint point;
     if (event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.button==SDL_BUTTON_LEFT)
