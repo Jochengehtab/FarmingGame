@@ -370,6 +370,30 @@ static void checkFilmLighting(SDL_Renderer* renderer) {
     }
     SDL_DestroySurface(frame);
     require(sharpEdges>10,"Cutscenes preserve the hero's sharp pixel edges when zoomed in");
+
+    // Only the marshal's rank changes. Sample below his boots, where the
+    // river would otherwise contain identical scenery in both takes.
+    TileModel shore({},+[](int x,int y){return x+y<147 ? Biome::SHALLOW_WATER : Biome::GRASS;});
+    const auto reflection=[&](int rank) {
+        VillageFilm battle{shore,hall,DayCycle{}.light(),1,1,rank,false,{}};
+        Sunrise shot(renderer,battle);
+        shot.render(renderer,640,480,.2,GameSettings::High);
+        const SDL_Rect water{0,375,100,24};
+        auto* crop=SDL_RenderReadPixels(renderer,&water);
+        require(crop,"Read the river beneath the marshal");
+        std::vector<int> samples;
+        for (int y=0;y<crop->h;++y) for (int x=0;x<crop->w;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(crop,x,y,&r,&g,&b,&a),"Read a reflected pixel");
+            samples.push_back(r+g+b);
+        }
+        SDL_DestroySurface(crop);
+        return samples;
+    };
+    const auto first=reflection(1),third=reflection(3);
+    int reflected=0;
+    for (size_t i=0;i<first.size();++i) reflected+=std::abs(first[i]-third[i])>14;
+    require(reflected>100,"The film reflects the actual marshal on the river");
 }
 
 static void checkRegionalRestart(SDL_Renderer* renderer) {
