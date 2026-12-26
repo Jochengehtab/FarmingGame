@@ -48,7 +48,6 @@ private:
     friend class Tutorial;
     void updateVillage(double dt);
     void renderVillage(int winW, int winH);
-    void drawVillageWorld(int width, int height);
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
     std::unique_ptr<Player> player;
@@ -201,5 +200,4 @@ private:
     CameraPan cameraPan;
     UIManager ui;
     VirtualJoystick joystick;
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> villagePixels{nullptr,SDL_DestroyTexture};
 };
