@@ -1,5 +1,5 @@
 #pragma once
-#include <bitset>
+#include <set>
 #include <string>
 #include <string_view>
 #include "scene.h"
@@ -131,13 +131,12 @@ private:
     std::vector<VillageBuilder> builders;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> builderArt{
         FigureAnimations::load(renderer,"assets/village_builders.png"),SDL_DestroyTexture};
-    std::optional<std::size_t> selectedBuilder;
     std::string repairNotice;
     float noticeTime=0;
-    bool builderSelected() const { return selectedBuilder.has_value(); }
-    void cancelBuilder();
+    std::size_t firstBuilder() const { return defenders.size()+1; }
+    bool builderSelected() const { return !selected.empty() && *selected.rbegin()>=firstBuilder(); }
     std::optional<std::size_t> builderAt(SDL_FPoint screen);
-    bool handleBuilderClick(SDL_FPoint screen);
+    bool handleRepairClick(SDL_FPoint screen);
     void drawBuilderTools(int w,int h);
     void updateBuilders(float elapsed);
     void drawBuilder(std::size_t index);
@@ -183,8 +182,8 @@ private:
     void chooseUpgrade(VillageUpgrades::Target target, int w, int h);
     void handleUpgradeClick(SDL_FPoint screen, int w, int h);
     void drawUpgradeMarker();
-    // Bit 0 is the flower hero. Stable post numbers survive deaths and replacements.
-    std::bitset<VillageRoster::home.size()+1> selected{1};
+    // Hero, fixed defender posts, then the builders from each hut in construction order.
+    std::set<std::size_t> selected{0};
     std::optional<SDL_FPoint> dragStart, panStart;
     SDL_FPoint pointer{-1,-1};
     bool draggingSelection = false;
