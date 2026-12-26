@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <utility>
+#include <queue>
 #include <limits>
 #include "game/model/building_levels.h"
 #include "game/model/entities/player.h"
@@ -521,6 +522,12 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     const float gap = distance(foot,enemy.position);
     const bool marshal = enemy.kind == StrategyCampaign::DarkMarshal;
     const float range = marshal ? vineRange : flying ? 76.0f : enemy.kind == StrategyCampaign::Archer ? 92.0f : strikeRange;
+    // Arrows and the marshal's beam can cross a drop. A melee fighter
+    // must reach the target's level or stand on the connecting stair.
+    const auto canHitAcross=[&] {
+        return terrain.clearRay(enemy.position,foot,flying) &&
+               (range>strikeRange || !terrain.crossesLedge(enemy.position,foot));
+    };
     if (enemy.isGolem() && enemy.windup > 0) {
         // The raised foot cannot turn to hit a target that slipped behind Brummfels.
         enemy.windup -= elapsed;
@@ -542,7 +549,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     if (enemy.windup > 0) {
         // Even a missed blow finishes its animation. Vines stay on the marked ground.
         const bool canHit = engaging && grounded && !swimming;
-        const bool reachable = canHit && !marshal && gap <= range && clearPath(terrain,enemy.position,foot,flying);
+        const bool reachable = canHit && !marshal && gap <= range && canHitAcross();
         if (reachable) {
             enemy.shotTarget = foot;
             enemy.heading = {foot.x-enemy.position.x,foot.y-enemy.position.y};
@@ -553,9 +560,9 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         const float cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
         enemy.cooldown = std::max(cooldown,enemy.strikeAnimation+0.2f);
         return canHit && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius
-            && clearPath(terrain,enemy.position,foot) : reachable);
+            && canHitAcross() : reachable);
     }
-    if (engaging && grounded && !swimming && gap <= range && clearPath(terrain,enemy.position,foot,flying)) {
+    if (engaging && grounded && !swimming && gap <= range && canHitAcross()) {
         enemy.heading = {foot.x - enemy.position.x, foot.y - enemy.position.y};
         if (enemy.cooldown == 0) {
             enemy.attackVariant=enemy.isGolem() ? 0 : (enemy.attackVariant+1)%(marshal?5:3);
@@ -587,47 +594,52 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
 
 SDL_FPoint SkeletonEncounter::nextDryWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint to,
                                  const Fighter* building, bool allowWater) {
-    const auto tile = TileModel::worldToTile(from.x,from.y);
-    const auto goalTile = TileModel::worldToTile(to.x,to.y);
-    const Point start{static_cast<int>(std::round(tile.x)),static_cast<int>(std::round(tile.y))};
-    const Point goal{static_cast<int>(std::round(goalTile.x)),static_cast<int>(std::round(goalTile.y))};
-    constexpr int radius = 9, size = radius*2+1;
-    const int left = start.x-radius, top = start.y-radius;
-    const auto key = [&](Point p){return (p.y-top)*size+(p.x-left);};
-    std::array<int,size*size> predecessor;
-    predecessor.fill(-1);
-    std::array<Point,size*size> queue;
-    queue[0] = start;
-    predecessor[key(start)] = key(start);
-    int count = 1;
-    constexpr std::array<Point,4> directions{{{1,0},{0,1},{-1,0},{0,-1}}};
-    int closest = 0;
-    float best = distance(from,to);
-    for (int i=0;i<count;++i) {
-        const auto p = queue[i];
-        const auto tileCenter = TileModel::tileToWorld(p.x,p.y);
-        const float gap = distance(tileCenter,to);
-        // A distant building can be outside this search window. Advance to the best reachable edge.
-        if (gap < best) { best = gap; closest = i; }
-        if (building ? dry(terrain,tileCenter) && inReach(terrain,tileCenter,*building,strikeRange)
-                     : p.x == goal.x && p.y == goal.y) {
-            int first = key(p);
-            if (first == key(start)) return building && clearPath(terrain,from,tileCenter) ? tileCenter : from;
-            while (predecessor[first] != key(start)) first=predecessor[first];
-            return TileModel::tileToWorld(left+first%size,top+first/size);
-        }
-        for (const auto d : directions) {
-            const Point n{p.x+d.x,p.y+d.y};
-            if (n.x<left || n.y<top || n.x>=left+size || n.y>=top+size || predecessor[key(n)]>=0) continue;
-            if (!clearPath(terrain,TileModel::tileToWorld(p.x,p.y),TileModel::tileToWorld(n.x,n.y),allowWater)) continue;
-            predecessor[key(n)] = key(p);
-            queue[count++] = n;
+    // A stair may be well behind the unit or beyond a turn. Search past
+    // the old nine-tile chase window, then skip only visible waypoints.
+    const auto tile=TileModel::worldToTile(from.x,from.y);
+    const auto target=TileModel::worldToTile(to.x,to.y);
+    const int sx=int(std::floor(tile.x+.5f)), sy=int(std::floor(tile.y+.5f));
+    const int gx=int(std::floor(target.x+.5f)), gy=int(std::floor(target.y+.5f));
+    constexpr int margin=20, horizon=72;
+    const int left=std::max({sx-horizon,std::min(sx,gx)-margin,0});
+    const int top=std::max({sy-horizon,std::min(sy,gy)-margin,0});
+    const int width=std::min({sx+horizon,std::max(sx,gx)+margin,TILE_SIZE-1})-left+1;
+    const int height=std::min({sy+horizon,std::max(sy,gy)+margin,TILE_SIZE-1})-top+1;
+    if (sx<0 || sy<0 || sx>=TILE_SIZE || sy>=TILE_SIZE) return from;
+    const int start=(sy-top)*width+sx-left;
+    const auto center=[&](int i){return TileModel::tileToWorld(left+i%width,top+i/width);};
+    const auto clear=[&](SDL_FPoint a,SDL_FPoint b){return clearPath(terrain,a,b,allowWater);};
+    struct Cell { int parent=-1, cost=0; };
+    std::vector<Cell> path(width*height);
+    using Entry=std::pair<int,int>;
+    std::priority_queue<Entry,std::vector<Entry>,std::greater<>> open;
+    const auto estimate=[&](int i) {return std::abs(left+i%width-gx)+std::abs(top+i/width-gy);};
+    path[start].parent=start;
+    open.emplace(estimate(start),start);
+    int best=start;
+    float closest=distance(from,to);
+    while (!open.empty()) {
+        const auto [score,i]=open.top();
+        open.pop();
+        if (score>path[i].cost+estimate(i)) continue;
+        const auto p=center(i);
+        const float gap=distance(p,to);
+        if (gap<closest) { closest=gap; best=i; }
+        if (building ? dry(terrain,p) && inReach(terrain,p,*building,strikeRange) :
+                       gap<48 && clear(p,to)) { best=i; break; }
+        for (int j : {i+1,i-1,i+width,i-width}) {
+            if (j<0 || j>=width*height || std::abs(j%width-i%width)>1) continue;
+            const int cost=path[i].cost+1;
+            if (path[j].parent>=0 && path[j].cost<=cost) continue;
+            const auto next=center(j);
+            if (!clear(p,next) && !(i==start && clear(from,next))) continue;
+            path[j]={i,cost};
+            open.emplace(cost+estimate(j),j);
         }
     }
-    if (closest == 0) return from;
-    int first = key(queue[closest]);
-    while (predecessor[first] != key(start)) first=predecessor[first];
-    return TileModel::tileToWorld(left+first%size,top+first/size);
+    while (best!=start && !clear(from,center(best))) best=path[best].parent;
+    if (best==start && !clear(from,center(start))) return from;
+    return center(best);
 }
 
 float SkeletonEncounter::distance(SDL_FPoint a, SDL_FPoint b) { return std::hypot(b.x - a.x, b.y - a.y); }
@@ -642,7 +654,8 @@ SDL_FPoint SkeletonEncounter::attackPoint(const Fighter& enemy, SDL_FPoint foot)
 
 bool SkeletonEncounter::inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach, bool allowWater) {
     const auto p = attackPoint(enemy,foot);
-    return enemy.health > 0 && distance(foot,p) <= reach && clearPath(terrain,foot,p,allowWater);
+    return enemy.health > 0 && distance(foot,p) <= reach && terrain.clearRay(foot,p,allowWater)
+        && (reach>spinRange || !terrain.crossesLedge(foot,p));
 }
 
 bool SkeletonEncounter::dry(TileModel& terrain, SDL_FPoint p) {
@@ -651,12 +664,5 @@ bool SkeletonEncounter::dry(TileModel& terrain, SDL_FPoint p) {
 }
 
 bool SkeletonEncounter::clearPath(TileModel& terrain, SDL_FPoint a, SDL_FPoint b, bool allowWater) {
-    if (terrain.crossesStructure(a,b)) return false;
-    const int steps = std::max(1, static_cast<int>(std::ceil(distance(a, b) / 6)));
-    for (int i = 1; i <= steps; ++i) {
-        const float t = static_cast<float>(i) / steps;
-        const SDL_FPoint sample{std::lerp(a.x, b.x, t), std::lerp(a.y, b.y, t)};
-        if (allowWater ? !terrain.canOccupy(sample) : !dry(terrain,sample)) return false;
-    }
-    return true;
+    return !terrain.crossesLedge(a,b) && terrain.clearRay(a,b,allowWater);
 }

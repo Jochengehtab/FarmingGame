@@ -171,6 +171,7 @@ struct MineRoute {
                 // Neither wheel may cut across a corner of a river or a wall.
                 if (d.x && d.y && (!open(i+d.x) || !open(i+d.y*width))) continue;
                 const auto b=position(next);
+                if (!doorSpurs && terrain.crossesLedge(a,b)) continue;
                 const float rise=std::abs(terrain.getElevationAtWorld(b.x,b.y)-altitude);
                 const bool turn=cell.parent>=0 && next-i!=i-cell.parent;
                 const float cost=cell.cost+step*(d.x && d.y ? 1.414214f : 1.f)+rise*1.5f+
@@ -211,12 +212,13 @@ struct MineRoute {
         } else add(line.front());
         for (std::size_t i=1;i<line.size();++i) {
             const auto a=line[i-1], b=line[i];
-            for (float t : {.25f,.75f}) add({std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)});
+            if (!doorSpurs) add(b);
+            else for (float t : {.25f,.75f}) add({std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)});
         }
         if (doorSpurs) {
             add({station.x,station.y+10});
             add({station.x,station.y-4});
-        } else add(line.back());
+        }
         return route;
     }
 };

@@ -11,6 +11,10 @@ void requireLayout(bool condition, const char* message) {
 }
 
 void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bases) {
+    std::array<SDL_FPoint,3> houses{};
+    for (const auto& building:bases.buildings)
+        if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
+    terrain.levelVillages(houses);
     std::array<std::array<int,4>,3> structures{};
     for (const auto& building : bases.buildings) {
         requireLayout(building.base>=0 && building.base<3 && building.enemy==(building.base!=0),
@@ -46,6 +50,9 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
                       "Trade connects the home hall to three reachable market stalls");
         requireLayout(road.blocks({StrategyCampaign::Mine,road.at(road.path.length/2),false}),
                       "Construction must keep the trade route open");
+        for (std::size_t j=1;j<road.path.points.size();++j)
+            requireLayout(!terrain.crossesLedge(road.path.points[j-1],road.path.points[j]),
+                          "A trader never cuts across an unmarked ledge");
         for (float d=0;d<road.path.length;d+=1) {
             const auto p=road.at(d);
             requireLayout(terrain.canOccupy(p) && terrain.fitsSurfaceRect(p,5,3),
@@ -68,7 +75,8 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
             const Point next{queue[i].x+d.x,queue[i].y+d.y};
             if (next.x<left || next.y<top || next.x>=left+side || next.y>=top+side || reached[index(next)]) continue;
             const auto foot=TileModel::tileToWorld(next.x,next.y);
-            if (!terrain.canOccupy(foot) || terrain.isWaterAt(foot)) continue;
+            const auto previous=TileModel::tileToWorld(queue[i].x,queue[i].y);
+            if (!terrain.canOccupy(foot) || terrain.isWaterAt(foot) || terrain.crossesLedge(previous,foot)) continue;
             reached[index(next)]=true;
             queue.push_back(next);
         }

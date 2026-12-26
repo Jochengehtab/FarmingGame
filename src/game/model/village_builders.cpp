@@ -87,7 +87,8 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
         // Leave the foundation on the nearest free side before replanning.
         for (float dy : {-8.f,8.f,-16.f,16.f,-24.f,24.f}) {
             const SDL_FPoint outside{position.x,position.y+dy};
-            if (!terrain.canOccupy(outside) || terrain.isWaterAt(outside)) continue;
+            if (!terrain.canOccupy(outside) || terrain.isWaterAt(outside) ||
+                terrain.crossesLedge(position,outside)) continue;
             position=outside;
             break;
         }

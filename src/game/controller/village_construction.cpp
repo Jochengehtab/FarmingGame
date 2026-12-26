@@ -26,7 +26,8 @@ bool TileScene::survey(SDL_FPoint screen) {
     plan.site={kind,foot,false,0};
     std::vector<const MineRoute*> tracks;
     for (const auto& track : rails) tracks.push_back(&track.alignment());
-    plan.problem=planSite(plan,bases,tracks);
+    plan.problem=tileModel.coversStairs(foot,plan.site.buildingHalfWidth())
+        ? "TREPPE FREIHALTEN" : planSite(plan,bases,tracks);
     return false;
 }
 

@@ -22,7 +22,7 @@ Choose a map tile and **Heimat** to play. Click or tap **Dorfmen?** for barracks
 - World edges and rocks block movement. Entering water automatically switches to slower swimming, with a short entry/exit animation.
 - Water splashes appear while swimming and fade when you stop. Shore crossings resolve the full swimming body into water or both feet onto solid ground; the character and camera move smoothly through the entry/exit animation.
 - Moving streaks show river currents. Release the movement controls to float slowly downstream and climb out automatically when you reach a walkable bank; lakes and coastal water stay calm.
-- Local terrain has hills up to 24 world pixels high with smoothly shaded slopes and gently rising shores; rivers and lakes stay level.
+- Local terrain has five terraces. Follow the stone steps to change levels or click a destination to take the stairs automatically.
 - **Welt** returns to the world map. **Menue** returns to the title screen.
 
 Animation and touch-control checks: `ctest --test-dir build -C Release --output-on-failure`.

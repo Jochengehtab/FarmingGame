@@ -3,6 +3,13 @@
 #include "game/view/upgrade_menu.h"
 #include <numbers>
 
+// A nearby waypoint can still be the last turn before a stair. Apply the
+// arrival tolerance only at the destination, or stop if there is no route.
+static bool endOfRoute(SDL_FPoint foot, SDL_FPoint next, SDL_FPoint goal) {
+    const float gap=std::hypot(next.x-foot.x,next.y-foot.y);
+    return gap<=.01f || (next.x==goal.x && next.y==goal.y && gap<2.f);
+}
+
 std::unique_ptr<Scene> makeTileScene(SDL_Renderer* renderer, SceneManager& scenes, const Selection& selection) {
     auto tile=std::make_unique<TileScene>(renderer, scenes, selection);
     if (selection.active) tile->showOverview();
@@ -54,12 +61,14 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
         };
         deploy(1,VillageRoster::marshal);
         deploy(2,VillageRoster::golem);
+        for (const auto& building:bases.buildings)
+            if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
+        tileModel.levelVillages(houses);
         std::array<SDL_FPoint,3> mines{};
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
             registerBuilding(building);
             if (!enemy && kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
-            if (kind==StrategyCampaign::Hall) houses[base]=foot;
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
         }
@@ -489,7 +498,7 @@ void TileScene::updateAllies(float elapsed) {
             else next=skeleton.approach(index,ally.position,tileModel,true);
         } else if (!hold && order.destination) {
             next = SkeletonEncounter::movementWaypoint(tileModel,ally.position,*order.destination,true);
-            if (std::hypot(next.x-ally.position.x,next.y-ally.position.y) < 2.0f) order.destination.reset();
+            if (endOfRoute(ally.position,next,*order.destination)) order.destination.reset();
         }
         const float dx = next.x-ally.position.x, dy = next.y-ally.position.y;
         const float gap = std::hypot(dx,dy);
@@ -512,9 +521,9 @@ void TileScene::updateAllies(float elapsed) {
                     if (j!=i && defenders[j].health>0) avoid(defenders[j].position);
                 drift=std::clamp(drift,-1.0f,1.0f)*gap*fraction;
                 const SDL_FPoint spaced{step.x+side.x*drift,step.y+side.y*drift};
-                if (tileModel.canOccupy(spaced)) step=spaced;
+                if (tileModel.canOccupy(spaced) && !tileModel.crossesLedge(ally.position,spaced)) step=spaced;
             }
-            if (!tileModel.canOccupy(step)) {
+            if (!tileModel.canOccupy(step) || tileModel.crossesLedge(ally.position,step)) {
                 order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;
                 order.destination.reset();
                 continue;
@@ -686,7 +695,7 @@ void TileScene::update(const double dt) {
     if (heroDestination) {
         const auto foot = player->getFootPosition();
         const auto next = SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,true);
-        if (std::hypot(next.x-foot.x,next.y-foot.y) < 2.0f) heroDestination.reset();
+        if (endOfRoute(foot,next,*heroDestination)) heroDestination.reset();
         else player->moveToward(next,dt);
     } else if (!down) {
         skeleton.assist(*player, &tileModel);
