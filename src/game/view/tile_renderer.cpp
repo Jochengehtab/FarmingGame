@@ -76,7 +76,8 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
              channel(color.b,83,177,113,180), 1.0f};
     // At a snow line, let the shared ground colour join the two rock materials.
     const float rock = std::max(ledge, rockTiles * weight * 0.65f) * std::abs(1 - 2 * frost);
-    return {surface.height, color, trail, rock, position, water, depth, shade, side};
+    const float eastSlope = (slopeX - slopeY) / std::sqrt(2 * (1 + slope));
+    return {surface.height, color, trail, rock, position, water, depth, shade, side, eastSlope};
 }
 
 const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
@@ -93,6 +94,8 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
         GroundPatch direct;
         renderGround(direct, zoom, ox, oy, width, height);
+        visibleSlopes=std::move(direct.slopes);
+        drawRelief(zoom,ox,oy);
         visibleTrees=std::move(direct.canopy);
         drawTrees(zoom,ox,oy);
     }
@@ -167,6 +170,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     struct Visible { SDL_Texture* texture; SDL_FRect dst; };
     std::vector<Visible> visible;
     visibleTrees.clear();
+    visibleSlopes.clear();
     for (int y = top; y*step+oy < height+margin; ++y) {
         const float dy = std::abs((y+0.5f)*span - half + TILE_HEIGHT*0.5f);
         for (int x = left; x*step+ox < width+margin; ++x) {
@@ -187,7 +191,13 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
                 return false;
             }
             if (progress) { ++ready; continue; }
-            visibleTrees.insert(visibleTrees.end(),patch.canopy.begin(),patch.canopy.end());
+            for (const auto& tree:patch.canopy) {
+                const float cx=tree.foot.x*zoom+ox,cy=tree.foot.y*zoom+oy;
+                if (cx>=-margin && cx<=width+margin && cy>=-margin && cy<=height+margin)
+                    visibleTrees.push_back(tree);
+            }
+            if (quality!=GameSettings::Economy)
+                visibleSlopes.insert(visibleSlopes.end(),patch.slopes.begin(),patch.slopes.end());
             // Round shared edges, never widths, so fractional zoom leaves no seams.
             const float sx = std::round(x*step+ox), sy = std::round(y*step+oy);
             visible.push_back({patch.texture.get(), {sx,sy,std::round((x+1)*step+ox)-sx,std::round((y+1)*step+oy)-sy}});
@@ -205,6 +215,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         else SDL_RenderTexture(renderer, patch.texture, nullptr, &patch.dst);
     }
 
+    drawRelief(zoom,ox,oy);
     drawTrees(zoom,ox,oy);
 
     // Bound the texture cache to 48 MiB or one viewport on larger displays.
@@ -218,6 +229,32 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         std::erase_if(patches, [&](const auto& entry) { return entry.second.used <= *cutoff && entry.second.used != frame; });
     }
     return true;
+}
+
+// The terrain cache contains the noon lighting. Only inclined faces need
+// a correction for the east-west component of the current light direction.
+void TileRenderer::drawRelief(float zoom,float ox,float oy) {
+    const float change=(light.sky.cast.x-Daylight{}.cast.x)*light.sky.strength;
+    if (visibleSlopes.empty() || std::abs(change)<.02f) return;
+    SDL_BlendMode previous;
+    SDL_GetRenderDrawBlendMode(renderer,&previous);
+    SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
+    for (auto [x,y]:visibleSlopes) {
+        const Point corners[]{{x,y},{x+1,y},{x+1,y+1},{x,y+1}};
+        SDL_Vertex quad[4];
+        for (int i=0;i<4;++i) {
+            const auto& v=lightingAt(corners[i]);
+            const float amount=change*v.eastSlope;
+            const SDL_FPoint point{std::floor(v.position.x*zoom+ox+.5f),
+                                   std::floor((v.position.y-v.height)*zoom+oy+.5f)};
+            const auto tint=amount>0 ? SDL_FColor{1,.85f,.54f,.14f*amount} :
+                                       SDL_FColor{.04f,.07f,.16f,-.27f*amount};
+            quad[i]={point,tint,{}};
+        }
+        queueQuad(nullptr,quad,true);
+    }
+    flushGeometry();
+    SDL_SetRenderDrawBlendMode(renderer,previous);
 }
 
 void TileRenderer::drawTrees(float zoom,float ox,float oy) {
@@ -366,7 +403,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             Cliff front, side;
             const auto frontMaterial = biome == Biome::SNOW ? Frost : Rock;
             const auto sideMaterial = biome == Biome::SNOW ? FrostSide : RockSide;
-            bool drawFront = false, drawSide = false;
+            bool drawFront = false, drawSide = false, inclined = false;
             const bool textured = !water && cameraZoom > 0.25f;
             float rock = 0.0f, trail = 0.0f;
             bool bank = false;
@@ -375,6 +412,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 const auto& info = lightingAt(corner);
                 const auto world = info.position;
                 bank |= info.height == 0;
+                inclined |= std::abs(info.eastSlope)>.025f;
                 const float y = world.y - info.height;
                 vertices[i].position = {world.x * cameraZoom + cameraOffsetX, y * cameraZoom + cameraOffsetY};
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
@@ -393,6 +431,13 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     rock = std::max(rock, info.rock);
                     trail = std::max(trail, info.trail);
                 }
+            }
+            if (textured && inclined && !bank) {
+                // A shared face belongs to exactly one patch, even at a cliff.
+                const float cx=(vertices[0].position.x+vertices[2].position.x)*.5f;
+                const float cy=(vertices[0].position.y+vertices[2].position.y)*.5f;
+                if (!patch.texture || (cx>=0 && cx<screenWidth && cy>=0 && cy<screenHeight))
+                    patch.slopes.push_back({tx,ty});
             }
             queueQuad(textured ? landTexture : nullptr, vertices, !bank);
             if (drawFront) cliffs[frontMaterial].push_back(front);
