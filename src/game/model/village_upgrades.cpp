@@ -40,7 +40,7 @@ int VillageUpgrades::level(Target t) const {
         case C::Hall: return stocks.hallLevel(0);
         case C::Workshop: return stocks.workshopLevel(0);
         case C::Wall: return battle.wall(site.number).level;
-        case C::Mine: return stocks.mineLevel(site.line());
+        case C::Mine: return stocks.mineLevel(stocks.mineLine(0,site.number));
         default: return battle.friendlyTowerLevel(site.number);
     }
 }
@@ -93,7 +93,7 @@ std::string VillageUpgrades::effect(Target t) const {
         case C::Depot: return progression([](int v){return SkeletonEncounter::Fighter::structureHealth(C::Depot,v);})+" LP   ERZANNAHME";
         case C::Workshop: return progression(BuildingLevels::discount)+" ERZ RABATT AUF ERSATZ";
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+" LP";
-        case C::Mine: return change(stocks.deliveryYield(site.line()),2)+" ERZ JE LADUNG";
+        case C::Mine: return change(stocks.deliveryYield(stocks.mineLine(0,site.number)),2)+" ERZ JE LADUNG";
         default: return progression(BuildingLevels::damage)+" SCHADEN    "+
                         progression(BuildingLevels::cooldownMs)+" MS";
     }
@@ -110,7 +110,7 @@ std::string VillageUpgrades::blocked(Target t) const {
         if (!trade.unlocked(t.slot/2)) return std::string("AB ")+VillageTrade::names[t.slot/2]+" IM HANDEL";
     }
     if (t.tab==Village && kind(t.slot)==C::Tower && !health(t).first) return "ERST REPARIEREN";
-    if (t.tab==Village && kind(t.slot)==C::Mine && stocks.trackProgress(sites[t.slot].line())<1)
+    if (t.tab==Village && kind(t.slot)==C::Mine && stocks.trackProgress(stocks.mineLine(0,sites[t.slot].number))<1)
         return "GLEIS NOCH IM BAU";
     return {};
 }
@@ -121,13 +121,13 @@ bool VillageUpgrades::buy(Target t) {
     return true;
 }
 
-void VillageUpgrades::applyBuilding(int base, C::Kind kind, int line, int next) {
+void VillageUpgrades::applyBuilding(int base, C::Kind kind, int number, int next) {
     if (kind==C::Hall) {
         stocks.setHallLevel(base,next);
         if (base==0) battle.setHallLevel(next);
     }
     if (kind==C::Workshop) stocks.setWorkshopLevel(base,next);
-    if (kind==C::Mine) stocks.setMineLevel(line,next);
+    if (kind==C::Mine) stocks.setMineLevel(stocks.mineLine(base,number),next);
 }
 
 void VillageUpgrades::apply(Target t, int next) {
@@ -143,14 +143,22 @@ void VillageUpgrades::apply(Target t, int next) {
         if (site.kind==C::Tower) battle.setFriendlyTowerLevel(site.number,next);
         else if (site.kind==C::BuilderHut || site.kind==C::Depot) sites[i].localLevel=next;
         else if (site.kind==C::Wall) battle.setWallLevel(site.number,next);
-        else applyBuilding(0,site.kind,site.line(),next);
+        else applyBuilding(0,site.kind,site.number,next);
     }
 }
 
 void VillageUpgrades::applyRival(std::size_t index, int next) {
     const auto& foe=battle.fighters()[index];
     battle.setFighterLevel(index,next);
-    if (foe.isBuilding()) applyBuilding(foe.base,foe.kind,foe.base,next);
+    if (!foe.isBuilding()) return;
+    int number=0;
+    if (foe.kind==C::Mine) {
+        const auto first=battle.fighters().begin();
+        number=static_cast<int>(std::count_if(first,first+index,[&](const auto& other) {
+            return other.base==foe.base && other.kind==C::Mine;
+        }));
+    }
+    applyBuilding(foe.base,foe.kind,number,next);
 }
 
 void VillageUpgrades::updateRivals(float elapsed) {
@@ -197,23 +205,30 @@ void VillageUpgrades::write(std::ostream& out) const {
 }
 
 bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra, bool legacy) {
+    std::size_t rivals=0;
+    std::vector<int> owners;
+    for (const auto& site:extra) {
+        if (site.enemy) ++rivals;
+        if (site.kind==C::Mine) owners.push_back(site.base);
+    }
+    if (owners.size()!=lengths.size() || (legacy && rivals)) return false;
+    const auto foes=battle.fighters().size();
     std::array<std::vector<int>,4> ranks;
     const auto readRow=[&](int row, std::size_t expected) {
         std::size_t n;
         if (!(in>>n) || n!=expected) return false;
         ranks[row].resize(n);
         for (std::size_t i=0;i<n;++i) {
-            const int limit=row==3 ? (battle.fighters()[i].isBuilding()?BuildingLevels::maximum:3)
+            const int limit=row==3 ? (i>=foes || battle.fighters()[i].isBuilding()?BuildingLevels::maximum:3)
                                    : maximum({static_cast<Tab>(row),static_cast<int>(i)});
             int& v=ranks[row][i];
             if (!(in>>v) || v<1 || v>limit) return false;
         }
         return true;
     };
-    const auto foes=battle.fighters().size();
     if (legacy && foes<2) return false;
-    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()-(legacy?1:0)) ||
-        !readRow(Trade,count(Trade)) || !readRow(3,foes-(legacy?2:0))) return false;
+    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()-rivals-(legacy?1:0)) ||
+        !readRow(Trade,count(Trade)) || !readRow(3,foes+rivals-(legacy?2:0))) return false;
     if (legacy) {
         ranks[Village].insert(ranks[Village].begin()+C::Depot,1);
         ranks[3].resize(foes,1);
@@ -226,7 +241,7 @@ bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std
         saved.setPostLevel(i,ranks[Trade][i*2]);
         saved.setMerchantLevel(i,ranks[Trade][i*2+1]);
     }
-    if (!saved.readHome(in,lengths)) return false;
+    if (!saved.readHome(in,lengths,owners)) return false;
     for (int i=0;i<count(Trade);++i)
         if (ranks[Trade][i]>1 && (!saved.trade().unlocked(i/2) || !saved.trade().merchant(i/2).length)) return false;
     stocks=std::move(saved);

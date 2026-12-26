@@ -263,6 +263,10 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const auto trip=works.deliveryProgress(4);
     works.realign(4,384);
     requireRail(works.deliveryProgress(4)==trip,"Keep the delivery phase when rerouting");
+    works.destroyMine(0,1);
+    works.update(1,villages);
+    requireRail(!works.running(3) && works.running(4) && works.deliveryProgress(4)>trip,
+                "Losing the original mine keeps shared track open to the depot");
 
     const auto station=TileModel::tileToWorld(70,64);
     MineRail first,extra;
