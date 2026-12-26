@@ -69,12 +69,12 @@ void TileScene::drawTrade(int index, bool stall) {
     const SDL_Color tint=trade.unlocked(index)?SDL_Color{255,255,255,255}:SDL_Color{161,164,188,255};
     CharacterAnimation::renderGroundShadow(renderer,foot,scale);
     if (stall) campArt.drawPost(renderer,index,trade.postLevel(index),foot,scale,tint);
-    else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,32,32,{16,30},foot,scale,flip,tint);
+    else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,50,50,{25,47},foot,camera.zoom,flip,tint);
     if (!stall && m.away()) {
         const int load=index+static_cast<int>(m.returning());
         const int bob=frame==1 || frame==5 || frame==9;
-        FigureAnimations::drawCell(renderer,texture,load,4,12,12,{6,10},
-            {foot.x+(left?8:-8)*scale,foot.y+(bob-18)*scale},scale,flip,tint,96);
+        FigureAnimations::drawCell(renderer,texture,load,4,19,19,{9.5f,16},
+            {foot.x+(left?12:-12)*camera.zoom,foot.y+(2*bob-28)*camera.zoom},camera.zoom,flip,tint,150);
     }
     if ((stall && panel.trading) || (!stall && !panel.upgrading && m.delivered() && trade.lastLoad(index)>0)) {
         const auto& c=VillageTrade::contracts[index];

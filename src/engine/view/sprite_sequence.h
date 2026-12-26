@@ -6,8 +6,8 @@
 
 namespace SpriteSequence {
 
-inline constexpr int cell = 64;
-inline constexpr int ground = 56;
+inline constexpr int cell = 90;
+inline constexpr int ground = 79;
 inline constexpr int directions = 5;
 inline constexpr int rowsPerUnit = directions + 1;
 inline constexpr int steps = 6;
@@ -50,13 +50,39 @@ inline int attackFrame(float progress) {
     return attackStart + std::min(steps - 1, static_cast<int>(std::clamp(progress, 0.0f, 1.0f) * steps));
 }
 
-inline void draw(SDL_Renderer* renderer, SDL_Texture* atlas, int frame, int row,
-                 SDL_FPoint foot, float scale, SDL_FlipMode flip, int croppedRows = 0) {
-    const auto height = static_cast<float>(cell - croppedRows);
-    const SDL_FRect source{static_cast<float>(frame * cell), static_cast<float>(row * cell),
-                           static_cast<float>(cell), height};
-    const SDL_FRect destination{std::round(foot.x - cell * scale / 2.0f),
-                                std::round(foot.y - ground * scale), cell * scale, height * scale};
+// The art is authored at world resolution. A pose is cropped from its own
+// atlas grid, independently of the movement distances used by the game.
+struct Pose {
+    int x, y, side, baseline;
+};
+
+inline Pose flower(int frame, int row) {
+    return {frame*cell,row*cell,cell,ground};
+}
+
+inline Pose friendPose(int frame, int slot) {
+    return {frame*64,slot*64,64,56};
+}
+
+inline Pose marshalCracks(int frame, int row) {
+    return {frame*106,row*106,106,93};
+}
+
+inline Pose camp(int role, int frame, int row) {
+    // Pack the eight roles below the 2048-pixel texture limit. The marshal
+    // has larger cells in a separate block following the seven other roles.
+    const int pose=row*columns+frame;
+    if (role==7) return {pose%19*106,1460+pose/19*106,106,93};
+    const int index=role*rowsPerUnit*columns+pose;
+    return {index%28*73,index/28*73,73,64};
+}
+
+inline void draw(SDL_Renderer* renderer, SDL_Texture* atlas, Pose pose,
+                 SDL_FPoint foot, float zoom, SDL_FlipMode flip, int croppedRows = 0) {
+    if (croppedRows>=pose.side) return;
+    const SDL_FRect source{float(pose.x),float(pose.y),float(pose.side),float(pose.side-croppedRows)};
+    const SDL_FRect destination{std::round(foot.x-source.w*zoom/2),
+                                std::round(foot.y-pose.baseline*zoom),source.w*zoom,source.h*zoom};
     SDL_RenderTextureRotated(renderer, atlas, &source, &destination, 0, nullptr, flip);
 }
 

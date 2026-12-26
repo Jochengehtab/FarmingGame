@@ -136,7 +136,7 @@ void FriendlyGestures::animate(const FriendlyInteraction::Pair& pair, SDL_FPoint
 void FriendlyGestures::drawPerson(SDL_Renderer* renderer, SDL_Texture* texture, std::size_t slot,
                                   SDL_FPoint foot, float zoom) const {
     const auto& figure=figures[slot];
-    SpriteSequence::draw(renderer,texture,figure.pose,static_cast<int>(slot),foot,scale(slot)*zoom,
+    SpriteSequence::draw(renderer,texture,SpriteSequence::friendPose(figure.pose,static_cast<int>(slot)),foot,zoom,
                          figure.facing>0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 

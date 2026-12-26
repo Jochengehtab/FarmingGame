@@ -193,8 +193,8 @@ public:
                 const bool focus=following==i;
                 box(card,focus?moss:navy,{59,77,91,255});
                 if (auto* portrait=traders?traders->get(renderer,merchant.level):nullptr)
-                    FigureAnimations::drawCell(renderer,portrait,12*i+8,12,32,32,{16,30},
-                        {card.x+18*tradeSize,card.y+36*tradeSize},tradeSize,SDL_FLIP_NONE,unlocked?paper:muted);
+                    FigureAnimations::drawCell(renderer,portrait,12*i+8,12,50,50,{25,47},
+                        {card.x+18*tradeSize,card.y+36*tradeSize},tradeSize*32/50,SDL_FLIP_NONE,unlocked?paper:muted);
                 const auto title=std::string(c.destination)+" "+std::to_string(c.cost)+" "+
                     (i?contracts[i-1].goods:"ERZ")+">"+std::to_string(trade.yield(i))+" "+(i==2?"WERKZ.":c.goods);
                 line(card,32,2,197,title,unlocked?paper:muted);
