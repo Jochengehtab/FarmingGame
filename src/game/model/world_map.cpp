@@ -29,19 +29,24 @@ struct Summit {
     float height=0;
 };
 constexpr int reliefWidth=MAP_WIDTH/2;
-std::vector<Summit> peaks(unsigned seed) {
-    std::vector<Summit> result(reliefWidth*(MAP_HEIGHT/2));
+std::array<Color,192*40> mountainArt() {
+    std::array<Color,192*40> art{};
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet{
         IMG_Load(getAssetPath("assets/map_mountains.png").c_str()),SDL_DestroySurface};
     if (!sheet || sheet->w!=192 || sheet->h!=40) {
         SDL_Log("Could not load map mountains: %s",SDL_GetError());
-        return result;
+        return art;
     }
-    std::array<Color,192*40> art{};
     for (int y=0;y<40;++y) for (int x=0;x<192;++x) {
         auto& c=art[y*192+x];
         SDL_ReadSurfacePixel(sheet.get(),x,y,&c.r,&c.g,&c.b,&c.a);
     }
+    return art;
+}
+
+std::vector<Summit> peaks(unsigned seed) {
+    std::vector<Summit> result(reliefWidth*(MAP_HEIGHT/2));
+    const auto art=mountainArt();
     std::mt19937 random(seed);
     constexpr int groups=20;
     for (int sy : {-1,1}) for (int sx : {-1,1}) for (int i=0;i<=groups;++i) {
@@ -68,6 +73,67 @@ std::vector<Summit> peaks(unsigned seed) {
     }
     return result;
 }
+}
+
+// On the regional map the catchment threshold identifies a river, but its
+// first cell can be in the middle of a plain. Follow its drainage tree back
+// to the highest contributing ground. Keep the original selection colours:
+// these are part of the save key even underneath new headwaters and rocks.
+void WorldModel::feedHeadwaters(const std::vector<int>& order) {
+    const auto origin=[](int i) { return idx(i%gridWidth*PIXEL_SIZE,i/gridWidth*PIXEL_SIZE); };
+    std::vector<int> high(relief.size(),-1);
+    std::vector<bool> fed(relief.size());
+    std::vector<int> heads;
+    for (auto it=order.rbegin();it!=order.rend();++it) {
+        const int i=*it,n=downstream[i];
+        if (high[i]<0 || relief[i]>relief[high[i]]) high[i]=i;
+        if (waterKinds[i]==WaterKind::River && !fed[i]) heads.push_back(i);
+        if (n<0) continue;
+        if (waterKinds[i]==WaterKind::River) fed[n]=true;
+        if (high[n]<0 || relief[high[i]]>relief[high[n]]) high[n]=high[i];
+    }
+
+    for (int i:heads) {
+        const int source=high[i];
+        for (int j=source;j!=i;j=downstream[j]) waterKinds[j]=WaterKind::River;
+        springs.push_back(origin(source));
+        relief[source]=std::max<Uint8>(relief[source],64);
+    }
+
+    // Merge neighbouring rock profiles only after every channel is known.
+    const auto art=mountainArt();
+    std::mt19937 random(worldSeed);
+    std::vector<Uint32> rocks(relief.size());
+    for (int i:heads) {
+        const int source=high[i];
+        const int w=12+int(random()%8),h=w*2/3,variant=int(random()%3);
+        for (int v=0;v<h;++v) for (int u=0;u<w;++u) {
+            const int x=source%gridWidth+u-w/2,y=source/gridWidth+v-h/2;
+            if (x<0 || y<0 || x>=gridWidth || y>=gridHeight) continue;
+            const int k=y*gridWidth+x;
+            if (waterKinds[k]!=WaterKind::None) continue;
+            const auto c=art[(v*40/h)*192+variant*64+u*64/w];
+            if (!c.a) continue;
+            const auto altitude=Uint8((c.r+c.g+c.b)/5);
+            if (rocks[k] && altitude<=relief[k]) continue;
+            relief[k]=std::max(relief[k],altitude);
+            rocks[k]=packColor(c.r,c.g,c.b,c.a);
+        }
+    }
+    for (int i=0;i<int(rocks.size());++i)
+        if (rocks[i]) sourceRocks.emplace_back(origin(i),rocks[i]);
+
+    // Priority flood visits outlets before tributaries, including flats.
+    // Carry the filled level upstream so a visible bend never runs uphill.
+    std::vector<int> distance(relief.size());
+    for (int i:order) if (waterKinds[i]==WaterKind::River) {
+        const int n=downstream[i];
+        if (n>=0) {
+            relief[i]=std::max(relief[i],relief[n]);
+            distance[i]=distance[n]+(i%gridWidth!=n%gridWidth && i/gridWidth!=n/gridWidth ? 14 : 10);
+        }
+        streams.push_back({origin(i),distance[i]});
+    }
 }
 
 SDL_FPoint WorldModel::mapPoint(SDL_FPoint tile) {
@@ -287,11 +353,15 @@ void WorldModel::routeMountainStreams() {
             frontier.pop();
             if (i!=inlet && distance!=cost[i]) continue;
             if (distance>1200) break;
+            if (i%W<12 || i%W>=W-12 || i/W<12 || i/W>=MAP_HEIGHT-12) continue;
             if (edge(i)>=16 && height(i)>=56 && !width[i]) { source=i; break; }
             for (int d:offsets) {
                 const int n=i+d;
                 if (waterKinds[n]!=WaterKind::None || edge(n)<0 || width[n]==2) continue;
-                const int next=distance+length(d)+std::max(0,height(i)-height(n))*3;
+                // Follow small gullies instead of cutting a straight line
+                // across every flat stretch of the foothills.
+                const int bend=int(6*perlin.noise2D((n%W)/8.,(n/W)/6.));
+                const int next=distance+std::max(5,length(d)+bend)+std::max(0,height(i)-height(n))*3;
                 if (next>=cost[n]) continue;
                 if (cost[n]==infinity) queue.push_back(n);
                 cost[n]=next;
@@ -328,7 +398,8 @@ void WorldModel::routeMountainStreams() {
                 height(i)=0;
             } else {
                 pixels[i]=colors[int(Biome::SHALLOW_WATER)][0];
-                height(i)=std::min<Uint8>(height(i),76);
+                // Cut into the sloping rock and taper down to the valley.
+                height(i)=std::min(height(i),Uint8(std::min(76.f,4*edge(i))));
             }
         }
     }

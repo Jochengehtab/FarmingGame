@@ -24,11 +24,11 @@ public:
         std::vector<double> heights(gridWidth * gridHeight);
         pixels.resize(MAP_WIDTH * MAP_HEIGHT);
         generatePixelArtTerrain(heights);
-        generateWaterways(heights);
         relief.resize(heights.size());
         for (size_t i=0;i<heights.size();++i)
             if (heights[i]>=seaLevel)
                 relief[i]=Uint8(std::min(255.,4+(heights[i]-seaLevel)*440));
+        generateWaterways(heights);
     }
 
     // Continuous tile coordinates, with the same north corner as the isometric view.
@@ -39,11 +39,12 @@ public:
     // Heights in quarter map pixels. Lighting must never change selection colors or seeds.
     int reliefStep() const { return singleMap ? 2 : PIXEL_SIZE; }
     const auto& getRelief() const { return relief; }
-    // The village projection resolves channels narrower than a 4x4 ocean stamp.
-    // Distance is measured upstream from the outlet in tenths of a map pixel.
+    // Both maps store the top-left pixel and distance upstream from the
+    // outlet in tenths of a water cell (one pixel on the village projection).
     struct StreamPixel { int pixel, distance; };
     const auto& getStreams() const { return streams; }
     const auto& getSprings() const { return springs; }
+    const auto& getSourceRocks() const { return sourceRocks; }
 
     ~WorldModel() {
         delete player;
@@ -139,6 +140,7 @@ private:
     std::vector<int> downstream;
     std::vector<StreamPixel> streams;
     std::vector<int> springs;
+    std::vector<std::pair<int,Uint32>> sourceRocks;
     Player* player = nullptr;
     Selection selection;
     std::vector<uint32_t> pixels;
@@ -149,6 +151,7 @@ private:
 
     void projectVillage(const Selection& site);
     void routeMountainStreams();
+    void feedHeadwaters(const std::vector<int>& order);
     void generatePixelArtTerrain(std::vector<double>& heights) {
         constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
         constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;
@@ -275,6 +278,7 @@ private:
             // Rivers have their own restrained blue-green tone, distinct from sea depth.
             fillBlock(cell % gridWidth * PIXEL_SIZE, cell / gridWidth * PIXEL_SIZE, 34, 110, 164, 255);
         }
+        feedHeadwaters(order);
     }
 
     void fillBlock(const int x0, const int y0, const int r, const int g, const int b, const int a) {

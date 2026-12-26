@@ -19,10 +19,14 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
         }
         return art;
     }();
+    const int block=worldModel.singleMap ? 1 : PIXEL_SIZE;
     const auto put=[&](int x,int y,Uint32 color) {
-        auto* row=static_cast<char*>(pixels)+y*pitch;
-        reinterpret_cast<Uint32*>(row)[x]=color;
+        for (int j=0;j<block;++j) {
+            auto* row=static_cast<char*>(pixels)+(y+j)*pitch;
+            std::fill_n(reinterpret_cast<Uint32*>(row)+x,block,color);
+        }
     };
+    for (auto [i,color]:worldModel.getSourceRocks()) put(i%MAP_WIDTH,i/MAP_WIDTH,color);
     // Distance decreases towards the mouth. The moving highlight therefore
     // follows the bed around bends and keeps the same phase at confluences.
     const int time=int(std::fmod(frame,64.)*5);
@@ -30,11 +34,18 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
         const int phase=(stream.distance+time)/10%32;
         const int x=stream.pixel%MAP_WIDTH,y=stream.pixel/MAP_WIDTH;
         const auto color=atlas[18*32+phase];
-        if (color) put(x,y,(color&0xffffff00u)|170u);
+        if (color) put(x,y,worldModel.singleMap ? (color&0xffffff00u)|170u : color);
     }
     const int cel=int(std::fmod(frame,6.));
     for (int i:worldModel.getSprings()) {
         const int x=i%MAP_WIDTH,y=i/MAP_WIDTH;
+        if (!worldModel.singleMap) {
+            // The rock face is already part of the coarse relief. Only its
+            // central spout moves, so neighbouring terrain cells stay still.
+            const auto c=atlas[(cel/3*9+5)*32+cel%3*9+4];
+            if (c) put(x,y,c);
+            continue;
+        }
         const auto flow=worldModel.getRiverFlowAt(float(x),float(y));
         const int dy=int(std::round(flow.y)),dx=dy ? 0 : int(std::round(flow.x));
         for (int v=-4;v<=4;++v) for (int u=-4;u<=4;++u) {

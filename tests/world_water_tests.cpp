@@ -648,6 +648,8 @@ int main() {
     check(TileModel(legacy).terrainSeed()==legacy.regionId(),"Original story terrain is preserved");
     using Kind = WorldModel::WaterKind;
     int sea = 0, rivers = 0, lakes = 0;
+    constexpr int stride=MAP_WIDTH/PIXEL_SIZE;
+    std::vector<bool> fed(world.getRelief().size());
     SDL_Point river{};
     for (int y = 2; y < MAP_HEIGHT; y += PIXEL_SIZE) for (int x = 2; x < MAP_WIDTH; x += PIXEL_SIZE) {
         const auto kind = world.getWaterKindAt(x, y);
@@ -659,7 +661,13 @@ int main() {
         }
         river = {x, y};
         check(std::abs(std::hypot(flow.x, flow.y) - 1.0f) < 0.0001f, "Every river cell has a normalized flow direction");
-        const auto next = world.getWaterKindAt(x + std::round(flow.x) * PIXEL_SIZE, y + std::round(flow.y) * PIXEL_SIZE);
+        const int nx=x+int(std::round(flow.x))*PIXEL_SIZE,ny=y+int(std::round(flow.y))*PIXEL_SIZE;
+        const auto next = world.getWaterKindAt(float(nx),float(ny));
+        if (inBounds(nx,ny)) {
+            const int cell=y/PIXEL_SIZE*stride+x/PIXEL_SIZE,below=ny/PIXEL_SIZE*stride+nx/PIXEL_SIZE;
+            check(world.getRelief()[cell]>=world.getRelief()[below],"Regional rivers never flow uphill");
+            fed[below]=true;
+        }
         check(next != Kind::None || x < PIXEL_SIZE || y < PIXEL_SIZE || x >= MAP_WIDTH - PIXEL_SIZE || y >= MAP_HEIGHT - PIXEL_SIZE,
               "Rivers join another river, a lake, the sea or the map boundary without dry gaps");
         if (rivers % 37 == 0) {
@@ -674,6 +682,17 @@ int main() {
         }
     }
     check(sea > 100 && rivers > 100, "The main map contains distinct ocean and river networks");
+    check(world.getStreams().size()==size_t(rivers) && !world.getSourceRocks().empty(),
+          "Every regional channel is animated and its sources have rock relief");
+    int springs=0;
+    for (auto [i,d]:world.getStreams()) {
+        const int cell=i/MAP_WIDTH/PIXEL_SIZE*stride+i%MAP_WIDTH/PIXEL_SIZE;
+        if (fed[cell]) continue;
+        check(world.getRelief()[cell]>=64 && std::find(world.getSprings().begin(),world.getSprings().end(),i)!=world.getSprings().end(),
+              "Every regional river starts on a high spring");
+        ++springs;
+    }
+    check(springs>0 && size_t(springs)==world.getSprings().size(),"No duplicate or missing headwaters");
     check(world.getPixels()[idx(river.x, river.y)] != WorldModel::packColor(SHALLOW_WATER.r, SHALLOW_WATER.g, SHALLOW_WATER.b, 255),
           "River channels have a distinct color from coastal sea water");
     check(world.getWaterKindAt(-0.1f, 0) == Kind::None && world.getWaterKindAt(MAP_WIDTH, 0) == Kind::None,

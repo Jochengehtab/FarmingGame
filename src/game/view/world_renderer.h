@@ -91,7 +91,6 @@ private:
 
     struct WaterCell {
         WorldModel::WaterKind kind;
-        std::int8_t dx, dy;
         bool foam;
         int lakeId = -1;
     };
@@ -130,18 +129,12 @@ private:
                                          static_cast<int>(hash & 255u), static_cast<int>((hash >> 8) & 255u)});
                     }
                 }
-                const bool river = cell.kind == Kind::River;
-                if (river) {
-                    const auto flow = worldModel.getRiverFlowAt(static_cast<float>(x), static_cast<float>(y));
-                    cell.dx = static_cast<std::int8_t>(std::round(flow.x));
-                    cell.dy = static_cast<std::int8_t>(std::round(flow.y));
-                }
                 const auto wet = [&](int px, int py) {
                     return !inBounds(px, py) || worldModel.getWaterKindAt(static_cast<float>(px), static_cast<float>(py)) != Kind::None;
                 };
                 const int wetNeighbors = wet(x - PIXEL_SIZE, y) + wet(x + PIXEL_SIZE, y)
                                        + wet(x, y - PIXEL_SIZE) + wet(x, y + PIXEL_SIZE);
-                cell.foam = wetNeighbors < 4 && (!river || wetNeighbors >= 3);
+                cell.foam = wetNeighbors < 4;
             }
         }
     }
@@ -316,8 +309,6 @@ private:
         using WaterSurface::Style;
         constexpr int tidePeriod = WaterSurface::size * 6;
         const int tide = static_cast<int>(std::fmod(frame * 0.5, tidePeriod));
-        const int straight = static_cast<int>(std::fmod(frame, WaterSurface::size));
-        const int diagonal = static_cast<int>(std::fmod(frame * std::sqrt(0.5), WaterSurface::size));
         // Keep the lake texture fixed and animate the light on its surface.
         for (auto& lake : lakes)
             lake.phase = static_cast<int>(std::fmod(frame * lake.speed, WaterSurface::size));
@@ -346,24 +337,19 @@ private:
                 const int x = gx * PIXEL_SIZE;
                 const auto& cell = waterCells[gy * waterWidth + gx];
                 const auto kind = cell.kind;
-                if (kind == Kind::None) {
+                if (kind == Kind::None || kind == Kind::River) {
                     std::fill_n(blocks + x, PIXEL_SIZE, 0);
                     continue;
                 }
 
-                const bool river = kind == Kind::River;
                 const bool deep = worldModel.getPixels()[idx(x, y)] == deepWater;
-                const auto style = river ? Style::River : deep ? Style::Deep : Style::Shallow;
+                const auto style = deep ? Style::Deep : Style::Shallow;
                 int sx = gx, sy = gy;
                 int foamTide = tide;
                 int surfaceLight = 0;
                 if (kind == Kind::Sea) {
                     foamTide = 0;
                     surfaceLight = seaLight(gx, gy, seaPhase);
-                } else if (river) {
-                    const int stream = cell.dx != 0 && cell.dy != 0 ? diagonal : straight;
-                    sx = gx - cell.dx * stream;
-                    sy = gy - cell.dy * stream;
                 } else if (kind == Kind::Lake) {
                     const auto& lake = lakes[cell.lakeId];
                     sx = gx + lake.patternX;
@@ -396,7 +382,7 @@ private:
                 std::memcpy(row + line * pitch, row, MAP_WIDTH * sizeof(std::uint32_t));
         }
         drawSeaCrests(pixels, pitch, frame);
-        if (worldModel.singleMap) drawStreams(pixels,pitch,frame);
+        drawStreams(pixels,pitch,frame);
         SDL_UnlockTexture(waterTexture);
     }
 
