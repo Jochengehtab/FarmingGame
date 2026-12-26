@@ -64,7 +64,9 @@ void TileScene::drawTrade(int index, bool stall) {
     const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
     const float scale=camera.zoom*(stall?2.f:1.55f);
     const bool walking=m.away() && !m.atMarket();
-    const int frame=walking ? static_cast<int>(m.distance()/3.5)%8 :
+    // Mirroring already turns the merchant around. Advance the stride on both legs.
+    const double walked=m.returning() ? m.length-m.distance() : m.distance();
+    const int frame=walking ? static_cast<int>(walked/3.5)%8 :
         8+static_cast<int>(std::fmod(tradeClock+index,1.8)>0.95);
     const auto past=road.at(m.distance()-12), ahead=road.at(m.distance()+12);
     const bool left=!stall && ((ahead.x<past.x)!=m.returning());
@@ -75,9 +77,9 @@ void TileScene::drawTrade(int index, bool stall) {
     else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,50,50,{25,47},foot,camera.zoom,flip,tint);
     if (!stall && m.away()) {
         const int load=index+static_cast<int>(m.returning());
-        const int bob=frame==1 || frame==5 || frame==9;
+        const int bob=walking ? (frame%4<2 ? 1 : 0) : (frame==9 ? 2 : 0);
         FigureAnimations::drawCell(renderer,texture,load,4,19,19,{9.5f,16},
-            {foot.x+(left?12:-12)*camera.zoom,foot.y+(2*bob-28)*camera.zoom},camera.zoom,flip,tint,150);
+            {foot.x+(left?12:-12)*camera.zoom,foot.y+(bob-28)*camera.zoom},camera.zoom,flip,tint,150);
     }
     if ((stall && panel.trading) || (!stall && !panel.upgrading && m.delivered() && trade.lastLoad(index)>0)) {
         const auto& c=VillageTrade::contracts[index];
