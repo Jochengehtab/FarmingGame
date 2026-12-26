@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "morgenhain-wachtfeuer-26",
+  "width": 24,
+  "height": 26,
+  "palette": {
+    "A": "ffbb55",
+    "B": "f28a3c",
+    "C": "ffe9b0",
+    "D": "fffff1",
+    "E": "bc5933",
+    "G": "ffda72",
+    "F": "ffe9a1"
+  },
+  "layers": [
+    {
+      "name": "glut",
+      "ops": [
+        "grid 4 19 BBAACCDDCCAAABBE/BBAACCDDCCCAAABB/BBBAACDDCAAAAABB/EBBAAAAAAAAAABBB/EEEBBAAAAAABBBBB"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "lohe": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 4 7 ....BB........../....BBB........./....BBB.......BB/....BBBBB.....BB/....BBAABB....../....BBAABB..BB../...BBAAABB..BB../...BBAAABB..AA../.BBAAAAAAB.AAA../.BBAACCAAAAAAB../BBAACCCCCAAABB../BBAACCDDCAAABBE.",
+          "box A 16 3 2 2",
+          "box G 10 5 2 2"
+        ],
+        "1": [
+          "grid 4 7 .....BB........./.....BB........./....BBBB......../....BBBABB..BB../...BBAAAAB..BB../...BAAAAAB..AA../...BAAAAAB.AAA../..BBAAGAAABAAAB./..BAACCCAAAAABB./.BAACDCCAAAABBB./.BAACDDCCAAABB../BBAACDDCCCAAABBE",
+          "box A 19 6 2 2",
+          "box G 16 1 2 2",
+          "dot A 11 4",
+          "grid 7 19 AACDDDCCAA/AACDDCCAAA"
+        ],
+        "2": [
+          "grid 4 8 .......BB......./.....BBBB...BB../....BBAAB...BB../...BBAAAB...AB../...BAAAB...BAB../...BAAABB.BAAAB./..BBAAAGBBAAAAB./.BBAAAGAAAAAAAB./BBAACCCCAAAGABB./BAACDDCCCAAAAABB/BBAACDDCCCAAAABB",
+          "box G 17 6 2 2",
+          "box B 20 4 2 2",
+          "box A 6 12 2 2",
+          "grid 6 19 AACDDDCCCAAA/BAACDDCCAAAA"
+        ],
+        "3": [
+          "grid 4 9 ............BB../......BB...BAB../.....BAB...BAB../....BAAB..BAAAB./....BAAABBAAAAB./...BBAAAAAAGAAB./.BBBAAAAGAAGAAB./.BAAAAACCAAACABB/BBAAACCCCCCCAABB/BBAAACDDCCCAAABB",
+          "box A 13 7 2 2",
+          "box B 7 10 2 2",
+          "dot G 18 4",
+          "grid 6 19 BAACCDDCCAAA/BAACCDDCCCAA"
+        ],
+        "4": [
+          "grid 4 6 ...........BB.../...........BB.../..........BAB.../..........BAAB../.........BBAAB../....BB...BAAAB../....BAB.BAAGAB../....BAABAAAGABB./.BB.BAAAAAGAAABB/.BBBBBAAACCGAABB/.BBAAAACCCCCAABB/BBAAAACCDCCCAAB./BBAAACCDDDCCAABB",
+          "box G 7 8 2 2",
+          "box A 13 5 2 2",
+          "grid 7 19 AAACCDDDCCA/AAACCDDCCAA"
+        ],
+        "5": [
+          "grid 4 5 ..........BB..../..........BB..../.........BBB..../.........BAAB.../........BBAAB.../........BAAAB.../...BB...BAAAB.../...BBB.BAAAGAB../...BAB.BAAGAAAB./..BBAABAAGGAAAB./..BAAAAAACCCAAB./.BBAAAAACCCCAAB./.BAAAACCDDDCCAAB/BBAAAACCDDDCCAAB",
+          "box A 18 11 2 2",
+          "box B 8 6 2 2",
+          "dot G 14 3",
+          "grid 7 19 AAACCDDDCCA/AAACCDDDCAA"
+        ],
+        "6": [
+          "grid 4 6 .........BB...../........BBB...../.......BBBB...../.......BAAB...../.......BAABB..../......BAAAAB..../......BAAGAB..../..BB..BAAGABB.BB/..BABBAAAGGAB.BB/..BAAAAACCAAAAB./.BAAAAACCCAAAAB./.BAACCCCDCCAAABB/BBAACCCDDCCAAABB",
+          "box G 19 9 2 2",
+          "box B 8 4 2 2",
+          "grid 7 19 AAACDDDCCAA/AAACDDCCAAA"
+        ],
+        "7": [
+          "grid 4 8 .......BB......./......BAB......./......BAB......./.....BAAAB....../.BB..BAAAB....../.BB.BBAAGAB...../..BBBAAAGAB..BB./..BAAAACAAB.BAB./.BBAAACCCAAAAAB./.BAACCDCCCAAAB../BBAACCDDCCAABBB.",
+          "box A 12 6 2 2",
+          "box G 19 7 2 2",
+          "dot B 9 3",
+          "grid 7 19 AACCDDCCAA/AAACDDCAAA"
+        ],
+        "8": [
+          "grid 4 9 .....BB........./.....BBB......../....BAAB......../....BAAAB......./.B..BAAAAB..BB../.BB.BAAAGAB.BB../.BBBBAAGGABBAAB./.BBAAAACAAAAAAB./BBAAACCCCAAABB../BBAACCDCCAAABBB.",
+          "box B 6 10 2 2",
+          "box A 13 4 2 2",
+          "box A 18 10 2 2",
+          "box B 20 5 2 2"
+        ],
+        "9": [
+          "grid 4 10 ....BB........../....BBB.....BB../...BBAB.....BB../...BAAB...BBAAB./..BBAAAB..BAAAB./.BBAAAAABBAAAAB./.BAAAAAAGAAAAB../.BAAACCCCCAAABB./BBAACCDCCCAAABBB",
+          "box G 18 8 2 2",
+          "box A 7 8 2 2",
+          "dot B 14 3",
+          "grid 6 19 AAACCDCCCAAA/AAACCDCCCAAA"
+        ],
+        "10": [
+          "grid 4 9 ...BB.........../...BB........BB./...BAB.......BB./...BAAB.....BAB./...BAABB...BAAB./..BBAAAB.BBAAAB./..BAAGAAABAAABB./.BAAAGAAAAAGABB./.BAACCCCCAAAAB../BBAACCDCCCAAABB.",
+          "box B 8 6 2 2",
+          "box A 17 6 2 2",
+          "grid 6 19 AAACDDDCCAAA/AAACDDCCCAAA"
+        ],
+        "11": [
+          "grid 4 8 ...BB.........../...BBB......BB../...BBB......BB../...BBAAB....AB../...BBAABB..BAB../...BAAAAB..BAB../..BBAAGAB.BAAB../.BBAAGAAABAAAB../.BAAACCAAAAAAB../BBAACCCCCAAABB../BBAACCDDCAAABBB.",
+          "box A 17 4 2 2",
+          "box B 20 11 2 2",
+          "box B 9 6 2 2"
+        ]
+      }
+    }
+  }
+}

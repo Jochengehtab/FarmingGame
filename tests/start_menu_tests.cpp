@@ -133,7 +133,7 @@ void checkMenuVisitors() {
     Screen screen(960,540);
     Sunrise landscape(screen.renderer,123);
     const auto render=[&](double seconds) {
-        // With camera drift and water turned off, only the actors and wind move.
+        // Hold the camera and water still to isolate the moving sprites.
         landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy);
         return screen.sample();
     };
@@ -145,20 +145,48 @@ void checkMenuVisitors() {
         }
         return hash;
     };
-    const auto flags=[&] { return region(730,143,154,46); };
+    const auto flags=[&] { return region(730,143,130,46); };
     const auto hero=[&] { return region(715,360,68,106); };
-    const auto visitor=[&] { return region(818,348,72,112); };
+    // Sample the path clear of the maple, and the clock below the roofline.
+    const auto visitor=[&] { return region(810,348,18,112); };
+    const auto clock=[&] { return region(741,211,80,36); };
+    const auto fire=[&] { return region(872,180,36,37); };
+    const auto tip=[&] {
+        // Centre of the amber leaves above the trunk on the river bank.
+        int weighted=0,total=0;
+        for (int y=267;y<291;++y) for (int x=410;x<505;++x) {
+            const auto* p=static_cast<const Uint8*>(screen.image->pixels)+screen.image->pitch*y+4*x;
+            const int amber=std::max(0,p[0]-p[2]-60);
+            weighted+=x*amber;
+            total+=amber;
+        }
+        require(total>0,"The maple is visible");
+        return float(weighted)/total;
+    };
     render(0);
-    const auto east=flags(),rest=hero(),clear=visitor(),roof=region(741,207,80,40);
+    const auto east=flags(),rest=hero(),clear=visitor(),roof=clock(),flame=fire();
+    const auto trunk=region(450,332,9,23),nearTrunk=region(902,459,10,16),water=region(239,401,100,60);
+    const auto branches=region(58,305,39,30);
+    render(.1);
+    require(east==flags() && flame!=fire(),"The tower fire flickers between flag frames");
     render(.4);
     require(east!=flags(),"Cloth flutters even before the first change of wind");
     render(1.4);
     require(rest!=hero() && clear==visitor(),"The hero plays an idle animation before the visit");
+    const float right=tip();
+    require(branches!=region(58,305,39,30),"A breeze reaches the opposite bank even before changing direction");
     const auto together=render(7.5);
     require(clear!=visitor() && rest!=hero(),"An ally reaches the hero and the hero turns to respond");
     require(together==render(7.5),"No new pose or visitor on a second draw of the same instant");
+    render(8.3);
+    const float still=tip();
     render(10.3);
-    require(east!=flags() && roof==region(741,207,80,40),"Only the flag strip changes when the wind turns");
+    require(east!=flags() && roof==clock(),"The clock stays fixed when the flags turn");
+    require(right>still+.5f && tip()<still-.5f && right-tip()<7,
+            "The maple leans gently with the flags, settling as the cloth folds");
+    require(trunk==region(450,332,9,23) && nearTrunk==region(902,459,10,16),
+            "Branches move without shifting either trunk");
+    require(water==region(239,401,100,60),"The breeze leaves economy water undisturbed");
     render(13.8);
     require(clear==visitor(),"The visitor leaves the path clear without trails");
 }

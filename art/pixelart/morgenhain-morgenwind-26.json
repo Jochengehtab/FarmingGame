@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "morgenhain-morgenwind-26",
+  "width": 144,
+  "height": 24,
+  "palette": {
+    "K": "155841",
+    "c": "175745",
+    "a": "225747",
+    "N": "226044",
+    "U": "298964",
+    "J": "347551",
+    "M": "449745",
+    "A": "102e3a",
+    "B": "9bcb54",
+    "C": "eff395",
+    "D": "b4d856",
+    "E": "55a34d",
+    "F": "20835f",
+    "G": "70af49",
+    "H": "d9e880",
+    "I": "94c853",
+    "L": "f0523b",
+    "O": "673a32",
+    "P": "fff0cd",
+    "Q": "a85135",
+    "R": "e09248",
+    "S": "a7d77e",
+    "T": "68b764",
+    "V": "afdf58",
+    "W": "7abc49",
+    "X": "38884a",
+    "Y": "ffda66",
+    "Z": "f4aa43",
+    "b": "d66b34",
+    "d": "933d30"
+  },
+  "layers": [
+    {
+      "name": "fichte",
+      "ops": [
+        "grid 3 1 ........A........./.......ABA......../.......AEFFA....../......ABEFA......./.....AEFFFKA....../....AEFKKFFKA...../...AAFAAEEKKAA..../......AEEFKA....../.....ABEFKFKA...../....AEEFFFFKAA..../...AEFFKFEFKKKA.../..AAFFKFAAKKKAAA../....AAEEFKAAA...../....ABEFFFFKAA..../...AEEFFKFKKFKA.../..AEFKKFEFKKKFKA../.AFFFAAEFFFKKFKKA./AAFKAAKKFKKAAKKAAA/..AA..AAOOA..AA.../.......AQOA......./.......AQOA......./......ARQOOA......"
+      ]
+    },
+    {
+      "name": "apfel",
+      "ops": [
+        "grid 27 3 ......AAAAAA....../....AAHHHHIIAA..../...AHHIIILIIMMA.../..AHIILMMMMIMMNA../.AAHIMMHHMMNMNNAA./AAHIMMIILMNNNMIMMA/AHIIMMMLMMMNIMNNNA/AILMMNMMNNMILMNMNA/AIMMNNMNNNMMMNNNNA/.AMLMMNNAAMNNNMNAA/.AMMMNANAAOAANNAA./..AAANAOAQOAAAAA../.....AAORQOA....../.......AOOOA....../.......ARQOA....../.......AQOOOA...../......AAQOOOA...../......ARQOOOA...../.....ARQOAOOOA..../....AAAAA.AAAAA..."
+      ]
+    },
+    {
+      "name": "birke",
+      "ops": [
+        "grid 53 1 ......AAAA...../....AACDDDA..../...ACCDGDDAA.../...ACDDGGGGJA../..ADDDGJGGGJAA./.ACGCGJJGDDJA../.ADDGGDGJGGJJA./.AAGGDGGJGJGAA./..AGGGJJJAGGJA./.ACDGGJOAGGJJA./ADDGGJAAAGJJAA./AGJGJOPOAJJAA../.AAAOAPPAAA..../....AOPOA....../.....APPA....../.....AOPA....../.....APPA....../.....APOA....../.....APPA....../.....AOPA....../.....APPOA...../....APOPOOA...."
+      ]
+    },
+    {
+      "name": "zypresse",
+      "ops": [
+        "grid 78 1 .....AA..../....ASTA.../...ASTTUA../...ATTUUA../..ASTUcUcA./..ATTUUUcA./.ASTUcUccA./.ATUUUTUUcA/.AUSTUUcccA/.ATTUUccUcA/.ATUUUUcUcA/.AUUUccUccA/ASTUUcUcccA/ATUUccUcccA/AUUUUcUcccA/.AUUccUccA./.AcccUcccA./..AAcccAA../....AOOA.../....AQOA.../....AQOA.../...ARQOOA.."
+      ]
+    },
+    {
+      "name": "eiche",
+      "ops": [
+        "grid 97 2 .........AAAAA......./......AAAVWWWXXAA..../....AAVWWWXXWWWXaA.../...AVWWXWXVXXXXXaAA../..AWXXXXXXWXaaXWWXXA./.AVWXaaXWWXaaVWXXXaA./AVWWXXXWWXXXXWXaXaaaA/AWXWWXXXaaXaaXXaaXXaA/AWXaaaXWaaaAAAAaaaaXA/.AXXXaaXaAAOQAAXXXaaA/..AaaXaAAOAOOAAaaaAA./...AAAAAOOQOOOAAAA.../.......AAOQOA......../........ARQOA......../........ARQOA......../.......ARQOOOA......./.......AQRQOOA......./......AAQRQOOOA....../.....ARRQOAAOOOOA..../....AAAAAA..AAAAAA..."
+      ]
+    },
+    {
+      "name": "ahorn",
+      "ops": [
+        "grid 122 2 ........AA......../.......AYZA.AA..../....AAAYZZAAZbA.../...AYZZZZbbZbbA.../...AZZbbZbbddbAA../.AAYZZbdZZbdbbbAA./AYZZbZdbbbdbbZZdbA/.AZZbbbbdbdZbZdddA/..AbddbdbOdbbbbdAA/.AYZbdbddOAbddddbA/.AZbbbdAAOAAddbAA./..AAbdOAOQOAAAAA../....AAOQOQOA....../......AAOQOA....../........AQOA....../........AQOA....../........AQOOA...../.......ARQOOA...../.......AQOOOA...../......ARQOAOOA..../.....AAAA..AAAA..."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "zweige": {
+      "durations": [
+        480,
+        480,
+        480,
+        480
+      ],
+      "tracks": {},
+      "cels": {
+        "1": [
+          "move 7 1 10 5 1 0",
+          "move 4 11 15 2 1 0",
+          "move 3 17 4 3 1 0",
+          "move 16 17 5 3 1 0",
+          "dot K 16 17 16 18",
+          "move 29 3 15 4 1 0",
+          "move 27 9 4 3 1 0",
+          "move 41 9 4 3 1 0",
+          "dot N 41 9 41 10 41 11",
+          "move 54 1 14 5 1 0",
+          "move 53 10 4 3 1 0",
+          "move 63 7 5 4 1 0",
+          "dot G 63 7 63 8 63 9 63 10",
+          "move 80 1 9 6 1 0",
+          "move 78 13 3 3 1 0",
+          "move 86 8 3 3 1 0",
+          "dot c 86 8 86 9 86 10",
+          "move 99 2 18 5 1 0",
+          "move 97 8 4 3 1 0",
+          "move 114 8 4 4 1 0",
+          "dot X 114 8 114 9 114 10 114 11",
+          "move 125 2 13 5 1 0",
+          "move 122 8 4 3 1 0",
+          "move 136 8 4 4 1 0",
+          "dot b 136 8 136 9 136 10 136 11"
+        ],
+        "3": [
+          "move 7 1 10 5 -1 0",
+          "move 4 11 15 2 -1 0",
+          "move 3 17 4 3 -1 0",
+          "move 16 17 5 3 -1 0",
+          "dot F 6 17",
+          "dot K 6 18",
+          "move 29 3 15 4 -1 0",
+          "move 27 9 4 3 -1 0",
+          "move 41 9 4 3 -1 0",
+          "dot M 30 9 30 10 30 11",
+          "move 54 1 14 5 -1 0",
+          "move 53 10 4 3 -1 0",
+          "move 63 7 5 4 -1 0",
+          "dot G 56 10 56 11 56 12",
+          "move 80 1 9 6 -1 0",
+          "move 78 13 3 3 -1 0",
+          "move 86 8 3 3 -1 0",
+          "dot U 80 13 80 14 80 15",
+          "move 99 2 18 5 -1 0",
+          "move 97 8 4 3 -1 0",
+          "move 114 8 4 4 -1 0",
+          "dot W 100 8 100 9",
+          "dot X 100 10",
+          "move 125 2 13 5 -1 0",
+          "move 122 8 4 3 -1 0",
+          "move 136 8 4 4 -1 0",
+          "dot b 125 8 125 9 125 10"
+        ]
+      }
+    }
+  }
+}
