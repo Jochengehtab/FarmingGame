@@ -182,6 +182,31 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
     }
 }
 
+static void checkBladeTransitions(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer);
+    Campaign::Entity knight;
+    knight.kind=Campaign::Blade;
+    constexpr SDL_FPoint headings[]={{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1},{1,0},{1,1}};
+    for (int level=1;level<=3;++level) for (const auto heading:headings) {
+        UnitMotion pose{heading};
+        pose.level=level;
+        pose.idleSeconds=0;
+        const auto guard=draw(renderer,atlas,knight,pose);
+        pose.clip=UnitClip::Attack;
+        std::set<Image> hits;
+        for (int variant=0;variant<3;++variant) {
+            pose.attackVariant=variant;
+            for (float edge:{0.f,1.f}) {
+                pose.phase=edge;
+                require(draw(renderer,atlas,knight,pose)==guard,"Blade returns to the same guard at both attack boundaries");
+            }
+            pose.phase=.5f;
+            hits.insert(draw(renderer,atlas,knight,pose));
+        }
+        require(hits.size()==3 && !hits.contains(guard),"Blade has three distinct contact poses");
+    }
+}
+
 static void checkArtwork(SDL_Renderer* renderer) {
     StrategySprites::Atlas atlas(renderer);
     std::set<Image> distinct;
@@ -1500,6 +1525,7 @@ int main(int argc, char** argv) {
     checkAttackArt(renderer);
     checkVillageCombat(renderer);
     checkReplacements();
+    checkBladeTransitions(renderer);
     checkArtwork(renderer);
     checkLevelArtwork(renderer);
     checkDayCycle(renderer,surface);

@@ -595,7 +595,10 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         };
         if (motion.clip==UnitClip::Idle) {
             const double elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f;
-            const auto pose=gestures.idlePose(column+1,direction,elapsed);
+            auto pose=gestures.idlePose(column+1,direction,elapsed);
+            // The knight returns to the first guard cel between gestures. Its
+            // pivot matches the attacks even when the odd-width walk sheet flips.
+            if (entity.kind==StrategyCampaign::Blade && pose.index<0) pose={direction.row*8,0};
             if (gestures.drawIdle(renderer,column+1,direction,foot,pixelSize/2,pose,tint,motion.level)) {
                 if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
                                                                          pose.phase,foot,gestureScale,direction.flip));
