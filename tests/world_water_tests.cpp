@@ -282,6 +282,21 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
         check(widest >= 10 && widest <= 26, "Side ledge remains visible without horizontal streaks");
     }
 
+    // Keep water, trees and ambient colour fixed. The same side wall must
+    // catch the low sun from only one direction without rebuilding terrain.
+    DayCycle clock;
+    clock.advance(DayCycle::period*5/24);
+    cliffs.light.sky=clock.light();
+    render(cliffs,corner,2);
+    const auto dusk=sample(cx,cy);
+    clock.advance(DayCycle::period*14/24);
+    cliffs.light.sky=clock.light();
+    g_tilesRendered=0;
+    render(cliffs,corner,2);
+    const auto dawn=sample(cx,cy);
+    check((int(dawn.r)-dusk.r)*face.eastSlope>3 && g_tilesRendered==0,
+          "Sunlight changes sides on cached cliffs");
+
     // A high-contrast material change lies exactly on a chunk boundary.
     TileModel split({}, +[](int x, int) { return x < 64 ? Biome::GRASS : Biome::SNOW; });
     TileRenderer field(renderer, split);
@@ -364,6 +379,11 @@ static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) 
     TileRenderer view(renderer, forest);
     const auto before = draw(view);
     const auto full = g_tilesRendered;
+    DayCycle clock;
+    clock.advance(DayCycle::period*5/24);
+    view.light.sky=clock.light();
+    check(before!=draw(view) && g_tilesRendered==0,"Forest shadows turn without rebuilding the ground");
+    view.light.sky={};
     view.reserveGround({4096,4096,96,64});
     check(before == draw(view) && g_tilesRendered == 0, "A distant build leaves visible ground cached");
     const SDL_FRect clearing{-80,center.y-80,160,160};

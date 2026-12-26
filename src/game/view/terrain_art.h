@@ -16,7 +16,7 @@ struct GroundVertex {
     float rock = 0.0f;
     SDL_FPoint position{}, water{};
     float depth = 0.0f;
-    float light = 1.0f, side = 0.0f;
+    float light = 1.0f, side = 0.0f, eastSlope = 0.0f;
 };
 
 GroundVertex groundVertex(TileModel& model, int extent, Point corner);

@@ -116,6 +116,8 @@ private:
 
     struct TreeStamp { SDL_FPoint foot; int art; };
     std::vector<TreeStamp> visibleTrees;
+    std::vector<Point> visibleSlopes;
+    void drawRelief(float zoom,float ox,float oy);
     void drawTrees(float zoom,float ox,float oy);
     struct GroundPatch {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
@@ -124,6 +126,7 @@ private:
         std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
         std::vector<TreeStamp> canopy;
+        std::vector<Point> slopes;
         double tick = -1;
         Uint64 used = 0;
     };
