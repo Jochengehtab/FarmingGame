@@ -2,6 +2,7 @@
 #include "scene_factory.h"
 #include "engine/ui/text.h"
 #include "engine/view/figure_animations.h"
+#include <string_view>
 
 namespace {
 constexpr SDL_Color ivory{255,248,213,255},gold{255,206,100,255},ink{12,23,39,255};
@@ -73,7 +74,8 @@ void StartMenu::start(const char* profile,unsigned seed) {
             return;
         }
     }
-    session->setScene(makeWorldScene(renderer,*session));
+    session->setScene(std::string_view(profile)=="story" ? makeStoryScene(renderer,*session)
+                                                         : makeWorldScene(renderer,*session));
     game=std::move(session);
 }
 
@@ -314,7 +316,7 @@ void StartMenu::render(double fps) {
         paint({39,73,83,33},layout.box(0,30,83,33));
         const auto title=layout.box(0,68,220,36);
         SDL_RenderTexture(renderer,logo.get(),nullptr,&title);
-        if (focus==Story) label("VORSCHAU   FREIE WELT",0,243,1,ivory);
+        if (focus==Story) label("PROLOG   DER VIERTE SCHLAG",0,243,1,ivory);
     } else {
         const SDL_FRect source{0,73,32,32},panel=layout.box(0,134,288,260);
         SDL_RenderTexture9Grid(renderer,art.get(),&source,4,4,4,5,layout.scale,&panel);

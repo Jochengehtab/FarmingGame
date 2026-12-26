@@ -129,6 +129,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/region_load.cpp
         src/game/controller/lan_session.cpp
         src/game/controller/start_menu.cpp
+        src/game/controller/story_scene.cpp
         src/game/model/game_settings.cpp
         src/game/model/village_builders.cpp
         src/game/controller/tutorial.cpp
@@ -220,6 +221,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_hut_smoke.png"
         "${ASSETS_DIR}/village_builders.png"
         "${ASSETS_DIR}/village_trees.png"
+        "${ASSETS_DIR}/story_works.png"
         "${ASSETS_DIR}/village_axes.png"
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
