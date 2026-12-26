@@ -43,6 +43,7 @@ public:
     ~Atlas();
 
     void update(float elapsed) { idleClock+=elapsed; }
+    void syncWind(const DayCycle& day) { windSeconds=day.secondsOfDay(); }
 
     void drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale,
                   SDL_Color tint={255,255,255,255}) const;
@@ -88,6 +89,10 @@ private:
         SDL_Texture* at(double seconds) const;
     };
     BuildingFrames builderHut, buildings, posts, depot;
+    std::optional<double> windSeconds;
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> flags{nullptr,SDL_DestroySurface};
+    mutable std::array<std::array<Uint8,54>,8> flagPoses{};
+    SDL_Texture* windFrame(StrategyCampaign::Kind kind,bool enemy,int level) const;
     std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};

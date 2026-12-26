@@ -892,6 +892,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     auto& light=tileRenderer.light;
     if (!warmIndex) {
         light.sky=dayCycle.light();
+        campArt.syncWind(dayCycle);
         tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
         campArt.deferHealth();
     }

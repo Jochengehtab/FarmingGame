@@ -163,11 +163,17 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
             building.kind=kind;
             for (bool enemy : {false,true}) {
                 building.enemy=enemy;
+                // Repeat a full flutter cycle in a steady breeze, away from a wind change.
+                DayCycle day;
+                day.advance(.08);
+                atlas.syncWind(day);
                 const auto first=draw(renderer,atlas,building,art);
                 std::set<Image> frames;
                 for (int i=0;i<8;++i) {
                     frames.insert(draw(renderer,atlas,building,art));
                     atlas.update(0.16f);
+                    day.advance(.16);
+                    atlas.syncWind(day);
                 }
                 require(frames.size()==8,"Every building animates at all levels");
                 require(draw(renderer,atlas,building,art)==first,"Buildings loop after 1.28 seconds");
