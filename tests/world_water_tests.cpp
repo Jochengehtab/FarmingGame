@@ -264,8 +264,10 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     // as many as 42 world pixels. Measure the warm rock against the green bank.
     TileModel bend(Selection{true,732,480,{8,18,44,255}});
     TileRenderer cliffs(renderer, bend);
-    auto corner = TileModel::tileToWorld(572.5f,573.5f);
-    corner.y -= bend.getElevationAtVertex(573,574);
+    const auto face = TerrainArt::groundVertex(bend,TILE_SIZE,{588,571});
+    check(face.side > .9f && face.rock > .75f, "The fixture samples an exposed side wall");
+    auto corner = TileModel::tileToWorld(587.5f,570.5f);
+    corner.y -= face.height;
     for (const int zoom : {1,2}) {
         render(cliffs, corner, static_cast<float>(zoom));
         int widest = 0;

@@ -59,14 +59,15 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
     const float shade = std::clamp(0.64f + diffuse * 0.46f + curve * 0.19f, 0.54f, 1.23f);
 
     const float weight = 1.0f / land;
-    const float trail = surface.trail * trails * weight;
+    // Let a continuous rim finish around each contour, including at a dirt trail.
+    const float trail = surface.trail * trails * weight * (1 - std::clamp(slope,0.f,1.f));
     const float frost = snow * weight;
     const float t = std::clamp((std::sqrt(slope) - 0.57f) / 0.88f, 0.0f, 1.0f);
     // Fade back-facing slopes to grass and turn the grain around steep side walls.
     const float facing = (slopeX + slopeY) / std::sqrt(2 * slope + 0.001f);
     const float side = std::clamp((0.82f - std::abs(facing)) * 3.0f, 0.0f, 1.0f);
-    const float ledge = t * t * (3 - 2 * t) * (1 - trail) * surface.exposure *
-                        (1 - 0.88f * std::clamp(facing * 1.4f, 0.0f, 1.0f));
+    const float ledge = t * t * (3 - 2 * t) * surface.exposure *
+                        (1 - 0.55f * std::clamp(facing * 1.4f, 0.0f, 1.0f));
     const auto channel = [&](float sum, float soil, float ice, float rock, float granite) {
         const float base = std::lerp(sum * weight, std::lerp(soil, ice, frost), trail);
         return std::min(1.0f, std::lerp(base, std::lerp(rock, granite, frost), ledge * 0.42f) * shade / 255.0f);
@@ -192,6 +193,23 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     return true;
 }
 
+void TileRenderer::placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy) {
+    const auto mask=model.stairsAt(x,y);
+    for (int bit : {1,2}) {
+        if (!(mask&bit)) continue;
+        const int dx=bit==1, dy=bit==2;
+        const bool uphill=model.terrace(x,y)<model.terrace(x+dx,y+dy);
+        const bool snow=model.getBiome(x,y)==Biome::SNOW || model.getBiome(x+dx,y+dy)==Biome::SNOW;
+        const auto mid=TileModel::tileToWorld(x+dx*.5f,y+dy*.5f);
+        const float h=model.getElevationAtWorld(mid.x,mid.y);
+        const float w=std::round(72*zoom), height=std::round(48*zoom);
+        const SDL_FRect dst{std::floor(mid.x*zoom+ox-w*.5f+.5f),
+                            std::floor((mid.y-h)*zoom+oy-height*.5f+.5f),w,height};
+        patch.stairs.push_back({{float((2*snow+uphill)*36),0,36,24},dst,
+                                dy ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE});
+    }
+}
+
 void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float cameraOffsetX, float cameraOffsetY,
                                 int screenWidth, int screenHeight) {
     for (auto& faces : cliffs) faces.clear();
@@ -208,7 +226,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     auto tr = screenToMap(float(screenWidth), 0);
     // Raised tiles with their flat base below the viewport can still be visible.
     // Include tree crowns rooted just below this patch.
-    const float lowerEdge = screenHeight + (TileModel::maxElevation + (cameraZoom > 0.26f ? 32 : 0)) * cameraZoom;
+    const float lowerEdge = screenHeight + (TileModel::maxElevation + 32) * cameraZoom;
     auto bl = screenToMap(0, lowerEdge);
     auto br = screenToMap(float(screenWidth), lowerEdge);
 
@@ -235,9 +253,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     const int stride = maxX - minX + 2;
     waterIndices.clear();
 
-    const float leftCenter = -cameraOffsetX * invTileW - 1.0f;
-    const float rightCenter = (screenWidth - cameraOffsetX) * invTileW + 1.0f;
-    const float topCenter = -cameraOffsetY * invTileH - 1.0f;
+    const float leftCenter = -cameraOffsetX * invTileW - 2.0f;
+    const float rightCenter = (screenWidth - cameraOffsetX) * invTileW + 2.0f;
+    const float topCenter = -cameraOffsetY * invTileH - 2.0f;
     const float bottomCenter = (lowerEdge - cameraOffsetY) * invTileH + 1.0f;
     for (int ty = minY; ty <= maxY; ++ty) {
         // Intersect the row with both screen axes before looking up its tiles.
@@ -313,7 +331,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     queueQuad(nullptr, strip);
                 }
             }
-            if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
+            if (stairArt && !water && model.stairsAt(tx,ty))
+                placeStairs(patch,tx,ty,cameraZoom,cameraOffsetX,cameraOffsetY);
+            else if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
                 placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }
