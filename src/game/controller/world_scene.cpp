@@ -6,6 +6,7 @@
 #include "region_load.h"
 #include <charconv>
 #include <fstream>
+#include <sstream>
 
 namespace {
 int readAlert(const std::filesystem::path& path) {
@@ -36,6 +37,16 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     const MapViewport view{w,h};
     camera.zoom=view.worldMinimum();
     view.limitWorld(camera);
+    if (last) {
+        // Only read the latest area's clock. Old worlds without DAY1 start at noon.
+        std::ifstream saved(regions[*last].path);
+        std::string line;
+        while (std::getline(saved,line)) if (line.starts_with("DAY1 ")) {
+            std::istringstream record(line);
+            mapTime.read(record);
+            break;
+        }
+    }
     if (sm.singleMap()) marker.reset(FigureAnimations::load(r,"assets/map_focus.png"));
     ui.addButton(i18n::tr("ZUM DORF"), [this] {
         if (sceneManager.singleMap()) visitSolo({});
@@ -107,9 +118,10 @@ void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
 }
 
 void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
-    if (!sceneManager.singleMap()) return;
     auto* village=dynamic_cast<TileScene*>(scene.get());
     if (!village) return;
+    mapTime=village->dayCycle;
+    if (!sceneManager.singleMap()) return;
     // Keep unit orders, active routes, and the live simulation when the map
     // is open. The next click only moves the camera.
     scene.release();
@@ -163,6 +175,8 @@ void WorldScene::visit(std::size_t index,bool added) {
     if (sceneManager.menuEnabled && sceneManager.chronicle==SceneManager::Disabled)
         site.worldSeed=storySeed;
     journey=std::make_unique<RegionLoad>(renderer,site,index,added);
+    // A different existing region keeps its own saved time.
+    if (added || last==index) journey->arrival=mapTime;
 }
 
 void WorldScene::handleEvent(SDL_Event& event) {
@@ -247,6 +261,9 @@ void WorldScene::update(double dt) {
         tutorial->update(dt,worldView);
         return;
     }
+    // The map follows game time even when reduced quality stops the waves.
+    mapTime.advance(dt);
+    if (parked) parked->dayCycle=mapTime;
     keyboard.update();
     if (sceneManager.settings.quality!=GameSettings::Economy)
         worldView.update(sceneManager.settings.quality==GameSettings::Balanced ? dt*.5 : dt);
@@ -274,6 +291,7 @@ void WorldScene::render(double fps) {
 }
 
 void WorldScene::renderMap(double fps) {
+    worldView.light.sky=mapTime.light();
     if (tutorial) {
         tutorial->render(worldView);
         return;
@@ -292,6 +310,7 @@ void WorldScene::renderMap(double fps) {
     int alerts=0;
     for (const auto& [site,path,alert]:regions) {
         const SDL_FPoint p{site.x*camera.zoom+camera.offsetX,site.y*camera.zoom+camera.offsetY};
+        if (alert!=2) worldView.light.village(p,camera.zoom);
         FigureAnimations::drawCell(renderer,pins.get(),0,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
         if (alert) {
             ++alerts;
@@ -332,6 +351,7 @@ void WorldScene::renderSolo(int w,int h,double fps) {
     if (worldModel.home) {
         const auto p=project(*worldModel.home);
         const int alert=regions[*last].alert;
+        if (alert!=2) worldView.light.village(p,camera.zoom);
         FigureAnimations::drawCell(renderer,pins.get(),alert==2?6:0,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
         if (alert==1) FigureAnimations::drawCell(renderer,pins.get(),5,7,12,12,{6,6},
             {p.x+14,p.y-10},2,SDL_FLIP_NONE);

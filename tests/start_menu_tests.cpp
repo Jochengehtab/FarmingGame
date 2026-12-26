@@ -545,11 +545,22 @@ void checkOldMap(Screen& screen,const std::filesystem::path& root) {
         auto village=std::make_unique<TileScene>(screen.renderer,sm,site);
     }
     const auto previous=sm.villagePath(first.regionId()),current=sm.villagePath(latest.regionId());
+    const auto contents=[&] {
+        std::ifstream in(current);
+        return std::string(std::istreambuf_iterator<char>(in),{});
+    };
+    auto late=contents();
+    const auto clock=late.find("DAY1 360\n");
+    require(clock!=std::string::npos,"New village starts at noon");
+    late.replace(clock,8,"DAY1 525");
+    std::ofstream(current)<<late;
     const auto before=fs::file_time_type::clock::now()-std::chrono::hours(2);
     fs::last_write_time(previous,before);
     fs::last_write_time(current,before+std::chrono::hours(1));
     const auto untouched=fs::last_write_time(previous), lastWrite=fs::last_write_time(current);
+    sm.settings.quality=GameSettings::Economy;
     sm.setScene(makeWorldScene(screen.renderer,sm));
+    sm.update(15);
     SDL_Event e{};
     e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
     e.button.button=SDL_BUTTON_LEFT;
@@ -569,9 +580,15 @@ void checkOldMap(Screen& screen,const std::filesystem::path& root) {
         SDL_Delay(1);
     }
     require(!sm.loading() && sm.returnToPreviousAfterEvent(),"An old singleplayer world can return to its map");
+    DayCycle dusk;
+    dusk.advance(180);
+    require(std::abs(sm.villageNight()-dusk.light().night)<.001f,
+            "The map inherits the most recent village time and advances even with still water");
     e={};
     sm.handleEvent(e);
+    sm.update(90);
     sm.setScene(nullptr);
+    require(contents().find("DAY1 630\n")!=std::string::npos,"Time spent on the map persists with the parked village");
     require(fs::last_write_time(previous)==untouched && fs::last_write_time(current)>lastWrite,
             "An old world reuses its last played village and preserves all other saves");
     int count=0;
