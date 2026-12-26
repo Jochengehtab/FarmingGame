@@ -6,24 +6,25 @@
 // pointers into the growing building, wall or tower vectors.
 class VillageBuilder {
 public:
-    enum Motion { Idle, Walking, Hammering };
-    enum Result { Busy, Completed, Obstructed, Unsafe };
+    enum Motion { Idle, Walking, Hammering, Chopping };
+    enum Result { Busy, Completed, Obstructed, Unsafe, Felled };
 
     VillageBuilder(int hutSlot, SDL_FPoint hut, bool redHelmet);
 
     bool moveTo(SDL_FPoint goal, TileModel& terrain);
+    bool fell(int tree, TileModel& terrain);
     bool assign(int slot, const VillageUpgrades& village, TileModel& terrain);
     Result update(float dt, const VillageUpgrades& village, SkeletonEncounter& battle,
                   TileModel& terrain, SDL_FPoint hero, std::span<const SkeletonEncounter::Defender> allies);
     void write(std::ostream& out) const;
     bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain,
-              bool legacy=false, bool hasGoal=true);
+              bool legacy=false, int version=3);
 
     SDL_FPoint home, position;
     bool red, left;
     Motion motion=Idle;
     float phase=0;
-    int target=-1;
+    int target=-1, treeId=-1;
 
 private:
     int hutSlot;

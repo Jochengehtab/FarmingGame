@@ -81,9 +81,23 @@ bool VillageBuilder::plan(TileModel& terrain, SDL_FPoint goal) {
 
 bool VillageBuilder::moveTo(SDL_FPoint goal,TileModel& terrain) {
     if (!plan(terrain,goal)) return false;
-    target=-1;
+    target=treeId=-1;
     start(Walking);
     return true;
+}
+
+bool VillageBuilder::fell(int id,TileModel& terrain) {
+    const auto tree=terrain.tree(id);
+    if (!tree) return false;
+    // The axe reaches the trunk from either side. Keep the two workers apart.
+    const float side=red?18.f:-18.f;
+    for (float dx:{side,-side}) {
+        const SDL_FPoint place{tree->foot.x+dx,tree->foot.y};
+        if (!SkeletonEncounter::clearPath(terrain,place,tree->foot) || !moveTo(place,terrain)) continue;
+        treeId=id;
+        return true;
+    }
+    return false;
 }
 
 bool VillageBuilder::assign(int slot,const VillageUpgrades& village,TileModel& terrain) {
@@ -96,6 +110,11 @@ bool VillageBuilder::assign(int slot,const VillageUpgrades& village,TileModel& t
 VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& village,SkeletonEncounter& battle,
         TileModel& terrain,SDL_FPoint hero,std::span<const SkeletonEncounter::Defender> allies) {
     const auto* site=village.defence(target);
+    if (treeId>=0 && terrain.felled(treeId)) {
+        treeId=-1;
+        route.clear();
+        start(Idle);
+    }
     if (!terrain.canOccupy(position)) {
         // A breached wall may rebuild under a walking or parked worker.
         // Leave the foundation on the nearest free side before replanning.
@@ -120,7 +139,7 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
     if (!route.empty()) {
         if (!SkeletonEncounter::clearPath(terrain,position,route.back()) &&
             !plan(terrain,site?stand(*site):route.front())) {
-            target=-1;
+            target=treeId=-1;
             route.clear();
             start(Idle);
             return Obstructed;
@@ -137,31 +156,39 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
         route.pop_back();
         if (!route.empty()) return Busy;
     }
-    if (!site) {
+    const auto tree=treeId>=0 ? terrain.tree(treeId) : std::nullopt;
+    if (!site && !tree) {
+        treeId=-1;
         if (gap(position,home)<.01f) left=red;
         start(Idle);
         phase=std::fmod(phase+dt/1.76f,1.f);
         return Busy;
     }
-    left=red;
-    start(Hammering);
+    left=tree ? position.x>tree->foot.x : red;
+    start(tree ? Chopping : Hammering);
     const int level=village.level({VillageUpgrades::Village,hutSlot});
     const float prior=phase;
     const float progress=phase+dt*(1+.1f*(level-1))/1.12f;
     phase=std::fmod(progress,1.f);
-    // Match the health tick to frame 5, when the head of the hammer hits.
+    // Both tools make contact on frame five.
     constexpr float contact=5.f/8;
-    if (std::floor(progress-contact)>std::floor(prior-contact) &&
-        !battle.repair(site->kind,village.defenceIndex(target),terrain,hero,allies)) return Unsafe;
+    if (std::floor(progress-contact)<=std::floor(prior-contact)) return Busy;
+    if (tree) {
+        if (terrain.chop(treeId)) {
+            treeId=-1;
+            start(Idle);
+            return Felled;
+        }
+    } else if (!battle.repair(site->kind,village.defenceIndex(target),terrain,hero,allies)) return Unsafe;
     return Busy;
 }
 
 void VillageBuilder::write(std::ostream& out) const {
     const auto goal=route.empty()?position:route.front();
-    out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<' '<<goal.x<<' '<<goal.y<<'\n';
+    out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<' '<<goal.x<<' '<<goal.y<<' '<<treeId<<'\n';
 }
 
-bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain,bool legacy,bool hasGoal) {
+bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain,bool legacy,int version) {
     SDL_FPoint p,goal=home;
     int slot;
     float time;
@@ -170,15 +197,20 @@ bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileMo
         return tile.x>=-.5f && tile.y>=-.5f && tile.x<TILE_SIZE-.5f && tile.y<TILE_SIZE-.5f;
     };
     if (!(in>>p.x>>p.y>>slot>>time) || !(time>=0 && time<=1) || !inWorld(p)) return false;
-    if (hasGoal && (!(in>>goal.x>>goal.y) || !inWorld(goal))) return false;
+    if (version>=2 && (!(in>>goal.x>>goal.y) || !inWorld(goal))) return false;
+    int savedTree=-1;
+    if (version>=3 && (!(in>>savedTree) || savedTree<-1 || savedTree>=TILE_SIZE*TILE_SIZE ||
+                       (savedTree>=0 && slot!=-1))) return false;
     if (legacy && slot>=StrategyCampaign::Depot && slot<village.count(VillageUpgrades::Village)) ++slot;
     if (slot!=-1 && !village.defence(slot)) return false;
     const auto* site=village.defence(slot);
     position=terrain.canOccupy(p) && !terrain.isWaterAt(p) ? p : home;
     route.clear();
-    target=-1;
+    target=treeId=-1;
     start(Idle);
-    if (site && site->health<site->maxHealth()) {
+    if (savedTree>=0) {
+        if (fell(savedTree,terrain) && gap(position,route.front())<.01f) start(Chopping);
+    } else if (site && site->health<site->maxHealth()) {
         if (assign(slot,village,terrain) && gap(position,stand(*site))<.01f) start(Hammering);
     } else {
         if (site) goal=home;

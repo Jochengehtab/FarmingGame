@@ -213,6 +213,31 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     return true;
 }
 
+// Trees are baked into the same cached patches as the other ground details.
+// Hit-test the original MCP texels, including the spaces between branches.
+std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
+    if (!trees) return {};
+    const auto tile=TileModel::worldToTile(projected.x,projected.y);
+    std::optional<TileModel::Tree> hit;
+    float depth=-1;
+    for (int y=std::max(0,int(tile.y)-1);y<=std::min(extent-1,int(tile.y)+5);++y)
+        for (int x=std::max(0,int(tile.x)-1);x<=std::min(extent-1,int(tile.x)+5);++x) {
+            const auto t=model.tree(y*TILE_SIZE+x);
+            if (!t) continue;
+            const auto p=t->foot;
+            const float bottom=p.y-model.getElevationAtWorld(p.x,p.y);
+            const int u=int(std::floor((projected.x-p.x+24)/2));
+            const int v=int(std::floor((projected.y-bottom+46)/2));
+            if (u<0 || v<0 || u>=24 || v>=24 || bottom<depth) continue;
+            Uint8 r,g,b,a;
+            if (SDL_ReadSurfacePixel(treePixels.get(),24*(t->art%6)+u,24*(t->art/6)+v,&r,&g,&b,&a) && a) {
+                hit=t;
+                depth=bottom;
+            }
+        }
+    return hit;
+}
+
 void TileRenderer::placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy) {
     const auto mask=model.stairsAt(x,y);
     for (int bit : {1,2}) {
@@ -246,7 +271,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     auto tr = screenToMap(float(screenWidth), 0);
     // Raised tiles with their flat base below the viewport can still be visible.
     // Include tree crowns rooted just below this patch.
-    const float lowerEdge = screenHeight + (TileModel::maxElevation + 32) * cameraZoom;
+    const float lowerEdge = screenHeight + (TileModel::maxElevation + 48) * cameraZoom;
     auto bl = screenToMap(0, lowerEdge);
     auto br = screenToMap(float(screenWidth), lowerEdge);
 
@@ -353,10 +378,21 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             }
             if (stairArt && !water && model.stairsAt(tx,ty))
                 placeStairs(patch,tx,ty,cameraZoom,cameraOffsetX,cameraOffsetY);
-            else if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
+            else if (const auto tree=model.tree(ty*TILE_SIZE+tx)) {
+                if (!trees) continue;
+                const auto p=tree->foot;
+                const float y=p.y-model.getElevationAtWorld(p.x,p.y);
+                const float size=std::round(48*cameraZoom);
+                const SDL_FRect dst{std::floor(p.x*cameraZoom+cameraOffsetX-size*.5f+.5f),
+                    std::floor((y-46)*cameraZoom+cameraOffsetY+.5f),size,size};
+                patch.decorations.push_back({trees,dst,{24.f*(tree->art%6),24.f*(tree->art/6),24,24}});
+            } else if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
                 placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }
+    std::stable_sort(patch.decorations.begin(),patch.decorations.end(),[](const auto& a,const auto& b) {
+        return a.bounds.y+a.bounds.h<b.bounds.y+b.bounds.h;
+    });
     // Keep front before side at bends, with one texture batch per material.
     for (std::size_t i = 0; i < cliffs.size(); ++i)
         if (cliffsArt[i])

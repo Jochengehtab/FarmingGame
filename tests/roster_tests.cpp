@@ -747,12 +747,13 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(std::filesystem::create_directory(folder),"Isolate builder movement tests from player saves");
     scenes.villageDirectory=folder;
     const auto file=folder/"village-0.sav";
-    {
+    const auto seed=[&]() {
         std::ofstream out(file);
         out<<"VILLAGE1 0 0\n600\n";
         VillageTrade{}.write(out);
         out<<"0 1\n";
-    }
+    };
+    seed();
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto click=[&](SDL_FRect box, bool touch=false){clickVillage(*scene,surface,box,touch);};
@@ -762,10 +763,13 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         SDL_RenderPresent(renderer);
         return commandMarkers(surface);
     };
-    click(hud.menu());
-    click(hud.build());
-    click(hud.option(3));
-    click({820,584,0,0});
+    const auto build=[&](int option,SDL_FRect site) {
+        click(hud.menu());
+        click(hud.build());
+        click(hud.option(option));
+        click(site);
+    };
+    build(3,{820,584,0,0});
     const auto mouse=[&](SDL_EventType type, Uint8 button, float x,float y) {
         SDL_Event e{};
         e.type=type;
@@ -829,6 +833,46 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     }) && std::any_of(attack.begin(),attack.end(),[](auto p){return p.x>690;}),
             "A mixed attack order sends the hero forward while the builder holds position");
     scene.reset();
+
+    // The poplar south-east of the hut blocks a watchtower until the workers clear it.
+    seed();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    build(3,{820,584,0,0});
+    markers(1);
+    const SDL_FRect site{872,668,0,0};
+    build(1,site);
+    markers(1);
+    SDL_Event esc{};
+    esc.type=SDL_EVENT_KEY_DOWN;
+    esc.key.scancode=SDL_SCANCODE_ESCAPE;
+    scene->handleEvent(esc);
+    click({792,577,0,0});
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    click({824,577,0,0});
+    SDL_SetModState(SDL_KMOD_NONE);
+    click({873,648,0,0},true);
+    markers(63);
+    const auto saved=[&](int sites,int hits) {
+        scene.reset();
+        std::ifstream in(file);
+        std::string tag;
+        int seedId,count,trees,id,progress;
+        require(in>>tag>>seedId>>count && count==sites,"Only cleared building sites can be purchased");
+        while (in>>tag && tag!="WOODLAND1") {}
+        require(in>>trees>>id>>progress && trees==1 && progress==hits,
+                "The two workers share one tree and resume the same cuts");
+    };
+    saved(1,2);
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    markers(31);
+    click({852,655,0,0});
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    click({891,655,0,0});
+    SDL_SetModState(SDL_KMOD_NONE);
+    click({912,556,0,0});
+    markers(67);
+    build(1,site);
+    saved(2,3);
     require(std::filesystem::remove(file) && std::filesystem::remove(folder),"Clean up the builder movement save");
 }
 

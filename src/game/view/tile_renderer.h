@@ -36,9 +36,12 @@ public:
             SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
         }
-        props = {TerrainArt::makeProp(renderer, TerrainArt::pine),
-                 TerrainArt::makeProp(renderer, TerrainArt::pine, true),
-                 TerrainArt::makeProp(renderer, TerrainArt::flowers),
+        treePixels.reset(IMG_Load(getAssetPath("assets/village_trees.png").c_str()));
+        if (treePixels) {
+            trees=SDL_CreateTextureFromSurface(renderer,treePixels.get());
+            if (trees) SDL_SetTextureScaleMode(trees,SDL_SCALEMODE_NEAREST);
+        }
+        props = {TerrainArt::makeProp(renderer, TerrainArt::flowers),
                  TerrainArt::makeProp(renderer, TerrainArt::stone)};
     }
 
@@ -50,6 +53,7 @@ public:
         if (foamTexture) SDL_DestroyTexture(foamTexture);
         if (landTexture) SDL_DestroyTexture(landTexture);
         if (stairArt) SDL_DestroyTexture(stairArt);
+        if (trees) SDL_DestroyTexture(trees);
         for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
         for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
     }
@@ -59,8 +63,11 @@ public:
 
     void reserveGround(SDL_FRect area) {
         clearings.push_back(area);
-        // Only nearby foliage can be hidden by a new building. Include the
-        // full tree height in case its crown crosses a patch boundary.
+        invalidateFoliage(area);
+    }
+
+    std::optional<TileModel::Tree> treeAt(SDL_FPoint projected);
+    void invalidateFoliage(SDL_FRect area) {
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
             if (entry.second.decorations.empty()) return false;
@@ -83,7 +90,9 @@ private:
     enum CliffMaterial { Rock, Frost, RockSide, FrostSide, CliffCount };
     SDL_Texture* stairArt=nullptr;
     std::array<SDL_Texture*,CliffCount> cliffsArt{};
-    std::array<TerrainArt::Prop,4> props{};
+    SDL_Texture* trees=nullptr;
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> treePixels{nullptr,SDL_DestroySurface};
+    std::array<TerrainArt::Prop,2> props{};
     std::vector<SDL_FRect> clearings;
     // Adjacent water tiles share both their projected corners and currents.
     // Only UVs and layer opacity change between animation ticks.
@@ -99,7 +108,7 @@ private:
     void addWater(WaterMesh& mesh, int tx, int ty, bool river, float zoom, float ox, float oy,
                   int index, int stride);
     void drawWater(const WaterMesh& mesh, float zoom);
-    struct Decoration { SDL_Texture* texture; SDL_FRect bounds; };
+    struct Decoration { SDL_Texture* texture; SDL_FRect bounds; SDL_FRect source{}; };
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
@@ -169,10 +178,8 @@ private:
         const bool forest = biome == Biome::FOREST || biome == Biome::SNOW;
         const bool grass = biome == Biome::GRASS || forest;
         const TerrainArt::Prop* prop = nullptr;
-        if ((forest && hash % 3 == 0) || (biome == Biome::GRASS && hash % 17 == 0))
-            prop = &props[biome == Biome::SNOW ? 1 : 0];
-        else if (grass && hash % 11 == 0) prop = &props[2];
-        else if (hash % 29 == 0) prop = &props[3];
+        if (grass && hash % 11 == 0) prop = &props[0];
+        else if (hash % 29 == 0) prop = &props[1];
         if (!prop || !prop->texture) return;
         const float dx = ((hash >> 8) % 5) * 0.09f - 0.18f;
         const float dy = ((hash >> 16) % 5) * 0.09f - 0.18f;
@@ -194,7 +201,8 @@ private:
     void placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy);
 
     void drawDecorations(const GroundPatch& patch) {
-        for (const auto& prop : patch.decorations) SDL_RenderTexture(renderer, prop.texture, nullptr, &prop.bounds);
+        for (const auto& prop : patch.decorations)
+            SDL_RenderTexture(renderer, prop.texture, prop.source.w ? &prop.source : nullptr, &prop.bounds);
         for (const auto& s:patch.stairs)
             SDL_RenderTextureRotated(renderer,stairArt,&s.src,&s.dst,0,nullptr,s.flip);
     }

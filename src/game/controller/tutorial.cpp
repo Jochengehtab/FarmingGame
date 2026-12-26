@@ -56,7 +56,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         {"Verluste ersetzen", "Oeffne die Kaserne im Dorfmenue oder mit "+key(GameSettings::Barracks)+".",
          key(GameSettings::Village)+" zeigt Leben und Ausbaustufen deiner Gebaeude."},
         {"Minen und Wachtuerme", "Mit "+key(GameSettings::Build)+" baust du Minen, Tuerme, Mauern und Bauhuetten.",
-         "Schicke Bauarbeiter auf den Boden oder zum Reparieren an ein Gebaeude."},
+         "Bauarbeiter faellen Baeume und reparieren beschaedigte Gebaeude."},
         {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
          "Oeffne mit "+key(GameSettings::Trade)+" den Handel und folge ihm auf seiner Route."},
         {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",

@@ -203,7 +203,8 @@ public:
         return samples;
     }
 
-    void clearGround(TileRenderer& ground) const {
+    void clearGround(TileRenderer& ground,TileModel& terrain) const {
+        for (auto p:route.points) terrain.reserveTrees(p,13,13);
         // Keep trees in the bends. Reserve only the narrow track corridor.
         for (std::size_t i=0;i<path.size();i+=40) {
             const auto p=path[i].point;

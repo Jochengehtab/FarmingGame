@@ -5,6 +5,10 @@
 #include <cmath>
 #include <cstdint>
 #include <deque>
+#include <iosfwd>
+#include <optional>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "engine/utils/PerlinNoise.hpp"
@@ -27,21 +31,19 @@ public:
         return (chunk.riverRows[y % TILE_CHUNK_SIZE] & (1u << (x % TILE_CHUNK_SIZE))) != 0;
     }
 
-    bool isForestChunk(const int x, const int y) {
-        // Only consider the "Top-Left" tile of a 4x4 block
-        if (x % 4 != 0 || y % 4 != 0) return false;
-
-        // Check if the center of this 4x4 block is a Forest biome
-        // (x+2, y+2 is the center tile of the chunk)
-        if (getBiome(x + 2, y + 2) != Biome::FOREST) return false;
-
-        // Deterministic Hash for this specific 4x4 block
-        std::uint32_t hash = x * 374761393 + y * 668265263;
-        hash = (hash ^ (hash >> 13)) * 1274126177;
-
-        // 10% Change that a forest spawns
-        return (hash % 100) < 10;
-    }
+    // A tile supplies a stable identity even when its tree is outside every cached view.
+    struct Tree {
+        int id, art;
+        SDL_FPoint foot;
+    };
+    static constexpr int treeHits=3;
+    std::optional<Tree> tree(int id);
+    std::optional<Tree> treeIn(SDL_FPoint center,float halfWidth,float halfHeight);
+    void reserveTrees(SDL_FPoint center,float halfWidth,float halfHeight);
+    bool felled(int id) const;
+    bool chop(int id);
+    void writeTrees(std::ostream& out) const;
+    bool readTrees(std::istream& in);
 
     bool isSolid(const int x, const int y) {
         const Biome b = getBiome(x, y);
@@ -213,6 +215,8 @@ public:
 private:
     static constexpr SDL_FPoint footSamples[]{{0,0},{5,0},{-5,0},{0,3},{0,-3}};
     Selection selection{};
+    std::unordered_set<int> clearings;
+    std::unordered_map<int,int> cuts;
     struct StructureFootprint { SDL_FPoint foot; float halfWidth; };
     std::vector<StructureFootprint> structures;
     struct VillageSite { int x,y,level; };
