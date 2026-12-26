@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <set>
+#include <sstream>
 #include <vector>
 #include "engine/view/character_animation.h"
 #include "game/controller/tile_scene.h"
@@ -388,16 +389,63 @@ static void preview(SDL_Renderer* renderer, const char* path) {
     SDL_DestroySurface(image);
 }
 
+static void checkDayCycle(SDL_Renderer* renderer, SDL_Surface* surface) {
+    DayCycle cycle;
+    const auto noon=cycle.light();
+    require(cycle.hour()==12 && noon.night==0 && noon.strength==1,"New villages start in daylight");
+    cycle.advance(-1);
+    cycle.advance(std::numeric_limits<double>::infinity());
+    cycle.advance(DayCycle::period*2.5);
+    require(cycle.hour()==0 && cycle.light().strength<.4f && cycle.light().night==1,
+            "The cycle wraps to a much weaker moon even after large steps");
+    VillageLight light(renderer);
+    light.sky=cycle.light();
+    SDL_SetRenderDrawColor(renderer,180,180,180,255);
+    SDL_RenderClear(renderer);
+    light.lamp({100,100},1,Campaign::Mine);
+    light.finish();
+    SDL_FlushRenderer(renderer);
+    const auto sample=[&](int x,int y) {
+        SDL_Color color;
+        require(SDL_ReadSurfacePixel(surface,x,y,&color.r,&color.g,&color.b,&color.a),"Read night light");
+        return color;
+    };
+    const auto ground=sample(20,20),window=sample(84,84);
+    require(ground.r<ground.g && ground.g<ground.b && ground.b<180 && ground.r>50,
+            "Night stays blue and readable");
+    require(window.r>ground.r+100 && window.r-ground.r>window.b-ground.b+40,
+            "The mine lantern adds warm light to the blue ground");
+
+    cycle.advance(DayCycle::period*7/24);
+    const auto morning=cycle.light();
+    cycle.advance(DayCycle::period*10/24);
+    const auto evening=cycle.light();
+    require(morning.cast.x>1 && evening.cast.x<-1 && morning.cast.y>noon.cast.y &&
+            morning.warmth>.5f && evening.warmth>.5f,"Low sun lengthens and reverses the cast");
+    cycle.advance(.125);
+    std::stringstream save;
+    cycle.write(save);
+    DayCycle restored;
+    require(restored.read(save) && restored.hour()==cycle.hour(),"Save fractional time exactly");
+    for (auto invalid:{"DAY1 -1","DAY1 720","DAY1 x","DAY2 90"}) {
+        std::istringstream input(invalid);
+        require(!restored.read(input) && restored.hour()==cycle.hour(),"Reject invalid clock records");
+    }
+    std::istringstream old(" WOODLAND1 0");
+    DayCycle legacy;
+    require(legacy.read(old) && legacy.hour()==12 && old.peek()=='W',"Leave legacy forest data intact");
+}
+
 static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     StrategySprites::Atlas atlas(renderer);
     TileModel terrain({},+[](int,int){return Biome::GRASS;});
     const auto foot=TileModel::tileToWorld(64,64);
     const float groundY=foot.y-terrain.getElevationAtWorld(foot.x,foot.y);
-    const auto shadow=[&](Campaign::Kind kind,bool enemy,int zoom,int x,int y) {
+    const auto shadow=[&](Campaign::Kind kind,bool enemy,int zoom,int x,int y,Daylight sky={}) {
         const Camera camera{static_cast<float>(zoom),x-foot.x*zoom,y-groundY*zoom};
         SDL_SetRenderDrawColor(renderer,180,200,220,255);
         SDL_RenderClear(renderer);
-        atlas.drawBuildingShadow(renderer,terrain,camera,kind,enemy,foot);
+        atlas.drawBuildingShadow(renderer,terrain,camera,kind,enemy,foot,1,sky);
         SDL_FlushRenderer(renderer);
         std::set<std::pair<int,int>> mask;
         for (int dy=0;dy<50*zoom;++dy) for (int dx=-64*zoom;dx<64*zoom;++dx) {
@@ -419,6 +467,17 @@ static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
             require(enlarged.size()>3*mask.size() && enlarged.size()<5*mask.size(),"Shadow scales with the building");
         }
     }
+    DayCycle clock;
+    clock.advance(DayCycle::period*5/24);
+    const auto evening=shadow(Campaign::Hall,false,1,160,100,clock.light());
+    clock.advance(DayCycle::period*14/24);
+    const auto morning=shadow(Campaign::Hall,false,1,160,100,clock.light());
+    const auto offset=[](const auto& pixels) {
+        int sum=0;
+        for (auto [y,x]:pixels) sum+=x;
+        return sum;
+    };
+    require(offset(evening)<-1000 && offset(morning)>1000,"The hall casts onto opposite sides of its base");
     const auto mine=shadow(Campaign::Mine,false,1,160,100);
     const auto tower=shadow(Campaign::Tower,false,1,160,100);
     require(tower.rbegin()->first>mine.rbegin()->first && tower.rbegin()->second>0,
@@ -1354,6 +1413,7 @@ int main(int argc, char** argv) {
     checkReplacements();
     checkArtwork(renderer);
     checkLevelArtwork(renderer);
+    checkDayCycle(renderer,surface);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkMineEntrance(renderer,surface);

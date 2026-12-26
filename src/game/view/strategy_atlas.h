@@ -5,7 +5,9 @@
 #include <memory>
 #include <optional>
 #include <future>
+#include <vector>
 #include "game/model/village_roster.h"
+#include "game/model/day_cycle.h"
 #include "engine/view/sprite_sequence.h"
 #include "engine/view/figure_animations.h"
 
@@ -45,10 +47,13 @@ public:
     void drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale,
                   SDL_Color tint={255,255,255,255}) const;
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
-                            StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1) const;
+                            StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1,
+                            Daylight sky={}) const;
 
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
 
+    void deferHealth() { deferBars=true; }
+    void flushHealth(SDL_Renderer* renderer);
     void drawHealth(SDL_Renderer* renderer, SDL_FPoint bottom, float zoom, int health, int capacity,
                     HealthTone tone) const;
 
@@ -71,6 +76,9 @@ private:
     SDL_Texture* scoutAttack = nullptr;
     double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
+    struct Bar { SDL_FPoint bottom; float zoom; int health,capacity; HealthTone tone; };
+    mutable std::vector<Bar> bars;
+    bool deferBars=false;
     SDL_Texture* walls = nullptr;
     struct BuildingFrames {
         struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };

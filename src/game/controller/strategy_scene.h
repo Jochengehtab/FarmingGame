@@ -25,6 +25,7 @@ private:
     SDL_Renderer* renderer;
     StrategyCampaign game;
     TileModel terrain{Selection{}, StrategyCampaign::terrain};
+    DayCycle dayCycle;
     TileRenderer ground;
     StrategySprites::Atlas spriteAtlas;
     CharacterAnimation heroAnimation;

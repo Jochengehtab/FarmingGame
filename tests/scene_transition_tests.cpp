@@ -203,6 +203,7 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     SDL_Event event{};
     scenes.handleEvent(event);
     const auto ongoing=read(save);
+    require(ongoing.find("DAY1 455\n")!=std::string::npos,"Persist the region clock after 95 seconds");
     require(ongoing.find("DEFENCE1 1 ")!=std::string::npos,"Persist the first attack");
     scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
     scenes.returnToPreviousAfterEvent();

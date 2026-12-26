@@ -93,6 +93,8 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
         GroundPatch direct;
         renderGround(direct, zoom, ox, oy, width, height);
+        visibleTrees=std::move(direct.canopy);
+        drawTrees(zoom,ox,oy);
     }
 }
 
@@ -127,7 +129,8 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         oy = std::round(oy);
     }
     const float step = span * zoom;
-    constexpr int margin = 8;
+    // A trunk just outside the viewport can still cast a shadow into it.
+    const int margin=raster<.25f ? 8 : int(std::ceil(88*zoom));
     const int left = static_cast<int>(std::floor((-ox-margin)/step));
     const int top = static_cast<int>(std::floor((-oy-margin)/step));
     const auto tick = std::floor(waterTime * 10.0);
@@ -163,6 +166,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // The patch nearest the edge may contain a raised or overhanging tile.
     struct Visible { SDL_Texture* texture; SDL_FRect dst; };
     std::vector<Visible> visible;
+    visibleTrees.clear();
     for (int y = top; y*step+oy < height+margin; ++y) {
         const float dy = std::abs((y+0.5f)*span - half + TILE_HEIGHT*0.5f);
         for (int x = left; x*step+ox < width+margin; ++x) {
@@ -183,6 +187,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
                 return false;
             }
             if (progress) { ++ready; continue; }
+            visibleTrees.insert(visibleTrees.end(),patch.canopy.begin(),patch.canopy.end());
             // Round shared edges, never widths, so fractional zoom leaves no seams.
             const float sx = std::round(x*step+ox), sy = std::round(y*step+oy);
             visible.push_back({patch.texture.get(), {sx,sy,std::round((x+1)*step+ox)-sx,std::round((y+1)*step+oy)-sy}});
@@ -200,6 +205,8 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         else SDL_RenderTexture(renderer, patch.texture, nullptr, &patch.dst);
     }
 
+    drawTrees(zoom,ox,oy);
+
     // Bound the texture cache to 48 MiB or one viewport on larger displays.
     constexpr std::size_t bytes = 48u * 1024 * 1024;
     const std::size_t budget = bytes / (size * size * 4);
@@ -213,7 +220,37 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     return true;
 }
 
-// Trees are baked into the same cached patches as the other ground details.
+void TileRenderer::drawTrees(float zoom,float ox,float oy) {
+    if (visibleTrees.empty()) return;
+    std::sort(visibleTrees.begin(),visibleTrees.end(),[](auto a,auto b) {
+        return a.foot.y==b.foot.y ? a.foot.x<b.foot.x : a.foot.y<b.foot.y;
+    });
+    const auto anchor=[&](TreeStamp tree) {
+        return SDL_FPoint{std::floor(tree.foot.x*zoom+ox+.5f),std::floor(tree.foot.y*zoom+oy+.5f)};
+    };
+    SDL_Vertex quad[4];
+    if (light.sky.strength>.02f) {
+        for (auto tree:visibleTrees) {
+            const SDL_FRect uv{(tree.art%6)/6.f,(tree.art/6)*.5f,1/6.f,.5f};
+            VillageLight::projection(quad,uv,anchor(tree),48*zoom,46*zoom,light.sky,.36f);
+            // Pixel edges must move by the same amount on both sides of the viewport.
+            for (auto& vertex:quad) {
+                vertex.position.x=std::floor(vertex.position.x+.5f);
+                vertex.position.y=std::floor(vertex.position.y+.5f);
+            }
+            queueQuad(trees,quad);
+        }
+        flushGeometry();
+    }
+    const float size=std::round(48*zoom);
+    for (auto tree:visibleTrees) {
+        const auto p=anchor(tree);
+        const SDL_FRect src{24.f*(tree.art%6),24.f*(tree.art/6),24,24};
+        const SDL_FRect dst{std::floor(p.x-size/2+.5f),p.y-std::round(46*zoom),size,size};
+        SDL_RenderTexture(renderer,trees,&src,&dst);
+    }
+}
+
 // Hit-test the original MCP texels, including the spaces between branches.
 std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     if (!trees) return {};
@@ -382,6 +419,14 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 if (!trees) continue;
                 const auto p=tree->foot;
                 const float y=p.y-model.getElevationAtWorld(p.x,p.y);
+                // Only the patch containing the root owns a dynamic tree.
+                // At the furthest overview the whole tree is just a few pixels.
+                if (cameraZoom>=.25f) {
+                    const float u=p.x*cameraZoom+cameraOffsetX,v=y*cameraZoom+cameraOffsetY;
+                    if (!patch.texture || (u>=0 && u<screenWidth && v>=0 && v<screenHeight))
+                        patch.canopy.push_back({{p.x,y},tree->art});
+                    continue;
+                }
                 const float size=std::round(48*cameraZoom);
                 const SDL_FRect dst{std::floor(p.x*cameraZoom+cameraOffsetX-size*.5f+.5f),
                     std::floor((y-46)*cameraZoom+cameraOffsetY+.5f),size,size};
