@@ -118,6 +118,24 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
 
 void checkBaseLayout() {
     {
+        using C=StrategyCampaign;
+        const IsoBases::Placement workshop{C::Workshop,{192,0},false};
+        const IsoBases::Placement tower{C::Tower,{256,-64},false};
+        requireLayout(!workshop.overlaps(tower.kind,tower.foot) && !tower.overlaps(workshop.kind,workshop.foot),
+                      "A tower fits one tile across and two rows behind the barracks");
+        requireLayout(workshop.overlaps(C::Tower,{224,-16}) && workshop.overlaps(C::Mine,workshop.foot),
+                      "Both corners and centres of occupied foundations stay blocked");
+        requireLayout(!tower.overlaps(C::Mine,{320,-64}) && tower.overlaps(C::Hall,{320,-64}),
+                      "Side clearance depends on the width of both foundations");
+        TradeRoad east;
+        east.stall={320,-96};
+        for (int x=192;x<=320;x+=8) east.path.points.push_back({float(x),-80});
+        requireLayout(!east.blocks(tower),"A market and its passing merchant leave the tower plot free");
+        requireLayout(east.blocks({C::Tower,{224,-80},false}) && east.blocks({C::Tower,east.stall,false}),
+                      "The stall and the centre of its road stay protected");
+        requireLayout(east.path.crosses(tower),"A rail line still reserves space for the cart");
+    }
+    {
         // A narrow strip fits all founding structures. A larger connected
         // area lies beyond the channel, so only new villages move there.
         const auto shore=+[](int x,int y) {
@@ -168,6 +186,13 @@ void checkBaseLayout() {
             return SDL_FPoint{};
         };
         const auto occupied=home(original,StrategyCampaign::Workshop);
+        const std::array<IsoBases::Placement,1> nearby{{
+            {StrategyCampaign::Tower,{occupied.x+64,occupied.y-64},false}
+        }};
+        requireLayout(restored.place(land,start,nearby),"Reload a new tower just beside the barracks");
+        const auto unchanged=home(restored,StrategyCampaign::Workshop);
+        requireLayout(unchanged.x==occupied.x && unchanged.y==occupied.y,
+                      "Tighter spacing must not move the barracks on reload");
         const std::array<IsoBases::Placement,1> saved{{{StrategyCampaign::Tower,occupied,false}}};
         requireLayout(restored.place(land,start,saved),"Allow for existing construction on the new barracks plot");
         for (auto kind : {StrategyCampaign::Hall,StrategyCampaign::Mine,StrategyCampaign::Depot}) {

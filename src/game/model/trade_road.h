@@ -19,9 +19,16 @@ struct TradeRoad {
         return {std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)};
     }
 
+    std::optional<SDL_FPoint> obstruction(const IsoBases::Placement& building) const {
+        if (path.points.empty()) return {};
+        if (building.overlaps(StrategyCampaign::Mine,stall)) return stall;
+        for (auto p : path.points)
+            if (building.blocksTrader(p)) return p;
+        return {};
+    }
+
     bool blocks(const IsoBases::Placement& building) const {
-        return !path.points.empty() && (path.crosses(building) ||
-            (std::abs(building.foot.x-stall.x)<72 && std::abs(building.foot.y-stall.y)<60));
+        return obstruction(building).has_value();
     }
 
     static std::array<TradeRoad,3> plan(TileModel& terrain, IsoBases village, SDL_FPoint hall,

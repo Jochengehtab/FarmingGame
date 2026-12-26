@@ -20,7 +20,17 @@ struct IsoBases {
 
         bool overlaps(StrategyCampaign::Kind other,SDL_FPoint position) const {
             const bool wall=kind==StrategyCampaign::Wall || other==StrategyCampaign::Wall;
-            return std::abs(foot.x-position.x)<(wall?60:80) && std::abs(foot.y-position.y)<(wall?44:74);
+            // Use ground contact, independent of roof height and zoom. Leave
+            // a walking gap and keep buildings out of the next row of doors.
+            const Placement neighbour{other,position,false};
+            return std::abs(foot.x-position.x)<buildingHalfWidth()+neighbour.buildingHalfWidth()+8 &&
+                   std::abs(foot.y-position.y)<2*TileModel::structureHalfHeight+(wall?8:16);
+        }
+
+        bool blocksTrader(SDL_FPoint p) const {
+            // Merchants walk 16 units in front of each entrance. Allow the
+            // same clearance behind a new building as when laying the road.
+            return std::abs(foot.x-p.x)<buildingHalfWidth()+12 && std::abs(foot.y-p.y)<16;
         }
 
         float buildingHalfWidth() const {
@@ -186,7 +196,16 @@ struct IsoBases {
                         return std::abs(point.x-post.x)<72 && post.y-point.y>-90 && post.y-point.y<52;
                     })) continue;
                     if (std::any_of(reserved.begin(),reserved.end(),[&](const Placement& site) {
-                        return (site.base!=base && gap(foot,site.foot)<170) || site.overlaps(StrategyCampaign::Workshop,foot);
+                        if (site.base!=base && gap(foot,site.foot)<170) return true;
+                        // Before depots existed a saved expansion could occupy the
+                        // barracks plot. Preserve the old relocation distance around
+                        // that obstruction, not around new neighbours of the barracks.
+                        if (site.overlaps(StrategyCampaign::Workshop,preferred)) {
+                            const bool wall=site.kind==StrategyCampaign::Wall;
+                            return std::abs(site.foot.x-foot.x)<(wall?60:80) &&
+                                   std::abs(site.foot.y-foot.y)<(wall?44:74);
+                        }
+                        return site.overlaps(StrategyCampaign::Workshop,foot);
                     })) continue;
                     if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
                     barracks[base]=foot;

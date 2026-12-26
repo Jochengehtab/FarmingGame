@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <queue>
 #include <span>
 #include <vector>
@@ -21,11 +22,15 @@ struct MineRoute {
     int turnout=-1;
     std::size_t parentLine=0;
 
+    std::optional<SDL_FPoint> crossing(const IsoBases::Placement& site) const {
+        for (auto p : points)
+            if (std::abs(site.foot.x-p.x)<site.buildingHalfWidth()+14 &&
+                std::abs(site.foot.y-p.y)<TileModel::structureHalfHeight+14) return p;
+        return {};
+    }
+
     bool crosses(const IsoBases::Placement& site) const {
-        return std::any_of(points.begin(),points.end(),[&](SDL_FPoint p) {
-            return std::abs(site.foot.x-p.x)<site.buildingHalfWidth()+14 &&
-                   std::abs(site.foot.y-p.y)<TileModel::structureHalfHeight+14;
-        });
+        return crossing(site).has_value();
     }
 
     // All building feet are snapped to tile centers. Search a finer grid so
@@ -46,10 +51,14 @@ struct MineRoute {
         const auto clear=[&](SDL_FPoint p) {
             if (!terrain.fitsSurfaceRect(p,11,11) || !terrain.canOccupy(p)) return false;
             for (const auto& building : village.buildings) {
+                if (!doorSpurs) {
+                    if (building.blocksTrader(p)) return false;
+                    continue;
+                }
                 const auto f=building.foot;
                 if (std::abs(f.x-p.x)>=building.buildingHalfWidth()+12) continue;
                 // Keep the moving cart in front of the sprite or well behind it.
-                const float rear=!doorSpurs ? 16.f : building.kind==StrategyCampaign::Tower ? 92.f : 74.f;
+                const float rear=building.kind==StrategyCampaign::Tower ? 92.f : 74.f;
                 if (p.y-f.y<16 && p.y-f.y>-rear) return false;
             }
             // The new mine has no foundation in the collision map yet.
