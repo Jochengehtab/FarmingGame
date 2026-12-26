@@ -690,6 +690,36 @@ int main() {
         }), "Separate lakes animate on different ticks");
 
         checkOuterOcean(view, renderer, surface);
+        DayCycle sun;
+        sun.advance(20*30); // 08:00
+        view.light.sky=sun.light();
+        const auto morning=snapshot();
+        sun.advance(8*30); // 16:00
+        view.light.sky=sun.light();
+        const auto afternoon=snapshot();
+        sun.advance(8*30);
+        view.light.sky=sun.light();
+        const auto midnight=snapshot();
+        const auto green=[](const uint32_t& p) { return reinterpret_cast<const Uint8*>(&p)[1]; };
+        int brighter[2]{},darker[2]{};
+        int landDay=0,landNight=0,waterDay=0,waterNight=0;
+        for (int y=0;y<540;y+=2) for (int x=0;x<960;x+=2) {
+            const int i=y*960+x;
+            if (world.getWaterKindAt(x*2,y*2)==Kind::None) {
+                const int delta=green(morning[i])-green(afternoon[i]);
+                brighter[y/270]+=delta>12;
+                darker[y/270]+=delta<-12;
+                landDay+=green(second[i]);
+                landNight+=green(midnight[i]);
+            } else {
+                waterDay+=green(second[i]);
+                waterNight+=green(midnight[i]);
+            }
+        }
+        for (int half:{0,1})
+            check(brighter[half]>100 && darker[half]>100,"Morning and afternoon light reach both halves of the map");
+        check(landNight<landDay*.8 && waterNight<waterDay*.8,"Land and water share the village night");
+        check(snapshot()==midnight,"The light is stable while simulation time is paused");
         check(world.getPixels() == terrain && !world.isDirty(), "Water animation never changes terrain colors or selection seeds");
         world.selectTile(river.x, river.y);
         const auto selection = world.getSelection();

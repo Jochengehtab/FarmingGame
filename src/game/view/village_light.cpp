@@ -184,9 +184,8 @@ void VillageLight::headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPo
     glow({40,top+36,24,24},origin,22,22,1);
 }
 
-void VillageLight::finish() {
-    // Relight the completed world, including water, the distant peaks and
-    // combat effects. UI elements and the tactical map have their own colours.
+// Use the same ambient light for terrain and water on both sides of the map transition.
+void VillageLight::grade(SDL_Renderer* renderer,const Daylight& sky) {
     const float warm=sky.warmth, night=sky.night;
     if (warm>0 || night>0) {
         SDL_BlendMode blend;
@@ -205,6 +204,11 @@ void VillageLight::finish() {
         SDL_SetRenderDrawColor(renderer,color.r,color.g,color.b,color.a);
         SDL_SetRenderDrawBlendMode(renderer,blend);
     }
+}
+
+void VillageLight::finish() {
+    grade(renderer,sky);
+    const float night=sky.night;
     if (lights.empty()) return;
     SDL_SetTextureBlendMode(texture.get(),SDL_BLENDMODE_ADD);
     const auto glow=[&](const Glow& lamp,SDL_FRect src,float scale,float power) {

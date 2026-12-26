@@ -47,6 +47,7 @@ void WorldModel::projectVillage(const Selection& site) {
     // offshore water outside the diamond and draw thin rivers at map resolution.
     const auto sea=packColor(DEEP_WATER.r,DEEP_WATER.g,DEEP_WATER.b,255);
     pixels.assign(MAP_WIDTH*MAP_HEIGHT,sea);
+    relief.assign(MAP_WIDTH*MAP_HEIGHT/4,0);
     waterKinds.assign(gridWidth*gridHeight,WaterKind::Sea);
     lakeIds.assign(gridWidth*gridHeight,-1);
     downstream.assign(gridWidth*gridHeight,-1);
@@ -62,7 +63,12 @@ void WorldModel::projectVillage(const Selection& site) {
             const int level=TileModel::isWaterBiome(biome) ? 0 : source.terrace(tx,ty);
             pixels[idx(x,y)]=colors[static_cast<int>(biome)][level];
             const int cell=y/PIXEL_SIZE*gridWidth+x/PIXEL_SIZE;
-            if (!TileModel::isWaterBiome(biome)) waterKinds[cell]=WaterKind::None;
+            if (!TileModel::isWaterBiome(biome)) {
+                waterKinds[cell]=WaterKind::None;
+                // Average each 2x2 patch, preserving terraces and forest canopies.
+                // The four samples together give height in quarter pixels.
+                relief[y/2*(MAP_WIDTH/2)+x/2]+=Uint8(2+4*level+(biome==Biome::FOREST?3:0));
+            }
         }
     };
     const auto quadrant=[&](int x,int y) {

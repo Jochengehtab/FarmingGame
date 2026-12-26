@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "game/view/water_surface.h"
+#include "game/view/world_light.h"
 #include "game/view/visible_texture.h"
 
 #include "game/model/world_model.h"
@@ -16,8 +17,9 @@
 
 class WorldRenderer {
 public:
+    WorldLight light;
     WorldRenderer(SDL_Renderer* renderer, WorldModel& worldModel)
-        : renderer(renderer),
+        : light(renderer,worldModel), renderer(renderer),
           worldModel(worldModel)
     {
         texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
@@ -63,10 +65,11 @@ public:
         if (waterTexture && (offX > 0 || offY > 0 || offX + dst.w < width || offY + dst.h < height))
             renderOcean(zoom, dst, screen);
 
-        if (!SDL_HasRectIntersectionFloat(&screen, &dst)) return;
-        drawVisible(renderer, texture, dst, screen);
-        if (waterTexture) drawVisible(renderer, waterTexture, dst, screen);
-
+        if (SDL_HasRectIntersectionFloat(&screen, &dst)) {
+            drawVisible(renderer, texture, dst, screen);
+            if (waterTexture) drawVisible(renderer, waterTexture, dst, screen);
+        }
+        light.render(dst,screen);
         renderSelection(zoom, offX, offY);
     }
 

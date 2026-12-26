@@ -25,6 +25,10 @@ public:
         pixels.resize(MAP_WIDTH * MAP_HEIGHT);
         generatePixelArtTerrain(heights);
         generateWaterways(heights);
+        relief.resize(heights.size());
+        for (size_t i=0;i<heights.size();++i)
+            if (heights[i]>=seaLevel)
+                relief[i]=Uint8(std::min(255.,4+(heights[i]-seaLevel)*440));
     }
 
     // Continuous tile coordinates, with the same north corner as the isometric view.
@@ -32,6 +36,9 @@ public:
     static std::optional<SDL_FPoint> tileAt(SDL_FPoint point);
     std::optional<SDL_FPoint> home;
     bool singleMap=false;
+    // Heights in quarter map pixels. Lighting must never change selection colors or seeds.
+    int reliefStep() const { return singleMap ? 2 : PIXEL_SIZE; }
+    const auto& getRelief() const { return relief; }
 
     ~WorldModel() {
         delete player;
@@ -127,6 +134,7 @@ private:
     Player* player = nullptr;
     Selection selection;
     std::vector<uint32_t> pixels;
+    std::vector<Uint8> relief;
     bool dirty = true;
     std::uint32_t worldSeed;
     siv::PerlinNoise perlin;
