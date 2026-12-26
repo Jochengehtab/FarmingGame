@@ -207,6 +207,9 @@ void TileScene::handleEvent(SDL_Event& event) {
             break;
         case SDL_EVENT_MOUSE_WHEEL: {
             mouse.calculateZoom(event);
+            pointer={event.wheel.mouse_x,event.wheel.mouse_y};
+            // A click can follow the wheel event before the next render.
+            if (hovered) hovered=buildingAt(pointer,winW,winH,true);
             break;
         }
         case SDL_EVENT_FINGER_DOWN:
