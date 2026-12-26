@@ -141,6 +141,7 @@ add_library(FarmingGameScenes STATIC
         src/game/view/upgrade_menu.cpp
         src/game/view/strategy_atlas.cpp
         src/game/view/tile_renderer.cpp
+        src/game/view/sunrise.cpp
         src/game/view/mountain_range.cpp
         src/game/view/water_surface.cpp
 )
@@ -210,7 +211,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/morgenhain.png"
-        "${ASSETS_DIR}/mill.png"
+        "${ASSETS_DIR}/sunrise.png"
+        "${ASSETS_DIR}/village_levels.png"
         "${ASSETS_DIR}/village_actions.png"
         "${ASSETS_DIR}/village_builder_hut.png"
         "${ASSETS_DIR}/village_builders.png"

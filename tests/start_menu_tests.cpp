@@ -63,8 +63,28 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto draw=[&] { menu.render(60); return screen.sample(); };
     require(!menu.handlesEscape(),"Home lets the application handle quit");
     const auto home=draw();
+    const auto sample=[&](int x,int y) {
+        SDL_Color c{};
+        require(SDL_ReadSurfacePixel(screen.image,x,y,&c.r,&c.g,&c.b,&c.a),"Read a title screen pixel");
+        return c;
+    };
+    const auto sun=sample(197,117), sky=sample(197,12);
+    require(sun.r>235 && sun.g>220 && sky.b>sky.r && sky.r+100<sun.r,
+            "The lit sky and sun are visible outside the title");
+    const auto water=[&] {
+        unsigned hash=0;
+        for (int y=330;y<530;y+=3) for (int x=177;x<280;x+=4) hash=hash*31+sample(x,y).r;
+        return hash;
+    };
+    const auto still=water();
+    require(home==draw() && still==water(),"Drawing again without a time step keeps the river steady");
     menu.update(.8);
-    require(home!=draw(),"Windmill animates on the home screen");
+    require(home!=draw() && water()!=still,"The valley and river animate on the home screen");
+    sm.settings.quality=GameSettings::Balanced;
+    const auto balanced=draw();
+    menu.update(.2);
+    require(balanced!=draw(),"Balanced graphics keeps the river moving");
+    sm.settings.quality=GameSettings::High;
     click(menu,480,418,true);
     require(menu.handlesEscape() && draw()!=home,"Touch opens settings");
     key(menu,SDL_SCANCODE_RIGHT);

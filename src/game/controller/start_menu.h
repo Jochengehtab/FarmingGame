@@ -1,6 +1,7 @@
 #pragma once
 #include "scene_manager.h"
 #include "lan_session.h"
+#include "game/view/sunrise.h"
 #include <vector>
 
 class StartMenu final : public Scene {
@@ -26,9 +27,10 @@ private:
     std::unique_ptr<SceneManager> game;
     std::unique_ptr<LanSession> lan;
     using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
-    Texture art,logo,landscape,blur;
+    Texture art,logo;
+    Sunrise landscape;
     Page page=Home;
-    int focus=0, binding=-1, lastFrame=-1;
+    int focus=0, binding=-1;
     double clock=0;
     std::string status, address;
     void change(Page next);

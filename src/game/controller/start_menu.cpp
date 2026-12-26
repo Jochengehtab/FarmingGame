@@ -23,11 +23,7 @@ static_assert(std::size(commands)==GameSettings::ShortcutCount);
 StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm)
     : renderer(r),owner(sm),art(FigureAnimations::load(r,"assets/menu.png"),SDL_DestroyTexture),
       logo(FigureAnimations::load(r,"assets/morgenhain.png"),SDL_DestroyTexture),
-      landscape(FigureAnimations::load(r,"assets/mill.png"),SDL_DestroyTexture),
-      blur(SDL_CreateTexture(r,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_TARGET,100,56),SDL_DestroyTexture) {
-    if (blur) SDL_SetTextureScaleMode(blur.get(),SDL_SCALEMODE_LINEAR);
-    if (landscape) SDL_SetTextureScaleMode(landscape.get(),SDL_SCALEMODE_LINEAR);
-}
+      landscape(r) {}
 
 StartMenu::~StartMenu() {
     if (page==Direct) {
@@ -275,22 +271,10 @@ void StartMenu::update(double dt) {
 void StartMenu::backdrop(int w,int h) {
     SDL_SetRenderDrawColor(renderer,12,23,39,255);
     SDL_RenderClear(renderer);
-    if (!landscape) return;
-    const int frame=owner.settings.quality==GameSettings::Economy?0:int(clock/.14)%24;
-    const SDL_FRect image{float(frame%4*480),float(frame/4*270),480,270};
-    if (blur && frame!=lastFrame) {
-        SDL_Texture* prior=SDL_GetRenderTarget(renderer);
-        if (SDL_SetRenderTarget(renderer,blur.get())) {
-            SDL_RenderTexture(renderer,landscape.get(),&image,nullptr);
-            SDL_SetRenderTarget(renderer,prior);
-            lastFrame=frame;
-        }
-    }
-    const float k=std::max(w/480.f,h/270.f);
-    const SDL_FRect bounds{(w-480*k)*.5f,(h-270*k)*.5f,480*k,270*k};
-    SDL_RenderTexture(renderer,lastFrame<0 ? landscape.get() : blur.get(),lastFrame<0?&image:nullptr,&bounds);
+    landscape.render(renderer,w,h,clock,owner.settings.quality);
+    if (page==Home) return;
     const SDL_FRect shade{34,74,2,2};
-    SDL_SetTextureAlphaMod(art.get(),page==Home?89:161);
+    SDL_SetTextureAlphaMod(art.get(),161);
     SDL_RenderTexture(renderer,art.get(),&shade,nullptr);
     SDL_SetTextureAlphaMod(art.get(),255);
 }
