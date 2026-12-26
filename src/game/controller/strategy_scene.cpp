@@ -333,7 +333,7 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     const auto bounds=mainHero ? CharacterAnimation::heroBounds(p,s)
                                : spriteAtlas.spriteBounds(e.kind,e.enemy,p,2*s);
     const float shadow=building ? bounds.w*0.86f : (e.kind==Campaign::DarkMarshal ? 34 : 20)*s;
-    if (selected || (!building && !swimming)) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,selected?gold:ink);
+    if (selected) rect(p.x-shadow/2,p.y-2*s,shadow,5*s,gold);
     const auto attackPoint=[&]() {
         const auto* enemy=game.find(e.spriteTargetId);
         auto target=enemy?project(enemy->x,enemy->y):project(e.spriteTarget.x,e.spriteTarget.y);
@@ -344,7 +344,7 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
     };
     if (mainHero) {
         heroAnimation.render(renderer,std::round(p.x-32*s),std::round(p.y-58*s),2*s,
-                             tickRemainder,heroSpeed*tickRemainder);
+                             tickRemainder,heroSpeed*tickRemainder,1,false);
         if (e.spriteAttack>tickRemainder) {
             const auto [target,height]=attackPoint();
             heroAnimation.renderImpact(renderer,p,target,height/s,s,tickRemainder);
@@ -456,9 +456,8 @@ void StrategyScene::render(double) {
                                               TileModel::tileToWorld(e->x,e->y),1,ground.light.sky);
                 ground.light.lamp(foot,camera.zoom,e->kind);
             } else if (!Campaign::swimming(*e)) {
-                const bool flying=Campaign::flying(e->kind);
-                ground.light.shadow(foot,camera.zoom,flying?VillageLight::Wings:VillageLight::Person,
-                                    flying?20.f:38.f,flying?36.f:22.f,flying?30.f:0.f);
+                const auto figure=e->id==Campaign::heroId ? VillageLight::Flower : VillageLight::figureFor(e->kind,e->enemy);
+                ground.light.figureShadow(foot,camera.zoom,figure,e->spriteHeading.x<0);
             }
         }
         spriteAtlas.deferHealth();

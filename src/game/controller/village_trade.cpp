@@ -69,7 +69,7 @@ void TileScene::drawTrade(int index, bool stall) {
     const bool left=!stall && ((ahead.x<past.x)!=m.returning());
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
     const SDL_Color tint=trade.unlocked(index)?SDL_Color{255,255,255,255}:SDL_Color{161,164,188,255};
-    CharacterAnimation::renderGroundShadow(renderer,foot,scale);
+    if (stall) CharacterAnimation::renderGroundShadow(renderer,foot,scale);
     if (stall) campArt.drawPost(renderer,index,trade.postLevel(index),foot,scale,tint);
     else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,50,50,{25,47},foot,camera.zoom,flip,tint);
     if (!stall && m.away()) {

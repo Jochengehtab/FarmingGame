@@ -248,6 +248,6 @@ float Player::getElevation() const {
 void Player::render(SDL_Renderer* renderer, const float zoom, const float offsetX, const float offsetY, int level) const {
     waterParticles.render(renderer, zoom, offsetX, offsetY, false);
     const auto visual = getVisualPosition();
-    animation.render(renderer, visual.x * zoom + offsetX, visual.y * zoom + offsetY, 2.0f * zoom,0,0,level);
+    animation.render(renderer, visual.x * zoom + offsetX, visual.y * zoom + offsetY, 2.0f * zoom,0,0,level,false);
     waterParticles.render(renderer, zoom, offsetX, offsetY, true);
 }

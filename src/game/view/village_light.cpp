@@ -2,9 +2,10 @@
 #include "engine/view/figure_animations.h"
 
 VillageLight::VillageLight(SDL_Renderer* r)
-    : renderer(r),texture(FigureAnimations::load(r,"assets/village_light.png"),SDL_DestroyTexture) {}
+    : renderer(r),texture(FigureAnimations::load(r,"assets/village_light.png"),SDL_DestroyTexture),
+      figures(FigureAnimations::load(r,"assets/figure_shadows.png"),SDL_DestroyTexture) {}
 
-void VillageLight::projection(SDL_Vertex (&quad)[4],SDL_FRect uv,SDL_FPoint foot,float width,
+void VillageLight::projection(SDL_Vertex* quad,SDL_FRect uv,SDL_FPoint foot,float width,
                               float height,const Daylight& sky,float opacity,float lift) {
     for (int i=0;i<4;++i) {
         const float u=i==1 || i==2 ? 1.f:0.f;
@@ -16,11 +17,74 @@ void VillageLight::projection(SDL_Vertex (&quad)[4],SDL_FRect uv,SDL_FPoint foot
     }
 }
 
-void VillageLight::shadow(SDL_FPoint foot,float zoom,Shape shape,float height,float width,float lift) const {
+VillageLight::Figure VillageLight::figureFor(StrategyCampaign::Kind kind,bool enemy) {
+    using C=StrategyCampaign;
+    switch (kind) {
+        case C::Worker: return enemy ? Picker : Worker;
+        case C::Blade: return Blade;
+        case C::Shield: return Shield;
+        case C::Spark: return Spark;
+        case C::Bee: return Bee;
+        case C::Dragonfly: return Dragonfly;
+        case C::DarkMarshal: return Marshal;
+        case C::Guard: return Guard;
+        case C::Archer: return Archer;
+        default: return Scout;
+    }
+}
+
+void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool left,float lift) const {
+    if (!figures || zoom<=0) return;
+    // Width, height and distance of the lower edge above the ground.
+    struct Size { float width,height,clearance=0; };
+    static constexpr Size sizes[]{
+        {37,41},{34,37},{38,37},{36,36},{36,38},{43,29,16},{48,26,20},{51,54},
+        {37,41},{37,37},{36,36},{59,57},{32,34},{33,34},{33,37}
+    };
+    static_assert(std::size(sizes)==Scout+1);
+    const auto [width,height,clearance]=sizes[figure];
+    const float h=std::max(0.f,lift+clearance);
+    const bool flying=clearance>0;
+    const auto ground=SDL_FPoint{std::floor(foot.x+.5f),std::floor(foot.y+.5f)};
+    const float contactWidth=std::max(4.f,std::round(width*zoom*(flying?.78f:.94f)));
+    const float contactHeight=std::max(2.f,std::round(contactWidth*.34f));
+    // Keep a soft contact shadow even when the sun is on the horizon. For
+    // airborne units it travels with the middle of the projected silhouette.
+    const float airborne=flying ? 1.f : std::min(h/height,1.f);
+    const float offset=(h+height*.5f*airborne)*zoom;
+    const SDL_FPoint center{ground.x+offset*sky.cast.x,ground.y+offset*sky.cast.y};
+    const float strength=flying ? .57f : 1.15f-.65f*airborne;
+    SDL_Vertex quads[16];
+    const auto ring=[&](int index,float y,float w,float dh,float alpha) {
+        const float u=(70-w*.5f)/80, v=y/80;
+        const float x0=std::floor(center.x-contactWidth*w/40+.5f);
+        const float y0=std::floor(center.y-contactHeight*dh/16+.5f);
+        const float dx=std::max(2.f,std::round(contactWidth*w/20));
+        const float dy=std::max(1.f,std::round(contactHeight*dh/8));
+        for (int i=0;i<4;++i) {
+            const float a=i==1 || i==2 ? 1.f : 0.f,b=i>=2 ? 1.f : 0.f;
+            quads[index*4+i]={{x0+a*dx,y0+b*dy},{.12f,.18f,.23f,alpha*strength},{u+a*w/80,v+b*dh/80}};
+        }
+    };
+    ring(0,60,20,8,.12f);
+    ring(1,69,16,6,.15f);
+    ring(2,76,10,4,.18f);
+    int count=3;
+    // At overview scale a small oval reads more clearly than a one-pixel pose.
+    if (zoom>=.24f && sky.strength>.02f) {
+        const SDL_FRect uv{(figure%4)*.25f,(figure/4)*.25f,.25f,.25f};
+        projection(quads+12,uv,ground,width*zoom,height*zoom,sky,flying?.39f:.41f,h*zoom);
+        if (left) for (int i=12;i<16;++i) quads[i].tex_coord.x=2*uv.x+uv.w-quads[i].tex_coord.x;
+        ++count;
+    }
+    constexpr int indices[]{0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11,12,13,14,12,14,15};
+    SDL_RenderGeometry(renderer,figures.get(),quads,count*4,indices,count*6);
+}
+
+void VillageLight::cartShadow(SDL_FPoint foot,float zoom,float height,float width) const {
     if (!texture || sky.strength<.02f || zoom<.25f) return;
     SDL_Vertex quad[4];
-    projection(quad,{(3+int(shape))/6.f,.75f,1/6.f,.25f},foot,width*zoom,height*zoom,
-               sky,shape==Wings?.21f:.28f,lift*zoom);
+    projection(quad,{5/6.f,.75f,1/6.f,.25f},foot,width*zoom,height*zoom,sky,.28f);
     constexpr int indices[]{0,1,2,0,2,3};
     SDL_RenderGeometry(renderer,texture.get(),quad,4,indices,6);
 }
