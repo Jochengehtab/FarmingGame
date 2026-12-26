@@ -34,7 +34,8 @@ std::unique_ptr<TileScene> RegionLoad::update(SceneManager& scenes,double dt) {
         stage=Layout;
     } else if (stage==Layout) {
         village->populateVillage();
-        if (scenes.chronicle==SceneManager::Following && village->storyFrame && !village->tale &&
+        if (scenes.singleMap()) village->focusMap(target);
+        else if (scenes.chronicle==SceneManager::Following && village->storyFrame && !village->tale &&
             !village->finished()) {
             int w,h;
             SDL_GetRenderOutputSize(renderer,&w,&h);
@@ -123,7 +124,8 @@ void RegionLoad::render(double fps) {
         text.drawText(std::round(cx-text.measureTextWidth(value)*.5f),std::round(cy+y*scale),value,false);
     };
     label(std::max(1,int(scale)),17,i18n::tr("GEBIET WIRD GELADEN"),{255,226,154,alpha});
-    label(std::max(1,int(scale*.7f)),44,std::to_string(site.x/PIXEL_SIZE)+" / "+
-          std::to_string(site.y/PIXEL_SIZE),{161,191,211,alpha});
+    const auto location=target.value_or(SDL_FPoint{float(site.x/PIXEL_SIZE),float(site.y/PIXEL_SIZE)});
+    label(std::max(1,int(scale*.7f)),44,std::to_string(std::lround(location.x))+" / "+
+          std::to_string(std::lround(location.y)),{161,191,211,alpha});
     SDL_SetRenderDrawBlendMode(renderer,blend);
 }

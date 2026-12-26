@@ -44,14 +44,15 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
     std::string cameraKeys;
     for (auto code:settings.camera) cameraKeys+=GameSettings::keyName(code);
     lessons=std::to_array<Lesson>({
-        {i18n::tr("Deine Weltkarte"), i18n::tr("Klicke auf die Karte, um ein Gebiet zu betreten."),
+        {i18n::tr("Deine Karte"), world.singleMap ? i18n::tr("Tippe auf einen Ort, um ihn in deiner Welt anzusehen.") : i18n::tr("Klicke auf die Karte, um ein Gebiet zu betreten."),
          i18n::tr("Diese Tour zeigt ein Beispieldorf. Dein Spielstand bleibt unberuehrt.")},
         {i18n::tr("Drei Doerfer"), i18n::tr("Gruen zeigt deine Leute, Rot die Gegner und Gold anrueckende Angreifer."),
          i18n::tr("Klicke in der Uebersicht auf HEIMAT, um ins Dorf zu zoomen.")},
         {i18n::tr("Dein Rathaus"), i18n::format("Bewege die Kamera mit {0} und zoome mit dem Mausrad.",{cameraKeys}),
          i18n::tr("Die gruene Fahne bringt dich jederzeit zurueck zum Rathaus.")},
         {i18n::tr("Das Dorfmenue"), i18n::tr("Hier findest du Kaserne, Bau, Dorf und Handel."),
-         i18n::format("UEBERSICHT oder {0} zeigt alle drei Doerfer. WELTKARTE bringt dich zurueck.",{key(GameSettings::Map)})},
+         world.singleMap ? i18n::format("UEBERSICHT zeigt alle Doerfer. Mit {0} oeffnest du die Karte.",{key(GameSettings::Map)}) :
+         i18n::format("UEBERSICHT oder {0} zeigt alle drei Doerfer. KARTE bringt dich zurueck.",{key(GameSettings::Map)})},
         {i18n::tr("Der Blumenheld"), i18n::tr("Mit den Pfeiltasten laeufst du, mit der Leertaste springst du."),
          i18n::tr("Im Wasser schwimmst du. Nutze Treppen, um Hoehen zu wechseln.")},
         {i18n::tr("Truppen befehligen"), i18n::tr("Klicke auf eine Figur. Ist sie verdeckt, klicke auf das Auge."),
@@ -86,8 +87,8 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          i18n::tr("NEU BEGINNEN sichert den alten Stand und startet nur dieses Gebiet neu.")},
         {i18n::tr("Der vierte Schlag"), i18n::tr("Im Dorfmenue schaltest du die Geschichte ein und aus."),
          i18n::tr("Folge dem Herz zum Rathaus. Antworte beim vierten Schlag mit Leertaste oder Tippen.")},
-        {i18n::tr("Du bist bereit"), i18n::tr("FERTIG bringt dich zurueck. Waehle auf der Weltkarte ein Gebiet."),
-         i18n::tr("Mit DORFMENUE und WELTKARTE verlaesst du das Dorf wieder.")}
+        {i18n::tr("Du bist bereit"), i18n::tr("FERTIG bringt dich zurueck. Waehle einen Ort auf der Karte."),
+         i18n::tr("Mit DORFMENUE und KARTE kommst du zur Karte zurueck.")}
     });
     prepareWorksite();
     village.loadStoryArt();

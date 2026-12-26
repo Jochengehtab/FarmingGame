@@ -108,6 +108,8 @@ private:
             for (int gx = 0; gx < waterWidth; ++gx) {
                 const int x = gx * PIXEL_SIZE, y = gy * PIXEL_SIZE;
                 auto& cell = waterCells[gy * waterWidth + gx];
+                // A 4x4 animated water stamp would cover narrow channels and banks.
+                if (worldModel.singleMap && WorldModel::tileAt({x+2.f,y+2.f})) continue;
                 cell.kind = worldModel.getWaterKindAt(static_cast<float>(x), static_cast<float>(y));
                 if (cell.kind == Kind::None) continue;
                 if (cell.kind == Kind::Lake) {
@@ -277,7 +279,7 @@ private:
             if (!ocean) return;
             SDL_SetTextureScaleMode(ocean, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(ocean, SDL_BLENDMODE_NONE);
-            prepareShore();
+            if (!worldModel.singleMap) prepareShore();
         }
         if (oceanFrame != waterFrame) refreshOcean();
 

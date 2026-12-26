@@ -32,7 +32,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
     tileRenderer.setQuality(sm.settings.quality);
     mapUI.addButton(i18n::tr("HEIMAT"), [this] { leaveOverview(); focusVillage(0); });
     endingUI.addButton(i18n::tr("NEU BEGINNEN"), [this] { restartRegion(); });
-    endingUI.addButton(i18n::tr("WELT"), [this] { returnToWorld(); });
+    endingUI.addButton(i18n::tr("KARTE"), [this] { returnToWorld(); });
     player = std::make_unique<Player>(renderer, &tileModel);
     if (!prepared) populateVillage();
 }
@@ -172,6 +172,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
         const auto action=sceneManager.settings.shortcut(event.key.scancode);
         if (action==GameSettings::Map) {
+            if (sceneManager.singleMap()) return returnToWorld();
             if (overview) return leaveOverview();
             if (region.active) return showOverview();
         } else if (action!=GameSettings::ShortcutCount) {
@@ -302,6 +303,29 @@ void TileScene::handleEvent(SDL_Event& event) {
 SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
     foot.y -= tileModel.getElevationAtWorld(foot.x,foot.y);
     return foot;
+}
+
+void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
+    if (finished()) return;
+    if (overview) leaveOverview();
+    panel.close();
+    panel.following=-1;
+    hovered.reset();
+    proposal.reset();
+    dragStart.reset();
+    panStart.reset();
+    draggingSelection=false;
+    freeCam=true;
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    if (!tile && !bases.buildings.empty()) {
+        focusVillage(0);
+    } else if (tile) {
+        const auto p=projectFoot(TileModel::tileToWorld(tile->x,tile->y));
+        camera.offsetX=w*.5f-p.x*camera.zoom;
+        camera.offsetY=h*.5f-p.y*camera.zoom;
+    }
+    MapViewport{w,h}.limitVillage(camera,tileModel);
 }
 
 void TileScene::focusVillage(int base) {

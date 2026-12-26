@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "morgenhain-kartenrelief-26",
+  "width": 5,
+  "height": 8,
+  "palette": {
+    "A": "122c53",
+    "B": "17355e",
+    "C": "204266",
+    "D": "26567b",
+    "E": "29668e",
+    "F": "327db1",
+    "G": "388cbb",
+    "H": "48a2c6",
+    "I": "67bacc",
+    "J": "8ad1ce",
+    "K": "c8ab6d",
+    "L": "d6b978",
+    "M": "e8c783",
+    "N": "f6da94",
+    "O": "ffe9ad",
+    "P": "488653",
+    "Q": "548f4f",
+    "R": "659d51",
+    "S": "7dad55",
+    "T": "93bd5d",
+    "U": "1b5948",
+    "V": "20674c",
+    "W": "277451",
+    "X": "348258",
+    "Y": "459159",
+    "Z": "996749",
+    "a": "aa744e",
+    "b": "b78557",
+    "c": "c99561",
+    "d": "deac70",
+    "e": "5b5864",
+    "f": "6e6672",
+    "g": "897d81",
+    "h": "a79592",
+    "i": "c2afa5",
+    "j": "a0b9cc",
+    "k": "b6cadd",
+    "l": "cbdbe8",
+    "m": "e3edf3",
+    "n": "fff9e0"
+  },
+  "layers": [
+    {
+      "name": "levels",
+      "ops": [
+        "grid 0 0 ABCDE/FGHIJ/KLMNO/PQRST/UVWXY/Zabcd/efghi/jklmn"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

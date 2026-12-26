@@ -131,6 +131,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/model/solo_world.cpp
+        src/game/model/world_map.cpp
         src/game/controller/world_scene.cpp
         src/game/controller/region_load.cpp
         src/game/controller/lan_session.cpp
@@ -237,6 +238,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/world_icons.png"
+        "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/morgenhain_crest.png"

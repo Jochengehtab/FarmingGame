@@ -33,6 +33,7 @@ public:
     unsigned guestPan=0; // Physical keys stay local. The second player sends four direction flags.
     unsigned worldSeed=storySeed;
     std::string worldName;
+    bool singleMap() const { return !worldName.empty(); }
     bool menuEnabled=false, menuRequested=false;
 
     void setScene(std::unique_ptr<Scene> newScene) {
@@ -67,6 +68,7 @@ public:
         if (replacement) activeScene=std::move(replacement);
         else if (returnPending) {
             returnPending = false;
+            previousScene->onReturn(std::move(activeScene));
             activeScene = std::move(previousScene);
         }
     }

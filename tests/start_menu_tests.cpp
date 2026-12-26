@@ -388,8 +388,19 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         }
         require(!menu.loading(),"The first complete tactical frame is ready");
     };
+    click(menu,209,127);
+    require(!menu.loading(),"The ocean outside the playable diamond is not a second world");
     click(menu,410,270);
     finishVisit();
+    const auto west=draw();
+    key(menu,keys[GameSettings::Map]);
+    draw();
+    click(menu,620,285,true);
+    require(!menu.loading() && draw()!=west,"A tap on the same map moves the live camera to the east");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    draw();
+    click(menu,410,270);
+    require(!menu.loading() && draw()==west,"A return click reopens the exact ground without a simulation step");
     key(menu,keys[GameSettings::Barracks]);
     draw();
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -410,7 +421,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     const auto original=contents(*savedVillages.begin());
     const auto pin=std::stoull(savedVillages.begin()->stem().string().substr(8));
-    const auto selected=WorldModel(created.front().seed).selectionAt(int(pin>>16&65535),int(pin&65535));
+    const Selection selected{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},created.front().seed};
     require(selected.regionId()==pin &&
             original.starts_with("VILLAGE7 "+std::to_string(TileModel(selected).terrainSeed())+" "),
             "The normal map and its isometric save both use the entered seed");
@@ -445,8 +456,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(twin.size()==2 && twin.front().seed==created.front().seed && twin.front().id!=created.front().id,
             "Pasting a seed creates a separate world");
     draw();
-    click(menu,410,270);
+    click(menu,607,251,true);
     finishVisit();
+    require(draw()!=west,"A different first click on the same seed opens a different location");
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -488,6 +500,33 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         key(menu,SDL_SCANCODE_ESCAPE);
     }
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
+}
+
+void checkProjection() {
+    for (const SDL_FPoint tile : {SDL_FPoint{0,0},{0,TILE_SIZE-1.f},{TILE_SIZE-1.f,0},
+                                  {TILE_SIZE-1.f,TILE_SIZE-1.f},{731.25f,71.625f}}) {
+        const auto point=WorldModel::mapPoint(tile);
+        const auto result=WorldModel::tileAt(point);
+        require(result && std::hypot(result->x-tile.x,result->y-tile.y)<.001f,
+                "The four outer tile centers and fractional positions survive a map round trip");
+    }
+    const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},315};
+    WorldModel map(site.worldSeed,site);
+    TileModel terrain(site);
+    std::array<std::set<std::uint32_t>,8> colors;
+    int samples=0;
+    for (int y=0;y<MAP_HEIGHT;y+=13) for (int x=0;x<MAP_WIDTH;x+=17) {
+        const auto tile=WorldModel::tileAt({x+.5f,y+.5f});
+        if (!tile) continue;
+        const auto biome=terrain.getBiome(int(tile->x+.5f),int(tile->y+.5f));
+        const auto color=map.getPixels()[idx(x,y)];
+        for (int i=0;i<8;++i) if (i!=int(biome))
+            require(!colors[i].contains(color),"Two different playable biomes never share a map color");
+        colors[int(biome)].insert(color);
+        require(colors[int(biome)].size()<=5,"One color per terrace for the same biome");
+        ++samples;
+    }
+    require(samples>4000 && map.home,"The whole terrain and a real home marker are available");
 }
 
 void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
@@ -1026,6 +1065,7 @@ int main() {
         checkMenuVisitors();
         checkMenu(screen,dir);
         checkWorldPages(screen,dir);
+        checkProjection();
         checkReadingFont(screen);
         checkStory(screen,dir);
         checkLan();

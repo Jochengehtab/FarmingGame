@@ -25,7 +25,7 @@ std::unique_ptr<Scene> makeWorldScene(SDL_Renderer* renderer, SceneManager& scen
 WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     : renderer(r),
       sceneManager(sm),
-      worldModel(sm.worldSeed),
+      worldModel(sm.worldSeed,findRegions()),
       worldView(renderer, worldModel),
       dummyEvent(),
       mouse(camera),
@@ -36,6 +36,22 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     const MapViewport view{w,h};
     camera.zoom=view.worldMinimum();
     view.limitWorld(camera);
+    if (sm.singleMap()) marker.reset(FigureAnimations::load(r,"assets/map_focus.png"));
+    ui.addButton(i18n::tr("ZUM DORF"), [this] {
+        if (sceneManager.singleMap()) visitSolo({});
+        else if (last) visit(*last);
+        else openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
+    });
+    ui.addButton(i18n::tr("TUTORIAL"), [this] {
+        tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera,sceneManager.settings);
+    });
+    if (sm.menuEnabled) ui.addButton(i18n::tr("MENUE"),[this] { sceneManager.menuRequested=true; });
+}
+
+WorldScene::~WorldScene() = default;
+
+std::optional<Selection> WorldScene::findRegions() {
+    const auto& sm=sceneManager;
     // Only active saves are destinations. Archives and interrupted writes stay off the map.
     auto latest=std::filesystem::file_time_type::min();
     const auto scan=[&](const std::filesystem::path& directory) {
@@ -62,19 +78,62 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
         scan(sm.villageDirectory);
         if (sm.chronicle!=SceneManager::Disabled) scan(sm.villageDirectory/"story");
     }
-    ui.addButton(i18n::tr("ZUM DORF"), [this] {
-        if (last) visit(*last);
-        else openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
-    });
-    ui.addButton(i18n::tr("TUTORIAL"), [this] {
-        tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera,sceneManager.settings);
-    });
-    if (sm.menuEnabled) ui.addButton(i18n::tr("MENUE"),[this] { sceneManager.menuRequested=true; });
+    if (!sm.singleMap()) return {};
+
+    // Use the last played village in old multi-region worlds, without moving
+    // or rewriting the other saves. New worlds have a fixed storage key.
+    if (!last) {
+        const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},sm.worldSeed};
+        regions.push_back({site,sm.villagePath(site.regionId())});
+        last=regions.size()-1;
+    }
+    return regions[*last].site;
 }
 
-WorldScene::~WorldScene() = default;
+void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
+    focus=tile;
+    cursor.reset();
+    if (parked) {
+        parked->focusMap(tile);
+        sceneManager.enterScene(std::move(parked));
+        return;
+    }
+    visit(*last);
+    journey->target=tile;
+}
+
+void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
+    if (!sceneManager.singleMap()) return;
+    auto* village=dynamic_cast<TileScene*>(scene.get());
+    if (!village) return;
+    // Keep unit orders, active routes, and the live simulation when the map
+    // is open. The next click only moves the camera.
+    scene.release();
+    parked.reset(village);
+    parked->saveVillage();
+    parked->cameraPan={};
+    if (!parked->bases.buildings.empty()) {
+        const auto hall=parked->houses[0];
+        worldModel.home=TileModel::worldToTile(hall.x,hall.y);
+    }
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    const auto& c=parked->overview ? parked->villageCamera : parked->camera;
+    const auto foot=parked->tileModel.groundAtProjection({(w*.5f-c.offsetX)/c.zoom,(h*.5f-c.offsetY)/c.zoom});
+    focus=TileModel::worldToTile(foot.x,foot.y);
+    returning=true;
+}
 
 void WorldScene::openRegion(Point point) {
+    if (sceneManager.singleMap()) {
+        const SDL_FPoint p{point.x+.5f,point.y+.5f};
+        if (worldModel.home) {
+            const auto home=WorldModel::mapPoint(*worldModel.home);
+            if (std::hypot(p.x-home.x,p.y-home.y)*camera.zoom<12) return visitSolo({});
+        }
+        if (auto tile=WorldModel::tileAt(p)) visitSolo(tile);
+        return;
+    }
     float nearest=14.f;
     std::optional<std::size_t> match;
     for (std::size_t i=0;i<regions.size();++i) {
@@ -113,6 +172,12 @@ void WorldScene::handleEvent(SDL_Event& event) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
+    if (sceneManager.singleMap()) {
+        if (event.type==SDL_EVENT_MOUSE_MOTION) cursor=SDL_FPoint{event.motion.x,event.motion.y};
+        if (event.type==SDL_EVENT_WINDOW_MOUSE_LEAVE || event.type==SDL_EVENT_FINGER_DOWN) cursor.reset();
+        if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && parked &&
+            sceneManager.settings.shortcut(event.key.scancode)==GameSettings::Map) return visitSolo(focus);
+    }
     if (ui.handleEvent(event, winW, winH)) {
         return;
     }
@@ -165,7 +230,7 @@ void WorldScene::update(double dt) {
         if (auto village=journey->update(sceneManager,dt)) {
             last=journey->index;
             const auto& site=regions[*last].site;
-            worldModel.selectTile(site.x,site.y);
+            if (!sceneManager.singleMap()) worldModel.selectTile(site.x,site.y);
             returning=true;
             journey.reset();
             sceneManager.enterScene(std::move(village));
@@ -217,6 +282,7 @@ void WorldScene::renderMap(double fps) {
         current.alert=readAlert(current.path);
         returning=false;
     }
+    if (sceneManager.singleMap()) return renderSolo(w,h,fps);
     int alerts=0;
     for (const auto& [site,path,alert]:regions) {
         const SDL_FPoint p{site.x*camera.zoom+camera.offsetX,site.y*camera.zoom+camera.offsetY};
@@ -232,13 +298,49 @@ void WorldScene::renderMap(double fps) {
         label.fitLabel(value,w-40,18,2);
         label.drawText(20,y,value,true,{22,28,47,238},7);
     };
-    const auto title=sceneManager.worldName.empty() ? std::string(i18n::tr("WELTKARTE   /   ")) :
-        sceneManager.worldName+"   /   ";
+    const auto title=std::string(i18n::tr("KARTE"))+"   /   ";
     row(20,title+std::to_string(regions.size())+(regions.size()==1?i18n::tr(" GEBIET"):i18n::tr(" GEBIETE")),{255,226,154,255});
     row(50,regions.empty() ? i18n::tr("FELD WAEHLEN UND LAGE ANSEHEN") :
         i18n::tr("HAUS BESUCHEN ODER NEUES FELD WAEHLEN"),{238,246,221,255});
     if (sceneManager.chronicle==SceneManager::Following)
         row(80,i18n::tr("DER VIERTE SCHLAG   /   BETRITT DEIN DORF"),{119,228,190,255});
     if (alerts) row(h-30,i18n::tr("PFEIL  ANGRIFF     !  RATHAUS GEFALLEN"),{255,204,101,255});
+    ui.render(fps,std::max(550,w-115));
+}
+
+void WorldScene::renderSolo(int w,int h,double fps) {
+    const auto project=[&](SDL_FPoint tile) {
+        const auto p=WorldModel::mapPoint(tile);
+        return SDL_FPoint{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+    };
+    const SDL_FPoint corners[]{project({-.5f,-.5f}),project({TILE_SIZE-.5f,-.5f}),
+        project({TILE_SIZE-.5f,TILE_SIZE-.5f}),project({-.5f,TILE_SIZE-.5f}),project({-.5f,-.5f})};
+    SDL_SetRenderDrawColor(renderer,255,215,132,255);
+    SDL_RenderLines(renderer,corners,5);
+    const auto pin=[&](SDL_FPoint p) {
+        const float side=w>=700?34.f:17.f;
+        const SDL_FRect dst{std::round(p.x-side*.5f),std::round(p.y-side*.5f),side,side};
+        SDL_RenderTexture(renderer,marker.get(),nullptr,&dst);
+    };
+    if (focus) pin(project(*focus));
+    if (worldModel.home) {
+        const auto p=project(*worldModel.home);
+        const int alert=regions[*last].alert;
+        FigureAnimations::drawCell(renderer,pins.get(),alert==2?6:0,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
+        if (alert==1) FigureAnimations::drawCell(renderer,pins.get(),5,7,12,12,{6,6},
+            {p.x+14,p.y-10},2,SDL_FLIP_NONE);
+    }
+    const auto label=[&](float y,const std::string& value,SDL_Color color) {
+        Text text(2,color,1,renderer);
+        text.fitLabel(value,w-40,18,2);
+        text.drawText(20,y,value,true,{22,28,47,238},7);
+    };
+    label(20,i18n::tr("KARTE")+std::string("   /   ")+sceneManager.worldName,{255,226,154,255});
+    label(50,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),{238,246,221,255});
+    if (cursor && !mouse.isDragging()) {
+        const auto tile=WorldModel::tileAt({(cursor->x-camera.offsetX)/camera.zoom,(cursor->y-camera.offsetY)/camera.zoom});
+        if (tile) label(h-31,std::to_string(std::lround(tile->x))+" / "+
+                        std::to_string(std::lround(tile->y)),{154,226,218,255});
+    }
     ui.render(fps,std::max(550,w-115));
 }

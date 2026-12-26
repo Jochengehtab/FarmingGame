@@ -54,6 +54,8 @@ public:
 private:
     friend class Tutorial;
     friend class RegionLoad;
+    friend class WorldScene;
+    void focusMap(std::optional<SDL_FPoint> tile);
     void fitOverview(int w,int h);
     void updateVillage(double dt);
     void populateVillage();
