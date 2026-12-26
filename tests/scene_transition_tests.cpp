@@ -348,6 +348,28 @@ static void checkFilmLighting(SDL_Renderer* renderer) {
     require(changed>600,"The camera samples the selected region's terrain");
     require(structure>25,"The shot contains the actual watchtower level");
     require(darkness>0 && darkness<brightness*.8,"The same scene uses moonlight at midnight");
+
+    // In the escape close-up the hero has bright highlights beside a dark
+    // outline. A three-pixel blur spreads that contrast over multiple pixels.
+    VillageFilm escape{meadow,hall,DayCycle{}.light(),1,1,1,false,{}};
+    Sunrise closeup(renderer,escape);
+    closeup.render(renderer,640,480,5.8,GameSettings::High);
+    const SDL_Rect region{135,135,200,215};
+    auto* frame=SDL_RenderReadPixels(renderer,&region);
+    require(frame,"Read the escape close-up");
+    int sharpEdges=0;
+    for (int y=0;y<frame->h;++y) {
+        int previous=0;
+        for (int x=0;x<frame->w;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(frame,x,y,&r,&g,&b,&a),"Read a close-up pixel");
+            const int light=r+g+b;
+            if (x && std::abs(previous-light)>400) ++sharpEdges;
+            previous=light;
+        }
+    }
+    SDL_DestroySurface(frame);
+    require(sharpEdges>10,"Cutscenes preserve the hero's sharp pixel edges when zoomed in");
 }
 
 static void checkRegionalRestart(SDL_Renderer* renderer) {

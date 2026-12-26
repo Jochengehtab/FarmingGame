@@ -534,8 +534,8 @@ void soften(std::vector<Light>& input,int radius,std::vector<Light>& tmp,int w=w
     pass(w,h,1,w);
     pass(h,w,w,1);
 }
-// Preserve the pristine valley behind the moving sprites. Two extra rows
-// and columns on each side supply both diffusion passes without a seam.
+// Preserve the pristine valley behind the moving sprites. Menu patches
+// have two extra rows and columns for the two diffusion passes.
 struct Patch {
     SDL_Rect box;
     std::vector<Light> base,work,tmp;
@@ -546,7 +546,6 @@ struct Patch {
         const SDL_Rect screen{0,0,width,height};
         SDL_GetRectIntersection(&area,&screen,&box);
         base.resize(box.w*box.h);
-        tmp.resize(base.size());
         depth.resize(base.size());
         for (int y=0;y<box.h;++y) for (int x=0;x<box.w;++x) {
             const int i=y*box.w+x, j=(box.y+y)*width+box.x+x;
@@ -577,11 +576,15 @@ struct Patch {
     }
 
     void finish(std::vector<Uint32>& pixels) {
-        soften(work,1,tmp,box.w,box.h);
-        if (!sun.live) soften(work,1,tmp,box.w,box.h);
-        const int right=box.w-(box.x+box.w==width ? 0 : 2);
-        const int bottom=box.h-(box.y+box.h==height ? 0 : 2);
-        for (int y=2;y<bottom;++y) for (int x=2;x<right;++x)
+        if (!sun.live) {
+            tmp.resize(work.size());
+            soften(work,1,tmp,box.w,box.h);
+            soften(work,1,tmp,box.w,box.h);
+        }
+        const int pad=sun.live ? 0 : 2;
+        const int right=box.w-(box.x+box.w==width ? 0 : pad);
+        const int bottom=box.h-(box.y+box.h==height ? 0 : pad);
+        for (int y=pad;y<bottom;++y) for (int x=pad;x<right;++x)
             pixels[(box.y+y)*width+box.x+x]=work[y*box.w+x].rgba();
     }
 };
@@ -1010,7 +1013,7 @@ Sunrise::Sunrise(SDL_Renderer* renderer,const VillageFilm& village) : Sunrise(re
 Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village) {
     texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,width,height));
     if (!texture) return;
-    SDL_SetTextureScaleMode(texture.get(),SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureScaleMode(texture.get(),village ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
     Stage stage;
     const Sun sun(village);
     const auto sunX=sun.x,sunY=sun.y;
@@ -1050,14 +1053,11 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
     soften(glow,9,tmp);
     soften(glow,9,tmp);
     for (size_t i=0;i<view.size();++i) frame[i]=frame[i]+glow[i]*.23f;
-    if (!village) animation=std::make_unique<Animation>(std::move(stage),view,frame,seed);
-    else {
-        // Keep the landscape diffused behind sharp, moving silhouettes.
-        soften(frame,1,tmp);
+    if (village) {
         film=std::make_unique<Film>(*village,sun,view,frame);
-    }
-    soften(frame,1,tmp);
-    if (animation) {
+    } else {
+        animation=std::make_unique<Animation>(std::move(stage),view,frame,seed);
+        soften(frame,1,tmp);
         soften(frame,1,tmp);
         animation->cacheWind(frame,view,glow,tmp);
     }
