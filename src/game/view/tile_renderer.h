@@ -70,6 +70,7 @@ public:
     }
 
     void render(float zoom, float ox, float oy, int width, int height);
+    float prepareGround(float zoom,float ox,float oy,int width,int height);
 
 private:
     GameSettings::Quality quality=GameSettings::High;
@@ -113,7 +114,7 @@ private:
     };
     std::map<std::array<int,3>, GroundPatch> patches;
     Uint64 frame = 0;
-    bool renderCachedGround(float zoom, float ox, float oy, int width, int height);
+    bool renderCachedGround(float zoom, float ox, float oy, int width, int height, float* progress=nullptr);
 
     // The light at a corner depends only on the world. Keep visited chunks
     // across camera moves and zoom levels, including the last row of vertices.

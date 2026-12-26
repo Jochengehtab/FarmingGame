@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <future>
 #include "game/model/village_roster.h"
 #include "engine/view/sprite_sequence.h"
 #include "engine/view/figure_animations.h"
@@ -31,7 +32,8 @@ struct UnitMotion {
 
 class Atlas {
 public:
-    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1);
+    struct Preparation;
+    explicit Atlas(SDL_Renderer* renderer, int onlyKind = -1, Preparation* prepared = nullptr);
 
     Atlas(const Atlas&) = delete;
     Atlas& operator=(const Atlas&) = delete;
@@ -73,6 +75,7 @@ private:
     struct BuildingFrames {
         struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
         std::array<std::unique_ptr<SDL_Texture,Release>,8> frames;
+        bool upload(SDL_Renderer* renderer, SDL_Surface* sheet, int columnWidth, int index);
         void load(SDL_Renderer* renderer, const char* path, int columnWidth);
         SDL_Texture* at(double seconds) const;
     };
@@ -90,6 +93,20 @@ private:
                   SDL_FPoint contact, float scale, const UnitMotion& motion, bool beam = false) const;
     void drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
                           float scale, SDL_Color tint, const UnitMotion& motion) const;
+};
+
+// Decode the large sheets off the render thread, then upload one page at a time.
+struct Atlas::Preparation {
+    Preparation();
+    bool advance(SDL_Renderer* renderer);
+    float progress() const { return float(uploaded)/(groups.size()*groups.front().frames.size()); }
+private:
+    friend class Atlas;
+    int uploaded=0;
+    std::array<BuildingFrames,3> groups;
+    using Surface=std::shared_ptr<SDL_Surface>;
+    std::future<std::array<Surface,3>> pending;
+    std::array<Surface,3> sheets;
 };
 
 } // namespace StrategySprites

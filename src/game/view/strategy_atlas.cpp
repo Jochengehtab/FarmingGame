@@ -174,40 +174,85 @@ static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
 // On fractional zooms, sampling the same edge from different atlas columns
 // can round to different texels. Separate the eight phases once at load time
 // so every frame, including the shadow, uses identical texture coordinates.
-void Atlas::BuildingFrames::load(SDL_Renderer* renderer, const char* path, int columnWidth) {
-    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
-    Surface sheet{IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface};
+namespace {
+constexpr std::array buildingFiles{"assets/village_builder_hut.png","assets/village_motion.png","assets/village_posts.png"};
+constexpr std::array columnWidths{72,174,64};
+}
+
+bool Atlas::BuildingFrames::upload(SDL_Renderer* renderer,SDL_Surface* sheet,int columnWidth,int index) {
     const int count=static_cast<int>(frames.size());
-    if (!sheet || sheet->w%(count*columnWidth)!=0) {
-        SDL_Log("Invalid building sheet %s: %s",path,SDL_GetError());
-        return;
-    }
+    if (!sheet || sheet->w%(count*columnWidth)!=0) return false;
     const int width=sheet->w/count;
-    Surface page{SDL_CreateSurface(width,sheet->h,SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface};
-    if (!page || !SDL_SetSurfaceBlendMode(sheet.get(),SDL_BLENDMODE_NONE)) return;
-    decltype(frames) loaded;
-    for (int i=0;i<count;++i) {
-        for (int x=0;x<width;x+=columnWidth) {
-            const SDL_Rect src{x*count+i*columnWidth,0,columnWidth,sheet->h};
-            const SDL_Rect dst{x,0,columnWidth,sheet->h};
-            if (!SDL_BlitSurface(sheet.get(),&src,page.get(),&dst)) return;
-        }
-        loaded[i].reset(SDL_CreateTextureFromSurface(renderer,page.get()));
-        if (!loaded[i]) return;
-        SDL_SetTextureBlendMode(loaded[i].get(),SDL_BLENDMODE_BLEND);
-        SDL_SetTextureScaleMode(loaded[i].get(),SDL_SCALEMODE_NEAREST);
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> page{
+        SDL_CreateSurface(width,sheet->h,SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface};
+    if (!page || !SDL_SetSurfaceBlendMode(sheet,SDL_BLENDMODE_NONE)) return false;
+    for (int x=0;x<width;x+=columnWidth) {
+        const SDL_Rect src{x*count+index*columnWidth,0,columnWidth,sheet->h};
+        const SDL_Rect dst{x,0,columnWidth,sheet->h};
+        if (!SDL_BlitSurface(sheet,&src,page.get(),&dst)) return false;
     }
-    frames=std::move(loaded);
+    auto& frame=frames[index];
+    frame.reset(SDL_CreateTextureFromSurface(renderer,page.get()));
+    if (!frame) return false;
+    SDL_SetTextureBlendMode(frame.get(),SDL_BLENDMODE_BLEND);
+    SDL_SetTextureScaleMode(frame.get(),SDL_SCALEMODE_NEAREST);
+    return true;
+}
+
+void Atlas::BuildingFrames::load(SDL_Renderer* renderer,const char* path,int columnWidth) {
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet{IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface};
+    for (int i=0;i<int(frames.size());++i) if (!upload(renderer,sheet.get(),columnWidth,i)) {
+        SDL_Log("Invalid building sheet %s: %s",path,SDL_GetError());
+        frames={};
+        break;
+    }
+}
+
+Atlas::Preparation::Preparation() {
+    // Resolve patch paths on the main thread. The worker owns only CPU surfaces.
+    std::array<std::string,3> paths;
+    for (size_t i=0;i<paths.size();++i) paths[i]=getAssetPath(buildingFiles[i]);
+    pending=std::async(std::launch::async | std::launch::deferred,[paths] {
+        std::array<Surface,3> decoded;
+        for (size_t i=0;i<paths.size();++i)
+            decoded[i].reset(IMG_Load(paths[i].c_str()),SDL_DestroySurface);
+        return decoded;
+    });
+}
+
+bool Atlas::Preparation::advance(SDL_Renderer* renderer) {
+    if (pending.valid()) {
+        if (pending.wait_for(std::chrono::seconds(0))==std::future_status::timeout) return false;
+        sheets=pending.get();
+    }
+    const int count=int(groups[0].frames.size());
+    if (uploaded>=int(groups.size())*count) return true;
+    const int group=uploaded/count;
+    if (!groups[group].upload(renderer,sheets[group].get(),columnWidths[group],uploaded%count)) {
+        SDL_Log("Invalid building sheet %s: %s",buildingFiles[group],SDL_GetError());
+        groups[group]={};
+        uploaded=(group+1)*count;
+    } else ++uploaded;
+    if (uploaded%count==0) sheets[group].reset();
+    return uploaded==int(groups.size())*count;
 }
 
 SDL_Texture* Atlas::BuildingFrames::at(double seconds) const {
     return frames[VillageLevelsArt::frame(seconds)].get();
 }
 
-Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
+Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : onlyKind(onlyKind),
     gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)) {
-    if (onlyKind<0 || onlyKind==StrategyCampaign::BuilderHut)
-        builderHut.load(renderer,"assets/village_builder_hut.png",72);
+    if (prepared) {
+        builderHut=std::move(prepared->groups[0]);
+        buildings=std::move(prepared->groups[1]);
+        posts=std::move(prepared->groups[2]);
+    } else {
+        if (onlyKind<0 || onlyKind==StrategyCampaign::BuilderHut)
+            builderHut.load(renderer,buildingFiles[0],columnWidths[0]);
+        if (onlyKind<=StrategyCampaign::Tower) buildings.load(renderer,buildingFiles[1],columnWidths[1]);
+        if (onlyKind<0) posts.load(renderer,buildingFiles[2],columnWidths[2]);
+    }
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
     healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
@@ -216,10 +261,6 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
         scoutSide=FigureAnimations::load(renderer,"assets/scout_side_idle.png");
         scoutAttack=FigureAnimations::load(renderer,"assets/scout_combat.png");
     }
-    if (onlyKind <= StrategyCampaign::Tower)
-        buildings.load(renderer,"assets/village_motion.png",174);
-    if (onlyKind < 0)
-        posts.load(renderer,"assets/village_posts.png",64);
     if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
         marshalCracks = loadCracks(renderer, "assets/marshal_cracks_native.png");
         marshalSwimCracks = loadCracks(renderer, "assets/marshal_swim_cracks_native.png");
