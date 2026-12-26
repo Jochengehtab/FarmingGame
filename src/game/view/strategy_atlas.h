@@ -79,7 +79,7 @@ private:
         void load(SDL_Renderer* renderer, const char* path, int columnWidth);
         SDL_Texture* at(double seconds) const;
     };
-    BuildingFrames builderHut, buildings, posts;
+    BuildingFrames builderHut, buildings, posts, depot;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;
@@ -103,10 +103,10 @@ struct Atlas::Preparation {
 private:
     friend class Atlas;
     int uploaded=0;
-    std::array<BuildingFrames,3> groups;
+    std::array<BuildingFrames,4> groups;
     using Surface=std::shared_ptr<SDL_Surface>;
-    std::future<std::array<Surface,3>> pending;
-    std::array<Surface,3> sheets;
+    std::future<std::array<Surface,4>> pending;
+    std::array<Surface,4> sheets;
 };
 
 } // namespace StrategySprites

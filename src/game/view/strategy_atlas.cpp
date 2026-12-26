@@ -175,8 +175,8 @@ static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
 // can round to different texels. Separate the eight phases once at load time
 // so every frame, including the shadow, uses identical texture coordinates.
 namespace {
-constexpr std::array buildingFiles{"assets/village_builder_hut.png","assets/village_motion.png","assets/village_posts.png"};
-constexpr std::array columnWidths{72,174,64};
+constexpr std::array buildingFiles{"assets/village_builder_hut.png","assets/village_motion.png","assets/village_posts.png","assets/village_depot.png"};
+constexpr std::array columnWidths{72,174,64,81};
 }
 
 bool Atlas::BuildingFrames::upload(SDL_Renderer* renderer,SDL_Surface* sheet,int columnWidth,int index) {
@@ -210,10 +210,10 @@ void Atlas::BuildingFrames::load(SDL_Renderer* renderer,const char* path,int col
 
 Atlas::Preparation::Preparation() {
     // Resolve patch paths on the main thread. The worker owns only CPU surfaces.
-    std::array<std::string,3> paths;
+    std::array<std::string,buildingFiles.size()> paths;
     for (size_t i=0;i<paths.size();++i) paths[i]=getAssetPath(buildingFiles[i]);
     pending=std::async(std::launch::async | std::launch::deferred,[paths] {
-        std::array<Surface,3> decoded;
+        std::array<Surface,buildingFiles.size()> decoded;
         for (size_t i=0;i<paths.size();++i)
             decoded[i].reset(IMG_Load(paths[i].c_str()),SDL_DestroySurface);
         return decoded;
@@ -247,11 +247,13 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
         builderHut=std::move(prepared->groups[0]);
         buildings=std::move(prepared->groups[1]);
         posts=std::move(prepared->groups[2]);
+        depot=std::move(prepared->groups[3]);
     } else {
         if (onlyKind<0 || onlyKind==StrategyCampaign::BuilderHut)
             builderHut.load(renderer,buildingFiles[0],columnWidths[0]);
         if (onlyKind<=StrategyCampaign::Tower) buildings.load(renderer,buildingFiles[1],columnWidths[1]);
         if (onlyKind<0) posts.load(renderer,buildingFiles[2],columnWidths[2]);
+        if (onlyKind<0 || onlyKind==StrategyCampaign::Depot) depot.load(renderer,buildingFiles[3],columnWidths[3]);
     }
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
@@ -269,7 +271,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
     for (std::size_t faction = 0; faction < textures.size(); ++faction) {
         for (std::size_t kind = 0; kind < sprites.size(); ++kind) {
             if (onlyKind >= 0 && static_cast<int>(kind) != onlyKind) continue;
-            if (kind > StrategyCampaign::Depot || (kind <= StrategyCampaign::Tower && buildings.at(0))) continue;
+            if (kind > StrategyCampaign::Depot || (kind <= StrategyCampaign::Tower && buildings.at(0)) ||
+                (kind==StrategyCampaign::Depot && depot.at(0))) continue;
             const auto unitKind = static_cast<StrategyCampaign::Kind>(kind);
             textures[faction][kind] = bake(renderer, design(unitKind, faction != 0), accents[unitKind], faction != 0);
         }
@@ -359,7 +362,10 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
         const float pivot=std::floor(cell.w/2);
         return {foot.x-pivot*zoom,foot.y-cell.h*zoom,cell.w*zoom,cell.h*zoom};
     }
-    if (kind==StrategyCampaign::Depot) pixelSize *= 1.5f;
+    if (kind==StrategyCampaign::Depot) {
+        const float zoom=pixelSize/2;
+        return {foot.x-40*zoom,foot.y-68*zoom,81*zoom,68*zoom};
+    }
     if (kind == StrategyCampaign::DarkMarshal) pixelSize *= 1.45f;
     if (unitColumn(kind, enemy) < 0) return bounds(design(kind, enemy), foot, pixelSize);
     const float size = 24.0f * pixelSize;
@@ -375,6 +381,10 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
         const int index=BuildingLevels::valid(rank) ? rank-1 : 20;
         source={64.f*(index%7),84.f*(index/7),64,84};
         return walls;
+    }
+    if (kind==StrategyCampaign::Depot && depot.at(idleClock)) {
+        source={enemy?81.f:0.f,68.f*(BuildingLevels::valid(rank)?rank-1:0),81,68};
+        return depot.at(idleClock);
     }
     if (auto* texture=buildings.at(idleClock); texture && kind <= StrategyCampaign::Tower) {
         source=VillageLevelsArt::source(kind,enemy,rank);
@@ -417,7 +427,7 @@ void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const
         const float x=(u-0.5f)*box.w;
         // The plinth recedes on both sides of the front corner. Follow it
         // near the ground so the projected walls meet the entire foundation.
-        const float rise=kind==StrategyCampaign::Depot ? 0.0f : std::abs(x)*0.34f;
+        const float rise=std::abs(x)*0.34f;
         const float y=-4-rise*(1-t);
         const float level=terrain.getElevationAtWorld(ground.x+x+cast.x*height,ground.y+y+cast.y*height);
         // Keep the near edge attached to the sprite. A higher slope catches the light sooner.
@@ -435,8 +445,8 @@ void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const
     // Dark contact at the plinth fades quickly across the ground, like the troop shadows.
     constexpr SDL_FPoint rim[]{{-1,0},{-0.66f,-0.65f},{0,-1},{0.66f,-0.65f},
                                {1,0},{0.66f,0.65f},{0,1},{-0.66f,0.65f}};
-    const float cx=foot.x-(kind==StrategyCampaign::Depot ? 7*s : 0);
-    const float cy=foot.y-(kind==StrategyCampaign::Depot ? 5 : 9)*s;
+    const float cx=foot.x;
+    const float cy=foot.y-9*s;
     vertices[0]={{cx,cy},{0.04f,0.07f,0.06f,0.72f},{}};
     count=0;
     for (int i=0;i<8;++i) {
