@@ -4,9 +4,20 @@
 #include <cmath>
 
 struct Camera {
+    static constexpr float maxZoom=12.5f;
     float zoom = 1.0f;
     float offsetX = 0.0f;
     float offsetY = 0.0f;
+
+    void zoomAt(float value,float anchorX,float anchorY) {
+        // At either stop, even repeated wheel events must leave the offsets bit-exact.
+        if (value==zoom || !(value>0) || !std::isfinite(value)) return;
+        const float worldX=(anchorX-offsetX)/zoom;
+        const float worldY=(anchorY-offsetY)/zoom;
+        offsetX=anchorX-worldX*value;
+        offsetY=anchorY-worldY*value;
+        zoom=value;
+    }
 
     // Render on a stable integer raster, then translate the entire capture
     // by the remaining fractional pixel during frame readout.

@@ -1,4 +1,5 @@
 #include "world_scene.h"
+#include "map_camera.h"
 #include "scene_factory.h"
 #include "tutorial.h"
 #include "region_load.h"
@@ -31,9 +32,9 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
 {
     int w,h;
     SDL_GetRenderOutputSize(r,&w,&h);
-    camera.zoom=std::max(.1f,std::min(float(w-60)/MAP_WIDTH,float(h-148)/MAP_HEIGHT));
-    camera.offsetX=(w-MAP_WIDTH*camera.zoom)/2;
-    camera.offsetY=(h-MAP_HEIGHT*camera.zoom)/2;
+    const MapViewport view{w,h};
+    camera.zoom=view.worldMinimum();
+    view.limitWorld(camera);
     // Only active saves are destinations. Archives and interrupted writes stay off the map.
     if (!sm.villageDirectory.empty()) {
         auto latest=std::filesystem::file_time_type::min();
@@ -112,16 +113,17 @@ void WorldScene::handleEvent(SDL_Event& event) {
         && event.button.which == SDL_TOUCH_MOUSEID) return;
     if (event.type == SDL_EVENT_MOUSE_MOTION && event.motion.which == SDL_TOUCH_MOUSEID) return;
 
+    const MapViewport view{winW,winH};
     switch (event.type) {
         case SDL_EVENT_MOUSE_WHEEL: {
-            mouse.calculateZoom(event);
+            mouse.calculateZoom(event,view.worldMinimum());
             break;
         }
         case SDL_EVENT_FINGER_DOWN:
         case SDL_EVENT_FINGER_UP:
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_CANCELED: {
-            if (const auto tap = mouse.handleTouch(event, static_cast<float>(winW), static_cast<float>(winH))) {
+            if (const auto tap = mouse.handleTouch(event,winW,winH,view.worldMinimum())) {
                 const auto worldPos = camera.screenToWorld(tap->screenX, tap->screenY);
                 openRegion(worldPos);
             }
@@ -146,6 +148,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
         default:
             break;
     }
+    view.limitWorld(camera);
 }
 
 void WorldScene::update(double dt) {
@@ -195,6 +198,9 @@ void WorldScene::renderMap(double fps) {
         tutorial->render(worldView);
         return;
     }
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    if (!capturing) MapViewport{w,h}.limitWorld(camera);
     worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
     if (capturing) return;
     if (returning && last && !sceneManager.villageDirectory.empty()) {
@@ -212,8 +218,6 @@ void WorldScene::renderMap(double fps) {
                                        {p.x+12,p.y-10},2,SDL_FLIP_NONE);
         }
     }
-    int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
     Text label(w>=550?2:1,{255,226,154,255},1,renderer);
     label.drawText(20,20,"WELTKARTE   /   "+std::to_string(regions.size())+(regions.size()==1?" GEBIET":" GEBIETE"),true,{22,28,47,238},10);
     label.setColor({238,246,221,255});
