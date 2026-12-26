@@ -98,6 +98,13 @@ public:
 
     // Keep room for a full load even with goods left over before a market upgrade.
     int storage(int i) const { return capacity+std::max(postLevel(i)-3,0); }
+    bool storeWood() {
+        // Leave the paid sawmill delivery room even if it is still on the road.
+        const int reserved=traders[1].away() ? yield(1) : 0;
+        if (stock[1]+reserved>=storage(1)) return false;
+        ++stock[1];
+        return true;
+    }
     bool full(int i) const { return stock.at(i)+yield(i)>storage(i); }
 
     void write(std::ostream& out) const {
@@ -121,7 +128,7 @@ public:
             if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>saved.storage(i) ||
                 m.deliveries<0 || !std::isfinite(m.time) || m.time<0 || m.time>=m.arrival()+unloading ||
                 (m.time && !m.length) || (m.away() && count+contracts[i].yield>saved.storage(i)) ||
-                (!saved.unlocked(i) && (count || m.time || m.deliveries))) return false;
+                (!saved.unlocked(i) && ((count && i!=1) || m.time || m.deliveries))) return false;
         }
         *this=saved;
         return true;

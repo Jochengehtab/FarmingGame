@@ -170,6 +170,13 @@ void checkVillageEconomy() {
             town.trade().goods(1)==market.goods(1) && town.ore(0)==trade.ore(0) && town.ore(1)==0,
             "The town, stock and upgrades persist independently of enemy treasuries");
 
+    VillageTrade early, visited;
+    std::stringstream timber;
+    require(early.storeWood(),"Workers can gather wood before the first market upgrade");
+    early.write(timber);
+    require(visited.read(timber) && visited.goods(1)==1 && !visited.unlocked(1),
+            "Harvested wood persists without unlocking the sawmill");
+
     VillageTrade storage;
     storage.connect(0,44);
     int balance=100;
@@ -177,6 +184,17 @@ void checkVillageEconomy() {
     require(storage.full(0) && storage.goods(0)==24 && balance==64 && !storage.merchant(0).away(),
             "A full warehouse stops dispatches without wasting ore");
     require(!storage.toggle(-1) && !storage.toggle(3),"Invalid trade route indices are rejected");
+
+    storage.connect(1,44);
+    balance=100;
+    require(storage.upgrade(balance),"Unlock the sawmill with the grain in storage");
+    storage.update(.5,balance);
+    require(storage.merchant(1).away(),"A paid timber delivery is on its way");
+    for (int i=0;i<storage.storage(1)-storage.yield(1);++i)
+        require(storage.storeWood(),"Felling trees can fill the free space in storage");
+    require(!storage.storeWood(),"Harvests cannot consume space promised to a merchant");
+    storage.update(4,balance);
+    require(storage.goods(1)==storage.storage(1),"The full load arrives without losing cut timber");
 
     Economy journey, loaded;
     for (auto* ledger : {&journey,&loaded}) {
