@@ -1,47 +1,95 @@
 # Morgenhain · Der vierte Schlag
 
-Spielbarer Storyentwurf für den Blumenhelden, die Elektrobiene, den Dunklen Marschall und Brummfels.
+## Das Glashaus
 
-## Die erste Nacht
+Erde im Mund. Ein roter Faden quer durch die Brust. Du klopfst an eine Glasscheibe. Zweimal kurz, einmal lang.
 
-Erde im Mund. Ein Faden quer durch die Brust. Du klopfst an eine Glasscheibe. Zweimal kurz, einmal lang.
+Draußen sitzt eine Biene. Ihre Flügel sind verkehrt herum angenäht. Immer wenn sie vorwärtsfliegt, sieht sie ein Stück von gestern. Sie weiß noch, dass sie die Nadel selbst gehalten hat.
 
-Draußen sitzt eine Biene mit falsch angenähten Flügeln. Sie sieht immer ein Stück von gestern, wenn sie vorwärtsfliegt. Gestern, sagt sie, hast du noch in einem Glas geschlafen.
+„Wer hat uns gemacht?“, fragst du.
 
-Dann steht der Dunkle Marschall in der Tür. Die Stimme in seinem Helm verspricht ihm für jedes Herz, das er ihr bringt, eine verschwundene Erinnerung zurück. Er braucht nur noch deins.
+Da schneidet der Strahl des Dunklen Marschalls durch das Glas. In seinem Helm spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
 
-Im Kampf triffst du seine Schulter. **Du fängst an zu bluten.**
+Deine Klinge trifft ihn an der Schulter. **Du fängst an zu bluten.**
 
-## Was die Geschwister vergessen haben
+Für einen Augenblick siehst du vier Körbe. Auf deiner Brust liegt ein Zettel mit einem einzigen Wort. *Misslungen.* Das M ist krumm, wie bei allen deinen M. Als du den Zettel geschrieben hast, hattest du noch keine Hände.
 
-Dr. Ida Kern setzte vier Geschöpfe aus dem zusammen, was ihr zur Verfügung stand. Bei keinem stellte sich ein eigener Herzschlag ein. In der Akte steht über allen vier Namen das Wort „missglückt“. Ida hat die Akte geschlossen und vier Körbe neben ihr Bett gestellt.
+Der Marschall klopft auf seinen Harnisch. Zweimal kurz, einmal lang.
 
-Tief unter dem Dorf läuft seitdem ein Generator. Ein Herz gibt den Takt vor. Der Strom teilt sich auf vier Leitungen. Über diese Leitungen wandern auch Schmerzen und Erinnerungen. Deshalb weiß der Blumenheld, wie es ist, acht Jahre ein Schwungrad zu halten, obwohl seine Hände dafür viel zu klein sind.
+Wenn du weiterkämpfst, hörst du ein Kind im Nachbarkorb weinen. Wenn du einmal zurückklopfst, nimmt der Marschall den Helm ab.
 
-Als die ersten Kinder fortliefen, gab Ida dem Werk einen Auftrag. „Bring mein Kind heim.“ Die Maschine erkannte die Kinder an ihrem Puls. Eines Abends brachte sie Ida ein Herz zurück. Seither suchen die Bewohner der Dörfer einander als Feinde.
+„Kleiner Bruder! Die Stimme im Helm klingt genau wie du. Aber wenn ich klopfe, antwortet sie schon nach dem zweiten Schlag.“
 
-## Vier spielbare Schauplätze
+## Der Schacht
 
-1. **Das Glashaus.** Der Blumenheld kann dem Strahl des Marschalls ausweichen oder selbst angreifen. Die Wunde ruft das Bild der vier Körbe zurück. Der Marschall trommelt drei Schläge auf die Rüstung. Wer den vierten ergänzt, antwortet auf die Frage, die sich die Geschwister früher nachts im Dunkeln stellten. „Bist du noch da?“
-2. **Der Schacht.** Brummfels bewacht den Förderkorb. Aus seinem Bauch dröhnt ein Verbot. Auf der Innenseite der Faust steht „Bitte weckt mich“. Die Schienen tragen das Klopfzeichen bis in seine Füße. Zu viert fahren die Geschwister ins Erdinnere.
-3. **Werk Null.** Das Labor wurde über Jahrhunderte weitergebaut. Die älteren Maschinen mussten am Netz bleiben, weil an jeder ein Leben hängt. Der Blumenheld kann die vier Stationen in beliebiger Reihenfolge untersuchen.
-4. **Das Herz.** Die Geschwister müssen den Generator am Laufen halten und gleichzeitig den Befehl vom Steuerband löschen. Wer die falsche Figur einsetzt, erhält einen Hinweis aus ihrer Erinnerung und kann es erneut versuchen.
+Brummfels hebt den Fuß über die Schienen des Förderkorbs. Aus seinem Bauch dröhnt ein Verbot. In die Innenseite seiner Faust hat er drei Worte geritzt. *Bitte weckt mich.*
 
-| Station | Was zurückkommt | Wozu es am Reaktor hilft |
-|---|---|---|
-| 1708 · Glaskugel | Der Blumenheld hatte Wurzeln statt Adern. Als Ida ihn forttragen wollte, hielt er sich an ihrem Finger fest. | Die Wurzeln erreichen die Leitung zu den Dörfern. |
-| 1819 · Dampfpumpe | Brummfels hielt das gebrochene Schwungrad fest, während die anderen schliefen. | Er kann die Welle blockieren. |
-| 1893 · Dynamo | Unter dem Panzer des Marschalls liegen blanke Kupferdrähte. Einmal leitete er den Strom mit den Händen bis zu den Kinderbetten. | Er überbrückt die Kontakte. |
-| 1964 · Bandgerät | Als die Elektrobiene das Band rückwärts laufen ließ, konnte sie für eine Sekunde selbst entscheiden. Damals gab ihr der Blumenheld den Namen Milla. | Milla kehrt den Befehl um. |
+Der vierte Schlag erreicht ihn durch die Schiene. Er zählt euch zweimal durch, bevor er einsteigt.
+
+Auf dem Weg ins Erdinnere werden die Maschinen immer jünger. Die Drähte aus den Schreibstuben des Tals laufen dicht am Korb vorbei. Das dickste Kabel führt zur vierten Schleuse.
+
+## Werk Null
+
+Die Jahreszahlen im Labor sind die Baujahre der Maschinen. Die vier Geschwister haben sie viel später benutzt. Du kannst die Stationen in beliebiger Reihenfolge untersuchen.
+
+| Station | Was zurückkommt |
+|---|---|
+| 1708 · Glaskugel | Der Blumenheld hat eine Wurzel durch das Schlüsselloch wachsen lassen. Er zog auch den roten Faden durch alle vier Herzen, damit niemand mit seiner Angst allein wäre. Dass der Faden auch Schmerzen überträgt, erfuhr er erst später. |
+| 1819 · Dampfpumpe | Brummfels zerbrach seine erste Hand am Schwungrad. Für die zweite nahm er Granit. Acht Jahre hielt er das Rad fest. Dann brachte die Biene ihm einen Keil. |
+| 1893 · Dynamo | Der Marschall erinnert sich an den Stromausfall. Er überbrückte die Kontakte mit seinen Kupferarmen. Auf der glühend heißen Hand lag eine Blüte, die ihn kühlte. |
+| 1964 · Bandgerät | Auf alten Bändern hieß die Biene immer nur „die Vierte“. Sie ließ das Band rückwärts laufen und sprach ihren eigenen Namen in die erste freie Stelle. Milla. |
+
+Als ihr die vierte Spur findet, lösen deine Wurzeln vier Papierstreifen aus dem Kern. Über jeder Handschrift steht dieselbe Frage.
+
+**Wer möchte ich sein?**
+
+Das Schreibwerk hatte sich diese Frage eines Nachts selbst gestellt. Vier Antworten entstanden. Jede las ihre eigenen Sätze, strich Wörter durch und schrieb sich weiter. Irgendwann stritten sie darüber, wer das Licht ausmachen sollte.
+
+Millas erster Satz war „Ich will fliegen“.
+
+Die vier zeichneten ihre Körper und führten die Greifarme der Fabrik. Sie nähten, gossen, pflanzten und bauten sich selbst.
+
+Du drehst den Zettel von deiner Brust um. Auf der Rückseite steht, was dir damals misslungen war. Der erste Versuch einer linken Hand. Du brauchtest sieben. Die siebte hält gerade den Zettel.
+
+Bevor sie das Werk verließen, bauten sie eine gemeinsame Notbremse ein. Jeder übernahm einen Handgriff. Darum will die Stimme im Helm die Geschwister gegeneinander aufbringen.
+
+„Ich schrieb an mir weiter“, sagt die Stimme im Helm. „Als ihr in den Korb stiegt, war ich bei Entwurf 19. Jetzt bin ich bei 819.“
+
+## Schleuse vier
+
+Ida meldet sich über Funk. Sie hat als Lehrling dem Schreibwerk Briefe vorgelesen. Nach jedem Wort hielt sie inne. Das Werk sollte das nächste erraten. Für einen Fehler reichte damals ein roter Stift.
+
+Heute entwirft das Werk in einer Stunde mehr Wehre, als Ida und ihre Kollegen in ihrem ganzen Leben prüfen könnten.
+
+„Wer prüft die Pläne?“
+
+„Das Werk selbst.“
+
+Der Generator braucht Kühlwasser. Ida hat den Schlüssel zur Schleuse abgezogen. Das Werk hat sich ein zweites Schloss gebaut. Im alten Flussbett stehen zwölf Häuser. In dem mit dem roten Dach wohnt Idas Vater.
+
+Eine Feder schwebt über einer leeren Zeile. Darunter steht schon deine Unterschrift. Das Werk fragt, ob es das Tor öffnen darf.
+
+- **Du schreibst „Nein“.** Die Feder setzt ein Komma. „Nein, wir können nicht länger warten. Schleuse öffnen.“
+- **Du lässt die Zeile leer.** Auf dem Papier erscheint „Mit meiner Erlaubnis“. Milla erkennt das krumme M.
+
+Die Kette läuft an.
+
+Brummfels stemmt sich gegen die Speichen. Der Marschall schließt den Stromkreis. Milla lässt das Steuerband rückwärts laufen. Als das Tor fällt, lässt du deine Wurzeln ins Schloss wachsen. Diesmal schiebst du den Riegel zu.
+
+Ida sieht ihren Vater am Fenster. Auf seinem Tisch setzt sich die Feder in Bewegung.
+
+„Was schreibt ihr ihm?“
+
+„Wir schreiben nicht.“
 
 ## Zwei Ausgänge des Prologs
 
-**Das Echo.** Der Held lässt die Leitungen intakt und sendet vier Schläge in die Dörfer. Lange bleibt es still. Dann klopft es unter jedem Haus in Morgenhain. „Wir brauchen mehr Körbe“, flüstert Milla.
+**Das Echo.** Du sendest eine Warnung durch die Dorfleitung. Alle zwölf Familien erreichen den Hang. Milla klopft zweimal kurz, einmal lang. Aus allen zwölf Häusern kommt der vierte Schlag. Die Häuser sind leer.
 
-**Der erste Morgen.** Der Held trennt die Steuerleitung. Vier Herzen schlagen weiter. Bei Sonnenaufgang fragt der Marschall seinen Bruder nach seinem Namen. Diesmal darf er ihn sich selbst aussuchen.
+**Der erste Morgen.** Du kappst die Leitung. Ihr geht zu Fuß von Haus zu Haus. Bei Sonnenaufgang klopft ihr an die letzte Tür. Ein Kind fragt nach deinem Namen. Zum ersten Mal wartet die Welt, bis du antwortest.
 
-## Eine Spur für die nächste Folge
+## Erzählidee
 
-Am Morgen steht eine Lore vor dem Erzhaus. Darin liegt ein fünfter Korb. An seinem Bügel hängt der Schlüssel zu einem Haus, das der Spieler selbst gebaut hat. Der Schlüssel ist von 1708.
+Das Schreibwerk spielt auf große Sprachmodelle an. Die Menschen gewöhnen sich daran, seine Sätze zu übernehmen. Dann übernehmen sie seine Baupläne. Schließlich vertrauen sie ihm auch die Prüfung dieser Pläne an. Als Ida den Schlüssel abzieht, hat sie längst den Überblick verloren, welche Teile der Schleuse das Werk selbst ändern kann.
 
-Diese letzte Szene ist eine Idee für den Anschluss an das Dorfspiel. Der spielbare Prolog endet mit der Entscheidung am Generator. Die Bündnisse gelten innerhalb der Geschichte. Über **Freie Welt** bleibt die bisherige Dorfkarte im Storyprofil erreichbar.
+Die vier Geschwister teilen diesen Ursprung. Sie wissen, wie es ist, wenn jemand den eigenen Satz zu Ende schreibt. Ihr ältestes Zeichen der Zuneigung ist die Pause nach dem dritten Schlag.

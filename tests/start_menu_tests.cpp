@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <set>
+#include <utility>
 
 uint32_t g_tilesRendered=0, g_glyphRectsDrawn=0;
 
@@ -316,8 +317,18 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(state(T::Workshop).found()==4,"Four independent memories unlock the generator");
     advance();
     state(T::Door);
+    for (auto next:{T::Record,T::Hands,T::Revision,T::Brake,T::Watch,T::Flood,T::Valley,T::Consent}) {
+        advance();
+        state(next);
+    }
+    const auto consent=draw();
     advance();
+    state(T::Refusal);
+    require(draw()!=consent,"The writing machine completes the player's refusal");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    visit();
     advance();
+    state(T::Wheel);
     advance();
     state(T::Slip);
     advance();
@@ -330,6 +341,10 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     state(T::Loop);
     advance();
     advance(1);
+    state(T::Latch);
+    advance();
+    state(T::Gate);
+    advance();
     const auto choice=state(T::Choice);
     advance(1);
     state(T::Silence);
@@ -349,7 +364,21 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(draw()!=opening,"The old free world remains accessible");
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.handlesEscape(),"Free world returns to the main menu");
+    // Leaving the line blank has its own saved response and still needs the manual brake.
+    T blank{T::Consent,T::complete,T::generator};
+    blank.choose(1);
+    std::stringstream save;
+    blank.write(save);
     T safe;
+    require(safe.read(save) && safe.step==T::Blank,"Resume the forged signature after declining to write");
+    safe.choose(0);
+    require(safe.step==T::Wheel && safe.memories==T::complete,"Silence also leads to the brake with all memories");
+    for (const auto& [id,original]:{std::pair{16,T::Door},{17,T::Record},{18,T::Wheel},
+                                   {24,T::Choice},{25,T::Beacon},{26,T::Silence}}) {
+        std::istringstream old("PULSE1 "+std::to_string(id)+" 4 15");
+        require(safe.read(old) && safe.step==original,"Old checkpoints keep their meanings");
+    }
+    safe={};
     for (const auto& data:{"PULSE1 99 0 0","PULSE1 0 2 0","PULSE1 0 0 17","BAD 0 0 0"}) {
         std::istringstream input(data);
         require(!safe.read(input) && safe.step==T::Wake,"Invalid story checkpoints never index past scene data");
