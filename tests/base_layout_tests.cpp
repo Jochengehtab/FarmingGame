@@ -15,7 +15,7 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
     for (const auto& building:bases.buildings)
         if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
     terrain.levelVillages(houses);
-    std::array<std::array<int,4>,3> structures{};
+    std::array<std::array<int,5>,3> structures{};
     for (const auto& building : bases.buildings) {
         requireLayout(building.base>=0 && building.base<3 && building.enemy==(building.base!=0),
                       "Each structure belongs to its own village");
@@ -25,7 +25,7 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
         terrain.addStructureFootprint(building.foot,building.buildingHalfWidth());
     }
     for (const auto& counts : structures)
-        requireLayout(counts==std::array{1,1,1,1},"Each village has a hall, workshop, mine and tower");
+        requireLayout(counts==std::array{1,1,1,1,1},"Each village has a hall, workshop, mine, tower and depot");
 
     std::array<MineRoute,3> lines;
     SDL_FPoint hall{};
@@ -34,11 +34,11 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
         for (const auto& building : bases.buildings) {
             if (building.base!=base) continue;
             if (building.kind==StrategyCampaign::Mine) mine=building.foot;
-            if (building.kind==StrategyCampaign::Workshop) station=building.foot;
+            if (building.kind==StrategyCampaign::Depot) station=building.foot;
             if (!base && building.kind==StrategyCampaign::Hall) hall=building.foot;
         }
         const auto route=MineRoute::plan(terrain,bases,mine,station);
-        requireLayout(route.length>192,"Every founding railway reaches its barracks around the tower");
+        requireLayout(route.length>192,"Every founding railway reaches its depot around the tower");
         for (auto p : route.points) requireLayout(!terrain.isWaterAt(p),"Founding tracks stay on land");
         lines[base]=route;
     }
@@ -117,6 +117,26 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
 } // namespace
 
 void checkBaseLayout() {
+    {
+        TileModel land({},+[](int,int){return Biome::GRASS;});
+        const auto start=TileModel::tileToWorld(64,64);
+        IsoBases original,restored;
+        requireLayout(original.place(land,start),"Find a site for the ore depot");
+        const auto home=[](const IsoBases& village,StrategyCampaign::Kind kind) {
+            for (const auto& site : village.buildings) if (!site.enemy && site.kind==kind) return site.foot;
+            return SDL_FPoint{};
+        };
+        const auto occupied=home(original,StrategyCampaign::Workshop);
+        const std::array<IsoBases::Placement,1> saved{{{StrategyCampaign::Tower,occupied,false}}};
+        requireLayout(restored.place(land,start,saved),"Allow for existing construction on the new barracks plot");
+        for (auto kind : {StrategyCampaign::Hall,StrategyCampaign::Mine,StrategyCampaign::Depot}) {
+            const auto before=home(original,kind),after=home(restored,kind);
+            requireLayout(before.x==after.x && before.y==after.y,"The original courtyard and railway stay in place");
+        }
+        const auto moved=home(restored,StrategyCampaign::Workshop);
+        requireLayout(std::abs(moved.x-occupied.x)>=80 || std::abs(moved.y-occupied.y)>=74,
+                      "Move the barracks clear of a saved expansion");
+    }
     for (const Selection selection : {Selection{},Selection{true,112,64,{62,140,60,255}},
                                       Selection{true,80,48,{230,230,230,255}}}) {
         TileModel terrain(selection);

@@ -143,7 +143,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     std::vector<Battle::Defender> allies;
     VillageUpgrades levels{supplies,restored,allies};
     levels.addSite({C::BuilderHut,hut,false});
-    VillageBuilder builder(4,hut,false),other(4,hut,true);
+    VillageBuilder builder(5,hut,false),other(5,hut,true);
     check(!builder.assign(1,levels,land) && !builder.assign(27,levels,land) &&
           builder.assign(3,levels,land) && other.assign(0,levels,land),
           "Each builder can take an independent job, only at damaged defences");
@@ -154,7 +154,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     for (int i=0;i<18;++i) tick(builder);
     std::ostringstream enRoute;
     builder.write(enRoute);
-    VillageBuilder resumed(4,hut,false);
+    VillageBuilder resumed(5,hut,false);
     std::istringstream saved(enRoute.str()),corrupt("0 900 999 0");
     check(!resumed.read(corrupt,levels,land) && resumed.read(saved,levels,land) && resumed.target==3 &&
           std::abs(resumed.position.x-builder.position.x)<.01f,"An interrupted walk resumes with the same target");
@@ -180,7 +180,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     for (const auto& foe : restored.fighters())
         wallData<<0<<' '<<foe.position.x<<' '<<foe.position.y<<" 0\n";
     std::istringstream missingStones(wallData.str());
-    check(restored.readBattle(missingStones,hero,land,{}) && other.assign(5,levels,land),
+    check(restored.readBattle(missingStones,hero,land,{}) && other.assign(6,levels,land),
           "A damaged segment remains accessible in a tight diagonal row");
     for (int i=0;i<180;++i) tick(other);
     check(restored.wall(0).health==10 && other.motion==VillageBuilder::Idle,

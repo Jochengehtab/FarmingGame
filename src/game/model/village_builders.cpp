@@ -145,12 +145,13 @@ void VillageBuilder::write(std::ostream& out) const {
     out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<'\n';
 }
 
-bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain) {
+bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain,bool legacy) {
     SDL_FPoint p;
     int slot;
     float time;
-    if (!(in>>p.x>>p.y>>slot>>time) || !(time>=0 && time<=1) || !(gap(home,p)<2300) ||
-        (slot!=-1 && !village.defence(slot))) return false;
+    if (!(in>>p.x>>p.y>>slot>>time) || !(time>=0 && time<=1) || !(gap(home,p)<2300)) return false;
+    if (legacy && slot>=StrategyCampaign::Depot && slot<village.count(VillageUpgrades::Village)) ++slot;
+    if (slot!=-1 && !village.defence(slot)) return false;
     const auto* site=village.defence(slot);
     position=terrain.canOccupy(p) && !terrain.isWaterAt(p) ? p : home;
     if (site && site->health<site->maxHealth()) {

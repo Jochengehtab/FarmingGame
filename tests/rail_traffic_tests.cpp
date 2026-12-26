@@ -14,7 +14,7 @@ void requireRail(bool condition, const char* message) {
     }
 }
 using Economy=VillageEconomy;
-const std::array<Economy::Buildings,3> villages{{{true,true,true},{true,true,true},{true,true,true}}};
+const std::array<Economy::Buildings,3> villages{{{true,true,true,true},{true,true,true,true},{true,true,true,true}}};
 
 // Credits no longer prove that the carts themselves can clear a junction.
 struct Trips {
@@ -165,7 +165,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
                 !shared.traffic().waiting(1),"Only the disconnected mine stops producing");
 
     TileModel meadow({},+[](int,int){return Biome::GRASS;});
-    // Even when several mines approach the barracks from the same
+    // Even when several mines approach the depot from the same
     // direction, a physical turnout has exactly three distinct neighbours.
     using Node=std::pair<int,int>;
     std::map<Node,std::set<Node>> neighbours;
@@ -258,7 +258,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     works.realign(3,480);
     requireRail(works.trackProgress(3)==laid,"Keep construction progress when migrating an old route");
     works.update(2,villages);
-    requireRail(works.deliveryProgress(4)>0,"Dispatch when the trunk reaches the barracks");
+    requireRail(works.deliveryProgress(4)>0,"Dispatch when the trunk reaches the depot");
     const auto trip=works.deliveryProgress(4);
     works.realign(4,384);
     requireRail(works.deliveryProgress(4)==trip,"Keep the delivery phase when rerouting");
@@ -270,7 +270,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const std::array existing{&first.alignment()};
     auto route=MineRoute::plan(meadow,{},TileModel::tileToWorld(60,68),station,existing);
     const float length=route.length;
-    requireRail(extra.build(renderer,meadow,std::move(route)),"Plan a second line to the same barracks");
+    requireRail(extra.build(renderer,meadow,std::move(route)),"Plan a second line to the same depot");
     const auto connect=[&](Economy& e) {
         e.appendRail(first.trafficPath());
         e.appendRail({});
@@ -283,10 +283,10 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     requireRail(town.construct(StrategyCampaign::Mine,length),"Pay for a second mine");
     auto freeLine=town;
     connect(town);
-    requireRail(!town.traffic().junctions().empty(),"Attach a switch at the common barracks");
+    requireRail(!town.traffic().junctions().empty(),"Attach a switch at the common depot");
     const auto end=first.trafficPath().track.back();
     const auto turnout=town.traffic().junctions().back().point;
-    requireRail(std::hypot(turnout.x-end.x,turnout.y-end.y)>6,"Place the turnout outside the barracks door");
+    requireRail(std::hypot(turnout.x-end.x,turnout.y-end.y)>6,"Place the turnout outside the depot door");
     const int balance=town.ore(0);
     bool restored=false;
     for (int tick=0;tick<6000;++tick) {

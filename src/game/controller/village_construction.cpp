@@ -34,7 +34,7 @@ bool TileScene::survey(SDL_FPoint screen) {
 std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks) {
     const auto foot=plan.site.foot;
     const auto kind=plan.site.kind;
-    if (gap(foot,kind==C::Mine?barracks[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
+    if (gap(foot,kind==C::Mine?depots[0]:houses[0])>MineRoute::reach) return "ZU WEIT VOM DORF";
     if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return "TROCKENEN BODEN WAEHLEN";
     for (const auto& building : village.buildings) {
         if (kind==C::Wall && building.kind==C::Wall) {
@@ -42,17 +42,15 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
             continue;
         }
         if (building.enemy && gap(building.foot,foot)<170) return "ZU NAH AM FEIND";
-        const bool wall=building.kind==C::Wall || kind==C::Wall;
-        if (std::abs(building.foot.x-foot.x)<(wall?60:80) && std::abs(building.foot.y-foot.y)<(wall?44:74))
-            return "GEBAEUDE IM WEG";
+        if (building.overlaps(kind,foot)) return "GEBAEUDE IM WEG";
     }
     for (const auto& road : roads)
         if (road.blocks(plan.site)) return "HANDELSWEG FREIHALTEN";
     for (const auto* track : tracks)
         if (track->crosses(plan.site)) return "GLEIS FREIHALTEN";
     if (kind==C::Mine) {
-        plan.route=MineRoute::plan(tileModel,village,foot,barracks[0],tracks);
-        if (plan.route.points.empty()) return "KEIN WEG ZUR KASERNE";
+        plan.route=MineRoute::plan(tileModel,village,foot,depots[0],tracks);
+        if (plan.route.points.empty()) return "KEIN WEG ZUM ERZLAGER";
     }
     return {};
 }
@@ -71,8 +69,8 @@ bool TileScene::saveVillage() {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<(region.active?"VILLAGE4 ":"VILLAGE3 ")<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
-    if (region.active) out<<' '<<(finished()?2:skeleton.raiders()?1:0);
+    out<<"VILLAGE5 "<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
+    out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
     out<<'\n';
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) {
         const auto& site=bases.buildings[i];
@@ -94,38 +92,46 @@ bool TileScene::saveVillage() {
     return out && !error;
 }
 
-bool TileScene::restoreVillage() {
-    std::error_code error;
-    if (!std::filesystem::exists(villageSave,error)) return !error;
-    std::ifstream in(villageSave);
-    std::string version;
+bool TileScene::readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites) {
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3" && version!="VILLAGE4") ||
+    if (!(in>>version>>seed>>count) || (version!="VILLAGE1" && version!="VILLAGE2" && version!="VILLAGE3" && version!="VILLAGE4" && version!="VILLAGE5") ||
         seed!=tileModel.terrainSeed() || count>512) return false;
 
     int alert;
-    if (version=="VILLAGE4" && (!(in>>alert) || alert<0 || alert>2)) return false;
+    const bool legacy=version!="VILLAGE5";
+    const bool regional=version=="VILLAGE4" || (!legacy && region.active);
+    if ((regional || !legacy) && (!(in>>alert) || (regional ? alert<0 || alert>2 : alert!=-1))) return false;
+    for (std::size_t i=0;i<count;++i) {
+        int kind,x,y;
+        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
+            x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
+        sites.push_back({static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false});
+    }
+    return true;
+}
+
+bool TileScene::restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites) {
+    const bool legacy=version!="VILLAGE5";
+    const bool regional=version=="VILLAGE4" || (!legacy && region.active);
     const bool legacyTracks=version=="VILLAGE1" || version=="VILLAGE2";
     // Validate the entire expansion before registering collisions, towers or income.
     auto village=bases;
     std::vector<const MineRoute*> tracks;
     for (const auto& track : rails) tracks.push_back(&track.alignment());
     std::vector<MineRail> extra;
-    extra.reserve(count);
+    extra.reserve(sites.size());
     std::vector<MineRoute> original;
-    original.reserve(count);
+    original.reserve(sites.size());
     auto oldTracks=tracks;
     std::vector<float> lengths;
-    for (std::size_t i=0;i<count;++i) {
-        int kind,x,y;
-        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
-            x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
+    for (const auto& site : sites) {
+        const auto kind=site.kind;
         Proposal plan{};
-        plan.site={static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),false,0};
+        plan.site=site;
         if (!planSite(plan,village,tracks).empty()) return false;
         if (kind==C::Mine && legacyTracks) {
-            auto& old=original.emplace_back(MineRoute::plan(tileModel,village,plan.site.foot,barracks[0],oldTracks,true,false));
+            auto& old=original.emplace_back(MineRoute::plan(tileModel,village,plan.site.foot,depots[0],oldTracks,true,false));
             oldTracks.push_back(&old);
             lengths.push_back(old.length);
         }
@@ -141,8 +147,8 @@ bool TileScene::restoreVillage() {
     if (version=="VILLAGE1") {
         if (!supplies.readHome(in,lengths)) return false;
         for (const auto& site : added) upgrades.addSite(site);
-    } else if (!upgrades.read(in,lengths,added)) return false;
-    if (version=="VILLAGE4" && (!region.active || !supplies.readRivals(in) || !(in>>std::ws).good())) return false;
+    } else if (!upgrades.read(in,lengths,added,legacy)) return false;
+    if (regional && (!region.active || !supplies.readRivals(in) || !(in>>std::ws).good())) return false;
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
@@ -150,13 +156,13 @@ bool TileScene::restoreVillage() {
         line.clearGround(tileRenderer);
         rails.push_back(std::move(line));
     }
-    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
+    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders,legacy)) return false;
     if (!builders.empty()) {
         std::string tag;
         std::size_t workers;
         if (!(in>>tag>>workers) || tag!="BUILDERS1" || workers!=builders.size()) return false;
         for (auto& worker : builders)
-            if (!worker.read(in,upgrades,tileModel)) return false;
+            if (!worker.read(in,upgrades,tileModel,legacy)) return false;
     }
     return true;
 }

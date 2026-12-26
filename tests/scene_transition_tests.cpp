@@ -594,11 +594,11 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(marshalAtlas.spriteBounds(boss.kind, true, boss.position, 2.0f).w > 48.0f,
             "The marshal uses his larger atlas sprite in the playable world");
     IsoBases bases;
-    require(bases.place(terrain,start) && bases.buildings.size()==12
+    require(bases.place(terrain,start) && bases.buildings.size()==15
             && bases.enemyPosts[0].size()==VillageRoster::marshal.size()
             && bases.enemyPosts[1].size()==VillageRoster::golem.size(),
             "Three camps fit on reachable dry ground with distinct guard posts");
-    std::array<int,4> own{}, enemy{};
+    std::array<int,5> own{}, enemy{};
     for (const auto& building : bases.buildings) {
         require(!TileModel::isWaterBiome(terrain.getBiomeAtWorld(building.foot.x,building.foot.y)),
                 "A starting building is placed on land");
@@ -609,8 +609,8 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             require(!terrain.canOccupy({building.foot.x - 30, building.foot.y}),
                     "The wider hall foundation blocks units near its side");
     }
-    require(own==std::array<int,4>{1,1,1,1} && enemy==std::array<int,4>{2,2,2,2},
-            "All three camps have a hall, barracks, mine and tower");
+    require(own==std::array<int,5>{1,1,1,1,1} && enemy==std::array<int,5>{2,2,2,2,2},
+            "All three camps have a hall, barracks, mine, tower and depot");
     for (const auto& posts : bases.enemyPosts)
         for (const auto post : posts)
             require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");

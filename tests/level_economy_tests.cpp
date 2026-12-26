@@ -13,7 +13,7 @@ static void require(bool condition, const char* message) {
 void levelEconomyTests() {
     using C = StrategyCampaign;
     std::array<VillageEconomy::Buildings,3> sites{};
-    sites.fill({true,true,true});
+    sites.fill({true,true,true,true});
     VillageEconomy village;
     village.update(24,sites);
     require(village.payForUpgrade(1,12) && village.ore(1)==48 && village.ore(0)==60 &&

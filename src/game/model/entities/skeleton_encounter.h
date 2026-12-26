@@ -51,7 +51,7 @@ public:
         static int structureHealth(StrategyCampaign::Kind kind, int level) {
             if (kind==StrategyCampaign::BuilderHut) return 8+healthBonus(level);
             if (kind==StrategyCampaign::Wall) return 10+4*(level-1);
-            constexpr std::array buildingHealth{10, 7, 6, 8};
+            constexpr std::array buildingHealth{10, 7, 6, 8, 8};
             return buildingHealth[kind]+healthBonus(level);
         }
         int maxHealth() const {
@@ -109,7 +109,7 @@ public:
     Ending ending() const { return outcome; }
     float downTime() const { return knockedOut; }
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
-    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
+    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies,bool legacy=false);
     void revive(std::size_t fighterIndex);
     void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
     void setFighterLevel(std::size_t index, int next);

@@ -5,7 +5,7 @@ using U=VillageUpgrades;
 
 int TileScene::buildingSlot(const IsoBases::Placement& site) const {
     const auto index=static_cast<std::size_t>(&site-bases.buildings.data());
-    return index<initialBuildings ? static_cast<int>(site.kind) : 4+static_cast<int>(index-initialBuildings);
+    return index<initialBuildings ? static_cast<int>(site.kind) : VillageUpgrades::foundingSites+static_cast<int>(index-initialBuildings);
 }
 
 std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen, int w, int h, bool keepHover) {

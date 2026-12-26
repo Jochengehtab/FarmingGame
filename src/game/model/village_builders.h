@@ -15,7 +15,7 @@ public:
     Result update(float dt, const VillageUpgrades& village, SkeletonEncounter& battle,
                   TileModel& terrain, SDL_FPoint hero, std::span<const SkeletonEncounter::Defender> allies);
     void write(std::ostream& out) const;
-    bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain);
+    bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain, bool legacy=false);
 
     SDL_FPoint home, position;
     bool red, left;
