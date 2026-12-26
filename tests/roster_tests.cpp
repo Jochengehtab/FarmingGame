@@ -436,6 +436,53 @@ static void checkDayCycle(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(legacy.read(old) && legacy.hour()==12 && old.peek()=='W',"Leave legacy forest data intact");
 }
 
+static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
+    using L=VillageLight;
+    L light(renderer);
+    struct Shade { int pixels=0,depth=0,offset=0,center=0; };
+    const auto sample=[&](L::Figure figure,float zoom=1,float lift=0) {
+        SDL_SetRenderDrawColor(renderer,180,200,220,255);
+        SDL_RenderClear(renderer);
+        light.figureShadow({160,100},zoom,figure,false,lift);
+        SDL_FlushRenderer(renderer);
+        Shade result;
+        for (int dy=-16;dy<64;++dy) for (int dx=-120;dx<120;++dx) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,160+dx,100+dy,&r,&g,&b,&a),"Read figure shadow");
+            if (dx==0 && dy==0) result.center=200-g;
+            if (g>=190) continue;
+            ++result.pixels;
+            result.offset+=dx;
+            result.depth=std::max(result.depth,dy);
+        }
+        return result;
+    };
+    for (int i=0;i<=L::Scout;++i) {
+        const auto figure=static_cast<L::Figure>(i);
+        const auto shade=sample(figure);
+        require(shade.pixels>135 && shade.depth>=10,"Every figure has a visible noon shadow");
+        require(sample(figure,.1f).pixels>=3,"Even at distant zoom a contact shadow remains");
+    }
+    const auto flower=sample(L::Flower);
+    require(flower.center>60 && sample(L::Brummfels).pixels>flower.pixels*1.5f,
+            "The hero stays grounded and the golem casts a larger silhouette");
+    const auto jump=sample(L::Flower,1,38);
+    require(jump.depth>flower.depth+10 && jump.center==0,
+            "Jumping moves both layers of the shadow away from the launch point");
+    require(sample(L::Bee).center==0 && sample(L::Bee,1,12).depth>sample(L::Bee).depth,
+            "Flying units have one displaced shadow following altitude");
+    DayCycle clock;
+    clock.advance(DayCycle::period*5/24);
+    light.sky=clock.light();
+    require(sample(L::Shield).offset<-1000,"The shield knight casts west in the evening");
+    clock.advance(DayCycle::period*14/24);
+    light.sky=clock.light();
+    require(sample(L::Shield).offset>1000,"The shield knight casts east in the morning");
+    light.sky.strength=0;
+    require(sample(L::Builder).center>60 && sample(L::Trader).center>60,
+            "Builders and merchants retain ground contact through twilight");
+}
+
 static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     StrategySprites::Atlas atlas(renderer);
     TileModel terrain({},+[](int,int){return Biome::GRASS;});
@@ -1414,6 +1461,7 @@ int main(int argc, char** argv) {
     checkArtwork(renderer);
     checkLevelArtwork(renderer);
     checkDayCycle(renderer,surface);
+    checkFigureShadows(renderer,surface);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkMineEntrance(renderer,surface);

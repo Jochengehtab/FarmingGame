@@ -29,6 +29,7 @@ public:
     float getElevation() const;
     SDL_FPoint getVisualPosition() const;
     bool isMoving() const { return moving; }
+    bool isFacingLeft() const { return animation.isFacingLeft(); }
     void faceWhileIdle(float xDirection) { animation.faceWhileIdle(xDirection); }
     bool isSwimming() const { return swimming; }
     float playAttack(bool spin, SDL_FPoint heading) { return animation.playAttack(spin, heading); }

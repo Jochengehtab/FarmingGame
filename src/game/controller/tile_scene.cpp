@@ -959,34 +959,45 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     });
     // Cast onto the tracks and ground before any actor can cover a shadow.
     if (!warmIndex) {
-        const auto body=[&](SDL_FPoint p,float height,float width,float lift=0.f) {
-            if (!tileModel.isWaterAt(p))
-                light.shadow(workerFoot(p),camera.zoom,VillageLight::Person,height,width,lift);
-        };
-        if (skeleton.remainingPlayerHealth())
-            body(player->getFootPosition(),40,23,player->getJumpHeight());
-        for (const auto& worker:builders) body(worker.position,34,21);
-        const auto unit=[&](SDL_FPoint p,StrategyCampaign::Kind kind,bool golem,float rise) {
-            if (StrategyCampaign::flying(kind))
-                light.shadow(workerFoot(p),camera.zoom,VillageLight::Wings,20,36,30+rise);
-            else if (golem) body(p,55,47);
-            else if (kind==StrategyCampaign::DarkMarshal) body(p,51,33);
-            else body(p,37,22);
-        };
-        for (std::size_t i=0;i<defenders.size();++i)
-            if (defenders[i].health>0)
-                unit(defenders[i].position,bases.allies[i].kind,false,-gestures.figures[i+1].flight.y);
-        for (const auto& f:skeleton.fighters())
-            if (f.health>0 && !f.isBuilding()) unit(f.position,f.kind,f.isGolem(),0);
+        using L=VillageLight;
+        if (skeleton.remainingPlayerHealth() && !player->isSwimming() && !player->isEnteringWater() && !player->isLeavingWater()) {
+            const auto p=player->getVisualFootPosition();
+            const auto facing=gestures.figures[0].facing;
+            light.figureShadow({p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY},
+                               camera.zoom,L::Flower,facing ? facing<0 : player->isFacingLeft(),player->getJumpHeight());
+        }
+        for (const auto& worker:builders)
+            light.figureShadow(workerFoot(worker.position),camera.zoom,L::Builder,worker.left);
+        for (std::size_t i=0;i<defenders.size();++i) {
+            const auto p=defenders[i].position;
+            const auto kind=bases.allies[i].kind;
+            if (defenders[i].health<=0 || (!StrategyCampaign::flying(kind) && tileModel.isWaterAt(p))) continue;
+            const auto& gesture=gestures.figures[i+1];
+            auto ground=workerFoot(p);
+            ground.x+=gesture.flight.x*camera.zoom;
+            const bool left=gesture.facing ? gesture.facing<0 : allyOrders[i].motion.heading.x<0;
+            light.figureShadow(ground,camera.zoom,L::figureFor(kind,false),left,-gesture.flight.y);
+        }
+        for (const auto& f:skeleton.fighters()) {
+            if (f.health<=0 || f.isBuilding() || (!StrategyCampaign::flying(f.kind) && tileModel.isWaterAt(f.position))) continue;
+            light.figureShadow(workerFoot(f.position),camera.zoom,f.isGolem() ? L::Brummfels : L::figureFor(f.kind,true),
+                               f.heading.x<0);
+        }
         for (int i=0;i<3;++i) {
             const auto& road=roads[i];
             if (road.path.points.empty()) continue;
-            light.shadow(workerFoot(road.stall),camera.zoom,VillageLight::Cart,48,55);
-            if (economy.trade().unlocked(i)) body(road.at(economy.trade().merchant(i).distance()),34,20);
+            light.cartShadow(workerFoot(road.stall),camera.zoom,48,55);
+            if (economy.trade().unlocked(i)) {
+                const auto& trader=economy.trade().merchant(i);
+                const auto p=road.at(trader.distance());
+                const auto past=road.at(trader.distance()-12),ahead=road.at(trader.distance()+12);
+                const bool left=(ahead.x<past.x)!=trader.returning();
+                if (!tileModel.isWaterAt(p)) light.figureShadow(workerFoot(p),camera.zoom,L::Trader,left);
+            }
         }
         for (const auto& cart:carts)
-            if (cart.cell>=0) light.shadow({cart.point.x*camera.zoom+camera.offsetX,cart.point.y*camera.zoom+camera.offsetY},
-                                           camera.zoom,VillageLight::Cart,18,22);
+            if (cart.cell>=0) light.cartShadow({cart.point.x*camera.zoom+camera.offsetX,cart.point.y*camera.zoom+camera.offsetY},
+                                               camera.zoom,18,22);
     }
     const auto start=warmIndex ? *warmIndex : 0;
     for (size_t slot=start;slot<drawables.size();++slot) {
@@ -1013,8 +1024,6 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (drawable.ally) {
                 const auto& gesture=gestures.figures[drawable.ally];
                 const SDL_FPoint ground{foot.x,foot.y-gesture.flight.y*camera.zoom};
-                if (!StrategyCampaign::flying(sprite.kind) && !tileModel.isWaterAt(p))
-                    CharacterAnimation::renderGroundShadow(renderer,ground,2*camera.zoom);
                 if (!panel.upgrading && selected.contains(drawable.ally)) drawSelection(ground);
                 const auto& ally = defenders[drawable.ally-1];
                 const SDL_Color tint = ally.hitCooldown > 0.32f ? SDL_Color{255,171,171,255} : SDL_Color{255,255,255,255};
@@ -1080,7 +1089,6 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (gestures.figures[0].facing) {
                 const auto p=player->getVisualFootPosition();
                 const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
-                CharacterAnimation::renderGroundShadow(renderer,foot,2*camera.zoom*CharacterAnimation::heroScale);
                 gestures.drawPerson(renderer,friendArt.get(renderer,skeleton.playerLevel()),0,foot,camera.zoom);
             } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY,skeleton.playerLevel());
         }

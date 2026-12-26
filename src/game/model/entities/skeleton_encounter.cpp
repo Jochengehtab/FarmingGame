@@ -350,7 +350,6 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         return;
     }
     const bool swimming = !StrategyCampaign::flying(enemy.kind) && terrain.isWaterAt(enemy.position);
-    if (!swimming) CharacterAnimation::renderGroundShadow(renderer, {x, y}, scale);
     const float bob = enemy.hitFlash > 0.0f && !enemy.isGolem() ? scale : 0;
     using StrategySprites::UnitClip;
     StrategySprites::UnitMotion motion{enemy.heading};

@@ -261,11 +261,11 @@ public:
     }
 
     void render(SDL_Renderer* renderer, float x, float y, float scale,
-                float timeOffset = 0, float walkOffset = 0, int level = 1) const {
+                float timeOffset = 0, float walkOffset = 0, int level = 1, bool groundShadow = true) const {
         if (scale <= 0.0f) return;
         const float height = getJumpHeight();
         SDL_FPoint foot{x + 16.0f * scale, y + 29.0f * scale};
-        if (!swimming && waterTransition == WaterTransition::None)
+        if (groundShadow && !swimming && waterTransition == WaterTransition::None)
             renderShadow(renderer, foot.x, foot.y, scale * heroScale, height);
         foot.y -= height * scale * 0.5f;
         auto facing = direction;

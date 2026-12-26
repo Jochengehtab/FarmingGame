@@ -101,7 +101,6 @@ void TileScene::updateBuilders(float elapsed) {
 void TileScene::drawBuilder(std::size_t index) {
     const auto& worker=builders[index];
     const auto foot=workerFoot(worker.position);
-    CharacterAnimation::renderGroundShadow(renderer,foot,1.5f*camera.zoom);
     if (!panel.upgrading && selected.contains(firstBuilder()+index)) drawSelection(foot);
     const bool chopping=worker.motion==VillageBuilder::Chopping;
     const int row=chopping ? int(worker.red) : (worker.red ? 3 : 0)+worker.motion;
