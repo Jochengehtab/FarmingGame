@@ -55,20 +55,24 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     const auto foot=plan.site.foot;
     const auto kind=plan.site.kind;
     const int base=plan.site.base;
+    const auto blocked=[&](SDL_FPoint p, const char* reason) {
+        plan.obstruction=p;
+        return i18n::tr(reason);
+    };
     if (gap(foot,kind==C::Mine?depots[base]:houses[base])>MineRoute::reach) return i18n::tr("ZU WEIT VOM DORF");
     if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return i18n::tr("TROCKENEN BODEN WAEHLEN");
     for (const auto& building : village.buildings) {
         if (kind==C::Wall && building.kind==C::Wall) {
-            if (gap(building.foot,foot)<1) return i18n::tr("MAUER STEHT HIER");
+            if (gap(building.foot,foot)<1) return blocked(building.foot,"MAUER STEHT HIER");
             continue;
         }
-        if (building.base!=base && gap(building.foot,foot)<170) return i18n::tr("ZU NAH AM FEIND");
-        if (building.overlaps(kind,foot)) return i18n::tr("GEBAEUDE IM WEG");
+        if (building.base!=base && gap(building.foot,foot)<170) return blocked(building.foot,"ZU NAH AM FEIND");
+        if (building.overlaps(kind,foot)) return blocked(building.foot,"GEBAEUDE IM WEG");
     }
     for (const auto& road : roads)
-        if (road.blocks(plan.site)) return i18n::tr("HANDELSWEG FREIHALTEN");
+        if (auto p=road.obstruction(plan.site)) return blocked(*p,"HANDELSWEG FREIHALTEN");
     for (const auto* track : tracks)
-        if (track->crosses(plan.site)) return i18n::tr("GLEIS FREIHALTEN");
+        if (auto p=track->crossing(plan.site)) return blocked(*p,"GLEIS FREIHALTEN");
     if (kind==C::Mine) {
         plan.route=MineRoute::plan(tileModel,village,foot,depots[base],tracks);
         if (plan.route.points.empty()) return i18n::tr("KEIN WEG ZUM ERZLAGER");
@@ -136,7 +140,7 @@ bool TileScene::expandVillage(int base, C::Kind kind, RivalPlan& plan) {
         const auto p=options[plan.probe++];
         Proposal candidate{};
         candidate.site={kind,p,true,base};
-        if (!occupancy(candidate.site).empty()) continue;
+        if (!occupancy(candidate).empty()) continue;
         const auto nearby=[&](SDL_FPoint f){return gap(p,f)<170;};
         if (nearby(player->getFootPosition()) || std::any_of(defenders.begin(),defenders.end(),
             [&](const auto& unit){return unit.health>0 && nearby(unit.position);})) continue;
@@ -302,20 +306,24 @@ bool TileScene::restoreVillage(std::istream& in, const std::string& version, std
     return tileModel.readTrees(in);
 }
 
-std::string TileScene::buildNotice() const {
+std::string TileScene::buildNotice() {
     if (!panel.placement) return {};
     if (bases.buildings.size()-initialBuildings-rivalSites.size()>=512) return i18n::tr("BAUGRENZE ERREICHT");
     if (supplies.economy().ore(0)<supplies.economy().constructionPrice(*panel.placement)) return i18n::tr("ZU WENIG ERZ");
     if (!proposal) return {};
     if (!proposal->problem.empty()) return proposal->problem;
-    return occupancy(proposal->site);
+    return occupancy(*proposal);
 }
 
-std::string TileScene::occupancy(const IsoBases::Placement& site) const {
-    const auto p=site.foot;
+std::string TileScene::occupancy(Proposal& plan) const {
+    // Units may move while the pointer stays on the same plot.
+    plan.obstruction.reset();
+    const auto p=plan.site.foot;
     const auto occupied=[&](SDL_FPoint f) {
-        const bool wall=site.kind==C::Wall;
-        return std::abs(p.x-f.x)<(wall?26:54) && std::abs(p.y-f.y)<(wall?18:40);
+        const bool wall=plan.site.kind==C::Wall;
+        if (std::abs(p.x-f.x)>=(wall?26:54) || std::abs(p.y-f.y)>=(wall?18:40)) return false;
+        plan.obstruction=f;
+        return true;
     };
     if (occupied(player->getFootPosition()) || occupied(heroSpawn)) return i18n::tr("HELDENPLATZ FREIHALTEN");
     for (std::size_t i=0;i<defenders.size();++i)
@@ -385,16 +393,20 @@ void TileScene::drawSurvey(const std::string& notice) {
         color(ink);
         SDL_RenderFillRect(renderer,&dot);
     }
-    const float w=38*camera.zoom, h=20*camera.zoom;
-    const SDL_FPoint outline[]{{center.x-w,center.y},{center.x,center.y-h},{center.x+w,center.y},
-                               {center.x,center.y+h},{center.x-w,center.y}};
-    color(ink);
-    SDL_RenderLines(renderer,outline,5);
-    if (proposal->blocker) {
-        markTree(*proposal->blocker);
-        return;
+    if (proposal->blocker) markTree(*proposal->blocker);
+    else {
+        C::Entity sprite;
+        sprite.kind=site.kind;
+        campArt.draw(renderer,sprite,center,2*camera.zoom,valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});
     }
-    C::Entity sprite;
-    sprite.kind=site.kind;
-    campArt.draw(renderer,sprite,center,2*camera.zoom,valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});
+    const float w=(site.buildingHalfWidth()+4)*camera.zoom;
+    const float h=(TileModel::structureHalfHeight+(site.kind==C::Wall?4:8))*camera.zoom;
+    const SDL_FRect frame{0,valid?0.f:40.f,64,40}, plot{center.x-w,center.y-h,2*w,2*h};
+    SDL_RenderTexture(renderer,siteArt.get(),&frame,&plot);
+    if (proposal->obstruction && !valid) {
+        const auto p=screen(*proposal->obstruction);
+        const float side=16*std::clamp(camera.zoom,1.f,1.8f);
+        const SDL_FRect icon{24,80,16,16}, target{p.x-side/2,p.y-side,side,side};
+        SDL_RenderTexture(renderer,siteArt.get(),&icon,&target);
+    }
 }

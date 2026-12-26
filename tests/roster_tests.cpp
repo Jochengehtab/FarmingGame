@@ -1271,9 +1271,31 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(restored.left==current.left && restored.right==current.right &&
             restored.cargo==current.cargo && restored.rim==current.rim,
             "Revisiting a village restores the added mines, railway construction and cart loads");
+    // The trade road passes directly behind this plot, with the barracks
+    // diagonally below it. A tower fits without displacing either.
+    click(hud.menu());
+    click(hud.build());
+    click(hud.option(1));
+    move.motion.x=808;
+    move.motion.y=320;
+    scene->handleEvent(move);
+    require(view(0).valid>60,"A free tower foundation beside the barracks previews in green");
+    click({808,320,0,0});
+    require(!scene->handlesEscape(),"The previewed tower can be built");
     scene.reset();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    const auto expanded=view(0);
+    require(expanded.left==current.left && expanded.right==current.right,
+            "The village actually reloads with the tower and both railway lines");
+    scene.reset();
+    {
+        std::ifstream saved(folder/"village-0.sav");
+        std::string version;
+        int seed,count;
+        require(saved>>version>>seed>>count && count==3,"The new tower and both mines survive a reload");
+    }
     require(std::filesystem::remove(folder/"village-0.sav") && std::filesystem::remove(folder),
-            "Closing the village twice leaves a single economic save");
+            "Revisiting the village leaves a single economic save");
 }
 
 static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {

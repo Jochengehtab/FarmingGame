@@ -236,6 +236,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/command.png"
+        "${ASSETS_DIR}/village_site.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"

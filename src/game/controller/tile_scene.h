@@ -166,15 +166,16 @@ private:
         MineRoute route;
         std::string problem;
         std::optional<TileModel::Tree> blocker;
+        std::optional<SDL_FPoint> obstruction;
     };
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
     bool survey(SDL_FPoint screen);
     std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks);
     void checkGround(Proposal& plan, std::span<const MineRoute* const> tracks);
-    std::string occupancy(const IsoBases::Placement& site) const;
+    std::string occupancy(Proposal& plan) const;
     bool construct(Proposal& plan);
-    std::string buildNotice() const;
+    std::string buildNotice();
     void buildAtSurvey();
     void drawSurvey(const std::string& notice);
     void registerBuilding(const IsoBases::Placement& building);
@@ -221,6 +222,8 @@ private:
     SDL_FPoint projectFoot(SDL_FPoint foot);
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> commandArt{
         FigureAnimations::load(renderer,"assets/command.png"),SDL_DestroyTexture};
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> siteArt{
+        FigureAnimations::load(renderer,"assets/village_site.png"),SDL_DestroyTexture};
     struct UnitMarker { SDL_FPoint head; SDL_FRect eye{}; };
     UnitMarker markerFor(std::size_t slot);
     UnitMarker markerAt(SDL_FPoint p,SDL_FPoint foot,SDL_FRect box);
