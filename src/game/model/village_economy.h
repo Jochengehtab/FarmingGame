@@ -79,7 +79,8 @@ public:
             +(route.base==0 && market.complete()?2:0);
     }
 
-    int constructionPrice(StrategyCampaign::Kind kind) const {
+    int constructionPrice(StrategyCampaign::Kind kind, int base=0) const {
+        if (base) return StrategyCampaign::buildPrice(kind);
         if (kind==StrategyCampaign::BuilderHut) return market.level()>=3 ? 40 : 50;
         if (kind==StrategyCampaign::Wall) return market.level()>=3 ? 9 : 12;
         return std::max(0,StrategyCampaign::buildPrice(kind)-(market.level()>=3?10:0));
@@ -108,7 +109,9 @@ public:
                 }
                 // A short branch may finish while its parent is still being laid.
                 const auto parent=signals.parent(i);
-                route.active=enabled && route.seconds>=0 && (parent>=i || routes[parent].active);
+                // A destroyed mine stops its cart, but its trunk still carries other deliveries.
+                route.open=enabled && route.seconds>=0 && (parent>=i || routes[parent].open);
+                route.active=route.open && route.intact;
                 if (enabled && route.seconds<0) step=std::min(step,-route.seconds);
                 if (trading && route.active && route.base==0) step=std::min(step,route.period-route.production);
             }
@@ -168,40 +171,62 @@ private:
     }
 
 public:
-    bool construct(StrategyCampaign::Kind kind, float length = 0) {
+    bool construct(StrategyCampaign::Kind kind, float length = 0, int base=0) {
         using C = StrategyCampaign;
-        const int cost = constructionPrice(kind);
-        if ((kind != C::Mine && kind != C::Tower && kind != C::Wall && kind != C::BuilderHut) || !stocks[0].canHire || stocks[0].amount < cost) return false;
+        const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut);
+        if (kind!=C::Mine && kind!=C::Tower && !homeOnly) return false;
+        const int cost=constructionPrice(kind,base);
+        if (!valid(base) || !stocks[base].canHire || stocks[base].amount<cost) return false;
         if (kind == C::Mine) {
             if (!std::isfinite(length) || length <= 0) return false;
-            addMine(length);
+            addMine(length,base);
         }
-        stocks[0].amount -= cost;
+        stocks[base].amount -= cost;
         return true;
     }
 
     void disconnect(std::size_t line) { routes.at(line).connected=false; }
 
-    // The two rival villages each have one founding mine. Keep their funds
-    // and delivery clocks when the player switches between regions.
+    // Rails are appended in construction order across all three villages.
+    std::size_t mineLine(int base, int number) const {
+        if (!number) return base;
+        for (std::size_t i=3;i<routes.size();++i)
+            if (routes[i].base==base && --number==0) return i;
+        return routes.size();
+    }
+
+    void destroyMine(int base, int number) {
+        auto& route=routes.at(mineLine(base,number));
+        route.intact=false;
+        route.active=false;
+    }
+
+    bool running(std::size_t line) const { return routes.at(line).active; }
+
     void writeRivals(std::ostream& out) const {
-        out<<"RIVALS1";
+        out<<"RIVALS2"<<std::setprecision(std::numeric_limits<double>::max_digits10);
         for (int base : {1,2}) {
-            const auto& route=routes[base];
-            out<<' '<<ore(base)<<' '<<route.seconds<<' '<<route.production<<' '<<route.firstTrip;
+            out<<' '<<ore(base);
+            for (const auto& route:routes)
+                if (route.base==base) out<<' '<<route.seconds<<' '<<route.production<<' '<<route.firstTrip;
         }
         out<<'\n';
     }
 
     bool readRivals(std::istream& in) {
         std::string tag;
-        if (!(in>>tag) || tag!="RIVALS1") return false;
+        if (!(in>>tag) || (tag!="RIVALS1" && tag!="RIVALS2")) return false;
         auto saved=*this;
         for (int base : {1,2}) {
-            auto& route=saved.routes[base];
-            if (!(in>>saved.stocks[base].amount>>route.seconds>>route.production>>route.firstTrip) ||
-                saved.ore(base)<0 || !(route.seconds>=0 && route.seconds<route.period) ||
-                !(route.production>=0 && route.production<route.period)) return false;
+            if (!(in>>saved.stocks[base].amount) || saved.ore(base)<0) return false;
+            for (auto& route:saved.routes) {
+                if (route.base!=base) continue;
+                if ((tag=="RIVALS1" && route.laying>0) ||
+                    !(in>>route.seconds>>route.production>>route.firstTrip) ||
+                    !(route.seconds>=-route.laying && route.seconds<route.period) ||
+                    !(route.production>=0 && route.production<route.period) ||
+                    (route.seconds<0 && route.production!=0)) return false;
+            }
         }
         *this=std::move(saved);
         return true;
@@ -218,12 +243,14 @@ public:
         out<<'\n';
     }
 
-    bool readHome(std::istream& in, std::span<const float> lengths) {
+    bool readHome(std::istream& in, std::span<const float> lengths, std::span<const int> owners={}) {
+        if (!owners.empty() && owners.size()!=lengths.size()) return false;
         auto saved=*this;
         if (routes.size()!=3 || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
-        for (auto length : lengths) {
-            if (!std::isfinite(length) || length<=0) return false;
-            saved.addMine(length);
+        for (std::size_t i=0;i<lengths.size();++i) {
+            const int base=owners.empty()?0:owners[i];
+            if (!valid(base) || !std::isfinite(lengths[i]) || lengths[i]<=0) return false;
+            saved.addMine(lengths[i],base);
         }
         for (auto& r : saved.routes) {
             if (r.base!=0) continue;
@@ -261,6 +288,17 @@ public:
 
     int ore(int base) const {
         return valid(base) ? stocks[base].amount : 0;
+    }
+
+    // Production follows each mine's delivery clock, even while its cart waits.
+    double orePerSecond(int base) const {
+        double rate=0;
+        for (std::size_t i=0;i<routes.size();++i) {
+            const auto& route=routes[i];
+            if (route.base==base && route.active && route.connected)
+                rate+=deliveryYield(i)/route.period;
+        }
+        return rate;
     }
 
     float deliveryProgress(std::size_t line) const {
@@ -306,19 +344,19 @@ private:
         double seconds = 0;
         bool firstTrip = true, connected = true;
         int mineLevel = 1;
-        bool active = false;
+        bool active = false, open = false, intact = true;
         double production = 0;
     };
-    // The three founding mines start connected. New lines share the home stock.
+    // The first three lines are always the founding mines, one per village.
     std::vector<Route> routes{{0},{1},{2}};
     std::array<Stock,3> stocks{};
     VillageTrade market;
     RailTraffic signals;
 
-    void addMine(float length) {
+    void addMine(float length, int base) {
         const double laying=std::max(1.0,length/96.0);
         const double cycle=deliverySeconds*std::max(1.0,length/240.0);
-        routes.push_back({0,cycle,laying,-laying});
+        routes.push_back({base,cycle,laying,-laying});
     }
 
     bool valid(int base) const {

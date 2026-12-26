@@ -251,10 +251,15 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     if (contactAt>=0) updateStrike(terrain,foot,grounded);
     const bool autoAttack = target && inReach(terrain,foot,enemies[*target],strikeRange);
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
+    // Give raiders the same protection from overlapping tower volleys as the home squad.
+    for (auto& foe : enemies) foe.towerHitCooldown=std::max(0.f,foe.towerHitCooldown-elapsed);
     for (auto& tower : friendlyTowers) {
         tower.hitFlash=std::max(0.f,tower.hitFlash-elapsed);
-        if (tower.health>0 && updateTower(tower,elapsed,foot,grounded,allies))
-            strike(*tower.victim,BuildingLevels::damage(tower.level),terrain);
+        if (tower.health<=0 || !updateTower(tower,elapsed,foot,grounded,allies)) continue;
+        auto& victim=enemies[*tower.victim];
+        if (victim.towerHitCooldown>0) continue;
+        victim.towerHitCooldown=hitRecovery;
+        strike(*tower.victim,BuildingLevels::towerHit(tower.level,victim.level,victim.maxHealth()),terrain);
     }
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
@@ -285,17 +290,18 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         const bool canHit = StrategyCampaign::flying(enemy.kind) ? (ally != nullptr || !player.isJumping())
                                                                  : ally ? dry(terrain,destination) : grounded;
         if (!enemy.isBuilding() && !updateEnemy(enemy,terrain,destination,canHit,enemy.victim.has_value(),elapsed)) continue;
-        const int damage = enemy.kind==StrategyCampaign::Tower ? BuildingLevels::damage(enemy.level)
-                                                              : enemy.level + (enemy.isGolem() ? 1 : 0);
+        const int damage = enemy.kind==StrategyCampaign::Tower
+            ? BuildingLevels::towerHit(enemy.level,ally ? ally->level : heroLevel,ally ? ally->maxHealth : playerHealthLimit())
+            : enemy.level + (enemy.isGolem() ? 1 : 0);
         if (ally) {
             if (ally->hitCooldown == 0) {
                 ally->health = std::max(0,ally->health-damage);
-                ally->hitCooldown = 0.5f;
+                ally->hitCooldown = hitRecovery;
             }
             continue;
         }
         if (playerHitCooldown > 0 || playerHealth<=0) continue;
-        playerHitCooldown = 0.5f;
+        playerHitCooldown = hitRecovery;
         playerHealth -= damage;
         if (playerHealth <= 0) {
             if (stronghold.isBuilding()) {

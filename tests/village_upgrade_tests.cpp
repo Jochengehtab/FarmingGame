@@ -61,9 +61,59 @@ void checkVillageUpgrades() {
             if (foe.isBuilding())
                 check(foe.level==(foe.kind==C::Depot?1:2+int(foe.kind)),"Rival depots start at one in old saves");
     }
+    {
+        Village town;
+        town.supplies.update(48,town.bases,town.battle);
+        const auto& stocks=town.supplies.economy();
+        const int before=stocks.ore(0);
+        const std::array<IsoBases::Placement,4> projects{{
+            {C::Mine,{},true,2},{C::Tower,{},true,1},{C::Mine,{},false},{C::Mine,{},true,1}}};
+        const std::array lengths{192.f,96.f,288.f};
+        std::size_t next=0;
+        for (const auto& site:projects) {
+            check(town.supplies.construct(site.kind,site.kind==C::Mine?lengths[next++]:0,site.base),
+                  "Each village can fund its own projects");
+            town.levels.addSite(site);
+        }
+        check(stocks.ore(0)==before-25 && stocks.ore(1)==50 && stocks.ore(2)==95,
+              "Rival construction never uses the player's treasury");
+        town.supplies.update(.5f,town.bases,town.battle);
+        std::stringstream save;
+        save<<town.save();
+        stocks.writeRivals(save);
+        Village loaded;
+        check(loaded.levels.read(save,lengths,projects) && loaded.supplies.readRivals(save),
+              "Resume interleaved construction while all three branches are being laid");
+        const auto& restored=loaded.supplies.economy();
+        check(loaded.levels.count(U::Village)==6 && loaded.levels.kind(5)==C::Mine &&
+              loaded.battle.fighters().size()==15 && loaded.battle.fighters()[13].kind==C::Tower &&
+              restored.village(3)==2 && restored.village(4)==0 && restored.village(5)==1 &&
+              restored.trackProgress(3)==.25f && restored.trackProgress(4)==.5f &&
+              restored.trackProgress(5)==stocks.trackProgress(5),
+              "Rival towers stay hostile and each route keeps its owner and progress");
+        loaded.supplies.update(30,loaded.bases,loaded.battle);
+        check(loaded.levels.buy({U::Village,5}) && restored.mineLevel(4)==2 && restored.mineLevel(3)==1,
+              "Home upgrades skip rival mines");
+        for (int i=0;i<2;++i) loaded.levels.updateRivals(35);
+        check(restored.mineLevel(1)==2 && restored.mineLevel(2)==2 &&
+              restored.mineLevel(3)==2 && restored.mineLevel(5)==2,"Rivals upgrade their own mines individually");
+        TileModel land({});
+        loaded.battle.strike(12,100,land);
+        loaded.supplies.update(0,loaded.bases,loaded.battle);
+        check(!restored.running(3) && restored.running(2) && restored.running(4) && restored.running(5) &&
+              restored.orePerSecond(2)==8/VillageEconomy::deliverySeconds,
+              "Destroying one rival mine stops exactly one cart and its income");
+        loaded.battle.strike(2,100,land);
+        loaded.supplies.update(0,loaded.bases,loaded.battle);
+        check(!loaded.supplies.construct(C::Tower,0,1) && !restored.running(1) && !restored.running(5) &&
+              restored.running(2),"A fallen hall ends local construction and deliveries");
+    }
     Village home;
     auto& levels=home.levels;
     const auto& economy=home.supplies.economy();
+    check(levels.effect({U::Squad,0}).find("0 > 1 TURMSCHUTZ")!=std::string::npos &&
+          levels.effect({U::Village,3}).find("MAX. 1 > 2 SCHADEN")!=std::string::npos,
+          "The upgrade menu distinguishes tower protection from maximum shot damage");
     check(!levels.buy({U::Squad,0}) && levels.level({U::Squad,0})==1,"No upgrades on credit");
     home.supplies.update(1000,home.bases,home.battle);
     levels.updateRivals(1000);
@@ -164,6 +214,8 @@ void checkVillageUpgrades() {
           economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
     check(levels.level({U::Village,9})==20 && levels.health({U::Village,9})==std::pair{46,46} &&
           levels.effect({U::Village,9})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
+    check(levels.effect({U::Squad,1}).find("2 TURMSCHUTZ")!=std::string::npos &&
+          levels.effect({U::Village,3})=="MAX. 4 SCHADEN   790 MS","Show final protection, damage and firing interval");
     const auto finalState=home.save();
     Village resumed;
     for (int row : {1,2,3}) {

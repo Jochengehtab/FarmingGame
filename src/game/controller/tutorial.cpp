@@ -55,7 +55,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          "Im Wasser schwimmst du. Nutze Treppen, um Hoehen zu wechseln."},
         {"Truppen befehligen", "Klicke auf eine Figur. Ist sie verdeckt, klicke auf das Auge.",
          "Ziehe einen Rahmen um mehrere. Ein Bodenklick bewegt die Gruppe mit den Ringen."},
-        {"Erz aus der Mine", "Deine Mine foerdert automatisch Erz. Oben siehst du den Vorrat.",
+        {"Erz aus der Mine", "Oben siehst du deinen Vorrat und darunter das Erz pro Sekunde.",
          "Davon bezahlst du Gebaeude, Verstaerkung und Ausbauten."},
         {"Bis ins Erzlager", "Neue Minen bekommen ein Gleis zum Lager und eine eigene Lore.",
          "An Weichen warten die Loren aufeinander. Dein Ertrag bleibt gleich."},
@@ -151,7 +151,23 @@ void Tutorial::prepareWorksite() {
     auto& site=village.bases.buildings.emplace_back(StrategyCampaign::BuilderHut,hut,false,0);
     village.registerBuilding(site);
     village.upgrades.addSite(site);
-    tree=village.tileModel.treeIn({hut.x-128,hut.y-64},16,8);
+    // The woodland edge moves with the clearing. Test the actual axe approach
+    // without starting the demonstration before the player reaches this lesson.
+    auto& terrain=village.tileModel;
+    const auto tile=TileModel::worldToTile(hut.x,hut.y);
+    float best=std::numeric_limits<float>::max();
+    for (int y=int(tile.y)-12;y<=int(tile.y)+12;++y) {
+        for (int x=int(tile.x)-12;x<=int(tile.x)+12;++x) {
+            const auto candidate=terrain.tree(y*TILE_SIZE+x);
+            if (!candidate) continue;
+            const float distance=std::hypot(candidate->foot.x-hut.x,candidate->foot.y-hut.y);
+            if (distance>=best) continue;
+            auto worker=village.builders.front();
+            if (!worker.fell(candidate->id,terrain)) continue;
+            best=distance;
+            tree=candidate;
+        }
+    }
 }
 
 void Tutorial::go(Stop page) {

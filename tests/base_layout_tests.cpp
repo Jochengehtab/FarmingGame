@@ -118,6 +118,47 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
 
 void checkBaseLayout() {
     {
+        // A narrow strip fits all founding structures. A larger connected
+        // area lies beyond the channel, so only new villages move there.
+        const auto shore=+[](int x,int y) {
+            return std::abs(x+y-126)<=14 || x+y>=180 ? Biome::GRASS : Biome::SHALLOW_WATER;
+        };
+        TileModel land({},shore);
+        IsoBases old,fresh;
+        const auto original=old.findStart(land,{},false);
+        const auto start=fresh.findStart(land,{},true);
+        requireLayout(original && original->y==128*16 && start && start->y>=180*16,
+                      "Prefer broad land without relocating a legacy village");
+        requireLayout(land.isWaterAt(TileModel::tileToWorld(80,80)),"The channel remains navigable");
+        TileModel strip({},+[](int x,int y) {
+            return std::abs(x+y-126)<=14 ? Biome::GRASS : Biome::SHALLOW_WATER;
+        });
+        IsoBases fallback;
+        requireLayout(fallback.findStart(strip,{},true).has_value(),"A narrow island still gets a village");
+    }
+    {
+        TileModel land({});
+        IsoBases bases;
+        requireLayout(bases.findStart(land,{},true).has_value(),"Found a village on the default terrain");
+        std::array<SDL_FPoint,3> halls{};
+        for (const auto& b:bases.buildings) if (b.kind==StrategyCampaign::Hall) halls[b.base]=b.foot;
+        land.levelVillages(halls);
+        const auto center=TileModel::worldToTile(halls[0].x,halls[0].y);
+        int clear=0;
+        for (int y=-16;y<=16;++y) for (int x=-16;x<=16;++x) {
+            const auto p=TileModel::tileToWorld(center.x+x,center.y+y);
+            const auto distance=std::hypot(p.x-halls[0].x,p.y-halls[0].y);
+            if (distance<192 || distance>448 || !land.fitsSurfaceRect(p,34,20) ||
+                land.coversStairs(p,28) || land.treeIn(p,36,24)) continue;
+            bool flat=true;
+            const auto h=land.getElevationAtWorld(p.x,p.y);
+            for (int i:{-1,1}) for (int j:{-1,1})
+                if (std::abs(land.getElevationAtWorld(p.x+i*34,p.y+j*20)-h)>=1) flat=false;
+            if (flat) ++clear;
+        }
+        requireLayout(clear>=230,"Leave flat, clear hut-sized terrain around the home village");
+    }
+    {
         TileModel land({},+[](int,int){return Biome::GRASS;});
         const auto start=TileModel::tileToWorld(64,64);
         IsoBases original,restored;

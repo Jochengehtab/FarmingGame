@@ -7,6 +7,7 @@
 #include <cstring>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <vector>
 #include "game/controller/world_scene.h"
 #include "game/controller/map_camera.h"
@@ -331,6 +332,21 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     const auto ongoing=read(save);
     require(ongoing.find("DAY1 455\n")!=std::string::npos,"Persist the region clock after 95 seconds");
     require(ongoing.find("DEFENCE1 1 ")!=std::string::npos,"Persist the first attack");
+    {
+        std::istringstream saved(ongoing);
+        std::string header,version;
+        std::uint64_t seed;
+        int count;
+        std::getline(saved,header);
+        require(std::istringstream(header)>>version>>seed>>count && version=="VILLAGE7" && count==4,
+                "Both rivals expand twice by the first attack");
+        using C=StrategyCampaign;
+        for (auto [base,kind]:{std::pair{1,C::Tower},{2,C::Mine},{1,C::Mine},{2,C::Tower}}) {
+            int type,x,y,owner;
+            require(saved>>type>>x>>y>>owner && owner==base && type==kind,
+                    "The Marshal fortifies first, Brummfels builds a mine first");
+        }
+    }
     scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
     scenes.returnToPreviousAfterEvent();
     scenes.handleEvent(event);

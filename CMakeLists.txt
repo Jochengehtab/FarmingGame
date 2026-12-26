@@ -12,6 +12,12 @@ set(CMAKE_CXX_EXTENSIONS OFF) # Enforces strict standard C++
 
 option(FARMINGGAME_RELEASE_LTO "Enable link-time optimization for release packaging" OFF)
 
+# ccache cannot reliably reuse PCH-dependent objects with its default settings.
+# Apply this before configuring SDL too. Honour explicit overrides from the user.
+if(CMAKE_CXX_COMPILER_LAUNCHER STREQUAL "ccache" AND NOT DEFINED CMAKE_DISABLE_PRECOMPILE_HEADERS)
+    set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
+endif()
+
 # We disable parts of SDL3 we don't need to speed up the initial build.
 set(SDL_TEST_LIBRARY    OFF CACHE BOOL "Disable SDL test library" FORCE)
 set(SDL_TESTS           OFF CACHE BOOL "Disable SDL tests" FORCE)
@@ -148,6 +154,16 @@ add_library(FarmingGameScenes STATIC
 )
 set_target_properties(FarmingGameScenes PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(FarmingGameScenes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# Share expensive, stable includes within the two large C++ targets.
+# Keep gameplay headers out so edits only rebuild files that use them.
+set(GAME_PCH
+        <SDL3/SDL.h> <SDL3_image/SDL_image.h>
+        <algorithm> <array> <chrono> <cmath> <cstdint> <filesystem> <fstream>
+        <memory> <optional> <random> <set> <sstream> <string> <string_view>
+        <unordered_map> <unordered_set> <vector>
+)
+target_precompile_headers(FarmingGameScenes PRIVATE ${GAME_PCH})
 target_link_libraries(FarmingGame PRIVATE FarmingGameScenes)
 if(WIN32)
     target_link_libraries(FarmingGameScenes PUBLIC ws2_32)
@@ -322,6 +338,7 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             tests/rail_traffic_tests.cpp
     )
     target_link_libraries(roster_tests PRIVATE FarmingGameScenes)
+    target_precompile_headers(roster_tests PRIVATE ${GAME_PCH})
     add_test(NAME roster COMMAND roster_tests)
     add_executable(world_water_tests tests/world_water_tests.cpp)
     target_link_libraries(world_water_tests PRIVATE FarmingGameScenes)

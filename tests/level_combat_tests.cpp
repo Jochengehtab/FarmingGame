@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include "game/model/ally_attack.h"
+#include "game/model/building_levels.h"
 #include "game/model/entities/player.h"
 
 namespace {
@@ -58,6 +59,73 @@ void levelCombatTests(SDL_Renderer* renderer) {
 
     Player hero(renderer,&arena);
     check(hero.setFootPosition(at(300)),"Keep the hero outside the encounter");
+    // Resolve real projectiles in both directions for every tower/training pair.
+    for (int tower=1;tower<=BuildingLevels::maximum;++tower) {
+        const auto fire=[&](Battle& battle,std::span<Battle::Defender> allies={}) {
+            for (int i=0;i<6;++i) battle.update(.1,hero,arena,allies);
+        };
+        const auto checkHits=[&](const auto& shoot) {
+            int previous=0;
+            for (int rank=1;rank<=3;++rank) {
+                const auto [full,remaining]=shoot(rank);
+                check(remaining>0 && remaining<full,"One tower shot wounds a fresh target without killing it");
+                const int damage=full-remaining;
+                check(damage<=(full+1)/2 && damage<=BuildingLevels::damage(tower),"Respect health and tower damage limits");
+                const int hits=(full+damage-1)/damage;
+                check(hits>previous,"Each training level survives more shots from the same tower");
+                previous=hits;
+            }
+        };
+        const auto hostile=[&](int base) {
+            Battle battle;
+            battle.addBuilding(at(60),C::Tower,25,base);
+            battle.setFighterLevel(0,tower);
+            return battle;
+        };
+        for (int base : {1,2}) {
+            check(hero.setFootPosition(home),"Hero enters rival tower range");
+            checkHits([&](int rank) {
+                auto battle=hostile(base);
+                battle.setPlayerLevel(rank);
+                fire(battle);
+                return std::pair{battle.playerHealthLimit(),battle.remainingPlayerHealth()};
+            });
+            check(hero.setFootPosition(at(300)),"Hero leaves the tower to the squad");
+            for (const auto& unit:VillageRoster::home) checkHits([&](int rank) {
+                auto battle=hostile(base);
+                const int hp=Battle::Defender::startingHealth(unit.kind);
+                std::array allies{Battle::Defender{home,hp,hp}};
+                allies[0].setLevel(rank);
+                fire(battle,allies);
+                return std::pair{allies[0].maxHealth,allies[0].health};
+            });
+        }
+        const auto checkRival=[&](VillageRoster::Unit unit,int base) {
+            checkHits([&](int rank) {
+                Battle battle;
+                battle.addFriendlyTower(home);
+                battle.setFriendlyTowerLevel(0,tower);
+                battle.addFighter(at(40),unit.kind,unit.look,base);
+                battle.setFighterLevel(0,rank);
+                fire(battle);
+                return std::pair{battle.fighters()[0].maxHealth(),battle.health()};
+            });
+        };
+        for (auto unit:VillageRoster::marshal) checkRival(unit,1);
+        for (auto unit:VillageRoster::golem) checkRival(unit,2);
+    }
+
+    Battle volley;
+    for (int i=0;i<2;++i) {
+        volley.addFriendlyTower(at(i*100.f));
+        volley.setFriendlyTowerLevel(i,20);
+    }
+    volley.addFighter(at(50),C::Guard);
+    for (int i=0;i<6;++i) volley.update(.1,hero,arena);
+    check(volley.health()==2,"Simultaneous towers cannot erase a guard in one volley");
+    for (int i=0;i<10;++i) volley.update(.1,hero,arena);
+    check(volley.health()==0,"The next volley can finish a wounded guard");
+
     Battle defense;
     for (float x : {0.0f,-240.0f}) {
         defense.addFriendlyTower(at(x));
@@ -66,7 +134,7 @@ void levelCombatTests(SDL_Renderer* renderer) {
     defense.setFriendlyTowerLevel(1,3);
     check(defense.friendlyTowerLevel(0)==1 && defense.friendlyTowerLevel(1)==3,"Read individual tower levels");
     for (int i=0;i<6;++i) defense.update(0.1,hero,arena);
-    check(defense.health()==4 && defense.fighters()[1].health==2,"Only the upgraded tower deals extra damage");
+    check(defense.health()==4 && defense.fighters()[1].health==3,"Only the upgraded tower deals extra damage");
 
     Battle fortress;
     fortress.addFriendlyTower(home);
@@ -76,8 +144,8 @@ void levelCombatTests(SDL_Renderer* renderer) {
     fortress.setFighterLevel(0,3);
     fortress.setFighterLevel(0,4);
     for (int i=0;i<6;++i) fortress.update(0.1,hero,arena);
-    check(fortress.friendlyTowerLevel(0)==20 && fortress.fighters()[0].level==3 && fortress.health()==3,
-          "The strongest tower hits for six and guards still stop at level three");
+    check(fortress.friendlyTowerLevel(0)==20 && fortress.fighters()[0].level==3 && fortress.health()==7,
+          "A fully trained guard blocks two of the strongest tower's four damage");
 
     const auto checkEnemy=[&](VillageRoster::Unit unit) {
         Battle battle;
@@ -108,10 +176,10 @@ void levelCombatTests(SDL_Renderer* renderer) {
     siege.setFighterLevel(1,2);
     siege.strike(1,1,arena);
     for (int i=0;i<6;++i) siege.update(0.1,hero,arena);
-    check(siege.remainingPlayerHealth()==4 && siege.health()==12,"Hostile towers gain HP and damage");
+    check(siege.remainingPlayerHealth()==6 && siege.health()==12,"Hostile towers gain HP and damage");
     siege.setPlayerLevel(3);
-    check(siege.remainingPlayerHealth()==6,"Leveling a wounded hero preserves damage");
-    for (int i=0;i<40;++i) siege.update(0.1,hero,arena);
+    check(siege.remainingPlayerHealth()==8,"Leveling a wounded hero preserves damage");
+    for (int i=0;i<120;++i) siege.update(0.1,hero,arena);
     check(hero.getFootPosition().x==at(300).x && siege.remainingPlayerHealth()==9 &&
           siege.fighters()[1].health==7,"Respawning restores hero and enemy posts at their current level");
 }

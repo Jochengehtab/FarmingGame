@@ -18,17 +18,19 @@ jobs:
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: windows-ccache-${{ github.ref_name }}
-          restore-keys: |
-            windows-ccache-
+          # ccache-action appends a dash before the timestamp for both keys.
+          restore-keys: windows-ccache
 
-      - name: Configure CMake
+      - name: Build Windows release with Ninja and MSVC
+        shell: pwsh
         run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=Release `
-          -DCMAKE_C_COMPILER_LAUNCHER=ccache `
-          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      - name: Build
-        run: cmake --build build --config Release
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -DevCmdArguments "-arch=x64 -host_arch=x64" -SkipAutomaticLocation
+          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build --parallel --target FarmingGame
 
       - name: Prepare Release Folder
         shell: pwsh
@@ -37,10 +39,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path release
           
           # Copy the compiled Windows executable
-          Copy-Item -Path build\Release\FarmingGame.exe -Destination release\
+          Copy-Item -Path build\FarmingGame.exe -Destination release\
           
           # Copy the deployed assets folder recursively
-          Copy-Item -Path build\Release\assets -Destination release\assets -Recurse -Force
+          Copy-Item -Path build\assets -Destination release\assets -Recurse -Force
+
+      - name: Render a village from the Windows release
+        run: python tests/capture_camera_test.py release/FarmingGame.exe
 
       - name: Upload Windows Build
         uses: actions/upload-artifact@v7
@@ -57,7 +62,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake git pkg-config \
+          sudo apt-get install -y build-essential cmake ninja-build git pkg-config \
           libasound2-dev libpulse-dev libx11-dev libxext-dev \
           libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
           libxkbcommon-dev libwayland-dev libdecor-0-dev libxtst-dev
@@ -67,17 +72,16 @@ jobs:
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: linux-ccache-${{ github.ref_name }}
-          restore-keys: |
-            linux-ccache-
+          restore-keys: linux-ccache
 
       - name: Configure CMake
         run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_COMPILER_LAUNCHER=ccache \
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --parallel --target FarmingGame start_menu_tests scene_transition_tests
 
       - name: Prepare Release Folder
         run: |
@@ -104,6 +108,8 @@ jobs:
 
   build-android:
     runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: '27.0.12077973'
 
     steps:
       - uses: actions/checkout@v6
@@ -113,19 +119,35 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: gradle
+
+      - name: Setup Android compiler cache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: android-ccache-${{ github.ref_name }}
+          restore-keys: android-ccache
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           log-accepted-android-sdk-licenses: false
           # Override the default package list: the legacy "tools" package was removed.
-          packages: platform-tools platforms;android-35 build-tools;34.0.0 ndk;27.0.12077973 cmake;3.31.6
+          packages: platform-tools platforms;android-35 build-tools;34.0.0 ndk;${{ env.NDK_VERSION }} cmake;3.31.6
 
       - name: Build Debug APK
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
+          # SDK Manager installs Clang with a fresh timestamp on each runner.
+          # Fingerprint the pinned toolchain once, instead of hashing it per source file.
+          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
+          bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          fingerprint=$(sha256sum "$ndk/source.properties" "$bin/clang" "$bin/clang++" | sha256sum)
+          export CCACHE_COMPILERCHECK="string:${fingerprint%% *}"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --build-cache assembleDebug
 
       - name: Verify the APK signature, native libraries and game assets
         run: |

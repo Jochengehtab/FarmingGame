@@ -50,18 +50,9 @@ void TileScene::populateVillage() {
             sites.clear();
         }
     }
-    // The old single-player spawn is at the tip of the map. Leave room for
-    // both rival villages and for the viewport around each hall.
-    bool placed=false;
-    for (int tile=64; !placed && tile<TILE_SIZE-64; tile+=16) {
-        for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
-            const auto foot=TileModel::tileToWorld(p.x,p.y);
-            if (bases.place(tileModel,foot,sites) && player->setFootPosition(foot)) {
-                placed=true;
-                break;
-            }
-        }
-    }
+    // Existing layouts must keep their original foundations, railways and trees.
+    const auto start=bases.findStart(tileModel,sites,spaciousVillage);
+    bool placed=start && player->setFootPosition(*start);
     if (!placed) placed=bases.place(tileModel,player->getFootPosition(),sites);
     if (!placed) {
         villageSave.clear();
@@ -80,11 +71,12 @@ void TileScene::populateVillage() {
         deploy(2,VillageRoster::golem);
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
-        tileModel.levelVillages(houses);
+        tileModel.levelVillages(houses,spaciousVillage);
         std::array<SDL_FPoint,3> mines{};
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
             registerBuilding(building);
+            if (enemy) upgrades.addSite(building);
             if (!enemy && kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
@@ -103,7 +95,7 @@ void TileScene::populateVillage() {
         supplies.update(0,bases,skeleton);
         allyOrders.resize(bases.allies.size());
         for (const auto& post : bases.allies) {
-            const int hp=(StrategyCampaign::maxHealth(post.kind)+15)/16;
+            const int hp=SkeletonEncounter::Defender::startingHealth(post.kind);
             defenders.push_back({post.foot,hp,hp});
         }
         if (region.active) skeleton.defend(houses[0]);
@@ -121,7 +113,7 @@ void TileScene::populateVillage() {
             }
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
-        supplies.syncRails();
+        supplies.update(0,bases,skeleton);
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
@@ -143,7 +135,7 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto anchor=projectFoot(foot);
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
     tileRenderer.reserveGround({box.x,anchor.y-12,box.w,12+box.h*0.36f});
-    if (enemy) skeleton.addBuilding(foot,kind,building.buildingHalfWidth(),base);
+    if (initialBuildings && enemy) rivalSites.push_back(&building-bases.buildings.data());
     if (!enemy && kind==StrategyCampaign::BuilderHut)
         for (bool red : {false,true}) builders.emplace_back(buildingSlot(building),foot,red);
 }
@@ -736,6 +728,8 @@ void TileScene::updateVillage(double dt) {
     if (!finished()) updateBuilders(static_cast<float>(std::clamp(dt,0.0,0.25)));
     updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
     supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    if (region.active && !finished() && initialBuildings)
+        updateRivalConstruction(static_cast<float>(std::max(0.0,dt)));
     upgrades.updateRivals(static_cast<float>(std::max(0.0,dt)));
     tradeClock+=dt;
     for (std::size_t i=0;i<defenders.size();++i)
@@ -954,7 +948,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     for (std::size_t i=0;i<rails.size();++i) {
         const float laid=economy.trackProgress(i);
         if (!warmIndex) rails[i].drawTrack(renderer,camera,laid,true);
-        if (laid<1 || !supplies.buildings()[economy.village(i)].canDeliver() || economy.traffic().hidden(i)) continue;
+        if (laid<1 || !economy.running(i) || economy.traffic().hidden(i)) continue;
         carts[i]=rails[i].pose(economy.cart(i));
         drawables.push_back({carts[i].depth,nullptr,nullptr,0,&carts[i]});
     }

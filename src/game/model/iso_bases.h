@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <span>
 #include <utility>
 #include <vector>
@@ -38,7 +39,23 @@ struct IsoBases {
     std::vector<Placement> buildings, allies;
     std::array<std::vector<SDL_FPoint>,2> enemyPosts;
 
-    bool place(TileModel& terrain, SDL_FPoint initial, std::span<const Placement> reserved={}) {
+    // Prefer a broad valley, but keep the original search as a fallback on
+    // islands and for villages saved before the expanded layout.
+    std::optional<SDL_FPoint> findStart(TileModel& terrain, std::span<const Placement> reserved, bool spacious) {
+        for (bool preferRoom : {true,false}) {
+            if (preferRoom && !spacious) continue;
+            const int end=preferRoom ? 128 : TILE_SIZE-64;
+            for (int tile=64;tile<end;tile+=16) {
+                for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
+                    const auto foot=TileModel::tileToWorld(p.x,p.y);
+                    if (place(terrain,foot,reserved,preferRoom)) return foot;
+                }
+            }
+        }
+        return {};
+    }
+
+    bool place(TileModel& terrain, SDL_FPoint initial, std::span<const Placement> reserved={}, bool preferRoom=false) {
         if (!terrain.fitsSurface(initial,false) || !terrain.canOccupy(initial)) return false;
         const auto center = TileModel::worldToTile(initial.x, initial.y);
         const Point start{static_cast<int>(std::round(center.x)),static_cast<int>(std::round(center.y))};
@@ -169,7 +186,7 @@ struct IsoBases {
                         return std::abs(point.x-post.x)<72 && post.y-point.y>-90 && post.y-point.y<52;
                     })) continue;
                     if (std::any_of(reserved.begin(),reserved.end(),[&](const Placement& site) {
-                        return (base && gap(foot,site.foot)<170) || site.overlaps(StrategyCampaign::Workshop,foot);
+                        return (site.base!=base && gap(foot,site.foot)<170) || site.overlaps(StrategyCampaign::Workshop,foot);
                     })) continue;
                     if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
                     barracks[base]=foot;
@@ -177,6 +194,17 @@ struct IsoBases {
                     if (!best) break;
                 }
                 if (best==std::numeric_limits<float>::max()) continue;
+                if (base==0 && preferRoom) {
+                    // Sample actual hut-sized foundations across the expansion area.
+                    // Exclude dry islands that are disconnected from the starting post.
+                    int clear=0;
+                    for (int y=-12;y<=12;y+=3) for (int x=-6;x<=6;x+=2) {
+                        const Point p{hall.x+y+x,hall.y+y-x};
+                        if (inRange(p) && distance[key(p)]>=0 &&
+                            terrain.fitsSurfaceRect(TileModel::tileToWorld(p.x,p.y),34,20)) ++clear;
+                    }
+                    if (clear<51) return false; // At least 80% of 7 x 9 samples.
+                }
                 centers[base]=courtyard(hall);
                 for (std::size_t i=0;i<kinds.size();++i)
                     result.buildings.push_back({kinds[i],world(hall,footprint[i]),base!=0,base});

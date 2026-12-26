@@ -1085,6 +1085,11 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(!view(0).blocked,"Cancel clears the placement preview");
     const auto current=view(0);
     scene.reset();
+    {
+        std::ifstream saved(folder/"village-0.sav");
+        std::string version;
+        require(saved>>version && version=="VILLAGE6","Remember the expanded terrain on reload");
+    }
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto restored=view(0);
     require(restored.left==current.left && restored.right==current.right &&

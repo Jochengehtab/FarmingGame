@@ -50,6 +50,13 @@ std::optional<TileModel::Tree> TileModel::tree(int id) {
         // Keep a first hut possible even when the village starts inside a forest.
         const float dx=(foot.x-hall.x)/448, dy=(foot.y-hall.y-80)/256;
         if (dx*dx+dy*dy<1) return {};
+        if (village.spacious) {
+            // Two flanks and a southern meadow leave wooded gaps between
+            // building areas. Follow the local grove noise at their edges.
+            const float side=(std::abs(foot.x-hall.x)-272)/216, back=(foot.y-hall.y+80)/275;
+            const float front=(foot.y-hall.y-244)/208, across=(foot.x-hall.x)/330;
+            if (std::min(side*side+back*back,front*front+across*across)<1+grove*.35) return {};
+        }
     }
     if (stairsAt(x,y) || (stairsAt(x-1,y)&1) || (stairsAt(x,y-1)&2)) return {};
     const float h=getElevationAtVertex(x,y);
@@ -148,14 +155,14 @@ int TileModel::terrace(int x,int y) {
     return chunk.levels[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
 }
 
-void TileModel::levelVillages(const std::array<SDL_FPoint,3>& halls) {
+void TileModel::levelVillages(const std::array<SDL_FPoint,3>& halls, bool spacious) {
     // The village sites are known after the dry-ground search and before
     // the first frame. Keep foundations and the paths between them level.
     std::vector<VillageSite> sites;
     for (auto hall:halls) {
         const auto p=worldToTile(hall.x,hall.y);
         const int x=int(p.x)+2, y=int(p.y)+2;
-        sites.push_back({x,y,terrace(x,y)});
+        sites.push_back({x,y,terrace(x,y),spacious && sites.empty()});
     }
     villages=std::move(sites);
     elevationSlots.fill(0);
@@ -181,7 +188,8 @@ void TileModel::generateTerraces(Chunk& chunk,int cx,int cy) {
         for (const auto& site:villages) {
             const int dx=std::abs(site.x-x), dy=std::abs(site.y-y);
             const int radius=std::max(dx,dy)+std::min(dx,dy)/2;
-            const int relief=std::max(0,(radius-4)/2);
+            const int core=site.spacious ? 11 : 4;
+            const int relief=std::max(0,(radius-core)/2);
             level=std::clamp(level,site.level-relief,site.level+relief);
         }
         a[j*width+i]=Uint8(level);
