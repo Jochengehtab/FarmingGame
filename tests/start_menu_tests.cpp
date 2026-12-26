@@ -1,5 +1,7 @@
 #include <SDL3/SDL.h>
 #include "game/controller/start_menu.h"
+#include "game/model/fourth_beat.h"
+#include <sstream>
 #include "engine/input/camera_pan.h"
 #include <cstdio>
 #include <cstdlib>
@@ -197,6 +199,123 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
 }
 
+void checkStory(Screen& screen,const std::filesystem::path& dir) {
+    using T=FourthBeat;
+    SceneManager sm;
+    sm.villageDirectory=dir;
+    StartMenu menu(screen.renderer,sm);
+    const auto visit=[&]() { click(menu,480,346,true); };
+    const auto advance=[&](int choice=0) {
+        if (choice) key(menu,SDL_SCANCODE_RIGHT);
+        key(menu,SDL_SCANCODE_RETURN);
+    };
+    const auto state=[&](T::Step expected) {
+        std::ifstream in(dir/"story"/"pulse.txt");
+        T saved;
+        require(saved.read(in) && saved.step==expected,"Story saves the expected beat in its own profile");
+        return saved;
+    };
+    const auto draw=[&] {
+        for (int i=0;i<10;++i) menu.update(.25);
+        menu.render(60);
+        return screen.sample();
+    };
+    visit();
+    const auto opening=draw();
+    advance();
+    advance();
+    advance();
+    state(T::Ray);
+    advance();
+    advance();
+    state(T::Scar);
+    require(draw()!=opening,"The first flashback leaves the glasshouse");
+    advance();
+    advance(1);
+    state(T::Repeat);
+    advance();
+    advance();
+    state(T::Truce);
+    advance();
+    draw();
+    int visor=0;
+    for (int y=175;y<315;++y) for (int x=500;x<590;++x) {
+        SDL_Color color{};
+        SDL_ReadSurfacePixel(screen.image,x,y,&color.r,&color.g,&color.b,&color.a);
+        if (color.r>235 && color.g>145 && color.b<115) ++visor;
+    }
+    require(visor>15,"The allied marshal still appears between the hero and Brummfels");
+    advance();
+    advance(1);
+    state(T::Rattle);
+    advance();
+    advance();
+    advance();
+    state(T::Workshop);
+    click(menu,555,154,true);
+    require(state(T::Workshop).station==1,"Touch picks the steam pump before the first machine");
+    draw();
+    advance();
+    require(state(T::Memory).memories==2,"The pump recalls Brummfels");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    visit();
+    advance();
+    require(state(T::Workshop).station==1,"Resume a memory at the correct machine");
+    advance();
+    require(state(T::Memory).found()==1,"Revisiting a machine cannot duplicate a memory");
+    advance();
+    for (int i=0;i<3;++i) key(menu,SDL_SCANCODE_D);
+    require(state(T::Workshop).station==4,"Walk along the laboratory to the generator");
+    advance();
+    require(state(T::Workshop).station==0,"A locked generator guides the party to a missing fragment");
+    for (int i=0;i<4;++i) {
+        advance();
+        advance();
+        key(menu,SDL_SCANCODE_RIGHT);
+    }
+    require(state(T::Workshop).found()==4,"Four independent memories unlock the generator");
+    advance();
+    state(T::Door);
+    advance();
+    advance();
+    advance();
+    state(T::Slip);
+    advance();
+    advance(1);
+    advance(1);
+    state(T::Short);
+    advance();
+    advance();
+    advance();
+    state(T::Loop);
+    advance();
+    advance(1);
+    const auto choice=state(T::Choice);
+    advance(1);
+    state(T::Silence);
+    const auto silence=draw();
+    key(menu,SDL_SCANCODE_ESCAPE);
+    {
+        std::ofstream out(dir/"story"/"pulse.txt");
+        choice.write(out);
+    }
+    visit();
+    advance();
+    state(T::Beacon);
+    require(draw()!=silence,"Broadcast and disconnect have different endings");
+    advance(1);
+    require(!state(T::Wake).memories,"Restart resets only the story");
+    click(menu,763,20);
+    require(draw()!=opening,"The old free world remains accessible");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape(),"Free world returns to the main menu");
+    T safe;
+    for (const auto& data:{"PULSE1 99 0 0","PULSE1 0 2 0","PULSE1 0 0 17","BAD 0 0 0"}) {
+        std::istringstream input(data);
+        require(!safe.read(input) && safe.step==T::Wake,"Invalid story checkpoints never index past scene data");
+    }
+}
+
 struct Orders final : Scene {
     int clicks=0,commands=0,hovers=0,wheels=0,leaves=0;
     void handleEvent(SDL_Event& event) override {
@@ -327,6 +446,7 @@ int main() {
     {
         Screen screen(960,540);
         checkMenu(screen,dir);
+        checkStory(screen,dir);
         checkLan();
     }
     std::filesystem::remove_all(dir);
