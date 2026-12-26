@@ -39,6 +39,11 @@ public:
     // Heights in quarter map pixels. Lighting must never change selection colors or seeds.
     int reliefStep() const { return singleMap ? 2 : PIXEL_SIZE; }
     const auto& getRelief() const { return relief; }
+    // The village projection resolves channels narrower than a 4x4 ocean stamp.
+    // Distance is measured upstream from the outlet in tenths of a map pixel.
+    struct StreamPixel { int pixel, distance; };
+    const auto& getStreams() const { return streams; }
+    const auto& getSprings() const { return springs; }
 
     ~WorldModel() {
         delete player;
@@ -95,20 +100,21 @@ public:
     [[nodiscard]] WaterKind getWaterKindAt(float x, float y) const {
         const int px = static_cast<int>(std::floor(x)), py = static_cast<int>(std::floor(y));
         if (!inBounds(px, py)) return WaterKind::None;
-        return waterKinds[(py / PIXEL_SIZE) * gridWidth + px / PIXEL_SIZE];
+        return waterKinds[singleMap ? idx(px,py) : (py / PIXEL_SIZE) * gridWidth + px / PIXEL_SIZE];
     }
 
     [[nodiscard]] int getLakeIdAt(int x, int y) const {
-        if (!inBounds(x, y)) return -1;
+        if (singleMap || !inBounds(x, y)) return -1;
         return lakeIds[(y / PIXEL_SIZE) * gridWidth + x / PIXEL_SIZE];
     }
 
     [[nodiscard]] SDL_FPoint getRiverFlowAt(float x, float y) const {
         if (getWaterKindAt(x, y) != WaterKind::River) return {0, 0};
-        const int gx = static_cast<int>(x) / PIXEL_SIZE, gy = static_cast<int>(y) / PIXEL_SIZE;
-        const int next = downstream[gy * gridWidth + gx];
+        const int step=singleMap ? 1 : PIXEL_SIZE, width=MAP_WIDTH/step;
+        const int gx = static_cast<int>(x) / step, gy = static_cast<int>(y) / step;
+        const int next = downstream[gy * width + gx];
         float dx, dy;
-        if (next >= 0) { dx = static_cast<float>(next % gridWidth - gx); dy = static_cast<float>(next / gridWidth - gy); }
+        if (next >= 0) { dx = static_cast<float>(next % width - gx); dy = static_cast<float>(next / width - gy); }
         else { dx = gx == 0 ? -1.0f : gx == gridWidth - 1 ? 1.0f : 0.0f;
                dy = gy == 0 ? -1.0f : gy == gridHeight - 1 ? 1.0f : 0.0f; }
         const float length = std::hypot(dx, dy);
@@ -131,6 +137,8 @@ private:
     std::vector<WaterKind> waterKinds;
     std::vector<int> lakeIds;
     std::vector<int> downstream;
+    std::vector<StreamPixel> streams;
+    std::vector<int> springs;
     Player* player = nullptr;
     Selection selection;
     std::vector<uint32_t> pixels;
@@ -140,6 +148,7 @@ private:
     siv::PerlinNoise perlin;
 
     void projectVillage(const Selection& site);
+    void routeMountainStreams();
     void generatePixelArtTerrain(std::vector<double>& heights) {
         constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;
         constexpr int gridH = MAP_HEIGHT / PIXEL_SIZE;

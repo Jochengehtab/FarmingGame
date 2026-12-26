@@ -532,6 +532,82 @@ static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(g_tilesRendered > 0, "Panning beyond the cached margin renders the new terrain");
 }
 
+static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
+    using Kind=WorldModel::WaterKind;
+    for (unsigned seed:{315u,739u,0xffffffffu}) {
+        const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},seed};
+        WorldModel map(seed,site);
+        const auto kind=[&](int i) { return map.getWaterKindAt(float(i%MAP_WIDTH),float(i/MAP_WIDTH)); };
+        const auto height=[&](int i) { return map.getRelief()[(i/MAP_WIDTH/2)*(MAP_WIDTH/2)+(i%MAP_WIDTH)/2]; };
+        const auto next=[&](int i) {
+            const auto v=map.getRiverFlowAt(float(i%MAP_WIDTH),float(i/MAP_WIDTH));
+            check(std::abs(std::hypot(v.x,v.y)-1)<.0001f,"Every stream pixel has a direction");
+            return i+int(std::round(v.x))+MAP_WIDTH*int(std::round(v.y));
+        };
+        check(!map.getSprings().empty(),"Projected map contains mountain springs");
+        std::vector<int> distance(MAP_WIDTH*MAP_HEIGHT);
+        for (auto [i,d]:map.getStreams()) {
+            check(kind(i)==Kind::River && !distance[i],"A confluence shares one downstream current");
+            distance[i]=d;
+        }
+        size_t visited=0;
+        for (int spring:map.getSprings()) {
+            check(height(spring)>=56 && !WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f}),
+                  "Headwater flows from high rock outside the playable tiles");
+            for (int other:map.getSprings()) if (other!=spring)
+                check(std::abs(spring%MAP_WIDTH-other%MAP_WIDTH)>=9 || std::abs(spring/MAP_WIDTH-other/MAP_WIDTH)>=9,
+                      "Spring sprites do not overlap");
+            int i=spring;
+            while (kind(i)==Kind::River && distance[i]>0) {
+                const int n=next(i);
+                check(height(i)>=height(n),"The channel bed never climbs towards its mouth");
+                check(distance[i]>std::abs(distance[n]),"Every step reduces the remaining distance around a bend");
+                distance[i]=-distance[i];
+                ++visited;
+                i=n;
+            }
+            check(distance[i]<0 || (kind(i)==Kind::Lake && height(i)==0),
+                  "Every source reaches another stream or an inland basin without a gap");
+        }
+        check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
+        if (seed!=315) continue;
+
+        WorldRenderer view(renderer,map);
+        const auto sample=[&](int x,int y) {
+            view.render(1,-float(x),-float(y));
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const int ox=(MAP_WIDTH-surface->w)/2,oy=(MAP_HEIGHT-surface->h)/2;
+        const auto before=sample(ox,oy);
+        view.update(.2);
+        const auto after=sample(ox,oy);
+        int downstream=0,upstream=0;
+        for (int y=1;y<surface->h-1;++y) for (int x=1;x<surface->w-1;++x) {
+            const int i=idx(ox+x,oy+y),p=y*surface->w+x;
+            if (kind(i)!=Kind::River) {
+                if (WorldModel::tileAt({float(ox+x)+.5f,float(oy+y)+.5f}))
+                    check(before[p]==after[p],"Narrow currents never repaint terrain or still water");
+                continue;
+            }
+            const int n=next(i);
+            if (kind(n)!=Kind::River) continue;
+            const int q=(n/MAP_WIDTH-oy)*surface->w+n%MAP_WIDTH-ox;
+            downstream+=before[p]==after[q];
+            upstream+=before[q]==after[p];
+        }
+        check(downstream>upstream+100,"Rendered highlights follow the actual current through turns");
+        const int s=map.getSprings().front(),sx=s%MAP_WIDTH,sy=s/MAP_WIDTH;
+        const auto first=sample(sx-4,sy-4);
+        view.update(.1);
+        const auto second=sample(sx-4,sy-4);
+        int changes=0;
+        for (int y=0;y<9;++y) for (int x=0;x<9;++x)
+            changes+=first[y*surface->w+x]!=second[y*surface->w+x];
+        check(changes>=2,"The animated rock spring survives composition with map lighting");
+    }
+}
+
 static void checkSeeds() {
     WorldModel first(0),repeat(0),other(4294967295u);
     check(first.getPixels()==repeat.getPixels(),"The same seed recreates the entire world map");
@@ -606,6 +682,7 @@ int main() {
     auto* surface = SDL_CreateSurface(960, 540, SDL_PIXELFORMAT_RGBA32);
     auto* renderer = SDL_CreateSoftwareRenderer(surface);
     check(renderer != nullptr, "Create world-water preview renderer");
+    checkMountainStreams(renderer,surface);
     {
         WorldRenderer view(renderer, world);
         auto snapshot = [&] {

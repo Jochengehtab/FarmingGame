@@ -111,8 +111,14 @@ private:
             for (int gx = 0; gx < waterWidth; ++gx) {
                 const int x = gx * PIXEL_SIZE, y = gy * PIXEL_SIZE;
                 auto& cell = waterCells[gy * waterWidth + gx];
-                // A 4x4 animated water stamp would cover narrow channels and banks.
-                if (worldModel.singleMap && WorldModel::tileAt({x+2.f,y+2.f})) continue;
+                // Only complete offshore blocks can take a 4x4 stamp. The
+                // projected streams below are drawn at native map resolution.
+                if (worldModel.singleMap) {
+                    bool offshore=true;
+                    for (int j=0;j<PIXEL_SIZE && offshore;++j) for (int i=0;i<PIXEL_SIZE;++i)
+                        if (worldModel.getWaterKindAt(float(x+i),float(y+j))!=Kind::Sea) { offshore=false; break; }
+                    if (!offshore) continue;
+                }
                 cell.kind = worldModel.getWaterKindAt(static_cast<float>(x), static_cast<float>(y));
                 if (cell.kind == Kind::None) continue;
                 if (cell.kind == Kind::Lake) {
@@ -302,6 +308,8 @@ private:
         }
     }
 
+    void drawStreams(void* pixels,int pitch,double frame) const;
+
     void refreshWater(double frame) {
         waterFrame = frame;
         using Kind = WorldModel::WaterKind;
@@ -388,6 +396,7 @@ private:
                 std::memcpy(row + line * pitch, row, MAP_WIDTH * sizeof(std::uint32_t));
         }
         drawSeaCrests(pixels, pitch, frame);
+        if (worldModel.singleMap) drawStreams(pixels,pitch,frame);
         SDL_UnlockTexture(waterTexture);
     }
 

@@ -154,6 +154,7 @@ add_library(FarmingGameScenes STATIC
         src/game/view/tile_renderer.cpp
         src/game/view/village_light.cpp
         src/game/view/world_light.cpp
+        src/game/view/world_renderer.cpp
         src/game/view/sunrise.cpp
         src/game/view/mountain_range.cpp
         src/game/view/water_surface.cpp
@@ -243,6 +244,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/map_light.png"
         "${ASSETS_DIR}/map_mountains.png"
+        "${ASSETS_DIR}/map_springs.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/morgenhain_crest.png"
