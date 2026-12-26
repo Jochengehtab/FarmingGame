@@ -17,7 +17,6 @@ class VillageUpgrades {
         C::Kind kind;
         int number; // zero based among home sites of the same kind
         int localLevel=1;
-        int line() const { return number ? number+2 : 0; } // tracks 1 and 2 belong to the rivals
     };
     std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0},{C::Depot,0}};
 
@@ -35,6 +34,10 @@ public:
 
     void addSite(const IsoBases::Placement& building) {
         const auto kind=building.kind;
+        if (building.enemy) {
+            battle.addBuilding(building.foot,kind,building.buildingHalfWidth(),building.base);
+            return;
+        }
         if (kind==C::Tower) battle.addFriendlyTower(building.foot);
         if (kind==C::Wall) battle.addWall(building.foot);
         const auto n=std::count_if(sites.begin(),sites.end(),[&](Site site){return site.kind==kind;});
@@ -67,5 +70,5 @@ public:
 private:
     void apply(Target t, int next);
     void applyRival(std::size_t index, int next);
-    void applyBuilding(int base, C::Kind kind, int line, int next);
+    void applyBuilding(int base, C::Kind kind, int number, int next);
 };

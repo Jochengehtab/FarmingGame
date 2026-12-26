@@ -28,8 +28,15 @@ public:
         for (const auto& building : bases.buildings)
             if (!building.enemy) mark(0,building.kind);
         const auto& foes = battle.fighters();
-        for (const auto& foe : foes)
-            if (foe.isBuilding() && foe.health>0) mark(foe.base,foe.kind);
+        std::array<int,3> mines{};
+        for (const auto& foe : foes) {
+            if (!foe.isBuilding()) continue;
+            if (foe.kind==C::Mine) {
+                const int number=mines[foe.base]++;
+                if (!foe.health) stocks.destroyMine(foe.base,number);
+            }
+            if (foe.health>0) mark(foe.base,foe.kind);
+        }
         stocks.update(elapsed,sites);
 
         // A stored surplus must not bring a guard back in the same frame as the hit.
@@ -60,8 +67,8 @@ public:
     bool readRivals(std::istream& in) { return stocks.readRivals(in); }
     bool readHome(std::istream& in, std::span<const float> lengths) { return stocks.readHome(in,lengths); }
 
-    bool construct(C::Kind kind, float railLength) {
-        return stocks.construct(kind,railLength);
+    bool construct(C::Kind kind, float railLength, int base=0) {
+        return stocks.construct(kind,railLength,base);
     }
 
     bool replace(std::size_t slot, const IsoBases& bases, std::span<Defender> allies) {

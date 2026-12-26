@@ -152,6 +152,9 @@ void checkVillageEconomy() {
     require(market.goods(1)>=9 && market.goods(1)<=VillageTrade::capacity && trade.upgradeMarket()
             && market.level()==3,"Sawmill spends grain and supplies wood for the guild");
     before=trade.ore(0);
+    require(trade.constructionPrice(C::Tower,1)==45 && trade.constructionPrice(C::Mine,2)==25 &&
+            !trade.construct(C::Tower,0,3) && !trade.construct(C::BuilderHut,0,2),
+            "Only the home village receives guild discounts and can hire builders");
     require(trade.constructionPrice(C::Tower)==35 && trade.construct(C::Mine,180) && trade.ore(0)==before-15,
             "Guild building prices are charged at construction");
     trade.update(80,sites);
