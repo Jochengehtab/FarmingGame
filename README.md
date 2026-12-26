@@ -4,7 +4,7 @@ Simple Farming game to learn SDL3
 
 The main map distinguishes ocean, lakes and river channels. Ocean water shimmers with occasional small waves; short moving dashes show river direction.
 
-On the world map, **TUTORIAL** starts a guided tour of a separate example village. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
+On the world map, **TUTORIAL** starts a guided tour of the tactical map, village controls, construction, trade, combat and story mode in a separate demo. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
 
 **Singleplayer** opens your existing worlds. **Storymode** starts [Der vierte Schlag](docs/der-vierte-schlag.md). Select a response with the arrow keys and Enter or tap it. Explore the lab with left and right. The prologue saves automatically. **Freie Welt** opens the earlier story sandbox. **Einstellungen** saves graphics, frame rate, future audio levels and key bindings. Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
 

@@ -1,6 +1,8 @@
 #include "tutorial.h"
+#include "game/view/upgrade_menu.h"
 #include "game/view/world_renderer.h"
 #include <limits>
+#include <sstream>
 
 namespace {
 constexpr SDL_Color gold{255,201,88,255}, paper{255,244,218,255}, mint{119,228,190,255};
@@ -41,33 +43,52 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
     std::string cameraKeys;
     for (auto code:settings.camera) cameraKeys+=GameSettings::keyName(code);
     lessons=std::to_array<Lesson>({
-        {"Deine Weltkarte", "Ein Klick auf die Welt oeffnet die Gebietskarte.",
-         "Wir besuchen ein Beispieldorf. Dein Spielstand bleibt erhalten."},
-        {"Dein Zuhause", "Bewege die Kamera mit "+cameraKeys+".",
-         "Das Mausrad zoomt. Die gruene Fahne zeigt dein Rathaus."},
-        {"Der Blumenheld", "Mit den Pfeiltasten steuerst du den Helden.",
-         "Mit der Leertaste springst du. Im Wasser schwimmst du."},
-        {"Truppen befehligen", "Klicke eine Figur an oder ziehe einen Rahmen um mehrere.",
-         "Klicke zum Laufen auf den Boden und zum Angriff auf einen Feind."},
-        {"Erz aus der Mine", "Die Mine baut automatisch Erz ab.",
-         "Oben neben dem Erzsymbol steht dein Vorrat."},
-        {"Der Weg des Erzes", "Die Lore bringt Erz von der Mine zum Erzlager.",
-         "Du bekommst auch Erz, wenn die Lore an einer Weiche wartet."},
-        {"Verluste ersetzen", "Oeffne die Kaserne im Dorfmenue oder mit "+key(GameSettings::Barracks)+".",
-         key(GameSettings::Village)+" zeigt Leben und Ausbaustufen deiner Gebaeude."},
-        {"Minen und Wachtuerme", "Mit "+key(GameSettings::Build)+" baust du Minen, Tuerme, Mauern und Bauhuetten.",
-         "Bauarbeiter faellen Baeume und reparieren beschaedigte Gebaeude."},
-        {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
-         "Oeffne mit "+key(GameSettings::Trade)+" den Handel und folge ihm auf seiner Route."},
-        {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",
-         "Das schaltet die Route zum Saegewerk frei."},
-        {"Der dunkle Marschall", "Die violette Fahne zeigt das Dorf des Marschalls.",
-         "Ohne Erzlager erhaelt der Marschall kein neues Erz."},
-        {"Brummfels", "Die orange Fahne zeigt Brummfels. Weiche seinen Stampfern aus.",
-         "Beide Anfuehrer bleiben nach ihrer Niederlage besiegt."},
-        {"Du bist bereit", "FERTIG bringt dich zu deiner Weltkarte zurueck.",
-         "Waehle ein Gebiet. "+key(GameSettings::Village)+" zeigt dein Dorf, "+key(GameSettings::Map)+" die Lage."}
+        {"Deine Weltkarte", "Klicke auf die Karte, um ein Gebiet zu betreten.",
+         "Diese Tour zeigt ein Beispieldorf. Dein Spielstand bleibt unberuehrt."},
+        {"Drei Doerfer", "Gruen zeigt deine Leute, Rot die Gegner und Gold anrueckende Angreifer.",
+         "Klicke in der Uebersicht auf HEIMAT, um ins Dorf zu zoomen."},
+        {"Dein Rathaus", "Bewege die Kamera mit "+cameraKeys+" und zoome mit dem Mausrad.",
+         "Die gruene Fahne bringt dich jederzeit zurueck zum Rathaus."},
+        {"Das Dorfmenue", "Hier findest du Kaserne, Bau, Dorf und Handel.",
+         "UEBERSICHT oder "+key(GameSettings::Map)+" zeigt alle drei Doerfer. WELTKARTE bringt dich zurueck."},
+        {"Der Blumenheld", "Mit den Pfeiltasten laeufst du, mit der Leertaste springst du.",
+         "Im Wasser schwimmst du. Nutze Treppen, um Hoehen zu wechseln."},
+        {"Truppen befehligen", "Klicke auf eine Figur. Ist sie verdeckt, klicke auf das Auge.",
+         "Ziehe einen Rahmen um mehrere. Ein Bodenklick bewegt die Gruppe mit den Ringen."},
+        {"Erz aus der Mine", "Deine Mine foerdert automatisch Erz. Oben siehst du den Vorrat.",
+         "Davon bezahlst du Gebaeude, Verstaerkung und Ausbauten."},
+        {"Bis ins Erzlager", "Neue Minen bekommen ein Gleis zum Lager und eine eigene Lore.",
+         "An Weichen warten die Loren aufeinander. Dein Ertrag bleibt gleich."},
+        {"Gebaeude ausbauen", "Fahre mit der Maus aufs Lager. INFO zeigt Details, UPGRADE baut es aus.",
+         "DORF oder "+key(GameSettings::Village)+" zeigt Leben und Stufen aller Gebaeude. Das Limit ist 20."},
+        {"Die Kaserne", "Oeffne mit "+key(GameSettings::Barracks)+" die Kaserne. Waehle eine Figur und dann AUFWERTEN.",
+         "Die hoechste Stufe ist 3. Gefallene Truppen ersetzt du mit Erz."},
+        {"Platz zum Bauen", "Oeffne BAUEN mit "+key(GameSettings::Build)+". Waehle ein Gebaeude und dann einen freien Platz.",
+         "Halte Gleise, Handelswege und Treppen frei."},
+        {"Die Bauhuette", "Mit der Huette kommen zwei Bauarbeiter ins Dorf.",
+         "Waehle einen aus und schicke ihn wie eine Truppe zu seinem Einsatzort."},
+        {"Nachtschicht", "Steht ein Baum im Weg, klicke mit dem Bauarbeiter auf den Stamm.",
+         "Nachts leuchtet seine Lampe. Nach drei Hieben bekommst du Holz."},
+        {"Verteidigung", "Tuerme feuern selbst. Mauern halten Angreifer auf.",
+         "Waehle einen Bauarbeiter und klicke zur Reparatur auf Rathaus, Mauer oder Turm."},
+        {"Auf zur Muehle", "Der Haendler tauscht 6 Erz gegen 4 Korn. 30 Erz behaelt dein Dorf in Reserve.",
+         "Unter HANDEL oder mit "+key(GameSettings::Trade)+" kannst du ihm folgen und Routen pausieren."},
+        {"Vom Hof zum Markt", "Sobald du 8 Korn und 35 Erz hast, waehle unten AUSBAU MARKT.",
+         "Dadurch oeffnet sich der Weg zum Saegewerk."},
+        {"Angriff auf den Turm", "Waehle deine Truppen und klicke den feindlichen Turm an.",
+         "Steht jemand davor, gib den Angriffsbefehl per Rechtsklick."},
+        {"Der dunkle Marschall", "Die violette Fahne fuehrt zum Marschall. Seine Kaserne ersetzt gefallene Wachen.",
+         "Zerstoere sein Erzlager, um den Nachschub zu stoppen."},
+        {"Brummfels", "Die orange Fahne fuehrt zu Brummfels. Geh auf Abstand, wenn er den Fuss hebt.",
+         "Besiegte Anfuehrer kehren nicht zurueck."},
+        {"Die letzte Schlacht", "Faellt dein Rathaus, entscheidet die Lage ueber das Schicksal des Helden.",
+         "NEU BEGINNEN sichert den alten Stand und startet nur dieses Gebiet neu."},
+        {"Der vierte Schlag", "Im Hauptmenue fuehrt STORYMODE zu vier Geschwistern und ihren Erinnerungen.",
+         "Waehle mit Links und Rechts. Mit Enter untersuchst du Spuren in Werk Null."},
+        {"Du bist bereit", "FERTIG bringt dich zurueck. Waehle auf der Weltkarte ein Gebiet.",
+         "Mit DORFMENUE und WELTKARTE verlaesst du das Dorf wieder."}
     });
+    prepareWorksite();
     village.camera=start;
     const auto& selection=world.getSelection();
     if (selection.active) {
@@ -90,7 +111,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
 
 Tutorial::Layout Tutorial::layout(int width, int height) const {
     const auto hud=VillagePanel::layout(width,height);
-    const float top=stop==Map ? 0.f : hud.menu().y+hud.menu().h+6;
+    const float top=stop==Map || stop==Overview || stop==Story ? 0.f : hud.menu().y+hud.menu().h+6;
     const int font=std::clamp(std::min(width/310,height/230),height>=360 ? 2 : 1,4);
     const float s=static_cast<float>(font);
     const float gap=3*s;
@@ -121,7 +142,28 @@ Tutorial::Layout Tutorial::layout(int width, int height) const {
     return ui;
 }
 
+void Tutorial::prepareWorksite() {
+    // The unsaved village always uses the same seed. Set the example hut
+    // on the clearing at the east treeline, away from the starting tracks.
+    const auto home=village.houses[0];
+    const SDL_FPoint hut{home.x+192,home.y-128};
+    auto& site=village.bases.buildings.emplace_back(StrategyCampaign::BuilderHut,hut,false,0);
+    village.registerBuilding(site);
+    village.upgrades.addSite(site);
+    tree=village.tileModel.treeIn({hut.x-128,hut.y-64},16,8);
+}
+
 void Tutorial::go(Stop page) {
+    if (stop==Wood && tree) {
+        // Rewind the example even when the user jumps back mid-swing.
+        village.dayCycle=daytime;
+        village.builders.front()=VillageBuilder(VillageUpgrades::foundingSites,village.bases.buildings.back().foot,false);
+        std::istringstream untouched;
+        village.tileModel.readTrees(untouched);
+        village.noticeTime=0;
+        const auto p=village.projectFoot(tree->foot);
+        village.tileRenderer.invalidateFoliage({p.x-36,p.y-58,72,72});
+    }
     from=village.camera;
     if (page==Map) from=mapStart;
     else if (stop==Map) {
@@ -144,7 +186,19 @@ void Tutorial::go(Stop page) {
             if (std::hypot(foot.x-hero.x,foot.y-hero.y)<135) village.selected.insert(i+1);
         }
     }
-    village.panel.trading=stop==Trade || stop==Mill;
+    village.hovered.reset();
+    village.pointer={-1,-1};
+    village.panel.close();
+    village.panel.menuOpen=stop==Menu || stop==Ready;
+    village.panel.building=stop==Build;
+    village.panel.trading=stop==Trade || stop==Market;
+    if (stop==Story && !story) story.reset(FigureAnimations::load(renderer,"assets/story_works.png"));
+    if (stop==Hut || stop==Wood) village.selected.insert(village.firstBuilder());
+    if (stop==Wood && tree) {
+        daytime=village.dayCycle;
+        village.dayCycle.advance(DayCycle::period-village.dayCycle.secondsOfDay());
+        village.builders.front().fell(tree->id,village.tileModel);
+    }
     if (stop==Trade) {
         // Even when skipping straight here, show the first real trading trip.
         for (int i=0;i<20 && !village.supplies.economy().trade().merchant(0).away();++i)
@@ -215,7 +269,7 @@ void Tutorial::update(double dt, WorldRenderer& world) {
     if (!paused && pressed==None) {
         if (stop==Hero && elapsed<4 && elapsed+tick>=4) village.player->jump();
         if (stop==Map) world.update(tick);
-        else village.updateVillage(tick);
+        else if (stop!=Story) village.updateVillage(tick);
         elapsed+=tick;
         if (elapsed+1e-7>=duration && stop!=Ready) {
             const double remainder=std::max(0.,elapsed-duration);
@@ -239,8 +293,9 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
         case Hero: {
             const auto foot=village.player->getVisualFootPosition();
             auto bounds=CharacterAnimation::heroBounds(foot,1);
+            const auto frame=around({foot.x,foot.y-32},60,80);
             bounds.y-=village.player->getJumpHeight();
-            return {bounds,around({foot.x,foot.y-44},60,96),{}};
+            return {bounds,frame,{}};
         }
         case Squad: {
             auto group=CharacterAnimation::heroBounds(village.player->getVisualFootPosition(),1);
@@ -252,17 +307,56 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
             }
             return fixed(group,hud.selection());
         }
+        case Overview: {
+            auto frame=around(home,180,210);
+            for (const auto& building:village.bases.buildings) {
+                auto bounds=around(village.projectFoot(building.foot),140,210);
+                SDL_GetRectUnionFloat(&frame,&bounds,&frame);
+            }
+            return {{},frame,{}};
+        }
+        case Menu: return {{},overview,hud.overview()};
+        case Ready: return {{},overview,hud.world()};
+        case Build: return {{},overview,hud.option(3)};
+        case Market: return {{},overview,hud.upgrade()};
+        case Wood:
+            if (tree) {
+                const auto foot=village.projectFoot(tree->foot);
+                const auto worker=village.projectFoot(village.builders.front().position);
+                const auto box=around({worker.x,worker.y-18},36,43);
+                const auto target=around({foot.x,foot.y-18},44,44);
+                SDL_FRect frame;
+                SDL_GetRectUnionFloat(&box,&target,&frame);
+                const bool done=village.tileModel.felled(tree->id);
+                frame.y-=11;
+                frame.h+=15;
+                return {done ? SDL_FRect{} : target,frame,hud.selection()};
+            }
+            [[fallthrough]];
         case Home:
+        case Defeat:
         case Mine:
+        case Depot:
+        case Defense:
+        case Tower:
         case Barracks:
-        case Build: {
-            const auto kind=stop==Home ? C::Hall : stop==Mine ? C::Mine : stop==Barracks ? C::Workshop : C::Tower;
-            const auto tab=stop==Home ? hud.village(0) : stop==Mine ? hud.stock() : hud.menu();
+        case Hut: {
+            C::Kind kind=C::Hall;
+            auto tab=hud.village(0);
+            if (stop==Mine) { kind=C::Mine; tab=hud.stock(); }
+            if (stop==Depot) { kind=C::Depot; tab=hud.menu(); }
+            if (stop==Barracks) { kind=C::Workshop; tab=hud.menu(); }
+            if (stop==Hut || stop==Wood) { kind=C::BuilderHut; tab=hud.selection(); }
+            if (stop==Defense) kind=C::Tower;
+            if (stop==Tower) { kind=C::Tower; tab=hud.village(1); }
             for (const auto& building : village.bases.buildings) {
-                if (building.base==0 && building.kind==kind) {
-                    const auto foot=village.projectFoot(building.foot);
-                    return fixed(village.campArt.spriteBounds(kind,false,foot,2),tab);
-                }
+                if (building.base!=(stop==Tower ? 1 : 0) || building.kind!=kind) continue;
+                const auto foot=village.projectFoot(building.foot);
+                const auto box=village.campArt.spriteBounds(kind,building.enemy,foot,2);
+                auto frame=box;
+                if (kind==C::BuilderHut) frame.h+=30;
+                if (stop==Depot) { frame.y-=30; frame.h+=30; }
+                return {box,frame,tab};
             }
             break;
         }
@@ -276,12 +370,11 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
                 return {around({cart.point.x,cart.point.y-7},34,31),frame,hud.stock()};
             }
             break;
-        case Trade:
-        case Mill: {
+        case Trade: {
             const auto& road=village.roads[0];
             if (road.path.points.empty()) break;
-            const auto foot=village.projectFoot(stop==Mill ? road.stall : road.at(economy.trade().merchant(0).distance()));
-            const auto box=stop==Mill ? around({foot.x,foot.y-35},73,85) : around({foot.x,foot.y-21},46,53);
+            const auto foot=village.projectFoot(road.at(economy.trade().merchant(0).distance()));
+            const auto box=around({foot.x,foot.y-21},46,53);
             return fixed(box,hud.menu());
         }
         case Marshal:
@@ -302,7 +395,18 @@ void Tutorial::render(WorldRenderer& world) {
     SDL_GetRenderOutputSize(renderer,&w,&h);
     if (w<=0 || h<=0) return;
     const auto ui=layout(w,h);
-    const auto target=focus(VillagePanel::layout(w,h));
+    if (stop==Story && story) {
+        const float width=std::min(w*.94f,ui.card.y*2.8f);
+        const auto box=around({w*.5f,ui.card.y*.5f},width,width/3);
+        const SDL_FRect src{0,901,320,107};
+        fill(renderer,{0,0,float(w),float(h)},ink);
+        SDL_RenderTexture(renderer,story.get(),&src,&box);
+        drawCard(ui);
+        return;
+    }
+    const bool expanded=stop==Menu || stop==Build || stop==Market || stop==Ready;
+    const int panelHeight=expanded ? std::max(180,int(ui.card.y)-8) : h;
+    auto target=focus(VillagePanel::layout(w,panelHeight));
     const float room=std::max(40.f,ui.card.y-ui.top);
     const SDL_FPoint anchor{w*.5f,ui.top+room*.5f};
     const SDL_FPoint start{(anchor.x-from.offsetX)/from.zoom,(anchor.y-from.offsetY)/from.zoom};
@@ -320,11 +424,38 @@ void Tutorial::render(WorldRenderer& world) {
     if (stop==Map) world.render(camera.zoom,camera.offsetX,camera.offsetY);
     else {
         village.renderVillage(w,h);
-        // Keep the real village controls visible without letting the demo issue orders.
-        VillagePanel{}.render(renderer,village.campArt,village.supplies,village.actionIcons.get(),
-                              village.selected.size(),w,h,{},&village.traders);
+        if (stop==Overview) {
+            if (t>.65f) village.drawOverviewPins(w,h);
+        } else {
+            // Show the merchant's route without covering him with the ledger.
+            const VillagePanel collapsed;
+            const auto& panel=stop==Trade ? collapsed : village.panel;
+            panel.render(renderer,village.campArt,village.supplies,village.actionIcons.get(),
+                         village.selected.size(),w,panelHeight,{},&village.traders);
+        }
     }
 
+    // First show the building. Then demonstrate where to buy the next level
+    // using the live roster, prices and health bars. Keep the building in
+    // view on short screens where the upgrade rows would be illegible.
+    if ((stop==Depot || stop==Barracks) && elapsed>=duration/2) {
+        using U=VillageUpgrades;
+        const U::Target upgrade=stop==Depot ? U::Target{U::Village,StrategyCampaign::Depot} : U::Target{U::Squad,0};
+        UpgradeMenu menu(w,h,village.upgrades.count(upgrade.tab));
+        menu.s=std::min(menu.s,(ui.card.y-menu.y-10)/menu.totalHeight());
+        if (menu.s>=.6f) {
+            menu.draw(renderer,village.upgrades,upgrade,village.supplies.economy(),
+                      village.campArt,village.friendArt,village.traders,village.mineCart);
+            target.subject={};
+            target.tab=menu.buy();
+        }
+    }
+
+    if (stop==Depot && t==1 && target.subject.w>0) {
+        const auto p=center(target.subject);
+        village.pointer={p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+        village.drawBuildingHover(w,h);
+    }
     SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
     if (t>.65f && target.subject.w>0) {
         const auto& subject=target.subject;
@@ -337,15 +468,13 @@ void Tutorial::render(WorldRenderer& world) {
             SDL_SetRenderDrawColor(renderer,255,244,218,255);
             SDL_RenderRect(renderer,&tile);
         }
-        if (stop==Squad) {
-            SDL_SetRenderDrawColor(renderer,126,255,194,255);
-            SDL_RenderRect(renderer,&box);
-        }
         brackets(renderer,{box.x-gap,box.y-gap,box.w+2*gap,box.h+2*gap},thickness);
-        const float x=std::round(box.x+box.w/2);
-        for (float pad : {1.f,0.f}) for (int i=0;i<4;++i)
-            fill(renderer,{x-(4-i)*thickness-pad,box.y-gap-(6-i)*thickness-pad,
-                           2*(4-i)*thickness+2*pad,thickness+2*pad},pad ? ink : gold);
+        if (pointer && stop!=Depot && stop!=Hero && stop!=Squad) {
+            const float scale=std::min(thickness,std::floor((box.y-gap-ui.top)/15));
+            if (scale>=1)
+                FigureAnimations::drawCell(renderer,pointer.get(),int(elapsed/.14)%6,6,16,16,{8,15},
+                    {std::round(box.x+box.w/2),std::round(box.y-gap)},scale,SDL_FLIP_NONE);
+        }
     }
     if (target.tab.w>0) {
         const auto tab=target.tab;
@@ -378,10 +507,12 @@ void Tutorial::drawCard(const Layout& ui) {
     text.setColor(mint);
     text.drawText(x,card.y+9*s,number,false);
     const auto titleX=x+text.measureTextWidth(number)+7*s;
+    const std::string title=stop==Wood && village.noticeTime>0 ? village.repairNotice : lesson.title;
     text.setScale(ui.font+1);
-    if (titleX+text.measureTextWidth(lesson.title)>=ui.buttons[Close].x-6) text.setScale(ui.font);
+    for (int size=ui.font+1;size>1 && titleX+text.measureTextWidth(title)>=ui.buttons[Close].x-6;--size)
+        text.setScale(size-1);
     text.setColor(gold);
-    text.drawText(titleX,card.y+11.5f*s-text.lineHeight()/2.f,lesson.title,false);
+    text.drawText(titleX,card.y+11.5f*s-text.lineHeight()/2.f,title,false);
     fill(renderer,ui.buttons[Close],pressed==Close ? mint : SDL_Color{45,60,82,255});
     label(ui.buttons[Close],"X",pressed==Close ? ink : paper,ui.font+1);
 
@@ -393,7 +524,7 @@ void Tutorial::drawCard(const Layout& ui) {
         y+=9*s;
     }
     const char* labels[]{"ZURUECK",stop==Ready ? "VON VORN" : paused ? "AUTO" : "PAUSE",
-                         stop==Ready ? "FERTIG" : stop==Map ? "ZUM DORF" : "WEITER"};
+                         stop==Ready ? "FERTIG" : stop==Map ? "ZUM GEBIET" : "WEITER"};
     for (const auto action : {Back,Play,Next}) {
         const auto rect=ui.buttons[action];
         const bool disabled=stop==Map && action==Back;

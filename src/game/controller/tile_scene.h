@@ -92,6 +92,7 @@ private:
     void leaveOverview();
     void handleOverview(SDL_Event& event,int w,int h);
     void renderOverview(int w,int h,double fps);
+    void drawOverviewPins(int w,int h);
     void renderWarning(int w,int h);
     void handleEnding(SDL_Event& event,int w,int h);
     void renderEnding(int w,int h);

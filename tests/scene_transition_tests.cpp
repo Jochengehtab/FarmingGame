@@ -407,6 +407,18 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
         return SDL_ReadSurfacePixel(screen,static_cast<int>(tab.x),static_cast<int>(tab.y)-2,&r,&g,&b,&a)
             && r==255 && g==201 && b==88;
     };
+    const auto night=[&] {
+        // Sample the landscape between the dock and the lesson card. At
+        // midnight its blue channel dominates even with the headlamp on.
+        int blue=0,green=0;
+        for (int y=60;y<280;y+=8) for (int x=10;x<630;x+=8) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(screen,x,y,&r,&g,&b,&a),"Read tutorial lighting");
+            blue+=b;
+            green+=g;
+        }
+        return blue>green;
+    };
     click(scenes,560,395,true);
     require(scenes.handlesEscape() && !village(),"Touch starts the tour on the world map");
     click(scenes,320,445,true);
@@ -414,9 +426,14 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     require(!village(),"Pause prevents automatic entry into the demonstration");
     click(scenes,530,445,true);
     ticks(20);
+    require(!village(),"The tactical overview precedes the example village");
+    key(SDL_SCANCODE_RIGHT);
+    ticks(20);
     require(village(),"Manual advance enters the example while paused");
     require(highlighted(hud.village(0)),"The example hall is highlighted while paused");
     click(scenes,110,445);
+    require(!village(),"Back returns to the tactical overview");
+    key(SDL_SCANCODE_LEFT);
     require(!village(),"Back returns to the map lesson");
     key(SDL_SCANCODE_ESCAPE);
     require(!scenes.handlesEscape() && !village(),"Escape closes only the tutorial");
@@ -426,18 +443,55 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     // Sample each stop after the camera settles, without advancing manually.
     ticks(20);
     require(!village(),"The first stop gives time to inspect a map tile");
-    for (int page=1;page<=12;++page) {
-        ticks(85);
-        require(village(),"Every village stop renders the live map");
-        if (page==3) require(highlighted(hud.selection()),"Troop selection is highlighted");
-        if (page==4) require(highlighted(hud.stock()),"The mine explains the ore counter");
-        if (page>=6 && page<=9) require(highlighted(hud.menu()),"The tour points to the collapsed village menu");
-        if (page==10) require(highlighted(hud.village(1)),"The tour visits the marshal");
-        if (page==11) require(highlighted(hud.village(2)),"The tour visits Brummfels");
-    }
+    const auto visit=[&](SDL_FRect tab,const char* message,int count=85) {
+        ticks(count);
+        const bool dock=village();
+        require(tab.w>0 ? dock && highlighted(tab) : !dock,message);
+    };
+    visit({},"The tactical map hides the village controls");
+    visit(hud.village(0),"The green flag leads home");
+    visit(hud.overview(),"The open village menu points to the overview");
+    ticks(85);
+    require(village(),"The hero lesson shows the village");
+    visit(hud.selection(),"The selected group is counted");
+    visit(hud.stock(),"The mine explains the ore counter");
+    visit(hud.stock(),"The cart route leads to the depot");
+    visit(hud.menu(),"The depot explains building upgrades");
+    const auto showUpgrade=[&] {
+        ticks(30);
+        require(village() && !highlighted(hud.menu()),"The upgrade panel takes over from the building");
+        bool buy=false;
+        for (int y=260;y<335;++y) if (highlighted({14.f,float(y),0,0})) buy=true;
+        require(buy,"The upgrade action is highlighted above the lesson");
+    };
+    showUpgrade();
+    visit(hud.menu(),"The barracks explains troop upgrades",55);
+    showUpgrade();
+    visit(hud.option(3),"The open build menu highlights the hut",55);
+    visit(hud.selection(),"One worker is selected at the hut");
+    visit(hud.selection(),"The worker remains selected during the night shift");
+    require(night(),"The worksite demonstration uses the night lighting");
+    visit(hud.village(0),"The tour returns to home defence");
+    require(!night(),"Leaving the worksite restores daylight");
+    visit(hud.menu(),"The merchant explains trading");
+    visit(hud.upgrade(),"The open ledger highlights the market upgrade");
+    visit(hud.village(1),"The tour targets a hostile tower");
+    visit(hud.village(1),"The tour visits the marshal");
+    visit(hud.village(2),"The tour visits Brummfels");
+    visit(hud.village(0),"The tour explains losing the hall");
+    visit({},"The story preview hides the village controls");
+    visit(hud.world(),"The open menu leads back to the world");
     ticks(100);
-    require(scenes.handlesEscape() && village() && highlighted(hud.village(0)),
-            "The tour waits at home instead of looping");
+    require(scenes.handlesEscape() && village() && highlighted(hud.world()),
+            "The tour waits at the world map shortcut instead of looping");
+    key(SDL_SCANCODE_SPACE);
+    require(!village() && scenes.handlesEscape(),"Replay starts on the map");
+    for (int i=0;i<12;++i) key(SDL_SCANCODE_RIGHT);
+    ticks(65);
+    require(village() && highlighted(hud.selection()) && night(),"Skipping ahead can repeat the worksite demonstration");
+    key(SDL_SCANCODE_LEFT);
+    for (int i=0;i<10;++i) key(SDL_SCANCODE_RIGHT);
+    require(village() && highlighted(hud.world()),"Back and next can still reach the exit");
     key(SDL_SCANCODE_RETURN);
     require(!scenes.handlesEscape() && !village(),"Finish restores the world map");
     require(std::filesystem::is_empty(folder),"The example village never writes a player save");
