@@ -45,6 +45,7 @@ public:
     }
     const VillageTrade& trade() const { return market; }
     void connectTrader(int i, double length) { market.connect(i,length); }
+    bool storeWood() { return market.storeWood(); }
     bool toggleTrader(int i) { return market.toggle(i); }
     bool upgradeMarket() { return stocks[0].canHire && market.upgrade(stocks[0].amount); }
     void setMerchantLevel(int i, int level) { market.setMerchantLevel(i,level); }

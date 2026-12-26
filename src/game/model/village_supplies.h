@@ -54,6 +54,7 @@ public:
     void syncRails() { stocks.update(0,sites); }
 
     void connectTrader(int i, double length) { stocks.connectTrader(i,length); }
+    bool storeWood() { return stocks.storeWood(); }
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
     bool upgradeMarket() { return stocks.upgradeMarket(); }
     bool readRivals(std::istream& in) { return stocks.readRivals(in); }
