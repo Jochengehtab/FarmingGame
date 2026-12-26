@@ -1026,6 +1026,42 @@ int main() {
             }
             require(curtain && animated,"The animated island covers the partially prepared world");
             require(!scenes.loading() && scenes.handlesEscape(),"A second tap during loading cannot skip the tactical map");
+            if (cycle!=1) {
+                SDL_Event e{};
+                if (cycle==0) {
+                    e.type=SDL_EVENT_MOUSE_WHEEL;
+                    e.wheel.mouse_x=224; e.wheel.mouse_y=192;
+                    scenes.handleEvent(e);
+                    require(scenes.handlesEscape(),"Zero wheel input keeps the tactical map open");
+                    e.wheel.y=1;
+                    scenes.handleEvent(e);
+                } else {
+                    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+                    e.button.button=SDL_BUTTON_MIDDLE;
+                    e.button.x=224; e.button.y=192;
+                    scenes.handleEvent(e);
+                    e={};
+                    e.type=SDL_EVENT_MOUSE_MOTION;
+                    e.motion.state=SDL_BUTTON_MMASK;
+                    e.motion.x=258; e.motion.y=192; e.motion.xrel=34;
+                    scenes.handleEvent(e);
+                    e={};
+                    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+                    e.button.button=SDL_BUTTON_MIDDLE;
+                    e.button.x=258; e.button.y=192;
+                    scenes.handleEvent(e);
+                }
+                scenes.update(1.0/60.0);
+                scenes.render(60);
+                SDL_RenderPresent(renderer);
+                require(!scenes.handlesEscape() && villageMenuVisible(surface),
+                        "Wheel zoom and middle drag work immediately on arrival without an activation click");
+                e={};
+                e.type=SDL_EVENT_KEY_DOWN;
+                e.key.scancode=SDL_SCANCODE_M;
+                scenes.handleEvent(e);
+                require(scenes.handlesEscape(),"The tactical map can still be reopened");
+            }
             click(scenes, buttonX, buttonY, cycle == 1);
             require(!scenes.handlesEscape(),"Heimat switches to direct orders");
             scenes.update(1.0 / 60.0);
