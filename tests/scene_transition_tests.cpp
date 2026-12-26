@@ -44,33 +44,59 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
 }
 
 static void checkVillageRaster() {
-    // At 2x every source pixel must occupy exactly one 2x2 block, including
-    // the hero, villagers and buildings. Either screen parity is valid.
-    auto* frame = SDL_CreateSurface(884,884,SDL_PIXELFORMAT_RGBA32);
-    auto* renderer = SDL_CreateSoftwareRenderer(frame);
+    // Compare the actual draws to the PNG pixels. At 1x each opaque texel
+    // must survive intact. At 2x it must cover exactly one 2x2 block.
+    auto* frame=SDL_CreateSurface(272,240,SDL_PIXELFORMAT_RGBA32);
+    auto* renderer=SDL_CreateSoftwareRenderer(frame);
     require(renderer,"Create village raster renderer");
     {
-        SceneManager scenes;
-        auto village = std::make_unique<TileScene>(renderer,scenes,Selection{true,732,480,{8,18,44,255}});
-        require(village->prepareCapture("camp",30),"Find village with carts and villagers");
-        for (const int step : {0, 7}) {
-            village->captureFrame(step,30,30);
-            village->render(30);
-            SDL_RenderPresent(renderer);
-            std::array<int,2> xEdges{}, yEdges{};
-            for (int y=1; y<frame->h; ++y) {
-                const auto* row = static_cast<Uint8*>(frame->pixels) + y*frame->pitch;
-                const auto* pixels = reinterpret_cast<const Uint32*>(row);
-                const auto* above = reinterpret_cast<const Uint32*>(row-frame->pitch);
-                for (int x=1; x<frame->w; ++x) {
-                    if (pixels[x-1] != pixels[x]) ++xEdges[x%2];
-                    if (above[x] != pixels[x]) ++yEdges[y%2];
+        StrategySprites::Atlas atlas(renderer);
+        FigureAnimations::Library gestures(renderer,true);
+        const auto check=[&](const char* path, SDL_Rect source, float px, float py, const auto& draw) {
+            auto* sheet=IMG_Load(getAssetPath(path).c_str());
+            require(sheet,"Read original MCP sprite sheet");
+            for (int zoom : {1,2}) for (int pan : {0,7}) {
+                const SDL_FPoint foot{112.f+pan,200.f-pan};
+                SDL_SetRenderDrawColor(renderer,7,9,13,255);
+                SDL_RenderClear(renderer);
+                draw(foot,float(zoom));
+                SDL_RenderPresent(renderer);
+                int covered=0;
+                for (int y=0;y<source.h;++y) for (int x=0;x<source.w;++x) {
+                    Uint8 r,g,b,a;
+                    require(SDL_ReadSurfacePixel(sheet,source.x+x,source.y+y,&r,&g,&b,&a),"Read native texel");
+                    if (!a) continue;
+                    ++covered;
+                    for (int j=0;j<zoom;++j) for (int i=0;i<zoom;++i) {
+                        const int u=int(std::round(foot.x-px*zoom))+x*zoom+i;
+                        const int v=int(std::round(foot.y-py*zoom))+y*zoom+j;
+                        Uint8 rr,gg,bb,aa;
+                        require(SDL_ReadSurfacePixel(frame,u,v,&rr,&gg,&bb,&aa),"Read village draw");
+                        if (r!=rr || g!=gg || b!=bb) {
+                            std::fprintf(stderr,"%s at zoom %d, pan %d: texel (%d,%d), screen (%d,%d)\n",
+                                         path,zoom,pan,x,y,u,v);
+                            require(false,"Village artwork must reach the screen at native resolution");
+                        }
+                    }
                 }
+                require(covered>200,"The native frame must contain artwork");
             }
-            for (auto edges : {xEdges,yEdges})
-                require(std::min(edges[0],edges[1]) == 0 && std::max(edges[0],edges[1]) > 1000,
-                        "A camera pan preserves the shared 2x pixel grid across the whole village");
-        }
+            SDL_DestroySurface(sheet);
+        };
+        check("assets/village_motion.png",{0,0,102,91},51,91,[&](SDL_FPoint foot,float zoom) {
+            atlas.draw(renderer,StrategyCampaign::Entity{},foot,2*zoom);
+        });
+        check("assets/roster_hero_1.png",{0,0,73,76},22,76,[&](SDL_FPoint foot,float zoom) {
+            require(gestures.drawIdle(renderer,0,{0,SDL_FLIP_NONE},foot,zoom,{0,0}),"Draw flower hero");
+        });
+        check("assets/roster_camp_1.png",{0,0,73,73},36.5f,64,[&](SDL_FPoint foot,float zoom) {
+            StrategyCampaign::Entity worker;
+            worker.kind=StrategyCampaign::Worker;
+            StrategySprites::UnitMotion idle;
+            idle.heading={0,1};
+            idle.idleSeconds=0;
+            atlas.draw(renderer,worker,foot,2*zoom,{255,255,255,255},idle);
+        });
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(frame);

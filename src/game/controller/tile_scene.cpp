@@ -816,48 +816,6 @@ bool TileScene::captureComplete() const {
 }
 
 void TileScene::renderVillage(int winW, int winH) {
-    // At close range rasterise the authored poses and buildings on the same
-    // one-world-pixel grid as the rails. Zoom the whole grid once, so panning
-    // cannot change the relative width of a boot, a roof tile or a sleeper.
-    const auto view = camera;
-    const float zoom = view.zoom;
-    const bool magnify = zoom > 1.0f;
-    // At 110%, 125% and 150% 20 world pixels map to whole screen pixels.
-    // Offset and overscan by the same block to keep the sampling phase stable
-    // even on SDL's software renderer, which truncates the blit rectangle.
-    constexpr float block = 20;
-    const auto align = [&](float pixels) { return std::ceil(pixels / (zoom*block))*block; };
-    const int width = magnify ? static_cast<int>(align(winW) + block) : winW;
-    const int height = magnify ? static_cast<int>(align(winH) + block) : winH;
-    if (magnify && (!villagePixels || villagePixels->w < width || villagePixels->h < height)) {
-        // Grow in blocks so a continuous wheel or tutorial zoom reuses the target.
-        const auto capacity = [](int n) { return (n + 63) / 64 * 64; };
-        villagePixels.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_TARGET,
-                                              capacity(width),capacity(height)));
-        if (villagePixels) {
-            SDL_SetTextureBlendMode(villagePixels.get(),SDL_BLENDMODE_NONE);
-            SDL_SetTextureScaleMode(villagePixels.get(),SDL_SCALEMODE_NEAREST);
-        }
-    }
-    auto* previous = SDL_GetRenderTarget(renderer);
-    if (magnify && villagePixels && SDL_SetRenderTarget(renderer,villagePixels.get())) {
-        // Keep the fractional pan until the final texture sample.
-        camera = {1, align(view.offsetX), align(view.offsetY)};
-        const SDL_FRect src{0,0,float(width),float(height)};
-        const SDL_FRect dst{view.offsetX - camera.offsetX*zoom, view.offsetY - camera.offsetY*zoom,
-                            width*zoom,height*zoom};
-        drawVillageWorld(width,height);
-        camera = view;
-        SDL_SetRenderTarget(renderer,previous);
-        SDL_RenderTexture(renderer,villagePixels.get(),&src,&dst);
-    } else {
-        drawVillageWorld(winW,winH);
-    }
-    // Interactive markers keep their screen-space size and hit area.
-    if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
-}
-
-void TileScene::drawVillageWorld(int winW, int winH) {
     tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
     struct Drawable {
         float depth;
@@ -1009,6 +967,7 @@ void TileScene::drawVillageWorld(int winW, int winH) {
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
+    if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
 }
 
 void TileScene::render(const double fps) {
