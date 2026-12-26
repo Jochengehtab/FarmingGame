@@ -38,29 +38,215 @@ SDL_FPoint TileModel::groundAtProjection(SDL_FPoint point) {
     return point;
 }
 
-TileModel::TerrainVertex TileModel::generateVertex(int x, int y) {
-    const int distanceSquared = shoreDistanceSquared(x, y);
-    if (distanceSquared == 0) return {0.0f, 0.0f};
-    // Broad contours become level terraces. The same contours smooth
-    // out along trails, producing walkable ramps between plateaus.
-    const auto field = perlinNoise.normalizedOctave2D_01(
-        (x - 0.5) * 0.038 + 137.2, (y - 0.5) * 0.038 - 83.4, 2, 0.28);
-    const float trail = trailAtVertex(x, y);
-    const float transition = std::lerp(0.038f, 0.15f, trail);
-    float terrace = lowland;
-    for (const float level : {0.32f, 0.44f, 0.56f, 0.68f}) {
-        const float band = std::clamp((static_cast<float>(field) - level) / transition + 0.5f, 0.0f, 1.0f);
-        terrace += terraceRise * band * band * (3.0f - 2.0f * band);
+// A tile belongs to exactly one plateau. Vertex shading, clicks and movement
+// all use the same boundaries, including at the seam of two generated chunks.
+int TileModel::terrace(int x,int y) {
+    x=std::clamp(x,0,TILE_SIZE-1);
+    y=std::clamp(y,0,TILE_SIZE-1);
+    const int cx=x/TILE_CHUNK_SIZE, cy=y/TILE_CHUNK_SIZE;
+    auto& chunk=getChunk(cx,cy);
+    if (!chunk.levelsReady) generateTerraces(chunk,cx,cy);
+    return chunk.levels[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
+}
+
+void TileModel::levelVillages(const std::array<SDL_FPoint,3>& halls) {
+    // The village sites are known after the dry-ground search and before
+    // the first frame. Keep foundations and the paths between them level.
+    std::vector<VillageSite> sites;
+    for (auto hall:halls) {
+        const auto p=worldToTile(hall.x,hall.y);
+        const int x=int(p.x)+2, y=int(p.y)+2;
+        sites.push_back({x,y,terrace(x,y)});
     }
-    // A quadratic shore cap keeps the first dry row close to water level.
-    // Its slope stays constant after four tiles to avoid a second cliff.
-    const float shoreDistance = std::sqrt(static_cast<float>(distanceSquared));
-    const float shore = shoreDistance <= 4 ? 1.1f * distanceSquared
-                                          : 17.6f + (shoreDistance - 4) * 11.0f;
-    const float height = std::min(terrace, shore);
-    // The continuous riverbank is soil. Expose rock where a terrace actually emerges.
-    const float exposure = std::clamp((shore - terrace + 4.0f) / 8.0f, 0.22f, 1.0f);
-    return {height, trail, distanceSquared == shoreRadius * shoreRadius ? 1.0f : exposure};
+    villages=std::move(sites);
+    elevationSlots.fill(0);
+    elevationCache.clear();
+    for (auto& chunk:chunkCache) {
+        chunk.levelsReady=false;
+        chunk.stairs.fill(0);
+        chunk.stairBlocks.fill(false);
+    }
+}
+
+void TileModel::generateTerraces(Chunk& chunk,int cx,int cy) {
+    // Close hollows with a wider footprint than the one used to trim peaks.
+    // Two rounded radius-two passes in either direction remove small bowls
+    // even at chunk seams. The last two passes trim thin spurs at the shore.
+    constexpr int passes=6, pad=2*passes, width=TILE_CHUNK_SIZE+2*pad;
+    std::array<Uint8,width*width> a{}, b{};
+    for (int j=0;j<width;++j) for (int i=0;i<width;++i) {
+        const int x=std::clamp(cx*TILE_CHUNK_SIZE+i-pad,0,TILE_SIZE-1);
+        const int y=std::clamp(cy*TILE_CHUNK_SIZE+j-pad,0,TILE_SIZE-1);
+        const double field=perlinNoise.normalizedOctave2D_01(x*.024+137.2,y*.024-83.4,2,.22);
+        int level=std::clamp(int((field-.20)/.12),0,4);
+        for (const auto& site:villages) {
+            const int dx=std::abs(site.x-x), dy=std::abs(site.y-y);
+            const int radius=std::max(dx,dy)+std::min(dx,dy)/2;
+            const int relief=std::max(0,(radius-4)/2);
+            level=std::clamp(level,site.level-relief,site.level+relief);
+        }
+        a[j*width+i]=Uint8(level);
+    }
+    for (int pass=0;pass<passes;++pass) {
+        const int margin=2*(pass+1);
+        const bool expand=pass<2 || pass==5;
+        for (int j=margin;j<width-margin;++j) for (int i=margin;i<width-margin;++i) {
+            Uint8 value=a[j*width+i];
+            for (int dy=-2;dy<=2;++dy) {
+                const int radius=std::abs(dy)==2 ? 1 : 2;
+                for (int dx=-radius;dx<=radius;++dx) {
+                    const auto h=a[(j+dy)*width+i+dx];
+                    value=expand ? std::max(value,h) : std::min(value,h);
+                }
+            }
+            // Cut the river valley after closing hollows. A narrow stream
+            // must keep its beach and must never be filled in as a pit.
+            if (pass==3) {
+                const int x=std::clamp(cx*TILE_CHUNK_SIZE+i-pad,0,TILE_SIZE-1);
+                const int y=std::clamp(cy*TILE_CHUNK_SIZE+j-pad,0,TILE_SIZE-1);
+                const int shore=shoreDistanceSquared(x,y);
+                const Uint8 cap=shore<9 ? 0 : shore<25 ? 1 : shore<49 ? 2 : shore<64 ? 3 : 4;
+                value=std::min(value,cap);
+            }
+            b[j*width+i]=value;
+        }
+        a.swap(b);
+    }
+    for (int row=0;row<TILE_CHUNK_SIZE;++row)
+        std::copy_n(a.begin()+(row+pad)*width+pad,TILE_CHUNK_SIZE,chunk.levels.begin()+row*TILE_CHUNK_SIZE);
+    chunk.levelsReady=true;
+}
+
+TileModel::TerrainVertex TileModel::generateVertex(int x, int y) {
+    const int shore=shoreDistanceSquared(x,y);
+    if (!shore) return {0,0};
+    // The four shared corners soften turns without leaving partial cliff
+    // rings. Dirt paths change colour only; they cannot cut a hole in a ledge.
+    const int sum=terrace(x-1,y-1)+terrace(x,y-1)+terrace(x-1,y)+terrace(x,y);
+    // Only the beach slopes down to the water. Capping the full height here
+    // would move the visible rock band away from its actual crossing.
+    const float h=std::min(lowland,1.1f*shore)+sum*terraceRise*.25f;
+    return {h,trailAtVertex(x,y),sum ? 1.f : 0.f};
+}
+
+// A block owns only edges pointing east or south. Its outer row and column
+// participate in the connectivity search so crossing a block seam works too.
+void TileModel::generateStairs(Chunk& chunk,int x0,int y0) {
+    constexpr int side=stairBlock+1;
+    struct Link { int from,delta,score; };
+    std::vector<Link> links;
+    std::array<int,side*side> group{}, level{};
+    const auto root=[&](int i) {
+        while (i!=group[i]) { group[i]=group[group[i]]; i=group[i]; }
+        return i;
+    };
+    for (int i=0;i<side*side;++i) {
+        const int x=x0+i%side, y=y0+i/side;
+        const auto biome=getBiome(x,y);
+        group[i]=i;
+        level[i]=biome==Biome::ROCK || isWaterBiome(biome) ? -1 : terrace(x,y);
+    }
+    for (int i=0;i<side*side;++i) {
+        if (level[i]<0) continue;
+        const int x=x0+i%side, y=y0+i/side;
+        for (int d : {1,side}) {
+            if ((d==1 && i%side==stairBlock) || i+d>=side*side || level[i+d]<0) continue;
+            if (level[i]==level[i+d]) {
+                group[root(i+d)]=root(i);
+                continue;
+            }
+            if (i%side==stairBlock || i/side==stairBlock) continue;
+            const int dx=d==1, dy=d==side;
+            // Prefer a straight stretch with clear landings and an existing path.
+            int score=int(trailAtVertex(x+dx,y+dy)*32);
+            for (int k : {-1,1})
+                if (terrace(x+k*dy,y+k*dx)==level[i] &&
+                    terrace(x+dx+k*dy,y+dy+k*dx)==level[i+d]) score+=64;
+            if (terrace(x-dx,y-dy)==level[i] && terrace(x+2*dx,y+2*dy)==level[i+d]) score+=32;
+            score+=int((Uint32(x)*73856093u ^ Uint32(y)*19349663u ^ Uint32(terrainSeed()))%31);
+            links.push_back({i,d,score});
+        }
+    }
+    // A spanning forest connects even small peninsulas without opening
+    // every cliff face. The order and tie break are deterministic.
+    std::stable_sort(links.begin(),links.end(),[](Link a,Link b){return a.score>b.score;});
+    for (const auto& link:links) {
+        const int i=link.from, a=root(i), b=root(i+link.delta);
+        if (a==b) continue;
+        group[a]=b;
+        const int x=(x0+i%side)%TILE_CHUNK_SIZE, y=(y0+i/side)%TILE_CHUNK_SIZE;
+        chunk.stairs[y*TILE_CHUNK_SIZE+x]|=link.delta==1 ? 1 : 2;
+    }
+}
+
+Uint8 TileModel::stairsAt(int x,int y) {
+    if (x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return 0;
+    auto& chunk=getChunk(x/TILE_CHUNK_SIZE,y/TILE_CHUNK_SIZE);
+    const int bx=(x%TILE_CHUNK_SIZE)/stairBlock, by=(y%TILE_CHUNK_SIZE)/stairBlock;
+    auto& ready=chunk.stairBlocks[by*(TILE_CHUNK_SIZE/stairBlock)+bx];
+    if (!ready) {
+        generateStairs(chunk,x-x%stairBlock,y-y%stairBlock);
+        ready=true;
+    }
+    return chunk.stairs[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
+}
+
+bool TileModel::coversStairs(SDL_FPoint foot,float halfWidth) {
+    const auto tile=worldToTile(foot.x,foot.y);
+    // Keep both landings free, including the first step behind a roof.
+    for (int y=int(tile.y)-4;y<=int(tile.y)+4;++y) for (int x=int(tile.x)-4;x<=int(tile.x)+4;++x) {
+        const auto mask=stairsAt(x,y);
+        for (int bit : {1,2}) {
+            if (!(mask&bit)) continue;
+            const auto stair=tileToWorld(x+(bit==1?.5f:0),y+(bit==2?.5f:0));
+            if (std::abs(stair.x-foot.x)<halfWidth+24 && stair.y>foot.y-54 && stair.y<foot.y+28)
+                return true;
+        }
+    }
+    return false;
+}
+
+namespace {
+// Visit every crossed tile edge. Sampling at fixed intervals skips corners
+// of diamonds, especially when following a long route toward a staircase.
+template<class Pass>
+bool traceTiles(SDL_FPoint from,SDL_FPoint to,Pass pass) {
+    const auto a=TileModel::worldToTile(from.x,from.y), b=TileModel::worldToTile(to.x,to.y);
+    const auto cell=[](float v){return int(std::floor(v+.5f));};
+    int x=cell(a.x),y=cell(a.y);
+    const int endX=cell(b.x),endY=cell(b.y);
+    const int sx=endX>x ? 1 : -1, sy=endY>y ? 1 : -1;
+    while (x!=endX || y!=endY) {
+        const float tx=x==endX ? 2.f : (x+sx*.5f-a.x)/(b.x-a.x);
+        const float ty=y==endY ? 2.f : (y+sy*.5f-a.y)/(b.y-a.y);
+        if (tx<=ty && !pass(x,y,x+sx,y,std::lerp(a.y,b.y,tx)-y)) return false;
+        if (ty<=tx && !pass(x,y,x,y+sy,std::lerp(a.x,b.x,ty)-x)) return false;
+        if (tx==ty && !pass(x,y,x+sx,y+sy,.5f)) return false;
+        if (tx<=ty) x+=sx;
+        if (ty<=tx) y+=sy;
+    }
+    return true;
+}
+}
+
+bool TileModel::crossesLedge(SDL_FPoint from,SDL_FPoint to) {
+    return !traceTiles(from,to,[&](int x,int y,int u,int v,float offset) {
+        if (terrace(x,y)==terrace(u,v)) return true;
+        // Only the middle of the edge is inside the two stone cheeks.
+        return std::abs(offset)<=.4f && (stairsAt(std::min(x,u),std::min(y,v)) & (x==u ? 2 : 1));
+    });
+}
+
+bool TileModel::clearRay(SDL_FPoint from,SDL_FPoint to,bool allowWater) {
+    if (crossesStructure(from,to)) return false;
+    for (const auto offset:footSamples) {
+        const SDL_FPoint a{from.x+offset.x,from.y+offset.y}, b{to.x+offset.x,to.y+offset.y};
+        const bool dry=!allowWater && offset.x==0 && offset.y==0;
+        const auto open=[&](Biome biome){return biome!=Biome::ROCK && !(dry && isWaterBiome(biome));};
+        if (!open(getBiomeAtWorld(b.x,b.y)) ||
+            !traceTiles(a,b,[&](int,int,int u,int v,float){return open(getBiome(u,v));})) return false;
+    }
+    return true;
 }
 
 int TileModel::shoreDistanceSquared(int x, int y) {

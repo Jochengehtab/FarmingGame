@@ -191,6 +191,13 @@ public:
     }
 
     bool crossesStructure(SDL_FPoint from, SDL_FPoint to) const;
+    void levelVillages(const std::array<SDL_FPoint,3>& halls);
+    int terrace(int x,int y);
+    // Each tile owns its two forward edges. Bits 1 and 2 lead to +x and +y.
+    Uint8 stairsAt(int x,int y);
+    bool coversStairs(SDL_FPoint foot,float halfWidth);
+    bool crossesLedge(SDL_FPoint from,SDL_FPoint to);
+    bool clearRay(SDL_FPoint from,SDL_FPoint to,bool allowWater);
 
     bool canOccupy(SDL_FPoint foot) {
         for (const auto& base : structures) {
@@ -198,22 +205,30 @@ public:
                 && std::abs(base.foot.y - foot.y) < structureHalfHeight) return false;
         }
         // Water is traversable; a small foot collider keeps the body clear of rocks.
-        for (const auto offset : {SDL_FPoint{0, 0}, {5, 0}, {-5, 0}, {0, 3}, {0, -3}}) {
+        for (const auto offset : footSamples) {
             if (getBiomeAtWorld(foot.x + offset.x, foot.y + offset.y) == Biome::ROCK) return false;
         }
         return true;
     }
 private:
+    static constexpr SDL_FPoint footSamples[]{{0,0},{5,0},{-5,0},{0,3},{0,-3}};
     Selection selection{};
     struct StructureFootprint { SDL_FPoint foot; float halfWidth; };
     std::vector<StructureFootprint> structures;
+    struct VillageSite { int x,y,level; };
+    std::vector<VillageSite> villages;
     Biome (*terrainOverride)(int, int);
     siv::PerlinNoise perlinNoise;
     static constexpr int shoreRadius = 8;
     static_assert(TILE_CHUNK_SIZE >= 2 * shoreRadius && TILE_CHUNK_SIZE <= 32);
     static constexpr int chunkColumns = TILE_SIZE / TILE_CHUNK_SIZE + 1;
     static constexpr int chunkArea = TILE_CHUNK_SIZE * TILE_CHUNK_SIZE;
+    static constexpr int stairBlock=16;
+    static_assert(TILE_CHUNK_SIZE%stairBlock==0);
     struct Chunk {
+        std::array<Uint8,chunkArea> levels{},stairs{};
+        bool levelsReady=false;
+        std::array<bool,chunkArea/(stairBlock*stairBlock)> stairBlocks{};
         std::array<Biome, chunkArea> biomes;
         std::array<std::uint32_t, TILE_CHUNK_SIZE> waterRows{};
         std::array<std::uint32_t, TILE_CHUNK_SIZE> riverRows{};
@@ -233,7 +248,10 @@ private:
         return elevationCache[slot - 1][(y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + x % TILE_CHUNK_SIZE];
     }
 
-    const Chunk& getChunk(int cx, int cy) {
+    void generateTerraces(Chunk& chunk,int cx,int cy);
+    void generateStairs(Chunk& chunk,int x0,int y0);
+
+    Chunk& getChunk(int cx, int cy) {
         int& slot = biomeSlots[cy * chunkColumns + cx];
         if (!slot) {
             chunkCache.push_back(generateChunk(cx, cy));

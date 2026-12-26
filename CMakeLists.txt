@@ -221,6 +221,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_trade_1.png"
         "${ASSETS_DIR}/village_trade_2.png"
         "${ASSETS_DIR}/village_trade_3.png"
+        "${ASSETS_DIR}/terrain_stairs.png"
         "${ASSETS_DIR}/terrain_ledge.png"
         "${ASSETS_DIR}/terrain_frost.png"
         "${ASSETS_DIR}/village_motion.png"

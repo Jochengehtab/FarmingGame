@@ -25,6 +25,8 @@ public:
         }
         foamTexture = WaterSurface::makeFoamTexture(renderer);
         landTexture = TerrainArt::ground(renderer);
+        stairArt=IMG_LoadTexture(renderer,getAssetPath("assets/terrain_stairs.png").c_str());
+        if (stairArt) SDL_SetTextureScaleMode(stairArt,SDL_SCALEMODE_NEAREST);
         cliffsArt = {IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge.png").c_str()),
                      IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost.png").c_str()),
                      IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge_side.png").c_str()),
@@ -47,6 +49,7 @@ public:
         for (auto* texture : waterTextures) if (texture) SDL_DestroyTexture(texture);
         if (foamTexture) SDL_DestroyTexture(foamTexture);
         if (landTexture) SDL_DestroyTexture(landTexture);
+        if (stairArt) SDL_DestroyTexture(stairArt);
         for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
         for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
     }
@@ -77,6 +80,7 @@ private:
     std::unordered_map<std::uint32_t, SDL_FPoint> riverVelocities;
     SDL_Texture* landTexture = nullptr;
     enum CliffMaterial { Rock, Frost, RockSide, FrostSide, CliffCount };
+    SDL_Texture* stairArt=nullptr;
     std::array<SDL_Texture*,CliffCount> cliffsArt{};
     std::array<TerrainArt::Prop,4> props{};
     std::vector<SDL_FRect> clearings;
@@ -101,6 +105,8 @@ private:
     struct GroundPatch {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
         WaterMesh water;
+        struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; };
+        std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
         double tick = -1;
         Uint64 used = 0;
@@ -184,8 +190,12 @@ private:
         patch.decorations.push_back({prop->texture, dst});
     }
 
+    void placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy);
+
     void drawDecorations(const GroundPatch& patch) {
         for (const auto& prop : patch.decorations) SDL_RenderTexture(renderer, prop.texture, nullptr, &prop.bounds);
+        for (const auto& s:patch.stairs)
+            SDL_RenderTextureRotated(renderer,stairArt,&s.src,&s.dst,0,nullptr,s.flip);
     }
 
     SDL_FPoint riverVelocityAtVertex(Point corner) {
