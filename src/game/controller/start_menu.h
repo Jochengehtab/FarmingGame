@@ -36,7 +36,7 @@ private:
     std::string status, address;
     void change(Page next);
     void leave();
-    void start(const char* profile,unsigned seed);
+    void start(const char* profile,unsigned seed,bool followStory=false);
     std::vector<Item> items() const;
     void activate(Action action, int step=1);
     void backdrop(int w,int h);

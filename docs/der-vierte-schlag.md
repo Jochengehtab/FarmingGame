@@ -1,5 +1,13 @@
 # Morgenhain · Der vierte Schlag
 
+## Spuren im Dorf
+
+Im Dorfmenü kannst du die Geschichte einblenden. Der erste Draht liegt unter dem Rathaus. Klicke auf das Buch oder drücke Enter, um den Blumenhelden zu einem eigenen Gebäude zu schicken. Dort kannst du die Erinnerung lesen. Dabei ruht die Schlacht. Mit Esc kehrst du ins Dorf zurück.
+
+Bei Gegnern zeigt das Buch, wo du den Marschall oder Brummfels findest. Führe den Helden in ihre Nähe oder triff sie mit deiner Truppe. Bereits besiegte Anführer hinterlassen ihre Erinnerung. Die Begegnungen zeigen die gemeinsame Vergangenheit der Geschwister.
+
+Vier Leitungen verbinden Werk Null mit dem Rathaus, der Mine, dem Wachturm und der Kaserne. Hast du alle vier Spuren gefunden, führt das Buch zum Erzlager. Dort erreichst du die Steuerung der Schleuse.
+
 ## Das Glashaus
 
 Erde im Mund. Ein roter Faden quer durch die Brust. Du klopfst an eine Glasscheibe. Zweimal kurz, einmal lang.

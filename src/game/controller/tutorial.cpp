@@ -83,12 +83,13 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          "Besiegte Anfuehrer kehren nicht zurueck."},
         {"Die letzte Schlacht", "Faellt dein Rathaus, entscheidet die Lage ueber das Schicksal des Helden.",
          "NEU BEGINNEN sichert den alten Stand und startet nur dieses Gebiet neu."},
-        {"Der vierte Schlag", "Im Hauptmenue fuehrt STORYMODE zu vier Geschwistern und ihren Erinnerungen.",
-         "Waehle mit Links und Rechts. Mit Enter untersuchst du Spuren in Werk Null."},
+        {"Der vierte Schlag", "Im Dorfmenue schaltest du die Geschichte ein und aus.",
+         "Klicke aufs Buch oder druecke Enter. Die erste Spur liegt am Rathaus."},
         {"Du bist bereit", "FERTIG bringt dich zurueck. Waehle auf der Weltkarte ein Gebiet.",
          "Mit DORFMENUE und WELTKARTE verlaesst du das Dorf wieder."}
     });
     prepareWorksite();
+    village.loadStoryArt();
     village.camera=start;
     const auto& selection=world.getSelection();
     if (selection.active) {
@@ -111,7 +112,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
 
 Tutorial::Layout Tutorial::layout(int width, int height) const {
     const auto hud=VillagePanel::layout(width,height);
-    const float top=stop==Map || stop==Overview || stop==Story ? 0.f : hud.menu().y+hud.menu().h+6;
+    const float top=stop==Map || stop==Overview ? 0.f : hud.menu().y+hud.menu().h+6;
     const int font=std::clamp(std::min(width/310,height/230),height>=360 ? 2 : 1,4);
     const float s=static_cast<float>(font);
     const float gap=3*s;
@@ -189,10 +190,9 @@ void Tutorial::go(Stop page) {
     village.hovered.reset();
     village.pointer={-1,-1};
     village.panel.close();
-    village.panel.menuOpen=stop==Menu || stop==Ready;
+    village.panel.menuOpen=stop==Menu || stop==Story || stop==Ready;
     village.panel.building=stop==Build;
     village.panel.trading=stop==Trade || stop==Market;
-    if (stop==Story && !story) story.reset(FigureAnimations::load(renderer,"assets/story_works.png"));
     if (stop==Hut || stop==Wood) village.selected.insert(village.firstBuilder());
     if (stop==Wood && tree) {
         daytime=village.dayCycle;
@@ -269,7 +269,7 @@ void Tutorial::update(double dt, WorldRenderer& world) {
     if (!paused && pressed==None) {
         if (stop==Hero && elapsed<4 && elapsed+tick>=4) village.player->jump();
         if (stop==Map) world.update(tick);
-        else if (stop!=Story) village.updateVillage(tick);
+        else village.updateVillage(tick);
         elapsed+=tick;
         if (elapsed+1e-7>=duration && stop!=Ready) {
             const double remainder=std::max(0.,elapsed-duration);
@@ -316,6 +316,7 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
             return {{},frame,{}};
         }
         case Menu: return {{},overview,hud.overview()};
+        case Story: return {{},overview,hud.chronicle()};
         case Ready: return {{},overview,hud.world()};
         case Build: return {{},overview,hud.option(3)};
         case Market: return {{},overview,hud.upgrade()};
@@ -395,16 +396,7 @@ void Tutorial::render(WorldRenderer& world) {
     SDL_GetRenderOutputSize(renderer,&w,&h);
     if (w<=0 || h<=0) return;
     const auto ui=layout(w,h);
-    if (stop==Story && story) {
-        const float width=std::min(w*.94f,ui.card.y*2.8f);
-        const auto box=around({w*.5f,ui.card.y*.5f},width,width/3);
-        const SDL_FRect src{0,901,320,107};
-        fill(renderer,{0,0,float(w),float(h)},ink);
-        SDL_RenderTexture(renderer,story.get(),&src,&box);
-        drawCard(ui);
-        return;
-    }
-    const bool expanded=stop==Menu || stop==Build || stop==Market || stop==Ready;
+    const bool expanded=village.panel.menuOpen || stop==Build || stop==Market;
     const int panelHeight=expanded ? std::max(180,int(ui.card.y)-8) : h;
     auto target=focus(VillagePanel::layout(w,panelHeight));
     const float room=std::max(40.f,ui.card.y-ui.top);
@@ -432,6 +424,7 @@ void Tutorial::render(WorldRenderer& world) {
             const auto& panel=stop==Trade ? collapsed : village.panel;
             panel.render(renderer,village.campArt,village.supplies,village.actionIcons.get(),
                          village.selected.size(),w,panelHeight,{},&village.traders);
+            if (panel.menuOpen && village.storyFrame) village.drawStory(w,panelHeight);
         }
     }
 

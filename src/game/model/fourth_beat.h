@@ -6,8 +6,8 @@
 #include <ostream>
 #include <string>
 
-// This short campaign owns its alliances and memories. Free-play villages
-// never need to change faction, or lose a defeated boss, to play it.
+// Shared memories unlocked by the hero in a village. The events in a
+// memory never resurrect a fallen leader or change the live battle.
 struct FourthBeat {
     enum Step {
         Wake, Needle, Order, Ray, Clash, Scar, Echo, Repeat, Truce,
@@ -22,6 +22,16 @@ struct FourthBeat {
     static constexpr int generator=4;
     static constexpr unsigned complete=(1u<<generator)-1;
 
+    // Investigation happens at real sites in the current village.
+    enum Place { Hall, Marshal, Golem, Mine, Tower, Barracks, Depot };
+    Place destination() const {
+        if (step<Order) return Hall;
+        if (step<Shaft) return Marshal;
+        if (step<Descent) return Golem;
+        if (step==Descent) return Mine;
+        if (inLab()) return std::array{Hall,Mine,Tower,Barracks,Depot}[station];
+        return Depot;
+    }
     bool exploring() const { return step==Workshop; }
     bool inLab() const { return exploring() || step==Memory; }
     bool ended() const { return step==Beacon || step==Silence; }
@@ -49,19 +59,19 @@ struct FourthBeat {
     }};
     static constexpr std::array<Line,4> fragments{{
         {"BLUMENHELD   1708", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle vier Herzen. An Schmerzen hatte ich nicht gedacht.",
-         "ZURUECK INS LABOR"},
+         "ZURUECK INS DORF"},
         {"BRUMMFELS   1819", "Meine erste Hand zerbrach am Schwungrad. Fuer die zweite nahm ich Granit. Acht Jahre hielt ich das Rad. Dann brachte Milla mir einen Keil.",
-         "ZURUECK INS LABOR"},
+         "ZURUECK INS DORF"},
         {"MARSCHALL   1893", "Als der Strom ausfiel, legte ich beide Arme auf die Kontakte. Kupfer leitet gut. Ich weiss noch, wie eine Bluete meine Hand kuehlte.",
-         "ZURUECK INS LABOR"},
+         "ZURUECK INS DORF"},
         {"ELEKTROBIENE   1964", "Auf dem Band hiess ich immer nur die Vierte. Ich liess es rueckwaerts laufen. In die erste freie Stelle sprach ich meinen Namen. Milla.",
-         "ZURUECK INS LABOR"}
+         "ZURUECK INS DORF"}
     }};
 
     Line line() const {
         switch (step) {
         case Wake: return {"DER VIERTE SCHLAG   PROLOG",
-            "Erde im Mund. Ein Faden quer durch die Brust. Du weisst weder deinen Namen noch, warum du an die Scheibe klopfst. Zweimal kurz. Einmal lang.",
+            "Ein Draht unter dem Rathaus vibriert. Zweimal kurz, einmal lang. Du erinnerst dich an Erde im Mund. An deine Finger, die von innen ans Glas klopfen.",
             "ANS GLAS LAUSCHEN"};
         case Needle: return {"ELEKTROBIENE",
             "Meine Fluegel sind falsch herum angenaeht. Wenn ich vorwaerts fliege, sehe ich gestern. Gestern hielt ich noch die Nadel im Fuss.",
@@ -100,8 +110,8 @@ struct FourthBeat {
             "Vier. Jetzt sind wir wieder vier. Mein Herz ist ein Kolben, der manchmal einen Schlag vergisst. Koennt ihr beim Zaehlen helfen?",
             "ZUSAMMEN ABSTEIGEN"};
         case Descent: return {"FOERDERKORB   3 200 METER TIEFE",
-            "Je tiefer ihr fahrt, desto juenger werden die Maschinen. Ein Draht aus jedem Haus im Tal. Auf dem dicksten steht SCHLEUSE VIER.",
-            "WERK NULL BETRETEN"};
+            "Der Korb versinkt im Schacht. Vier Draehte verbinden Werk Null mit deinem Dorf. Suche ihre Enden an Mine, Rathaus, Turm und Kaserne.",
+            "DIE LEITUNGEN SUCHEN"};
         case Workshop:
             if (station==generator && memories==complete)
                 return {"WERK NULL   REAKTOR","Deine Wurzeln ziehen vier Papierstreifen aus dem Kern. Vier Handschriften. Oben auf jedem Blatt steht dieselbe Frage.", "KERN OEFFNEN"};
@@ -169,18 +179,17 @@ struct FourthBeat {
             "WARNUNG SENDEN","LEITUNG KAPPEN"};
         case Beacon: return {"ENDE   DAS ECHO",
             "Die Familien sind oben am Hang. Milla klopft zweimal kurz, einmal lang. Aus allen zwoelf Haeusern kommt der vierte Schlag. Die Haeuser sind leer.",
-            "ZUM MENUE","NEU BEGINNEN"};
+            "ZUM DORF","NUR STORY NEU"};
         case Silence: return {"ENDE   DER ERSTE MORGEN",
             "Der Draht ist durch. Bei Sonnenaufgang klopft ihr an die letzte Tuer. Ein Kind fragt nach deinem Namen. Zum ersten Mal wartet die Welt, bis du antwortest.",
-            "ZUM MENUE","NEU BEGINNEN"};
+            "ZUM DORF","NUR STORY NEU"};
         default: return {};
         }
     }
 
     void choose(int option) {
         if (exploring()) {
-            if (option!=1) station=std::clamp(station+option-1,0,generator);
-            else if (station<generator) {
+            if (station<generator) {
                 memories|=1u<<station;
                 step=Memory;
             } else if (memories==complete) step=Door;
@@ -195,7 +204,11 @@ struct FourthBeat {
         case Echo: step=option ? Repeat : Truce; break;
         case Repeat: step=Echo; break;
         case Stomp: step=option ? Rattle : Brother; break;
-        case Memory: step=Workshop; break;
+        case Memory:
+            step=Workshop;
+            station=0;
+            while (station<generator && visited()) ++station;
+            break;
         case Record: step=Hands; break;
         case Consent: step=option ? Blank : Refusal; break;
         case Refusal: case Blank: step=Wheel; break;

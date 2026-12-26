@@ -5,6 +5,7 @@
 #include "scene.h"
 #include "scene_manager.h"
 #include "game/model/tile_model.h"
+#include "game/model/fourth_beat.h"
 #include "game/view/tile_renderer.h"
 #include "game/model/iso_bases.h"
 #include "game/model/trade_road.h"
@@ -30,12 +31,14 @@
 #define GAME_MOBILE 0
 #endif
 
+class StoryMemory;
+
 class TileScene : public Scene {
 public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection,
               StrategySprites::Atlas::Preparation* prepared=nullptr);
     ~TileScene() override;
-    bool handlesEscape() const override { return overview || finished() || panel.active() || builderSelected(); }
+    bool handlesEscape() const override { return reading || overview || finished() || panel.active() || builderSelected(); }
 
     void showOverview();
     void handleEvent(SDL_Event& event) override;
@@ -82,6 +85,26 @@ private:
     bool pendingCheckpoint=false;
     bool saveVillage();
     Selection region;
+    // The chronicle belongs to this village, including while its hints are hidden.
+    std::optional<FourthBeat> tale, legacyTale;
+    std::unique_ptr<StoryMemory> memory;
+    decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
+    bool reading=false, storySaveFailed=false;
+    int response=0;
+    struct Objective {
+        FourthBeat::Place place;
+        SDL_FPoint foot;
+        int station;
+        bool ready;
+        bool enemy() const { return place==FourthBeat::Marshal || place==FourthBeat::Golem; }
+    };
+    void loadStoryArt();
+    Objective objective() const;
+    void followStory(int w,int h);
+    void respond(int answer);
+    bool storyClick(SDL_FPoint point,int w,int h);
+    bool storyEvent(const SDL_Event& event,int w,int h);
+    void drawStory(int w,int h);
     bool overview=false, backupFailed=false;
     Camera villageCamera;
     double saveClock=0, endingTime=0;

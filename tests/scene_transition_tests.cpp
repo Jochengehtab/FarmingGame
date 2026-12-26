@@ -479,7 +479,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     visit(hud.village(1),"The tour visits the marshal");
     visit(hud.village(2),"The tour visits Brummfels");
     visit(hud.village(0),"The tour explains losing the hall");
-    visit({},"The story preview hides the village controls");
+    visit(hud.chronicle(),"The story is available inside the village menu");
     visit(hud.world(),"The open menu leads back to the world");
     ticks(100);
     require(scenes.handlesEscape() && village() && highlighted(hud.world()),

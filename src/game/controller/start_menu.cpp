@@ -2,7 +2,6 @@
 #include "scene_factory.h"
 #include "engine/ui/text.h"
 #include "engine/view/figure_animations.h"
-#include <string_view>
 
 namespace {
 constexpr SDL_Color ivory{255,248,213,255},gold{255,206,100,255},ink{12,23,39,255};
@@ -58,7 +57,7 @@ void StartMenu::leave() {
     change(page==Direct ? Multiplayer : Home);
 }
 
-void StartMenu::start(const char* profile,unsigned seed) {
+void StartMenu::start(const char* profile,unsigned seed,bool followStory) {
     auto session=std::make_unique<SceneManager>();
     session->worldSeed=seed;
     session->menuEnabled=true;
@@ -74,8 +73,8 @@ void StartMenu::start(const char* profile,unsigned seed) {
             return;
         }
     }
-    session->setScene(std::string_view(profile)=="story" ? makeStoryScene(renderer,*session)
-                                                         : makeWorldScene(renderer,*session));
+    if (!*profile) session->chronicle=followStory ? SceneManager::Following : SceneManager::Hidden;
+    session->setScene(makeWorldScene(renderer,*session));
     game=std::move(session);
 }
 
@@ -132,7 +131,7 @@ void StartMenu::activate(Action action,int step) {
     status.clear();
     switch (action) {
     case Solo: start("",owner.worldSeed); break;
-    case Story: start("story",owner.worldSeed); break;
+    case Story: start("",owner.worldSeed,true); break;
     case Demo1: start("demo-mira",86231); break;
     case Demo2: start("demo-finn",45325); break;
     case Demo3: start("demo-noa",91912); break;
@@ -316,7 +315,7 @@ void StartMenu::render(double fps) {
         paint({39,73,83,33},layout.box(0,30,83,33));
         const auto title=layout.box(0,68,220,36);
         SDL_RenderTexture(renderer,logo.get(),nullptr,&title);
-        if (focus==Story) label("PROLOG   DER VIERTE SCHLAG",0,243,1,ivory);
+        if (focus==Story) label("DEIN DORF   MIT GESCHICHTE",0,243,1,ivory);
     } else {
         const SDL_FRect source{0,73,32,32},panel=layout.box(0,134,288,260);
         SDL_RenderTexture9Grid(renderer,art.get(),&source,4,4,4,5,layout.scale,&panel);

@@ -100,6 +100,7 @@ bool TileScene::saveVillage() {
         for (const auto& worker : builders) worker.write(out);
     }
     dayCycle.write(out);
+    if (tale && !legacyTale) tale->write(out);
     tileModel.writeTrees(out);
     out.close();
     std::error_code error;
@@ -183,6 +184,13 @@ bool TileScene::restoreVillage(std::istream& in, const std::string& version, std
             if (!worker.read(in,upgrades,tileModel,legacy,format)) return false;
     }
     if (!dayCycle.read(in)) return false;
+    // The optional chapter precedes WOODLAND1. Older villages can still end
+    // directly after the day cycle or the last worker.
+    if (!in.eof() && !(in>>std::ws).eof() && in.peek()=='P') {
+        FourthBeat progress;
+        if (!progress.read(in)) return false;
+        tale=progress;
+    }
     return tileModel.readTrees(in);
 }
 
