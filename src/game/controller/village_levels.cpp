@@ -25,9 +25,9 @@ std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen,
         if (!underPointer && !current) continue;
         if ((building.kind==StrategyCampaign::Wall || building.kind==StrategyCampaign::Tower) &&
             !upgrades.health({U::Village,slot}).first) continue;
-        const BuildingHover target{slot,hud.actions(box,w,h)};
+        const BuildingHover target{slot,hud.actions(box,w,h,camera.zoom)};
         // At low zoom a button is wider than the roof. Leave a path for diagonal pointer motion.
-        if (current && target.actions.contains(screen,std::min(box.h*.55f,24*hud.scale))) return target;
+        if (current && target.actions.contains(screen,std::min(box.h*.55f,target.actions.info.h))) return target;
         if (!underPointer) continue;
         result=target;
         depth=building.foot.y;

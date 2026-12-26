@@ -951,7 +951,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         }
         StrategySprites::Atlas atlas(renderer);
         const auto hall=atlas.spriteBounds(Campaign::Hall,false,{w*.5f,h*.48f-26},2);
-        const auto actions=hud.actions(hall,w,h);
+        const auto actions=hud.actions(hall,w,h,1.f);
         click(hud.village(0));
         move(hall);
         move(actions.info);
@@ -960,8 +960,30 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         click(village.close());
         click(hud.village(0));
         move(hall);
-        move(actions.upgrade);
-        click(actions.upgrade);
+        const auto wheel=[&](float steps) {
+            SDL_Event e{};
+            e.type=SDL_EVENT_MOUSE_WHEEL;
+            e.wheel.mouse_x=hall.x+hall.w/2;
+            e.wheel.mouse_y=hall.y+hall.h/2;
+            e.wheel.y=steps;
+            scene.handleEvent(e);
+        };
+        wheel(-9);
+        const float zoom=std::pow(1.1f,-9.f);
+        const SDL_FRect small{hall.x+hall.w*(1-zoom)/2,hall.y+hall.h*(1-zoom)/2,hall.w*zoom,hall.h*zoom};
+        const auto compact=hud.actions(small,w,h,zoom);
+        require(compact.info.w<actions.info.w && compact.upgrade.h<actions.upgrade.h,
+                "Both hover actions shrink with the building");
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(surface,int(compact.info.x+3),int(compact.info.y+3),&r,&g,&b,&a)
+                && r==22 && g==28 && b==47,"Scrolling updates the hover buttons without moving the mouse");
+        move(compact.upgrade);
+        wheel(9);
+        move(hall);
+        wheel(-9);
+        click(compact.upgrade); // No intervening render after the last wheel event.
         require(!scene.handlesEscape(),"An affordable hover upgrade stays in the scene");
         click(hall,true);
         require(scene.handlesEscape(),"A tap opens building details without a mouse hover");
@@ -992,7 +1014,10 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     for (auto size : {Point{375,640},Point{640,360},Point{960,540}}) {
         const auto bar=VillagePanel::layout(size.x,size.y);
         const UpgradeMenu many(size.x,size.y,11);
-        const auto actions=bar.actions({size.x-15.f,4,50,50},size.x,size.y);
+        const auto actions=bar.actions({size.x-15.f,4,50,50},size.x,size.y,12.5f);
+        const auto far=bar.actions({0,0,10,9},size.x,size.y,.1f);
+        require(far.info.x>=4 && far.info.h>=18 && far.upgrade.w>=Text(1).measureTextWidth("UPGRADE 1140")+4 &&
+                far.upgrade.w<actions.upgrade.w,"Even the smallest buttons fit the full upgrade price");
         require(bar.stock().x>=4 && bar.village(2).x+bar.village(2).w<=size.x-4 &&
                 actions.info.y>bar.menu().y+bar.menu().h && actions.upgrade.x+actions.upgrade.w<size.x,
                 "The dock and the actions of a building at the edge remain clickable");

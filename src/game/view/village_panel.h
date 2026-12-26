@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <optional>
 #include <string>
 #include "engine/ui/text.h"
@@ -47,8 +48,9 @@ public:
         void draw(SDL_Renderer* renderer, SDL_FPoint pointer, int cost, bool ready) const {
             const auto label=[&](SDL_FRect r,const std::string& value,SDL_Color color) {
                 fill(renderer,r,SDL_PointInRectFloat(&pointer,&r)?SDL_Color{31,77,73,255}:SDL_Color{22,28,47,255});
-                fill(renderer,{r.x,r.y+r.h-2,r.w,2},color);
-                int size=static_cast<int>(r.h/14);
+                const float line=std::max(1.f,std::round(r.h/21));
+                fill(renderer,{r.x,r.y+r.h-line,r.w,line},color);
+                int size=std::max(1,static_cast<int>(std::round(r.h/14)));
                 Text text(size,color,1,renderer);
                 while (size>1 && text.measureTextWidth(value)>r.w-4) text.setScale(--size);
                 text.drawText(r.x+(r.w-text.measureTextWidth(value))/2,r.y+(r.h-text.lineHeight())/2,value,false);
@@ -78,11 +80,14 @@ public:
         SDL_FRect levels() const { return entry(2); }
         SDL_FRect trade() const { return entry(3); }
 
-        BuildingActions actions(SDL_FRect building, int width, int height) const {
+        BuildingActions actions(SDL_FRect building, int width, int height, float zoom) const {
             const float floor=menu().y+menu().h+3;
-            const float x=std::clamp(building.x+building.w/2-82*scale,4.f,std::max(4.f,width-164*scale-4));
-            const float y=std::clamp(building.y-27*scale,floor,std::max(floor,height-30*scale));
-            return {{x,y,53*scale,28*scale},{x+54*scale,y,110*scale,28*scale}};
+            // Follow the camera more gently than the roof. Leave room for a four-digit price.
+            const float limit=std::min({3.f,(width-8)/164.f,(height-floor-2)/28.f});
+            const float s=std::min(std::max(.65f,scale*std::sqrt(zoom)),std::max(0.f,limit));
+            const float x=std::clamp(building.x+building.w/2-82*s,4.f,std::max(4.f,width-164*s-4));
+            const float y=std::clamp(building.y-27*s,floor,std::max(floor,height-28*s-2));
+            return {{x,y,53*s,28*s},{x+54*s,y,110*s,28*s}};
         }
 
         SDL_FRect ledger(float y, float h) const {
