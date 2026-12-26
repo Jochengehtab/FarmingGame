@@ -77,7 +77,7 @@ std::string localAddress() {
 using Bytes=std::vector<unsigned char>;
 constexpr int maxWidth=960,maxHeight=540;
 constexpr size_t limit=maxWidth*maxHeight*2+16;
-constexpr std::array keys{SDL_SCANCODE_B,SDL_SCANCODE_K,SDL_SCANCODE_G,SDL_SCANCODE_J,SDL_SCANCODE_M};
+static_assert(GameSettings::ShortcutCount==5);
 constexpr unsigned char hello[]={'H','A','I','N',2};
 // Opcodes 0..2 are frame acknowledgement and clicks, 3..7 are the village shortcuts.
 constexpr Uint8 hover=8,leave=9,zoomIn=10,zoomOut=11,pan=16;
@@ -365,7 +365,7 @@ void LanSession::control(const SDL_Event& e,int w,int h,const GameSettings& sett
         return;
     }
     if (e.type==SDL_EVENT_KEY_UP || e.type==SDL_EVENT_KEY_DOWN) {
-        if (e.key.repeat) return;
+        if (e.key.repeat || (e.type==SDL_EVENT_KEY_DOWN && (e.key.mod & (SDL_KMOD_CTRL|SDL_KMOD_ALT|SDL_KMOD_GUI)))) return;
         const bool down=e.type==SDL_EVENT_KEY_DOWN;
         if (down && l.output.size()>256) return;
         const auto& bindings=settings.camera;
@@ -376,8 +376,8 @@ void LanSession::control(const SDL_Event& e,int w,int h,const GameSettings& sett
             if (next!=l.camera) l.output.push_back(Uint8(pan+next));
             l.camera=next;
         } else if (down) {
-            const auto it=std::find(keys.begin(),keys.end(),e.key.scancode);
-            if (it!=keys.end()) l.output.push_back(Uint8(3+(it-keys.begin())));
+            const auto action=settings.shortcut(e.key.scancode);
+            if (action!=GameSettings::ShortcutCount) l.output.push_back(Uint8(3+action));
         }
         return;
     }
@@ -467,9 +467,9 @@ void LanSession::Link::orders(SceneManager& game,int w,int h) {
             e.button.down=false;
             e.button.x=to.x; e.button.y=to.y;
             game.handleEvent(e);
-        } else if (op-3<keys.size()) {
+        } else if (op-3<game.settings.shortcuts.size()) {
             e.type=SDL_EVENT_KEY_DOWN;
-            e.key.scancode=keys[op-3];
+            e.key.scancode=game.settings.shortcuts[op-3];
             e.key.key=SDL_GetKeyFromScancode(e.key.scancode,SDL_KMOD_NONE,false);
             e.key.down=true;
             game.handleEvent(e);
