@@ -80,6 +80,7 @@ private:
         SDL_Texture* at(double seconds) const;
     };
     BuildingFrames builderHut, buildings, posts, depot;
+    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;

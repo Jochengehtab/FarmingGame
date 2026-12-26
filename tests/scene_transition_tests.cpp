@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <set>
+#include <vector>
 #include "game/controller/world_scene.h"
 #include "game/controller/tile_scene.h"
 #include <fstream>
@@ -98,6 +100,43 @@ static void checkVillageRaster() {
             idle.idleSeconds=0;
             atlas.draw(renderer,worker,foot,2*zoom,{255,255,255,255},idle);
         });
+        StrategyCampaign::Entity hut;
+        hut.kind=StrategyCampaign::BuilderHut;
+        for (int level : {1,13,14,20}) {
+            StrategySprites::UnitMotion appearance;
+            appearance.level=level;
+            check("assets/village_builder_hut.png",{0,60*(level-1),72,60},36,60,[&](SDL_FPoint foot,float zoom) {
+                atlas.draw(renderer,hut,foot,2*zoom,{255,255,255,255},appearance);
+            });
+        }
+        // Check the two vent heights over a full smoke cycle, independently of the window light.
+        for (int level : {13,14}) {
+            StrategySprites::UnitMotion appearance;
+            appearance.level=level;
+            const int rim=level==13?149:147;
+            std::set<std::vector<Uint8>> phases;
+            std::vector<Uint8> first;
+            for (int i=0;i<=32;++i) {
+                SDL_SetRenderDrawColor(renderer,0,0,0,255);
+                SDL_RenderClear(renderer);
+                atlas.draw(renderer,hut,{112,200},2,{255,255,255,255},appearance);
+                SDL_RenderPresent(renderer);
+                std::vector<Uint8> plume;
+                for (int y=rim-31;y<rim;++y) for (int x=127;x<154;++x) {
+                    Uint8 r,g,b,a;
+                    require(SDL_ReadSurfacePixel(frame,x,y,&r,&g,&b,&a),"Read chimney plume");
+                    plume.push_back(g);
+                }
+                const int base=plume[plume.size()-27+3];
+                const int tip=*std::max_element(plume.begin(),plume.begin()+16*27);
+                require(base>50 && base<160 && tip>0 && tip<base,
+                        "Smoke touches the chimney opening and fades as it rises");
+                if (!i) first=plume;
+                if (i<32) require(phases.insert(plume).second,"The smoke cycle lasts 32 distinct frames");
+                else require(plume==first,"Smoke returns to the first frame after 3.2 seconds");
+                atlas.update(.1f);
+            }
+        }
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(frame);

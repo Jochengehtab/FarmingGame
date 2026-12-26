@@ -1010,8 +1010,9 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 }
             } else {
                 StrategySprites::UnitMotion appearance;
-                appearance.level=upgrades.level({VillageUpgrades::Village,buildingSlot(placement)});
-                const auto* defence=upgrades.defence(buildingSlot(placement));
+                sprite.id=buildingSlot(placement);
+                appearance.level=upgrades.level({VillageUpgrades::Village,sprite.id});
+                const auto* defence=upgrades.defence(sprite.id);
                 if (defence && !defence->health) appearance.level=0;
                 const auto tint=defence && defence->hitFlash>0 ? SDL_Color{255,142,127,255} : SDL_Color{255,255,255,255};
                 campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,appearance);
