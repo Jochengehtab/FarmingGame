@@ -1,6 +1,7 @@
 #include "world_scene.h"
 #include "scene_factory.h"
 #include "tutorial.h"
+#include "region_load.h"
 #include <charconv>
 #include <fstream>
 
@@ -76,22 +77,25 @@ void WorldScene::openRegion(Point point) {
     }
     if (match) return visit(*match);
     if (!inBounds(point.x,point.y)) return;
-    worldModel.selectTile(point.x,point.y);
-    const auto& site=worldModel.getSelection();
+    const auto site=worldModel.selectionAt(point.x,point.y);
     const auto id=site.regionId();
     regions.push_back({site,sceneManager.villageDirectory/("village-"+std::to_string(id)+".sav")});
-    visit(regions.size()-1);
+    visit(regions.size()-1,true);
 }
 
-void WorldScene::visit(std::size_t index) {
-    last=index;
-    returning=true;
+void WorldScene::visit(std::size_t index,bool added) {
     const auto site=regions[index].site;
-    worldModel.selectTile(site.x,site.y);
-    sceneManager.enterScene(makeTileScene(renderer,sceneManager,site));
+    journey=std::make_unique<RegionLoad>(renderer,site,index,added);
 }
 
 void WorldScene::handleEvent(SDL_Event& event) {
+    if (journey) {
+        if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) {
+            if (journey->added) regions.pop_back();
+            journey.reset();
+        }
+        return;
+    }
     if (tutorial) {
         if (tutorial->handleEvent(event)) tutorial.reset();
         return;
@@ -145,6 +149,17 @@ void WorldScene::handleEvent(SDL_Event& event) {
 }
 
 void WorldScene::update(double dt) {
+    if (journey) {
+        if (auto village=journey->update(sceneManager,dt)) {
+            last=journey->index;
+            const auto& site=regions[*last].site;
+            worldModel.selectTile(site.x,site.y);
+            returning=true;
+            journey.reset();
+            sceneManager.enterScene(std::move(village));
+        }
+        return;
+    }
     if (tutorial) {
         tutorial->update(dt,worldView);
         return;
@@ -170,6 +185,12 @@ SDL_FPoint WorldScene::captureFrame(double progress, double dt) {
 }
 
 void WorldScene::render(double fps) {
+    if (!journey) return renderMap(fps);
+    if (journey->showMap()) journey->drawCached([&]{ renderMap(fps); });
+    journey->render(fps);
+}
+
+void WorldScene::renderMap(double fps) {
     if (tutorial) {
         tutorial->render(worldView);
         return;

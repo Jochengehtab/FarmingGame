@@ -49,10 +49,12 @@ void click(Scene& menu,float x,float y,bool touch=false) {
     } else {
         e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
         e.button.button=SDL_BUTTON_LEFT;
+        e.button.down=true;
         e.button.x=x; e.button.y=y;
     }
     menu.handleEvent(e);
     e.type=touch?SDL_EVENT_FINGER_UP:SDL_EVENT_MOUSE_BUTTON_UP;
+    if (!touch) e.button.down=false;
     menu.handleEvent(e);
 }
 
@@ -144,15 +146,40 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,480,230);
     const auto single=draw();
     require(menu.handlesEscape() && single!=economy,"Singleplayer opens the map");
-    click(menu,480,270);
-    menu.update(.02);
-    draw();
+    const auto finishVisit=[&] {
+        require(menu.loading(),"Entering a region from singleplayer starts the loading screen");
+        const auto start=SDL_GetTicks();
+        while (menu.loading() && SDL_GetTicks()-start<10000) {
+            menu.update(.04);
+            draw();
+            SDL_Delay(1);
+        }
+        require(!menu.loading(),"The first complete tactical frame is ready");
+    };
+    click(menu,410,270);
+    finishVisit();
     key(menu,keys[GameSettings::Barracks]);
     draw();
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.handlesEscape(),"Escape goes from roster to village to map to menu");
+    const auto villages=[&] {
+        std::set<std::filesystem::path> saves;
+        for (const auto& file:std::filesystem::directory_iterator(dir))
+            if (file.path().extension()==".sav") saves.insert(file.path());
+        return saves;
+    };
+    const auto savedVillages=villages();
+    require(savedVillages.size()==1,"Leaving the region saves one village");
+    click(menu,480,230);
+    draw();
+    click(menu,910,490,true); // Zum Dorf
+    finishVisit();
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape() && villages()==savedVillages,"Reopening the saved village reuses the same region");
     click(menu,480,346);
     draw();
     require(std::filesystem::is_directory(dir/"story"),"Story preview uses its own profile");
