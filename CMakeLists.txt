@@ -229,6 +229,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/terrain_ledge.png"
         "${ASSETS_DIR}/terrain_frost.png"
         "${ASSETS_DIR}/village_motion.png"
+        "${ASSETS_DIR}/village_depot.png"
         "${ASSETS_DIR}/village_posts.png"
         "${ASSETS_DIR}/health_bars.png"
         "${ASSETS_DIR}/marshal_cracks_native.png"

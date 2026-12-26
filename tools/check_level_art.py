@@ -204,6 +204,11 @@ def village():
                         raise ValueError(f"Building outside renderer bounds at {x},{y}")
                     views.append(extract(buildings, x, y, w, h))
             check_distinct(f"building {kind} side {enemy}", views)
+    depot = atlas("village_depot", (1296, 1360))
+    doors = [extract(depot, col*81, rank*68, 81, 68) for rank in range(20) for col in range(16)]
+    check_distinct("ore depot", doors)
+    if any(door[-1][x*4:x*4+4] != bytes((170, 174, 175, 255)) for door in doors for x in (37, 43)):
+        raise ValueError("Depot rails do not meet the track")
     posts = atlas("village_posts", (1024, 1920))
     check_distinct("trade buildings", [extract(posts, (i%16)*64, (i//16)*64, 64, 64)
                                        for i in range(60*8)])
