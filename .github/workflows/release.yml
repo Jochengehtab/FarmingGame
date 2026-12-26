@@ -44,6 +44,9 @@ jobs:
           # Copy the deployed assets folder recursively
           Copy-Item -Path build\assets -Destination release\assets -Recurse -Force
 
+      - name: Render a village from the Windows release
+        run: python tests/capture_camera_test.py release/FarmingGame.exe
+
       - name: Upload Windows Build
         uses: actions/upload-artifact@v7
         with:
