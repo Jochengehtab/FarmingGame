@@ -77,10 +77,7 @@ void TileScene::fitOverview(int w,int h) {
     camera.offsetY=(h-(lo.y+hi.y)*camera.zoom)*.5f+6;
 }
 
-void TileScene::renderOverview(int w,int h,double fps) {
-    fitOverview(w,h);
-    renderVillage(w,h);
-
+void TileScene::drawOverviewPins(int w,int h) {
     const float size=w>=850 && h>=480 ? 2.f : 1.f;
     const auto pin=[&](int icon,SDL_FPoint foot,float scale) {
         auto p=projectFoot(foot);
@@ -88,7 +85,7 @@ void TileScene::renderOverview(int w,int h,double fps) {
         FigureAnimations::drawCell(renderer,pins.get(),icon,7,12,12,{6,6},p,scale,SDL_FLIP_NONE);
         return p;
     };
-    std::array<int,3> health{skeleton.hall().health,0,0};
+    std::array<int,3> health{upgrades.health({VillageUpgrades::Village,StrategyCampaign::Hall}).first,0,0};
     for (const auto& a:defenders) if (a.health>0) pin(3,a.position,size);
     if (skeleton.remainingPlayerHealth()) pin(3,player->getFootPosition(),size+1);
     for (const auto& f:skeleton.fighters()) {
@@ -102,6 +99,12 @@ void TileScene::renderOverview(int w,int h,double fps) {
             (health[base]?std::to_string(health[base])+" LP":"GEFALLEN"));
     }
     for (const auto& f:skeleton.fighters()) if (f.raiding && f.health>0) pin(5,f.position,size+1);
+}
+
+void TileScene::renderOverview(int w,int h,double fps) {
+    fitOverview(w,h);
+    renderVillage(w,h);
+    drawOverviewPins(w,h);
 
     Text title(w>=520?2:1,gold,1,renderer);
     title.drawText(18,16,"GEBIET "+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE)+

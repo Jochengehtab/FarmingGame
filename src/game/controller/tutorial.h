@@ -14,7 +14,8 @@ public:
     void render(WorldRenderer& world);
 
 private:
-    enum Stop { Map, Home, Hero, Squad, Mine, Track, Barracks, Build, Trade, Mill, Marshal, Golem, Ready };
+    enum Stop { Map, Overview, Home, Menu, Hero, Squad, Mine, Track, Depot, Barracks, Build, Hut, Wood,
+                Defense, Trade, Market, Tower, Marshal, Golem, Defeat, Story, Ready };
     enum Action { Back, Play, Next, Close, None };
     struct Lesson {
         const char* title;
@@ -37,6 +38,11 @@ private:
     SDL_Renderer* renderer;
     SceneManager preview;
     TileScene village;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pointer{
+        FigureAnimations::load(renderer,"assets/tutorial_pointer.png"),SDL_DestroyTexture};
+    decltype(pointer) story{nullptr,SDL_DestroyTexture};
+    std::optional<TileModel::Tree> tree;
+    DayCycle daytime;
     Camera mapStart, from;
     SDL_FPoint mapPoint{};
     Stop stop=Map;
@@ -48,6 +54,7 @@ private:
 
     Layout layout(int width, int height) const;
     Focus focus(const VillagePanel::Layout& hud);
+    void prepareWorksite();
     void go(Stop page);
     bool act(Action action);
     void drawCard(const Layout& ui);

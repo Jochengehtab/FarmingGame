@@ -217,6 +217,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/sunrise.png"
         "${ASSETS_DIR}/village_actions.png"
+        "${ASSETS_DIR}/tutorial_pointer.png"
         "${ASSETS_DIR}/village_builder_hut.png"
         "${ASSETS_DIR}/village_hut_smoke.png"
         "${ASSETS_DIR}/village_builders.png"
