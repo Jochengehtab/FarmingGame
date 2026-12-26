@@ -221,6 +221,13 @@ file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png")
 set(GAME_ASSETS
         "${ASSETS_DIR}/morgentau.wav"
         "${ASSETS_DIR}/glutwacht.wav"
+        "${ASSETS_DIR}/apfelmarkt.wav"
+        "${ASSETS_DIR}/feldwacht.wav"
+        "${ASSETS_DIR}/gluehmoos.wav"
+        "${ASSETS_DIR}/kesselfeuer.wav"
+        "${ASSETS_DIR}/dorfklaenge.wav"
+        "${ASSETS_DIR}/hainluft.wav"
+        "${ASSETS_DIR}/nachtluft.wav"
         ${ROSTER_ASSETS}
         "${ASSETS_DIR}/roster_petals.png"
         "${ASSETS_DIR}/roster_hits.png"
