@@ -60,6 +60,34 @@ void click(Scene& menu,float x,float y,bool touch=false) {
     menu.handleEvent(e);
 }
 
+void checkPanorama() {
+    // At both extremes of the camera drift the entire viewport must be
+    // covered, with room around the sun even on a 32:9 display.
+    for (SDL_Point size : {SDL_Point{375,667},SDL_Point{1440,405}}) {
+        Screen screen(size.x,size.y);
+        Sunrise landscape(screen.renderer);
+        for (double time : {16.36,49.09}) {
+            SDL_SetRenderDrawColor(screen.renderer,255,0,255,255);
+            SDL_RenderClear(screen.renderer);
+            landscape.render(screen.renderer,size.x,size.y,time,GameSettings::High);
+            SDL_RenderPresent(screen.renderer);
+            int sun=0;
+            for (int y=0;y<size.y;++y) {
+                const auto* row=static_cast<const Uint8*>(screen.image->pixels)+y*screen.image->pitch;
+                for (int x=0;x<size.x;++x) {
+                    const auto* p=row+x*4;
+                    require(p[0]!=255 || p[1]!=0 || p[2]!=255,"No exposed background around the moving panorama");
+                    if (y<size.y/3 && p[0]>245 && p[1]>235 && p[2]>224) {
+                        require(y>2 && x>2 && x<size.x-3,"The solar disc must clear the crop");
+                        ++sun;
+                    }
+                }
+            }
+            require(sun>500,"Keep the sunrise visible in portrait and ultrawide");
+        }
+    }
+}
+
 void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     SceneManager sm;
     sm.villageDirectory=dir;
@@ -75,6 +103,18 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto sun=sample(197,117), sky=sample(197,12);
     require(sun.r>235 && sun.g>220 && sky.b>sky.r && sky.r+100<sun.r,
             "The lit sky and sun are visible outside the title");
+    // The title camera looks at the two teal flags and the flower hero
+    // beside the path. Do not silently regress to the old village atlas.
+    int flags=0,rose=0;
+    for (int y=143;y<189;++y) for (int x=730;x<884;++x) {
+        const auto c=sample(x,y);
+        if (c.b>120 && c.g>110 && c.b>c.r*1.55f) ++flags;
+    }
+    for (int y=381;y<474;++y) for (int x=730;x<782;++x) {
+        const auto c=sample(x,y);
+        if (c.r>175 && c.r>c.g*1.5f && c.b>c.g*1.1f) ++rose;
+    }
+    require(flags>100 && rose>70,"The live village and hero textures reach the title screen");
     const auto water=[&] {
         unsigned hash=0;
         for (int y=330;y<530;y+=3) for (int x=177;x<280;x+=4) hash=hash*31+sample(x,y).r;
@@ -445,6 +485,7 @@ int main() {
     require(std::filesystem::create_directory(dir),"Isolate all test profiles");
     {
         Screen screen(960,540);
+        checkPanorama();
         checkMenu(screen,dir);
         checkStory(screen,dir);
         checkLan();

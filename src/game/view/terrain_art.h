@@ -34,9 +34,7 @@ inline constexpr SDL_Color terraces[][5]{
     {{148,183,209,255}, {172,204,223,255}, {191,221,232,255}, {213,236,239,255}, {231,246,247,255}}
 };
 
-inline SDL_Texture* ground(SDL_Renderer* renderer) {
-    using WaterSurface::rgba;
-    std::array<std::uint32_t, WaterSurface::size * WaterSurface::size> pixels;
+inline constexpr Uint8 grain(int x,int y) {
     // Hand-drawn grass grain, tiled at native pixel size.
     constexpr std::array<std::string_view,16> soil{{
         "55555555555555555555555555555555",
@@ -57,9 +55,15 @@ inline SDL_Texture* ground(SDL_Renderer* renderer) {
         "55555555555555555555555555555555"
     }};
     constexpr std::array<Uint8,6> tones{{154,174,190,211,239,255}};
+    return tones[soil[y % 16][x % 32] - '0'];
+}
+
+inline SDL_Texture* ground(SDL_Renderer* renderer) {
+    using WaterSurface::rgba;
+    std::array<std::uint32_t, WaterSurface::size * WaterSurface::size> pixels;
     for (int y = 0; y < WaterSurface::size; ++y) {
         for (int x = 0; x < WaterSurface::size; ++x) {
-            const auto light = tones[soil[y % 16][x % 32] - '0'];
+            const auto light = grain(x,y);
             pixels[y * WaterSurface::size + x] = rgba({light,light,light,255});
         }
     }

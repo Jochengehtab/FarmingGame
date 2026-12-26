@@ -1,4 +1,6 @@
 #include "sunrise.h"
+#include "engine/view/roster_timing.h"
+#include "game/view/village_levels_art.h"
 #include "game/model/tile_model.h"
 #include "game/view/terrain_art.h"
 #include <SDL3_image/SDL_image.h>
@@ -12,9 +14,6 @@ constexpr int width=960,height=540,horizon=208;
 constexpr float focal=750, eye=5.1f, sunX=209, sunY=124;
 constexpr float sunSlope=(horizon-sunY)/focal, sunSide=(sunX-width*.5f)/focal;
 constexpr int originX=131,originZ=330;
-constexpr SDL_Rect pine{0,136,32,56}, maple{32,141,36,51}, grass{72,169,25,8},
-                   flowers{72,180,25,8}, rock{102,178,17,8}, reeds{127,171,13,6},
-                   lantern{145,145,11,30}, spruce{175,136,37,56}, roses{222,173,20,11};
 
 struct Light {
     float r,g,b;
@@ -37,22 +36,69 @@ float noise(int x,int y) {
     return float((h^(h>>15))&65535)/65535;
 }
 
-struct Sheet {
-    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> image{nullptr,SDL_DestroySurface};
-    explicit Sheet(const char* path) {
-        if (auto* src=IMG_Load(getAssetPath(path).c_str())) {
-            image.reset(SDL_ConvertSurface(src,SDL_PIXELFORMAT_RGBA32));
-            SDL_DestroySurface(src);
+// Read the same native cells used by the village renderer. Keep just the
+// selected texels, not the full building and character animation sheets.
+struct Sprite {
+    int w=0,h=0;
+    std::vector<SDL_Color> pixels;
+    SDL_Color at(int x,int y) const {
+        if (x<0 || y<0 || x>=w || y>=h) return {};
+        return pixels[y*w+x];
+    }
+    void read(SDL_Surface* sheet,SDL_Rect src) {
+        if (!sheet || src.x<0 || src.y<0 || src.x+src.w>sheet->w || src.y+src.h>sheet->h) {
+            SDL_Log("Missing menu sprite at %d,%d",src.x,src.y);
+            return;
+        }
+        w=src.w;
+        h=src.h;
+        pixels.resize(w*h);
+        for (int y=0;y<h;++y) for (int x=0;x<w;++x) {
+            auto& c=pixels[y*w+x];
+            SDL_ReadSurfacePixel(sheet,src.x+x,src.y+y,&c.r,&c.g,&c.b,&c.a);
         }
     }
-    SDL_Color at(int x,int y) const {
-        if (!image || x<0 || y<0 || x>=image->w || y>=image->h) return {};
-        const auto row=static_cast<const Uint8*>(image->pixels)+image->pitch*y;
-        return {row[x*4],row[x*4+1],row[x*4+2],row[x*4+3]};
+    template<std::size_t N>
+    void read(const std::array<std::string_view,N>& shape) {
+        w=int(shape.front().size());
+        h=int(N);
+        for (const auto& row:shape) for (char p:row)
+            pixels.push_back(p=='.' ? SDL_Color{} : TerrainArt::paint(p,false));
     }
 };
 
-Light sky(const Sheet& art,int x,int y) {
+struct Scenery {
+    Sprite peaks,hall,tower,barracks,hero,flowers,stone;
+    std::array<Sprite,6> trees;
+
+    Scenery() {
+        using C=StrategyCampaign;
+        const auto load=[](const char* path) {
+            return std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>{
+                IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface};
+        };
+        peaks.read(load("assets/sunrise.png").get(),{0,0,512,136});
+        {
+            auto sheet=load("assets/village_motion.png");
+            const auto building=[&](Sprite& sprite,C::Kind kind,int rank) {
+                const auto cell=VillageLevelsArt::source(kind,false,rank);
+                sprite.read(sheet.get(),{int(cell.x),int(cell.y),int(cell.w),int(cell.h)});
+            };
+            building(hall,C::Hall,10);
+            building(tower,C::Tower,6);
+            building(barracks,C::Workshop,8);
+        }
+        auto forest=load("assets/village_trees.png");
+        for (int i=0;i<6;++i) trees[i].read(forest.get(),{i*24,0,24,24});
+        constexpr auto idle=RosterSprites::levelSheet(RosterSprites::hero,1400).clips[0];
+        // The attack-side padding is empty in this idle pose.
+        hero.read(load("assets/roster_hero_1.png").get(),{0,idle.top,2*idle.pivotX,idle.height});
+        flowers.read(TerrainArt::flowers);
+        stone.read(TerrainArt::stone);
+    }
+};
+
+Light sky(const Sprite& art,int x,int y) {
     const float h=unit(float(y)/horizon);
     const float d2=sq(x-sunX)+sq(y-sunY);
     auto c=mix({44,71,138},{252,156,132},unit(h*1.35f));
@@ -68,12 +114,12 @@ Light sky(const Sheet& art,int x,int y) {
 }
 
 float lane(float z) {
-    return 6.7f-.35f*(17.4f-z)-.75f*std::sin((17.4f-z)*.47f);
+    return 6.7f-.35f*(17.4f-z)-.75f*std::sin(std::max(0.f,17.4f-z)*.47f);
 }
 
 struct Object {
     float x,z,size;
-    SDL_Rect src;
+    const Sprite* sprite;
     bool building=false;
 };
 
@@ -88,54 +134,65 @@ struct Valley {
         return map[std::clamp(int(z*density+.5f),0,farZ*density)*stride+
                    std::clamp(int((72+x)*density+.5f),0,stride-1)];
     }
-    Valley(const Sheet& art,const Sheet& town) {
+    explicit Valley(const Scenery& art) {
         TileModel world({});
         for (int j=0;j<=farZ*density;++j) for (int i=0;i<stride;++i) {
             const float x=float(i)/density-72,z=float(j)/density;
             if (std::abs(x)>z*.66f+4) continue;
             const auto tile=TileModel::tileToWorld(originX+x,originZ+z);
             const auto biome=world.getBiomeAtWorld(tile.x,tile.y);
-            const auto h=world.getElevationAtWorld(tile.x,tile.y);
-            if (TileModel::isWaterBiome(biome) || h<.22f) continue;
+            if (TileModel::isWaterBiome(biome)) continue;
+            float h=world.getElevationAtWorld(tile.x,tile.y);
+            // Filter sub-tile steps at the shoreline before projecting the bank.
+            if (h<1.6f) {
+                for (auto offset : {SDL_FPoint{.5f,0},SDL_FPoint{-.5f,0},SDL_FPoint{0,.5f},SDL_FPoint{0,-.5f}}) {
+                    const auto p=TileModel::tileToWorld(originX+x+offset.x,originZ+z+offset.y);
+                    h+=std::min(1.6f,world.getElevationAtWorld(p.x,p.y));
+                }
+                h/=5;
+            }
+            if (h<.22f) continue;
             auto& p=map[j*stride+i];
             p.altitude=.08f*unit((h-.22f)*1.6f)+h*.036f;
-            const auto soil=TerrainArt::terraces[int(biome)-int(Biome::SAND)][std::clamp(int(h/14),0,4)];
-            p.albedo=mix(color(soil),{199,139,84},unit(1.25f-h*.25f))*(.85f+.3f*noise(i,j));
-            if (z<18 && x>1) {
+            const int band=std::clamp(int(h/14),0,4);
+            p.albedo=mix(color(TerrainArt::terraces[int(biome)-int(Biome::SAND)][band]),
+                         color(TerrainArt::terraces[0][band]),unit(1.25f-h*.25f));
+            if (z<20.25f && x>1) {
                 const float path=unit((.77f-std::abs(x-lane(z)))*4+.4f*noise(i,j));
-                const auto cobble=art.at(162+i%16,145+j%16);
-                p.albedo=mix(p.albedo,color(cobble)+Light{30,56,30},path);
+                const auto dirt=TerrainArt::terraces[int(Biome::DIRT)-int(Biome::SAND)][band];
+                p.albedo=mix(p.albedo,color(dirt),path);
             }
+            p.albedo=p.albedo*((.92f+.16f*noise(i,j))*TerrainArt::grain(i,j)/255.f);
         }
-        // The hall, workshop and lookout share the game's village atlas.
-        objects={{6.7f,17.4f,4.35f,{0,112,64,56},true},
-                 {11.35f,22.f,4.35f,{192,112,64,56},true},
-                 {5.8f,23.f,3.3f,{64,0,64,56},true},
-                 {-6.4f,10.9f,4.f,spruce},{-6.4f,12.9f,3.4f,spruce},
-                 {6.1f,10.f,3.7f,pine},{6.7f,12.3f,2.4f,maple},{4.2f,20.2f,2.4f,pine},
-                 {11.f,19.5f,2.7f,pine},{11.7f,20.5f,2.f,pine},{2.5f,25.f,3.2f,maple},
-                 {lane(12)-.9f,12,1.35f,lantern},{lane(15)+.85f,15,1.35f,lantern},
-                 {lane(12)+1.f,12,.44f,roses},{lane(13)-1.12f,13,.29f,roses}};
+        const auto& tree=art.trees;
+        objects={{lane(20.25f),20.25f,4.75f,&art.hall,true},
+                 {11.6f,22.f,4.15f,&art.tower,true},
+                 {5.4f,23.f,3.55f,&art.barracks,true},
+                 {-9.55f,15.7f,3.45f,&tree[0]},{-9.15f,17.75f,2.7f,&tree[3]},
+                 {6.6f,10.f,3.7f,&tree[0]},{6.7f,12.3f,2.4f,&tree[5]},{4.2f,20.2f,2.4f,&tree[0]},
+                 {11.f,19.5f,2.7f,&tree[3]},{11.7f,20.5f,2.f,&tree[0]},{2.5f,25.f,3.2f,&tree[1]},
+                 {lane(13.5f),13.5f,2.05f,&art.hero},
+                 {lane(12)+1.f,12,.44f,&art.flowers},{lane(13)-1.12f,13,.29f,&art.flowers}};
         for (int z=9;z<farZ;++z) for (int x=-64;x<=64;++x) {
             const float u=x+noise(x,z),v=z+noise(z,x);
             if (std::abs(u)>.66f*v || !at(u,v).altitude) continue;
             const float a=noise(x+11,z-8),b=noise(x-19,z-17);
             const auto biome=world.getBiome(int(originX+u+.5f),int(originZ+v+.5f));
-            if (v<18 && std::abs(u-lane(v))<.8f) continue;
+            if (v<20.25f && std::abs(u-lane(v))<.8f) continue;
             const bool grove=v>34 || u<0 || u>14;
             if (grove && v>13 && a<(biome==Biome::FOREST?.38f:.17f) && at(u,v).altitude>.18f) {
-                const bool copper=noise(x,z-3)<.062f;
-                objects.push_back({u,v,1.3f+b*2.7f,copper?maple:u<0?spruce:pine});
-            } else if (z<32) {
-                objects.push_back({u,v,.13f+.21f*b,a<.14f?rock:a<.35f?flowers:a<.65f?grass:reeds});
+                const int species=a<.06f ? 5 : b<.18f ? 2 : b<.4f ? 4 : b<.55f ? 3 : 0;
+                objects.push_back({u,v,1.3f+b*2.7f,&tree[species]});
+            } else if (z<32 && a<.35f && at(u,v).altitude>.1f) {
+                objects.push_back({u,v,.13f+.21f*b,a<.14f ? &art.stone : &art.flowers});
             }
         }
+        std::erase_if(objects,[&](const Object& obj) { return !at(obj.x,obj.z).altitude; });
         for (const auto& obj:objects) {
-            if (obj.size<1) continue;
-            const auto& sheet=obj.building?town:art;
-            const auto& s=obj.src;
-            if (s.x==lantern.x || obj.building) {
-                // Inverse-square falloff from lanterns and the lit doorway.
+            const auto& s=*obj.sprite;
+            if (obj.size<1 || !s.h) continue;
+            if (obj.building) {
+                // Inverse-square falloff from the lit doorways.
                 for (int j=-18;j<=18;++j) for (int i=-18;i<=18;++i) {
                     const float dx=float(i)/density,dz=float(j)/density;
                     auto& p=at(obj.x+dx,obj.z+dz);
@@ -151,8 +208,7 @@ struct Valley {
                 for (float x=mid-span*.5f;x<mid+span*.5f;x+=1.f/density) {
                     auto& p=at(x,z);
                     const auto h=p.altitude+dz*sunSlope-at(obj.x,obj.z).altitude;
-                    if (h>=0 && h<obj.size && sheet.at(s.x+int(((x-mid)/span+.5f)*s.w),
-                                                        s.y+s.h-1-int(h/obj.size*s.h)).a)
+                    if (h>=0 && h<obj.size && s.at(int(((x-mid)/span+.5f)*s.w),s.h-1-int(h/obj.size*s.h)).a)
                         p.shadow=std::max(p.shadow,1-.029f*dz);
                 }
             }
@@ -175,14 +231,14 @@ Light haze(Light lit,float x,float z) {
 // Reflect the same depth-tested geometry across the river plane. There is
 // no separate painted reflection and no need to render the world per frame.
 std::vector<Pixel> panorama() {
-    Sheet art("assets/sunrise.png"), town("assets/village_levels.png");
-    Valley valley(art,town);
+    const Scenery art;
+    Valley valley(art);
     std::vector<Pixel> view(width*height);
     for (int x=0;x<width;++x) {
         const int distant=horizon+int(eye*focal/Valley::farZ);
         for (int y=0;y<height;++y) {
             const bool water=y>distant;
-            auto c=sky(art,x,water ? std::max(0,2*horizon-y):y);
+            auto c=sky(art.peaks,x,water ? std::max(0,2*horizon-y):y);
             if (!water) c=mix(c,haze({},float(x),Valley::farZ),unit((y-horizon+24)/42.f));
             view[y*width+x]={c,1000,water};
         }
@@ -199,7 +255,9 @@ std::vector<Pixel> panorama() {
             const float u=(x-width*.5f)/scale;
             const auto& p=valley.at(u,z);
             const int top=horizon+int((eye-p.altitude)*scale);
-            const int bottom=std::min(edge[x],plane+1);
+            // Close the entire span up to the preceding depth sample. Near
+            // the camera two adjacent samples can be several rows apart.
+            const int bottom=edge[x];
             if (top<edge[x]) {
                 if (!p.altitude) surface[x]=top;
                 edge[x]=top;
@@ -228,8 +286,8 @@ std::vector<Pixel> panorama() {
     }
 
     for (const auto& obj:valley.objects) {
-        const auto& sheet=obj.building?town:art;
-        const auto& src=obj.src;
+        const auto& src=*obj.sprite;
+        if (!src.h) continue;
         const float scale=focal/obj.z;
         const int h=std::max(1,int(scale*obj.size)), w=std::max(1,h*src.w/src.h);
         const int left=int(width*.5f+scale*obj.x)-w/2;
@@ -238,22 +296,24 @@ std::vector<Pixel> panorama() {
         if (left>=width || left+w<=0 || foot-h>=height) continue;
         const float direction=left+w*.5f>sunX ? -1.f : 1.f;
         for (int y=0;y<h;++y) for (int x=std::max(0,-left);x<w && x+left<width;++x) {
-            const int sx=src.x+x*src.w/w, sy=src.y+y*src.h/h;
-            const auto sample=sheet.at(sx,sy);
+            const int sx=x*src.w/w, sy=y*src.h/h;
+            const auto sample=src.at(sx,sy);
             if (!sample.a) continue;
             const int px=x+left,py=foot-h+y;
             const float toward=unit(.5f+direction*(float(x)/w-.5f));
-            const float rim=sheet.at(sx+int(direction),sy-1).a ? 0.f:1.f;
+            const float rim=src.at(sx+int(direction),sy-1).a ? 0.f:1.f;
             const auto warm=unit((sample.r-sample.b)*.008f);
             const float sunlit=(.26f*toward+.26f*rim)*(1-.55f*y/h);
             auto lit=color(sample)*(Light{.75f,.68f,.85f}+Light{1.35f,.83f,.3f}*sunlit);
             lit=lit+sunlight*(sunlit*(.32f+rim*toward)+warm*warm*.23f);
             if (obj.building && sample.r>234 && sample.g>157 && sample.b<148) lit=lit+sunlight*.47f;
-            if (src.x==lantern.x && sample.g>120 && sy>=154 && sy<=161) lit=lit+sunlight*1.55f;
             lit=haze(lit,float(px),obj.z);
             for (int line:{py,2*plane-py}) {
                 if (line<0 || line>=height) continue;
                 auto& out=view[line*width+px];
+                // Reflections may only replace visible water, never dry land
+                // or an object already drawn on the opposite bank.
+                if (line!=py && !out.water) continue;
                 if (obj.z<=out.depth+.25f) out={lit,obj.z,line!=py};
             }
         }
@@ -288,13 +348,16 @@ Sunrise::Sunrise(SDL_Renderer* renderer) {
     SDL_SetTextureScaleMode(texture.get(),SDL_SCALEMODE_LINEAR);
     auto view=panorama();
     std::vector<Light> frame(view.size()), glow(view.size());
+    const auto& riverArt=WaterSurface::pattern(WaterSurface::Style::River);
     for (int y=0;y<height;++y) for (int x=0;x<width;++x) {
         const int i=y*width+x;
         const auto& p=view[i];
         auto c=p.light;
         if (p.water) {
             const float distance=unit((y-horizon)/335.f);
-            c=mix(c*Light{.96f,.83f,.88f},{13,71,94},.11f+.68f*distance);
+            const auto texel=riverArt[(y%WaterSurface::size)*WaterSurface::size+x%WaterSurface::size];
+            const Light blue{float(texel>>24),float((texel>>16)&255),float((texel>>8)&255)};
+            c=mix(c*Light{.96f,.83f,.88f},blue*Light{.72f,.73f,.64f},.11f+.68f*distance);
             c=mix(c,{147,126,150},unit(1.15f-distance*7));
             const float glint=unit((distance-.14f)*7)/(1+sq((x-sunX)/(19+distance*72)));
             river.push_back({x,y,glint});
@@ -319,6 +382,7 @@ Sunrise::Sunrise(SDL_Renderer* renderer) {
     soften(glow,9);
     for (size_t i=0;i<view.size();++i) frame[i]=frame[i]+glow[i]*.23f;
     soften(frame,1);
+    soften(frame,1);
     pixels.resize(view.size());
     reflection.resize(view.size());
     for (size_t i=0;i<view.size();++i) {
@@ -342,12 +406,16 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
         const int a=frame*1024/96,b=frame*1024/72;
         for (const auto& p:river) {
             const int i=p.y*width+p.x;
-            const int phase=int(noise(0,p.y)*1024);
-            const float wave=waves[(p.x*5+phase+a)&1023]+.52f*waves[(p.y*148+p.x*13-b)&1023];
+            const auto ripple=[&](int y) {
+                const int phase=int(noise(0,y)*1024);
+                return waves[(p.x*5+phase+a)&1023]+.52f*waves[(y*148+p.x*13-b)&1023];
+            };
+            const float wave=ripple(p.y);
+            const auto shine=[](float v) { return unit((v-.71f)*1.8f); };
             const int row=std::clamp(p.y+int(wave*(p.y-horizon)*.029f),horizon,height-1);
             const auto mirror=reflection[row*width+p.x];
             const auto c=mirror ? mirror : reflection[i];
-            const float glitter=p.glint*unit((wave-.71f)*1.8f);
+            const float glitter=p.glint*(.5f*shine(wave)+.25f*(shine(ripple(p.y-1))+shine(ripple(p.y+1))));
             const Light water{float(c>>24),float((c>>16)&255),float((c>>8)&255)};
             pixels[i]=(water+sunlight*(glitter*1.24f+.026f*wave)).rgba();
         }
@@ -357,7 +425,9 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
     const float drift=still?0.f:float(std::sin(time*.096));
     // Keep the sun above the river in portrait and on narrow tablets.
     const float visible=w/k;
-    const float centre=std::min(width*.5f,sunX+visible*unit((visible-185)/1010));
-    const SDL_FRect bounds{w*.5f-k*centre+drift*16*k,(h-height*k)*.5f,width*k,height*k};
+    const float centre=std::min({width*.5f,sunX+visible*unit((visible-185)/1010),sunX+visible*.5f-45});
+    // Very wide windows need a higher crop to keep the full solar disc.
+    const float top=std::min((height-h/k)*.8f,sunY-31.f);
+    const SDL_FRect bounds{w*.5f-k*centre+drift*16*k,-top*k,width*k,height*k};
     SDL_RenderTexture(renderer,texture.get(),nullptr,&bounds);
 }
