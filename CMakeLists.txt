@@ -20,14 +20,12 @@ set(SDL_SENSOR          OFF CACHE BOOL "Disable SDL sensor subsystem" FORCE)
 set(SDL_AUDIO           OFF CACHE BOOL "Build SDL audio support")
 set(SDL_CAMERA          OFF CACHE BOOL "Build SDL camera support")
 
-# Force Static Library on iOS/macOS/Windows, and Shared on Linux/Android
-if(APPLE OR WIN32)
-    # Desktop Windows & macOS/iOS: Build Statically to avoid dynamic linking issues
+# Desktop packages ship just the game and its assets. Only Android loads SDL via JNI.
+if(NOT ANDROID)
     set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build shared libraries" FORCE)
     set(SDL_SHARED         OFF CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC         ON  CACHE BOOL "Build Static Library" FORCE)
 else()
-    # Linux & Android: Build Shared (Android requires .so files)
     set(BUILD_SHARED_LIBS ON  CACHE BOOL "Build shared libraries" FORCE)
     set(SDL_SHARED         ON  CACHE BOOL "Build Shared Library" FORCE)
     set(SDL_STATIC         OFF CACHE BOOL "Build Static Library" FORCE)
@@ -170,18 +168,16 @@ foreach(target FarmingGame FarmingGameScenes)
         target_compile_options(${target} PRIVATE /W4 /permissive- /MP)
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra)
-        if(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        if(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
             target_compile_options(${target} PRIVATE -march=native)
         endif()
     endif()
 endforeach()
 
-# Link Static on iOS and Windows
-if(APPLE OR WIN32)
-    target_link_libraries(FarmingGameScenes PUBLIC SDL3::SDL3-static)
-else()
-    # Link Shared on Linux/Android/macOS
+if(ANDROID)
     target_link_libraries(FarmingGameScenes PUBLIC SDL3::SDL3)
+else()
+    target_link_libraries(FarmingGameScenes PUBLIC SDL3::SDL3-static)
 endif()
 target_link_libraries(FarmingGameScenes PUBLIC SDL3_image::SDL3_image)
 
