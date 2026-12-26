@@ -14,6 +14,7 @@ struct GameSettings {
     int fps=60;
     std::array<int,3> volume{80,60,80}; // Master, music, effects
     float musicVolume() const { return (volume[0]*volume[1])/10000.f; }
+    float effectsVolume() const { return (volume[0]*volume[2])/10000.f; }
     std::array<SDL_Scancode,4> camera{SDL_SCANCODE_W,SDL_SCANCODE_A,SDL_SCANCODE_S,SDL_SCANCODE_D};
 
     std::array<SDL_Scancode,ShortcutCount> shortcuts{

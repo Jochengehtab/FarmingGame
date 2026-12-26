@@ -1,40 +1,57 @@
 #pragma once
 
 #include <SDL3/SDL.h>
+#include <array>
 #include <atomic>
 #include <memory>
 #include <span>
+#include "sound_events.h"
 #include "game/model/game_settings.h"
 
-// The two arrangements share the same 32 bars. Read both at the same sample
-// position even when only one is audible, including across the loop boundary.
 class MusicMix {
 public:
     static constexpr int rate=24000;
     static constexpr int frames=64*rate;
     static constexpr int beat=rate/2; // 120 BPM
+    static constexpr int songs=3;
 
-    bool load();
-    void render(std::span<Sint16> stereo,bool fighting,float volume);
+    bool load(unsigned first=0);
+    void render(std::span<Sint16> stereo,bool fighting,float volume,float effects=0,
+                SoundMask sounds=0,float night=-1);
 
 private:
-    using Buffer=std::unique_ptr<Uint8,decltype(&SDL_free)>;
-    Buffer village{nullptr,SDL_free},battle{nullptr,SDL_free};
-    int cursor=0,hold=0,blend=0;
+    struct Buffer {
+        std::unique_ptr<Uint8,decltype(&SDL_free)> bytes{nullptr,SDL_free};
+        bool load(const char* path,int channels,int length);
+        float sample(int offset) const;
+    };
+    struct Pair { Buffer village,battle; };
+    std::array<Pair,songs> score;
+    Buffer bank,daytime,nighttime;
+    int song=0,cursor=0,hold=0,blend=0;
     bool attack=false;
-    float gain=0;
+    float gain=0,fxGain=0,dayGain=0,nightGain=0;
+    int outside=0;
+    static constexpr int ambientFrames=16*rate;
+    static constexpr int variants=3;
+    struct CueState { int cooldown=0,take=0; };
+    struct Voice { int start=0,position=rate; float level=0; };
+    std::array<CueState,static_cast<int>(Sound::Count)> cues{};
+    std::array<Voice,16> voices{};
+    void trigger(SoundMask sounds,int elapsed);
 };
 
 class GameMusic {
 public:
     bool start(const GameSettings& settings);
-    void update(bool fighting,const GameSettings& settings);
+    void update(bool fighting,const GameSettings& settings,SoundMask sounds=0,float night=-1);
 
 private:
     // Only the audio thread touches the mixer after playback starts.
     MusicMix mix;
     std::atomic<bool> combat{false};
-    std::atomic<float> volume{0};
+    std::atomic<float> volume{0},effects{0},night{-1};
+    std::atomic<SoundMask> pending{0};
     static void SDLCALL supply(void* self,SDL_AudioStream* stream,int requested,int);
     std::unique_ptr<SDL_AudioStream,decltype(&SDL_DestroyAudioStream)> device{nullptr,SDL_DestroyAudioStream};
 };

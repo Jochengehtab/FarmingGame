@@ -17,22 +17,24 @@ int main(int argc,char** argv) {
     check(SDL_Init(SDL_INIT_AUDIO),"Initialize headless audio");
     GameSettings settings;
     settings.volume={50,40,0};
-    check(settings.musicVolume()==.2f,"Master and music multiply independently of effects");
+    check(settings.musicVolume()==.2f && settings.effectsVolume()==0,"Master and music multiply independently of effects");
+    settings.volume[2]=80;
+    check(settings.effectsVolume()==.4f,"Effects depend only on master and effects sliders");
     settings.volume[0]=0;
-    check(settings.musicVolume()==0,"Master mute");
+    check(settings.musicVolume()==0 && settings.effectsVolume()==0,"Master mute");
     settings.volume={100,0,100};
     check(settings.musicVolume()==0,"Music mute");
     {
         GameMusic device;
         check(device.start(settings),"Open a real SDL playback stream on the dummy driver");
         settings.volume[1]=100;
-        device.update(true,settings);
+        device.update(true,settings,cue(Sound::Hit),.4f);
         SDL_Delay(80);
     }
 
     {
         MusicMix village,battle,live;
-        check(village.load() && battle.load() && live.load(),"Both 64-second arrangements are packaged and aligned");
+        check(village.load() && battle.load() && live.load(),"All tracks, atmospheres and cues are packaged and aligned");
         constexpr int rate=MusicMix::rate;
         constexpr int samples=2*rate;
         std::vector<Sint16> quiet(17*samples),loud(quiet.size()),actual(quiet.size());
@@ -62,20 +64,63 @@ int main(int argc,char** argv) {
             check(out.good(),"Write the optional stereo listening sample");
         }
 
-        // Continue through the seam, including a return to battle during a fade.
-        std::vector<Sint16> part(samples);
-        for (int second=17;second<65;++second) {
+        // Each new score overlaps the preceding one for one bar.
+        MusicMix next;
+        check(next.load(1),"Select a different opening theme");
+        std::vector<Sint16> part(samples),reference(3*samples);
+        next.render(reference,false,1);
+        for (int second=17;second<189;++second) {
             village.render(part,false,1);
             live.render(std::span(actual).first(samples),
                         second==18 || second==23,1);
             if (second==64) {
-                check(std::equal(part.begin()+2400,part.end(),quiet.begin()+2400),
-                      "The song wraps at exactly 32 bars");
+                check(std::equal(part.begin(),part.end(),reference.begin()+2*samples),
+                      "Play the second theme past its opening bar");
                 check(matches(part,0,samples),"Re-entering combat does not shift the playback clock");
             }
+            if (second==126)
+                check(!std::equal(part.begin(),part.end(),quiet.begin()+2*samples) &&
+                      !std::equal(part.begin(),part.end(),reference.begin()+2*samples),"Distinct third theme");
+            if (second==188)
+                check(std::equal(part.begin(),part.end(),quiet.begin()+2*samples),"Return to the first theme in phase");
         }
         live.render(part,false,0);
         check(std::all_of(part.begin()+2400,part.end(),[](Sint16 v){return v==0;}),"Mute ramps to digital silence");
+    }
+    {
+        MusicMix fx;
+        check(fx.load(),"Load the effects bank");
+        constexpr int samples=2*MusicMix::rate;
+        std::vector<Sint16> first(samples),second(samples),third(samples);
+        const auto silent=[](const auto& clip) {
+            return std::all_of(clip.begin(),clip.end(),[](auto v){return v==0;});
+        };
+        fx.render(first,false,0,0,cue(Sound::Coin));
+        fx.render(second,false,0,1);
+        check(silent(first) && silent(second),"Silent events never replay on unmute");
+        for (int i=0;i<int(Sound::Count);++i) {
+            for (auto* clip:{&first,&second,&third}) {
+                fx.render(*clip,false,0,1,cue(Sound(i)));
+                check(!silent(*clip),"Every take is audible with music muted");
+            }
+            check(first!=second && first!=third && second!=third,"Three distinct takes per cue");
+        }
+        fx.render(first,false,0,1,cue(Sound::Stomp));
+        fx.render(second,false,0,1,cue(Sound::Stomp));
+        fx.render(third,false,0,1,cue(Sound::Stomp));
+        fx.render(std::span(third).first(2400),false,0,1,cue(Sound::Stomp));
+        fx.render(std::span(third).subspan(2400),false,0,1,cue(Sound::Stomp));
+        check(first==third,"Suppress duplicate stomps without restarting the sample");
+        fx.render(first,false,0,1,0,0);
+        fx.render(second,false,0,1,0,1);
+        check(!silent(first) && !silent(second) && first!=second,"Day and night sound different");
+        fx.render(third,false,0,1);
+        check(silent(std::span(third).last(samples/4)),"Fade out the village when leaving");
+        fx.render(first,true,1,1,cue(Sound::Count)-1,.5f);
+        check(std::all_of(first.begin(),first.end(),[](int v){return std::abs(v)<32767;}),
+              "No clipping under simultaneous combat, ambience and village sounds");
+        fx.render(second,false,0,0);
+        check(silent(std::span(second).last(samples/2)),"Master mute includes atmosphere and action sounds");
     }
     SDL_Quit();
 }
