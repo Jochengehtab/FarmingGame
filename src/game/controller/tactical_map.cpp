@@ -28,7 +28,6 @@ void TileScene::showOverview() {
     if (overview || finished() || bases.buildings.empty()) return;
     villageCamera=camera;
     overview=true;
-    cancelBuilder();
     hovered.reset();
     panel.close();
     panel.following=-1;

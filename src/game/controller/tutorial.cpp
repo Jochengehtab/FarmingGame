@@ -56,7 +56,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         {"Verluste ersetzen", "Oeffne die Kaserne im Dorfmenue oder mit "+key(GameSettings::Barracks)+".",
          key(GameSettings::Village)+" zeigt Leben und Ausbaustufen deiner Gebaeude."},
         {"Minen und Wachtuerme", "Mit "+key(GameSettings::Build)+" baust du Minen, Tuerme, Mauern und Bauhuetten.",
-         "Zum Reparieren klicke den Bauarbeiter und dann sein Ziel an."},
+         "Schicke Bauarbeiter auf den Boden oder zum Reparieren an ein Gebaeude."},
         {"Unterwegs zum Handel", "Der Haendler bringt Erz zur Muehle und kehrt mit Korn zurueck.",
          "Oeffne mit "+key(GameSettings::Trade)+" den Handel und folge ihm auf seiner Route."},
         {"Vom Hof zum Markt", "Mit 8 Korn und 35 Erz baust du unter HANDEL den Markt.",
@@ -135,13 +135,13 @@ void Tutorial::go(Stop page) {
     elapsed=0;
     pressed=None;
     finger.reset();
-    village.selected.reset();
-    if (stop==Hero || stop==Squad) village.selected.set(0);
+    village.selected.clear();
+    if (stop==Hero || stop==Squad) village.selected.insert(0);
     if (stop==Squad) {
         const auto hero=village.player->getFootPosition();
         for (std::size_t i=0;i<village.defenders.size();++i) {
             const auto foot=village.defenders[i].position;
-            if (std::hypot(foot.x-hero.x,foot.y-hero.y)<135) village.selected.set(i+1);
+            if (std::hypot(foot.x-hero.x,foot.y-hero.y)<135) village.selected.insert(i+1);
         }
     }
     village.panel.trading=stop==Trade || stop==Mill;
@@ -245,7 +245,7 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
         case Squad: {
             auto group=CharacterAnimation::heroBounds(village.player->getVisualFootPosition(),1);
             for (std::size_t i=0;i<village.bases.allies.size();++i) {
-                if (!village.selected.test(i+1)) continue;
+                if (!village.selected.contains(i+1)) continue;
                 const auto foot=village.projectFoot(village.defenders[i].position);
                 const auto bounds=village.campArt.spriteBounds(village.bases.allies[i].kind,false,foot,2);
                 SDL_GetRectUnionFloat(&group,&bounds,&group);
@@ -322,7 +322,7 @@ void Tutorial::render(WorldRenderer& world) {
         village.renderVillage(w,h);
         // Keep the real village controls visible without letting the demo issue orders.
         VillagePanel{}.render(renderer,village.campArt,village.supplies,village.actionIcons.get(),
-                              village.selected.count(),w,h,{},&village.traders);
+                              village.selected.size(),w,h,{},&village.traders);
     }
 
     SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);

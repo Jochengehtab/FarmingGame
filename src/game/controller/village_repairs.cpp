@@ -4,12 +4,6 @@
 
 using U=VillageUpgrades;
 
-void TileScene::cancelBuilder() {
-    if (selectedBuilder && selected.none() && skeleton.remainingPlayerHealth()) selected.set(0);
-    selectedBuilder.reset();
-    noticeTime=0;
-}
-
 void TileScene::showRepairNotice(const std::string& message) {
     repairNotice=message;
     noticeTime=3;
@@ -37,58 +31,34 @@ std::optional<std::size_t> TileScene::builderAt(SDL_FPoint screen) {
     return hit;
 }
 
-bool TileScene::handleBuilderClick(SDL_FPoint screen) {
-    if (builders.empty()) return false;
-    if (obscuredUnitAt(screen)) {
-        cancelBuilder();
-        return false;
-    }
+bool TileScene::handleRepairClick(SDL_FPoint screen) {
     const float s=camera.zoom;
-    bool healthy=false;
-    if (builderSelected()) {
-        // Ruins have only a low rubble sprite. Keep them clickable, even if a
-        // standing building or a repair worker partially covers the target.
-        int slot=-1;
-        float best=std::numeric_limits<float>::max();
-        for (const auto& building : bases.buildings) {
-            if (building.enemy) continue;
-            const auto foot=workerFoot(building.foot);
-            const int index=buildingSlot(building);
-            const auto [life,limit]=upgrades.health({U::Village,index});
-            const auto box=life ? campArt.spriteBounds(building.kind,false,foot,2*s) :
-                SDL_FRect{foot.x-32*s,foot.y-20*s,64*s,40*s};
-            if (!SDL_PointInRectFloat(&screen,&box)) continue;
-            if (life==limit) {
-                healthy=true;
-                continue;
-            }
-            const float distance=std::hypot(screen.x-foot.x,screen.y-(box.y+box.h/2));
-            if (distance<best) {
-                slot=index;
-                best=distance;
-            }
-        }
-        if (slot>=0) {
-            if (builders[*selectedBuilder].assign(slot,upgrades,tileModel)) {
-                cancelBuilder();
-                showRepairNotice("REPARATUR   "+upgrades.name({U::Village,slot}));
-            } else showRepairNotice("KEIN FREIER LANDWEG");
-            return true;
+    // Ruins have only a low rubble sprite. Keep them clickable, even if a
+    // standing building or a repair worker partially covers the target.
+    int slot=-1;
+    float best=std::numeric_limits<float>::max();
+    for (const auto& building : bases.buildings) {
+        if (building.enemy) continue;
+        const auto foot=workerFoot(building.foot);
+        const int index=buildingSlot(building);
+        const auto [life,limit]=upgrades.health({U::Village,index});
+        const auto box=life ? campArt.spriteBounds(building.kind,false,foot,2*s) :
+            SDL_FRect{foot.x-32*s,foot.y-20*s,64*s,40*s};
+        if (!SDL_PointInRectFloat(&screen,&box)) continue;
+        if (life==limit) continue;
+        const float distance=std::hypot(screen.x-foot.x,screen.y-(box.y+box.h/2));
+        if (distance<best) {
+            slot=index;
+            best=distance;
         }
     }
-    if (const auto hit=builderAt(screen)) {
-        noticeTime=0;
-        hovered.reset();
-        selected.reset();
-        selectedBuilder=hit;
-        return true;
-    }
-    if (healthy) {
-        showRepairNotice("GEBAEUDE IST UNBESCHAEDIGT");
-        return true;
-    }
-    if (builderSelected()) cancelBuilder();
-    return false;
+    if (slot<0) return false;
+    bool assigned=false;
+    for (auto it=selected.lower_bound(firstBuilder());it!=selected.end();++it)
+        if (builders[*it-firstBuilder()].assign(slot,upgrades,tileModel)) assigned=true;
+    if (assigned) showRepairNotice("REPARATUR   "+upgrades.name({U::Village,slot}));
+    else showRepairNotice("KEIN FREIER LANDWEG");
+    return true;
 }
 
 void TileScene::updateBuilders(float elapsed) {
@@ -106,7 +76,7 @@ void TileScene::drawBuilder(std::size_t index) {
     const auto& worker=builders[index];
     const auto foot=workerFoot(worker.position);
     CharacterAnimation::renderGroundShadow(renderer,foot,1.5f*camera.zoom);
-    if (selectedBuilder==index) drawSelection(foot);
+    if (!panel.upgrading && selected.contains(firstBuilder()+index)) drawSelection(foot);
     const int row=(worker.red ? 3 : 0)+worker.motion;
     const int cell=8*row+std::min(7,int(8*worker.phase));
     if (builderArt) FigureAnimations::drawCell(renderer,builderArt.get(),cell,8,48,48,{24,42},foot,
@@ -114,8 +84,8 @@ void TileScene::drawBuilder(std::size_t index) {
 }
 
 void TileScene::drawBuilderTools(int w,int h) {
-    if (!builderSelected() && noticeTime<=0) return;
-    const std::string message=noticeTime>0 ? repairNotice : "BESCHAEDIGTES GEBAEUDE ANKLICKEN   ESC ABBRUCH";
+    if (noticeTime<=0) return;
+    const auto& message=repairNotice;
     Text text(2,{250,238,208,255},1,renderer);
     if (text.measureTextWidth(message)>w-32) text.setScale(1);
     const float width=static_cast<float>(text.measureTextWidth(message));

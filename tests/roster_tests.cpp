@@ -741,6 +741,97 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(!scene.handlesEscape(),"Touch selects a hidden unit before its covering building");
 }
 
+static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    const auto folder=std::filesystem::temp_directory_path()/("builder-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(folder),"Isolate builder movement tests from player saves");
+    scenes.villageDirectory=folder;
+    const auto file=folder/"village-0.sav";
+    {
+        std::ofstream out(file);
+        out<<"VILLAGE1 0 0\n600\n";
+        VillageTrade{}.write(out);
+        out<<"0 1\n";
+    }
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    const auto click=[&](SDL_FRect box, bool touch=false){clickVillage(*scene,surface,box,touch);};
+    const auto markers=[&](int ticks) {
+        for (int i=0;i<ticks;++i) scene->update(.05);
+        scene->render(60);
+        SDL_RenderPresent(renderer);
+        return commandMarkers(surface);
+    };
+    click(hud.menu());
+    click(hud.build());
+    click(hud.option(3));
+    click({820,584,0,0});
+    const auto mouse=[&](SDL_EventType type, Uint8 button, float x,float y) {
+        SDL_Event e{};
+        e.type=type;
+        if (type==SDL_EVENT_MOUSE_MOTION) {
+            e.motion.x=x;
+            e.motion.y=y;
+        } else {
+            e.button.button=button;
+            e.button.x=x;
+            e.button.y=y;
+        }
+        scene->handleEvent(e);
+    };
+    markers(1);
+    click({792,577,0,0});
+    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,SDL_BUTTON_RIGHT,700,550);
+    mouse(SDL_EVENT_MOUSE_BUTTON_UP,SDL_BUTTON_RIGHT,700,550);
+    const auto single=markers(60);
+    require(single.size()==1 && std::abs(single.front().x-700)<1 && std::abs(single.front().y-500)<1,
+            "A right-click moves just the selected builder, keeping its marker at the destination");
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    click({824,577,0,0});
+    SDL_SetModState(SDL_KMOD_NONE);
+    require(markers(0).size()==2,"Shift adds a second builder from the hut");
+    const auto hall=StrategySprites::Atlas(renderer).spriteBounds(Campaign::Hall,false,
+        {surface->w*.5f,surface->h*.48f-26},2);
+    mouse(SDL_EVENT_MOUSE_MOTION,0,hall.x+hall.w/2,hall.y+hall.h/2);
+    scene->render(60);
+    click(hud.actions(hall,surface->w,surface->h,1.f).info);
+    require(markers(0).empty(),"Building info still opens when builders are selected");
+    click(UpgradeMenu(surface->w,surface->h,6).close());
+    click(hud.village(0)); // Restore the original camera after the info panel centered the hall.
+    require(markers(0).size()==2,"Closing building info preserves the selected pair");
+    click({740,470,0,0},true);
+    for (int i=0;i<12;++i) scene->update(.05);
+    scene.reset();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    for (int i=0;i<110;++i) scene->update(.05);
+    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,SDL_BUTTON_LEFT,688,436);
+    mouse(SDL_EVENT_MOUSE_MOTION,SDL_BUTTON_LEFT,788,486);
+    mouse(SDL_EVENT_MOUSE_BUTTON_UP,SDL_BUTTON_LEFT,788,486);
+    const auto pair=markers(0);
+    require(pair.size()==2 && std::abs(pair[0].x-720)<1 && std::abs(pair[1].x-760)<1,
+            "A box selects both builders after they resume the touch order in formation across a reload");
+    SDL_SetModState(SDL_KMOD_CTRL);
+    click({455,475,0,0});
+    SDL_SetModState(SDL_KMOD_NONE);
+    click({645,602,0,0});
+    const auto mixed=markers(156);
+    require(mixed.size()==3 && std::all_of(mixed.begin(),mixed.end(),[](auto p){
+        return std::abs(p.x-645)<22 && p.y>510 && p.y<580;
+    }),"The hero and both builders advance together after a left-click order");
+    click({665,570,0,0},true);
+    require(markers(0).size()==2,"Tapping a builder toggles only that builder in a mixed group");
+    click(hud.village(1));
+    click({surface->w*.5f,surface->h*.48f-52,0,0});
+    click(hud.village(0));
+    const auto attack=markers(36);
+    require(attack.size()==2 && std::any_of(attack.begin(),attack.end(),[](auto p){
+        return std::abs(p.x-645)<1 && std::abs(p.y-568)<1;
+    }) && std::any_of(attack.begin(),attack.end(),[](auto p){return p.x>690;}),
+            "A mixed attack order sends the hero forward while the builder holds position");
+    scene.reset();
+    require(std::filesystem::remove(file) && std::filesystem::remove(folder),"Clean up the builder movement save");
+}
+
 static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const auto folder=std::filesystem::temp_directory_path()/("village-test-"+std::to_string(SDL_GetPerformanceCounter()));
@@ -1226,6 +1317,7 @@ int main(int argc, char** argv) {
     checkRailTraffic(renderer);
     checkMinecarts(renderer,surface);
     checkCameraPan(renderer,surface);
+    checkBuilderControls(renderer,surface);
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);

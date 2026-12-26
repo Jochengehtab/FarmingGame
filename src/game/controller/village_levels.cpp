@@ -48,7 +48,7 @@ bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
 }
 
 void TileScene::drawBuildingHover(int w, int h) {
-    if (panel.active() || builderSelected() || draggingSelection || panStart || pointer.x<0 || pointer.y<0) {
+    if (panel.active() || draggingSelection || panStart || pointer.x<0 || pointer.y<0) {
         hovered.reset();
         return;
     }
