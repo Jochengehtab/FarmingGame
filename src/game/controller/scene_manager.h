@@ -9,6 +9,26 @@ class SceneManager {
 public:
     // Only the interactive application opts into persistent villages.
     std::filesystem::path villageDirectory;
+    // Both local menu entries open the same map. Only the initial visibility
+    // of the village's story objectives differs. LAN and demos opt out.
+    enum Chronicle { Disabled, Hidden, Following };
+    Chronicle chronicle=Disabled;
+
+    std::filesystem::path villagePath(std::uint64_t id) const {
+        const auto name="village-"+std::to_string(id)+".sav";
+        const auto current=villageDirectory/name;
+        if (chronicle!=Disabled && !villageDirectory.empty()) {
+            // Recover older free-world villages in place. Never replace a
+            // singleplayer village if both profiles used the same field.
+            std::error_code ec;
+            if (!std::filesystem::exists(current,ec) && !ec) {
+                const auto old=villageDirectory/"story"/name;
+                if (std::filesystem::is_regular_file(old,ec)) return old;
+            }
+        }
+        return current;
+    }
+
     GameSettings settings;
     unsigned guestPan=0; // Physical keys stay local. The second player sends four direction flags.
     unsigned worldSeed=123545;

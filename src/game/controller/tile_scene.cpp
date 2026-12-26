@@ -1,5 +1,6 @@
 #include "tile_scene.h"
 #include "map_camera.h"
+#include "story_memory.h"
 #include "scene_factory.h"
 #include "game/view/upgrade_menu.h"
 #include <fstream>
@@ -39,7 +40,7 @@ void TileScene::populateVillage() {
     std::string version;
     std::vector<IsoBases::Placement> sites;
     if (!sceneManager.villageDirectory.empty()) {
-        villageSave=sceneManager.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
+        villageSave=sceneManager.villagePath(tileModel.terrainSeed());
         std::error_code error;
         if (std::filesystem::exists(villageSave,error)) saved.open(villageSave);
         if (error || saved.fail() || (saved.is_open() && !readLayout(saved,version,sites))) {
@@ -111,6 +112,14 @@ void TileScene::populateVillage() {
             SDL_Log("Could not load village data. Leaving the original save untouched.");
             villageSave.clear();
         }
+        if (region.active && sceneManager.chronicle!=SceneManager::Disabled) {
+            loadStoryArt();
+            if (!tale && !villageSave.empty()) {
+                std::ifstream old(sceneManager.villageDirectory/"story"/"pulse.txt");
+                FourthBeat progress;
+                if (old && progress.read(old)) legacyTale=progress;
+            }
+        }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
         supplies.syncRails();
     }
@@ -140,7 +149,7 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
 }
 
 void TileScene::handleEvent(SDL_Event& event) {
-    cameraPan.handleEvent(event,sceneManager.settings.camera);
+    if (!reading) cameraPan.handleEvent(event,sceneManager.settings.camera);
     // Touches have their own controls; ignore SDL's duplicate mouse events here.
     if (((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
          && event.button.which == SDL_TOUCH_MOUSEID)
@@ -150,6 +159,7 @@ void TileScene::handleEvent(SDL_Event& event) {
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
     if (finished()) return handleEnding(event,winW,winH);
+    if (!overview && storyFrame && storyEvent(event,winW,winH)) return;
     if (!bases.buildings.empty() && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat &&
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
         const auto action=sceneManager.settings.shortcut(event.key.scancode);
@@ -322,6 +332,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto layout=VillagePanel::layout(w,h);
+    if (storyFrame && storyClick(screen,w,h)) return true;
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
     if (hit(layout.menu())) {
         const bool open=!panel.menuOpen;
@@ -735,6 +746,10 @@ void TileScene::updateVillage(double dt) {
 }
 
 void TileScene::update(const double dt) {
+    if (reading) {
+        if (memory) memory->update(dt,*tale);
+        return;
+    }
     if (finished()) {
         endingTime=std::min(storyDuration,endingTime+dt);
         return;
@@ -1135,6 +1150,7 @@ void TileScene::render(const double fps) {
     if (finished()) return renderEnding(winW,winH);
     if (overview) return renderOverview(winW,winH,fps);
     renderVillage(winW,winH);
+    if (reading) return drawStory(winW,winH);
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     if (!panel.active()) joystick.render(renderer);
@@ -1159,6 +1175,7 @@ void TileScene::render(const double fps) {
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,pointer);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
+        if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {
             const auto t=*panel.upgrading;
             UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy(),

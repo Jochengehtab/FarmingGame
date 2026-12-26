@@ -40,7 +40,6 @@ private:
     TileScene village;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pointer{
         FigureAnimations::load(renderer,"assets/tutorial_pointer.png"),SDL_DestroyTexture};
-    decltype(pointer) story{nullptr,SDL_DestroyTexture};
     std::optional<TileModel::Tree> tree;
     DayCycle daytime;
     Camera mapStart, from;

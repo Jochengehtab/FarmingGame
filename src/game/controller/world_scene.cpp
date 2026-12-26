@@ -36,10 +36,11 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     camera.zoom=view.worldMinimum();
     view.limitWorld(camera);
     // Only active saves are destinations. Archives and interrupted writes stay off the map.
-    if (!sm.villageDirectory.empty()) {
-        auto latest=std::filesystem::file_time_type::min();
+    auto latest=std::filesystem::file_time_type::min();
+    const auto scan=[&](const std::filesystem::path& directory) {
+        const bool chooseLatest=!last;
         std::error_code ec;
-        for (std::filesystem::directory_iterator it(sm.villageDirectory,ec),end; !ec && it!=end; it.increment(ec)) {
+        for (std::filesystem::directory_iterator it(directory,ec),end; !ec && it!=end; it.increment(ec)) {
             const auto file=it->path().filename().string();
             if (!file.starts_with("village-") || !file.ends_with(".sav") || file.size()<=12) continue;
             std::uint64_t id;
@@ -49,12 +50,16 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
             // Use the original color as well as coordinates, including legacy village-0.
             const Selection site{true,int(id>>16&65535),int(id&65535),
                 WorldModel::unpackColor(static_cast<std::uint32_t>(id>>32))};
-            if (!inBounds(site.x,site.y)) continue;
+            if (!inBounds(site.x,site.y) || sm.villagePath(id)!=it->path()) continue;
             regions.push_back({site,it->path(),readAlert(it->path())});
             std::error_code error;
             const auto saved=it->last_write_time(error);
-            if (!error && saved>latest) { last=regions.size()-1; latest=saved; }
+            if (chooseLatest && !error && saved>latest) { last=regions.size()-1; latest=saved; }
         }
+    };
+    if (!sm.villageDirectory.empty()) {
+        scan(sm.villageDirectory);
+        if (sm.chronicle!=SceneManager::Disabled) scan(sm.villageDirectory/"story");
     }
     ui.addButton("ZUM DORF", [this] {
         if (last) visit(*last);
@@ -80,7 +85,7 @@ void WorldScene::openRegion(Point point) {
     if (!inBounds(point.x,point.y)) return;
     const auto site=worldModel.selectionAt(point.x,point.y);
     const auto id=site.regionId();
-    regions.push_back({site,sceneManager.villageDirectory/("village-"+std::to_string(id)+".sav")});
+    regions.push_back({site,sceneManager.villagePath(id)});
     visit(regions.size()-1,true);
 }
 
@@ -223,6 +228,10 @@ void WorldScene::renderMap(double fps) {
     label.setColor({238,246,221,255});
     label.drawText(20,50,regions.empty() ? "FELD WAEHLEN UND LAGE ANSEHEN" :
         "HAUS BESUCHEN ODER NEUES FELD WAEHLEN",true,{22,28,47,218},10);
+    if (sceneManager.chronicle==SceneManager::Following) {
+        label.setColor({119,228,190,255});
+        label.drawText(20,80,"DER VIERTE SCHLAG   /   BUCH IM DORF OEFFNEN",true,{22,28,47,218},10);
+    }
     if (alerts) {
         label.setColor({255,204,101,255});
         label.drawText(20,h-30,"PFEIL  ANGRIFF     !  RATHAUS GEFALLEN",true,{22,28,47,238},10);

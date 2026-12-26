@@ -6,7 +6,9 @@ The main map distinguishes ocean, lakes and river channels. Ocean water shimmers
 
 On the world map, **TUTORIAL** starts a guided tour of the tactical map, village controls, construction, trade, combat and story mode in a separate demo. Use the arrow keys to step through it, **Space** to pause or resume and **Esc** to return to the map. The tour leaves your saves untouched.
 
-**Singleplayer** opens your existing worlds. **Storymode** starts [Der vierte Schlag](docs/der-vierte-schlag.md). Select a response with the arrow keys and Enter or tap it. Explore the lab with left and right. The prologue saves automatically. **Freie Welt** opens the earlier story sandbox. **Einstellungen** saves graphics, frame rate, future audio levels and key bindings. Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
+**Singleplayer** and **Storymode** share your map and villages. Toggle [Der vierte Schlag](docs/der-vierte-schlag.md) in the village menu. Click the book or press Enter to follow a clue. Use the arrow keys and Enter or tap an answer. Esc closes the dialogue. Progress saves with each village.
+
+**Einstellungen** saves graphics, frame rate, future audio levels and key bindings. Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
 
 **Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Both players need the same build. Guests see a scaled game stream and can hover, click, drag, zoom and use their own camera keys and village shortcuts. Use a trusted network. Esc disconnects the guest.
 

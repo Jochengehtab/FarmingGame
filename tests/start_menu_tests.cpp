@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include "game/controller/start_menu.h"
+#include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
 #include <sstream>
 #include "engine/input/camera_pan.h"
@@ -225,7 +226,20 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(!menu.handlesEscape() && villages()==savedVillages,"Reopening the saved village reuses the same region");
     click(menu,480,346);
     draw();
-    require(std::filesystem::is_directory(dir/"story"),"Story preview uses its own profile");
+    require(!std::filesystem::exists(dir/"story"),"Story opens the singleplayer map without a second profile");
+    click(menu,910,490,true);
+    finishVisit();
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_RETURN);
+    for (int i=0;i<60;++i) menu.update(.05);
+    key(menu,SDL_SCANCODE_RETURN);
+    key(menu,SDL_SCANCODE_RETURN);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(villages()==savedVillages,"Story and singleplayer share one village");
+    std::ifstream shared(*savedVillages.begin());
+    const std::string data(std::istreambuf_iterator<char>(shared),{});
+    require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
     key(menu,SDL_SCANCODE_ESCAPE);
     std::set<unsigned> worlds;
     const char* demos[]{"demo-mira","demo-finn","demo-noa"};
@@ -244,27 +258,101 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     using T=FourthBeat;
     SceneManager sm;
     sm.villageDirectory=dir;
-    StartMenu menu(screen.renderer,sm);
-    const auto visit=[&]() { click(menu,480,346,true); };
-    const auto advance=[&](int choice=0) {
-        if (choice) key(menu,SDL_SCANCODE_RIGHT);
-        key(menu,SDL_SCANCODE_RETURN);
+    sm.chronicle=SceneManager::Following;
+    const Selection region{true,0,0,{}};
+    const auto path=sm.villagePath(region.regionId());
+    const auto read=[&] {
+        std::ifstream in(path);
+        return std::string(std::istreambuf_iterator<char>(in),{});
     };
     const auto state=[&](T::Step expected) {
-        std::ifstream in(dir/"story"/"pulse.txt");
+        const auto data=read();
+        const auto start=data.find("PULSE1 ");
+        require(start!=std::string::npos,"The village contains a chapter");
+        std::istringstream in(data.substr(start));
         T saved;
-        require(saved.read(in) && saved.step==expected,"Story saves the expected beat in its own profile");
+        require(saved.read(in) && saved.step==expected,"The expected chapter is saved with the village");
         return saved;
     };
+    std::unique_ptr<TileScene> village;
+    const auto visit=[&]() { village=std::make_unique<TileScene>(screen.renderer,sm,region); };
+    const auto advance=[&](int choice=0) {
+        if (choice) key(*village,SDL_SCANCODE_RIGHT);
+        key(*village,SDL_SCANCODE_RETURN);
+    };
+    const auto walk=[&] {
+        for (int i=0;i<60;++i) village->update(.05);
+    };
     const auto draw=[&] {
-        for (int i=0;i<10;++i) menu.update(.25);
-        menu.render(60);
+        village->render(60);
         return screen.sample();
     };
     visit();
+    const auto hud=VillagePanel::layout(960,540);
+    const auto toggle=[&] {
+        click(*village,hud.menu().x+10,hud.menu().y+10);
+        draw();
+        click(*village,hud.chronicle().x+20,hud.chronicle().y+15,true);
+    };
+    toggle();
+    require(sm.chronicle==SceneManager::Hidden,"A village can hide its objectives");
+    advance();
+    require(!village->handlesEscape(),"Hidden hints do not intercept Enter");
+    toggle();
+    require(sm.chronicle==SceneManager::Following,"Resume the chronicle in the same scene");
+    click(*village,480,470,true);
+    require(!village->handlesEscape(),"The hero must reach the hall first");
+    walk();
+    advance();
+    require(village->handlesEscape(),"Arrival unlocks the first memory");
     const auto opening=draw();
     advance();
+    state(T::Needle);
+    const auto paused=read();
+    walk();
+    key(*village,SDL_SCANCODE_B);
+    key(*village,SDL_SCANCODE_ESCAPE);
+    require(!village->handlesEscape() && draw()!=opening,"Escape closes the dialogue in the village");
+    village.reset();
+    require(read()==paused,"Reading freezes the village clock, orders and combat");
+    sm.chronicle=SceneManager::Hidden;
+    visit();
+    village.reset();
+    state(T::Needle);
+    sm.chronicle=SceneManager::Following;
+    visit();
     advance();
+    advance();
+    state(T::Order);
+    require(!village->handlesEscape(),"The next clue requires the real marshal");
+    // Select a group around the hall, then use the normal attack orders
+    // and pathfinder. Opening the book alone must not skip the encounter.
+    SDL_Event drag{};
+    drag.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    drag.button.button=SDL_BUTTON_LEFT;
+    drag.button.x=119;
+    drag.button.y=110;
+    village->handleEvent(drag);
+    drag.type=SDL_EVENT_MOUSE_MOTION;
+    drag.motion.x=756;
+    drag.motion.y=427;
+    village->handleEvent(drag);
+    drag.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    drag.button.button=SDL_BUTTON_LEFT;
+    drag.button.x=756;
+    drag.button.y=427;
+    village->handleEvent(drag);
+    const auto meetBoss=[&] {
+        advance();
+        require(!village->handlesEscape(),"Scouting cannot skip a boss encounter");
+        click(*village,480,249);
+        for (int i=0;i<60 && !village->handlesEscape();++i) {
+            for (int n=0;n<6;++n) village->update(.05);
+            advance();
+        }
+        require(village->handlesEscape(),"A squad approaching the boss unlocks its memory");
+    };
+    meetBoss();
     advance();
     state(T::Ray);
     advance();
@@ -278,43 +366,44 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance();
     state(T::Truce);
     advance();
-    draw();
-    int visor=0;
-    for (int y=175;y<315;++y) for (int x=500;x<590;++x) {
-        SDL_Color color{};
-        SDL_ReadSurfacePixel(screen.image,x,y,&color.r,&color.g,&color.b,&color.a);
-        if (color.r>235 && color.g>145 && color.b<115) ++visor;
-    }
-    require(visor>15,"The allied marshal still appears between the hero and Brummfels");
+    require(!village->handlesEscape(),"Return to the map to find Brummfels");
+    meetBoss();
     advance();
     advance(1);
     state(T::Rattle);
     advance();
     advance();
+    state(T::Descent);
+    advance();
+    for (int i=0;i<6 && !village->handlesEscape();++i) {
+        walk();
+        advance();
+    }
+    require(village->handlesEscape(),"The same hero returns from Brummfels to his mine");
     advance();
     state(T::Workshop);
-    click(menu,555,154,true);
-    require(state(T::Workshop).station==1,"Touch picks the steam pump before the first machine");
-    draw();
     advance();
-    require(state(T::Memory).memories==2,"The pump recalls Brummfels");
-    key(menu,SDL_SCANCODE_ESCAPE);
+    advance();
+    require(state(T::Memory).memories==2,"The mine reveals the steam pump before other machines");
+    key(*village,SDL_SCANCODE_ESCAPE);
+    village.reset();
     visit();
     advance();
-    require(state(T::Workshop).station==1,"Resume a memory at the correct machine");
     advance();
-    require(state(T::Memory).found()==1,"Revisiting a machine cannot duplicate a memory");
-    advance();
-    for (int i=0;i<3;++i) key(menu,SDL_SCANCODE_D);
-    require(state(T::Workshop).station==4,"Walk along the laboratory to the generator");
-    advance();
-    require(state(T::Workshop).station==0,"A locked generator guides the party to a missing fragment");
-    for (int i=0;i<4;++i) {
+    require(state(T::Workshop).found()==1,"Resume a memory without duplicating its fragment");
+    for (int i=0;i<3;++i) {
         advance();
+        walk();
         advance();
-        key(menu,SDL_SCANCODE_RIGHT);
+        require(village->handlesEscape(),"The village pathfinder reaches the next clue");
+        advance();
+        require(state(T::Memory).found()==i+2,"A new site contributes exactly one fragment");
+        advance();
     }
-    require(state(T::Workshop).found()==4,"Four independent memories unlock the generator");
+    require(state(T::Workshop).found()==4,"Four village sites unlock the generator");
+    advance();
+    walk();
+    advance();
     advance();
     state(T::Door);
     for (auto next:{T::Record,T::Hands,T::Revision,T::Brake,T::Watch,T::Flood,T::Valley,T::Consent}) {
@@ -325,8 +414,10 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance();
     state(T::Refusal);
     require(draw()!=consent,"The writing machine completes the player's refusal");
-    key(menu,SDL_SCANCODE_ESCAPE);
+    key(*village,SDL_SCANCODE_ESCAPE);
+    village.reset();
     visit();
+    advance();
     advance();
     state(T::Wheel);
     advance();
@@ -345,25 +436,42 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance();
     state(T::Gate);
     advance();
-    const auto choice=state(T::Choice);
+    state(T::Choice);
+    const auto choice=read();
     advance(1);
     state(T::Silence);
     const auto silence=draw();
-    key(menu,SDL_SCANCODE_ESCAPE);
-    {
-        std::ofstream out(dir/"story"/"pulse.txt");
-        choice.write(out);
-    }
+    village.reset();
+    std::ofstream(path)<<choice;
     visit();
+    advance();
     advance();
     state(T::Beacon);
     require(draw()!=silence,"Broadcast and disconnect have different endings");
     advance(1);
-    require(!state(T::Wake).memories,"Restart resets only the story");
-    click(menu,763,20);
-    require(draw()!=opening,"The old free world remains accessible");
-    key(menu,SDL_SCANCODE_ESCAPE);
-    require(!menu.handlesEscape(),"Free world returns to the main menu");
+    require(!state(T::Wake).memories && !village->handlesEscape(),"Replay resets just the story");
+    require(read().substr(0,read().find("PULSE1"))==choice.substr(0,choice.find("PULSE1")),
+            "The ending preserves buildings, villagers, combat and time");
+    village.reset();
+
+    // An old independent story checkpoint may be adopted explicitly.
+    const auto legacy=dir/"story";
+    std::filesystem::create_directories(legacy);
+    const auto older=legacy/path.filename();
+    std::ofstream(older)<<paused.substr(0,paused.find("PULSE1"));
+    std::ofstream(legacy/"pulse.txt")<<"PULSE1 13 0 0\n";
+    require(sm.villagePath(0)==path,"A legacy field never shadows an existing singleplayer village");
+    sm.chronicle=SceneManager::Following;
+    std::filesystem::remove(path);
+    require(sm.villagePath(0)==older,"An old free-world village is still reachable");
+    visit();
+    advance();
+    advance();
+    village.reset();
+    std::ifstream imported(older);
+    const std::string contents(std::istreambuf_iterator<char>(imported),{});
+    require(contents.find("PULSE1 13 0 0")!=std::string::npos,"The legacy chapter can continue in the existing village");
+    require(!std::filesystem::exists(path),"Continuing a legacy village does not create a second village");
     // Leaving the line blank has its own saved response and still needs the manual brake.
     T blank{T::Consent,T::complete,T::generator};
     blank.choose(1);

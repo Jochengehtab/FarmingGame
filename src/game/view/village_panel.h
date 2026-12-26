@@ -81,6 +81,12 @@ public:
         SDL_FRect trade() const { return entry(3); }
         SDL_FRect overview() const { return entry(4); }
         SDL_FRect world() const { return entry(5); }
+        SDL_FRect chronicle() const {
+            auto box=entry(4);
+            box.y+=box.h+4;
+            box.w=world().x+world().w-box.x;
+            return box;
+        }
 
         BuildingActions actions(SDL_FRect building, int width, int height, float zoom) const {
             const float floor=menu().y+menu().h+3;
