@@ -468,11 +468,14 @@ void StrategyScene::render(double) {
                 spriteAtlas.drawBuildingShadow(renderer,terrain,camera,e->kind,e->enemy,
                                               TileModel::tileToWorld(e->x,e->y),1,ground.light.sky);
                 ground.light.lamp(foot,camera.zoom,e->kind);
-            } else if (e->kind==Campaign::Bee && e->id!=Campaign::heroId) {
-                spriteAtlas.drawBeeShadow(ground.light,foot,camera.zoom,e->id,unitMotion(*e));
             } else if (!Campaign::swimming(*e)) {
-                const auto figure=e->id==Campaign::heroId ? VillageLight::Flower : VillageLight::figureFor(e->kind,e->enemy);
-                ground.light.figureShadow(foot,camera.zoom,figure,e->spriteHeading.x<0);
+                const float s=camera.zoom;
+                if (e->id==Campaign::heroId) {
+                    SpriteSequence::Cell body;
+                    heroAnimation.render(renderer,std::round(foot.x-32*s),std::round(foot.y-58*s),2*s,
+                                         tickRemainder,heroSpeed*tickRemainder,1,false,&body);
+                    ground.light.cast(foot,s,VillageLight::Flower,body,heroAnimation.getJumpHeight());
+                } else spriteAtlas.drawShadow(renderer,ground.light,*e,foot,s,unitMotion(*e));
             }
         }
         spriteAtlas.deferHealth();

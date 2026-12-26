@@ -1090,12 +1090,18 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         using L=VillageLight;
         if (skeleton.remainingPlayerHealth() && !player->isSwimming() && !player->isEnteringWater() && !player->isLeavingWater()) {
             const auto p=player->getVisualFootPosition();
-            const auto facing=gestures.figures[0].facing;
-            light.figureShadow({p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY},
-                               camera.zoom,L::Flower,facing ? facing<0 : player->isFacingLeft(),player->getJumpHeight());
+            const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+            SpriteSequence::Cell body;
+            if (gestures.figures[0].facing)
+                gestures.drawPerson(renderer,friendArt.get(renderer,skeleton.playerLevel()),0,foot,camera.zoom,&body);
+            else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY,skeleton.playerLevel(),&body);
+            light.cast(foot,camera.zoom,L::Flower,body,player->getJumpHeight());
         }
-        for (const auto& worker:builders)
-            light.figureShadow(workerFoot(worker.position),camera.zoom,L::Builder,worker.left);
+        for (size_t i=0;i<builders.size();++i) {
+            SpriteSequence::Cell body;
+            drawBuilder(i,&body);
+            light.cast(workerFoot(builders[i].position),camera.zoom,L::Builder,body);
+        }
         for (std::size_t i=0;i<defenders.size();++i) {
             const auto p=defenders[i].position;
             const auto kind=bases.allies[i].kind;
@@ -1103,17 +1109,20 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             const auto& gesture=gestures.figures[i+1];
             auto ground=workerFoot(p);
             ground.x+=gesture.flight.x*camera.zoom;
-            if (kind==StrategyCampaign::Bee) {
-                campArt.drawBeeShadow(light,ground,camera.zoom,static_cast<int>(i+1),allyMotion(i),-gesture.flight.y);
-                continue;
+            if (gesture.facing && !StrategyCampaign::flying(kind)) {
+                SpriteSequence::Cell body;
+                gestures.drawPerson(renderer,friendArt.get(renderer,defenders[i].level),i+1,ground,camera.zoom,&body);
+                light.cast(ground,camera.zoom,L::figureFor(kind,false),body);
+            } else {
+                StrategyCampaign::Entity sprite;
+                sprite.id=static_cast<int>(i+1);
+                sprite.kind=kind;
+                campArt.drawShadow(renderer,light,sprite,ground,camera.zoom,allyMotion(i),-gesture.flight.y);
             }
-            const bool left=gesture.facing ? gesture.facing<0 : allyOrders[i].motion.heading.x<0;
-            light.figureShadow(ground,camera.zoom,L::figureFor(kind,false),left,-gesture.flight.y);
         }
         for (const auto& f:skeleton.fighters()) {
             if (f.health<=0 || f.isBuilding() || (!StrategyCampaign::flying(f.kind) && tileModel.isWaterAt(f.position))) continue;
-            light.figureShadow(workerFoot(f.position),camera.zoom,f.isGolem() ? L::Brummfels : L::figureFor(f.kind,true),
-                               f.heading.x<0);
+            skeleton.renderEnemy(f,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,false,&light);
         }
         for (int i=0;i<3;++i) {
             const auto& road=roads[i];
@@ -1122,9 +1131,11 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (economy.trade().unlocked(i)) {
                 const auto& trader=economy.trade().merchant(i);
                 const auto p=road.at(trader.distance());
-                const auto past=road.at(trader.distance()-12),ahead=road.at(trader.distance()+12);
-                const bool left=(ahead.x<past.x)!=trader.returning();
-                if (!tileModel.isWaterAt(p)) light.figureShadow(workerFoot(p),camera.zoom,L::Trader,left);
+                if (!tileModel.isWaterAt(p)) {
+                    SpriteSequence::Cell body;
+                    drawTrade(i,false,&body);
+                    light.cast(workerFoot(p),camera.zoom,L::Trader,body);
+                }
             }
         }
         for (const auto& cart:carts)

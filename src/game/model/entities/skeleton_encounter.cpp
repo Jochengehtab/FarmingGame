@@ -346,8 +346,8 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
 }
 
 void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
-                 float zoom, float ox, float oy, bool marked) const {
-    if (enemy.health <= 0) return;
+                 float zoom, float ox, float oy, bool marked,const VillageLight* shadows) const {
+    if (enemy.health <= 0 || (shadows && enemy.isBuilding())) return;
     const float x = enemy.position.x * zoom + ox;
     const float y = (enemy.position.y - terrain.getElevationAtWorld(enemy.position.x, enemy.position.y)) * zoom + oy;
     const float scale = 2.0f * zoom;
@@ -369,7 +369,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
         return;
     }
     const bool swimming = !StrategyCampaign::flying(enemy.kind) && terrain.isWaterAt(enemy.position);
-    const float bob = enemy.hitFlash > 0.0f && !enemy.isGolem() ? scale : 0;
+    const float bob = enemy.hitFlash > 0.0f && !enemy.isGolem() ? 2.f : 0.f;
     using StrategySprites::UnitClip;
     StrategySprites::UnitMotion motion{enemy.heading};
     if (swimming) {
@@ -394,9 +394,13 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     StrategyCampaign::Entity guard;
     guard.kind = enemy.kind;
     guard.enemy = true;
+    if (shadows) {
+        atlas.drawShadow(renderer,*shadows,guard,{x,y},zoom,motion,bob);
+        return;
+    }
     const SDL_Color tint = enemy.windup > 0 ? SDL_Color{255, 189, 132, 255}
                          : enemy.hitFlash > 0 ? SDL_Color{255, 171, 171, 255} : SDL_Color{255, 255, 255, 255};
-    atlas.draw(renderer, guard, {x, y-bob}, scale, tint, motion);
+    atlas.draw(renderer, guard, {x, y-bob*zoom}, scale, tint, motion);
 
     const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale,enemy.look);
     // Attack bounds include empty space. Anchor the gauge just above the head.

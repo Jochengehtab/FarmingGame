@@ -149,7 +149,7 @@ private:
     bool inGrove=false;
     void prepareFilm(bool grove);
     void drawTradePaths();
-    void drawTrade(int index, bool stall);
+    void drawTrade(int index, bool stall,SpriteSequence::Cell* body=nullptr);
     void followTrader(int index);
 
     struct UnitOrder {
@@ -194,7 +194,7 @@ private:
     void markTree(const TileModel::Tree& tree);
     void drawBuilderTools(int w,int h);
     void updateBuilders(float elapsed);
-    void drawBuilder(std::size_t index);
+    void drawBuilder(std::size_t index,SpriteSequence::Cell* body=nullptr);
     SDL_FPoint workerFoot(SDL_FPoint position);
     void showRepairNotice(const std::string& message);
     enum class Click { Mouse, Touch, Order };

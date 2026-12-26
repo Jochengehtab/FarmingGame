@@ -106,12 +106,21 @@ public:
     }
 };
 
+// Ground passes resolve the same frame and pivot without submitting a
+// second colour draw. Use the borrowed texture before changing equipment.
+struct Cell {
+    SDL_Texture* texture=nullptr;
+    SDL_FRect source{},target{};
+    SDL_FlipMode flip=SDL_FLIP_NONE;
+};
+
 inline void draw(SDL_Renderer* renderer, SDL_Texture* atlas, Pose pose,
-                 SDL_FPoint foot, float zoom, SDL_FlipMode flip, int croppedRows = 0) {
+                 SDL_FPoint foot, float zoom, SDL_FlipMode flip, int croppedRows = 0, Cell* body = nullptr) {
     if (croppedRows>=pose.side) return;
     const SDL_FRect source{float(pose.x),float(pose.y),float(pose.side),float(pose.side-croppedRows)};
     const SDL_FRect destination{std::round(foot.x-source.w*zoom/2),
                                 std::round(foot.y-pose.baseline*zoom),source.w*zoom,source.h*zoom};
+    if (body) { *body={atlas,source,destination,flip}; return; }
     ReflectionPass::reflect(renderer,atlas,source,destination,flip);
     SDL_RenderTextureRotated(renderer, atlas, &source, &destination, 0, nullptr, flip);
 }

@@ -52,6 +52,8 @@ public:
                             StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1,
                             Daylight sky={}) const;
 
+    void drawShadow(SDL_Renderer* renderer,const VillageLight& light,const StrategyCampaign::Entity& entity,
+                    SDL_FPoint ground,float zoom,const UnitMotion& motion,float lift=0) const;
     void drawBeeShadow(const VillageLight& light, SDL_FPoint foot, float zoom, int id,
                        const UnitMotion& motion, float lift=0) const;
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
@@ -66,11 +68,14 @@ public:
                            TroopLook look = TroopLook::Standard) const;
 
     void draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
-              SDL_Color tint = {255, 255, 255, 255}, UnitMotion motion = {}) const;
+              SDL_Color tint = {255, 255, 255, 255}, UnitMotion motion = {},
+              SpriteSequence::Cell* body=nullptr) const;
 
 private:
     const int onlyKind;
     FigureAnimations::Texture golemArt;
+    FigureAnimations::LevelSheets golemShade{"assets/roster_brummfels_shade.png"};
+    FigureAnimations::LevelSheets dragonflyShade{"assets/roster_dragonfly_shade.png"};
     FigureAnimations::LevelImpact impact;
     // The upgrade menu shows all three wing cycles side by side.
     std::array<FigureAnimations::Texture,3> beeGestures, dragonflyGestures;
@@ -110,7 +115,7 @@ private:
     void drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoint anchor, SDL_FPoint origin,
                   SDL_FPoint contact, float scale, const UnitMotion& motion, bool beam = false) const;
     void drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
-                          float scale, SDL_Color tint, const UnitMotion& motion) const;
+                          float scale, SDL_Color tint, const UnitMotion& motion,SpriteSequence::Cell* body) const;
 };
 
 // Decode the large sheets off the render thread, then upload one page at a time.

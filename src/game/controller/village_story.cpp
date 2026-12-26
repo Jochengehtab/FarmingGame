@@ -16,7 +16,7 @@ StoryMemory::StoryMemory(SDL_Renderer* r)
     : renderer(r),art(FigureAnimations::load(r,"assets/story_works.png"),SDL_DestroyTexture),
       press(FigureAnimations::load(r,"assets/story_override.png"),SDL_DestroyTexture),
       shaft(FigureAnimations::load(r,"assets/story_shaft.png"),SDL_DestroyTexture),
-      hero(r),marshal(r,C::DarkMarshal),bee(r,C::Bee),golem(r,C::Guard) {
+      light(r),hero(r),marshal(r,C::DarkMarshal),bee(r,C::Bee),golem(r,C::Guard) {
     hero.faceWhileIdle(1);
 }
 
@@ -121,7 +121,7 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
     const auto foot=dash?point(dashX,108-at(height)):point(home,108);
     const auto foe=dash?point(tale.step==Tale::Rattle?83:at(cloak),106):point(cam+(group?181.f:228.f),106);
     const auto rock=point(cam+(tale.step==Tale::Descent?238.f:266.f),107);
-    const auto actor=[&](StrategySprites::Atlas& atlas,C::Kind kind,SDL_FPoint anchor,bool attacking) {
+    const auto actor=[&](StrategySprites::Atlas& atlas,C::Kind kind,SDL_FPoint anchor,bool attacking,bool shadows) {
         C::Entity e;
         e.kind=kind;
         // The camp sheet stores the marshal only in its second faction.
@@ -144,15 +144,24 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
             motion.missed=!core;
             motion.attackTarget=core?point(672,51):SDL_FPoint{foot.x,foot.y-9*s};
         }
-        if (kind!=C::Bee) CharacterAnimation::renderGroundShadow(renderer,anchor,kind==C::Guard?2*s:s);
-        atlas.draw(renderer,e,anchor,s*2,{255,255,255,255},motion);
+        if (shadows) {
+            const float altitude=kind==C::Bee ? 26.f : 0.f;
+            atlas.drawShadow(renderer,light,e,{anchor.x,anchor.y+altitude*s},s,motion,altitude);
+        } else atlas.draw(renderer,e,anchor,s*2,{255,255,255,255},motion);
     };
-    if (group) actor(golem,C::Guard,rock,tale.step==Tale::Stomp || tale.step==Tale::Circuit);
-    if (!lab && tale.step>=Tale::Order)
-        actor(marshal,C::DarkMarshal,foe,tale.step==Tale::Order || tale.step==Tale::Ray || tale.step==Tale::Signal);
-    if (tale.step>=Tale::Needle && !lab)
-        actor(bee,C::Bee,point(cam+(tale.step==Tale::Needle?201.f:tale.step==Tale::Descent?78.f:49.f),82),false);
-    hero.render(renderer,foot.x-32*s,foot.y-58*s,2*s);
+    for (bool shadows:{true,false}) {
+        if (group) actor(golem,C::Guard,rock,tale.step==Tale::Stomp || tale.step==Tale::Circuit,shadows);
+        if (!lab && tale.step>=Tale::Order)
+            actor(marshal,C::DarkMarshal,foe,tale.step==Tale::Order || tale.step==Tale::Ray || tale.step==Tale::Signal,shadows);
+        if (tale.step>=Tale::Needle && !lab)
+            actor(bee,C::Bee,point(cam+(tale.step==Tale::Needle?201.f:tale.step==Tale::Descent?78.f:49.f),82),false,shadows);
+        SpriteSequence::Cell body;
+        hero.render(renderer,foot.x-32*s,foot.y-58*s,2*s,0,0,1,false,shadows ? &body : nullptr);
+        if (shadows) {
+            const auto floor=point(dash?dashX:home,108);
+            light.cast(floor,s,VillageLight::Flower,body,hero.getJumpHeight()+(floor.y-foot.y)/s);
+        }
+    }
     if (shaft && tale.step==Tale::Descent) {
         const int frame=int(age/.07f)%12;
         const SDL_FRect src{52.f*(frame%4),16+160.f*(frame/4),52,128};
