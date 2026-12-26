@@ -96,7 +96,16 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
     }
 }
 
-bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width, int height) {
+float TileRenderer::prepareGround(float zoom,float ox,float oy,int width,int height) {
+    float progress=0;
+    // A renderer without target textures falls back to the normal direct draw.
+    return renderCachedGround(zoom,ox,oy,width,height,&progress) ? progress : 1.f;
+}
+
+bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width, int height, float* progress) {
+    const auto deadline=progress ? SDL_GetTicksNS()+6500000 : 0;
+    int ready=0,total=0;
+    bool generated=false;
     // Fixed world grids let neighbouring zoom steps share the same ground.
     // Close views retain the character pixel grid; distant ones have separate
     // levels for untextured slopes and for water without foam.
@@ -161,12 +170,19 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             const float distance = dx*0.5f + dy;
             if (distance > half + span*0.75f + TileModel::maxElevation + 48) continue;
             auto& patch = patches[{x,y,span}];
+            if (progress) {
+                ++total;
+                if (patch.tick>=0) { ++ready; continue; }
+                if (generated && SDL_GetTicksNS()>=deadline) continue;
+                generated=true;
+            }
             if (!prepare(x, y, distance, patch)) {
                 SDL_SetRenderTarget(renderer, previous);
                 SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
                 patches.clear();
                 return false;
             }
+            if (progress) { ++ready; continue; }
             // Round shared edges, never widths, so fractional zoom leaves no seams.
             const float sx = std::round(x*step+ox), sy = std::round(y*step+oy);
             visible.push_back({patch.texture.get(), {sx,sy,std::round((x+1)*step+ox)-sx,std::round((y+1)*step+oy)-sy}});
@@ -174,6 +190,10 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     }
     SDL_SetRenderTarget(renderer, previous);
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    if (progress) {
+        *progress=total ? float(ready)/total : 1.f;
+        return true;
+    }
     for (const auto& patch : visible) {
         if (patch.dst.w > width || patch.dst.h > height)
             drawVisible(renderer, patch.texture, patch.dst, {0,0,float(width),float(height)});
