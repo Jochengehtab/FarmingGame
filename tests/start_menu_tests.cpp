@@ -7,6 +7,7 @@
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
 #include "game/model/world_model.h"
+#include "game/view/world_renderer.h"
 #include <sstream>
 #include "engine/input/camera_pan.h"
 #include <cstdio>
@@ -419,6 +420,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     click(menu,209,127);
     require(!menu.loading(),"The ocean outside the playable diamond is not a second world");
+    click(menu,480,105);
+    require(!menu.loading(),"The mountain belt outside the northern tip is scenery");
     click(menu,410,270);
     finishVisit();
     const auto west=draw();
@@ -596,7 +599,7 @@ void checkOldMap(Screen& screen,const std::filesystem::path& root) {
     require(count==2,"A map click in a legacy world cannot add a village");
 }
 
-void checkProjection() {
+void checkProjection(Screen& screen) {
     for (const SDL_FPoint tile : {SDL_FPoint{0,0},{0,TILE_SIZE-1.f},{TILE_SIZE-1.f,0},
                                   {TILE_SIZE-1.f,TILE_SIZE-1.f},{731.25f,71.625f}}) {
         const auto point=WorldModel::mapPoint(tile);
@@ -609,7 +612,8 @@ void checkProjection() {
     TileModel terrain(site);
     std::array<std::set<std::uint32_t>,8> colors;
     int samples=0;
-    for (int y=0;y<MAP_HEIGHT;y+=13) for (int x=0;x<MAP_WIDTH;x+=17) {
+    // Sample the inset diamond more densely to retain coverage at the edges.
+    for (int y=0;y<MAP_HEIGHT;y+=11) for (int x=0;x<MAP_WIDTH;x+=13) {
         const auto tile=WorldModel::tileAt({x+.5f,y+.5f});
         if (!tile) continue;
         const auto biome=terrain.getBiome(int(tile->x+.5f),int(tile->y+.5f));
@@ -621,6 +625,45 @@ void checkProjection() {
         ++samples;
     }
     require(samples>4000 && map.home,"The whole terrain and a real home marker are available");
+
+    // At half zoom the output pixels correspond exactly to the map relief.
+    require(screen.image->w==MAP_WIDTH/2 && screen.image->h==MAP_HEIGHT/2 &&
+            map.getRelief().size()==size_t(screen.image->w*screen.image->h),"Map lighting test covers the full relief");
+    WorldRenderer view(screen.renderer,map);
+    const auto slopes=[&](const DayCycle& clock) {
+        view.light.sky=clock.light();
+        view.render(.5f,0,0);
+        SDL_RenderPresent(screen.renderer);
+        std::vector<int> green;
+        std::array<int,4> sides{};
+        for (int y=0;y<screen.image->h;++y) for (int x=0;x<screen.image->w;++x) {
+            const int i=y*screen.image->w+x;
+            const auto h=map.getRelief()[i];
+            if (h<80 || WorldModel::tileAt({2*x+1.f,2*y+1.f})) continue;
+            require(map.getWaterKindAt(2*x+1.f,2*y+1.f)==WorldModel::WaterKind::None,
+                    "Offshore waves cannot cover the map mountains");
+            const auto* row=static_cast<Uint8*>(screen.image->pixels)+y*screen.image->pitch;
+            ++sides[(x>=screen.image->w/2)+2*(y>=screen.image->h/2)];
+            green.push_back(row[4*x+1]);
+        }
+        for (int count:sides) require(count>250,"Mountains enclose all four sides of the playable area");
+        return green;
+    };
+    DayCycle clock;
+    clock.advance(19*30);
+    const auto morning=slopes(clock);
+    clock.advance(10*30);
+    const auto evening=slopes(clock);
+    clock.advance(7*30);
+    const auto night=slopes(clock);
+    int east=0,west=0,dim=0;
+    for (size_t i=0;i<morning.size();++i) {
+        east+=morning[i]>evening[i]+15;
+        west+=evening[i]>morning[i]+15;
+        dim+=night[i]<morning[i] && night[i]<evening[i];
+    }
+    require(morning.size()>1000 && east>200 && west>200 && dim>morning.size()/2,
+            "The peaks outside the playable tiles catch opposite light at dawn and dusk and dim at night");
 }
 
 void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
@@ -1159,7 +1202,7 @@ int main() {
         checkMenuVisitors();
         checkMenu(screen,dir);
         checkWorldPages(screen,dir);
-        checkProjection();
+        checkProjection(screen);
         checkOldMap(screen,dir);
         checkReadingFont(screen);
         checkStory(screen,dir);

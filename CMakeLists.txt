@@ -242,6 +242,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/map_light.png"
+        "${ASSETS_DIR}/map_mountains.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/morgenhain.png"
         "${ASSETS_DIR}/morgenhain_crest.png"

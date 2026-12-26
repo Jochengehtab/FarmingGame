@@ -106,7 +106,8 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
     float best=std::numeric_limits<float>::max();
     for (int y=PIXEL_SIZE/2;y<MAP_HEIGHT;y+=PIXEL_SIZE) for (int x=PIXEL_SIZE/2;x<MAP_WIDTH;x+=PIXEL_SIZE) {
         const float dx=static_cast<float>(x-p.x), dy=static_cast<float>(y-p.y);
-        if (dx*dx+dy*dy<best && world.getWaterKindAt(float(x),float(y))==WorldModel::WaterKind::None) {
+        if (dx*dx+dy*dy<best && (!world.singleMap || WorldModel::tileAt({float(x),float(y)})) &&
+            world.getWaterKindAt(float(x),float(y))==WorldModel::WaterKind::None) {
             best=dx*dx+dy*dy;
             mapPoint={static_cast<float>(x),static_cast<float>(y)};
         }

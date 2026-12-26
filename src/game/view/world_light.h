@@ -16,6 +16,7 @@ public:
 private:
     SDL_Renderer* renderer;
     const int width,height;
+    const bool singleMap;
     struct Sample {
         float elevation,dx,dy,ambient;
         bool water;

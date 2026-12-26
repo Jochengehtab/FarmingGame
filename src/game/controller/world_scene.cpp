@@ -338,10 +338,6 @@ void WorldScene::renderSolo(int w,int h,double fps) {
         const auto p=WorldModel::mapPoint(tile);
         return SDL_FPoint{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
     };
-    const SDL_FPoint corners[]{project({-.5f,-.5f}),project({TILE_SIZE-.5f,-.5f}),
-        project({TILE_SIZE-.5f,TILE_SIZE-.5f}),project({-.5f,TILE_SIZE-.5f}),project({-.5f,-.5f})};
-    SDL_SetRenderDrawColor(renderer,255,215,132,255);
-    SDL_RenderLines(renderer,corners,5);
     const auto pin=[&](SDL_FPoint p) {
         const float side=w>=700?34.f:17.f;
         const SDL_FRect dst{std::round(p.x-side*.5f),std::round(p.y-side*.5f),side,side};

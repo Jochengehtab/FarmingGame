@@ -6,7 +6,7 @@
 #include <SDL3_image/SDL_image.h>
 
 WorldLight::WorldLight(SDL_Renderer* r,const WorldModel& map)
-    : renderer(r),width(MAP_WIDTH/map.reliefStep()),height(MAP_HEIGHT/map.reliefStep()) {
+    : renderer(r),width(MAP_WIDTH/map.reliefStep()),height(MAP_HEIGHT/map.reliefStep()),singleMap(map.singleMap) {
     // MCP sheet rows: day, golden hour, moon. Columns: shade, land light, water glint.
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> art{
         IMG_Load(getAssetPath("assets/map_light.png").c_str()),SDL_DestroySurface};
@@ -109,7 +109,7 @@ void WorldLight::refresh() {
             }
             // Fade into the unbounded ocean rather than outlining the map texture.
             const float fade=std::clamp(std::min({.5f-std::abs(u),v,1-v})*8,0.f,1.f);
-            const float edge=fade*fade*(3-2*fade);
+            const float edge=singleMap && !p.water ? 1.f : fade*fade*(3-2*fade);
             row[x]=light<0 ? shade : p.water ? glint : lit;
             row[x].a=Uint8(255*edge*std::min(std::abs(light),light<0?.58f:.40f));
         }

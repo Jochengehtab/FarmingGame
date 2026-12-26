@@ -376,7 +376,9 @@ private:
                 if (cell.foam) {
                     const auto foam = foamColors[gx + 2 * gy - foamTide + tidePeriod];
                     if (foam) {
-                        const int alpha = std::clamp(static_cast<int>(foam & 255u) + surfaceLight * 4, 0, 255);
+                        int alpha = std::clamp(static_cast<int>(foam & 255u) + surfaceLight * 4, 0, 255);
+                        // Keep the larger offshore foam pixels subtle beside the fine rock faces.
+                        if (worldModel.singleMap) alpha=alpha*2/5;
                         pixel = (foam & 0xffffff00u) | static_cast<std::uint32_t>(alpha);
                     }
                 }
