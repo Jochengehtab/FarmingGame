@@ -541,6 +541,58 @@ static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
             "Builders and merchants retain ground contact through twilight");
 }
 
+static void checkBeeShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
+    VillageLight light(renderer);
+    StrategySprites::Atlas atlas(renderer,Campaign::Bee);
+    UnitMotion motion;
+    const auto sample=[&](int id=0) {
+        SDL_SetRenderDrawColor(renderer,180,200,220,255);
+        SDL_RenderClear(renderer);
+        atlas.drawBeeShadow(light,{180,100},2,id,motion);
+        SDL_FlushRenderer(renderer);
+        Image mask;
+        for (int y=96;y<160;++y) for (int x=100;x<420;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read bee silhouette");
+            mask.push_back(200-g);
+        }
+        return mask;
+    };
+    std::set<Image> ranks;
+    for (int level=1;level<=3;++level) {
+        motion.level=level;
+        motion.idleSeconds=0;
+        const auto raised=sample();
+        ranks.insert(raised);
+        motion.idleSeconds=.16;
+        const auto lowered=sample();
+        const auto area=[](const Image& image) {
+            return std::count_if(image.begin(),image.end(),[](auto depth){return depth>15;});
+        };
+        require(area(raised)>area(lowered)+60,"Raised wings cast a larger shadow than folded wings");
+        motion.idleSeconds=.96;
+        require(sample()==raised,"Shadow follows the 24-frame hover loop");
+        motion.heading.x=-1;
+        require(sample()!=raised,"The wing silhouette turns with the bee");
+        motion.heading.x=1;
+    }
+    require(ranks.size()==3,"Bee shadows use the equipped wings");
+    motion.clip=UnitClip::Walk;
+    const auto start=sample();
+    atlas.update(.16f);
+    require(sample()!=start,"Flying uses the atlas clock even with the idle timer paused");
+    motion.clip=UnitClip::Attack;
+    motion.phase=.5f;
+    motion.attackTarget=SDL_FPoint{340,100};
+    const auto dash=sample();
+    motion.attackTarget->x+=50;
+    require(sample()!=dash,"The dash shadow follows the target at impact");
+    motion.attackVariant=1;
+    const auto bolt=sample();
+    motion.attackVariant=2;
+    require(bolt!=dash && sample()!=bolt,"Different attacks cast their own silhouettes");
+}
+
 static void checkBuildingShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     StrategySprites::Atlas atlas(renderer);
     TileModel terrain({},+[](int,int){return Biome::GRASS;});
@@ -1530,6 +1582,7 @@ int main(int argc, char** argv) {
     checkLevelArtwork(renderer);
     checkDayCycle(renderer,surface);
     checkFigureShadows(renderer,surface);
+    checkBeeShadows(renderer,surface);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkMineEntrance(renderer,surface);

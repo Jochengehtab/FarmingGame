@@ -1,4 +1,5 @@
 #include "village_light.h"
+#include "bee_shadows.h"
 #include "game/model/village_builders.h"
 #include "engine/view/figure_animations.h"
 #include <numbers>
@@ -38,7 +39,8 @@ VillageLight::Figure VillageLight::figureFor(StrategyCampaign::Kind kind,bool en
     }
 }
 
-void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool left,float lift) const {
+void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool left,float lift,
+                                RosterSprites::Pose pose,int level) const {
     if (!figures || zoom<=0) return;
     // Width, height and distance of the lower edge above the ground.
     struct Size { float width,height,clearance=0; };
@@ -48,6 +50,23 @@ void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool le
     };
     static_assert(std::size(sizes)==Scout+1);
     const auto [width,height,clearance]=sizes[figure];
+    const bool project=zoom>=.24f && sky.strength>.02f;
+    SDL_Texture* mask=figures.get();
+    SDL_FRect uv{(figure%4)*.25f,(figure/4)*.25f,.25f,.25f};
+    if (figure==Bee && pose.index>=0 && pose.index<int(RosterSprites::bee.clips.size())) {
+        const auto frame=RosterSprites::bee.clips[pose.index].frame(pose.phase);
+        const auto& cel=BeeShadows::frames[std::clamp(level,1,3)-1][BeeShadows::offsets[pose.index]+frame];
+        foot.x+=(left ? -cel.x : cel.x)*zoom;
+        lift-=cel.y;
+        if (project) {
+            if (!beeShadows) beeShadows.reset(FigureAnimations::load(renderer,"assets/bee_shadows.png"));
+            if (beeShadows) {
+                mask=beeShadows.get();
+                constexpr int cols=BeeShadows::columns,rows=BeeShadows::rows;
+                uv={(cel.cell%cols)/float(cols),(cel.cell/cols)/float(rows),1.f/cols,1.f/rows};
+            }
+        }
+    }
     const float h=std::max(0.f,lift+clearance);
     const bool flying=clearance>0;
     const auto ground=SDL_FPoint{std::floor(foot.x+.5f),std::floor(foot.y+.5f)};
@@ -76,14 +95,17 @@ void VillageLight::figureShadow(SDL_FPoint foot,float zoom,Figure figure,bool le
     ring(2,76,10,4,.18f);
     int count=3;
     // At overview scale a small oval reads more clearly than a one-pixel pose.
-    if (zoom>=.24f && sky.strength>.02f) {
-        const SDL_FRect uv{(figure%4)*.25f,(figure/4)*.25f,.25f,.25f};
-        projection(quads+12,uv,ground,width*zoom,height*zoom,sky,flying?.39f:.41f,h*zoom);
+    if (project) {
+        if (mask==beeShadows.get()) {
+            // The 56x48 wing cell has 18 pixels below the thorax, 30 above.
+            projection(quads+12,uv,ground,56*zoom,48*zoom,sky,.39f,std::max(0.f,12+lift)*zoom);
+        } else projection(quads+12,uv,ground,width*zoom,height*zoom,sky,flying?.39f:.41f,h*zoom);
         if (left) for (int i=12;i<16;++i) quads[i].tex_coord.x=2*uv.x+uv.w-quads[i].tex_coord.x;
-        ++count;
+        if (mask==figures.get()) ++count;
     }
     constexpr int indices[]{0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11,12,13,14,12,14,15};
     SDL_RenderGeometry(renderer,figures.get(),quads,count*4,indices,count*6);
+    if (mask!=figures.get()) SDL_RenderGeometry(renderer,mask,quads+12,4,indices,6);
 }
 
 void VillageLight::cartShadow(SDL_FPoint foot,float zoom,float height,float width) const {

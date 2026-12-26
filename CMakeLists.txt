@@ -256,6 +256,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/water_light.png"
         "${ASSETS_DIR}/builder_lamp.png"
         "${ASSETS_DIR}/figure_shadows.png"
+        "${ASSETS_DIR}/bee_shadows.png"
         "${ASSETS_DIR}/story_works.png"
         "${ASSETS_DIR}/story_beat.png"
         "${ASSETS_DIR}/story_override.png"

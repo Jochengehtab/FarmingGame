@@ -1,4 +1,5 @@
 #include "strategy_atlas.h"
+#include "village_light.h"
 #include "strategy_sprites.h"
 #include "village_levels_art.h"
 #include "engine/view/swim_sprites.h"
@@ -656,6 +657,47 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     if (tint.a!=255) SDL_SetTextureAlphaMod(texture,255);
 }
 
+static constexpr auto beeSheet=RosterSprites::levelSheet(RosterSprites::bee,1000);
+static constexpr auto flySheet=RosterSprites::levelSheet(RosterSprites::dragonfly,1000);
+
+// The ground and sprite passes must agree on wing beat, attack timing and target offset.
+static RosterSprites::Pose flightPose(bool bee, double elapsed, const UnitMotion& motion,
+                                      SDL_FPoint& center, float scale) {
+    const auto& sheet=bee ? beeSheet : flySheet;
+    if (motion.clip!=UnitClip::Attack && motion.clip!=UnitClip::Spin) {
+        const bool idle=motion.clip==UnitClip::Idle;
+        const auto clips=std::span(sheet.clips).first(idle?5:1);
+        const double time=idle && motion.idleSeconds>=0 ? motion.idleSeconds : elapsed;
+        return RosterSprites::idle(clips,time,RosterSprites::IdleBase::LoopFirst);
+    }
+    static constexpr int contacts[][3]{{19,24,33},{22,31,27}};
+    const int variant=attackArtwork(motion);
+    const auto& clip=sheet.clips[5+variant];
+    const auto phase=std::clamp(motion.phase,0.f,1.f);
+    const RosterSprites::Pose pose{5+variant,hitPhase(phase,clip,contacts[bee?0:1][variant])};
+    const bool left=motion.heading.x<0;
+    if (variant==0 && bee && motion.attackTarget) {
+        // Hold the authored flash (140,92) on target for frames 19 through 23.
+        const float u=std::clamp(std::min(phase-0.18f,0.95f-phase)/0.31f,0.0f,1.0f);
+        const float weight=u*u*(3-2*u);
+        center.x=std::lerp(center.x,motion.attackTarget->x+(left?93:-92)*scale,weight);
+        center.y=std::lerp(center.y,motion.attackTarget->y-31*scale,weight);
+    } else if (variant==0 && !bee) {
+        static_assert(std::size(RosterSprites::laserPath)==RosterSprites::dragonfly.clips[5].ends.size());
+        const auto [x,y]=RosterSprites::laserPath[clip.frame(pose.phase)];
+        center.x+=(left?-x:x)*scale;
+        center.y+=y*scale;
+    }
+    return pose;
+}
+
+void Atlas::drawBeeShadow(const VillageLight& light, SDL_FPoint foot, float zoom, int id,
+                          const UnitMotion& motion, float lift) const {
+    SDL_FPoint center{foot.x,foot.y-30*zoom};
+    const auto pose=flightPose(true,idleClock+id*0.17f,motion,center,zoom);
+    light.figureShadow({center.x,center.y+30*zoom},zoom,VillageLight::Bee,motion.heading.x<0,lift,pose,motion.level);
+}
+
 void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot,
                               float scale, SDL_Color tint, const UnitMotion& motion) const {
     const auto kind=entity.kind;
@@ -666,39 +708,13 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
     if (kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly) {
         const bool bee=kind==StrategyCampaign::Bee;
-        static constexpr auto beeSheet=RosterSprites::levelSheet(RosterSprites::bee,1000);
-        static constexpr auto flySheet=RosterSprites::levelSheet(RosterSprites::dragonfly,1000);
         const auto& sheet=bee ? beeSheet : flySheet;
         const auto& texture=(bee ? beeGestures : dragonflyGestures)[std::clamp(motion.level,1,3)-1];
         SDL_FPoint center{foot.x,foot.y-(bee?30:33)*scale};
-        if (!attacking) {
-            // Moving uses the same wing cycle as hovering, without the four stationary gestures.
-            const bool idle=motion.clip==UnitClip::Idle;
-            const auto clips=std::span(sheet.clips).first(idle?5:1);
-            const double time=idle && motion.idleSeconds>=0 ? motion.idleSeconds : elapsed;
-            const auto pose=RosterSprites::idle(clips,time,RosterSprites::IdleBase::LoopFirst);
-            texture.draw(renderer,sheet,pose,center,scale,flip,tint,motion.level);
-            return;
-        }
-
-        static constexpr int contacts[][3]{{19,24,33},{22,31,27}};
-        const int variant=attackArtwork(motion);
-        const auto& clip=sheet.clips[5+variant];
-        const RosterSprites::Pose pose{5+variant,hitPhase(phase,clip,contacts[bee?0:1][variant])};
-        const int frame=clip.frame(pose.phase);
-        if (variant==0 && bee && motion.attackTarget) {
-            // Hold the authored flash (140,92) on target for frames 19 through 23.
-            const float u=std::clamp(std::min(phase-0.18f,0.95f-phase)/0.31f,0.0f,1.0f);
-            const float weight=u*u*(3-2*u);
-            center.x=std::lerp(center.x,motion.attackTarget->x+(left?93:-92)*scale,weight);
-            center.y=std::lerp(center.y,motion.attackTarget->y-31*scale,weight);
-        } else if (variant==0 && !bee) {
-            static_assert(std::size(RosterSprites::laserPath)==RosterSprites::dragonfly.clips[5].ends.size());
-            const auto [x,y]=RosterSprites::laserPath[frame];
-            center.x+=(left?-x:x)*scale;
-            center.y+=y*scale;
-        }
+        const auto pose=flightPose(bee,elapsed,motion,center,scale);
         texture.draw(renderer,sheet,pose,center,scale,flip,tint,motion.level);
+        if (!attacking) return;
+        const int variant=pose.index-5;
         if (variant>0) {
             const int shot=(bee?RosterSprites::beeShots:RosterSprites::dragonflyShots)+variant-1;
             const SDL_FPoint origin=bee ? (variant==1 ? SDL_FPoint{18,-33} : SDL_FPoint{16,0}) : SDL_FPoint{20,0};
@@ -706,6 +722,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
                                          : (variant==1 ? SDL_FPoint{124,9} : SDL_FPoint{136,0});
             drawShot(renderer,{shot,pose.phase},center,origin,contact,scale,motion);
         } else if (!bee && motion.attackTarget) {
+            const int frame=sheet.clips[pose.index].frame(pose.phase);
             // The compact lenses are six pixels apart. Each beam launches and retracts separately.
             for (int eye=0;eye<2;++eye) {
                 const int age=frame-18-2*eye;

@@ -53,6 +53,8 @@ private:
     void command(int action);
     void click(float x,float y,bool forceOrder);
     void selectGroup(SDL_FPoint a,SDL_FPoint b);
+    std::pair<SDL_FPoint,float> attackPoint(const StrategyCampaign::Entity& e);
+    StrategySprites::UnitMotion unitMotion(const StrategyCampaign::Entity& e);
     void drawUnit(const StrategyCampaign::Entity& e,SDL_FPoint p);
     void drawMap();
     SDL_FRect regionCard(int region) const;
