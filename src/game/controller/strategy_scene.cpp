@@ -1,4 +1,5 @@
 #include "strategy_scene.h"
+#include "map_camera.h"
 
 namespace {
 using Campaign = StrategyCampaign;
@@ -212,6 +213,7 @@ void StrategyScene::selectGroup(SDL_FPoint a,SDL_FPoint b) {
 void StrategyScene::handleEvent(SDL_Event& event) {
     cameraPan.handleEvent(event);
     SDL_GetRenderOutputSize(renderer,&width,&height);
+    const MapViewport view{width,height};
     panel();
     if ((event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_UP)
         && event.button.which==SDL_TOUCH_MOUSEID) return;
@@ -228,7 +230,7 @@ void StrategyScene::handleEvent(SDL_Event& event) {
             }
             break;
         case SDL_EVENT_MOUSE_WHEEL:
-            if (!mapOpen) mouse.calculateZoom(event);
+            if (!mapOpen) mouse.calculateZoom(event,view.villageMinimum());
             break;
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
             if (event.button.button==SDL_BUTTON_LEFT) dragStart=pointer=SDL_FPoint{event.button.x,event.button.y};
@@ -271,16 +273,20 @@ void StrategyScene::handleEvent(SDL_Event& event) {
                     groupFinger.reset();
                     dragStart.reset();
                 }
-            } else if (const auto tap=mouse.handleTouch(event,static_cast<float>(width),static_cast<float>(height)))
+            } else if (const auto tap=mouse.handleTouch(event,width,height,view.villageMinimum()))
                 click(tap->screenX,tap->screenY,false);
             break;
         }
         default: break;
     }
+    if (!mapOpen) view.limitVillage(camera,Campaign::size);
 }
 
 void StrategyScene::update(double dt) {
-    if (!mapOpen) cameraPan.update(camera,dt);
+    if (!mapOpen) {
+        cameraPan.update(camera,dt);
+        MapViewport{width,height}.limitVillage(camera,Campaign::size);
+    }
     const float elapsed=static_cast<float>(std::clamp(dt,0.0,0.25));
     tickRemainder+=elapsed;
     dayCycle.advance(elapsed);

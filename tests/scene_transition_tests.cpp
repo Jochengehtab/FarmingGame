@@ -9,6 +9,7 @@
 #include <set>
 #include <vector>
 #include "game/controller/world_scene.h"
+#include "game/controller/map_camera.h"
 #include "game/controller/tile_scene.h"
 #include <fstream>
 #include "game/model/entities/skeleton_encounter.h"
@@ -45,6 +46,62 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     event.type = touch ? SDL_EVENT_FINGER_UP : SDL_EVENT_MOUSE_BUTTON_UP;
     if (!touch) event.button.down = false;
     scenes.handleEvent(event);
+}
+
+static void checkMapZoom() {
+    for (const MapViewport view : {MapViewport{375,640},MapViewport{1104,855},MapViewport{1920,1080},MapViewport{3840,2160}}) {
+        for (bool world : {false,true}) {
+            Camera camera{2,37.6f,-123.2f};
+            Mouse mouse(camera);
+            const float minimum=world ? view.worldMinimum() : view.villageMinimum();
+            const auto limit=[&] {
+                if (world) view.limitWorld(camera);
+                else view.limitVillage(camera);
+            };
+            const auto wheel=[&](float steps,float x,float y) {
+                SDL_Event e{};
+                e.type=SDL_EVENT_MOUSE_WHEEL;
+                e.wheel.y=steps;
+                e.wheel.mouse_x=x;
+                e.wheel.mouse_y=y;
+                mouse.calculateZoom(e,minimum);
+                limit();
+            };
+            for (float direction : {-1.f,1.f}) {
+                wheel(direction*2000,view.width-.25f,.37f);
+                const auto stop=camera;
+                require(stop.zoom==(direction<0 ? minimum : Camera::maxZoom),"Large wheel bursts stop at the zoom limit");
+                if (direction<0 && world)
+                    require(stop.offsetX==(view.width-MAP_WIDTH*minimum)/2 &&
+                            stop.offsetY==(view.height-MAP_HEIGHT*minimum)/2 &&
+                            (std::abs(stop.offsetX-30)<.001f || std::abs(stop.offsetY-74)<.001f),"The whole world fits and stays centred");
+                if (direction<0 && !world)
+                    require(stop.zoom*TILE_WIDTH>=20 && stop.zoom<1,"Keep terrain readable at the village limit");
+                for (int i=0;i<1000;++i)
+                    wheel(direction*.25f,i%2 ? .27f : view.width-.75f,i%3 ? view.height-.31f : .03f);
+                require(camera.zoom==stop.zoom && camera.offsetX==stop.offsetX && camera.offsetY==stop.offsetY,
+                        "Scrolling at the limit cannot move the map");
+                wheel(-direction,view.width*.5f,view.height*.5f);
+                require((camera.zoom-stop.zoom)*direction<0,"Reverse scrolling works on the first step");
+            }
+            const auto finger=[&](Uint32 type,int id,float x) {
+                SDL_Event e{};
+                e.type=type;
+                e.tfinger.fingerID=id;
+                e.tfinger.x=x;
+                e.tfinger.y=.5f;
+                mouse.handleTouch(e,view.width,view.height,minimum);
+                limit();
+            };
+            finger(SDL_EVENT_FINGER_DOWN,1,.25f);
+            finger(SDL_EVENT_FINGER_DOWN,2,.75f);
+            finger(SDL_EVENT_FINGER_MOTION,2,.70f);
+            finger(SDL_EVENT_FINGER_MOTION,2,.25f);
+            finger(SDL_EVENT_FINGER_MOTION,2,.25f);
+            require(camera.zoom==minimum && std::isfinite(camera.offsetX) && std::isfinite(camera.offsetY),
+                    "Pinching to zero separation respects the same stop as the wheel");
+        }
+    }
 }
 
 static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,SDL_Surface* frame) {
@@ -1010,6 +1067,7 @@ int main() {
         click(scenes, buttonX, buttonY);
         scenes.update(1.0 / 60.0);
     }
+    checkMapZoom();
     checkVillageRaster();
     checkBuildingAnimation();
     checkRegionalRestart(renderer);
