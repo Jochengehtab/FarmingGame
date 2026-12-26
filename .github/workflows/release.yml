@@ -109,6 +109,8 @@ jobs:
 
   build-android:
     runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: '27.0.12077973'
 
     steps:
       - uses: actions/checkout@v6
@@ -132,13 +134,19 @@ jobs:
         with:
           log-accepted-android-sdk-licenses: false
           # Override the default package list: the legacy "tools" package was removed.
-          packages: platform-tools platforms;android-35 build-tools;34.0.0 ndk;27.0.12077973 cmake;3.31.6
+          packages: platform-tools platforms;android-35 build-tools;34.0.0 ndk;${{ env.NDK_VERSION }} cmake;3.31.6
 
       - name: Build Debug APK
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
+          # SDK Manager installs Clang with a fresh timestamp on each runner.
+          # Fingerprint the pinned toolchain once, instead of hashing it per source file.
+          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
+          bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          fingerprint=$(sha256sum "$ndk/source.properties" "$bin/clang" "$bin/clang++" | sha256sum)
+          export CCACHE_COMPILERCHECK="string:${fingerprint%% *}"
           cd android
           chmod +x gradlew
           ./gradlew --build-cache assembleDebug
