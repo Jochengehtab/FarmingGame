@@ -104,7 +104,7 @@ void TileScene::drawBuilder(std::size_t index) {
     if (!panel.upgrading && selected.contains(firstBuilder()+index)) drawSelection(foot);
     const bool chopping=worker.motion==VillageBuilder::Chopping;
     const int row=chopping ? int(worker.red) : (worker.red ? 3 : 0)+worker.motion;
-    const int cell=8*row+std::min(7,int(8*worker.phase));
+    const int cell=8*row+worker.cel();
     auto* art=chopping ? axeArt.get() : builderArt.get();
     if (art) FigureAnimations::drawCell(renderer,art,cell,8,48,48,{24,42},foot,
         camera.zoom,worker.left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);

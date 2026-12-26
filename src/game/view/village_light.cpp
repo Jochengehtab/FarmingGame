@@ -1,9 +1,14 @@
 #include "village_light.h"
+#include "game/model/village_builders.h"
 #include "engine/view/figure_animations.h"
+#include <numbers>
 
 VillageLight::VillageLight(SDL_Renderer* r)
     : renderer(r),texture(FigureAnimations::load(r,"assets/village_light.png"),SDL_DestroyTexture),
-      figures(FigureAnimations::load(r,"assets/figure_shadows.png"),SDL_DestroyTexture) {}
+      figures(FigureAnimations::load(r,"assets/figure_shadows.png"),SDL_DestroyTexture),
+      torch(FigureAnimations::load(r,"assets/builder_lamp.png"),SDL_DestroyTexture) {
+    if (torch) SDL_SetTextureBlendMode(torch.get(),SDL_BLENDMODE_ADD);
+}
 
 void VillageLight::projection(SDL_Vertex* quad,SDL_FRect uv,SDL_FPoint foot,float width,
                               float height,const Daylight& sky,float opacity,float lift) {
@@ -110,6 +115,38 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind) 
     lights.push_back({{foot.x+x*zoom,foot.y+y*zoom},zoom,false});
     if (kind!=C::Tower)
         lights.push_back({{foot.x+(kind==C::Hall ? 0.f:x*.5f*zoom),foot.y+4*zoom},zoom,true});
+}
+
+void VillageLight::headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPoint target,float zoom) const {
+    if (!torch || sky.night<=.2f || worker.motion==VillageBuilder::Idle || zoom<=0) return;
+    const bool walking=worker.motion==VillageBuilder::Walking;
+    const int frame=worker.cel();
+    // Lens centres in the 48px cells. Both helmets use the same head poses for axe and hammer.
+    constexpr SDL_FPoint work[]{{27.5f,13.5f},{26.5f,12.5f},{25.5f,11.5f},{26.5f,12.5f},
+                                {27.5f,13.5f},{30.5f,15.5f},{29.5f,15.5f},{28.5f,14.5f}};
+    const auto lens=walking ? SDL_FPoint{27.5f,frame%4 ? 12.5f : 13.5f} : work[frame];
+    const SDL_FPoint origin{std::round(foot.x-24*zoom)+(worker.left ? 48-lens.x : lens.x)*zoom,
+                            std::round(foot.y-42*zoom)+lens.y*zoom};
+    // With either tool the contact point is ten pixels above the worker's feet.
+    if (!walking) target.y=foot.y-10*zoom;
+
+    const float top=64.f*frame, power=255*(sky.night-.2f)/.8f;
+    const float dx=target.x-origin.x,dy=target.y-origin.y,length=std::hypot(dx,dy);
+    const float width=std::clamp(length*.55f,12*zoom,30*zoom);
+    const SDL_FRect beam{0,top,64,32},dest{origin.x,origin.y-width/2,length,width};
+    const SDL_FPoint pivot{0,width/2};
+    SDL_SetTextureAlphaMod(torch.get(),Uint8(power*(walking ? .95f : .75f)));
+    if (length>0) SDL_RenderTextureRotated(renderer,torch.get(),&beam,&dest,
+        std::atan2(dy,dx)*180/std::numbers::pi,&pivot,SDL_FLIP_NONE);
+
+    const auto glow=[&](SDL_FRect src,SDL_FPoint at,float w,float h,float strength) {
+        const SDL_FRect dst{at.x-w*zoom/2,at.y-h*zoom/2,w*zoom,h*zoom};
+        SDL_SetTextureAlphaMod(torch.get(),Uint8(power*strength));
+        SDL_RenderTexture(renderer,torch.get(),&src,&dst);
+    };
+    if (walking) glow({0,top+32,40,32},target,44,20,1);
+    else glow({0,top+32,40,32},target,24,18,.48f);
+    glow({40,top+36,24,24},origin,22,22,1);
 }
 
 void VillageLight::finish() {

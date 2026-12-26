@@ -123,9 +123,19 @@ void checkWoodland() {
     check(tree && !land.chop(tree->id) && land.tree(tree->id),"An initial blow leaves the tree standing");
     std::stringstream save;
     land.writeTrees(save);
+    VillageSupplies supplies;
+    Battle battle;
+    std::vector<Battle::Defender> allies;
+    VillageUpgrades levels{supplies,battle,allies};
+    VillageBuilder logger(5,tree->foot,false);
+    logger.motion=VillageBuilder::Chopping;
+    logger.treeId=tree->id;
+    const auto trunk=logger.lampTarget(levels,land);
+    check(trunk && trunk->x==tree->foot.x && trunk->y==tree->foot.y,"The axe lamp targets the tree trunk");
     check(again.readTrees(save) && !again.chop(tree->id) && again.chop(tree->id) &&
           !again.chop(tree->id) && !again.treeIn(tree->foot,1,1),
           "Partial hits resume and only the third hit yields wood");
+    check(!logger.lampTarget(levels,again),"A tree felled by another builder stops catching light");
     std::istringstream bad("WOODLAND1 2 17 1 17 2");
     check(!again.readTrees(bad) && again.felled(tree->id),"Duplicate tree records cannot overwrite progress");
 }
@@ -190,14 +200,22 @@ void checkBuilders(SDL_Renderer* renderer) {
     check(!manual.moveTo(hall,land) && manual.target==3,
           "An invalid ground order leaves the current repair intact");
     for (int i=0;i<120 && manual.motion!=VillageBuilder::Hammering;++i) tick(manual);
+    const auto repairLight=manual.lampTarget(levels,land);
+    check(repairLight && repairLight->x==tower.x && repairLight->y==tower.y,
+          "The light points at the damaged tower during repairs");
     const SDL_FPoint rally{hall.x+128,hall.y+145},block{rally.x,hall.y+82};
     check(manual.motion==VillageBuilder::Hammering && manual.moveTo(rally,land) && manual.target==-1,
           "A ground order interrupts an active repair");
+    const auto pathLight=manual.lampTarget(levels,land);
+    check(pathLight && pathLight->y>manual.position.y &&
+          std::abs(std::hypot(pathLight->x-manual.position.x,pathLight->y-manual.position.y)-48)<.01f,
+          "A movement order redirects the lamp a short distance ahead");
     land.addStructureFootprint(block,25);
     for (int i=0;i<90;++i) tick(manual);
     land.removeStructureFootprint(block);
     check(manual.motion==VillageBuilder::Idle && manual.position.x==rally.x && manual.position.y==rally.y &&
           !restored.friendlyTower(0).health,"A new obstacle reroutes the builder to the order, not back to the hut");
+    check(!manual.lampTarget(levels,land),"No light target remains after arrival");
     std::ostringstream parked;
     manual.write(parked);
     std::istringstream atRest(parked.str()),old("128 1105 -1 0"),badGoal("128 1105 -1 0 999999 0");
