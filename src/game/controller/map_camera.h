@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include "engine/view/camera.h"
 #include "game/model/tile_model.h"
 
@@ -13,6 +14,7 @@ struct MapViewport {
     }
 
     void limitWorld(Camera& camera) const {
+        if (width<=0 || height<=0) return;
         const float minimum=worldMinimum();
         camera.zoom=std::max(camera.zoom,minimum);
         const auto limit=[&](float offset,float gap,float margin) {
@@ -28,17 +30,23 @@ struct MapViewport {
         return std::clamp(std::max(width/(80.f*TILE_WIDTH),height/(80.f*TILE_HEIGHT)),.3125f,.625f);
     }
 
-    void limitVillage(Camera& camera,int extent=TILE_SIZE) const {
+    void limitVillage(Camera& camera,TileModel& terrain,int extent=TILE_SIZE) const {
+        if (width<=0 || height<=0) return;
         const float cx=width*.5f, cy=height*.5f;
         if (camera.zoom<villageMinimum()) camera.zoomAt(villageMinimum(),cx,cy);
-        // Bound the centre in tile coordinates so the diagonal mountain edges
-        // remain visible without letting the camera move past the island.
-        const auto tile=TileModel::worldToTile((cx-camera.offsetX)/camera.zoom,(cy-camera.offsetY)/camera.zoom);
-        const float last=float(extent-1);
-        const float x=std::clamp(tile.x,0.f,last), y=std::clamp(tile.y,0.f,last);
-        if (x==tile.x && y==tile.y) return;
-        const auto center=TileModel::tileToWorld(x,y);
-        camera.offsetX=cx-center.x*camera.zoom;
-        camera.offsetY=cy-center.y*camera.zoom;
+        // At this projected X, clamp to the raised north and south edges.
+        // Query terrain only near the rim to avoid loading distant chunks.
+        const float halfWidth=(extent-1)*TILE_WIDTH*.5f;
+        const float rawX=(cx-camera.offsetX)/camera.zoom;
+        const float x=std::clamp(rawX,-halfWidth,halfWidth);
+        const float y=(cy-camera.offsetY)/camera.zoom;
+        const float north=std::abs(x)*TILE_HEIGHT/TILE_WIDTH;
+        const float south=(extent-1)*TILE_HEIGHT-north;
+        float boundedY=y;
+        if (y<north) boundedY=std::max(y,north-terrain.getElevationAtWorld(x,north));
+        if (y>south-TileModel::maxElevation)
+            boundedY=std::min(boundedY,south-terrain.getElevationAtWorld(x,south));
+        if (x!=rawX) camera.offsetX=cx-x*camera.zoom;
+        if (y!=boundedY) camera.offsetY=cy-boundedY*camera.zoom;
     }
 };

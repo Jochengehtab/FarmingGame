@@ -53,14 +53,19 @@ static void click(SceneManager& scenes, SDL_FRect rect, bool touch) {
 }
 
 static void checkMapZoom() {
-    for (const MapViewport view : {MapViewport{375,640},MapViewport{1104,855},MapViewport{1920,1080},MapViewport{3840,2160}}) {
+    TileModel terrain(Selection{});
+    for (const MapViewport view : {MapViewport{375,640},MapViewport{1104,855},MapViewport{1920,1080},MapViewport{3840,2160},MapViewport{2560,720}}) {
+        Camera map{Camera::maxZoom,-1e6f,1e6f};
+        view.limitWorld(map);
+        require(map.offsetX+MAP_WIDTH*map.zoom==view.width-30 && map.offsetY==74,
+                "The opposite corners stay accessible at maximum zoom");
         for (bool world : {false,true}) {
             Camera camera{2,37.6f,-123.2f};
             Mouse mouse(camera);
             const float minimum=world ? view.worldMinimum() : view.villageMinimum();
             const auto limit=[&] {
                 if (world) view.limitWorld(camera);
-                else view.limitVillage(camera);
+                else view.limitVillage(camera,terrain);
             };
             const auto wheel=[&](float steps,float x,float y) {
                 SDL_Event e{};
@@ -102,10 +107,23 @@ static void checkMapZoom() {
             finger(SDL_EVENT_FINGER_MOTION,2,.70f);
             finger(SDL_EVENT_FINGER_MOTION,2,.25f);
             finger(SDL_EVENT_FINGER_MOTION,2,.25f);
+            finger(SDL_EVENT_FINGER_MOTION,2,.55f);
             require(camera.zoom==minimum && std::isfinite(camera.offsetX) && std::isfinite(camera.offsetY),
                     "Pinching to zero separation respects the same stop as the wheel");
         }
     }
+
+    const MapViewport view{1280,720};
+    for (float zoom : {view.villageMinimum(),1.f,Camera::maxZoom})
+        for (float x : {-1e6f,-4000.f,0.f,4000.f,1e6f})
+            for (float y : {-1e6f,1e6f}) {
+                Camera camera{zoom,640-x*zoom,360-y*zoom};
+                view.limitVillage(camera,terrain);
+                const auto foot=terrain.groundAtProjection({(640-camera.offsetX)/zoom,(360-camera.offsetY)/zoom});
+                const auto tile=TileModel::worldToTile(foot.x,foot.y);
+                require(std::min(tile.x,tile.y)>-.01f && std::max(tile.x,tile.y)<TILE_SIZE-1+.01f,
+                        "The village view stays on the raised diamond at all four edges and tips");
+            }
 }
 
 static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,SDL_Surface* frame) {

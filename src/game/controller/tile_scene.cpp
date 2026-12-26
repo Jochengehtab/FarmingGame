@@ -229,7 +229,7 @@ void TileScene::handleEvent(SDL_Event& event) {
             break;
         case SDL_EVENT_MOUSE_WHEEL: {
             mouse.calculateZoom(event,view.villageMinimum());
-            view.limitVillage(camera);
+            view.limitVillage(camera,tileModel);
             pointer={event.wheel.mouse_x,event.wheel.mouse_y};
             // A click can follow the wheel event before the next render.
             if (hovered) hovered=buildingAt(pointer,winW,winH,true);
@@ -242,7 +242,7 @@ void TileScene::handleEvent(SDL_Event& event) {
             pointer={-1,-1};
             hovered.reset();
             const auto tap=mouse.handleTouch(event,winW,winH,view.villageMinimum());
-            view.limitVillage(camera);
+            view.limitVillage(camera,tileModel);
             if (tap)
                 handleWorldClick({static_cast<float>(tap->screenX),static_cast<float>(tap->screenY)},Click::Touch,true);
             break;
@@ -265,7 +265,7 @@ void TileScene::handleEvent(SDL_Event& event) {
                 panel.following=-1;
                 camera.offsetX+=event.motion.xrel;
                 camera.offsetY+=event.motion.yrel;
-                view.limitVillage(camera);
+                view.limitVillage(camera,tileModel);
                 freeCam=true;
             }
             break;
@@ -824,7 +824,7 @@ void TileScene::update(const double dt) {
             camera.offsetY -= (screenY - (static_cast<float>(winH) - marginY));
         }
     }
-    if (captureScene.empty()) MapViewport{winW,winH}.limitVillage(camera);
+    if (captureScene.empty()) MapViewport{winW,winH}.limitVillage(camera,tileModel);
 }
 
 bool TileScene::prepareCapture(std::string_view scene, int fps) {

@@ -279,13 +279,13 @@ void StrategyScene::handleEvent(SDL_Event& event) {
         }
         default: break;
     }
-    if (!mapOpen) view.limitVillage(camera,Campaign::size);
+    if (!mapOpen) view.limitVillage(camera,terrain,Campaign::size);
 }
 
 void StrategyScene::update(double dt) {
     if (!mapOpen) {
         cameraPan.update(camera,dt);
-        MapViewport{width,height}.limitVillage(camera,Campaign::size);
+        MapViewport{width,height}.limitVillage(camera,terrain,Campaign::size);
     }
     const float elapsed=static_cast<float>(std::clamp(dt,0.0,0.25));
     tickRemainder+=elapsed;
