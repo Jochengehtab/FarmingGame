@@ -151,7 +151,23 @@ void Tutorial::prepareWorksite() {
     auto& site=village.bases.buildings.emplace_back(StrategyCampaign::BuilderHut,hut,false,0);
     village.registerBuilding(site);
     village.upgrades.addSite(site);
-    tree=village.tileModel.treeIn({hut.x-128,hut.y-64},16,8);
+    // The woodland edge moves with the clearing. Test the actual axe approach
+    // without starting the demonstration before the player reaches this lesson.
+    auto& terrain=village.tileModel;
+    const auto tile=TileModel::worldToTile(hut.x,hut.y);
+    float best=std::numeric_limits<float>::max();
+    for (int y=int(tile.y)-12;y<=int(tile.y)+12;++y) {
+        for (int x=int(tile.x)-12;x<=int(tile.x)+12;++x) {
+            const auto candidate=terrain.tree(y*TILE_SIZE+x);
+            if (!candidate) continue;
+            const float distance=std::hypot(candidate->foot.x-hut.x,candidate->foot.y-hut.y);
+            if (distance>=best) continue;
+            auto worker=village.builders.front();
+            if (!worker.fell(candidate->id,terrain)) continue;
+            best=distance;
+            tree=candidate;
+        }
+    }
 }
 
 void Tutorial::go(Stop page) {
