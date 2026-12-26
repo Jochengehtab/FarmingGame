@@ -2,8 +2,8 @@
 
 namespace {
 constexpr int heroPrice=55, guardPrice=30;
-constexpr std::array buildingPrice{60,45,35,40};
-constexpr std::array buildingNames{"RATHAUS","KASERNE","MINE","WACHTURM"};
+constexpr std::array buildingPrice{60,45,35,40,30};
+constexpr std::array buildingNames{"RATHAUS","KASERNE","MINE","WACHTURM","ERZLAGER"};
 }
 
 const SkeletonEncounter::Fighter* VillageUpgrades::defence(int slot) const {
@@ -35,7 +35,8 @@ int VillageUpgrades::level(Target t) const {
     if (t.tab==Trade) return i%2 ? stocks.trade().merchant(i/2).level : stocks.trade().postLevel(i/2);
     const auto site=sites[i];
     switch (site.kind) {
-        case C::BuilderHut: return site.hutLevel;
+        case C::Depot:
+        case C::BuilderHut: return site.localLevel;
         case C::Hall: return stocks.hallLevel(0);
         case C::Workshop: return stocks.workshopLevel(0);
         case C::Wall: return battle.wall(site.number).level;
@@ -89,6 +90,7 @@ std::string VillageUpgrades::effect(Target t) const {
     switch (site.kind) {
         case C::BuilderHut: return change(100+10*(rank-1),10)+"% REPARATURTEMPO";
         case C::Hall: return "+"+change(rank-1,1)+" ERZ FUER ALLE MINEN";
+        case C::Depot: return progression([](int v){return SkeletonEncounter::Fighter::structureHealth(C::Depot,v);})+" LP   ERZANNAHME";
         case C::Workshop: return progression(BuildingLevels::discount)+" ERZ RABATT AUF ERSATZ";
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+" LP";
         case C::Mine: return change(stocks.deliveryYield(site.line()),2)+" ERZ JE LADUNG";
@@ -139,7 +141,7 @@ void VillageUpgrades::apply(Target t, int next) {
     } else {
         const auto site=sites[i];
         if (site.kind==C::Tower) battle.setFriendlyTowerLevel(site.number,next);
-        else if (site.kind==C::BuilderHut) sites[i].hutLevel=next;
+        else if (site.kind==C::BuilderHut || site.kind==C::Depot) sites[i].localLevel=next;
         else if (site.kind==C::Wall) battle.setWallLevel(site.number,next);
         else applyBuilding(0,site.kind,site.line(),next);
     }
@@ -159,10 +161,10 @@ void VillageUpgrades::updateRivals(float elapsed) {
     // let rivals invest in the same kind of site without raising troop levels.
     int trained=battle.playerLevel();
     for (const auto& unit : allies) trained=std::max(trained,unit.level);
-    std::array<int,4> limits;
+    std::array<int,foundingSites> limits;
     limits.fill(trained);
     for (int i=0;i<count(Village);++i)
-        if (kind(i)<=C::Tower) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
+        if (kind(i)<=C::Depot) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
     const auto& foes=battle.fighters();
     for (int base : {1,2}) {
         int lowest=BuildingLevels::maximum;
@@ -194,7 +196,7 @@ void VillageUpgrades::write(std::ostream& out) const {
     out<<'\n';
 }
 
-bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra) {
+bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra, bool legacy) {
     std::array<std::vector<int>,4> ranks;
     const auto readRow=[&](int row, std::size_t expected) {
         std::size_t n;
@@ -208,8 +210,14 @@ bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std
         }
         return true;
     };
-    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()) ||
-        !readRow(Trade,count(Trade)) || !readRow(3,battle.fighters().size())) return false;
+    const auto foes=battle.fighters().size();
+    if (legacy && foes<2) return false;
+    if (!readRow(Squad,count(Squad)) || !readRow(Village,sites.size()+extra.size()-(legacy?1:0)) ||
+        !readRow(Trade,count(Trade)) || !readRow(3,foes-(legacy?2:0))) return false;
+    if (legacy) {
+        ranks[Village].insert(ranks[Village].begin()+C::Depot,1);
+        ranks[3].resize(foes,1);
+    }
 
     // Travel times in the save already refer to the upgraded speeds. Validate
     // the whole ledger on a copy before touching the live battle or treasury.

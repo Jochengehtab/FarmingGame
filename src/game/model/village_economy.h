@@ -15,13 +15,13 @@
 class VillageEconomy {
 public:
     struct Buildings {
-        bool hall = false, mine = false, workshop = false;
+        bool hall = false, mine = false, workshop = false, depot = false;
 
-        bool canDeliver() const { return hall && mine && workshop; }
+        bool canDeliver() const { return hall && mine && depot; }
     };
 
     struct Cart {
-        float position; // 0 at the mine, 1 at the barracks
+        float position; // 0 at the mine, 1 at the ore depot
         float load;
     };
 

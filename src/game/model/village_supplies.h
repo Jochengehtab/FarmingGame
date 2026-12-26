@@ -23,6 +23,7 @@ public:
             if (kind==C::Hall) site.hall=true;
             if (kind==C::Workshop) site.workshop=true;
             if (kind==C::Mine) site.mine=true;
+            if (kind==C::Depot) site.depot=true;
         };
         for (const auto& building : bases.buildings)
             if (!building.enemy) mark(0,building.kind);

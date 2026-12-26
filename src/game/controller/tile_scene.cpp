@@ -1,6 +1,7 @@
 #include "tile_scene.h"
 #include "scene_factory.h"
 #include "game/view/upgrade_menu.h"
+#include <fstream>
 #include <numbers>
 
 // A nearby waypoint can still be the last turn before a stair. Apply the
@@ -35,20 +36,36 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
 }
 
 void TileScene::populateVillage() {
+    // Reserve existing construction before finding a new home for each barracks.
+    std::ifstream saved;
+    std::string version;
+    std::vector<IsoBases::Placement> sites;
+    if (!sceneManager.villageDirectory.empty()) {
+        villageSave=sceneManager.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
+        std::error_code error;
+        if (std::filesystem::exists(villageSave,error)) saved.open(villageSave);
+        if (error || saved.fail() || (saved.is_open() && !readLayout(saved,version,sites))) {
+            SDL_Log("Could not read village layout. Leaving the original save untouched.");
+            villageSave.clear();
+            saved.close();
+            sites.clear();
+        }
+    }
     // The old single-player spawn is at the tip of the map. Leave room for
     // both rival villages and for the viewport around each hall.
     bool placed=false;
     for (int tile=64; !placed && tile<TILE_SIZE-64; tile+=16) {
         for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
             const auto foot=TileModel::tileToWorld(p.x,p.y);
-            if (bases.place(tileModel,foot) && player->setFootPosition(foot)) {
+            if (bases.place(tileModel,foot,sites) && player->setFootPosition(foot)) {
                 placed=true;
                 break;
             }
         }
     }
-    if (!placed) placed=bases.place(tileModel,player->getFootPosition());
+    if (!placed) placed=bases.place(tileModel,player->getFootPosition(),sites);
     if (!placed) {
+        villageSave.clear();
         SDL_Log("No connected site for the three villages");
         bases={};
     } else {
@@ -70,10 +87,11 @@ void TileScene::populateVillage() {
             if (!enemy && kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
+            if (kind==StrategyCampaign::Depot) depots[base]=foot;
         }
         for (int base=0;base<3;++base) {
             auto& rail=rails.emplace_back();
-            auto route=MineRoute::plan(tileModel,bases,mines[base],barracks[base]);
+            auto route=MineRoute::plan(tileModel,bases,mines[base],depots[base]);
             if (rail.build(renderer,tileModel,std::move(route))) rail.clearGround(tileRenderer);
             else {
                 SDL_Log("Could not connect the starting mine in village %d",base);
@@ -89,12 +107,9 @@ void TileScene::populateVillage() {
         }
         if (region.active) skeleton.defend(houses[0]);
         initialBuildings=bases.buildings.size();
-        if (!sceneManager.villageDirectory.empty()) {
-            villageSave=sceneManager.villageDirectory/("village-"+std::to_string(tileModel.terrainSeed())+".sav");
-            if (!restoreVillage()) {
-                SDL_Log("Could not load village data. Leaving the original save untouched.");
-                villageSave.clear();
-            }
+        if (saved.is_open() && !restoreVillage(saved,version,sites)) {
+            SDL_Log("Could not load village data. Leaving the original save untouched.");
+            villageSave.clear();
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
         supplies.syncRails();

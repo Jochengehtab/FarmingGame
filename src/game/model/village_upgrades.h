@@ -16,12 +16,13 @@ class VillageUpgrades {
     struct Site {
         C::Kind kind;
         int number; // zero based among home sites of the same kind
-        int hutLevel=1;
+        int localLevel=1;
         int line() const { return number ? number+2 : 0; } // tracks 1 and 2 belong to the rivals
     };
-    std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0}};
+    std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0},{C::Depot,0}};
 
 public:
+    static constexpr int foundingSites=C::Depot+1;
     enum Tab { Squad, Village, Trade };
     struct Target {
         Tab tab=Squad;
@@ -61,7 +62,7 @@ public:
     bool buy(Target t);
     void updateRivals(float elapsed);
     void write(std::ostream& out) const;
-    bool read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra);
+    bool read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra, bool legacy=false);
 
 private:
     void apply(Target t, int next);

@@ -14,9 +14,9 @@ struct MineRoute {
     std::vector<SDL_FPoint> points;
     float length = 0;
     static constexpr float reach = 640;
-    static constexpr float mineInset = 4;
+    static constexpr float doorInset = 4;
     // Unbevelled construction grid. After the turnout both carts follow
-    // the same nodes all the way to the barracks.
+    // the same nodes all the way to the ore depot.
     std::vector<SDL_FPoint> nodes;
     int turnout=-1;
     std::size_t parentLine=0;
@@ -208,7 +208,7 @@ struct MineRoute {
         // Short terminal spurs reach into the doors. Bevel only within
         // surveyed cells, preserving the clearance of the planned route.
         if (doorSpurs) {
-            add({mine.x,mine.y-mineInset});
+            add({mine.x,mine.y-doorInset});
             add({mine.x,mine.y+10});
         } else add(line.front());
         for (std::size_t i=1;i<line.size();++i) {
@@ -218,7 +218,7 @@ struct MineRoute {
         }
         if (doorSpurs) {
             add({station.x,station.y+10});
-            add({station.x,station.y-4});
+            add({station.x,station.y-doorInset});
         }
         return route;
     }

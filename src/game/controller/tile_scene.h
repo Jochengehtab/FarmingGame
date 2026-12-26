@@ -65,7 +65,7 @@ private:
     VillagePanel panel;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
-    std::array<SDL_FPoint,3> houses{}, barracks{};
+    std::array<SDL_FPoint,3> houses{}, barracks{}, depots{};
     std::vector<MineRail> rails;
     MineRail::CartSheets mineCart{"assets/mine_cart.png"};
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> switchArt{
@@ -76,7 +76,8 @@ private:
     void startTrade();
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
-    bool restoreVillage();
+    bool readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites);
+    bool restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites);
     bool pendingCheckpoint=false;
     bool saveVillage();
     Selection region;

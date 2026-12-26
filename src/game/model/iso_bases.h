@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
+#include <span>
 #include <utility>
 #include <vector>
 #include "game/model/tile_model.h"
@@ -15,8 +17,13 @@ struct IsoBases {
         bool enemy;
         int base = 0; // 0 flower hero, 1 dark marshal, 2 Brummfels
 
+        bool overlaps(StrategyCampaign::Kind other,SDL_FPoint position) const {
+            const bool wall=kind==StrategyCampaign::Wall || other==StrategyCampaign::Wall;
+            return std::abs(foot.x-position.x)<(wall?60:80) && std::abs(foot.y-position.y)<(wall?44:74);
+        }
+
         float buildingHalfWidth() const {
-            constexpr std::array widths{35.0f, 30.0f, 28.0f, 25.0f};
+            constexpr std::array widths{35.0f, 30.0f, 28.0f, 25.0f, 30.0f};
             if (kind==StrategyCampaign::BuilderHut) return 28.f;
             return kind==StrategyCampaign::Wall ? 18.f : widths[kind];
         }
@@ -31,7 +38,7 @@ struct IsoBases {
     std::vector<Placement> buildings, allies;
     std::array<std::vector<SDL_FPoint>,2> enemyPosts;
 
-    bool place(TileModel& terrain, SDL_FPoint initial) {
+    bool place(TileModel& terrain, SDL_FPoint initial, std::span<const Placement> reserved={}) {
         if (!terrain.fitsSurface(initial,false) || !terrain.canOccupy(initial)) return false;
         const auto center = TileModel::worldToTile(initial.x, initial.y);
         const Point start{static_cast<int>(std::round(center.x)),static_cast<int>(std::round(center.y))};
@@ -98,6 +105,7 @@ struct IsoBases {
             if (canBuild(queue[i])) sites.push_back(queue[i]);
         std::array<SDL_FPoint,3> centers{};
         constexpr std::array sizes{VillageRoster::home.size(),VillageRoster::marshal.size(),VillageRoster::golem.size()};
+        std::array<SDL_FPoint,3> barracks{};
         IsoBases result;
         for (int base=0;base<3;++base) {
             const SDL_FPoint ideal=base==0 ? SDL_FPoint{initial.x+96,initial.y-64}
@@ -146,6 +154,29 @@ struct IsoBases {
                     if (positions.size()==sizes[base]) break;
                 }
                 if (positions.size()!=sizes[base]) continue;
+                // Keep the existing rail terminal and courtyard. Look for a dry,
+                // accessible barracks site on the outer flank, clear of guard posts.
+                const auto preferred=world(hall,base==2 ? Point{-3,3} : Point{3,-3});
+                float best=std::numeric_limits<float>::max();
+                for (int i=1;i<count;++i) {
+                    const auto foot=TileModel::tileToWorld(float(queue[i].x),float(queue[i].y));
+                    const float score=gap(foot,preferred);
+                    if (score>=best || gap(foot,courtyard(hall))>280) continue;
+                    const auto point=project(foot);
+                    if (!visible(point)) continue;
+                    if (point.y>buildingsOnScreen[0].y+10 && std::abs(foot.x-buildingsOnScreen[0].x)<176) continue;
+                    if (std::any_of(occupied.begin(),occupied.end(),[&](SDL_FPoint post) {
+                        return std::abs(point.x-post.x)<72 && post.y-point.y>-90 && post.y-point.y<52;
+                    })) continue;
+                    if (std::any_of(reserved.begin(),reserved.end(),[&](const Placement& site) {
+                        return (base && gap(foot,site.foot)<170) || site.overlaps(StrategyCampaign::Workshop,foot);
+                    })) continue;
+                    if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
+                    barracks[base]=foot;
+                    best=score;
+                    if (!best) break;
+                }
+                if (best==std::numeric_limits<float>::max()) continue;
                 centers[base]=courtyard(hall);
                 for (std::size_t i=0;i<kinds.size();++i)
                     result.buildings.push_back({kinds[i],world(hall,footprint[i]),base!=0,base});
@@ -161,6 +192,15 @@ struct IsoBases {
         std::sort(result.buildings.begin(),result.buildings.end(),[](const Placement& a,const Placement& b) {
             return a.foot.y < b.foot.y;
         });
+        // Preserve the saved order of all old combatants. Depots go last.
+        for (int base=0;base<3;++base) {
+            const auto workshop=std::find_if(result.buildings.begin(),result.buildings.end(),[&](const Placement& b) {
+                return b.base==base && b.kind==StrategyCampaign::Workshop;
+            });
+            const auto terminal=workshop->foot;
+            workshop->foot=barracks[base];
+            result.buildings.push_back({StrategyCampaign::Depot,terminal,base!=0,base});
+        }
         *this=std::move(result);
         return true;
     }

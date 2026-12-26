@@ -29,7 +29,7 @@ struct Village {
         battle.addFriendlyTower({});
         battle.addFighter({},C::DarkMarshal);
         battle.addFighter({},C::Guard,TroopLook::Brummfels,2);
-        for (auto kind : {C::Hall,C::Workshop,C::Mine,C::Tower}) {
+        for (auto kind : {C::Hall,C::Workshop,C::Mine,C::Tower,C::Depot}) {
             bases.buildings.push_back({kind,{},false});
             for (int base : {1,2}) battle.addBuilding({},kind,28,base);
         }
@@ -47,6 +47,20 @@ struct Village {
 }
 
 void checkVillageUpgrades() {
+    {
+        Village prior;
+        std::stringstream saved;
+        saved<<"7 1 1 1 1 1 1 1\n5 2 3 4 5 6\n6 1 1 1 1 1 1\n10 1 1 2 2 3 3 4 4 5 5\n";
+        prior.supplies.economy().writeHome(saved);
+        const std::array<IsoBases::Placement,1> added{{{C::Tower,{},false}}};
+        check(prior.levels.read(saved,{},added,true) && prior.levels.level({U::Village,1})==3 &&
+              prior.levels.name({U::Village,4})=="ERZLAGER" && prior.levels.level({U::Village,4})==1 &&
+              prior.levels.level({U::Village,5})==6 && prior.battle.friendlyTowerLevel(1)==6,
+              "Old saves insert the depot without transferring barracks or additional tower levels");
+        for (const auto& foe : prior.battle.fighters())
+            if (foe.isBuilding())
+                check(foe.level==(foe.kind==C::Depot?1:2+int(foe.kind)),"Rival depots start at one in old saves");
+    }
     Village home;
     auto& levels=home.levels;
     const auto& economy=home.supplies.economy();
@@ -54,7 +68,7 @@ void checkVillageUpgrades() {
     home.supplies.update(1000,home.bases,home.battle);
     levels.updateRivals(1000);
     check(home.battle.fighters()[0].level==1 && !levels.buy({U::Squad,-1}) &&
-          !levels.buy({U::Village,4}) && !levels.buy({U::Trade,2}),"No free rival levels or locked purchases");
+          !levels.buy({U::Village,5}) && !levels.buy({U::Trade,2}),"No free rival levels or locked purchases");
     for (int i=0;i<2;++i) {
         check(home.supplies.upgradeMarket(),"Reach the next trading route");
         home.supplies.update(100,home.bases,home.battle);
@@ -71,9 +85,9 @@ void checkVillageUpgrades() {
     }
     check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
           home.battle.wall(1).health==10,"Trade discount and initial wall strength");
-    check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,8})==std::pair{8,8} &&
+    check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,9})==std::pair{8,8} &&
           buildings.back().buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
-    check(!levels.buy({U::Village,5}),"Wait until the new line is laid");
+    check(!levels.buy({U::Village,6}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {
         for (int i=0;i<levels.count(tab);++i) {
@@ -98,7 +112,7 @@ void checkVillageUpgrades() {
     check(home.supplies.replace(0,home.bases,home.allies) && home.allies[0].level==3 &&
           home.allies[0].health==9,"A replacement inherits its post's training");
     const int own=economy.ore(0), rival=economy.ore(1);
-    for (int i=0;i<10;++i) levels.updateRivals(35);
+    for (int i=0;i<12;++i) levels.updateRivals(35);
     for (const auto& foe : home.battle.fighters()) check(foe.level==3,"Both rivals can develop every post");
     check(economy.ore(0)==own && economy.ore(1)<rival && economy.deliveryYield(2)==12,
           "Rivals pay from their treasury and improve their own deliveries");
@@ -130,7 +144,7 @@ void checkVillageUpgrades() {
             const int balance=economy.ore(0);
             check(!levels.buy(target) && !levels.price(target) && economy.ore(0)==balance,
                   "No building exceeds twenty or charges again");
-            if (tab==U::Village && i==6)
+            if (tab==U::Village && i==7)
                 check(home.battle.wall(0).health==86 && home.battle.wall(1).health==18,
                       "Upgrading one wall to level twenty does not affect its neighbour");
             if (tab==U::Village && i==0) {
@@ -143,13 +157,13 @@ void checkVillageUpgrades() {
                       "New sites keep their own ranks past the original cap");
         }
     }
-    for (int i=0;i<80;++i) levels.updateRivals(35);
+    for (int i=0;i<100;++i) levels.updateRivals(35);
     for (const auto& foe : home.battle.fighters())
         check(foe.level==(foe.isBuilding()?20:3),"Only enemy buildings follow advanced village upgrades");
     check(economy.deliveryYield(0)==63 && economy.deliveryYield(3)==63 &&
           economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
-    check(levels.level({U::Village,8})==20 && levels.health({U::Village,8})==std::pair{46,46} &&
-          levels.effect({U::Village,8})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
+    check(levels.level({U::Village,9})==20 && levels.health({U::Village,9})==std::pair{46,46} &&
+          levels.effect({U::Village,9})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
     const auto finalState=home.save();
     Village resumed;
     for (int row : {1,2,3}) {

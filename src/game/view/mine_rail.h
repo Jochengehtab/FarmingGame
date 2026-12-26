@@ -20,10 +20,9 @@ class MineRail {
         float depth;
     };
     static constexpr float gauge=6.f;
-    static constexpr int stop=40; // Half-pixel samples before the station.
-    static constexpr int tunnel=12; // Projected pixels inside the mine.
+    static constexpr int tunnel=12; // Projected pixels inside both doorways.
     MineRoute route;
-    int loadingStop() const { return route.nodes.empty() ? stop : 2*(tunnel+2); }
+    int stopSamples() const { return route.nodes.empty() ? 40 : 2*(tunnel+2); }
     std::vector<Sample> path;
     std::vector<SDL_FPoint> directions;
     int baked=-1, turnout=-1;
@@ -58,8 +57,8 @@ class MineRail {
     // both doors fixed. A straight or constant-grade section stays straight.
     static void easeBends(std::vector<Sample>& line,int straight) {
         const auto source=line;
-        for (int i=straight+1,last=static_cast<int>(line.size())-1;i<last;++i) {
-            const int radius=std::min({16,i-straight,last-i});
+        for (int i=straight+1,last=static_cast<int>(line.size())-1;i<last-straight;++i) {
+            const int radius=std::min({16,i-straight,last-straight-i});
             SDL_FPoint sum{};
             float depth=0;
             for (int j=i-radius;j<=i+radius;++j) {
@@ -139,13 +138,15 @@ public:
         std::vector<Sample> line;
         for (auto [x,y] : route.points) line.push_back({{x,y-terrain.getElevationAtWorld(x,y)},y});
         if (!route.nodes.empty()) {
-            // The mine has a level floor even on a hillside. Extend only the
-            // drawn spur so the surveyed length, delivery and build times stay fixed.
-            const auto entrance=route.points.front();
-            const float floor=entrance.y+MineRoute::mineInset;
-            const float base=floor-terrain.getElevationAtWorld(entrance.x,floor);
-            line.front()={{entrance.x,base-tunnel},floor-tunnel};
-            line[1].point.y=base+(line[1].depth-floor);
+            // Level the platforms without changing the surveyed delivery and build times.
+            const auto platform=[&](Sample& end,Sample& next) {
+                const float floor=end.depth+MineRoute::doorInset;
+                const float base=floor-terrain.getElevationAtWorld(end.point.x,floor);
+                end={{end.point.x,base-tunnel},floor-tunnel};
+                next.point.y=base+(next.depth-floor);
+            };
+            platform(line.front(),line[1]);
+            platform(line.back(),line[line.size()-2]);
         }
         line=spaced(line);
         // Both axles must be straight under the lintel, even on an immediate turn.
@@ -188,7 +189,7 @@ public:
     RailTraffic::Path trafficPath() const {
         RailTraffic::Path samples;
         const int last=static_cast<int>(path.size())-1;
-        if (last<=2*stop) return samples;
+        if (last<=2*stopSamples()) return samples;
         const int count=(last+3)/4;
         if (turnout>=0) {
             samples.turnout=static_cast<int>(std::round(float(turnout)*count/last));
@@ -292,9 +293,13 @@ public:
     };
 
     CartPose pose(VillageEconomy::Cart cart) const {
+        const int stop=stopSamples();
         if (path.size()<=2*stop) return {};
-        const int start=loadingStop();
-        const float i=start+std::clamp(cart.position,0.f,1.f)*(static_cast<int>(path.size())-1-start-stop);
+        // The last sample may cover less than half a pixel. Measure the final
+        // straight from the doorway so every train stops on the same sill.
+        const int last=static_cast<int>(path.size())-1;
+        const float tail=route.nodes.empty() ? 1.f : 2*std::abs(path[last].point.y-path[last-1].point.y);
+        const float i=stop+std::clamp(cart.position,0.f,1.f)*(last-1+tail-2*stop);
         const auto dir=tangent(i);
         // A 12-pixel wheelbase is foreshortened towards the camera, just
         // like the tub. Each axle has its own tangent on a bend.
@@ -309,7 +314,7 @@ public:
         constexpr int views=32;
         const int view=(views+static_cast<int>(std::round(angle*views/std::numbers::pi_v<float>)))%views;
         const int load=static_cast<int>(std::round(3*std::clamp(cart.load,0.f,1.f)));
-        const int phase=static_cast<int>((i-start)/4)%4;
+        const int phase=static_cast<int>((i-stop)/4)%4;
         const auto wheel=[&](SDL_FPoint direction) {
             const bool endOn=std::abs(direction.x)<0.6f;
             const bool backwards=endOn ? direction.y<0 : direction.x<0;

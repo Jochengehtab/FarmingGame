@@ -232,7 +232,7 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
     for (const auto& f:enemies) out<<f.health<<' '<<f.position.x<<' '<<f.position.y<<' '<<f.raiding<<'\n';
 }
 
-bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies) {
+bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies,bool legacy) {
     if (in.eof() || (in>>std::ws).eof()) return true; // saves predating raids
     std::string tag;
     int end;
@@ -263,9 +263,17 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
     for (auto& a:units)
         if (!(in>>a.health>>a.position.x>>a.position.y) || a.health<0 || a.health>a.maxHealth || !valid(a.position)) return false;
     for (auto& f:saved.enemies) {
+        if (legacy && f.kind==StrategyCampaign::Depot) continue;
         if (!(in>>f.health>>f.position.x>>f.position.y>>f.raiding) || f.health<0 ||
-            f.health>f.maxHealth() || !valid(f.position) ||
-            (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding))) return false;
+            f.health>f.maxHealth() || !valid(f.position)) return false;
+        if (legacy && f.kind==StrategyCampaign::Workshop) {
+            // The old barracks occupied what is now the rail depot.
+            if (std::none_of(saved.enemies.begin(),saved.enemies.end(),[&](const auto& other) {
+                return other.kind==StrategyCampaign::Depot && other.base==f.base && distance(f.position,other.home)<=.01f;
+            })) return false;
+            f.position=f.home;
+        }
+        if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
     }
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());

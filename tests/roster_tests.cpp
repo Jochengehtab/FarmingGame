@@ -133,7 +133,7 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
     compare("Village architecture",[&](int level,std::vector<Image>& poses) {
         UnitMotion art;
         art.level=level;
-        for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower}) {
+        for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower,Campaign::Depot}) {
             Campaign::Entity building;
             building.kind=kind;
             for (bool enemy : {false,true}) {
@@ -158,7 +158,7 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
         UnitMotion art;
         art.level=level;
         Campaign::Entity building;
-        for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower}) {
+        for (auto kind : {Campaign::Hall,Campaign::Workshop,Campaign::Mine,Campaign::Tower,Campaign::Depot}) {
             building.kind=kind;
             for (bool enemy : {false,true}) {
                 building.enemy=enemy;
@@ -341,9 +341,15 @@ static void checkReplacements() {
     }
     battle.strike(guard,100,terrain);
     supplies.update(30,bases,battle);
-    require(!battle.fighters()[guard].health && supplies.economy().ore(1)==18,
-            "A destroyed workshop stops reinforcement and deliveries");
+    require(!battle.fighters()[guard].health && supplies.economy().ore(1)==90,
+            "A destroyed workshop stops reinforcements while the depot keeps receiving ore");
     require(supplies.economy().ore(2)==120,"The other village keeps its own supply line");
+    for (std::size_t i=0;i<guard;++i) {
+        const auto& building=battle.fighters()[i];
+        if (building.base==1 && building.kind==Campaign::Depot) battle.strike(i,100,terrain);
+    }
+    supplies.update(30,bases,battle);
+    require(supplies.economy().ore(1)==90,"Destroying the depot stops deliveries without erasing stored ore");
 }
 
 static void preview(SDL_Renderer* renderer, const char* path) {
@@ -461,35 +467,38 @@ static void checkHealthBars(SDL_Renderer* renderer) {
 
 static void checkMineEntrance(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel terrain({},+[](int,int){return Biome::GRASS;});
-    StrategySprites::Atlas atlas(renderer,Campaign::Mine);
+    StrategySprites::Atlas atlas(renderer);
     constexpr int cx=400,cy=280;
     for (int tile:{64,141}) for (int turn:{-1,0,1}) {
         const int row=tile==64 ? 64 : 76;
         const auto mine=TileModel::tileToWorld(tile,row);
         const auto station=TileModel::tileToWorld(tile+5+3*turn,row+5-3*turn);
-        const float floor=mine.y-terrain.getElevationAtWorld(mine.x,mine.y);
         MineRail rail;
         require(rail.build(renderer,terrain,MineRoute::plan(terrain,{},mine,station)),"Plan a mine entrance");
-        const auto cart=rail.pose({0,1});
-        require(cart.depth>mine.y && std::abs(cart.point.y-floor-2)<.05f &&
-                std::abs(cart.point.x-mine.x)<.05f && cart.cell%32==16,
-                "The loaded cart faces forward in the doorway even just before a bend");
-        constexpr float zoom=4;
-        const Camera camera{zoom,cx-mine.x*zoom,cy-floor*zoom};
-        SDL_SetRenderDrawColor(renderer,0,0,0,255);
-        SDL_RenderClear(renderer);
-        rail.drawTrack(renderer,camera,1);
-        Campaign::Entity sprite{};
-        sprite.kind=Campaign::Mine;
-        sprite.enemy=tile!=64;
-        UnitMotion motion;
-        motion.level=turn==-1 ? 1 : turn==0 ? 10 : 20;
-        atlas.draw(renderer,sprite,{cx,cy},2*zoom,{255,255,255,255},motion);
-        SDL_RenderPresent(renderer);
-        for (int side:{-3,3}) for (int y=cy-4;y<cy+4;++y) for (int x=0;x<4;++x) {
-            Uint8 r,g,b,a;
-            require(SDL_ReadSurfacePixel(surface,cx+4*side+x,y,&r,&g,&b,&a) && r==170 && g==174 && b==175,
-                    "Both steel rails meet the drawn mine rails without a gap or sideways step");
+        for (auto kind : {Campaign::Mine,Campaign::Depot}) {
+            const auto foot=kind==Campaign::Mine ? mine : station;
+            const float floor=foot.y-terrain.getElevationAtWorld(foot.x,foot.y);
+            const auto cart=rail.pose({kind==Campaign::Mine ? 0.f : 1.f,1});
+            require(cart.depth>foot.y && std::abs(cart.point.y-floor-2)<.05f &&
+                    std::abs(cart.point.x-foot.x)<.05f && cart.cell%32==16,
+                    "The cart aligns in the doorway even just before a bend");
+            constexpr float zoom=4;
+            const Camera camera{zoom,cx-foot.x*zoom,cy-floor*zoom};
+            SDL_SetRenderDrawColor(renderer,0,0,0,255);
+            SDL_RenderClear(renderer);
+            rail.drawTrack(renderer,camera,1);
+            Campaign::Entity sprite{};
+            sprite.kind=kind;
+            sprite.enemy=tile!=64;
+            UnitMotion motion;
+            motion.level=turn==-1 ? 1 : turn==0 ? 10 : 20;
+            atlas.draw(renderer,sprite,{cx,cy},2*zoom,{255,255,255,255},motion);
+            SDL_RenderPresent(renderer);
+            for (int side:{-3,3}) for (int y=cy-4;y<cy+4;++y) for (int x=0;x<4;++x) {
+                Uint8 r,g,b,a;
+                require(SDL_ReadSurfacePixel(surface,cx+4*side+x,y,&r,&g,&b,&a) && r==170 && g==174 && b==175,
+                        "Both steel rails meet the drawn entrance rails without a gap or sideways step");
+            }
         }
     }
 }
@@ -597,7 +606,7 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
             require(rim>=10 && (frame==returning ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
             const int cartX=sumX/rim;
             if (frame==loaded) require(cartX<-80,"Load by the mine");
-            else if (frame==arrival) require(cartX>70,"Reach the local barracks");
+            else if (frame==arrival) require(cartX>70,"Reach the local depot");
             else require(std::abs(cartX)<25,"Cross in front of the tower in both directions");
         }
     }
@@ -826,7 +835,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
     const int w=surface->w,h=surface->h;
     const auto hud=VillagePanel::layout(w,h);
-    const UpgradeMenu team(w,h,7), village(w,h,5), trade(w,h,6);
+    const UpgradeMenu team(w,h,7), village(w,h,6), trade(w,h,6);
     const auto visit=[&](bool first) {
         TileScene scene(renderer,scenes,{});
         const auto press=[&](SDL_FRect box,bool touch=false){clickVillage(scene,surface,box,touch);};
@@ -852,7 +861,9 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             press(team.item(5),true);
             press(team.buy());
             press(team.tab(U::Village));
-            press(village.item(4));
+            press(village.item(Campaign::Depot));
+            press(village.buy());
+            press(village.item(5));
             press(village.buy(),true);
             press(village.tab(U::Trade));
             press(trade.item(1));
@@ -870,12 +881,12 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         visit(first);
         std::ifstream in(file);
         std::string line;
-        require(std::getline(in,line) && line=="VILLAGE3 0 1" && std::getline(in,line) &&
+        require(std::getline(in,line) && line=="VILLAGE5 0 1 -1" && std::getline(in,line) &&
                 std::getline(in,line) && line=="7 3 1 1 1 1 2 1" &&
-                std::getline(in,line) && line=="5 1 1 1 1 2" &&
+                std::getline(in,line) && line=="6 1 1 1 1 2 2" &&
                 std::getline(in,line) && line=="6 1 2 1 1 1 1" &&
-                std::getline(in,line) && std::getline(in,line) && line=="295",
-                "Old save, taps, added tower, route locks, max-level cap and ore survive reopening");
+                std::getline(in,line) && std::getline(in,line) && line=="265",
+                "Old save, taps, depot, added tower, route locks, max-level cap and ore survive reopening");
     }
     {
         TileScene scene(renderer,scenes,{});
@@ -959,8 +970,8 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         std::ifstream in(file);
         std::string line;
         require(std::getline(in,line) && std::getline(in,line) && std::getline(in,line) &&
-                std::getline(in,line) && line=="5 3 1 1 1 2" && std::getline(in,line) &&
-                std::getline(in,line) && std::getline(in,line) && line=="115",
+                std::getline(in,line) && line=="6 3 1 1 1 2 2" && std::getline(in,line) &&
+                std::getline(in,line) && std::getline(in,line) && line=="85",
                 "G and a direct hover upgrade each raise the hall one level and deduct their own price");
     }
     require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Remove isolated upgrade save");
