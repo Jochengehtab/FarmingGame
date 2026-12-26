@@ -69,19 +69,36 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(menu.handlesEscape() && draw()!=home,"Touch opens settings");
     key(menu,SDL_SCANCODE_RIGHT);
     require(sm.settings.quality==GameSettings::Economy,"Economy graphics preset");
+    click(menu,291,302);
+    key(menu,SDL_SCANCODE_SPACE);
+    require(sm.settings.camera[0]==SDL_SCANCODE_W,"The hero's jump key stays reserved");
+    key(menu,SDL_SCANCODE_K);
+    require(sm.settings.camera[0]==SDL_SCANCODE_K && sm.settings.shortcuts[GameSettings::Barracks]==SDL_SCANCODE_W,
+            "The camera and a village action exchange bindings");
+    click(menu,352,466);
+    require(sm.settings.shortcuts==GameSettings{}.shortcuts && sm.settings.camera==GameSettings{}.camera,
+            "Standard restores both rows of keys");
+    click(menu,352,112);
     click(menu,608,112);
     click(menu,312,210);
     click(menu,480,210);
     click(menu,648,210);
-    click(menu,291,314);
-    key(menu,SDL_SCANCODE_K);
-    require(sm.settings.camera[0]==SDL_SCANCODE_W,"Village keys cannot conflict with the camera");
+    click(menu,291,302);
     key(menu,SDL_SCANCODE_I);
+    constexpr std::array keys{SDL_SCANCODE_Y,SDL_SCANCODE_H,SDL_SCANCODE_T,SDL_SCANCODE_U,SDL_SCANCODE_1};
+    for (int i=0;i<GameSettings::ShortcutCount;++i) {
+        click(menu,280+100*i,380,i%2==0);
+        key(menu,keys[i]);
+    }
+    click(menu,380,380);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(sm.settings.shortcuts==keys,"Touch, clicks and cancelling a rebind preserve all five choices");
     click(menu,608,456);
     require(!menu.handlesEscape(),"Done returns home");
     GameSettings saved;
     require(saved.load(dir) && saved.fps==120 && saved.quality==GameSettings::Economy &&
-        saved.volume==std::array{90,70,90} && saved.camera[0]==SDL_SCANCODE_I,"Restore graphics, volume and custom keys");
+        saved.volume==std::array{90,70,90} && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==keys,
+        "Restore graphics, volume and custom keys");
     const auto economy=draw();
     menu.update(.8);
     require(economy==draw(),"Low graphics keeps a static backdrop");
@@ -98,6 +115,11 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(saved.bind(1,SDL_SCANCODE_I) && saved.camera[0]==SDL_SCANCODE_A,"Duplicate keys are swapped");
     std::ofstream(dir/"settings.txt")<<"SETTINGS1 1 60 70 50 30 4 4 7 8";
     require(!saved.load(dir) && saved.camera[1]==SDL_SCANCODE_I,"Corrupt key bindings leave settings untouched");
+    std::ofstream(dir/"settings.txt")<<"SETTINGS2 1 60 70 50 30 26 4 22 7 5 14 10 13 26";
+    require(!saved.load(dir) && saved.shortcuts==keys,"Reject a command that duplicates a saved camera key");
+    std::ofstream(dir/"settings.txt")<<"SETTINGS1 1 60 70 50 30 12 4 22 7";
+    require(saved.load(dir) && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==GameSettings{}.shortcuts,
+            "Older settings retain custom camera keys and inherit the default commands");
     require(sm.settings.save(dir),"Overwrite an old settings file");
     click(menu,480,230);
     const auto single=draw();
@@ -105,7 +127,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,480,270);
     menu.update(.02);
     draw();
-    key(menu,SDL_SCANCODE_K);
+    key(menu,keys[GameSettings::Barracks]);
     draw();
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -139,7 +161,7 @@ struct Orders final : Scene {
         if (event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.x>158 && event.button.x<162 &&
             event.button.y>88 && event.button.y<92) ++clicks;
         if (event.type==SDL_EVENT_KEY_DOWN) {
-            require(event.key.scancode==SDL_SCANCODE_G,"Only shared game actions reach the host");
+            require(event.key.scancode==SDL_SCANCODE_L,"The host receives its own key for the guest command");
             ++commands;
         }
     }
@@ -157,6 +179,8 @@ void checkLan() {
     require(server.host(0),"Bind a dynamic test port");
     auto peer=std::make_unique<LanSession>();
     GameSettings guestSettings;
+    require(guestSettings.bind(4+GameSettings::Village,SDL_SCANCODE_V) &&
+            game.settings.bind(4+GameSettings::Village,SDL_SCANCODE_L),"Host and guest have different village bindings");
     require(guestSettings.bind(0,SDL_SCANCODE_I),"Set a guest-only camera binding");
     require(!peer->join("127.0.0.1:65536") && !peer->join("not-an-address") &&
         !peer->join("127.0.0.1:0"),"Invalid endpoints are rejected");
@@ -200,6 +224,11 @@ void checkLan() {
     e.key.scancode=SDL_SCANCODE_F11;
     peer->control(e,480,360,guestSettings);
     e.key.scancode=SDL_SCANCODE_G;
+    peer->control(e,480,360,guestSettings);
+    e.key.scancode=SDL_SCANCODE_V;
+    e.key.mod=SDL_KMOD_CTRL;
+    peer->control(e,480,360,guestSettings);
+    e.key.mod=SDL_KMOD_NONE;
     peer->control(e,480,360,guestSettings);
     wait([&]{return received->clicks==1 && received->commands==1;},"Map a guest click and the village hotkey");
     e={};

@@ -9,11 +9,15 @@ struct Layout {
     float x,y,scale;
     Layout(int w,int h) : x(w*.5f),y(h*.5f),scale(std::max(.1f,std::min(w/330.f,h/270.f))) {}
     SDL_FRect box(float cx,float cy,float width,float height) const {
-        return {x+(cx-width/2)*scale,y+(cy-135-height/2)*scale,width*scale,height*scale};
+        // Keep the nine-slice button edges together at fractional display scales.
+        return {std::round(x+(cx-width/2)*scale),std::round(y+(cy-135-height/2)*scale),
+                std::round(width*scale),std::round(height*scale)};
     }
 };
 constexpr const char* qualityNames[]={"SPARSAM","BALANCIERT","HOCH"};
 constexpr const char* direction[]={"OBEN","LINKS","UNTEN","RECHTS"};
+constexpr const char* commands[]={"BAUEN","KASERNE","DORF","HANDEL","KARTE"};
+static_assert(std::size(commands)==GameSettings::ShortcutCount);
 }
 
 StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm)
@@ -112,10 +116,15 @@ std::vector<StartMenu::Item> StartMenu::items() const {
         add(Master,105,level(0),-84,78);
         add(Music,105,level(1),0,78);
         add(Effects,105,level(2),84,78);
+        const auto keyLabel=[&](int i, SDL_Scancode key) {
+            return binding==i ? "..." : GameSettings::keyName(key);
+        };
         for (int i=0;i<4;++i)
-            add(Action(Up+i),157,binding==i?"...":SDL_GetKeyName(SDL_GetKeyFromScancode(s.camera[i],SDL_KMOD_NONE,false)),(i-1.5f)*63,58);
-        add(Reset,228,"STANDARD",-64,118);
-        add(Back,228,"FERTIG",64,118);
+            add(Action(Up+i),151,keyLabel(i,s.camera[i]),(i-1.5f)*63,58,20);
+        for (int i=0;i<GameSettings::ShortcutCount;++i)
+            add(Action(Build+i),190,keyLabel(4+i,s.shortcuts[i]),(i-2.f)*50,46,20);
+        add(Reset,233,"STANDARD",-64,118);
+        add(Back,233,"FERTIG",64,118);
     }
     return entries;
 }
@@ -188,7 +197,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
     if (lan && lan->state()==LanSession::Playing) return lan->control(event,w,h,owner.settings);
     if (binding!=-1 && key) {
         if (owner.settings.bind(binding,code)) { status.clear(); binding=-1; }
-        else status="TASTE BELEGT ODER UNGUELTIG";
+        else status="NUR A BIS Z ODER 0 BIS 9   ESC BRICHT AB";
         return;
     }
     if (page==Direct) {
@@ -332,15 +341,17 @@ void StartMenu::render(double fps) {
             label("GESAMT",-84,87,1,ivory);
             label("MUSIK",0,87,1,ivory);
             label("EFFEKTE",84,87,1,ivory);
-            for (int i=0;i<4;++i) label(direction[i],(i-1.5f)*63,139,1,ivory);
+            for (int i=0;i<4;++i) label(direction[i],(i-1.5f)*63,134,1,ivory);
+            for (int i=0;i<GameSettings::ShortcutCount;++i)
+                label(commands[i],(i-2.f)*50,173,1,ivory,48);
             if (status.empty()) {
-                std::string hint="KAMERATASTE AUSWAEHLEN UND NEU BELEGEN";
-                if (binding!=-1) hint="TASTE DRUECKEN   ESC BRICHT AB";
+                std::string hint="TASTE WAEHLEN   BELEGTE TASTEN TAUSCHEN";
+                if (binding!=-1) hint="A-Z  0-9   BELEGTE TASTEN TAUSCHEN   ESC ABBRUCH";
                 else if (focus==0) hint="SPARSAM   RUHIGES WASSER UND WENIGER DETAILS";
                 else if (focus==1) hint="PFEILTASTEN WECHSELN DIE BILDRATE";
-                else if (focus>=2 && focus<=4) hint="TON WIRD SPAETER AKTIVIERT";
-                label(hint,0,184,1,gold,248);
-                label(focus<5?"LINKSKLICK +    RECHTSKLICK -":"B BAU   K KASERNE   G DORF   J HANDEL",0,199,1,ivory);
+                else if (focus>=2 && focus<=4) hint="LINKS +   RECHTS -   TON FOLGT SPAETER";
+                else if (focus>=5 && focus<=8) hint="KAMERATASTE AUSWAEHLEN UND NEU BELEGEN";
+                label(hint,0,211,1,gold,248);
             }
         } else if (page==Multiplayer) {
             label("MULTIPLAYER",0,24,2,gold);
@@ -373,5 +384,5 @@ void StartMenu::render(double fps) {
         if (main) paint({float(i*16),107,16,16},layout.box(-58,y,16,16));
         label(item.label,x+(main?7:0),y,main?1.5f:1.25f,focus==i?gold:ivory,item.bounds.w/layout.scale-(main?47:23));
     }
-    if (!status.empty()) label(status,0,page==Home?248:page==Settings?190:page==Multiplayer?206:183,1,gold,245);
+    if (!status.empty()) label(status,0,page==Home?248:page==Settings?211:page==Multiplayer?206:183,1,gold,245);
 }

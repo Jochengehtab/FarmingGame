@@ -14,7 +14,8 @@ public:
 private:
     enum Page { Home, Multiplayer, Settings, Direct, Lobby };
     enum Action { Solo, Multi, Story, Options, Demo1, Demo2, Demo3, Host, Join, Address, Connect,
-                  Accept, Back, Graphics, Rate, Master, Music, Effects, Up, Left, Down, Right, Reset };
+                  Accept, Back, Graphics, Rate, Master, Music, Effects, Up, Left, Down, Right,
+                  Build, Barracks, Village, Trade, Map, Reset };
     struct Item {
         Action action;
         SDL_FRect bounds;
