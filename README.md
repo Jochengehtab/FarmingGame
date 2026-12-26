@@ -10,7 +10,7 @@ On the world map, **TUTORIAL** starts a guided tour of a separate example villag
 
 **Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Both players need the same build. Guests see a scaled game stream and can hover, click, drag, zoom and use their own camera keys and village shortcuts. Use a trusted network. Esc disconnects the guest.
 
-Choose a map tile and **Heimat** to play. Click or tap **Dorfmen?** for barracks, construction, village upgrades and trade. The default key for the tactical map is **M**.
+Choose a map tile and **Heimat** to play. Open **Dorfmenue** for barracks, construction, upgrades and trade. Choose **Uebersicht** (default key **M**) for the tactical map or **Weltkarte** to return to the world map.
 
 - **K** opens the barracks for troop levels and replacement costs. **G** shows building health and upgrades. Hover over a building for **Info** or **Upgrade**.
 - **B** opens construction. A builder hut costs 50 ore before discounts and supplies two workers. Select a worker, then click a damaged building to repair it or a tree to fell it. Trees block new buildings and tracks. Three axe hits clear a tree and add one wood if storage has room. Hut upgrades speed up both jobs.

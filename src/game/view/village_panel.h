@@ -79,6 +79,8 @@ public:
         SDL_FRect build() const { return entry(1); }
         SDL_FRect levels() const { return entry(2); }
         SDL_FRect trade() const { return entry(3); }
+        SDL_FRect overview() const { return entry(4); }
+        SDL_FRect world() const { return entry(5); }
 
         BuildingActions actions(SDL_FRect building, int width, int height, float zoom) const {
             const float floor=menu().y+menu().h+3;
@@ -165,15 +167,17 @@ public:
         label({menu.x,menu.y,menu.w-21*s,menu.h},"DORFMENUE",paper);
         icon(menu,menuOpen?9:8,71);
         if (menuOpen) {
-            constexpr const char* names[]{"KASERNE","BAUEN","DORF","HANDEL"};
-            const bool marketReady=economy.trade().canUpgrade(economy.ore(0));
-            const SDL_Color borders[]{{92,209,161,255},amber,{119,198,231,255},marketReady?amber:muted};
-            for (int i=0;i<4;++i) {
-                const auto rect=ui.entry(i);
-                box(rect,SDL_PointInRectFloat(&pointer,&rect)?moss:navy,borders[i]);
-                icon(rect,i,6);
-                label({rect.x+30*s,rect.y,rect.w-32*s,rect.h},names[i],paper);
-            }
+            const auto entry=[&](SDL_FRect rect,int sprite,const char* name,SDL_Color border) {
+                box(rect,SDL_PointInRectFloat(&pointer,&rect)?moss:navy,border);
+                icon(rect,sprite,6);
+                label({rect.x+30*s,rect.y,rect.w-32*s,rect.h},name,paper);
+            };
+            entry(ui.workshop(),0,"KASERNE",{92,209,161,255});
+            entry(ui.build(),1,"BAUEN",amber);
+            entry(ui.levels(),2,"DORF",{119,198,231,255});
+            entry(ui.trade(),3,"HANDEL",economy.trade().canUpgrade(economy.ore(0))?amber:muted);
+            entry(ui.overview(),10,"UEBERSICHT",amber);
+            entry(ui.world(),11,"WELTKARTE",{92,209,161,255});
         }
         constexpr const char* tips[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
         for (int i=0;i<3;++i) {

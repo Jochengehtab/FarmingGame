@@ -48,6 +48,10 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     scenes.handleEvent(event);
 }
 
+static void click(SceneManager& scenes, SDL_FRect rect, bool touch) {
+    click(scenes,rect.x+rect.w/2,rect.y+rect.h/2,touch);
+}
+
 static void checkMapZoom() {
     for (const MapViewport view : {MapViewport{375,640},MapViewport{1104,855},MapViewport{1920,1080},MapViewport{3840,2160}}) {
         for (bool world : {false,true}) {
@@ -353,7 +357,9 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
         }
         click(scenes,590,440,outcome==2);
         require(!scenes.handlesEscape(),"Restart exits the story");
-        click(scenes,595,440);
+        const auto hud=VillagePanel::layout(640,480);
+        click(scenes,hud.menu(),outcome==2);
+        click(scenes,hud.world(),outcome==2);
         require(read(save).find("DEFENCE1 0 90 10 0 ")!=std::string::npos && read(other)=="unchanged",
                 "Only the defeated region starts fresh");
         int backups=0;
@@ -1068,8 +1074,22 @@ int main() {
             scenes.render(60);
             SDL_RenderPresent(renderer);
             require(villageMenuVisible(surface), "Heimat switches to the playable tile scene");
-            const auto target = VillagePanel::layout(640,480).village(1);
-            click(scenes, target.x+target.w/2, target.y+target.h/2, cycle==1);
+            const auto hud=VillagePanel::layout(640,480);
+            // The former bottom-right controls must no longer intercept world input.
+            for (float y:{buttonY-60,buttonY}) {
+                click(scenes,buttonX,y,cycle==1);
+                scenes.render(60);
+                SDL_RenderPresent(renderer);
+                require(villageMenuVisible(surface),"The old map and world hit areas stay in the village");
+            }
+            click(scenes,hud.menu(),cycle==1);
+            click(scenes,hud.overview(),cycle==1);
+            scenes.render(60);
+            SDL_RenderPresent(renderer);
+            require(scenes.handlesEscape() && !villageMenuVisible(surface),
+                    "The village menu opens the tactical map with mouse or touch");
+            click(scenes,buttonX,buttonY,cycle==1);
+            click(scenes,hud.village(1),cycle==1);
             scenes.render(60);
             SDL_Surface* frame = SDL_RenderReadPixels(renderer, nullptr);
             require(frame != nullptr, "Read the playable scene after selecting Heimat");
@@ -1090,12 +1110,13 @@ int main() {
                 }
             }
             SDL_DestroySurface(frame);
-            click(scenes, buttonX, buttonY, cycle == 1);
+            click(scenes,hud.menu(),cycle==1);
+            click(scenes,hud.world(),cycle==1);
             scenes.update(1.0 / 60.0);
             g_tilesRendered = 0;
             scenes.render(60);
-            require(g_tilesRendered == 0, "Welt safely returns to the world map");
-            require(worldFrames == cycle + 1, "Welt reuses the original world scene");
+            require(g_tilesRendered == 0, "Weltkarte safely returns to the world map");
+            require(worldFrames == cycle + 1, "Weltkarte reuses the original world scene");
         }
         require(marshalRendered, "The marshal appears at his own village via the camera shortcut");
         checkTutorial(scenes,renderer,surface);

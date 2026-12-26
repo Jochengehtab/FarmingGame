@@ -26,10 +26,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
 {
     region=selection;
     tileRenderer.setQuality(sm.settings.quality);
-    ui.addButton("WELT", [this] { returnToWorld(); });
-    if (region.active) ui.addButton("KARTE", [this] { showOverview(); });
     mapUI.addButton("HEIMAT", [this] { leaveOverview(); focusVillage(0); });
-    mapUI.addButton("WELT", [this] { returnToWorld(); });
     endingUI.addButton("NEU BEGINNEN", [this] { restartRegion(); });
     endingUI.addButton("WELT", [this] { returnToWorld(); });
     player = std::make_unique<Player>(renderer, &tileModel);
@@ -68,6 +65,8 @@ void TileScene::populateVillage() {
     if (!placed) {
         villageSave.clear();
         SDL_Log("No connected site for the three villages");
+        // Without a village there is no drop-down to return to the world.
+        ui.addButton("ZURUECK", [this] { returnToWorld(); });
         bases={};
     } else {
         heroSpawn=player->getFootPosition();
@@ -341,6 +340,8 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         else if (hit(layout.build())) toggleVillageMenu(GameSettings::Build,w,h);
         else if (hit(layout.levels())) toggleVillageMenu(GameSettings::Village,w,h);
         else if (hit(layout.trade())) toggleVillageMenu(GameSettings::Trade,w,h);
+        else if (hit(layout.overview())) showOverview();
+        else if (hit(layout.world())) returnToWorld();
         else panel.close();
         return true;
     }
