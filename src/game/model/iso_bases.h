@@ -186,7 +186,7 @@ struct IsoBases {
                         return std::abs(point.x-post.x)<72 && post.y-point.y>-90 && post.y-point.y<52;
                     })) continue;
                     if (std::any_of(reserved.begin(),reserved.end(),[&](const Placement& site) {
-                        return (base && gap(foot,site.foot)<170) || site.overlaps(StrategyCampaign::Workshop,foot);
+                        return (site.base!=base && gap(foot,site.foot)<170) || site.overlaps(StrategyCampaign::Workshop,foot);
                     })) continue;
                     if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
                     barracks[base]=foot;
