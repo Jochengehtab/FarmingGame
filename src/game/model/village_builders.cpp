@@ -37,6 +37,14 @@ bool VillageBuilder::plan(TileModel& terrain, SDL_FPoint goal) {
     // A village can span 2 x 640 units. Keep the search local and cache the
     // complete walk. Replan only after a foundation obstructs the next step.
     constexpr int radius=96, side=2*radius+1, center=radius*side+radius;
+    // A ground order can take a builder well outside the village. Follow
+    // the squad's land waypoints until the remaining walk fits the local grid.
+    if (std::abs(goal.x-position.x)>16*radius || std::abs(goal.y-position.y)>16*radius) {
+        const auto next=SkeletonEncounter::movementWaypoint(terrain,position,goal,false);
+        if (gap(next,position)<.01f) return false;
+        route={goal,next};
+        return true;
+    }
     const auto point=[&](int i) {
         return SDL_FPoint{position.x+16*(i%side-radius),position.y+16*(i/side-radius)};
     };
@@ -71,19 +79,25 @@ bool VillageBuilder::plan(TileModel& terrain, SDL_FPoint goal) {
     return false;
 }
 
+bool VillageBuilder::moveTo(SDL_FPoint goal,TileModel& terrain) {
+    if (!plan(terrain,goal)) return false;
+    target=-1;
+    start(Walking);
+    return true;
+}
+
 bool VillageBuilder::assign(int slot,const VillageUpgrades& village,TileModel& terrain) {
     const auto* site=village.defence(slot);
-    if (!site || site->health>=site->maxHealth() || !plan(terrain,stand(*site))) return false;
+    if (!site || site->health>=site->maxHealth() || !moveTo(stand(*site),terrain)) return false;
     target=slot;
-    start(Walking);
     return true;
 }
 
 VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& village,SkeletonEncounter& battle,
         TileModel& terrain,SDL_FPoint hero,std::span<const SkeletonEncounter::Defender> allies) {
     const auto* site=village.defence(target);
-    if (!route.empty() && !terrain.canOccupy(position)) {
-        // A breached wall may rebuild just as the worker walks through.
+    if (!terrain.canOccupy(position)) {
+        // A breached wall may rebuild under a walking or parked worker.
         // Leave the foundation on the nearest free side before replanning.
         for (float dy : {-8.f,8.f,-16.f,16.f,-24.f,24.f}) {
             const SDL_FPoint outside{position.x,position.y+dy};
@@ -105,7 +119,7 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
     }
     if (!route.empty()) {
         if (!SkeletonEncounter::clearPath(terrain,position,route.back()) &&
-            !plan(terrain,site?stand(*site):home)) {
+            !plan(terrain,site?stand(*site):route.front())) {
             target=-1;
             route.clear();
             start(Idle);
@@ -123,12 +137,13 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
         route.pop_back();
         if (!route.empty()) return Busy;
     }
-    left=red;
     if (!site) {
+        if (gap(position,home)<.01f) left=red;
         start(Idle);
         phase=std::fmod(phase+dt/1.76f,1.f);
         return Busy;
     }
+    left=red;
     start(Hammering);
     const int level=village.level({VillageUpgrades::Village,hutSlot});
     const float prior=phase;
@@ -142,21 +157,33 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
 }
 
 void VillageBuilder::write(std::ostream& out) const {
-    out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<'\n';
+    const auto goal=route.empty()?position:route.front();
+    out<<position.x<<' '<<position.y<<' '<<target<<' '<<phase<<' '<<goal.x<<' '<<goal.y<<'\n';
 }
 
-bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain,bool legacy) {
-    SDL_FPoint p;
+bool VillageBuilder::read(std::istream& in,const VillageUpgrades& village,TileModel& terrain,bool legacy,bool hasGoal) {
+    SDL_FPoint p,goal=home;
     int slot;
     float time;
-    if (!(in>>p.x>>p.y>>slot>>time) || !(time>=0 && time<=1) || !(gap(home,p)<2300)) return false;
+    const auto inWorld=[](SDL_FPoint point) {
+        const auto tile=TileModel::worldToTile(point.x,point.y);
+        return tile.x>=-.5f && tile.y>=-.5f && tile.x<TILE_SIZE-.5f && tile.y<TILE_SIZE-.5f;
+    };
+    if (!(in>>p.x>>p.y>>slot>>time) || !(time>=0 && time<=1) || !inWorld(p)) return false;
+    if (hasGoal && (!(in>>goal.x>>goal.y) || !inWorld(goal))) return false;
     if (legacy && slot>=StrategyCampaign::Depot && slot<village.count(VillageUpgrades::Village)) ++slot;
     if (slot!=-1 && !village.defence(slot)) return false;
     const auto* site=village.defence(slot);
     position=terrain.canOccupy(p) && !terrain.isWaterAt(p) ? p : home;
+    route.clear();
+    target=-1;
+    start(Idle);
     if (site && site->health<site->maxHealth()) {
         if (assign(slot,village,terrain) && gap(position,stand(*site))<.01f) start(Hammering);
-    } else if (gap(position,home)>.01f && plan(terrain,home)) start(Walking);
+    } else {
+        if (site) goal=home;
+        if (gap(position,goal)>.01f) moveTo(goal,terrain);
+    }
     phase=time==1 ? 0 : time;
     return true;
 }

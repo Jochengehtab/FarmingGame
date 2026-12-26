@@ -151,6 +151,30 @@ void checkBuilders(SDL_Renderer* renderer) {
         worker.update(.1f,levels,restored,land,hero.getFootPosition(),allies);
         check(land.canOccupy(worker.position),"Builders walk around the hall and stay outside restored foundations");
     };
+    auto manual=builder;
+    check(!manual.moveTo(hall,land) && manual.target==3,
+          "An invalid ground order leaves the current repair intact");
+    for (int i=0;i<120 && manual.motion!=VillageBuilder::Hammering;++i) tick(manual);
+    const SDL_FPoint rally{hall.x+128,hall.y+145},block{rally.x,hall.y+82};
+    check(manual.motion==VillageBuilder::Hammering && manual.moveTo(rally,land) && manual.target==-1,
+          "A ground order interrupts an active repair");
+    land.addStructureFootprint(block,25);
+    for (int i=0;i<90;++i) tick(manual);
+    land.removeStructureFootprint(block);
+    check(manual.motion==VillageBuilder::Idle && manual.position.x==rally.x && manual.position.y==rally.y &&
+          !restored.friendlyTower(0).health,"A new obstacle reroutes the builder to the order, not back to the hut");
+    std::ostringstream parked;
+    manual.write(parked);
+    std::istringstream atRest(parked.str()),old("128 1105 -1 0"),badGoal("128 1105 -1 0 999999 0");
+    VillageBuilder loadedWorker(5,hut,false);
+    check(!loadedWorker.read(badGoal,levels,land) && loadedWorker.read(atRest,levels,land),
+          "Saved ground orders must be inside the map");
+    tick(loadedWorker);
+    check(loadedWorker.motion==VillageBuilder::Idle && loadedWorker.position.x==rally.x &&
+          loadedWorker.position.y==rally.y && loadedWorker.assign(3,levels,land),
+          "A parked builder stays put across a reload and can take a fresh repair");
+    check(loadedWorker.read(old,levels,land,false,false) && loadedWorker.motion==VillageBuilder::Walking,
+          "Builders from older saves without an explicit order still return home");
     for (int i=0;i<18;++i) tick(builder);
     std::ostringstream enRoute;
     builder.write(enRoute);

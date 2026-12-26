@@ -11,11 +11,13 @@ public:
 
     VillageBuilder(int hutSlot, SDL_FPoint hut, bool redHelmet);
 
+    bool moveTo(SDL_FPoint goal, TileModel& terrain);
     bool assign(int slot, const VillageUpgrades& village, TileModel& terrain);
     Result update(float dt, const VillageUpgrades& village, SkeletonEncounter& battle,
                   TileModel& terrain, SDL_FPoint hero, std::span<const SkeletonEncounter::Defender> allies);
     void write(std::ostream& out) const;
-    bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain, bool legacy=false);
+    bool read(std::istream& in, const VillageUpgrades& village, TileModel& terrain,
+              bool legacy=false, bool hasGoal=true);
 
     SDL_FPoint home, position;
     bool red, left;
