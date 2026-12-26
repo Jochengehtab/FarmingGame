@@ -5,7 +5,6 @@
 #include <cmath>
 #include <limits>
 #include <optional>
-#include <span>
 #include <utility>
 #include <vector>
 #include "game/model/tile_model.h"
@@ -49,23 +48,21 @@ struct IsoBases {
     std::vector<Placement> buildings, allies;
     std::array<std::vector<SDL_FPoint>,2> enemyPosts;
 
-    // Prefer a broad valley, but keep the original search as a fallback on
-    // islands and for villages saved before the expanded layout.
-    std::optional<SDL_FPoint> findStart(TileModel& terrain, std::span<const Placement> reserved, bool spacious) {
+    // A narrow island may have room for the founding buildings only.
+    std::optional<SDL_FPoint> findStart(TileModel& terrain) {
         for (bool preferRoom : {true,false}) {
-            if (preferRoom && !spacious) continue;
             const int end=preferRoom ? 128 : TILE_SIZE-64;
             for (int tile=64;tile<end;tile+=16) {
                 for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
                     const auto foot=TileModel::tileToWorld(p.x,p.y);
-                    if (place(terrain,foot,reserved,preferRoom)) return foot;
+                    if (place(terrain,foot,preferRoom)) return foot;
                 }
             }
         }
         return {};
     }
 
-    bool place(TileModel& terrain, SDL_FPoint initial, std::span<const Placement> reserved={}, bool preferRoom=false) {
+    bool place(TileModel& terrain, SDL_FPoint initial, bool preferRoom=false) {
         if (!terrain.fitsSurface(initial,false) || !terrain.canOccupy(initial)) return false;
         const auto center = TileModel::worldToTile(initial.x, initial.y);
         const Point start{static_cast<int>(std::round(center.x)),static_cast<int>(std::round(center.y))};
@@ -195,18 +192,6 @@ struct IsoBases {
                     if (std::any_of(occupied.begin(),occupied.end(),[&](SDL_FPoint post) {
                         return std::abs(point.x-post.x)<72 && post.y-point.y>-90 && post.y-point.y<52;
                     })) continue;
-                    if (std::any_of(reserved.begin(),reserved.end(),[&](const Placement& site) {
-                        if (site.base!=base && gap(foot,site.foot)<170) return true;
-                        // Before depots existed a saved expansion could occupy the
-                        // barracks plot. Preserve the old relocation distance around
-                        // that obstruction, not around new neighbours of the barracks.
-                        if (site.overlaps(StrategyCampaign::Workshop,preferred)) {
-                            const bool wall=site.kind==StrategyCampaign::Wall;
-                            return std::abs(site.foot.x-foot.x)<(wall?60:80) &&
-                                   std::abs(site.foot.y-foot.y)<(wall?44:74);
-                        }
-                        return site.overlaps(StrategyCampaign::Workshop,foot);
-                    })) continue;
                     if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
                     barracks[base]=foot;
                     best=score;
@@ -239,7 +224,7 @@ struct IsoBases {
         std::sort(result.buildings.begin(),result.buildings.end(),[](const Placement& a,const Placement& b) {
             return a.foot.y < b.foot.y;
         });
-        // Preserve the saved order of all old combatants. Depots go last.
+        // Move each workshop to the flank and leave the depot on the rail terminal.
         for (int base=0;base<3;++base) {
             const auto workshop=std::find_if(result.buildings.begin(),result.buildings.end(),[&](const Placement& b) {
                 return b.base==base && b.kind==StrategyCampaign::Workshop;

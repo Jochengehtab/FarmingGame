@@ -32,17 +32,6 @@ public:
     const RailTraffic& traffic() const { return signals; }
     void appendRail(RailTraffic::Path path) { signals.append(std::move(path)); }
 
-    // Old villages timed each trip along a separate approach. Keep the
-    // fraction of the trip (or construction work) when rebuilding the route.
-    void realign(std::size_t line, float length) {
-        auto& r=routes.at(line);
-        const double phase=r.seconds/(r.seconds<0 ? r.laying : r.period);
-        const double productionPhase=r.production/r.period;
-        r.laying=std::max(1.0,length/96.0);
-        r.period=deliverySeconds*std::max(1.0,length/240.0);
-        r.seconds=phase*(phase<0 ? r.laying : r.period);
-        r.production=productionPhase*r.period;
-    }
     const VillageTrade& trade() const { return market; }
     void connectTrader(int i, double length) { market.connect(i,length); }
     bool storeWood() { return market.storeWood(); }
@@ -215,14 +204,13 @@ public:
 
     bool readRivals(std::istream& in) {
         std::string tag;
-        if (!(in>>tag) || (tag!="RIVALS1" && tag!="RIVALS2")) return false;
+        if (!(in>>tag) || tag!="RIVALS2") return false;
         auto saved=*this;
         for (int base : {1,2}) {
             if (!(in>>saved.stocks[base].amount) || saved.ore(base)<0) return false;
             for (auto& route:saved.routes) {
                 if (route.base!=base) continue;
-                if ((tag=="RIVALS1" && route.laying>0) ||
-                    !(in>>route.seconds>>route.production>>route.firstTrip) ||
+                if (!(in>>route.seconds>>route.production>>route.firstTrip) ||
                     !(route.seconds>=-route.laying && route.seconds<route.period) ||
                     !(route.production>=0 && route.production<route.period) ||
                     (route.seconds<0 && route.production!=0)) return false;
@@ -256,17 +244,12 @@ public:
             if (r.base!=0) continue;
             if (!(in>>r.seconds>>r.firstTrip) || !std::isfinite(r.seconds) ||
                 r.seconds < -r.laying || r.seconds>=r.period) return false;
-            // Older saves used the cart's phase for the next credit.
-            r.production=std::max(0.0,r.seconds);
         }
-        if (!in.eof()) in>>std::ws;
-        if (!in.eof()) {
-            std::string tag;
-            if (!(in>>tag) || tag!="PRODUCTION1") return false;
-            for (auto& r : saved.routes)
-                if (r.base==0 && (!(in>>r.production) || !std::isfinite(r.production) ||
-                    r.production<0 || r.production>=r.period || (r.seconds<0 && r.production!=0))) return false;
-        }
+        std::string tag;
+        if (!(in>>tag) || tag!="PRODUCTION1") return false;
+        for (auto& r : saved.routes)
+            if (r.base==0 && (!(in>>r.production) || !std::isfinite(r.production) ||
+                r.production<0 || r.production>=r.period || (r.seconds<0 && r.production!=0))) return false;
         *this=std::move(saved);
         return true;
     }

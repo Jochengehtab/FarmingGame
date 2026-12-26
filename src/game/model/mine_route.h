@@ -36,7 +36,7 @@ struct MineRoute {
     // All building feet are snapped to tile centers. Search a finer grid so
     // tracks can curve around the foundations between two isometric tiles.
     static MineRoute plan(TileModel& terrain, const IsoBases& village, SDL_FPoint mine, SDL_FPoint station,
-                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true, bool joinTracks = true) {
+                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true) {
         const float gap=std::hypot(station.x-mine.x,station.y-mine.y);
         if (!std::isfinite(gap) || gap<64 || gap>reach) return {};
         constexpr int step=8, margin=24;
@@ -78,7 +78,7 @@ struct MineRoute {
             return doorSpurs && !rail->nodes.empty() && rail->nodes.back().x==station.x &&
                    rail->nodes.back().y==station.y+16;
         };
-        const bool branch=joinTracks && std::any_of(existing.begin(),existing.end(),sameStation);
+        const bool branch=std::any_of(existing.begin(),existing.end(),sameStation);
         const auto distance=[](SDL_FPoint p,SDL_FPoint q) { return std::hypot(p.x-q.x,p.y-q.y); };
         const auto preferClear=[&](SDL_FPoint p) {
             const int cx=sx+static_cast<int>(std::round((p.x-mine.x)/step));

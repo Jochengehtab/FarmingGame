@@ -402,8 +402,8 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     require(fs::create_directory(folder),"Isolate regional saves");
     SceneManager scenes;
     scenes.villageDirectory=folder;
-    const Selection region{true,732,480,{8,18,44,255}};
-    const auto save=folder/("village-"+std::to_string(TileModel(region).terrainSeed())+".sav");
+    const Selection region{true,732,480,{8,18,44,255},storySeed};
+    const auto save=scenes.villagePath(region.regionId());
     const auto other=folder/"village-17.sav";
     const auto read=[](const fs::path& path) {
         std::ifstream in(path);
@@ -423,14 +423,14 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     require(scenes.villageNight()<0,"World map fades out village ambience");
     const auto ongoing=read(save);
     require(ongoing.find("DAY1 455\n")!=std::string::npos,"Persist the region clock after 95 seconds");
-    require(ongoing.find("DEFENCE1 1 ")!=std::string::npos,"Persist the first attack");
+    require(ongoing.find("DEFENCE2 1 ")!=std::string::npos,"Persist the first attack");
     {
         std::istringstream saved(ongoing);
         std::string header,version;
         std::uint64_t seed;
         int count;
         std::getline(saved,header);
-        require(std::istringstream(header)>>version>>seed>>count && version=="VILLAGE7" && count==4,
+        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count==4,
                 "Both rivals expand twice by the first attack");
         using C=StrategyCampaign;
         for (auto [base,kind]:{std::pair{1,C::Tower},{2,C::Mine},{1,C::Mine},{2,C::Tower}}) {
@@ -445,9 +445,9 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     require(read(save)==ongoing,"Reopening the region preserves the active raid");
     for (int outcome : {1,2,3}) {
         auto ended=ongoing;
-        const auto start=ended.find("DEFENCE1 ");
+        const auto start=ended.find("DEFENCE2 ");
         ended.replace(start,ended.find('\n',start)-start,
-            "DEFENCE1 1 88 0 "+std::to_string(outcome)+(outcome==1?" 4 0 ":" 0 20 ")+"0 2048");
+            "DEFENCE2 1 88 0 "+std::to_string(outcome)+(outcome==1?" 4 0 ":" 0 20 ")+"0 2048");
         // Each film carries the lighting of the save, from dawn to moonlight.
         const char* times[]{"192","0","523"};
         ended.replace(ended.find("DAY1 455"),8,std::string("DAY1 ")+times[outcome-1]);
@@ -496,14 +496,14 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
         const auto hud=VillagePanel::layout(640,480);
         click(scenes,hud.menu(),outcome==2);
         click(scenes,hud.world(),outcome==2);
-        require(read(save).find("DEFENCE1 0 90 10 0 ")!=std::string::npos && read(other)=="unchanged",
+        require(read(save).find("DEFENCE2 0 90 10 0 ")!=std::string::npos && read(other)=="unchanged",
                 "Only the defeated region starts fresh");
         int backups=0;
         bool archived=false;
         for (const auto& file:fs::directory_iterator(folder)) {
             if (file.path().extension()!=".bak") continue;
             ++backups;
-            archived|=read(file.path()).find("DEFENCE1 1 88 0 "+std::to_string(outcome)+" ")!=std::string::npos;
+            archived|=read(file.path()).find("DEFENCE2 1 88 0 "+std::to_string(outcome)+" ")!=std::string::npos;
         }
         require(archived && backups==outcome,"Every defeat keeps its own full backup");
     }
@@ -511,15 +511,20 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
     // saving and rendering drive the sequence from an off-screen camera.
     TileModel terrain(region);
     IsoBases bases;
-    require(bases.findStart(terrain,{},true).has_value(),"Locate the home hall");
-    const auto hall=bases.buildings.front().foot;
+    require(bases.findStart(terrain).has_value(),"Locate the home hall");
+    const auto home=std::find_if(bases.buildings.begin(),bases.buildings.end(),[](const auto& building) {
+        return !building.enemy && building.kind==StrategyCampaign::Hall;
+    });
+    require(home!=bases.buildings.end(),"Find the player's hall regardless of draw order");
+    const auto hall=home->foot;
     auto attack=ongoing;
-    auto line=attack.find("DEFENCE1 ");
+    auto line=attack.find("DEFENCE2 ");
     const auto replaceLine=[&](const std::string& value) {
         attack.replace(line,attack.find('\n',line)-line,value);
         line+=value.size()+1;
     };
-    replaceLine("DEFENCE1 1 88 1 0 0 25 0 2048");
+    replaceLine("DEFENCE2 1 88 1 0 0 25 0 2048");
+    line=attack.find('\n',line)+1; // Keep the tower health row.
     for (const auto& post:bases.allies)
         replaceLine("0 "+std::to_string(post.foot.x)+" "+std::to_string(post.foot.y));
     line=attack.find('\n',line)+1; // Leave the Marshal at home.

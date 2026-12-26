@@ -57,7 +57,6 @@ public:
 
     void disconnect(std::size_t line) { stocks.disconnect(line); }
     void appendRail(RailTraffic::Path path) { stocks.appendRail(std::move(path)); }
-    void realign(std::size_t line, float length) { stocks.realign(line,length); }
     void syncRails() { stocks.update(0,sites); }
 
     void connectTrader(int i, double length) { stocks.connectTrader(i,length); }
@@ -65,7 +64,6 @@ public:
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
     bool upgradeMarket() { return stocks.upgradeMarket(); }
     bool readRivals(std::istream& in) { return stocks.readRivals(in); }
-    bool readHome(std::istream& in, std::span<const float> lengths) { return stocks.readHome(in,lengths); }
 
     bool construct(C::Kind kind, float railLength, int base=0) {
         return stocks.construct(kind,railLength,base);

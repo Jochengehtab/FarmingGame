@@ -51,8 +51,6 @@ public:
     }
 
     bool read(std::istream& in) {
-        // Old villages end here or continue directly with WOODLAND1.
-        if (in.eof() || (in>>std::ws).eof() || in.peek()!='D') return !in.bad();
         std::string tag;
         double value;
         if (!(in>>tag>>value) || tag!="DAY1" || !(value>=0 && value<period)) return false;

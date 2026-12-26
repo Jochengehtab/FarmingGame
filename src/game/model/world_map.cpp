@@ -153,7 +153,7 @@ void WorldModel::projectVillage(const Selection& site) {
     TileModel terrain(site);
     IsoBases bases;
     std::array<SDL_FPoint,3> halls{};
-    if (bases.findStart(terrain,{},true)) {
+    if (bases.findStart(terrain)) {
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) halls[building.base]=building.foot;
         home=TileModel::worldToTile(halls[0].x,halls[0].y);

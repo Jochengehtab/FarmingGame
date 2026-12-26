@@ -20,8 +20,8 @@ StoryMemory::StoryMemory(SDL_Renderer* r)
     hero.faceWhileIdle(1);
 }
 
-void StoryMemory::begin(const Tale& tale,bool importing) {
-    trial.begin(tale,importing);
+void StoryMemory::begin(const Tale& tale) {
+    trial.begin(tale);
     if (tale.step==Tale::Clash || tale.step==Tale::Repeat || tale.step==Tale::Rattle)
         contact=hero.playAttack(false,{1,0},1.35f);
 }
@@ -226,13 +226,6 @@ struct Layout {
         return icon;
     }
 };
-
-StoryLine dialogue(const Tale& tale,bool importing) {
-    if (importing) return {"DER VIERTE SCHLAG",
-        "Im alten Spielstand liegt eine Erinnerung. Willst du sie in diesem Dorf fortsetzen? Dein Dorf bleibt erhalten.",
-        "FORTSETZEN","VON VORN"};
-    return tale.line();
-}
 } // namespace
 
 void TileScene::loadStoryArt() {
@@ -311,7 +304,7 @@ void TileScene::followStory(int w,int h) {
     if (!tale) tale.emplace();
     if (tale->exploring()) tale->station=goal.station;
     if (!memory) memory=std::make_unique<StoryMemory>(renderer);
-    memory->begin(*tale,legacyTale.has_value());
+    memory->begin(*tale);
     reading=true;
     storyDismissed=false;
     cameraPan={};
@@ -322,11 +315,7 @@ void TileScene::followStory(int w,int h) {
 }
 
 void TileScene::respond(int answer) {
-    if (legacyTale) {
-        if (!answer) tale=legacyTale;
-        legacyTale.reset();
-        reading=false;
-    } else if (tale->ended() && !answer) {
+    if (tale->ended() && !answer) {
         reading=false;
         sceneManager.chronicle=SceneManager::Hidden;
     } else {
@@ -335,7 +324,7 @@ void TileScene::respond(int answer) {
         // Inspect the machine at this building.
         tale->choose(answer);
         if (returning || before!=tale->destination()) reading=false;
-        if (reading) memory->begin(*tale,false);
+        if (reading) memory->begin(*tale);
     }
     storyDismissed=!reading && tale->step==Tale::Wake;
     skeleton.setTruces(tale->allies());
@@ -371,7 +360,7 @@ bool TileScene::storyEvent(const SDL_Event& event,int w,int h) {
     auto& trial=memory->trial;
     const auto task=trial.task;
     const bool brake=task==StoryTrial::Brake,wire=task==StoryTrial::Wire,tape=task==StoryTrial::Tape;
-    const auto line=dialogue(*tale,legacyTale.has_value());
+    const auto line=tale->line();
     const int count=wire?2*trial.columns:tape?4:line.second?2:1;
     const Layout layout(w,h);
     const auto close=[&] {
@@ -525,7 +514,7 @@ void TileScene::drawStory(int w,int h) {
         }
         return;
     }
-    const auto line=dialogue(*tale,legacyTale.has_value());
+    const auto line=tale->line();
     const SDL_FRect src{0,73,32,32};
     if (tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
         tale->step==Tale::Valley || tale->step==Tale::Gate || tale->step==Tale::Beacon)

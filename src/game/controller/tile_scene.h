@@ -85,7 +85,6 @@ private:
     void startTrade();
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
-    bool spaciousVillage=true;
     std::vector<std::size_t> rivalSites; // Global building indices skipped by the home upgrade menu.
     static constexpr int rivalLimit=2; // per village and building kind, including destroyed sites
     static constexpr int searchRadius=10;
@@ -98,13 +97,13 @@ private:
     std::array<RivalPlan,2> rivalPlans{{{32},{42}}};
     void updateRivalConstruction(float elapsed);
     bool expandVillage(int base, StrategyCampaign::Kind kind, RivalPlan& plan);
-    bool readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites);
-    bool restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites);
+    bool readLayout(std::istream& in, std::vector<IsoBases::Placement>& sites);
+    bool restoreVillage(std::istream& in, std::span<const IsoBases::Placement> sites);
     bool pendingCheckpoint=false;
     bool saveVillage();
     Selection region;
     // The chronicle belongs to this village, including while its hints are hidden.
-    std::optional<FourthBeat> tale, legacyTale;
+    std::optional<FourthBeat> tale;
     std::unique_ptr<StoryMemory> memory;
     decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, pulse{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
     bool reading=false, storySaveFailed=false, storyDismissed=false, storyPaused=false;

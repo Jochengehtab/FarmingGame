@@ -102,7 +102,7 @@ void checkRaids(SDL_Renderer* renderer) {
     Battle pair;
     pair.defend(home);
     std::ostringstream rush;
-    rush<<"DEFENCE1 1 50 2 0 0 25 "<<home.x-230<<' '<<home.y<<'\n';
+    rush<<"DEFENCE2 1 50 2 0 0 25 "<<home.x-230<<' '<<home.y<<"\n0\n";
     for (float dx:{-58.f,58.f}) {
         pair.addFighter({home.x+dx,home.y},C::Guard);
         rush<<"5 "<<home.x+dx<<' '<<home.y<<" 1\n";
@@ -120,7 +120,7 @@ void checkRaids(SDL_Renderer* renderer) {
         const SDL_FPoint foe{home.x+58,home.y};
         attack.addFighter(foe,C::Guard,base==2?TroopLook::Brummfels:TroopLook::Standard,base);
         std::ostringstream record;
-        record<<"DEFENCE1 1 50 1 0 0 25 "<<home.x-230<<' '<<home.y<<"\n5 "<<foe.x<<' '<<foe.y<<" 1\n";
+        record<<"DEFENCE2 1 50 1 0 0 25 "<<home.x-230<<' '<<home.y<<"\n0\n5 "<<foe.x<<' '<<foe.y<<" 1\n";
         std::istringstream snapshot(record.str());
         check(attack.readBattle(snapshot,hero,land,{}),"Load a fallen hero during a siege");
         for (int i=0;i<40 && !attack.lethalHallHitIn(.46f);++i) attack.update(.1,hero,land);
@@ -210,7 +210,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     raid.defend(hall);
     raid.addFriendlyTower(tower);
     std::ostringstream data;
-    data<<"DEFENCE1 1 50 9 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n";
+    data<<"DEFENCE2 1 50 9 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n1 8\n";
     for (int dy : {-6,6,0}) {
         const SDL_FPoint p{tower.x+46,tower.y+dy};
         raid.addFighter(p,C::Guard);
@@ -219,7 +219,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     }
     std::istringstream loaded(data.str());
     check(raid.readBattle(loaded,hero,land,{}) && raid.friendlyTower(0).health==8,
-          "Pre-tower saves load with fully operational defences");
+          "Load the saved health of the watchtower");
     auto restored=raid;
     raid.update(.05,hero,land);
     check(std::count_if(raid.fighters().begin(),raid.fighters().end(),[](const auto& f){
@@ -284,11 +284,9 @@ void checkBuilders(SDL_Renderer* renderer) {
     check(loadedWorker.motion==VillageBuilder::Idle && loadedWorker.position.x==rally.x &&
           loadedWorker.position.y==rally.y && loadedWorker.assign(3,levels,land),
           "A parked builder stays put across a reload and can take a fresh repair");
-    check(loadedWorker.read(old,levels,land,false,1) && loadedWorker.motion==VillageBuilder::Walking,
-          "Builders from older saves without an explicit order still return home");
     std::istringstream prior("128 1105 -1 0 128 1105");
-    check(loadedWorker.read(prior,levels,land,false,2) && loadedWorker.treeId==-1,
-          "A saved ground order from before forestry has no tree target");
+    check(!loadedWorker.read(old,levels,land) && !loadedWorker.read(prior,levels,land),
+          "Builder records require both a ground order and a tree target field");
     for (int i=0;i<18;++i) tick(builder);
     std::ostringstream enRoute;
     builder.write(enRoute);
@@ -318,7 +316,7 @@ void checkBuilders(SDL_Renderer* renderer) {
         land.addStructureFootprint(p,18);
     }
     std::ostringstream wallData;
-    wallData<<"DEFENCE1 1 50 10 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n7 0\n10 0\n10 0\n";
+    wallData<<"DEFENCE2 1 50 10 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n1 8\n7 0\n10 0\n10 0\n";
     for (const auto& foe : restored.fighters())
         wallData<<0<<' '<<foe.position.x<<' '<<foe.position.y<<" 0\n";
     std::istringstream missingStones(wallData.str());

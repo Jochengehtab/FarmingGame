@@ -137,27 +137,25 @@ void checkBaseLayout() {
     }
     {
         // A narrow strip fits all founding structures. A larger connected
-        // area lies beyond the channel, so only new villages move there.
+        // area lies beyond the channel and should take precedence.
         const auto shore=+[](int x,int y) {
             return std::abs(x+y-126)<=14 || x+y>=180 ? Biome::GRASS : Biome::SHALLOW_WATER;
         };
         TileModel land({},shore);
-        IsoBases old,fresh;
-        const auto original=old.findStart(land,{},false);
-        const auto start=fresh.findStart(land,{},true);
-        requireLayout(original && original->y==128*16 && start && start->y>=180*16,
-                      "Prefer broad land without relocating a legacy village");
+        IsoBases fresh;
+        const auto start=fresh.findStart(land);
+        requireLayout(start && start->y>=180*16,"Prefer broad land when there is a choice");
         requireLayout(land.isWaterAt(TileModel::tileToWorld(80,80)),"The channel remains navigable");
         TileModel strip({},+[](int x,int y) {
             return std::abs(x+y-126)<=14 ? Biome::GRASS : Biome::SHALLOW_WATER;
         });
         IsoBases fallback;
-        requireLayout(fallback.findStart(strip,{},true).has_value(),"A narrow island still gets a village");
+        requireLayout(fallback.findStart(strip).has_value(),"A narrow island still gets a village");
     }
     {
         TileModel land({});
         IsoBases bases;
-        requireLayout(bases.findStart(land,{},true).has_value(),"Found a village on the default terrain");
+        requireLayout(bases.findStart(land).has_value(),"Found a village on the default terrain");
         std::array<SDL_FPoint,3> halls{};
         for (const auto& b:bases.buildings) if (b.kind==StrategyCampaign::Hall) halls[b.base]=b.foot;
         land.levelVillages(halls);
@@ -185,23 +183,11 @@ void checkBaseLayout() {
             for (const auto& site : village.buildings) if (!site.enemy && site.kind==kind) return site.foot;
             return SDL_FPoint{};
         };
-        const auto occupied=home(original,StrategyCampaign::Workshop);
-        const std::array<IsoBases::Placement,1> nearby{{
-            {StrategyCampaign::Tower,{occupied.x+64,occupied.y-64},false}
-        }};
-        requireLayout(restored.place(land,start,nearby),"Reload a new tower just beside the barracks");
-        const auto unchanged=home(restored,StrategyCampaign::Workshop);
-        requireLayout(unchanged.x==occupied.x && unchanged.y==occupied.y,
-                      "Tighter spacing must not move the barracks on reload");
-        const std::array<IsoBases::Placement,1> saved{{{StrategyCampaign::Tower,occupied,false}}};
-        requireLayout(restored.place(land,start,saved),"Allow for existing construction on the new barracks plot");
-        for (auto kind : {StrategyCampaign::Hall,StrategyCampaign::Mine,StrategyCampaign::Depot}) {
+        requireLayout(restored.place(land,start),"Regenerate the founding sites");
+        for (auto kind : {StrategyCampaign::Hall,StrategyCampaign::Workshop,StrategyCampaign::Mine,StrategyCampaign::Depot}) {
             const auto before=home(original,kind),after=home(restored,kind);
-            requireLayout(before.x==after.x && before.y==after.y,"The original courtyard and railway stay in place");
+            requireLayout(before.x==after.x && before.y==after.y,"Founding sites stay fixed on reload");
         }
-        const auto moved=home(restored,StrategyCampaign::Workshop);
-        requireLayout(std::abs(moved.x-occupied.x)>=80 || std::abs(moved.y-occupied.y)>=74,
-                      "Move the barracks clear of a saved expansion");
     }
     for (const Selection selection : {Selection{},Selection{true,112,64,{62,140,60,255}},
                                       Selection{true,80,48,{230,230,230,255}}}) {

@@ -472,11 +472,11 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
 
     // At this bend the side projection used to stretch a single ledge across
     // as many as 42 world pixels. Measure the warm rock against the green bank.
-    TileModel bend(Selection{true,732,480,{8,18,44,255}});
+    TileModel bend(Selection{true,732,480,{8,18,44,255},storySeed});
     TileRenderer cliffs(renderer, bend);
-    const auto face = TerrainArt::groundVertex(bend,TILE_SIZE,{588,571});
+    const auto face = TerrainArt::groundVertex(bend,TILE_SIZE,{252,200});
     check(face.side > .9f && face.rock > .75f, "The fixture samples an exposed side wall");
-    auto corner = TileModel::tileToWorld(587.5f,570.5f);
+    auto corner = TileModel::tileToWorld(251.5f,199.5f);
     corner.y -= face.height;
     for (const int zoom : {1,2}) {
         render(cliffs, corner, static_cast<float>(zoom));
@@ -733,8 +733,10 @@ int main() {
     check(SDL_Init(SDL_INIT_VIDEO), "Initialize headless world-water renderer");
     checkSeeds();
     WorldModel world;
-    const auto legacy=world.selectionAt(100,300);
-    check(TileModel(legacy).terrainSeed()==legacy.regionId(),"Original story terrain is preserved");
+    const auto story=world.selectionAt(100,300);
+    auto recoloured=story;
+    recoloured.selectionColor={};
+    check(TileModel(story).terrainSeed()==TileModel(recoloured).terrainSeed(),"Story terrain follows the same seed rules as named worlds");
     using Kind = WorldModel::WaterKind;
     int sea = 0, rivers = 0, lakes = 0;
     constexpr int stride=MAP_WIDTH/PIXEL_SIZE;

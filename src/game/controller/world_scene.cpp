@@ -9,13 +9,14 @@
 #include <sstream>
 
 namespace {
-int readAlert(const std::filesystem::path& path) {
+std::optional<int> readAlert(const std::filesystem::path& path) {
     std::ifstream in(path);
     std::string version;
-    std::uint64_t id;
+    std::uint64_t seed;
     int count,alert;
-    if (in>>version>>id>>count && (version=="VILLAGE4" || version=="VILLAGE5" || version=="VILLAGE6" || version=="VILLAGE7") && in>>alert && alert>=0 && alert<=2) return alert;
-    return 0;
+    if (in>>version>>seed>>count>>alert && version==SceneManager::villageFormat &&
+        count>=0 && alert>=0 && alert<=2) return alert;
+    return {};
 }
 }
 
@@ -37,14 +38,15 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     const MapViewport view{w,h};
     camera.zoom=view.worldMinimum();
     view.limitWorld(camera);
-    if (last) {
-        // Only read the latest area's clock. Old worlds without DAY1 start at noon.
+    if (last && !sm.villageDirectory.empty()) {
         std::ifstream saved(regions[*last].path);
         std::string line;
-        while (std::getline(saved,line)) if (line.starts_with("DAY1 ")) {
-            std::istringstream record(line);
-            mapTime.read(record);
-            break;
+        if (saved>>line && line==SceneManager::villageFormat) {
+            while (std::getline(saved,line)) if (line.starts_with("DAY1 ")) {
+                std::istringstream record(line);
+                mapTime.read(record);
+                break;
+            }
         }
     }
     if (sm.singleMap()) marker.reset(FigureAnimations::load(r,"assets/map_focus.png"));
@@ -63,46 +65,41 @@ WorldScene::~WorldScene() = default;
 
 std::optional<Selection> WorldScene::findRegions() {
     const auto& sm=sceneManager;
-    // Only active saves are destinations. Archives and interrupted writes stay off the map.
-    auto latest=std::filesystem::file_time_type::min();
-    const auto scan=[&](const std::filesystem::path& directory) {
-        const bool chooseLatest=!last;
-        std::error_code ec;
-        for (std::filesystem::directory_iterator it(directory,ec),end; !ec && it!=end; it.increment(ec)) {
-            const auto file=it->path().filename().string();
-            if (!file.starts_with("village-") || !file.ends_with(".sav") || file.size()<=12) continue;
-            std::uint64_t id;
-            const auto stop=file.data()+file.size()-4;
-            const auto result=std::from_chars(file.data()+8,stop,id);
-            if (result.ec!=std::errc{} || result.ptr!=stop) continue;
-            // Use the original color as well as coordinates, including legacy village-0.
-            const Selection site{true,int(id>>16&65535),int(id&65535),
-                WorldModel::unpackColor(static_cast<std::uint32_t>(id>>32)),sm.worldSeed};
-            if (!inBounds(site.x,site.y) || sm.villagePath(id)!=it->path()) continue;
-            regions.push_back({site,it->path(),readAlert(it->path())});
-            std::error_code error;
-            const auto saved=it->last_write_time(error);
-            if (chooseLatest && !error && (!last || saved>latest ||
-                (saved==latest && id<regions[*last].site.regionId()))) {
-                last=regions.size()-1;
-                latest=saved;
-            }
-        }
-    };
-    if (!sm.villageDirectory.empty()) {
-        scan(sm.villageDirectory);
-        if (sm.chronicle!=SceneManager::Disabled) scan(sm.villageDirectory/"story");
-    }
-    if (!sm.singleMap()) return {};
-
-    // Use the last played village in old multi-region worlds, without moving
-    // or rewriting the other saves. New worlds have a fixed storage key.
-    if (!last) {
+    if (sm.singleMap()) {
+        // A named world always projects its own central village, even before the first save.
         const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},sm.worldSeed};
-        regions.push_back({site,sm.villagePath(site.regionId())});
-        last=regions.size()-1;
+        const auto path=sm.villagePath(site.regionId());
+        const auto alert=sm.villageDirectory.empty() ? std::nullopt : readAlert(path);
+        regions.push_back({site,path,alert.value_or(0)});
+        last=0;
+        return site;
     }
-    return regions[*last].site;
+    if (sm.villageDirectory.empty()) return {};
+
+    // Only the regional modes have multiple map pins.
+    auto latest=std::filesystem::file_time_type::min();
+    std::error_code ec;
+    for (std::filesystem::directory_iterator it(sm.villageDirectory,ec),end; !ec && it!=end; it.increment(ec)) {
+        const auto file=it->path().filename().string();
+        if (!file.starts_with("village-") || !file.ends_with(".sav") || file.size()<=12) continue;
+        std::uint64_t id;
+        const auto stop=file.data()+file.size()-4;
+        const auto result=std::from_chars(file.data()+8,stop,id);
+        if (result.ec!=std::errc{} || result.ptr!=stop) continue;
+        const Selection site{true,int(id>>16&65535),int(id&65535),
+            WorldModel::unpackColor(static_cast<std::uint32_t>(id>>32)),sm.worldSeed};
+        if (!inBounds(site.x,site.y) || sm.villagePath(id)!=it->path()) continue;
+        const auto alert=readAlert(it->path());
+        if (!alert) continue;
+        regions.push_back({site,it->path(),*alert});
+        std::error_code error;
+        const auto saved=it->last_write_time(error);
+        if (!error && (!last || saved>latest || (saved==latest && id<regions[*last].site.regionId()))) {
+            last=regions.size()-1;
+            latest=saved;
+        }
+    }
+    return {};
 }
 
 void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
@@ -170,10 +167,7 @@ void WorldScene::openRegion(Point point) {
 }
 
 void WorldScene::visit(std::size_t index,bool added) {
-    auto site=regions[index].site;
-    // Keep existing LAN and demo villages on their original generator.
-    if (sceneManager.menuEnabled && sceneManager.chronicle==SceneManager::Disabled)
-        site.worldSeed=storySeed;
+    const auto& site=regions[index].site;
     journey=std::make_unique<RegionLoad>(renderer,site,index,added);
     // A different existing region keeps its own saved time.
     if (added || last==index) journey->arrival=mapTime;
@@ -303,7 +297,7 @@ void WorldScene::renderMap(double fps) {
     if (capturing) return;
     if (returning && last && !sceneManager.villageDirectory.empty()) {
         auto& current=regions[*last];
-        current.alert=readAlert(current.path);
+        current.alert=readAlert(current.path).value_or(0);
         returning=false;
     }
     if (sceneManager.singleMap()) return renderSolo(w,h,fps);

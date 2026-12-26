@@ -38,25 +38,23 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
 }
 
 void TileScene::populateVillage() {
-    // Reserve existing construction before finding a new home for each barracks.
+    // The seed fixes the founding sites. Validate expansions against those sites on reload.
     std::ifstream saved;
-    std::string version;
     std::vector<IsoBases::Placement> sites;
     if (!sceneManager.villageDirectory.empty()) {
         villageSave=sceneManager.villagePath(region.regionId());
         std::error_code error;
         if (std::filesystem::exists(villageSave,error)) saved.open(villageSave);
-        if (error || saved.fail() || (saved.is_open() && !readLayout(saved,version,sites))) {
+        if (error || saved.fail() || (saved.is_open() && !readLayout(saved,sites))) {
             SDL_Log("Could not read village layout. Leaving the original save untouched.");
             villageSave.clear();
             saved.close();
             sites.clear();
         }
     }
-    // Existing layouts must keep their original foundations, railways and trees.
-    const auto start=bases.findStart(tileModel,sites,spaciousVillage);
+    const auto start=bases.findStart(tileModel);
     bool placed=start && player->setFootPosition(*start);
-    if (!placed) placed=bases.place(tileModel,player->getFootPosition(),sites);
+    if (!placed) placed=bases.place(tileModel,player->getFootPosition());
     if (!placed) {
         villageSave.clear();
         SDL_Log("No connected site for the three villages");
@@ -74,7 +72,7 @@ void TileScene::populateVillage() {
         deploy(2,VillageRoster::golem);
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
-        tileModel.levelVillages(houses,spaciousVillage);
+        tileModel.levelVillages(houses);
         std::array<SDL_FPoint,3> mines{};
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
@@ -103,18 +101,13 @@ void TileScene::populateVillage() {
         }
         if (region.active) skeleton.defend(houses[0]);
         initialBuildings=bases.buildings.size();
-        if (saved.is_open() && !restoreVillage(saved,version,sites)) {
+        if (saved.is_open() && !restoreVillage(saved,sites)) {
             SDL_Log("Could not load village data. Leaving the original save untouched.");
             villageSave.clear();
         }
         if (region.active && sceneManager.chronicle!=SceneManager::Disabled) {
             loadStoryArt();
             if (tale) skeleton.setTruces(tale->allies());
-            if (!tale && !villageSave.empty()) {
-                std::ifstream old(sceneManager.villageDirectory/"story"/"pulse.txt");
-                FourthBeat progress;
-                if (old && progress.read(old)) legacyTale=progress;
-            }
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
         supplies.update(0,bases,skeleton);
@@ -772,9 +765,9 @@ void TileScene::drawUnitMarkers() {
 
 bool TileScene::combatMusic() const {
     if (finished()) return false;
-    if (reading) return !legacyTale && ((tale->step>=FourthBeat::Order && tale->step<=FourthBeat::Clash) ||
+    if (reading) return (tale->step>=FourthBeat::Order && tale->step<=FourthBeat::Clash) ||
         tale->step==FourthBeat::Stomp || tale->step==FourthBeat::Rattle ||
-        (tale->step>=FourthBeat::Wheel && tale->step<=FourthBeat::Loop) || tale->step==FourthBeat::Latch);
+        (tale->step>=FourthBeat::Wheel && tale->step<=FourthBeat::Loop) || tale->step==FourthBeat::Latch;
     if (skeleton.playerInCombat()) return true;
     for (std::size_t i=0;i<allyOrders.size();++i) {
         const auto& order=allyOrders[i];

@@ -169,10 +169,10 @@ bool TileScene::saveVillage() {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<(region.active?"VILLAGE7 ":spaciousVillage?"VILLAGE6 ":"VILLAGE5 ")<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
+    out<<SceneManager::villageFormat<<' '<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
     out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
     if (region.active) {
-        out<<' '<<spaciousVillage<<std::setprecision(std::numeric_limits<float>::max_digits10);
+        out<<std::setprecision(std::numeric_limits<float>::max_digits10);
         for (const auto& plan:rivalPlans) out<<' '<<plan.delay<<' '<<plan.probe<<' '<<plan.alternate;
     }
     out<<'\n';
@@ -180,8 +180,7 @@ bool TileScene::saveVillage() {
         const auto& site=bases.buildings[i];
         const auto tile=TileModel::worldToTile(site.foot.x,site.foot.y);
         out<<site.kind<<' '<<std::lround(tile.x)<<' '<<std::lround(tile.y);
-        if (region.active) out<<' '<<site.base;
-        out<<'\n';
+        out<<' '<<site.base<<'\n';
     }
     upgrades.write(out);
     supplies.economy().writeHome(out);
@@ -193,7 +192,7 @@ bool TileScene::saveVillage() {
         for (const auto& worker : builders) worker.write(out);
     }
     dayCycle.write(out);
-    if (tale && !legacyTale) tale->write(out);
+    if (tale) tale->write(out);
     tileModel.writeTrees(out);
     out.close();
     std::error_code error;
@@ -202,21 +201,16 @@ bool TileScene::saveVillage() {
     return out && !error;
 }
 
-bool TileScene::readLayout(std::istream& in, std::string& version, std::vector<IsoBases::Placement>& sites) {
+bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& sites) {
+    std::string version;
     std::uint64_t seed;
     std::size_t count;
-    if (!(in>>version>>seed>>count) || seed!=tileModel.terrainSeed()) return false;
-    const bool shared=version=="VILLAGE7";
-    const bool legacy=version=="VILLAGE1" || version=="VILLAGE2" || version=="VILLAGE3" || version=="VILLAGE4";
-    if ((!legacy && !shared && version!="VILLAGE5" && version!="VILLAGE6") ||
-        count>512+(shared?4*rivalLimit:0)) return false;
     int alert;
-    const bool regional=version=="VILLAGE4" || (!legacy && region.active);
-    if ((regional || !legacy) && (!(in>>alert) || (regional ? alert<0 || alert>2 : alert!=-1))) return false;
-    bool spacious=version=="VILLAGE6";
+    if (!(in>>version>>seed>>count>>alert) || version!=SceneManager::villageFormat ||
+        seed!=tileModel.terrainSeed() || count>512+4*rivalLimit ||
+        (region.active ? alert<0 || alert>2 : alert!=-1)) return false;
     auto plans=rivalPlans;
-    if (shared) {
-        if (!regional || !(in>>spacious)) return false;
+    if (region.active) {
         constexpr int width=2*searchRadius+1;
         for (auto& plan:plans)
             if (!(in>>plan.delay>>plan.probe>>plan.alternate) ||
@@ -228,82 +222,62 @@ bool TileScene::readLayout(std::istream& in, std::string& version, std::vector<I
         int kind,x,y;
         if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
             x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
-        int base=0;
-        if (shared && (!(in>>base) || base<0 || base>2)) return false;
+        int base;
+        if (!(in>>base) || base<0 || base>(region.active ? 2 : 0)) return false;
         if (base) {
             if ((kind!=C::Tower && kind!=C::Mine) || ++projects[base][kind==C::Mine]>rivalLimit) return false;
         } else if (++home>512) return false;
         sites.push_back({static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),base!=0,base});
     }
-    spaciousVillage=spacious;
     rivalPlans=plans;
     return true;
 }
 
-bool TileScene::restoreVillage(std::istream& in, const std::string& version, std::span<const IsoBases::Placement> sites) {
-    const bool legacy=version!="VILLAGE5" && version!="VILLAGE6" && version!="VILLAGE7";
-    const bool regional=version=="VILLAGE4" || (!legacy && region.active);
-    const bool legacyTracks=version=="VILLAGE1" || version=="VILLAGE2";
+bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Placement> sites) {
     // Validate the entire expansion before registering collisions, towers or income.
     auto village=bases;
     std::vector<const MineRoute*> tracks;
     for (const auto& track : rails) tracks.push_back(&track.alignment());
     std::vector<MineRail> extra;
     extra.reserve(sites.size());
-    std::vector<MineRoute> original;
-    original.reserve(sites.size());
-    auto oldTracks=tracks;
     std::vector<float> lengths;
     for (const auto& site : sites) {
         const auto kind=site.kind;
         Proposal plan{};
         plan.site=site;
         if (!planSite(plan,village,tracks).empty()) return false;
-        if (kind==C::Mine && legacyTracks) {
-            auto& old=original.emplace_back(MineRoute::plan(tileModel,village,plan.site.foot,depots[0],oldTracks,true,false));
-            oldTracks.push_back(&old);
-            lengths.push_back(old.length);
-        }
         village.buildings.push_back(plan.site);
         if (kind==C::Mine) {
-            if (!legacyTracks) lengths.push_back(plan.route.length);
+            lengths.push_back(plan.route.length);
             auto& line=extra.emplace_back();
             if (!line.build(renderer,tileModel,std::move(plan.route))) return false;
             tracks.push_back(&line.alignment());
         }
     }
     const auto added=std::span(village.buildings).subspan(initialBuildings);
-    if (version=="VILLAGE1") {
-        if (!supplies.readHome(in,lengths)) return false;
-        for (const auto& site : added) upgrades.addSite(site);
-    } else if (!upgrades.read(in,lengths,added,legacy)) return false;
-    if (regional && (!region.active || !supplies.readRivals(in) || !(in>>std::ws).good())) return false;
+    if (!upgrades.read(in,lengths,added)) return false;
+    if (region.active && !supplies.readRivals(in)) return false;
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
-        if (legacyTracks) supplies.realign(rails.size(),line.alignment().length);
         line.clearGround(tileRenderer,tileModel);
         rails.push_back(std::move(line));
     }
-    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders,legacy)) return false;
+    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
     if (!builders.empty()) {
         std::string tag;
         std::size_t workers;
-        if (!(in>>tag>>workers) || workers!=builders.size()) return false;
-        const int format=tag=="BUILDERS3" ? 3 : tag=="BUILDERS2" ? 2 : tag=="BUILDERS1" ? 1 : 0;
-        if (!format) return false;
+        if (!(in>>tag>>workers) || tag!="BUILDERS3" || workers!=builders.size()) return false;
         for (auto& worker : builders)
-            if (!worker.read(in,upgrades,tileModel,legacy,format)) return false;
+            if (!worker.read(in,upgrades,tileModel)) return false;
     }
     if (!dayCycle.read(in)) return false;
-    // The optional chapter precedes WOODLAND1. Older villages can still end
-    // directly after the day cycle or the last worker.
-    if (!in.eof() && !(in>>std::ws).eof() && in.peek()=='P') {
+    if ((in>>std::ws).peek()=='P') {
         FourthBeat progress;
         if (!progress.read(in)) return false;
         tale=progress;
     }
-    return tileModel.readTrees(in);
+    return tileModel.readTrees(in) && (in>>std::ws).eof() && !in.bad();
 }
 
 std::string TileScene::buildNotice() {

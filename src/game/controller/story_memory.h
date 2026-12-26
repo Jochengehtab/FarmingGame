@@ -15,7 +15,7 @@ class StoryMemory {
 public:
     StoryTrial trial;
     explicit StoryMemory(SDL_Renderer* renderer);
-    void begin(const FourthBeat& tale,bool importing);
+    void begin(const FourthBeat& tale);
     bool update(double dt,const FourthBeat& tale);
     void draw(SDL_FRect box,const FourthBeat& tale);
 };

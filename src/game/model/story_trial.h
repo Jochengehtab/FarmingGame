@@ -16,10 +16,9 @@ struct StoryTrial {
     static constexpr std::array notes{0,3,1,2};
     static constexpr float playback=3.6f;
 
-    void begin(const T& tale,bool importing) {
+    void begin(const T& tale) {
         *this={};
-        if (importing) task=Choice;
-        else if (tale.step==T::Wake || tale.step==T::Order || tale.step==T::Echo ||
+        if (tale.step==T::Wake || tale.step==T::Order || tale.step==T::Echo ||
                  tale.step==T::Stomp || tale.step==T::Rattle) task=Knock;
         else if (tale.step==T::Latch || (tale.exploring() && (tale.station==0 || tale.station==2))) {
             task=Wire;

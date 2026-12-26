@@ -121,7 +121,7 @@ public:
     Ending ending() const { return outcome; }
     float downTime() const { return knockedOut; }
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
-    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies,bool legacy=false);
+    bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
     void revive(std::size_t fighterIndex);
     void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
     void setFighterLevel(std::size_t index, int next);

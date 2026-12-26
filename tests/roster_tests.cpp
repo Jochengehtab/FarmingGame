@@ -491,7 +491,7 @@ static void checkDayCycle(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
     std::istringstream old(" WOODLAND1 0");
     DayCycle legacy;
-    require(legacy.read(old) && legacy.hour()==12 && old.peek()=='W',"Leave legacy forest data intact");
+    require(!legacy.read(old) && legacy.hour()==12,"A missing day record is invalid");
 }
 
 static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1056,19 +1056,28 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(!scene.handlesEscape(),"Touch selects a hidden unit before its covering building");
 }
 
+// Start with an actual current-format village, then fund construction and upgrades.
+static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes) {
+    const auto path=scenes.villagePath(0);
+    std::filesystem::remove(path);
+    { TileScene fresh(renderer,scenes,{}); }
+    std::ifstream input(path);
+    std::vector<std::string> lines;
+    for (std::string line;std::getline(input,line);) lines.push_back(line);
+    input.close();
+    require(lines.size()>5 && lines[0].starts_with(SceneManager::villageFormat),"Create a current village fixture");
+    lines[5]="600"; // Header and four upgrade rows precede the stock.
+    std::ofstream out(path);
+    for (const auto& line:lines) out<<line<<'\n';
+}
+
 static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const auto folder=std::filesystem::temp_directory_path()/("builder-test-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(folder),"Isolate builder movement tests from player saves");
     scenes.villageDirectory=folder;
     const auto file=folder/"village-0.sav";
-    const auto seed=[&]() {
-        std::ofstream out(file);
-        out<<"VILLAGE1 0 0\n600\n";
-        VillageTrade{}.write(out);
-        out<<"0 1\n";
-    };
-    seed();
+    fundVillage(renderer,scenes);
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto click=[&](SDL_FRect box, bool touch=false){clickVillage(*scene,surface,box,touch);};
@@ -1150,7 +1159,7 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     scene.reset();
 
     // The poplar south-east of the hut blocks a watchtower until the workers clear it.
-    seed();
+    fundVillage(renderer,scenes);
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     build(3,{820,584,0,0});
     markers(1);
@@ -1264,7 +1273,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     {
         std::ifstream saved(folder/"village-0.sav");
         std::string version;
-        require(saved>>version && version=="VILLAGE6","Remember the expanded terrain on reload");
+        require(saved>>version && version==SceneManager::villageFormat,"Remember the expanded terrain on reload");
     }
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto restored=view(0);
@@ -1304,12 +1313,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     scenes.villageDirectory=std::filesystem::temp_directory_path()/("levels-test-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate upgrade tests from player saves");
     const auto file=scenes.villageDirectory/"village-0.sav";
-    {
-        std::ofstream out(file);
-        out<<"VILLAGE1 0 0\n600\n";
-        VillageTrade{}.write(out);
-        out<<"0 1\n";
-    }
+    fundVillage(renderer,scenes);
     const int w=surface->w,h=surface->h;
     const auto hud=VillagePanel::layout(w,h);
     const UpgradeMenu team(w,h,7), village(w,h,6), trade(w,h,6);
@@ -1358,12 +1362,12 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         visit(first);
         std::ifstream in(file);
         std::string line;
-        require(std::getline(in,line) && line=="VILLAGE5 0 1 -1" && std::getline(in,line) &&
+        require(std::getline(in,line) && line==std::string(SceneManager::villageFormat)+" 0 1 -1" && std::getline(in,line) &&
                 std::getline(in,line) && line=="7 3 1 1 1 1 2 1" &&
                 std::getline(in,line) && line=="6 1 1 1 1 2 2" &&
                 std::getline(in,line) && line=="6 1 2 1 1 1 1" &&
                 std::getline(in,line) && std::getline(in,line) && line=="265",
-                "Old save, taps, depot, added tower, route locks, max-level cap and ore survive reopening");
+                "Taps, depot, added tower, route locks, max-level cap and ore survive reopening");
     }
     {
         TileScene scene(renderer,scenes,{});
