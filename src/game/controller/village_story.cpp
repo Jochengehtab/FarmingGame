@@ -217,7 +217,7 @@ void TileScene::followStory(int w,int h) {
         camera.zoom=std::clamp(camera.zoom,1.f,2.f);
         camera.offsetX=w*.5f-look.x*camera.zoom;
         camera.offsetY=h*.5f-look.y*camera.zoom;
-        MapViewport{w,h}.limitVillage(camera);
+        MapViewport{w,h}.limitVillage(camera,tileModel);
         return;
     }
     if (!tale) tale.emplace();
