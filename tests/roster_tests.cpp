@@ -541,6 +541,105 @@ static void checkFigureShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
             "Builders and merchants retain ground contact through twilight");
 }
 
+static void checkMovingShadows(SDL_Renderer* renderer,SDL_Surface* surface) {
+    VillageLight light(renderer);
+    StrategySprites::Atlas atlas(renderer);
+    constexpr SDL_FPoint foot{168,100};
+    constexpr float zoom=2;
+    const auto sample=[&](auto paint) {
+        SDL_SetRenderDrawColor(renderer,180,200,220,255);
+        const SDL_FRect ground{0,0,420,210};
+        SDL_RenderFillRect(renderer,&ground);
+        paint();
+        SDL_FlushRenderer(renderer);
+        Image mask;
+        mask.reserve(420*210);
+        for (int y=0;y<210;++y) {
+            const auto* row=static_cast<const Uint8*>(surface->pixels)+y*surface->pitch;
+            for (int x=0;x<420;++x) {
+                const auto* p=row+x*4;
+                require(p[0]<=180 && p[1]<=200 && p[2]<=220,"The shadow pass never paints a coloured sprite or projectile");
+                mask.push_back(200-p[1]);
+            }
+        }
+        return mask;
+    };
+    const auto blank=sample([]{});
+    const auto unit=[&](Campaign::Kind kind,bool enemy,TroopLook look,int level) {
+        Campaign::Entity e;
+        e.kind=kind;
+        e.enemy=enemy;
+        UnitMotion m;
+        m.look=look;
+        m.level=level;
+        m.idleSeconds=0;
+        const auto shade=[&] {
+            return sample([&]{atlas.drawShadow(renderer,light,e,foot,zoom,m);});
+        };
+        const auto idle=shade();
+        require(idle!=blank && idle==shade(),"A stationary figure casts a stable silhouette");
+        m.clip=UnitClip::Walk;
+        const auto stride=shade();
+        m.phase=.34f;
+        atlas.update(.16f);
+        require(stride!=shade(),"Every walking or flying unit moves its shadow");
+        m.heading.x=-1;
+        m.clip=UnitClip::Attack;
+        m.attackTarget=SDL_FPoint{60,64};
+        const int variants=look==TroopLook::Brummfels || kind==Campaign::Scout ? 1 :
+                           kind==Campaign::DarkMarshal ? 5 : 3;
+        for (int i=0;i<variants;++i) {
+            m.attackVariant=i;
+            m.phase=.1f;
+            const auto windup=shade();
+            m.phase=.52f;
+            const auto hit=shade();
+            m.phase=.84f;
+            require(hit!=blank && (windup!=hit || hit!=shade()),"Each attack changes its projected pose");
+        }
+        m.clip=UnitClip::Swim;
+        require(shade()==blank,"Swimmers leave the ground shadow behind");
+    };
+    for (int rank=1;rank<=3;++rank) {
+        for (auto u:VillageRoster::home) unit(u.kind,false,u.look,rank);
+        for (auto u:VillageRoster::marshal) unit(u.kind,true,u.look,rank);
+        for (auto u:VillageRoster::golem) unit(u.kind,true,u.look,rank);
+        CharacterAnimation hero(renderer);
+        const auto shade=[&] {
+            return sample([&]{
+                SpriteSequence::Cell cell;
+                hero.render(renderer,foot.x-32*zoom,foot.y-58*zoom,2*zoom,0,0,rank,false,&cell);
+                light.cast(foot,zoom,VillageLight::Flower,cell,hero.getJumpHeight());
+            });
+        };
+        const auto rest=shade();
+        hero.update(.15,1,0,8);
+        require(rest!=blank && rest!=shade(),"The flower hero's stance changes with his step");
+        for (int i=0;i<5;++i) {
+            hero.playAttack(false,{1,0});
+            const auto start=shade();
+            hero.update(hero.attackDuration()*.5,0,0,0);
+            require(start!=shade(),"The hero's shadow follows all five strikes");
+        }
+    }
+    unit(Campaign::Scout,false,TroopLook::Standard,1);
+    for (bool builder:{true,false}) {
+        auto* sheet=FigureAnimations::load(renderer,builder?"assets/village_axes.png":"assets/village_trade_1.png");
+        require(sheet,"Load the builder or trader");
+        const auto shade=[&](int frame) {
+            return sample([&]{
+                SpriteSequence::Cell cell;
+                const int side=builder ? 48 : 50;
+                FigureAnimations::drawCell(renderer,sheet,frame,builder?8:12,side,side,
+                    builder?SDL_FPoint{24,42}:SDL_FPoint{25,47},foot,zoom,SDL_FLIP_HORIZONTAL,white,0,&cell);
+                light.cast(foot,zoom,builder?VillageLight::Builder:VillageLight::Trader,cell);
+            });
+        };
+        require(shade(0)!=shade(3),"The axe and the trader's stride change the shadow");
+        SDL_DestroyTexture(sheet);
+    }
+}
+
 static void checkBeeShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
     VillageLight light(renderer);
     StrategySprites::Atlas atlas(renderer,Campaign::Bee);
@@ -1583,6 +1682,7 @@ int main(int argc, char** argv) {
     checkDayCycle(renderer,surface);
     checkFigureShadows(renderer,surface);
     checkBeeShadows(renderer,surface);
+    checkMovingShadows(renderer,surface);
     checkBuildingShadows(renderer,surface);
     checkHealthBars(renderer);
     checkMineEntrance(renderer,surface);
