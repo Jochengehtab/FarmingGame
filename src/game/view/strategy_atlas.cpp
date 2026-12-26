@@ -253,6 +253,14 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
         if (onlyKind<0) posts.load(renderer,buildingFiles[2],columnWidths[2]);
         if (onlyKind<0 || onlyKind==StrategyCampaign::Depot) depot.load(renderer,buildingFiles[3],columnWidths[3]);
     }
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Hall || onlyKind==StrategyCampaign::Tower ||
+        onlyKind==StrategyCampaign::BuilderHut) {
+        auto* frame=buildings.at(0) ? buildings.at(0) : builderHut.at(0);
+        std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet{
+            IMG_Load(getAssetPath("assets/village_wind.png").c_str()),SDL_DestroySurface};
+        if (frame && sheet && sheet->w==816 && sheet->h==1914)
+            flags.reset(SDL_ConvertSurface(sheet.get(),frame->format));
+    }
     if (builderHut.at(0)) hutSmoke.reset(FigureAnimations::load(renderer,"assets/village_hut_smoke.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
@@ -382,10 +390,48 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
     return {foot.x - size / 2.0f, foot.y - size, size, size};
 }
 
+// Patch only the rows containing cloth. Both the projected shadow and the
+// building use the same frame and native texel boundaries at every zoom.
+SDL_Texture* Atlas::windFrame(StrategyCampaign::Kind kind,bool enemy,int level) const {
+    using C=StrategyCampaign;
+    const bool hut=kind==C::BuilderHut;
+    auto* texture=(hut ? builderHut : buildings).at(idleClock);
+    if (!texture || !flags || !BuildingLevels::valid(level)) return texture;
+
+    // Identical roof strips are shared by consecutive levels. Each of the
+    // three banks in the MCP sheet contains 22 halls, 6 towers and 2 huts.
+    SDL_Rect dst;
+    int row,slot;
+    if (kind==C::Hall) {
+        constexpr int roofs[]{0,1,1,1,2,2,3,3,3,4,4,4,5,5,6,7,7,8,9,10};
+        dst={174*enemy,156*(level-1),102,22};
+        row=22*(roofs[level-1]+11*enemy);
+        slot=level-1+20*enemy;
+    } else if (kind==C::Tower && level<=4) {
+        dst={104+174*enemy,156*(level-1)+8,68,22};
+        row=22*(22+std::max(0,level-2)+3*enemy);
+        slot=40+level-1+4*enemy;
+    } else if (hut && level>=15) {
+        dst={0,60*(level-1),72,11};
+        row=28*22+(level>15 ? 11 : 0);
+        slot=48+level-15;
+    } else return texture;
+
+    const int phase=VillageLevelsArt::frame(idleClock);
+    const int pose=VillageLevelsArt::flagFrame(windSeconds.value_or(idleClock));
+    auto& last=flagPoses[phase][slot];
+    if (last!=pose+1) {
+        const int y=row+638*(pose/8),x=102*(pose%8);
+        const auto* pixels=static_cast<const Uint8*>(flags->pixels)+y*flags->pitch+x*SDL_BYTESPERPIXEL(flags->format);
+        if (SDL_UpdateTexture(texture,&dst,pixels,flags->pitch)) last=static_cast<Uint8>(pose+1);
+    }
+    return texture;
+}
+
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
     if (kind==StrategyCampaign::BuilderHut) {
         source={0,60.f*(rank-1),72,60};
-        return builderHut.at(idleClock);
+        return windFrame(kind,enemy,rank);
     }
     if (kind==StrategyCampaign::Wall) {
         const int index=BuildingLevels::valid(rank) ? rank-1 : 20;
@@ -396,7 +442,7 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
         source={enemy?81.f:0.f,68.f*(BuildingLevels::valid(rank)?rank-1:0),81,68};
         return depot.at(idleClock);
     }
-    if (auto* texture=buildings.at(idleClock); texture && kind <= StrategyCampaign::Tower) {
+    if (auto* texture=windFrame(kind,enemy,rank); texture && kind <= StrategyCampaign::Tower) {
         source=VillageLevelsArt::source(kind,enemy,rank);
         return texture;
     }
@@ -494,7 +540,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
             drawHutSmoke(renderer,hutSmoke.get(),frame,motion.level,foot,pixelSize/2,tint);
         }
-        if (auto* hut=builderHut.at(idleClock)) FigureAnimations::drawCell(renderer,hut,
+        if (auto* hut=windFrame(entity.kind,false,motion.level)) FigureAnimations::drawCell(renderer,hut,
             motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
         return;
     }

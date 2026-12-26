@@ -16,6 +16,7 @@
 #include "game/view/exploration_clouds.h"
 #include "game/model/iso_bases.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/village_levels_art.h"
 #include "game/view/village_panel.h"
 #include "game/view/electric_bee.h"
 
@@ -44,6 +45,50 @@ static void click(SceneManager& scenes, float x, float y, bool touch = false) {
     event.type = touch ? SDL_EVENT_FINGER_UP : SDL_EVENT_MOUSE_BUTTON_UP;
     if (!touch) event.button.down = false;
     scenes.handleEvent(event);
+}
+
+static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,SDL_Surface* frame) {
+    using C=StrategyCampaign;
+    for (int i=0;i<8;++i) {
+        require(VillageLevelsArt::flagFrame((48+i+.5)*.16)==8+i &&
+                VillageLevelsArt::flagFrame((153+i+.5)*.16)==15-i,
+                "The wind turns through all eight folds in both directions");
+    }
+
+    // Keep the building clock still. Only the persisted village time changes.
+    const auto cloth=[&](C::Kind kind,bool enemy,int level,double elapsed) {
+        DayCycle day;
+        day.advance(elapsed);
+        atlas.syncWind(day);
+        C::Entity building;
+        building.kind=kind;
+        building.enemy=enemy;
+        StrategySprites::UnitMotion motion;
+        motion.level=level;
+        const bool hut=kind==C::BuilderHut, tower=kind==C::Tower;
+        const SDL_FPoint foot=hut ? SDL_FPoint{36,60} : tower ? SDL_FPoint{34,87} : SDL_FPoint{51,91};
+        SDL_SetRenderDrawColor(renderer,0,0,0,0);
+        SDL_RenderClear(renderer);
+        atlas.draw(renderer,building,foot,2,{255,255,255,255},motion);
+        SDL_RenderPresent(renderer);
+        const int mast=hut ? 33 : tower ? 17 : level<5 ? 37 : level<10 ? 47 : 25;
+        int count=0;
+        for (int y=0;y<(hut ? 11 : tower ? 30 : 22);++y) for (int x=0;x<mast;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(frame,x,y,&r,&g,&b,&a),"Read flag beside its mast");
+            if (a) ++count;
+        }
+        return count;
+    };
+    for (auto kind : {C::Hall,C::Tower,C::BuilderHut}) for (bool enemy : {false,true}) {
+        if (enemy && kind==C::BuilderHut) continue;
+        for (int level=kind==C::BuilderHut ? 15 : 1;level<=(kind==C::Tower ? 4 : 20);++level) {
+            const int right=cloth(kind,enemy,level,.01);
+            const int left=cloth(kind,enemy,level,10.25);
+            require(left>right+20 && cloth(kind,enemy,level,28.17)==right,
+                    "Each flag crosses its mast and returns without leaving cloth behind");
+        }
+    }
 }
 
 static void checkVillageRaster() {
@@ -137,6 +182,7 @@ static void checkVillageRaster() {
                 atlas.update(.1f);
             }
         }
+        checkFlagWind(atlas,renderer,frame);
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(frame);
@@ -159,7 +205,7 @@ static void checkBuildingAnimation() {
             }
             return true;
         };
-        for (int i=0;i<=16;++i) {
+        for (int i=0;i<=24;++i) {
             SDL_SetRenderDrawColor(renderer,7,9,13,255);
             SDL_RenderClear(renderer);
             atlas.draw(renderer,StrategyCampaign::Entity{},{650,1150},25);
@@ -167,14 +213,15 @@ static void checkBuildingAnimation() {
             if (!i) {
                 first=SDL_DuplicateSurface(screen);
                 require(first,"Keep first close-up");
-            } else if (i%8==0) {
+            } else if (i==8 || i==16) {
                 require(same(0,0,screen->w,screen->h),"The building loop returns to its first frame");
             } else {
                 require(same(0,270,1300,420) && same(0,690,860,470) && same(0,830,1300,330),
                         "Zoomed roof, doorway and foundation stay still while the flag moves");
                 require(!same(520,0,380,270),"Keep the flag animation at maximum zoom");
             }
-            atlas.update(i==0 ? .161f : .160f);
+            // Skip the steady breeze and inspect the first turn at maximum zoom.
+            atlas.update(i==16 ? 32*.16f : i==0 ? .161f : .160f);
         }
         SDL_DestroySurface(first);
     }

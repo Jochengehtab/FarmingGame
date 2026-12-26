@@ -1,11 +1,26 @@
 #pragma once
 
+#include <cmath>
 #include "game/model/building_levels.h"
 #include "game/view/strategy_sprites.h"
 
 namespace VillageLevelsArt {
 
 inline int frame(double seconds) { return static_cast<int>(seconds/0.16)%8; }
+
+// Each direction has eight flutter poses. The eight intermediate poses
+// collapse the fabric around the mast and unfold it on the opposite side.
+inline int flagFrame(double seconds) {
+    const int tick=static_cast<int>(std::fmod(seconds,60.0)/.16);
+    bool west=false;
+    for (const int change : {48,153,215,323}) {
+        if (tick<change) break;
+        const int phase=tick-change;
+        if (phase<8) return west ? 15-phase : 8+phase;
+        west=!west;
+    }
+    return (west ? 16 : 0)+frame(seconds);
+}
 
 // Each animation page has one row per level, village first and rival second.
 // Each 174 x 156 frame contains the hall and tower above the workshop and mine.

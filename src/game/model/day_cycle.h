@@ -17,6 +17,7 @@ struct Daylight {
 class DayCycle {
 public:
     static constexpr double period=12*60;
+    double secondsOfDay() const { return seconds; }
     double hour() const { return seconds*24/period; }
 
     void advance(double dt) {

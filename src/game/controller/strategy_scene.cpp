@@ -432,6 +432,7 @@ void StrategyScene::render(double) {
     if (mapOpen) drawMap();
     else {
         ground.light.sky=dayCycle.light();
+        spriteAtlas.syncWind(dayCycle);
         ground.render(camera.zoom,camera.offsetX,camera.offsetY,width,height);
         for (int i=0;i<5;++i) {
             if (!game.regions[i].explored) continue;
