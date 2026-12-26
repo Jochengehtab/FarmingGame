@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <memory>
 #include "game/controller/world_scene.h"
 #include "game/controller/tile_scene.h"
@@ -100,6 +101,46 @@ static void checkVillageRaster() {
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(frame);
+}
+
+static void checkBuildingAnimation() {
+    // At 12.5x every other source boundary hits a screen pixel centre.
+    // The hall's flag and one window animate, but the structure must stay fixed.
+    auto* screen=SDL_CreateSurface(1300,1160,SDL_PIXELFORMAT_RGBA32);
+    auto* renderer=SDL_CreateSoftwareRenderer(screen);
+    require(renderer,"Create close-up renderer");
+    {
+        StrategySprites::Atlas atlas(renderer,StrategyCampaign::Hall);
+        SDL_Surface* first=nullptr;
+        const auto same=[&](int x,int y,int w,int h) {
+            for (int row=y;row<y+h;++row) {
+                const auto* a=static_cast<Uint8*>(first->pixels)+row*first->pitch+4*x;
+                const auto* b=static_cast<Uint8*>(screen->pixels)+row*screen->pitch+4*x;
+                if (std::memcmp(a,b,4*w)!=0) return false;
+            }
+            return true;
+        };
+        for (int i=0;i<=16;++i) {
+            SDL_SetRenderDrawColor(renderer,7,9,13,255);
+            SDL_RenderClear(renderer);
+            atlas.draw(renderer,StrategyCampaign::Entity{},{650,1150},25);
+            SDL_RenderPresent(renderer);
+            if (!i) {
+                first=SDL_DuplicateSurface(screen);
+                require(first,"Keep first close-up");
+            } else if (i%8==0) {
+                require(same(0,0,screen->w,screen->h),"The building loop returns to its first frame");
+            } else {
+                require(same(0,270,1300,420) && same(0,690,860,470) && same(0,830,1300,330),
+                        "Zoomed roof, doorway and foundation stay still while the flag moves");
+                require(!same(520,0,380,270),"Keep the flag animation at maximum zoom");
+            }
+            atlas.update(i==0 ? .161f : .160f);
+        }
+        SDL_DestroySurface(first);
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroySurface(screen);
 }
 
 static void checkRegionalRestart(SDL_Renderer* renderer) {
@@ -835,6 +876,7 @@ int main() {
         scenes.update(1.0 / 60.0);
     }
     checkVillageRaster();
+    checkBuildingAnimation();
     checkRegionalRestart(renderer);
     checkElectricBee(renderer);
     checkSkeletonCombat(renderer);

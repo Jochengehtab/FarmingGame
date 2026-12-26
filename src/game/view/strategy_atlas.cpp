@@ -171,10 +171,43 @@ static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
     }
 }
 
+// On fractional zooms, sampling the same edge from different atlas columns
+// can round to different texels. Separate the eight phases once at load time
+// so every frame, including the shadow, uses identical texture coordinates.
+void Atlas::BuildingFrames::load(SDL_Renderer* renderer, const char* path, int columnWidth) {
+    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
+    Surface sheet{IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface};
+    const int count=static_cast<int>(frames.size());
+    if (!sheet || sheet->w%(count*columnWidth)!=0) {
+        SDL_Log("Invalid building sheet %s: %s",path,SDL_GetError());
+        return;
+    }
+    const int width=sheet->w/count;
+    Surface page{SDL_CreateSurface(width,sheet->h,SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface};
+    if (!page || !SDL_SetSurfaceBlendMode(sheet.get(),SDL_BLENDMODE_NONE)) return;
+    decltype(frames) loaded;
+    for (int i=0;i<count;++i) {
+        for (int x=0;x<width;x+=columnWidth) {
+            const SDL_Rect src{x*count+i*columnWidth,0,columnWidth,sheet->h};
+            const SDL_Rect dst{x,0,columnWidth,sheet->h};
+            if (!SDL_BlitSurface(sheet.get(),&src,page.get(),&dst)) return;
+        }
+        loaded[i].reset(SDL_CreateTextureFromSurface(renderer,page.get()));
+        if (!loaded[i]) return;
+        SDL_SetTextureBlendMode(loaded[i].get(),SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(loaded[i].get(),SDL_SCALEMODE_NEAREST);
+    }
+    frames=std::move(loaded);
+}
+
+SDL_Texture* Atlas::BuildingFrames::at(double seconds) const {
+    return frames[VillageLevelsArt::frame(seconds)].get();
+}
+
 Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
     gestures(renderer,false,onlyKind<0 || (onlyKind>=StrategyCampaign::Worker && onlyKind<=StrategyCampaign::DarkMarshal)) {
     if (onlyKind<0 || onlyKind==StrategyCampaign::BuilderHut)
-        builderHut=FigureAnimations::load(renderer,"assets/village_builder_hut.png");
+        builderHut.load(renderer,"assets/village_builder_hut.png",72);
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
     healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
@@ -184,9 +217,9 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
         scoutAttack=FigureAnimations::load(renderer,"assets/scout_combat.png");
     }
     if (onlyKind <= StrategyCampaign::Tower)
-        buildingTexture=FigureAnimations::load(renderer,"assets/village_motion.png");
+        buildings.load(renderer,"assets/village_motion.png",174);
     if (onlyKind < 0)
-        postTexture=FigureAnimations::load(renderer,"assets/village_posts.png");
+        posts.load(renderer,"assets/village_posts.png",64);
     if (onlyKind < 0 || onlyKind == StrategyCampaign::DarkMarshal) {
         marshalCracks = loadCracks(renderer, "assets/marshal_cracks_native.png");
         marshalSwimCracks = loadCracks(renderer, "assets/marshal_swim_cracks_native.png");
@@ -195,7 +228,7 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind) : onlyKind(onlyKind),
     for (std::size_t faction = 0; faction < textures.size(); ++faction) {
         for (std::size_t kind = 0; kind < sprites.size(); ++kind) {
             if (onlyKind >= 0 && static_cast<int>(kind) != onlyKind) continue;
-            if (kind > StrategyCampaign::Depot || (kind <= StrategyCampaign::Tower && buildingTexture)) continue;
+            if (kind > StrategyCampaign::Depot || (kind <= StrategyCampaign::Tower && buildings.at(0))) continue;
             const auto unitKind = static_cast<StrategyCampaign::Kind>(kind);
             textures[faction][kind] = bake(renderer, design(unitKind, faction != 0), accents[unitKind], faction != 0);
         }
@@ -207,10 +240,7 @@ Atlas::~Atlas() {
     if (scoutSide) SDL_DestroyTexture(scoutSide);
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
     if (walls) SDL_DestroyTexture(walls);
-    if (builderHut) SDL_DestroyTexture(builderHut);
     if (healthBars) SDL_DestroyTexture(healthBars);
-    if (buildingTexture) SDL_DestroyTexture(buildingTexture);
-    if (postTexture) SDL_DestroyTexture(postTexture);
     if (marshalCracks) SDL_DestroyTexture(marshalCracks);
     if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
     if (marshalVines) SDL_DestroyTexture(marshalVines);
@@ -295,17 +325,17 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
     if (kind==StrategyCampaign::BuilderHut) {
-        source={72.f*VillageLevelsArt::frame(idleClock),60.f*(rank-1),72,60};
-        return builderHut;
+        source={0,60.f*(rank-1),72,60};
+        return builderHut.at(idleClock);
     }
     if (kind==StrategyCampaign::Wall) {
         const int index=BuildingLevels::valid(rank) ? rank-1 : 20;
         source={64.f*(index%7),84.f*(index/7),64,84};
         return walls;
     }
-    if (buildingTexture && kind <= StrategyCampaign::Tower) {
-        source=VillageLevelsArt::source(kind,enemy,rank,idleClock);
-        return buildingTexture;
+    if (auto* texture=buildings.at(idleClock); texture && kind <= StrategyCampaign::Tower) {
+        source=VillageLevelsArt::source(kind,enemy,rank);
+        return texture;
     }
     auto* texture = textures[enemy][kind];
     if (texture) source = {0,0,static_cast<float>(texture->w),static_cast<float>(texture->h)};
@@ -313,9 +343,10 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
 }
 
 void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale, SDL_Color tint) const {
+    auto* postTexture=posts.at(idleClock);
     if (!postTexture || index<0 || index>=3 || !BuildingLevels::valid(rank)) return;
-    const int cell=8*((rank-1)*3+index)+VillageLevelsArt::frame(idleClock);
-    FigureAnimations::drawCell(renderer,postTexture,cell,16,64,64,{32,60},foot,scale/2,SDL_FLIP_NONE,tint);
+    const int cell=(rank-1)*3+index;
+    FigureAnimations::drawCell(renderer,postTexture,cell,2,64,64,{32,60},foot,scale/2,SDL_FLIP_NONE,tint);
 }
 
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
@@ -380,8 +411,8 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
                  SDL_Color tint, UnitMotion motion) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
     if (entity.kind==StrategyCampaign::BuilderHut) {
-        if (builderHut) FigureAnimations::drawCell(renderer,builderHut,
-            (motion.level-1)*8+VillageLevelsArt::frame(idleClock),8,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
+        if (auto* hut=builderHut.at(idleClock)) FigureAnimations::drawCell(renderer,hut,
+            motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
         return;
     }
     if (entity.kind==StrategyCampaign::Wall || (entity.kind==StrategyCampaign::Tower && !motion.level)) {
