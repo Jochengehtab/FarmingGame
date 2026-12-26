@@ -81,6 +81,9 @@
 
     // region_load.cpp
     {"GEBIET WIRD GELADEN", "LOADING REGION"},
+    {"WELT WIRD GELADEN", "LOADING WORLD"},
+    {"NEUSTART SICHERT DIESE WELT UND SETZT SIE ZURUECK.", "RESTARTING BACKS UP AND RESETS THIS WORLD."},
+    {"NEU BEGINNEN sichert den Spielstand und startet diese Welt neu.", "START OVER backs up your save and restarts this world."},
 
     // world_scene.cpp
     {"ZUM DORF", "ENTER VILLAGE"},

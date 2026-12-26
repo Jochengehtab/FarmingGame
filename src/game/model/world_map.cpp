@@ -1,5 +1,6 @@
 #include "world_model.h"
 #include "game/model/iso_bases.h"
+#include <future>
 
 namespace {
 constexpr float span=MAP_WIDTH*.5f;
@@ -34,8 +35,8 @@ void WorldModel::projectVillage(const Selection& site) {
     singleMap=true;
     TileModel terrain(site);
     IsoBases bases;
+    std::array<SDL_FPoint,3> halls{};
     if (bases.findStart(terrain,{},true)) {
-        std::array<SDL_FPoint,3> halls{};
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) halls[building.base]=building.foot;
         home=TileModel::worldToTile(halls[0].x,halls[0].y);
@@ -49,14 +50,31 @@ void WorldModel::projectVillage(const Selection& site) {
     waterKinds.assign(gridWidth*gridHeight,WaterKind::Sea);
     lakeIds.assign(gridWidth*gridHeight,-1);
     downstream.assign(gridWidth*gridHeight,-1);
-    for (int y=0;y<MAP_HEIGHT;++y) for (int x=0;x<MAP_WIDTH;++x) {
-        const auto tile=tileAt({x+.5f,y+.5f});
-        if (!tile) continue;
-        const int tx=int(tile->x+.5f),ty=int(tile->y+.5f);
-        const auto biome=terrain.getBiome(tx,ty);
-        const int level=TileModel::isWaterBiome(biome) ? 0 : terrain.terrace(tx,ty);
-        pixels[idx(x,y)]=colors[static_cast<int>(biome)][level];
-        const int cell=y/PIXEL_SIZE*gridWidth+x/PIXEL_SIZE;
-        if (!TileModel::isWaterBiome(biome)) waterKinds[cell]=WaterKind::None;
-    }
+    // Each quadrant owns its chunk cache and whole water cells. Only the
+    // main thread touches SDL and uploads the completed map.
+    static_assert(MAP_WIDTH%(2*PIXEL_SIZE)==0 && MAP_HEIGHT%(2*PIXEL_SIZE)==0);
+    const auto paint=[&](TileModel& source,int x0,int y0) {
+        for (int y=y0;y<y0+MAP_HEIGHT/2;++y) for (int x=x0;x<x0+MAP_WIDTH/2;++x) {
+            const auto tile=tileAt({x+.5f,y+.5f});
+            if (!tile) continue;
+            const int tx=int(tile->x+.5f),ty=int(tile->y+.5f);
+            const auto biome=source.getBiome(tx,ty);
+            const int level=TileModel::isWaterBiome(biome) ? 0 : source.terrace(tx,ty);
+            pixels[idx(x,y)]=colors[static_cast<int>(biome)][level];
+            const int cell=y/PIXEL_SIZE*gridWidth+x/PIXEL_SIZE;
+            if (!TileModel::isWaterBiome(biome)) waterKinds[cell]=WaterKind::None;
+        }
+    };
+    const auto quadrant=[&](int x,int y) {
+        TileModel source(site);
+        if (home) source.levelVillages(halls);
+        paint(source,x,y);
+    };
+    auto east=std::async(quadrant,MAP_WIDTH/2,0);
+    auto south=std::async(quadrant,0,MAP_HEIGHT/2);
+    auto corner=std::async(quadrant,MAP_WIDTH/2,MAP_HEIGHT/2);
+    paint(terrain,0,0);
+    east.get();
+    south.get();
+    corner.get();
 }

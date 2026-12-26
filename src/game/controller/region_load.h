@@ -9,6 +9,7 @@ public:
     ~RegionLoad();
     const size_t index;
     const bool added;
+    bool singleMap=false;
     std::optional<SDL_FPoint> target;
     bool showMap() const { return elapsed<fadeIn; }
     void drawCached(const std::function<void()>& paint);

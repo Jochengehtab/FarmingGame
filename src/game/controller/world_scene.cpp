@@ -71,7 +71,11 @@ std::optional<Selection> WorldScene::findRegions() {
             regions.push_back({site,it->path(),readAlert(it->path())});
             std::error_code error;
             const auto saved=it->last_write_time(error);
-            if (chooseLatest && !error && saved>latest) { last=regions.size()-1; latest=saved; }
+            if (chooseLatest && !error && (!last || saved>latest ||
+                (saved==latest && id<regions[*last].site.regionId()))) {
+                last=regions.size()-1;
+                latest=saved;
+            }
         }
     };
     if (!sm.villageDirectory.empty()) {
@@ -91,7 +95,6 @@ std::optional<Selection> WorldScene::findRegions() {
 }
 
 void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
-    focus=tile;
     cursor.reset();
     if (parked) {
         parked->focusMap(tile);
@@ -99,6 +102,7 @@ void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
         return;
     }
     visit(*last);
+    journey->singleMap=true;
     journey->target=tile;
 }
 
@@ -124,9 +128,9 @@ void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
     returning=true;
 }
 
-void WorldScene::openRegion(Point point) {
+void WorldScene::openAt(const ClickEvent& click) {
     if (sceneManager.singleMap()) {
-        const SDL_FPoint p{point.x+.5f,point.y+.5f};
+        const SDL_FPoint p{(click.screenX-camera.offsetX)/camera.zoom,(click.screenY-camera.offsetY)/camera.zoom};
         if (worldModel.home) {
             const auto home=WorldModel::mapPoint(*worldModel.home);
             if (std::hypot(p.x-home.x,p.y-home.y)*camera.zoom<12) return visitSolo({});
@@ -134,6 +138,10 @@ void WorldScene::openRegion(Point point) {
         if (auto tile=WorldModel::tileAt(p)) visitSolo(tile);
         return;
     }
+    openRegion(camera.screenToWorld(click.screenX,click.screenY));
+}
+
+void WorldScene::openRegion(Point point) {
     float nearest=14.f;
     std::optional<std::size_t> match;
     for (std::size_t i=0;i<regions.size();++i) {
@@ -198,8 +206,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_CANCELED: {
             if (const auto tap = mouse.handleTouch(event,winW,winH,view.worldMinimum())) {
-                const auto worldPos = camera.screenToWorld(tap->screenX, tap->screenY);
-                openRegion(worldPos);
+                openAt(*tap);
             }
             break;
         }
@@ -214,8 +221,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_MOUSE_BUTTON_UP: {
             auto click = mouse.handleMouseRelease(event);
             if (click.has_value()) {
-                const Point worldPos = camera.screenToWorld(click->screenX, click->screenY);
-                openRegion(worldPos);
+                openAt(*click);
             }
             break;
         }

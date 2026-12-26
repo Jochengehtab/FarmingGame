@@ -2,6 +2,7 @@
 #include <SDL3_image/SDL_image.h>
 #include "game/core/consts.h"
 #include "game/controller/start_menu.h"
+#include "game/controller/scene_factory.h"
 #include "game/i18n/language.h"
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
@@ -500,6 +501,54 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         key(menu,SDL_SCANCODE_ESCAPE);
     }
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
+}
+
+void checkOldMap(Screen& screen,const std::filesystem::path& root) {
+    namespace fs=std::filesystem;
+    SceneManager sm;
+    sm.worldName="Old landscape";
+    sm.worldSeed=739;
+    sm.chronicle=SceneManager::Hidden;
+    sm.villageDirectory=root/"old-map";
+    require(fs::create_directory(sm.villageDirectory),"Isolate the old village saves");
+    const WorldModel old(sm.worldSeed);
+    const auto first=old.selectionAt(120,72),latest=old.selectionAt(676,640);
+    for (auto site:{first,latest}) {
+        auto village=std::make_unique<TileScene>(screen.renderer,sm,site);
+    }
+    const auto previous=sm.villagePath(first.regionId()),current=sm.villagePath(latest.regionId());
+    const auto before=fs::file_time_type::clock::now()-std::chrono::hours(2);
+    fs::last_write_time(previous,before);
+    fs::last_write_time(current,before+std::chrono::hours(1));
+    const auto untouched=fs::last_write_time(previous), lastWrite=fs::last_write_time(current);
+    sm.setScene(makeWorldScene(screen.renderer,sm));
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.down=true;
+    e.button.x=620;
+    e.button.y=285;
+    sm.handleEvent(e);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    e.button.down=false;
+    sm.handleEvent(e);
+    require(sm.loading(),"An old world still enters the isometric view");
+    const auto start=SDL_GetTicks();
+    while (sm.loading() && SDL_GetTicks()-start<10000) {
+        sm.update(.04);
+        sm.render(60);
+        screen.sample();
+        SDL_Delay(1);
+    }
+    require(!sm.loading() && sm.returnToPreviousAfterEvent(),"An old singleplayer world can return to its map");
+    e={};
+    sm.handleEvent(e);
+    sm.setScene(nullptr);
+    require(fs::last_write_time(previous)==untouched && fs::last_write_time(current)>lastWrite,
+            "An old world reuses its last played village and preserves all other saves");
+    int count=0;
+    for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
+    require(count==2,"A map click in a legacy world cannot add a village");
 }
 
 void checkProjection() {
@@ -1066,6 +1115,7 @@ int main() {
         checkMenu(screen,dir);
         checkWorldPages(screen,dir);
         checkProjection();
+        checkOldMap(screen,dir);
         checkReadingFont(screen);
         checkStory(screen,dir);
         checkLan();
