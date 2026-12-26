@@ -104,6 +104,7 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     if (index >= enemies.size() || enemies[index].health <= 0) return;
     auto& enemy = enemies[index];
     if (allied(enemy.base)) return;
+    sounds|=cue(Sound::Hit);
     enemy.health = std::max(0,enemy.health-damage);
     enemy.hitFlash = 0.2f;
     if (enemy.health != 0) return;
@@ -234,6 +235,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
         tower.shotTarget = candidate;
     }
     if (tower.victim) {
+        sounds|=cue(Sound::Slash);
         tower.shotTime = towerFlight;
         tower.cooldown = BuildingLevels::cooldownMs(tower.level)/1000.f;
     }
@@ -303,6 +305,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             : enemy.level + (enemy.isGolem() ? 1 : 0);
         if (ally) {
             if (ally->hitCooldown == 0) {
+                sounds|=cue(Sound::Hit);
                 ally->health = std::max(0,ally->health-damage);
                 ally->hitCooldown = hitRecovery;
             }
@@ -310,6 +313,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         }
         if (playerHitCooldown > 0 || playerHealth<=0) continue;
         playerHitCooldown = hitRecovery;
+        sounds|=cue(Sound::Hit);
         playerHealth -= damage;
         if (playerHealth <= 0) {
             if (stronghold.isBuilding()) {
@@ -486,6 +490,7 @@ void SkeletonEncounter::performStrike(TileModel& terrain, Player& player, SDL_FP
     if (target && inReach(terrain,foot,enemies[*target],reach)) closest = target;
     const auto p = closest ? enemies[*closest].position : foot;
     strikeVictim=closest;
+    sounds|=cue(spin ? Sound::Magic : Sound::Slash);
     const float delay=player.playAttack(spin, {p.x - foot.x, p.y - foot.y});
     attackTime=player.attackDuration();
     contactAt=attackTime-delay;
@@ -547,6 +552,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         enemy.windup -= elapsed;
         if (enemy.windup > 0) return false;
         // Show the sole-contact frame even when a slow update crossed it.
+        sounds|=cue(Sound::Stomp);
         enemy.strikeAnimation = stompDuration*(1.0f-stompContact);
         enemy.windup = 0;
         enemy.cooldown = enemy.strikeAnimation+0.25f;
@@ -570,6 +576,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         }
         enemy.windup = std::max(0.0f,enemy.windup-elapsed);
         if (enemy.windup > 0) return false;
+        sounds|=cue(marshal || flying || enemy.kind==StrategyCampaign::Spark ? Sound::Magic : Sound::Slash);
         enemy.strikeAnimation = attackDuration(enemy.kind,enemy.attackVariant,true)*0.5f;
         const float cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
         enemy.cooldown = std::max(cooldown,enemy.strikeAnimation+0.2f);

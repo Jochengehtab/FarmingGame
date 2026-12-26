@@ -104,7 +104,10 @@ void Player::jump() {
     if (!waterAtFoot()) animation.jump();
 }
 
-void Player::update(const double dt) {
+SoundMask Player::update(const double dt) {
+    SoundMask sounds=0;
+    const auto previousSide=animation.contactSide();
+    const bool airborne=animation.getJumpHeight()>0;
     // Combine keyboard and touch input, keeping diagonals at the same walking speed.
     const float length = std::hypot(inputX, inputY);
     const float divisor = std::max(1.0f, length);
@@ -209,6 +212,7 @@ void Player::update(const double dt) {
     if (landedInWater && waterAtFoot() && terrain->fitsSurface({x + footX, y + footY}, true)) {
         animation.diveIntoWater();
         const auto contact = getShorePosition();
+        sounds|=cue(Sound::Splash);
         waterParticles.landInWater(contact.x + footX, contact.y + footY - 4.0f, dx, dy);
         entrySplashPending = false;
     }
@@ -219,12 +223,18 @@ void Player::update(const double dt) {
         const auto contact = getShorePosition();
         if (!swimming) entrySplashPending = false;
         else if (TileModel::isWaterBiome(terrain->getBiomeAtWorld(contact.x + footX, contact.y + footY))) {
+            sounds|=cue(Sound::Splash);
             waterParticles.enterWater(contact.x + footX, contact.y + footY - 4.0f, dx, dy);
             entrySplashPending = false;
         }
     }
     if (!animation.isWaterTransitioning()) shoreVisualActive = false;
     inputX = inputY = 0.0f;
+    if (!airborne && animation.getJumpHeight()>0) sounds|=cue(Sound::Jump);
+    if (airborne && !animation.getJumpHeight() && !swimming) sounds|=cue(Sound::Land);
+    const auto side=animation.contactSide();
+    if (moving && side>=0 && side!=previousSide && !sounds) sounds|=cue(swimming ? Sound::Swim : Sound::Step);
+    return sounds;
 }
 
 SDL_FPoint Player::getShorePosition() const {

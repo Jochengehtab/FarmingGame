@@ -167,6 +167,7 @@ std::vector<StartMenu::Item> StartMenu::items() const {
 }
 
 void StartMenu::activate(Action action,int step) {
+    playSound(Sound::Click);
     auto& settings=owner.settings;
     status.clear();
     switch (action) {
@@ -357,7 +358,10 @@ void StartMenu::handleEvent(SDL_Event& event) {
         if (touch!=slider->touch || (touch && event.tfinger.fingerID!=slider->finger) ||
             (!touch && (down || up) && event.button.button!=SDL_BUTTON_LEFT)) return;
         adjust(entries[slider->index]);
-        if (up) slider.reset();
+        if (up) {
+            playSound(Sound::Click);
+            slider.reset();
+        }
         return;
     }
     if ((touch || page==WorldForm) && !down && !up) return;
@@ -399,7 +403,10 @@ void StartMenu::update(double dt) {
     if (game) {
         if (game->menuRequested) return leave();
         game->update(dt);
-    }
+        const auto actions=game->takeSounds();
+        sounds|=actions;
+        if (lan) lan->queueSounds(actions);
+    } else if (lan) sounds|=lan->takeSounds();
 }
 
 void StartMenu::backdrop(int w,int h) {
@@ -416,7 +423,7 @@ void StartMenu::backdrop(int w,int h) {
 void StartMenu::render(double fps) {
     if (game) {
         game->render(fps);
-        if (lan) lan->publish(renderer,game->combatMusic());
+        if (lan) lan->publish(renderer,game->combatMusic(),game->villageNight());
         return;
     }
     int w,h;

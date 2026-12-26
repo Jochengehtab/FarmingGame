@@ -142,6 +142,11 @@ public:
         return 0;
     }
 
+    // Contact alternates twice per stride or swimming cycle.
+    [[nodiscard]] int contactSide() const {
+        if (!walking || isJumping() || isWaterTransitioning() || attackRemaining>0) return -1;
+        return walkDistance*2 >= (swimming ? swimCycleDistance : walkCycleDistance) ? 1 : 0;
+    }
     [[nodiscard]] bool isLanding() const { return jumpStage == JumpStage::Landing; }
     [[nodiscard]] bool isJumping() const { return jumpStage != JumpStage::Grounded; }
     [[nodiscard]] float getJumpHeight() const {

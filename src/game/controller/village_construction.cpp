@@ -349,6 +349,7 @@ bool TileScene::construct(Proposal& plan) {
         return false;
     }
     if (!supplies.construct(plan.site.kind,length,plan.site.base)) return false;
+    if (!plan.site.base) playSound(Sound::Build);
     bases.buildings.push_back(plan.site);
     registerBuilding(bases.buildings.back());
     upgrades.addSite(plan.site);

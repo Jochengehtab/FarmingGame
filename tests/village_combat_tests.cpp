@@ -281,13 +281,17 @@ void checkBuilders(SDL_Renderer* renderer) {
     std::istringstream saved(enRoute.str()),corrupt("0 900 999 0");
     check(!resumed.read(corrupt,levels,land) && resumed.read(saved,levels,land) && resumed.target==3 &&
           std::abs(resumed.position.x-builder.position.x)<.01f,"An interrupted walk resumes with the same target");
-    bool hammered=false;
+    bool hammered=false,heardContact=false;
     for (int i=0;i<310;++i) {
         tick(resumed);
         tick(other);
         hammered|=resumed.motion==VillageBuilder::Hammering;
+        if (resumed.toolContact) {
+            check(resumed.motion==VillageBuilder::Hammering && resumed.cel()==5,"Hammer cue at tool contact");
+            heardContact=true;
+        }
     }
-    check(hammered && restored.hall().health==10 && restored.friendlyTower(0).health==8 && !land.canOccupy(tower) &&
+    check(hammered && heardContact && restored.hall().health==10 && restored.friendlyTower(0).health==8 && !land.canOccupy(tower) &&
           resumed.target==-1 && resumed.motion==VillageBuilder::Idle && resumed.position.x==resumed.home.x &&
           other.motion==VillageBuilder::Idle && !resumed.assign(3,levels,land),
           "The crew repairs the hall and tower to capacity, then returns home");
@@ -382,12 +386,16 @@ void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {
         check(boss.windup>1.6f && Battle::stompDuration>4.8f,"The stomp keeps the full heavy lift and recovery");
         for (int i=0;i<40 && boss.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
         check(battle.remainingPlayerHealth()==5 && boss.windup>0,"No damage before sole contact");
+        check(!battle.takeSounds(),"No impact sound during the lift");
         check(hero.setFootPosition({home.x+endX,home.y}),"Stay, retreat or dodge behind the raised foot");
         battle.update(0.10,hero,arena,allies);
         const int expected=endX==25?3:5;
+        check(battle.takeSounds()==(cue(Sound::Stomp)|(endX==25 ? cue(Sound::Hit) : 0)),
+              "Foot lands audibly even on a miss, but only damage adds the hit sound");
         const auto frame=RosterSprites::brummfels.clips[5].frame(1-boss.strikeAnimation/Battle::stompDuration);
         check(battle.remainingPlayerHealth()==expected && frame==24,"Recheck range and side at sole contact");
         for (int i=0;i<62;++i) battle.update(0.05,hero,arena,allies);
+        check(!battle.takeSounds(),"Do not repeat stomp sounds during recovery");
         check(boss.strikeAnimation>0 && battle.remainingPlayerHealth()==expected && allies[0].health==4 && boss.shotTime==0 && boss.position.x==home.x,
               "Brummfels completes recovery without retargeting, chasing or dealing follow-up damage");
     }

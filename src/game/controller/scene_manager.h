@@ -55,6 +55,8 @@ public:
         return returnPending;
     }
 
+    SoundMask takeSounds() { return activeScene ? activeScene->takeSounds() : 0; }
+    float villageNight() const { return activeScene ? activeScene->villageNight() : -1; }
     bool combatMusic() const { return activeScene && activeScene->combatMusic(); }
     bool loading() const { return activeScene && activeScene->loading(); }
     bool handlesEscape() const { return activeScene && activeScene->handlesEscape(); }
