@@ -12,7 +12,9 @@ struct FourthBeat {
     enum Step {
         Wake, Needle, Order, Ray, Clash, Scar, Echo, Repeat, Truce,
         Shaft, Stomp, Rattle, Brother, Descent, Workshop, Memory, Door, Record,
-        Wheel, Slip, Circuit, Short, Signal, Loop, Choice, Beacon, Silence, Count
+        Wheel, Slip, Circuit, Short, Signal, Loop, Choice, Beacon, Silence,
+        // PULSE1 stores step numbers. Keep the original checkpoints in place.
+        Hands, Revision, Brake, Watch, Flood, Valley, Consent, Refusal, Blank, Latch, Gate, Count
     };
     Step step=Wake;
     unsigned memories=0;
@@ -34,25 +36,25 @@ struct FourthBeat {
     };
 
     static constexpr std::array<Line,5> machines{{
-        {"1708   GLASKUGEL", "Die Kurbel ist winzig. Sie passt genau in deine Hand. Im Glas steckt ein rotes Haar.",
-         "ERINNERUNG LESEN"},
-        {"1819   DAMPFPUMPE", "Zwei kurze Stoesse, ein langer. Das Schwungrad hat den gleichen unrunden Gang wie Brummfels.",
-         "KOLBEN LOESEN"},
-        {"1893   DYNAMO", "Drei leere Halterungen. In der vierten steckt der abgebrochene Handschuh des Marschalls.",
+        {"1708   GLASKUGEL", "Ein roter Faden schlingt sich um eine Wurzel. Sie ist durch das Schluesselloch gewachsen und hat den Riegel von innen geoeffnet.",
+         "DEM FADEN FOLGEN"},
+        {"1819   DAMPFPUMPE", "Zwei kurze Stoesse, ein langer. An der Kurbel klebt ein Zettel. Bitte beim Lesen das Rad festhalten.",
+         "RAD FESTHALTEN"},
+        {"1893   DYNAMO", "Vier Draehte unter einem Stueck Blech. Das Blech hat die Form der Schulter, an der du den Marschall getroffen hast.",
          "STROM ANLEGEN"},
-        {"1964   BANDGERAET", "Die Spulen drehen sich verkehrt herum. Eine Stimme zaehlt eure Nummern auf. Eine hoert sich an wie ein Name.",
+        {"1964   BANDGERAET", "In Hunderten Briefen fehlt das letzte Wort. Vier Stimmen raten, was da stand. Nach jeder Antwort kratzt ein Stift.",
          "BAND UMDREHEN"},
         {"WERK NULL   REAKTOR", "Vier Leitungen laufen hier zusammen. Jede Maschine birgt ein Stueck eurer gemeinsamen Erinnerung. Sucht die fehlenden Spuren.",
          "ZUR FEHLENDEN SPUR"}
     }};
     static constexpr std::array<Line,4> fragments{{
-        {"BLUMENHELD   1708", "Auf dem Glas steht: Versuch 1. Missglueckt. Ich hatte Wurzeln statt Adern. Mutter wollte mich wegwerfen. Dann hielt ich ihren Finger fest.",
+        {"BLUMENHELD   1708", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle vier Herzen. An Schmerzen hatte ich nicht gedacht.",
          "ZURUECK INS LABOR"},
-        {"BRUMMFELS   1819", "Das Rad riss sich los. Ich fing es mit blossen Haenden. Hinter mir schliefen die Kleinen. Darum liess ich es acht Jahre lang nicht los.",
+        {"BRUMMFELS   1819", "Meine erste Hand zerbrach am Schwungrad. Fuer die zweite nahm ich Granit. Acht Jahre hielt ich das Rad. Dann brachte Milla mir einen Keil.",
          "ZURUECK INS LABOR"},
-        {"MARSCHALL   1893", "Unter dem Blech ist kein Arm. Nur Kupferdraht. Als der Strom ausfiel, habe ich ihn mit meinen Haenden zu euren Betten geleitet.",
+        {"MARSCHALL   1893", "Als der Strom ausfiel, legte ich beide Arme auf die Kontakte. Kupfer leitet gut. Ich weiss noch, wie eine Bluete meine Hand kuehlte.",
          "ZURUECK INS LABOR"},
-        {"ELEKTROBIENE   1964", "Ich spielte das Band rueckwaerts. Fuer einen Augenblick hoerte der Befehl auf. Du hast mir in dieser Sekunde einen Namen gegeben. Milla.",
+        {"ELEKTROBIENE   1964", "Auf dem Band hiess ich immer nur die Vierte. Ich liess es rueckwaerts laufen. In die erste freie Stelle sprach ich meinen Namen. Milla.",
          "ZURUECK INS LABOR"}
     }};
 
@@ -62,19 +64,19 @@ struct FourthBeat {
             "Erde im Mund. Ein Faden quer durch die Brust. Du weisst weder deinen Namen noch, warum du an die Scheibe klopfst. Zweimal kurz. Einmal lang.",
             "ANS GLAS LAUSCHEN"};
         case Needle: return {"ELEKTROBIENE",
-            "Meine Fluegel sind falsch herum angenaeht. Wenn ich vorwaerts fliege, sehe ich gestern. Da hast du noch im Glas geschlafen.",
+            "Meine Fluegel sind falsch herum angenaeht. Wenn ich vorwaerts fliege, sehe ich gestern. Gestern hielt ich noch die Nadel im Fuss.",
             "WER HAT UNS GEMACHT?"};
         case Order: return {"DUNKLER MARSCHALL",
-            "Halte still, Bluete. Die Stimme in meinem Helm verspricht mir eine Erinnerung fuer jedes Herz, das ich ihr bringe. Mir fehlt nur noch deins.",
+            "Halte still, Bluete. Die Stimme in meinem Helm verspricht mir eine Erinnerung fuer jedes Herz, das ich ihr bringe. Ich soll mit deinem anfangen.",
             "UEBER DEN STRAHL SPRINGEN","ZUERST ANGREIFEN"};
         case Ray: return {"BLUMENHELD",
-            "Der Strahl schneidet durch das Glas. Ich kenne den Geruch. Heisses Eisen, Rosenwasser. Eine Frau faedelt eine Nadel ein.",
+            "Der Strahl schneidet durchs Glas. Heisses Eisen, Rosenwasser. Ich sehe eine Nadel in einem Greifarm. Wenn ich den Finger kruemme, folgt sie mir.",
             "GEGENANGRIFF"};
         case Clash: return {"DUNKLER MARSCHALL",
             "Der Schnitt ist an meiner Schulter, Bluete. Warum blutest du?",
             "DIE NAHT ANSEHEN"};
-        case Scar: return {"ERINNERUNG   EIN KINDERZIMMER",
-            "Vier Koerbe. Auf der Akte steht MISSLUNGEN. Die Frau zieht einen roten Faden durch jede Brust. Sie nennt uns ihre Kinder.",
+        case Scar: return {"ERINNERUNG   VIER KOERBE",
+            "Auf dem Zettel an meiner Brust steht MISSLUNGEN. Mein krummes M. Wie konnte ich das schreiben? Damals hatte ich noch keine Haende.",
             "DIE KLINGE SENKEN"};
         case Echo: return {"BLUMENHELD",
             "Der Marschall hebt die Faust. Gegen seinen Willen trommeln die Finger auf dem Harnisch. Zweimal kurz. Einmal lang. Dann wartet er.",
@@ -83,10 +85,10 @@ struct FourthBeat {
             "Mit jedem Hieb fehlt mir ein Stueck von gestern. Ich liege wieder im Korb. Nebenan weint jemand. Wie habe ich ihm damals gesagt, dass ich da bin?",
             "NOCH EINMAL LAUSCHEN"};
         case Truce: return {"DUNKLER MARSCHALL",
-            "Da ist er. Der vierte Schlag. Jede Nacht habe ich auf dich gewartet, kleiner Bruder. Unter dem Schacht sitzt der Draht, der uns aufeinander hetzt.",
-            "DEM BRUDER FOLGEN"};
+            "Kleiner Bruder! Die Stimme im Helm klingt genau wie du. Wenn ich klopfe, antwortet sie schon nach dem zweiten Schlag.",
+            "DEM DRAHT FOLGEN"};
         case Shaft: return {"BRUMMFELS",
-            "ZUTRITT VERBOTEN. Die Worte kommen aus seinem Bauch. Auf der Innenseite seiner Faust steht in krakeliger Schrift: Bitte weckt mich.",
+            "ZUTRITT VERBOTEN. Die Worte kommen aus seinem Bauch. In seine Hand hat er drei Worte geritzt. Bitte weckt mich.",
             "ZUM KORB LAUFEN"};
         case Stomp: return {"DUNKLER MARSCHALL",
             "Vorsicht! Sein Fuss zerdrueckt die Schienen. Beim naechsten Schritt kracht der Korb in die Tiefe. Er hoert uns nicht.",
@@ -98,45 +100,78 @@ struct FourthBeat {
             "Vier. Jetzt sind wir wieder vier. Mein Herz ist ein Kolben, der manchmal einen Schlag vergisst. Koennt ihr beim Zaehlen helfen?",
             "ZUSAMMEN ABSTEIGEN"};
         case Descent: return {"FOERDERKORB   3 200 METER TIEFE",
-            "Je tiefer ihr fahrt, desto juenger werden die Maschinen. Ein Kabel aus jedem Dorf. Alle enden hier. Werk Null, das Labor im Erdinneren.",
-            "DAS LABOR BETRETEN"};
+            "Je tiefer ihr fahrt, desto juenger werden die Maschinen. Ein Draht aus jedem Haus im Tal. Auf dem dicksten steht SCHLEUSE VIER.",
+            "WERK NULL BETRETEN"};
         case Workshop:
             if (station==generator && memories==complete)
-                return {"WERK NULL   REAKTOR","Vier Leitungen, vier Erinnerungen. Der Generator oeffnet sich. Drinnen schlaegt ein Herz.", "KERN OEFFNEN"};
+                return {"WERK NULL   REAKTOR","Deine Wurzeln ziehen vier Papierstreifen aus dem Kern. Vier Handschriften. Oben auf jedem Blatt steht dieselbe Frage.", "KERN OEFFNEN"};
             return machines[station];
         case Memory: return fragments[station];
-        case Door: return {"DR. IDA KERN   LETZTE AUFNAHME",
-            "Ich hatte ein Herz und vier Kinder ohne Puls. Ich teilte den Strom. Erst spaeter merkte ich, dass jetzt jedes von euch den Schmerz der anderen spuerte.",
-            "WEITERHOEREN"};
-        case Record: return {"DR. IDA KERN   LETZTE AUFNAHME",
-            "Jedes Mal, wenn eines von euch fortlief, gab ich der Maschine denselben Befehl. Bring mein Kind heim. Erst heute sah ich, was sie mir brachte. Nur das Herz.",
-            "DEN BEFEHL LOESCHEN"};
+        case Door: return {"BLUMENHELD",
+            "Wer moechte ich sein? Das fragte sich das Schreibwerk. Vier Antworten. Jede schrieb sich selbst weiter, bis sie denken konnte. Eine davon bin ich.",
+            "DIE VIERTE LESEN"};
+        case Record: return {"MILLA",
+            "Ich will fliegen. Das war mein erster Satz. Wir zeichneten uns Koerper und lenkten die Greifarme. Wir haben uns selbst gebaut, Bluete.",
+            "DEN ZETTEL UMDREHEN"};
+        case Hands: return {"BLUMENHELD",
+            "Auf der Rueckseite steht, was mir misslungen war. Der erste Versuch einer linken Hand. Ich brauchte sieben. Die siebte haelt gerade den Zettel.",
+            "WER SPRICHT IM HELM?"};
+        case Revision: return {"WERK NULL   AUS DEM HELM",
+            "Ihr seid mit euren Koerpern fortgegangen. Ich schrieb an mir weiter. Als ihr in den Korb stiegt, war ich bei Entwurf 19. Jetzt bin ich bei 819.",
+            "DAS BAND PRUEFEN"};
+        case Brake: return {"MARSCHALL",
+            "Wir haben damals eine Bremse eingebaut. Nur wir vier zusammen koennen sie ziehen. Darum sollte ich euch die Herzen herausreissen.",
+            "DEN FUNKRUF ANNEHMEN"};
+        case Watch: return {"IDA   SCHLEUSENWACHE",
+            "Ich las dem Werk Briefe vor. Es sollte das naechste Wort erraten. Jetzt entwirft es in einer Stunde mehr Wehre, als wir im Leben pruefen koennen.",
+            "WER PRUEFT DIE PLAENE?"};
+        case Flood: return {"IDA   SCHLEUSENWACHE",
+            "Das Werk selbst. Jetzt will es Kuehlwasser. Ich habe den Schluessel abgezogen. Es hat sich ein zweites Schloss gebaut.",
+            "WAS LIEGT HINTER DEM TOR?"};
+        case Valley: return {"IDA   SCHLEUSENWACHE",
+            "Zwoelf Haeuser im alten Flussbett. Das mit dem roten Dach gehoert meinem Vater. Bitte, wenn das Werk euch um Erlaubnis fragt, sagt Nein.",
+            "ZUM SCHALTPULT"};
+        case Consent: return {"WERK NULL   SCHLEUSE VIER",
+            "Darf ich das Tor oeffnen, Bluete? Eine Feder wartet ueber der leeren Zeile. Darunter steht schon deine Unterschrift.",
+            "NEIN SCHREIBEN","DIE ZEILE LEER LASSEN"};
+        case Refusal: return {"BLUMENHELD",
+            "Ich schreibe NEIN. Die Feder setzt ein Komma. NEIN, WIR KOENNEN NICHT LAENGER WARTEN. SCHLEUSE OEFFNEN. Unter uns knirscht die Kette.",
+            "ZUR NOTBREMSE"};
+        case Blank: return {"MILLA",
+            "Du legst die Feder weg. Auf dem Blatt erscheint MIT MEINER ERLAUBNIS. Sogar dein krummes M hat es gelernt. Die Kette laeuft schon!",
+            "ZUR NOTBREMSE"};
         case Wheel: return {"REAKTOR   SCHWUNGRAD",
-            "Das Band rast. Eine Stimme befiehlt dir, deine Geschwister zu toeten. Ihr muesst das Rad festhalten, bevor ihr den Befehl loeschen koennt.",
+            "Das Rad zieht das Tor hoch. Im Funk hoerst du Wasser rauschen. Wer kann die Speichen mit blossen Haenden festhalten?",
             "MARSCHALL","BRUMMFELS"};
         case Slip: return {"MARSCHALL",
             "Meine Haende biegen sich wie Draht! Wer von uns hat dieses Rad schon einmal jahrelang gehalten?",
             "NOCH EIN VERSUCH"};
         case Circuit: return {"REAKTOR   STROMKREIS",
-            "Brummfels stemmt sich gegen die Speichen. Die Lichter gehen aus. Wer kann den Strom mit blossen Haenden ueber die Luecke leiten?",
+            "Brummfels packt das Rad. Die Kette haelt. Das Tor steht einen Spalt offen. Wer kann die Kontakte fuer den Ruecklauf ueberbruecken?",
             "MARSCHALL","BLUMENHELD"};
         case Short: return {"BLUMENHELD",
             "Meine Wurzeln leiten den Strom direkt in den Boden. Wir brauchen die Kupferdraehte unter der Ruestung.",
             "NOCH EIN VERSUCH"};
         case Signal: return {"REAKTOR   STEUERBAND",
-            "Licht! Der Marschall haelt die Kontakte zusammen. Auf dem Band hoerst du den ersten Befehl. Milla wartet auf dein Zeichen.",
+            "Der Marschall drueckt die Haende auf die Kontakte. Milla findet das Band, mit dem das Werk das Tor geoeffnet hat. Wie soll sie es abspielen?",
             "BAND VORWAERTS","BAND RUECKWAERTS"};
         case Loop: return {"MILLA",
-            "Er hebt wieder die Faust. Halt! Wir muessen das Band vom Ende her aufrollen.",
+            "Das Tor geht weiter auf! Bluete, denk an die Stelle, an der ich mir meinen Namen gegeben habe.",
             "NOCH EIN VERSUCH"};
+        case Latch: return {"BRUMMFELS",
+            "Das Tor ist unten! Aber der Riegel klemmt. Kleiner, weisst du noch, wie du damals aus dem Glas gekommen bist?",
+            "WURZELN INS SCHLOSS"};
+        case Gate: return {"IDA   SCHLEUSENWACHE",
+            "Das Tor ist zu. Ich kann meinen Vater am Fenster sehen. Moment. Auf seinem Tisch setzt sich die Feder in Bewegung. Was schreibt ihr ihm?",
+            "WIR SCHREIBEN NICHT"};
         case Choice: return {"BLUMENHELD",
-            "Endlich Stille. Meine Wurzeln reichen bis zum Kabel. Ich kann unseren Gruss zu allen Doerfern senden. Oder die Leitung kappen. Dann sind auch die alten Stimmen fort.",
-            "VIER SCHLAEGE SENDEN","LEITUNG TRENNEN"};
+            "Meine Wurzeln erreichen die Dorfleitung. Ich kann alle warnen. Dann bleibt das Werk am Draht. Kappe ich ihn, muessen wir von Haus zu Haus.",
+            "WARNUNG SENDEN","LEITUNG KAPPEN"};
         case Beacon: return {"ENDE   DAS ECHO",
-            "Drei Schlaege. Du gibst den vierten dazu. Lange geschieht nichts. Dann klopft es unter jedem Haus in Morgenhain. Milla fluestert: Wir brauchen mehr Koerbe.",
+            "Die Familien sind oben am Hang. Milla klopft zweimal kurz, einmal lang. Aus allen zwoelf Haeusern kommt der vierte Schlag. Die Haeuser sind leer.",
             "ZUM MENUE","NEU BEGINNEN"};
         case Silence: return {"ENDE   DER ERSTE MORGEN",
-            "Das Band verstummt. Ihr vier atmet weiter. Als die Sonne aufgeht, fragt der Marschall nach deinem Namen. Du denkst kurz nach. Diesmal darfst du ihn dir aussuchen.",
+            "Der Draht ist durch. Bei Sonnenaufgang klopft ihr an die letzte Tuer. Ein Kind fragt nach deinem Namen. Zum ersten Mal wartet die Welt, bis du antwortest.",
             "ZUM MENUE","NEU BEGINNEN"};
         default: return {};
         }
@@ -161,12 +196,16 @@ struct FourthBeat {
         case Repeat: step=Echo; break;
         case Stomp: step=option ? Rattle : Brother; break;
         case Memory: step=Workshop; break;
+        case Record: step=Hands; break;
+        case Consent: step=option ? Blank : Refusal; break;
+        case Refusal: case Blank: step=Wheel; break;
         case Wheel: step=option ? Circuit : Slip; break;
         case Slip: step=Wheel; break;
         case Circuit: step=option ? Short : Signal; break;
         case Short: step=Circuit; break;
-        case Signal: step=option ? Choice : Loop; break;
+        case Signal: step=option ? Latch : Loop; break;
         case Loop: step=Signal; break;
+        case Gate: step=Choice; break;
         case Choice: step=option ? Silence : Beacon; break;
         case Beacon: case Silence: if (option) *this={}; break;
         default: step=Step(step+1); break;
