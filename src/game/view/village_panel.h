@@ -157,11 +157,13 @@ public:
             text.drawText(r.x+(r.w-text.measureTextWidth(value))/2,r.y+(r.h-text.lineHeight())/2,value,false);
         };
         const auto wallet=ui.stock();
-        box(wallet,navy,{92,75,60,255});
-        fill(renderer,{wallet.x,wallet.y+wallet.h-2*ui.scale,wallet.w*economy.deliveryProgress(0),2*ui.scale},amber);
         const float s=ui.dockScale;
-        ore(renderer,wallet.x+11*s,wallet.y+15*s,1.8f*s);
-        label({wallet.x+21*s,wallet.y,wallet.w-21*s,wallet.h},std::to_string(economy.ore(0))+" ERZ",amber);
+        fill(renderer,wallet,navy);
+        ore(renderer,wallet.x+11*s,wallet.y+8*s,1.5f*s);
+        label({wallet.x+20*s,wallet.y,wallet.w-20*s,16*s},std::to_string(economy.ore(0))+" ERZ",amber);
+        const auto tenths=std::lround(economy.orePerSecond(0)*10);
+        const auto rate="+"+std::to_string(tenths/10)+","+std::to_string(tenths%10)+" ERZ/S";
+        label({wallet.x,wallet.y+16*s,wallet.w,16*s},rate,tenths?SDL_Color{92,209,161,255}:muted);
         const auto icon=[&](SDL_FRect box,int index,float x) {
             const SDL_FRect src{index*16.f,0,16,16};
             const SDL_FRect dest{box.x+x*s,box.y+box.h/2-13*s,24*s,24*s};

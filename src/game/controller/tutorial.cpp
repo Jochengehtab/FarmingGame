@@ -55,7 +55,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          "Im Wasser schwimmst du. Nutze Treppen, um Hoehen zu wechseln."},
         {"Truppen befehligen", "Klicke auf eine Figur. Ist sie verdeckt, klicke auf das Auge.",
          "Ziehe einen Rahmen um mehrere. Ein Bodenklick bewegt die Gruppe mit den Ringen."},
-        {"Erz aus der Mine", "Deine Mine foerdert automatisch Erz. Oben siehst du den Vorrat.",
+        {"Erz aus der Mine", "Oben siehst du deinen Vorrat und darunter das Erz pro Sekunde.",
          "Davon bezahlst du Gebaeude, Verstaerkung und Ausbauten."},
         {"Bis ins Erzlager", "Neue Minen bekommen ein Gleis zum Lager und eine eigene Lore.",
          "An Weichen warten die Loren aufeinander. Dein Ertrag bleibt gleich."},

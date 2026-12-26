@@ -254,6 +254,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     works.appendRail(std::move(shortLine));
     works.update(4,villages);
     requireRail(works.trackProgress(4)==1 && works.deliveryProgress(4)==0,"Wait until the trunk is ready");
+    requireRail(works.orePerSecond(0)==2.5,"An unfinished trunk keeps its branches out of the rate");
     const auto laid=works.trackProgress(3);
     works.realign(3,480);
     requireRail(works.trackProgress(3)==laid,"Keep construction progress when migrating an old route");
@@ -295,6 +296,8 @@ void checkRailTraffic(SDL_Renderer* renderer) {
         checkSeparation(town,first,0,extra,3);
         requireRail(town.ore(0)==freeLine.ore(0),"Two mines keep their own rates before and after reload");
         if (!restored && tick>1200 && (town.traffic().waiting(0) || town.traffic().waiting(3))) {
+            requireRail(town.orePerSecond(0)==freeLine.orePerSecond(0) && town.orePerSecond(0)>2.5,
+                        "Waiting at a turnout preserves the displayed rate of both mines");
             std::stringstream save;
             town.writeHome(save);
             Economy loaded;

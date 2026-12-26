@@ -263,6 +263,17 @@ public:
         return valid(base) ? stocks[base].amount : 0;
     }
 
+    // Production follows each mine's delivery clock, even while its cart waits.
+    double orePerSecond(int base) const {
+        double rate=0;
+        for (std::size_t i=0;i<routes.size();++i) {
+            const auto& route=routes[i];
+            if (route.base==base && route.active && route.connected)
+                rate+=deliveryYield(i)/route.period;
+        }
+        return rate;
+    }
+
     float deliveryProgress(std::size_t line) const {
         if (line >= routes.size()) return 0;
         const auto& route = routes[line];

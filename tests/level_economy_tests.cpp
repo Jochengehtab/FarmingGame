@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
@@ -33,6 +34,7 @@ void levelEconomyTests() {
             village.deliveryYield(2)==6 && village.deliveryYield(3)==11,
             "The hall boosts all local mines and a mine upgrade boosts just one cart");
     village.update(3.4f,sites);
+    require(std::abs(village.orePerSecond(0)-7.5)<1e-6,"The rate includes hall and individual mine upgrades");
     require(village.ore(0)==53 && village.ore(1)==58 && village.ore(2)==66,
             "Upgrade bonuses apply at the original arrival times");
     village.setWorkshopLevel(1,2);
