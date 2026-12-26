@@ -165,7 +165,19 @@ void TileScene::handleEvent(SDL_Event& event) {
             return toggleVillageMenu(action,winW,winH);
         }
     }
-    if (overview) return handleOverview(event,winW,winH);
+    const MapViewport view{winW,winH};
+    if (overview) {
+        // Keep the displayed map under the cursor and process this same event below.
+        // On small screens the overview can already be wider than the playable zoom limit.
+        const bool zoom=event.type==SDL_EVENT_MOUSE_WHEEL &&
+            (event.wheel.y>0 || (event.wheel.y<0 && camera.zoom>view.villageMinimum()));
+        const bool pan=event.type==SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button==SDL_BUTTON_MIDDLE;
+        if (!zoom && !pan) return handleOverview(event,winW,winH);
+        if (pan && camera.zoom<view.villageMinimum())
+            camera.zoomAt(view.villageMinimum(),event.button.x,event.button.y);
+        overview=false;
+        freeCam=true;
+    }
 
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
@@ -182,7 +194,6 @@ void TileScene::handleEvent(SDL_Event& event) {
         return;
     }
 
-    const MapViewport view{winW,winH};
     switch (event.type) {
         case SDL_EVENT_WINDOW_MOUSE_LEAVE:
             pointer={-1,-1};
