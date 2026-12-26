@@ -70,9 +70,13 @@ private:
     double idleClock = 0;
     SDL_Texture* healthBars = nullptr;
     SDL_Texture* walls = nullptr;
-    SDL_Texture* builderHut = nullptr;
-    SDL_Texture* buildingTexture = nullptr;
-    SDL_Texture* postTexture = nullptr;
+    struct BuildingFrames {
+        struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
+        std::array<std::unique_ptr<SDL_Texture,Release>,8> frames;
+        void load(SDL_Renderer* renderer, const char* path, int columnWidth);
+        SDL_Texture* at(double seconds) const;
+    };
+    BuildingFrames builderHut, buildings, posts;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;
