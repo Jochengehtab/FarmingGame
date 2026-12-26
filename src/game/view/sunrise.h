@@ -23,7 +23,8 @@ public:
     explicit Sunrise(SDL_Renderer* renderer, unsigned seed=0);
     Sunrise(SDL_Renderer* renderer,const VillageFilm& village);
     ~Sunrise();
-    void render(SDL_Renderer* renderer,int width,int height,double time,GameSettings::Quality quality);
+    // The title clock follows local system time unless a minute of the day is supplied.
+    void render(SDL_Renderer* renderer,int width,int height,double time,GameSettings::Quality quality,int minuteOfDay=-1);
 private:
     Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village);
     struct Film;

@@ -133,9 +133,9 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
 void checkMenuVisitors() {
     Screen screen(960,540);
     Sunrise landscape(screen.renderer,123);
-    const auto render=[&](double seconds) {
-        // Hold the camera and water still to isolate the moving sprites.
-        landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy);
+    const auto render=[&](double seconds,int minuteOfDay=0) {
+        // Hold the camera, clock and water still to isolate the moving sprites.
+        landscape.render(screen.renderer,960,540,seconds,GameSettings::Economy,minuteOfDay);
         return screen.sample();
     };
     const auto region=[&](int left,int top,int w,int h) {
@@ -190,6 +190,19 @@ void checkMenuVisitors() {
     require(water==region(239,401,100,60),"The breeze leaves economy water undisturbed");
     render(13.8);
     require(clear==visitor(),"The visitor leaves the path clear without trails");
+
+    // Change the wall clock without advancing the menu animation.
+    const auto at=[&](int minute) {
+        render(13.8,minute);
+        return clock();
+    };
+    const auto midnight=at(0);
+    require(midnight==at(12*60),"Midnight and noon share a dial");
+    require(midnight!=at(23*60+59) && midnight==at(0),"The minute hand wraps at midnight");
+    require(midnight!=at(3*60),"The hour hand moves while the minute hand stays at twelve");
+    const auto halfPast=at(3*60+30);
+    require(halfPast==at(15*60+30) && halfPast!=at(15*60+31),"The clock follows local minutes on a 12-hour dial");
+    require(midnight==at(0),"Setting the clock back leaves no old hands");
 }
 
 void checkPanorama() {

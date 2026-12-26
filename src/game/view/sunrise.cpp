@@ -651,6 +651,10 @@ struct Sunrise::Animation {
     std::array<std::vector<Leaf>,2> leaves;
     int lastSide=-1;
     std::array<Sprite,24> flags;
+    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> clockSheet=load("assets/sunrise_clock.png");
+    Sprite dial,hour;
+    SDL_Time lastSecond=-1;
+    int lastMinute=-1;
     std::array<Cycle,5> idle;
     std::array<Cycle,2> wings;
     Cel turn,walk[4][SpriteSequence::steps],friends[6][12];
@@ -665,7 +669,7 @@ struct Sunrise::Animation {
 
     Animation(Stage s,const std::vector<Pixel>& view,const std::vector<Light>& light,unsigned seed)
         : stage(std::move(s)),
-          roof({stage.hall.x-5,stage.hall.y-5,width,96},view,light),
+          roof({stage.hall.x-5,stage.hall.y-5,width,100},view,light),
           path({int(stage.foot.x)-95,int(stage.foot.y)-155,width,260},view,light),
           random(seed ? seed : unsigned(SDL_GetPerformanceCounter())) {
         for (size_t i=0;i<stage.fire.size();++i)
@@ -786,6 +790,27 @@ struct Sunrise::Animation {
         }
     }
 
+    bool updateClock(int minute) {
+        if (!clockSheet || !stage.hall.w) return false;
+        if (minute<0) {
+            SDL_Time now;
+            SDL_DateTime local;
+            if (!SDL_GetCurrentTime(&now) || now/SDL_NS_PER_SECOND==lastSecond) return false;
+            if (!SDL_TimeToDateTime(now,&local,true)) return false;
+            lastSecond=now/SDL_NS_PER_SECOND;
+            minute=local.hour*60+local.minute;
+        } else lastSecond=-1;
+        minute%=12*60;
+        if (minute==lastMinute) return false;
+        lastMinute=minute;
+        // First 60 cells include the face. The next 120 give the hour hand
+        // a three-degree step, rounded to the closest sixth minute.
+        const auto cell=[](int n) { return SDL_Rect{n%12*31,n/12*31,31,31}; };
+        dial.read(clockSheet.get(),cell(minute%60));
+        hour.read(clockSheet.get(),cell(60+(minute+3)/6%120));
+        return true;
+    }
+
     void weather(std::vector<Uint32>& pixels,double t) {
         const int flag=VillageLevelsArt::flagFrame(t);
         // Poses 8..15 fold across the mast. Ease through the rest drawing
@@ -810,6 +835,11 @@ struct Sunrise::Animation {
             area.work[i]=area.base[i]+branch.delta*gust[p.x];
         }
         roof.stamp(flags[flag],stage.hall,false,true);
+        // The centre of the brass bezel is (50,38) in the level 10 hall.
+        const auto& hall=stage.hall;
+        const SDL_Rect face{hall.x+50*hall.w/102-dial.w/2,hall.y+38*hall.h/hallHeight-dial.h/2,dial.w,dial.h};
+        roof.stamp(dial,face,false,false,hallZ);
+        roof.stamp(hour,face,false,false,hallZ);
         const auto& b=stage.brazier;
         if (!b.w) return;
         const int frame=int(std::fmod(t,1.08)/.09)%12;
@@ -826,10 +856,10 @@ struct Sunrise::Animation {
         }
     }
 
-    bool draw(std::vector<Uint32>& pixels,double time,GameSettings::Quality quality) {
+    bool draw(std::vector<Uint32>& pixels,double time,GameSettings::Quality quality,int minuteOfDay) {
         const int fps=quality==GameSettings::High ? 24 : quality==GameSettings::Balanced ? 16 : 10;
         const double t=std::floor(time*fps)/fps;
-        if (t==lastTick) return false;
+        if (!updateClock(minuteOfDay) && t==lastTick) return false;
         lastTick=t;
         roof.reset();
         path.reset();
@@ -1102,13 +1132,13 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
     }
 }
 
-void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings::Quality quality) {
+void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings::Quality quality,int minuteOfDay) {
     if (!texture || w<=0 || h<=0) return;
     const bool still=quality==GameSettings::Economy;
     // The two wave trains meet again every twelve seconds.
     const int tick=still ? 0 : int(std::fmod(time,12)*24);
     const int frame=quality==GameSettings::Balanced ? tick-tick%2 : tick;
-    bool animated=!film && animation->draw(pixels,time,quality);
+    bool animated=!film && animation->draw(pixels,time,quality,minuteOfDay);
     if (frame!=lastFrame) {
         static const auto waves=[] {
             std::array<float,1024> table{};
