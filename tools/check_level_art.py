@@ -72,20 +72,75 @@ def check_distinct(label, views):
         raise ValueError(f"Repeated level for {label}")
 
 
+def fixed_region(sheet, cell):
+    # Source cells above describe the original archive. Shipped level sheets
+    # instead store a world pixel per texel and keep shared pivots per role.
+    role = ROLES.index(cell.role)
+    if sheet == 'friends':
+        return cell.x, cell.y, 64
+    if sheet == 'flower':
+        return cell.frame*90, cell.direction*90, 90
+    if sheet == 'swim':
+        col, row = role % 3*7 + cell.frame, role // 3*5 + cell.direction
+        return col*53, row*53, 45 if not role else 53 if role == 8 else 36
+    pose = cell.direction*13 + cell.frame
+    if role == 8:
+        return pose % 19*106, 1460 + pose // 19*106, 106
+    index = (role-1)*78 + pose
+    return index % 28*73, index // 28*73, 73
+
+
+def fixed_roster(sheet):
+    dimensions = {'flower': (1170, 540), 'camp': (2044, 1990), 'friends': (768, 384), 'swim': (1113, 795)}
+    base = atlas("roster_" + sheet)
+    levels = [atlas(f"roster_{sheet}_{rank}", dimensions[sheet]) for rank in (1, 2, 3)]
+    cracks = None
+    if sheet == 'camp':
+        cracks, stride = atlas("marshal_cracks_native", (1378, 636)), 106
+    elif sheet == 'swim':
+        cracks, stride = atlas("marshal_swim_cracks_native", (371, 265)), 53
+    for cell in cells(sheet):
+        x, y, side = fixed_region(sheet, cell)
+        original = extract(base, cell.x, cell.y, cell.w, cell.h)
+        occupied = any(b"".join(original)[3::4])
+        variants = [extract(image, x, y, side, side) for image in levels]
+        if occupied:
+            check_distinct(f"{sheet} {cell}", variants)
+        for rows in variants:
+            alpha = b"".join(rows)[3::4]
+            if any(alpha) != occupied or not set(alpha) <= {0, 255}:
+                raise ValueError(f"Unexpected coverage in {sheet} {cell}")
+        if cracks and cell.role == 'marshal':
+            mask = extract(cracks, cell.frame*stride, cell.direction*stride, stride, stride)
+            if any(b"".join(mask)[3::4]) != occupied:
+                raise ValueError(f"Missing or stray crack art for {sheet} {cell}")
+
+
 def roster(sheet):
+    if sheet in FIXED:
+        return fixed_roster(sheet)
     base = atlas("roster_" + sheet)
     layout = list(cells(sheet))
-    side, above = (0, 0) if sheet in FIXED else (SIDE, ABOVE)
-    width = max((c.x//c.w+1)*(c.w+2*side) for c in layout) if side else base[0]
-    height = base[1]+above*len({c.y for c in layout})
-    levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in (1, 2, 3)]
-    previous, row = None, -1
+    side, above = SIDE, ABOVE
+    permille = (1000 if sheet in MACHINES else 1400 if sheet in ('hero', 'rose')
+                else 1653 if sheet in ('marshal', 'eclipse') else 1140)
+
+    def pixels(n):
+        return (n*permille+500)//1000
+
+    rows = {}
+    width = height = 0
     for c in layout:
-        if c.y != previous:
-            previous, row = c.y, row+1
+        w, h = pixels(c.w+2*side), pixels(c.h+above)
+        if c.y not in rows:
+            rows[c.y] = height
+            height += h
+        width = max(width, (c.x//c.w+1)*w)
+    levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in (1, 2, 3)]
+    for c in layout:
         original = extract(base, c.x, c.y, c.w, c.h)
-        x, y = c.x + 2*side*(c.x//c.w), c.y + above*row
-        variants = [extract(image, x, y, c.w+side*2, c.h+above) for image in levels]
+        w, h = pixels(c.w+2*side), pixels(c.h+above)
+        variants = [extract(image, c.x//c.w*w, rows[c.y], w, h) for image in levels]
         if not any(b"".join(original)[3::4]):
             if any(any(b"".join(rows)[3::4]) for rows in variants):
                 raise ValueError(f"Unexpected art in unused slot {sheet} {c}")
@@ -114,8 +169,8 @@ def bee_shots():
 
 
 def village():
-    walls = atlas("village_walls", (224, 126))
-    check_distinct("wall levels and ruin", [extract(walls, i % 7 * 32, i // 7 * 42, 32, 42)
+    walls = atlas("village_walls", (448, 252))
+    check_distinct("wall levels and ruin", [extract(walls, i % 7 * 64, i // 7 * 84, 64, 84)
                                             for i in range(21)])
     pins = atlas("tactical_pins", (84, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
@@ -133,38 +188,46 @@ def village():
                     raise ValueError(f"Repeated frame in {story} page {page} cell {cell}")
                 previous = frame
         check_distinct(f"opening frames of each shot in {story}", openings)
-    buildings = atlas("village_motion", (1920, 1664))
-    offsets = (0, 60, 108, 156, 192)
-    for kind, (w, h) in enumerate(((58, 52), (46, 38), (46, 36), (36, 46))):
+    buildings = atlas("village_motion", (2784, 3120))
+    # Native frame and padded slot in VillageLevelsArt::cells order.
+    slots = ((0, 0, 102, 91, 104, 92), (0, 92, 76, 63, 78, 64),
+             (78, 92, 69, 54, 96, 64), (104, 0, 68, 87, 70, 92))
+    for kind, (dx, dy, w, h, slot_w, slot_h) in enumerate(slots):
         for enemy in (0, 1):
             views = []
             for rank in range(20):
                 for frame in range(8):
-                    x = 384*(rank%5) + 192*(frame%2) + offsets[kind]
-                    y = 416*(rank//5) + 104*(frame//2) + 52*enemy
-                    tile = extract(buildings, x, y, offsets[kind+1]-offsets[kind], 52)
+                    x = 174*(8*enemy+frame) + dx
+                    y = 156*rank + dy
+                    tile = extract(buildings, x, y, slot_w, slot_h)
                     if any(any(line[(w if j<h else 0)*4+3::4]) for j, line in enumerate(tile)):
                         raise ValueError(f"Building outside renderer bounds at {x},{y}")
                     views.append(extract(buildings, x, y, w, h))
             check_distinct(f"building {kind} side {enemy}", views)
-    posts = atlas("village_posts", (256, 1920))
-    check_distinct("trade buildings", [extract(posts, 32*f, 32*row, 32, 32)
-                                       for row in range(60) for f in range(8)])
-    for name, size, columns, count in (("village_trade", (384, 108), 12, 36),
+    posts = atlas("village_posts", (1024, 1920))
+    check_distinct("trade buildings", [extract(posts, (i%16)*64, (i//16)*64, 64, 64)
+                                       for i in range(60*8)])
+    for name, size, columns, count in (("village_trade", (600, 169), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
+        cell = size[0]//columns
         levels = 20 if name == "mine_cart" else 3
         images = [atlas(f"{name}_{level}", size) for level in range(1, levels+1)]
         for i in range(count):
             check_distinct(f"{name} frame {i}",
-                           [extract(image, i%columns*32, i//columns*32, 32, 32) for image in images])
+                           [extract(image, i%columns*cell, i//columns*cell, cell, cell) for image in images])
         if name == "mine_cart":
             for level, image in enumerate(images, 1):
                 for view in range(32):
                     check_distinct(f"cart {level} view {view}",
                                    [extract(image, view%8*32, (view//8+4*load)*32, 32, 32) for load in range(4)])
         if name == "village_trade":
+            for level, image in enumerate(images, 1):
+                for row in range(3):
+                    for action, start, end in (("walk", 0, 8), ("idle", 8, 10), ("stall", 10, 12)):
+                        check_distinct(f"trader {level} row {row} {action}",
+                                       [extract(image, f*cell, row*cell, cell, cell) for f in range(start, end)])
             for i in range(4):
-                check_distinct(f"cargo {i}", [extract(image, i*12, 96, 12, 12) for image in images])
+                check_distinct(f"cargo {i}", [extract(image, i*19, 150, 19, 19) for image in images])
 
 
 if __name__ == "__main__":

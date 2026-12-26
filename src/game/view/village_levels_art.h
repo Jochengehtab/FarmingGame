@@ -7,15 +7,16 @@ namespace VillageLevelsArt {
 
 inline int frame(double seconds) { return static_cast<int>(seconds/0.16)%8; }
 
-// Five levels per row. Each 384 x 416 block holds eight pairs of village and rival frames.
+// One row per level, eight village frames followed by eight rival frames.
+// Each 174 x 156 frame contains the hall and tower above the workshop and mine.
+inline constexpr SDL_FRect cells[]{{0,0,102,91},{0,92,76,63},{78,92,69,54},{104,0,68,87}};
+
 inline SDL_FRect source(StrategyCampaign::Kind kind, bool enemy, int level, double seconds) {
     if (kind<StrategyCampaign::Hall || kind>StrategyCampaign::Tower) return {};
-    const auto& sprite=StrategySprites::design(kind,enemy);
-    constexpr int offset[]{0,60,108,156};
-    const int block=BuildingLevels::valid(level) ? level-1 : 0;
-    const int cel=frame(seconds);
-    return {384.f*(block%5)+192.f*(cel%2)+offset[kind],416.f*(block/5)+104.f*(cel/2)+52.f*enemy,
-            2.f*sprite.width,2.f*sprite.height};
+    auto cell=cells[kind];
+    cell.x+=174.f*(8*enemy+frame(seconds));
+    cell.y+=156.f*(BuildingLevels::valid(level) ? level-1 : 0);
+    return cell;
 }
 
 }

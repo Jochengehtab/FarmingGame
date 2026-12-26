@@ -281,14 +281,14 @@ public:
             const float depth = getDiveDepth();
             // Dive displacement uses world units. The swim sprite crops in source pixels.
             foot.y += depth * (scale - pixelScale);
-            SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, pixelScale, depth);
+            SwimSprites::draw(renderer, swimAtlas, 0, frame, facing, foot, scale/2, depth*2*heroScale*sourceScale);
             return;
         }
         constexpr SDL_Color white{255,255,255,255};
         if (attackRemaining > timeOffset && !isJumping() && !swimming && waterTransition == WaterTransition::None) {
             facing = spinning ? SpriteSequence::Facing{SpriteSequence::directions, SDL_FLIP_NONE} : attackFacing;
             const float progress=1.0f-(attackRemaining-timeOffset)/attackLength;
-            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,pixelScale,progress,white,level)) return;
+            if (!spinning && gestures.drawAttack(renderer,0,attackVariant,facing,foot,scale/2,progress,white,level)) return;
             frame = SpriteSequence::attackFrame(progress);
         } else {
             if (pose >= 16) {
@@ -296,7 +296,7 @@ public:
                 const float depth = static_cast<float>(submersion[pose - 16]) + getDiveDepth();
                 foot.y += depth * landScale;
                 crop = depth > 0 ? SpriteSequence::cell - SpriteSequence::ground
-                    + static_cast<int>(std::ceil((depth + 2) / sourceScale)) : 0;
+                    + static_cast<int>(std::ceil((depth + 2) * 2 * heroScale)) : 0;
                 if (isWaterTransitioning())
                     frame = 1 + (pose - 16) % SpriteSequence::steps;
                 else if (walking)
@@ -310,10 +310,10 @@ public:
         }
         if (pose<4 && attackRemaining<=timeOffset) {
             const auto gesture=gestures.idlePose(0,facing,idleGestureTime+timeOffset);
-            if (gestures.drawIdle(renderer,0,facing,foot,pixelScale,gesture,white,level)) return;
+            if (gestures.drawIdle(renderer,0,facing,foot,scale/2,gesture,white,level)) return;
         }
         if (auto* atlas=landSheets.get(renderer,level))
-            SpriteSequence::draw(renderer, atlas, frame, facing.row, foot, pixelScale, facing.flip, crop);
+            SpriteSequence::draw(renderer, atlas, SpriteSequence::flower(frame,facing.row), foot, scale/2, facing.flip, crop);
     }
 
 private:

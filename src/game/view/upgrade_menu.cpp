@@ -35,10 +35,10 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         if (t.tab==U::Trade) {
             if (i%2==0) atlas.drawPost(renderer,i/2,rank,foot,scale*1.22f);
             else if (auto* art=traders.get(renderer,rank))
-                FigureAnimations::drawCell(renderer,art,12*(i/2)+8,12,32,32,{16,30},foot,scale*1.22f,SDL_FLIP_NONE);
+                FigureAnimations::drawCell(renderer,art,12*(i/2)+8,12,50,50,{25,47},foot,scale*1.22f*32/50,SDL_FLIP_NONE);
         } else if (t.tab==U::Squad && (!i || !StrategyCampaign::flying(VillageRoster::home[i-1].kind))) {
             if (auto* art=friends.get(renderer,rank))
-                SpriteSequence::draw(renderer,art,0,i,foot,scale*(i?1.0f:1.13f),SDL_FLIP_HORIZONTAL);
+                SpriteSequence::draw(renderer,art,SpriteSequence::friendPose(0,i),foot,scale*(i?1/1.14f:1.13f/1.4f),SDL_FLIP_HORIZONTAL);
         } else {
             StrategyCampaign::Entity sprite;
             sprite.kind=t.tab==U::Village?levels.kind(i):VillageRoster::home[i-1].kind;

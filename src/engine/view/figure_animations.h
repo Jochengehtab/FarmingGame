@@ -108,17 +108,9 @@ public:
         }
         if (!texture) return false;
         const auto& clip = sheet.clips.at(pose.index);
-        // The MCP exports preserve the column count and frame times.
-        // The extra canvas belongs above and to either side of the original cel.
-        constexpr int side=6, above=8;
-        int top=clip.top;
-        for (int i=0;i<pose.index;++i) {
-            const auto& prev=sheet.clips[i];
-            top+=above*((static_cast<int>(prev.ends.size())+prev.columns-1)/prev.columns);
-        }
-        drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width+2*side,clip.height+above,
-                 {static_cast<float>(clip.pivotX+side),static_cast<float>(clip.pivotY+above)},
-                 anchor,scale,flip,tint,top);
+        drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width,clip.height,
+                 {static_cast<float>(clip.pivotX),static_cast<float>(clip.pivotY)},
+                 anchor,scale,flip,tint,clip.top);
         return true;
     }
 
@@ -142,7 +134,7 @@ public:
     RosterSprites::Pose idlePose(int role, SpriteSequence::Facing facing, double elapsed) const {
         if (!available(role,facing)) return {-1,0};
         const int offset = facing.row*8;
-        auto pose = RosterSprites::idle(std::span(roles[role]->clips).subspan(offset,5),elapsed);
+        auto pose = RosterSprites::idle(std::span(roles[role].clips).subspan(offset,5),elapsed);
         if (pose.index>=0) pose.index+=offset;
         return pose;
     }
@@ -150,25 +142,29 @@ public:
     bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
                   float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}, int level=1) const {
         if (pose.index<0 || !available(role,facing)) return false;
-        return textures[role].draw(renderer,*roles[role],pose,foot,scale,facing.flip,tint,level);
+        return textures[role].draw(renderer,roles[role],pose,foot,scale,facing.flip,tint,level);
     }
 
     bool drawAttack(SDL_Renderer* renderer, int role, int variant, SpriteSequence::Facing facing,
                     SDL_FPoint foot, float scale, float phase, SDL_Color tint = {255,255,255,255}, int level=1) const {
         if (!available(role,facing)) return false;
         if ((hero || role==8) && variant>=3) {
-            const auto& sheet = hero ? RosterSprites::rose : RosterSprites::eclipse;
+            const auto& sheet = hero ? rose : eclipse;
             return special.draw(renderer,sheet,{facing.row*2+(variant-3)%2,phase},foot,scale,facing.flip,tint,level);
         }
         const int clip = facing.row*8 + 5 + std::max(0,variant)%3;
-        return textures[role].draw(renderer,*roles[role],{clip,phase},foot,scale,facing.flip,tint,level);
+        return textures[role].draw(renderer,roles[role],{clip,phase},foot,scale,facing.flip,tint,level);
     }
 
 private:
+    static constexpr auto rose=RosterSprites::levelSheet(RosterSprites::rose,1400);
+    static constexpr auto eclipse=RosterSprites::levelSheet(RosterSprites::eclipse,1653);
     static constexpr std::array roles{
-        &RosterSprites::hero, &RosterSprites::worker, &RosterSprites::blade, &RosterSprites::shield,
-        &RosterSprites::spark, &RosterSprites::guard, &RosterSprites::archer,
-        &RosterSprites::enemy_worker, &RosterSprites::marshal
+        RosterSprites::levelSheet(RosterSprites::hero,1400),
+        RosterSprites::levelSheet(RosterSprites::worker), RosterSprites::levelSheet(RosterSprites::blade),
+        RosterSprites::levelSheet(RosterSprites::shield), RosterSprites::levelSheet(RosterSprites::spark),
+        RosterSprites::levelSheet(RosterSprites::guard), RosterSprites::levelSheet(RosterSprites::archer),
+        RosterSprites::levelSheet(RosterSprites::enemy_worker), RosterSprites::levelSheet(RosterSprites::marshal,1653)
     };
     bool available(int role, SpriteSequence::Facing facing) const {
         return enabled && role>=0 && role<static_cast<int>(roles.size()) && hero==(role==0) && facing.row<5;

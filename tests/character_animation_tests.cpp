@@ -234,7 +234,6 @@ static void checkFlowerHero(SDL_Renderer* renderer) {
     const SpriteSequence::Facing facing{};
     const SDL_FPoint foot{102,118};
     constexpr float scale=2*CharacterAnimation::heroScale;
-    constexpr float pixel=scale*CharacterAnimation::sourceScale;
     const auto compare=[&](const CharacterAnimation& animation, const auto& draw) {
         SDL_SetRenderDrawColor(renderer,40,65,48,255);
         SDL_RenderClear(renderer);
@@ -258,19 +257,19 @@ static void checkFlowerHero(SDL_Renderer* renderer) {
     };
     CharacterAnimation hero(renderer);
     hero.update(0.5,0,0,0);
-    compare(hero,[&]{ SpriteSequence::draw(renderer,land,0,facing.row,foot,pixel,facing.flip); });
+    compare(hero,[&]{ SpriteSequence::draw(renderer,land,SpriteSequence::flower(0,facing.row),foot,1,facing.flip); });
     hero.update(2.85,0,0,0);
-    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,pixel,gestures.idlePose(0,facing,3.35)); });
+    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,1,gestures.idlePose(0,facing,3.35)); });
     hero.update(118.9,0,0,0);
-    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,pixel,gestures.idlePose(0,facing,122.25)); });
+    compare(hero,[&]{ gestures.drawIdle(renderer,0,facing,foot,1,gestures.idlePose(0,facing,122.25)); });
     for (int i=0;i<5;++i) {
         hero.playAttack(false,{1,0});
         hero.update(hero.attackDuration()/2,0,0,0);
-        compare(hero,[&]{ gestures.drawAttack(renderer,0,i,facing,foot,pixel,0.5f); });
+        compare(hero,[&]{ gestures.drawAttack(renderer,0,i,facing,foot,1,0.5f); });
     }
     hero.setSwimming(true);
     hero.update(0.49,0,0,0);
-    compare(hero,[&]{ SwimSprites::draw(renderer,water,0,0,facing,foot,pixel); });
+    compare(hero,[&]{ SwimSprites::draw(renderer,water,0,0,facing,foot,1); });
     SDL_DestroyTexture(water);
     SDL_DestroyTexture(land);
 }

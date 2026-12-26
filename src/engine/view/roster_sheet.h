@@ -25,6 +25,25 @@ struct Sheet {
     std::array<Clip, N> clips;
 };
 
+// The original timing sheet describes tight, unranked source cels. Derive
+// the packed PNG rectangles once at compile time. MCP retained the column
+// count and added six source pixels on either side and eight above each pose.
+// These ratios describe asset dimensions only. Drawing uses camera zoom.
+template<std::size_t N>
+consteval Sheet<N> levelSheet(Sheet<N> sheet, int permille=1140) {
+    const auto pixels=[=](int n) { return (n*permille+500)/1000; };
+    int top=0;
+    for (auto& clip : sheet.clips) {
+        clip.top=top;
+        clip.width=pixels(clip.width+12);
+        clip.height=pixels(clip.height+8);
+        clip.pivotX=pixels(clip.pivotX+6);
+        clip.pivotY=pixels(clip.pivotY+8);
+        top+=clip.height*((static_cast<int>(clip.ends.size())+clip.columns-1)/clip.columns);
+    }
+    return sheet;
+}
+
 struct Pose {
     int index;
     float phase;
