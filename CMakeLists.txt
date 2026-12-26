@@ -219,6 +219,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_builder_hut.png"
         "${ASSETS_DIR}/village_hut_smoke.png"
         "${ASSETS_DIR}/village_builders.png"
+        "${ASSETS_DIR}/village_trees.png"
+        "${ASSETS_DIR}/village_axes.png"
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"
