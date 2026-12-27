@@ -311,10 +311,14 @@ float moisture(float x, float y) {
         }
         return pixels;
     }();
-    const auto* row=vapor.data()+(static_cast<int>(std::floor(y))&(h-1))*w;
-    const auto u=static_cast<int>(std::floor(x));
+    const auto cell=[](float p) {
+        const int i=int(p);
+        return i-(p<i);
+    };
+    const auto* row=vapor.data()+(cell(y)&(h-1))*w;
+    const int u=cell(x);
     const float a=row[u&(w-1)], b=row[(u+1)&(w-1)];
-    return a+(b-a)*(x-std::floor(x));
+    return a+(b-a)*(x-u);
 }
 
 struct View {
@@ -436,16 +440,18 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int top=static_cast<int>(std::floor((-oy-16*margin)/(span*zoom)));
     const int right=int(std::ceil((width+16*margin-ox)/(span*zoom)));
     const int bottom=int(std::ceil((height+60*margin-oy)/(span*zoom)));
+    int visible=0;
     for (int y=top;y<bottom;++y) {
         for (int x=left;x<right;++x) {
             if (!outside(float(x*span),float(y*span),float(span),float(span))) continue;
             auto& patch=patches[{x,y,step}];
+            ++visible;
             patch.used=frame;
             if (!patch.relief) batch.jobs.push_back({&patch,x*span,y*span,{}});
         }
     }
     constexpr std::size_t budget=128;
-    if (panning && batch.jobs.empty() && (right-left+1)*(bottom-top+1)<=int(budget)) {
+    if (panning && batch.jobs.empty() && visible+(right-left)+(bottom-top)+1<=int(budget)) {
         const float gapX=dx<0 ? -110*margin-ox-left*span*zoom : right*span*zoom+ox-width-16*margin;
         const float gapY=dy<0 ? -16*margin-oy-top*span*zoom : bottom*span*zoom+oy-height-60*margin;
         prefetchAhead(left,top,right,bottom,dx,dy,span*zoom,gapX,gapY,[&](int x,int y) {

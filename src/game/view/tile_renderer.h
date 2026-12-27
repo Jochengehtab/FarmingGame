@@ -143,8 +143,20 @@ private:
     void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
     void drawRelief();
     void drawTrees(float zoom,float ox,float oy,bool sort,int margin);
-    struct GroundPatch {
+    // A hardware page packs 4 x 4 independent patches. Occupancy is tied
+    // to the cache entries so invalidation and eviction free their slots.
+    struct GroundPage {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+        unsigned occupied=0;
+    };
+    struct GroundPatch {
+        std::shared_ptr<GroundPage> page;
+        unsigned slot=0;
+        SDL_Rect area{};
+        bool edge=false;
+        GroundPatch()=default;
+        GroundPatch(const GroundPatch&)=delete;
+        ~GroundPatch() { if (page) page->occupied&=~slot; }
         WaterMesh water;
         struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; };
         std::vector<Stair> stairs;
