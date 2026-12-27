@@ -95,10 +95,12 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
         GroundPatch direct;
         renderGround(direct, zoom, ox, oy, width, height);
-        visibleSlopes=std::move(direct.slopes);
-        drawRelief(zoom,ox,oy);
+        cachedView={};
+        visibleSlopes.clear();
+        projectSlopes(direct.slopes,zoom,ox,oy);
+        drawRelief();
         visibleTrees=std::move(direct.canopy);
-        drawTrees(zoom,ox,oy);
+        drawTrees(zoom,ox,oy,true);
     }
 }
 
@@ -155,6 +157,10 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             const bool edge = distance + span*0.75f + TileModel::maxElevation + float(TileModel::Tree::Large) >= half;
             SDL_SetTextureBlendMode(patch.texture.get(), edge ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
         }
+        // The extra margin is for overhanging trees and shadows. Its
+        // hidden water can wait until the patch actually reaches the screen.
+        if (patch.tick>=0 && !progress && (x*step+ox>=width || y*step+oy>=height ||
+            (x+1)*step+ox<=0 || (y+1)*step+oy<=0)) return true;
         if (patch.tick >= 0 && (patch.water.tileCount == 0 ||
             (patch.tick == tick && patch.lightRevision == waterLight.revision()))) return true;
         if (!SDL_SetRenderTarget(renderer, patch.texture.get())) return false;
@@ -174,8 +180,13 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // The patch nearest the edge may contain a raised or overhanging tile.
     struct Visible { SDL_Texture* texture; SDL_FRect dst; };
     std::vector<Visible> visible;
-    visibleTrees.clear();
-    visibleSlopes.clear();
+    // A stationary camera keeps the same projection and depth order.
+    // Water, sunlight, tree shadows and reflections still animate every tick.
+    const bool rebuild=!progress && cachedView!=mirror;
+    if (rebuild) {
+        visibleTrees.clear();
+        visibleSlopes.clear();
+    }
     for (int y = top; y*step+oy < height+margin; ++y) {
         const float dy = std::abs((y+0.5f)*span - half + TILE_HEIGHT*0.5f);
         for (int x = left; x*step+ox < width+margin; ++x) {
@@ -196,13 +207,13 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
                 return false;
             }
             if (progress) { ++ready; continue; }
-            for (const auto& tree:patch.canopy) {
+            if (rebuild) for (const auto& tree:patch.canopy) {
                 const float cx=tree.foot.x*zoom+ox,cy=tree.foot.y*zoom+oy;
                 if (cx>=-margin && cx<=width+margin && cy>=-margin && cy<=height+margin)
                     visibleTrees.push_back(tree);
             }
-            if (quality!=GameSettings::Economy)
-                visibleSlopes.insert(visibleSlopes.end(),patch.slopes.begin(),patch.slopes.end());
+            if (rebuild && quality!=GameSettings::Economy)
+                projectSlopes(patch.slopes,zoom,ox,oy);
             // Round shared edges, never widths, so fractional zoom leaves no seams.
             const float sx = std::round(x*step+ox), sy = std::round(y*step+oy);
             visible.push_back({patch.texture.get(), {sx,sy,std::round((x+1)*step+ox)-sx,std::round((y+1)*step+oy)-sy}});
@@ -220,8 +231,9 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         else SDL_RenderTexture(renderer, patch.texture, nullptr, &patch.dst);
     }
 
-    drawRelief(zoom,ox,oy);
-    drawTrees(zoom,ox,oy);
+    drawRelief();
+    drawTrees(zoom,ox,oy,rebuild);
+    cachedView=mirror;
 
     // Bound the texture cache to 48 MiB or one viewport on larger displays.
     constexpr std::size_t bytes = 48u * 1024 * 1024;
@@ -238,27 +250,63 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
 
 // The terrain cache contains the noon lighting. Only inclined faces need
 // a correction for the east-west component of the current light direction.
-void TileRenderer::drawRelief(float zoom,float ox,float oy) {
+void TileRenderer::projectSlopes(const std::vector<Point>& slopes,float zoom,float ox,float oy) {
+    for (auto [x,y]:slopes) {
+        const auto center=TileModel::tileToWorld(x,y);
+        const float cx=center.x*zoom+ox,cy=center.y*zoom+oy;
+        const float dx=TILE_WIDTH*.5f*zoom+1,dy=TILE_HEIGHT*.5f*zoom+1;
+        if (cx < -dx || cx > mirror.width+dx || cy < -dy || cy > mirror.height+dy+TileModel::maxElevation*zoom)
+            continue;
+        const Point corners[]{{x,y},{x+1,y},{x+1,y+1},{x,y+1}};
+        auto& slope=visibleSlopes.emplace_back();
+        for (int i=0;i<4;++i) {
+            const auto& v=lightingAt(corners[i]);
+            slope.position[i]={std::floor(v.position.x*zoom+ox+.5f),
+                               std::floor((v.position.y-v.height)*zoom+oy+.5f)};
+            slope.east[i]=v.eastSlope;
+        }
+    }
+}
+
+void TileRenderer::drawRelief() {
     const float change=(light.sky.cast.x-Daylight{}.cast.x)*light.sky.strength;
     if (visibleSlopes.empty() || std::abs(change)<.02f) return;
     SDL_BlendMode previous;
     SDL_GetRenderDrawBlendMode(renderer,&previous);
     SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
-    for (auto [x,y]:visibleSlopes) {
-        const Point corners[]{{x,y},{x+1,y},{x+1,y+1},{x,y+1}};
-        SDL_Vertex quad[4];
+    // Every slope uses the same four triangles. Reuse their indices and
+    // write the five lit vertices directly into the submission buffer.
+    constexpr int batch=1024;
+    static const auto indices=[] {
+        std::array<int,batch*12> result{};
+        int n=0;
+        for (int i=0;i<batch;++i)
+            for (int k : {0,1,4, 1,2,4, 2,3,4, 3,0,4}) result[n++]=5*i+k;
+        return result;
+    }();
+    batchVertices.resize(5*std::min(batch,int(visibleSlopes.size())));
+    int n=0;
+    for (const auto& slope:visibleSlopes) {
+        auto* quad=batchVertices.data()+5*n;
+        SDL_FColor center{};
         for (int i=0;i<4;++i) {
-            const auto& v=lightingAt(corners[i]);
-            const float amount=change*v.eastSlope;
-            const SDL_FPoint point{std::floor(v.position.x*zoom+ox+.5f),
-                                   std::floor((v.position.y-v.height)*zoom+oy+.5f)};
+            const float amount=change*slope.east[i];
             const auto tint=amount>0 ? SDL_FColor{1,.85f,.54f,.14f*amount} :
                                        SDL_FColor{.04f,.07f,.16f,-.27f*amount};
-            quad[i]={point,tint,{}};
+            quad[i]={slope.position[i],tint,{}};
+            center.r+=tint.r*.25f;
+            center.g+=tint.g*.25f;
+            center.b+=tint.b*.25f;
+            center.a+=tint.a*.25f;
         }
-        queueQuad(nullptr,quad,true);
+        const auto a=slope.position[0],b=slope.position[2];
+        quad[4]={{(a.x+b.x)*.5f,(a.y+b.y)*.5f},center,{}};
+        if (++n==batch || &slope==&visibleSlopes.back()) {
+            SDL_RenderGeometry(renderer,nullptr,batchVertices.data(),5*n,indices.data(),12*n);
+            n=0;
+        }
     }
-    flushGeometry();
+    batchVertices.clear();
     SDL_SetRenderDrawBlendMode(renderer,previous);
 }
 
@@ -286,14 +334,14 @@ static SDL_FRect treeBounds(SDL_FPoint root,SDL_FRect source,float zoom) {
 
 // Mirror around the water plane at the object's unraised world depth.
 // Elevation, jumps and wing motion increase the gap between the images.
-void TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip) {
+bool TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip) {
     const auto [zoom,ox,oy,width,height]=mirror;
-    if (!texture || zoom<.25f || dst.w<=0 || dst.h<=0) return;
+    if (!texture || zoom<.25f || dst.w<=0 || dst.h<=0) return false;
     const float plane=std::floor(depth*zoom+oy+.5f);
     const float base=2*plane-dst.y;
     const float top=std::max(plane,base-dst.h);
     const float left=(dst.x-ox)/zoom-3,right=left+dst.w/zoom+6;
-    if (top>=height || base<=0 || right*zoom+ox<=0 || left*zoom+ox>=width) return;
+    if (top>=height || base<=0 || right*zoom+ox<=0 || left*zoom+ox>=width) return false;
 
     // Intersect horizontal strips with the same inset shoreline used for
     // drawing the water. Adjacent diamonds are merged before blending.
@@ -321,7 +369,7 @@ void TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FR
                 if (lo<hi && hi>left && lo<right) wetSpans.push_back({row,lo,hi});
             }
         }
-    if (wetSpans.empty()) return;
+    if (wetSpans.empty()) return false;
     std::sort(wetSpans.begin(),wetSpans.end(),[](Span a,Span b) {
         return a.row==b.row ? a.left<b.left : a.row<b.row;
     });
@@ -359,19 +407,21 @@ void TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FR
     // Restore both mods before the real sprite (or another atlas cell) draws.
     SDL_SetTextureColorModFloat(texture,tint.r,tint.g,tint.b);
     SDL_SetTextureAlphaModFloat(texture,tint.a);
+    return true;
 }
 
-void TileRenderer::drawTrees(float zoom,float ox,float oy) {
+void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort) {
     if (visibleTrees.empty()) return;
-    std::sort(visibleTrees.begin(),visibleTrees.end(),[](const auto& a,const auto& b) {
+    if (sort) std::sort(visibleTrees.begin(),visibleTrees.end(),[](const auto& a,const auto& b) {
         return a.foot.y==b.foot.y ? a.foot.x<b.foot.x : a.foot.y<b.foot.y;
     });
     const auto anchor=[&](const TreeStamp& tree) {
         return SDL_FPoint{std::floor(tree.foot.x*zoom+ox+.5f),std::floor(tree.foot.y*zoom+oy+.5f)};
     };
     SDL_Vertex quad[4];
-    for (const auto& tree:visibleTrees)
-        reflect(tree.depth,trees,tree.source,treeBounds(anchor(tree),tree.source,zoom),SDL_FLIP_NONE);
+    // A dry footprint stays dry until the projection changes.
+    for (auto& tree:visibleTrees) if (tree.reflective)
+        tree.reflective=reflect(tree.depth,trees,tree.source,treeBounds(anchor(tree),tree.source,zoom),SDL_FLIP_NONE);
     if (light.sky.strength>.02f) {
         for (const auto& tree:visibleTrees) {
             const auto src=tree.source;

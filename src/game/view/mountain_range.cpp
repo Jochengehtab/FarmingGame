@@ -1,4 +1,5 @@
 #include "mountain_range.h"
+#include "render_bands.h"
 #include "game/model/wind.h"
 #include "game/model/tile_model.h"
 #include "game/view/terrain_art.h"
@@ -338,17 +339,18 @@ struct View {
         const auto travel=VillageWind::travel(seconds);
         const float wind=float(travel*4.5);
         const float mist=float(travel*11.3);
-        for (int j=0;j<texture->h;++j) {
+        const int columns=texture->w;
+        renderBands(texture->h,[&](int j) {
             auto* row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(pixels)+j*pitch);
             const float y=(y0+j)*scale/zoom;
             // The valley has no cloud cover. Skip the entire interior span.
             const float half=std::max(0.f,2*(60-border(0,y,extent)))*zoom/scale;
-            const int left=std::clamp(int(std::ceil(-half-x0)),0,texture->w);
-            const int right=std::clamp(int(std::ceil(half-x0)),left,texture->w);
+            const int left=std::clamp(int(std::ceil(-half-x0)),0,columns);
+            const int right=std::clamp(int(std::ceil(half-x0)),left,columns);
             for (int i=0;i<left;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
             std::fill(row+left,row+right,0);
-            for (int i=right;i<texture->w;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
-        }
+            for (int i=right;i<columns;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
+        });
         SDL_UnlockTexture(texture);
         return true;
     }

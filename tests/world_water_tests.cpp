@@ -441,6 +441,18 @@ static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float
     fresh.render(zoom, ox, oy, surface->w, surface->h);
     SDL_RenderPresent(renderer);
     check(copyFrame(surface) == updated, "In-place water refresh matches a full redraw");
+    DayCycle clock;
+    clock.advance(4*30);
+    view.light.sky=fresh.light.sky=clock.light();
+    const auto afternoon=snapshot(0);
+    check(snapshot(0)==afternoon,"A stationary view reuses projected slopes and tree order");
+    fresh.setQuality(GameSettings::Economy);
+    fresh.render(zoom,ox,oy,surface->w,surface->h);
+    fresh.setQuality(GameSettings::High);
+    SDL_RenderClear(renderer);
+    fresh.render(zoom,ox,oy,surface->w,surface->h);
+    SDL_RenderPresent(renderer);
+    check(copyFrame(surface)==afternoon,"Changing quality restores the same angled light and reflections");
 }
 
 static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
