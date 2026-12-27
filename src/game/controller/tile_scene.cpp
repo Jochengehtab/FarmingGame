@@ -57,7 +57,7 @@ void TileScene::populateVillage() {
     if (!placed) placed=bases.place(tileModel,player->getFootPosition());
     if (!placed) {
         villageSave.clear();
-        SDL_Log("No connected site for the three villages");
+        SDL_Log("No connected site for the five villages");
         // Without a village there is no drop-down to return to the world.
         ui.addButton(i18n::tr("ZURUECK"), [this] { returnToWorld(); });
         bases={};
@@ -68,12 +68,11 @@ void TileScene::populateVillage() {
             for (std::size_t i=0;i<roster.size();++i)
                 skeleton.addFighter(bases.enemyPosts[base-1][i],roster[i].kind,roster[i].look,base);
         };
-        deploy(1,VillageRoster::marshal);
-        deploy(2,VillageRoster::golem);
+        for (int base : VillageRoster::rivals) deploy(base,*VillageRoster::companies[base-1]);
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
         tileModel.levelVillages(houses);
-        std::array<SDL_FPoint,3> mines{};
+        std::array<SDL_FPoint,VillageRoster::villageCount> mines{};
         for (const auto& building : bases.buildings) {
             const auto [kind,foot,enemy,base]=building;
             registerBuilding(building);
@@ -83,7 +82,7 @@ void TileScene::populateVillage() {
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
             if (kind==StrategyCampaign::Depot) depots[base]=foot;
         }
-        for (int base=0;base<3;++base) {
+        for (int base=0;base<VillageRoster::villageCount;++base) {
             auto& rail=rails.emplace_back();
             auto route=MineRoute::plan(tileModel,bases,mines[base],depots[base]);
             if (rail.build(renderer,tileModel,std::move(route))) rail.clearGround(tileRenderer,tileModel);
@@ -379,7 +378,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         return true;
     }
     if (hit(layout.stock()) || hit(layout.selection())) return true;
-    for (int base=0;base<3;++base) {
+    for (int base=0;base<VillageRoster::villageCount;++base) {
         if (hit(layout.village(base))) {
             if (panel.boarding) launchAirship({},base);
             else focusVillage(base);
@@ -566,6 +565,7 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
         if (i==0) {
             skeleton.setTarget(enemy);
             heroDestination=destination;
+            followLandRoute=false;
         } else {
             auto& order=allyOrders[i-1];
             order.enemy=enemy;
@@ -892,7 +892,9 @@ void TileScene::update(double dt) {
     }
     if (heroDestination) {
         const auto foot = player->getFootPosition();
-        const auto next = SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,true);
+        auto next=SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,!followLandRoute);
+        if (followLandRoute && endOfRoute(foot,next,*heroDestination))
+            next=SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,true);
         if (endOfRoute(foot,next,*heroDestination)) heroDestination.reset();
         else player->moveToward(next,dt);
     } else if (!down) {

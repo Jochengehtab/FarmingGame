@@ -95,7 +95,8 @@ void SkeletonEncounter::setTruces(int count) {
 }
 
 int SkeletonEncounter::approaching() const {
-    for (int base : {1+wave%2,2-wave%2}) {
+    for (std::size_t offset=0;offset<VillageRoster::rivals.size();++offset) {
+        const int base=VillageRoster::rivals[(wave+offset)%VillageRoster::rivals.size()];
         if (allied(base)) continue;
         bool hall=false,army=false;
         for (const auto& f : enemies) {
@@ -156,20 +157,23 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         }
     }
     stronghold.hitFlash=std::max(0.f,stronghold.hitFlash-elapsed);
-    if (allied(2)) return;
+    if (allied(VillageRoster::rivals.back())) return;
     waveClock=std::max(0.f,waveClock-elapsed);
     if (waveClock>0) return;
     const int base=approaching();
     if (!base) return;
-    // The first patrol leaves the Marshal behind. Later waves commit their leader.
-    bool patrol=wave==0 && std::any_of(enemies.begin(),enemies.end(),[](const Fighter& f) {
-        return f.base==1 && f.health>0 && !f.isBuilding() && f.kind!=C::DarkMarshal;
+    // Send a patrol, leaving defenders at home. Escalate after a full round.
+    int remaining=std::min(5,3+wave/static_cast<int>(VillageRoster::rivals.size()));
+    const bool patrol=wave==0 && std::any_of(enemies.begin(),enemies.end(),[base](const Fighter& f) {
+        return f.base==base && f.health>0 && !f.isBuilding() && !f.isLeader();
     });
     for (auto& f : enemies) {
         if (f.base!=base || f.isBuilding() || f.health<=0 || f.raiding) continue;
-        if (patrol && f.kind==C::DarkMarshal) continue;
+        if (patrol && f.isLeader()) continue;
         const bool distant=distance(f.home,stronghold.position)>4000;
         if (distant && (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0)) continue;
+        if (!remaining) break;
+        --remaining;
         f.airborne=distant;
         if (distant && target && &enemies[*target]==&f) target.reset();
         f.raiding=true;

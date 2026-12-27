@@ -503,10 +503,11 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
         std::uint64_t seed;
         int count;
         std::getline(saved,header);
-        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count==4,
-                "Both rivals expand twice by the first attack");
+        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count==7,
+                "Each rival expands after its own construction delay");
         using C=StrategyCampaign;
-        for (auto [base,kind]:{std::pair{1,C::Tower},{2,C::Mine},{1,C::Mine},{2,C::Tower}}) {
+        for (auto [base,kind]:{std::pair{1,C::Tower},{3,C::Tower},{2,C::Mine},{4,C::Tower},
+                               {1,C::Mine},{3,C::Mine},{2,C::Tower}}) {
             int type,x,y,owner;
             require(saved>>type>>x>>y>>owner && owner==base && type==kind,
                     "The Marshal fortifies first, Brummfels builds a mine first");
@@ -814,6 +815,8 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     visit(hud.village(1),"The tour targets a hostile tower");
     visit(hud.village(1),"The tour visits the marshal");
     visit(hud.village(2),"The tour visits Brummfels");
+    visit(hud.village(3),"The tour visits the electric hive");
+    visit(hud.village(4),"The tour visits the steam village");
     visit(hud.village(0),"The tour explains losing the hall");
     visit(hud.chronicle(),"The story is available inside the village menu");
     visit(hud.world(),"The open menu leads back to the world");
@@ -826,7 +829,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     ticks(65);
     require(village() && highlighted(hud.selection()) && night(),"Skipping ahead can repeat the worksite demonstration");
     key(SDL_SCANCODE_LEFT);
-    for (int i=0;i<10;++i) key(SDL_SCANCODE_RIGHT);
+    for (int i=0;i<12;++i) key(SDL_SCANCODE_RIGHT);
     require(village() && highlighted(hud.world()),"Back and next can still reach the exit");
     key(SDL_SCANCODE_RETURN);
     require(!scenes.handlesEscape() && !village(),"Finish restores the world map");
@@ -1134,10 +1137,10 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(marshalAtlas.spriteBounds(boss.kind, true, boss.position, 2.0f).w > 48.0f,
             "The marshal uses his larger atlas sprite in the playable world");
     IsoBases bases;
-    require(bases.place(terrain,start) && bases.buildings.size()==15
+    require(bases.place(terrain,start) && bases.buildings.size()==25
             && bases.enemyPosts[0].size()==VillageRoster::marshal.size()
             && bases.enemyPosts[1].size()==VillageRoster::golem.size(),
-            "Three camps fit on reachable dry ground with distinct guard posts");
+            "Five camps fit on reachable dry ground with distinct guard posts");
     std::array<int,5> own{}, enemy{};
     for (const auto& building : bases.buildings) {
         require(!TileModel::isWaterBiome(terrain.getBiomeAtWorld(building.foot.x,building.foot.y)),
@@ -1149,8 +1152,8 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             require(!terrain.canOccupy({building.foot.x - 30, building.foot.y}),
                     "The wider hall foundation blocks units near its side");
     }
-    require(own==std::array<int,5>{1,1,1,1,1} && enemy==std::array<int,5>{2,2,2,2,2},
-            "All three camps have a hall, barracks, mine, tower and depot");
+    require(own==std::array<int,5>{1,1,1,1,1} && enemy==std::array<int,5>{4,4,4,4,4},
+            "All five camps have a hall, barracks, mine, tower and depot");
     for (const auto& posts : bases.enemyPosts)
         for (const auto post : posts)
             require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");

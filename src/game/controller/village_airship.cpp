@@ -181,7 +181,7 @@ void TileScene::drawAirships(VillageLight* shadows) {
         } else FigureAnimations::drawCell(renderer,airship.get(),frame,3,72,48,{36,45},anchor,
             camera.zoom*2,flip,hostile?SDL_Color{255,142,136,255}:SDL_Color{255,255,255,255});
     };
-    std::array<bool,3> shown{};
+    std::array<bool,VillageRoster::villageCount> shown{};
     for (const auto& f:skeleton.fighters()) if (f.airborne && !shown[f.base]) {
         shown[f.base]=true;
         auto anchor=workerFoot(f.position);

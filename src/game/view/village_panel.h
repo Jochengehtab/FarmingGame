@@ -63,7 +63,7 @@ public:
         float scale, column, row, tradeScale;
         float start, dockScale;
 
-        static constexpr float dockWidth=334;
+        static constexpr float dockWidth=398;
         SDL_FRect dock(float x=0, float w=dockWidth) const { return {start+x*dockScale,8,w*dockScale,32*dockScale}; }
         SDL_FRect stock() const { return dock(0,84); }
         SDL_FRect menu() const { return dock(88,96); }
@@ -189,12 +189,12 @@ public:
                 {flight.x+21*s,flight.y+20*s},s*.45f,SDL_FLIP_NONE);
             ButtonSkin::label(renderer,{flight.x+38*s,flight.y,flight.w-42*s,flight.h},i18n::tr("LUFTSCHIFF"),state,font);
         }
-        constexpr const char* tips[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
-        for (int i=0;i<3;++i) {
+        constexpr auto tips=VillageRoster::names;
+        for (int i=0;i<VillageRoster::villageCount;++i) {
             const auto rect=ui.village(i);
             const auto state=buttons.state(rect);
             ButtonSkin::draw(renderer,rect,state,s);
-            icon(rect,i+4,3);
+            icon(rect,i<3 ? i+4 : i+9,3);
             if (state==ButtonSkin::Hover && !active()) {
                 const SDL_FRect tip{std::clamp(rect.x-26*s,2.f,width-100*s),rect.y+rect.h+2,98*s,21*s};
                 fill(renderer,tip,navy);

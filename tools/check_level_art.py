@@ -307,8 +307,8 @@ def village():
     check_distinct("builder hut", huts)
     check_upgrade_steps("builder hut", huts[::8])
     check_collapse("hut", huts[::8])
-    pins = atlas("tactical_pins", (84, 12))
-    check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
+    pins = atlas("tactical_pins", (108, 12))
+    check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(9)])
     for story in ("escape", "awakening", "pardon"):
         previous, openings = None, []
         for page in range(10):

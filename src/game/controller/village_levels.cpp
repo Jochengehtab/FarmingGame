@@ -1,5 +1,7 @@
 #include "tile_scene.h"
 #include "game/view/upgrade_menu.h"
+#include "game/i18n/language.h"
+#include "engine/ui/text.h"
 
 using U=VillageUpgrades;
 
@@ -55,7 +57,30 @@ void TileScene::drawBuildingHover(int w, int h) {
         return;
     }
     hovered=buildingAt(pointer,w,h,true);
-    if (!hovered) return;
+    if (!hovered) {
+        if (VillagePanel::layout(w,h).overControls(pointer)) return;
+        const auto hit=skeleton.targetAt((pointer.x-camera.offsetX)/camera.zoom,
+                                         (pointer.y-camera.offsetY)/camera.zoom,tileModel,&campArt);
+        if (!hit) return;
+        const auto& foe=skeleton.fighters()[*hit];
+        if (foe.isBuilding()) return;
+        const auto& company=*VillageRoster::companies.at(foe.base-1);
+        const auto unit=std::find_if(company.begin(),company.end(),[&](const auto& member) {
+            return member.kind==foe.kind && member.look==foe.look;
+        });
+        if (unit==company.end()) return;
+        const auto name=std::string(i18n::tr(unit->name))+i18n::tr("   STUFE ")+std::to_string(foe.level);
+        Text label(2,{255,242,208,255},1,renderer);
+        label.fitLabel(name,w-28,16,2);
+        const float width=label.measureTextWidth(name);
+        // Keep the hovered fighter and nearby selection arrows visible in a melee.
+        const float gap=std::max(28.f,26*camera.zoom);
+        const float x=pointer.x+gap+width<=w-10 ? pointer.x+gap :
+                      pointer.x-gap-width>=10 ? pointer.x-gap-width :
+                      std::clamp(pointer.x-width*.5f,10.f,std::max(10.f,w-width-10));
+        label.drawText(x,pointer.y>92 ? pointer.y-40 : pointer.y+20,name,true,{22,28,47,238},6);
+        return;
+    }
     if (obscuredUnitAt(pointer) || (!hovered->actions.contains(pointer) && builderAt(pointer))) {
         hovered.reset();
         return;

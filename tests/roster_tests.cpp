@@ -110,8 +110,7 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
         });
     };
     team(VillageRoster::home,false);
-    team(VillageRoster::marshal,true);
-    team(VillageRoster::golem,true);
+    for (const auto* company:VillageRoster::companies) team(*company,true);
     compare("Flower hero",[&](int level,std::vector<Image>& poses) {
         CharacterAnimation hero(renderer);
         const auto snapshot=[&] {
@@ -243,9 +242,10 @@ static void checkArtwork(SDL_Renderer* renderer) {
             std::set<Image> attacks;
             for (int strike=0;strike<3;++strike) {
                 motion.clip=UnitClip::Attack;
-                motion.phase=0.42f;
+                // Company clips share the anticipation pose. Compare their contact frames.
+                motion.phase=VillageRoster::sprite(role.look)>=0 ? 0.52f : 0.42f;
                 motion.attackSeed=strike+1;
-                motion.attackVariant=strike%Campaign::attackVariants(role.kind);
+                motion.attackVariant=strike;
                 attacks.insert(draw(renderer,atlas,unit,motion));
             }
             if (golem) {
@@ -266,12 +266,11 @@ static void checkArtwork(SDL_Renderer* renderer) {
             }
         }
     };
-    static_assert(VillageRoster::home.size()==6 && VillageRoster::marshal.size()==4 && VillageRoster::golem.size()==1);
+    static_assert(VillageRoster::home.size()==4 && VillageRoster::companySize==10 && VillageRoster::rivals.size()==4);
     static_assert(VillageRoster::golem.front().look==TroopLook::Brummfels);
     check(VillageRoster::home,false);
-    check(VillageRoster::marshal,true);
-    check(VillageRoster::golem,true);
-    require(distinct.size()==11,"All six companions and five opponents have distinct artwork");
+    for (const auto* company:VillageRoster::companies) check(*company,true);
+    require(distinct.size()==48,"Four companions and 44 opponents have distinct artwork");
 }
 
 static void checkFlowerAttacks(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
@@ -364,12 +363,16 @@ static void checkReplacements() {
     require(supplies.replace(0,bases,allies) && allies[0].health==3 && supplies.economy().ore(0)==15,
             "The player can replace a fallen worker at the original post");
     require(!supplies.replace(0,bases,allies) && supplies.economy().ore(0)==15,"No double charge");
-    for (std::size_t i=guard;i<guard+3;++i) battle.strike(i,100,terrain);
+    for (int base : {3,4}) {
+        const auto leader=VillageRoster::companies[base-1]->front();
+        battle.addFighter(bases.enemyPosts[base-1][0],leader.kind,leader.look,base);
+    }
+    for (std::size_t i=guard;i<guard+5;++i) battle.strike(i,100,terrain);
     supplies.update(8,bases,battle);
     require(battle.fighters()[guard].health>0 && supplies.economy().ore(1)==18,
             "Guards are replaced from their own treasury");
-    require(!battle.fighters()[guard+1].health && !battle.fighters()[guard+2].health,
-            "Neither hero can be purchased back");
+    for (int base : VillageRoster::rivals)
+        require(!battle.fighters()[guard+base].health,"Defeated leaders stay defeated");
     for (std::size_t i=0;i<guard;++i) {
         const auto& building=battle.fighters()[i];
         if (building.base==1 && building.kind==Campaign::Workshop) battle.strike(i,100,terrain);
@@ -614,8 +617,7 @@ static void checkMovingShadows(SDL_Renderer* renderer,SDL_Surface* surface) {
     };
     for (int rank=1;rank<=3;++rank) {
         for (auto u:VillageRoster::home) unit(u.kind,false,u.look,rank);
-        for (auto u:VillageRoster::marshal) unit(u.kind,true,u.look,rank);
-        for (auto u:VillageRoster::golem) unit(u.kind,true,u.look,rank);
+        for (const auto* company:VillageRoster::companies) for (auto u:*company) unit(u.kind,true,u.look,rank);
         CharacterAnimation hero(renderer);
         const auto shade=[&] {
             return sample([&]{
@@ -1350,7 +1352,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     fundVillage(renderer,scenes,1040);
     const int w=surface->w,h=surface->h;
     const auto hud=VillagePanel::layout(w,h);
-    const UpgradeMenu team(w,h,7), village(w,h,6), trade(w,h,6);
+    const UpgradeMenu team(w,h,1+VillageRoster::home.size()), village(w,h,6), trade(w,h,6);
     const auto visit=[&](bool first) {
         TileScene scene(renderer,scenes,{});
         const auto press=[&](SDL_FRect box,bool touch=false){clickVillage(scene,surface,box,touch);};
@@ -1373,7 +1375,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         require(SDL_ReadSurfacePixel(surface,int(buy.x+buy.w/2),int(std::round(buy.y)+std::round(team.s)),&r,&g,&b,&a) &&
                 r==112 && g==129 && b==151,"The third level disables the purchase button");
         if (first) {
-            press(team.item(5),true);
+            press(team.item(4),true);
             press(team.buy());
             press(team.tab(U::Village));
             press(village.item(Campaign::Depot));
@@ -1397,7 +1399,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         std::ifstream in(file);
         std::string line;
         require(std::getline(in,line) && line==std::string(SceneManager::villageFormat)+" 0 1 -1" && std::getline(in,line) &&
-                std::getline(in,line) && line=="7 3 1 1 1 1 2 1" &&
+                std::getline(in,line) && line=="5 3 1 1 1 2" &&
                 std::getline(in,line) && line=="6 1 1 1 1 2 2" &&
                 std::getline(in,line) && line=="6 1 2 1 1 1 1" &&
                 std::getline(in,line) && std::getline(in,line) && line=="265",
@@ -1690,7 +1692,7 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     frame("group");
     auto formation=commandMarkers(surface);
     const auto squad=formation.size();
-    require(squad==1+VillageRoster::home.size(),"The drag rectangle selects all seven friendly units");
+    require(squad==1+VillageRoster::home.size(),"The drag rectangle selects the full home squad");
     SDL_SetModState(SDL_KMOD_SHIFT);
     click({hero.x,hero.y,0,0});
     SDL_SetModState(SDL_KMOD_NONE);
@@ -1709,7 +1711,7 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     click(hud.menu());
     click(hud.workshop());
     frame("barracks");
-    const UpgradeMenu team(surface->w,surface->h,7);
+    const UpgradeMenu team(surface->w,surface->h,1+VillageRoster::home.size());
     click(team.item(1));
     click(team.close());
     click(hud.village(2));

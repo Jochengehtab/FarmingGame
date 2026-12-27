@@ -619,11 +619,9 @@ struct Cycle {
 };
 
 // Relative foot positions from the Pixelart MCP visit scenes at 100 ms per key frame.
-SDL_FPoint approach(size_t guest,float seconds) {
+SDL_FPoint approach(float seconds) {
     struct Key { int frame; float x,y; };
     static constexpr Key walk[]{{0,162,-7},{6,134,-6},{12,107,-4},{18,79,-1},{24,52,0}};
-    static constexpr Key bee[]{{0,178,-8},{4,151,-13},{9,121,-6},{13,98,1},{17,77,-6},{21,59,-4},{24,48,0}};
-    static constexpr Key dragonfly[]{{0,178,-4},{5,146,0},{11,107,-9},{16,75,-13},{20,53,-7},{24,44,0}};
     const auto sample=[&](std::span<const Key> path) {
         const float frame=seconds*10;
         for (size_t i=1;i<path.size();++i) {
@@ -635,7 +633,7 @@ SDL_FPoint approach(size_t guest,float seconds) {
         }
         return SDL_FPoint{path.back().x,path.back().y};
     };
-    return guest==5 ? sample(bee) : guest==6 ? sample(dragonfly) : sample(walk);
+    return sample(walk);
 }
 }
 
@@ -653,11 +651,10 @@ struct Sunrise::Animation {
     SDL_Time lastSecond=-1;
     int lastMinute=-1;
     std::array<Cycle,5> idle;
-    std::array<Cycle,2> wings;
     Cel turn,walk[4][SpriteSequence::steps],friends[6][12];
     FriendlyGestures gestures;
     std::minstd_rand random;
-    std::array<size_t,6> guests{1,2,3,4,5,6};
+    std::array<size_t,VillageRoster::home.size()> guests{1,2,3,4};
     size_t cursor=guests.size(),guest=0,gesture=0;
     Kind kind{};
     bool guestFirst=false;
@@ -687,10 +684,6 @@ struct Sunrise::Animation {
             cel.pose(sheet.get(),SpriteSequence::friendPose(i,slot));
             if (slot==5) cel.pivotX=cel.pivotY=32.5f;
         }
-        static constexpr auto bee=RosterSprites::levelSheet(RosterSprites::bee,1000);
-        static constexpr auto dragonfly=RosterSprites::levelSheet(RosterSprites::dragonfly,1000);
-        wings[0].read(load("assets/roster_bee_1.png").get(),bee.clips[0]);
-        wings[1].read(load("assets/roster_dragonfly_1.png").get(),dragonfly.clips[0]);
         schedule();
     }
 
@@ -703,8 +696,8 @@ struct Sunrise::Animation {
             cursor=0;
         }
         guest=guests[cursor++];
-        kind=guest>=5 ? Kind::Firefly : (random()%2 ? Kind::Apple : Kind::Greeting);
-        guestFirst=guest<5 && random()%2;
+        kind=random()%2 ? Kind::Apple : Kind::Greeting;
+        guestFirst=random()%2;
         const double pause=std::uniform_real_distribution<double>(1, start==0 ? 2.5 : 6)(random);
         arrival=start+idle[gesture].clip.duration()*.001+pause;
     }
@@ -741,7 +734,7 @@ struct Sunrise::Animation {
         constexpr double departure=travel+FriendlyInteraction::duration;
         const bool leaving=t>=departure, talking=t>=travel && !leaving;
         const float approachTime=float(leaving ? visit-t : t);
-        auto p=approach(guest,approachTime);
+        auto p=approach(approachTime);
         if (talking) {
             const FriendlyInteraction::Pair pair{guestFirst ? guest : 0,guestFirst ? 0 : guest,kind,float(t-travel)};
             const SDL_FPoint hero{};
@@ -753,12 +746,7 @@ struct Sunrise::Animation {
             const bool nod=!leaving && approachTime>=.8f && approachTime<1.f;
             paint(friends[0][nod ? FriendlyGestures::Dip : FriendlyGestures::Rest],{},true);
         }
-        if (guest>=5) {
-            const auto motion=talking ? gestures.figures[guest].flight : SDL_FPoint{};
-            p.x+=motion.x;
-            p.y+=motion.y-(guest==5 ? 30 : 33);
-            paint(wings[guest-5].at(t),p,!leaving,1,false);
-        } else if (talking) paint(friends[guest][gestures.figures[guest].pose],p);
+        if (talking) paint(friends[guest][gestures.figures[guest].pose],p);
         else {
             const int step=int((leaving ? t-departure : t)*10)%SpriteSequence::steps;
             paint(walk[guest-1][step],p,leaving);

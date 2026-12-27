@@ -160,11 +160,10 @@ void levelCombatTests(SDL_Renderer* renderer) {
         check(allies[0].health==(enemy.isGolem()?1:2),"Enemy damage includes the heavy stomp bonus");
         battle.strike(0,enemy.health,arena);
         battle.revive(0);
-        const bool boss=enemy.isGolem() || unit.kind==C::DarkMarshal;
+        const bool boss=enemy.isGolem() || unit.kind==C::DarkMarshal || C::flying(unit.kind);
         check(enemy.level==3 && enemy.health==(boss?0:base+4),"Only regular guards return at their saved level");
     };
-    for (const auto& unit : VillageRoster::marshal) checkEnemy(unit);
-    for (const auto& unit : VillageRoster::golem) checkEnemy(unit);
+    for (const auto* company:VillageRoster::companies) for (const auto& unit:*company) checkEnemy(unit);
 
     Battle siege;
     check(hero.setFootPosition(home),"Enter tower range");

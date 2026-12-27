@@ -560,14 +560,14 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     IsoBases bases;
     const auto hero=bases.findStart(land,true,true);
     require(bool(hero),"Find the world-scale camps");
-    std::array<SDL_FPoint,3> houses{};
+    std::array<SDL_FPoint,VillageRoster::villageCount> houses{};
     for (const auto& site:bases.buildings)
         if (site.kind==StrategyCampaign::Hall) houses[site.base]=site.foot;
     require(houses[1].x*houses[2].x<0 && std::abs(houses[1].x-houses[2].x)>16000,
             "The rival flags occupy separate sectors on the world map");
     land.levelVillages(houses);
     for (const auto& site:bases.buildings) land.addStructureFootprint(site.foot,site.buildingHalfWidth());
-    for (int base:{1,2}) {
+    for (int base:VillageRoster::rivals) {
         Player player(screen.renderer,&land);
         player.setFootPosition(*hero);
         SkeletonEncounter wave;

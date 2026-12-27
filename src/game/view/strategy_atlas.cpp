@@ -593,6 +593,33 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             7,64,84,{32,64},foot,pixelSize/2,SDL_FLIP_NONE,tint);
         return;
     }
+    if (const int sprite=VillageRoster::sprite(motion.look); sprite>=0) {
+        // Each soldier occupies two rows of three eight-frame clips. Use the same
+        // source cell for the shadow, water reflection, and foreground passes.
+        constexpr int idleMs[]{
+            130,130,140,110,120,140,90,110,150,110, 140,130,100,120,140,150,110,100,100,140,
+            100,130,110,110,130,120,100,120,140,120, 130,120,100,130,120,100,140,110,130,110
+        };
+        static_assert(std::size(idleMs)==VillageRoster::companySize*VillageRoster::rivals.size());
+        const int faction=sprite/VillageRoster::companySize, slot=sprite%VillageRoster::companySize;
+        auto* sheet=companies[faction].get(renderer,motion.level);
+        if (!sheet) return;
+        const bool attacking=motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin;
+        const bool swimming=motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle;
+        const int clip=attacking ? 2+attackArtwork(motion) : swimming ? 5 : motion.clip==UnitClip::Walk ? 1 : 0;
+        const double elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock;
+        const int frame=motion.clip==UnitClip::Idle || motion.clip==UnitClip::SwimIdle
+            ? int(std::fmod(elapsed*1000/idleMs[sprite]+sprite*3,8.0))
+            : std::clamp(int(8*motion.phase),0,7);
+        const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        FigureAnimations::drawCell(renderer,sheet,slot*48+clip*8+frame,24,52,52,{26,39},
+                                   foot,pixelSize*SpriteSequence::unitSpriteScale,flip,tint,0,body);
+        if (!body && attacking) {
+            if (entity.kind==StrategyCampaign::Archer) drawArrows(renderer,motion,foot,pixelSize/2,attackArtwork(motion));
+            drawImpact(renderer,motion,pixelSize/2,impact);
+        }
+        return;
+    }
     if (motion.look==TroopLook::Brummfels) {
         using namespace RosterSprites;
         const auto elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+entity.id*0.17f;

@@ -74,6 +74,10 @@ public:
 private:
     const int onlyKind;
     FigureAnimations::Texture golemArt;
+    FigureAnimations::LevelSheets companies[VillageRoster::rivals.size()]{
+        FigureAnimations::LevelSheets{"assets/company_void.png"}, FigureAnimations::LevelSheets{"assets/company_motor.png"},
+        FigureAnimations::LevelSheets{"assets/company_volt.png"}, FigureAnimations::LevelSheets{"assets/company_steam.png"}
+    };
     FigureAnimations::LevelSheets golemShade{"assets/roster_brummfels_shade.png"};
     FigureAnimations::LevelSheets dragonflyShade{"assets/roster_dragonfly_shade.png"};
     FigureAnimations::LevelImpact impact;

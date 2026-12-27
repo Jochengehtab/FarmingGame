@@ -15,7 +15,7 @@ struct IsoBases {
         StrategyCampaign::Kind kind;
         SDL_FPoint foot;
         bool enemy;
-        int base = 0; // 0 flower hero, 1 dark marshal, 2 Brummfels
+        int base = 0; // index into VillageRoster::names
 
         bool overlaps(StrategyCampaign::Kind other,SDL_FPoint position) const {
             const bool wall=kind==StrategyCampaign::Wall || other==StrategyCampaign::Wall;
@@ -46,7 +46,7 @@ struct IsoBases {
     }();
 
     std::vector<Placement> buildings, allies;
-    std::array<std::vector<SDL_FPoint>,2> enemyPosts;
+    std::array<std::vector<SDL_FPoint>,VillageRoster::rivals.size()> enemyPosts;
 
     // A narrow island may have room for the founding buildings only.
     std::optional<SDL_FPoint> findStart(TileModel& terrain, bool spread=true, bool world=false) {
@@ -66,18 +66,20 @@ struct IsoBases {
     }
 
     // A named world covers the entire diamond. Reuse the same local foundation
-    // and post checks at two distant sites, keeping every building's save slot.
+    // and post checks at four distant sites, keeping every building's save slot.
     void placeRemoteVillages(TileModel& terrain) {
         const auto seed=terrain.terrainSeed();
         std::uint32_t roll=std::uint32_t(seed^(seed>>32));
         const auto offset=[&]() { roll=roll*1664525u+1013904223u; return int(roll>>24); };
         const bool flip=offset()>=128;
-        for (int base=1;base<3;++base) {
+        for (int base : VillageRoster::rivals) {
             for (int attempt=0;attempt<24;++attempt) {
-                int x=210+offset(),y=735+offset();
+                // Disjoint sectors for both pairs, even when the seed mirrors the map.
+                int x=(base==3 ? 755 : base==4 ? 355 : 155)+offset();
+                int y=(base==4 ? 355 : 790)+offset();
                 if (flip==(base==1)) std::swap(x,y);
                 IsoBases local;
-                if (!local.place(terrain,TileModel::tileToWorld(x,y))) continue;
+                if (!local.place(terrain,TileModel::tileToWorld(x,y),false,false,base)) continue;
                 for (auto& site:buildings) if (site.base==base) {
                     for (const auto& candidate:local.buildings)
                         if (candidate.base==base && candidate.kind==site.kind) site.foot=candidate.foot;
@@ -88,7 +90,7 @@ struct IsoBases {
         }
     }
 
-    bool place(TileModel& terrain, SDL_FPoint initial, bool preferRoom=false, bool spread=false) {
+    bool place(TileModel& terrain, SDL_FPoint initial, bool preferRoom=false, bool spread=false, int singleRival=0) {
         if (!terrain.fitsSurface(initial,false) || !terrain.canOccupy(initial)) return false;
         const auto center = TileModel::worldToTile(initial.x, initial.y);
         const Point start{static_cast<int>(std::round(center.x)),static_cast<int>(std::round(center.y))};
@@ -131,10 +133,12 @@ struct IsoBases {
         };
         // Relative to the hall, with the hero in front and room at each flank.
         // Leave extra space for the rivals and their health bars in front of the rails.
-        constexpr std::array<Point,25> posts{{
+        constexpr std::array<Point,45> posts{{
             {6,6},{3,6},{6,3},
             {5,5},{2,5},{5,2},{-3,0},{0,-3},{-3,-3},{5,7},{7,5},{1,6},{6,1},{7,7},
-            {-5,-2},{-4,1},{-2,-5},{1,-4},{-2,4},{4,-2},{4,8},{8,4},{-5,-5},{7,9},{9,7}
+            {-5,-2},{-4,1},{-2,-5},{1,-4},{-2,4},{4,-2},{4,8},{8,4},{-5,-5},{7,9},{9,7},
+            {4,6},{6,4},{3,7},{7,3},{4,4},{6,8},{8,6},{5,9},{9,5},{8,8},
+            {-4,-4},{-2,-4},{-4,-2},{-1,-5},{-5,-1},{-3,3},{3,-3},{-2,2},{2,-2},{0,-4}
         }};
         const auto project = [&](SDL_FPoint foot) {
             return SDL_FPoint{foot.x,foot.y-terrain.getElevationAtWorld(foot.x,foot.y)};
@@ -153,20 +157,22 @@ struct IsoBases {
         std::vector<Point> sites;
         for (int i=1;i<count;++i)
             if (canBuild(queue[i])) sites.push_back(queue[i]);
-        std::array<SDL_FPoint,3> centers{};
-        constexpr std::array sizes{VillageRoster::home.size(),VillageRoster::marshal.size(),VillageRoster::golem.size()};
-        std::array<SDL_FPoint,3> barracks{};
+        std::array<SDL_FPoint,VillageRoster::villageCount> centers{};
+        const int end=singleRival ? singleRival+1 : VillageRoster::villageCount;
+        std::array<SDL_FPoint,VillageRoster::villageCount> barracks{};
         IsoBases result;
         // Separate sectors, with integer bearings shared by the map and the simulation.
         constexpr std::array<Point,8> bearings{{{48,12},{36,26},{-22,34},{-49,10},
                                                 {-46,-16},{-30,-30},{21,-35},{46,-18}}};
         const auto seed=terrain.terrainSeed();
         const auto roll=std::uint32_t(seed^(seed>>32))*2654435761u;
-        for (int base=0;base<3;++base) {
-            SDL_FPoint ideal=base==0 ? SDL_FPoint{initial.x+96,initial.y-64}
-                : SDL_FPoint{centers[0].x+(base==1 ? separation : -separation),centers[0].y};
+        for (int base=singleRival;base<end;++base) {
+            const auto sizeNeeded=base ? VillageRoster::companies[base-1]->size() : VillageRoster::home.size();
+            SDL_FPoint ideal=singleRival ? initial : base==0 ? SDL_FPoint{initial.x+96,initial.y-64}
+                : SDL_FPoint{centers[0].x+(base==1 ? separation : base==2 ? -separation : 0),
+                             centers[0].y+(base==3 ? separation : base==4 ? -separation : 0)};
             if (base && spread) {
-                const auto bearing=bearings[((roll>>29)+(base==1?0:3+(roll%3)))%bearings.size()];
+                const auto bearing=bearings[((roll>>29)+std::array{0,0,4,2,6}[base])%bearings.size()];
                 const int scale=base==1 ? 34 : 43;
                 ideal={centers[0].x+scale*bearing.x,centers[0].y+scale*bearing.y};
             }
@@ -175,7 +181,7 @@ struct IsoBases {
             for (Point hall : sites) {
                 const auto point=courtyard(hall);
                 if (base==0 && gap(point,initial)>extent) continue;
-                if (std::any_of(centers.begin(),centers.begin()+base,
+                if (!singleRival && std::any_of(centers.begin(),centers.begin()+base,
                         [&](SDL_FPoint other){ return gap(point,other)<separation; })) continue;
                 float score=gap(point,ideal)+2*distance[key(hall)];
                 // On peninsulas prefer another bearing to a nearby neighbour.
@@ -190,11 +196,13 @@ struct IsoBases {
                 std::array<SDL_FPoint,4> buildingsOnScreen;
                 for (std::size_t i=0;i<footprint.size();++i)
                     buildingsOnScreen[i]=project(world(hall,footprint[i]));
+                // Outside the leveled home courtyard the approach can shift by one terrace.
+                const float rise=base ? TileModel::terraceRise : 0;
                 const auto visible = [&](SDL_FPoint point) {
                     for (auto building : buildingsOnScreen) {
                         const float dy=point.y-building.y;
                         // Leave an extra terrace behind roofs before foundations are levelled.
-                        if (std::abs(point.x-building.x)<72 && dy>(spread?-90-TileModel::terraceRise:-90) && dy<52) return false;
+                        if (std::abs(point.x-building.x)<72 && dy>-90-rise && dy<52+rise) return false;
                     }
                     return true;
                 };
@@ -216,9 +224,9 @@ struct IsoBases {
                     })) continue;
                     positions.push_back(foot);
                     occupied.push_back(point);
-                    if (positions.size()==sizes[base]) break;
+                    if (positions.size()==sizeNeeded) break;
                 }
-                if (positions.size()!=sizes[base]) continue;
+                if (positions.size()!=sizeNeeded) continue;
                 // Keep the existing rail terminal and courtyard. Look for a dry,
                 // accessible barracks site on the outer flank, clear of guard posts.
                 const auto preferred=world(hall,base==2 ? Point{-3,3} : Point{3,-3});
@@ -231,7 +239,7 @@ struct IsoBases {
                     if (!visible(point)) continue;
                     if (point.y>buildingsOnScreen[0].y+10 && std::abs(foot.x-buildingsOnScreen[0].x)<176) continue;
                     if (std::any_of(occupied.begin(),occupied.end(),[&](SDL_FPoint post) {
-                        return std::abs(point.x-post.x)<72 && post.y-point.y>-90 && post.y-point.y<52;
+                        return std::abs(point.x-post.x)<72 && post.y-point.y>-90-rise && post.y-point.y<52+rise;
                     })) continue;
                     if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
                     barracks[base]=foot;
@@ -266,7 +274,7 @@ struct IsoBases {
             return a.foot.y < b.foot.y;
         });
         // Move each workshop to the flank and leave the depot on the rail terminal.
-        for (int base=0;base<3;++base) {
+        for (int base=singleRival;base<end;++base) {
             const auto workshop=std::find_if(result.buildings.begin(),result.buildings.end(),[&](const Placement& b) {
                 return b.base==base && b.kind==StrategyCampaign::Workshop;
             });

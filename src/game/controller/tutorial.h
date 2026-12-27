@@ -15,7 +15,7 @@ public:
 
 private:
     enum Stop { Map, Overview, Home, Menu, Hero, Squad, Mine, Track, Depot, Barracks, Build, Hut, Wood,
-                Defense, Trade, Market, Tower, Marshal, Golem, Defeat, Story, Ready };
+                Defense, Trade, Market, Tower, Marshal, Golem, Bee, Dragonfly, Defeat, Story, Ready };
     enum Action { Back, Play, Next, Close, None };
     struct Lesson {
         const char* title;
