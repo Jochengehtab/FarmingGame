@@ -74,6 +74,11 @@ void checkRailTraffic(SDL_Renderer* renderer) {
         for (int x=0;x<=560;++x) high.push_back({{x*.5f,140},310});
         RailCrossing::survey(gates,1,road,0,high,40);
         requireRail(gates.size()==1,"Separate elevations cannot create a phantom crossing");
+        Economy underway;
+        underway.connectTrader(0,176);
+        underway.update(float(Economy::deliverySeconds*.55),villages);
+        underway.setCrossings(gates);
+        requireRail(underway.railCrossings()[0].barrier.closed(),"Restore a cart mid-crossing with the arm down");
         Economy crossing;
         crossing.appendRail(east.trafficPath());
         crossing.appendRail(bypass.trafficPath());
@@ -81,23 +86,40 @@ void checkRailTraffic(SDL_Renderer* renderer) {
         requireRail(crossing.traffic().shared(),"A separate junction forces end-of-step signal checks");
         crossing.connectTrader(0,176);
         crossing.setCrossings(gates);
-        crossing.update(14.4f,villages);
         int paused=0, held=0;
+        int flashes=0, down=0, up=0, cycles=0;
+        using Barrier=RailCrossing::Barrier;
         const auto& trader=crossing.trade().merchant(0);
-        for (int tick=0;tick<60*90;++tick) {
+        for (int tick=0;tick<60*105;++tick) {
             const auto old=trader.distance();
             const auto cart=crossing.cart(0).position;
+            const auto prior=crossing.railCrossings()[0].barrier;
             crossing.update(1.f/60,villages);
+            const auto& arm=crossing.railCrossings()[0].barrier;
+            if (arm.warning() && arm.elapsed<Barrier::preflash) {
+                ++flashes;
+                requireRail(arm.position==0,"Warn with the arm upright before lowering");
+            }
+            if (arm.position>prior.position) ++down;
+            if (arm.position<prior.position) ++up;
+            requireRail(std::abs(arm.position-prior.position)<.03f,"No abrupt jumps when raising or lowering");
+            if (prior.warning() && !arm.warning()) {
+                requireRail(flashes>=13 && down>=40 && up>=35,"Show a complete warning, descent and lift");
+                flashes=down=up=0;
+                ++cycles;
+            }
             if (crossing.traderWaiting(0)) {
                 ++paused;
-                requireRail(old==trader.distance() && crossing.railCrossings()[0].warning,
+                requireRail(old==trader.distance() && crossing.railCrossings()[0].barrier.warning(),
                             "Signal stops a trader before the deck without losing the load");
             }
             const float now=crossing.cart(0).position;
+            if (std::abs(now-.5f)*240<18) requireRail(arm.closed(),"Arm is down for both cart directions");
             if (now==cart && now>.1f && now<.9f) ++held;
             requireRail(std::abs(now-.5f)*240>13 || std::abs(trader.distance()-48)>16,
                         "No simultaneous cart and merchant on the crossing");
         }
+        requireRail(cycles>2,"Repeated cart visits reopen the crossing");
         requireRail(paused && held && trader.deliveries==6 && crossing.trade().goods(0)==24,
                     "Both sides can yield and every paid delivery arrives once");
         requireRail(crossing.ore(0)+6*6==crossing.ore(1),"Gate delays do not change mine production");
@@ -110,7 +132,17 @@ void checkRailTraffic(SDL_Renderer* renderer) {
                     pair.railCrossings()[0].exit==pair.railCrossings()[1].exit &&
                     pair.railCrossings()[0].entry==pair.railCrossings()[1].entry,
                     "No waiting area between closely spaced tracks");
-        pair.update(100,villages);
+        for (int tick=0;tick<600;++tick) {
+            pair.update(1.f/60,villages);
+            const auto& a=pair.railCrossings()[0].barrier;
+            const auto& b=pair.railCrossings()[1].barrier;
+            requireRail(a.position==b.position && a.elapsed==b.elapsed,"Adjacent gates move and blink together");
+        }
+        const auto before=pair.railCrossings()[0].barrier;
+        pair.setCrossings(gates);
+        requireRail(pair.railCrossings()[0].barrier.position==before.position &&
+                    pair.railCrossings()[1].barrier.elapsed==before.elapsed,"Resurvey preserves the animation phase");
+        pair.update(90,villages);
         requireRail(pair.trade().merchant(0).deliveries==6 && pair.ore(0)+36==pair.ore(2),
                     "Batched time clears both gates and preserves ore production");
         crossing.resetRails();

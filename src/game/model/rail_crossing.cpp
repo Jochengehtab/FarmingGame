@@ -5,6 +5,10 @@
 namespace {
 SDL_FPoint delta(SDL_FPoint a,SDL_FPoint b) { return {a.x-b.x,a.y-b.y}; }
 float cross(SDL_FPoint a,SDL_FPoint b) { return a.x*b.y-a.y*b.x; }
+// Leave both terminal positions clear, including on short spurs.
+float clearance(const RailCrossing::Passage& pass,float gap) {
+    return std::min(19.f,pass.length*(gap>0 ? pass.position : 1-pass.position)-1);
+}
 }
 
 // Intersect the actual rounded rails, in ground coordinates. Using the
@@ -61,53 +65,100 @@ void VillageEconomy::setCrossings(std::vector<RailCrossing> next) {
         auto after=first+1;
         while (after!=next.end() && after->road==first->road && after->distance-(after-1)->distance<=2*margin)
             ++after;
+        RailCrossing::Barrier barrier;
         for (auto it=first;it!=after;++it) {
             it->entry=std::max(1.f,first->distance-margin);
             it->exit=std::min(float(market.merchant(it->road).length)-1,(after-1)->distance+margin);
             const auto prior=std::find_if(crossings.begin(),crossings.end(),[&](const auto& old){
                 return old.road==it->road && old.point.x==it->point.x && old.point.y==it->point.y;
             });
-            if (prior!=crossings.end()) it->gate=prior->gate;
+            if (prior!=crossings.end() && prior->barrier.warning() && prior->barrier.position>=barrier.position)
+                barrier=prior->barrier;
+            // Cart clocks are restored before the crossing survey. A cart
+            // already on the boards needs a closed gate on the first frame.
+            for (const auto& pass:it->passages) {
+                if (barrier.closed() || trackProgress(pass.line)<1 || signals.hidden(pass.line)) continue;
+                const float gap=(pass.position-cart(pass.line).position)*pass.length;
+                if (std::abs(gap)<clearance(pass,gap)) {
+                    barrier.elapsed=barrier.preflash+barrier.lowering;
+                    barrier.position=1;
+                    barrier.opening=false;
+                    barrier.served=true;
+                }
+            }
         }
+        for (auto it=first;it!=after;++it) it->barrier=barrier;
         first=after;
     }
     crossings=std::move(next);
     waitingAtRail={};
-    for (auto& route:routes) route.yieldToTrader=false;
+    for (auto& route:routes) route.stoppedAtCrossing=false;
+}
+
+void RailCrossing::Barrier::update(float dt,bool approaching,bool occupied,bool queued) {
+    if (!warning() && !approaching && !occupied) return;
+    elapsed+=dt;
+    if (opening) {
+        position=std::max(0.f,position-dt/lifting);
+        if (!position) *this={};
+    } else if (position<1) {
+        position=std::clamp((elapsed-preflash)/lowering,0.f,1.f);
+    } else {
+        // A convoy can keep the gate down. Give a queued trader a turn
+        // after the first clear gap, even on a very short return trip.
+        served|=occupied;
+        if (occupied || (approaching && !(queued && served))) clearTime=0;
+        else if ((clearTime+=dt)>=.12f) opening=true;
+    }
 }
 
 void VillageEconomy::updateCrossings(double dt) {
+    using Barrier=RailCrossing::Barrier;
     waitingAtRail={};
-    for (auto& route:routes) route.yieldToTrader=false;
-    for (auto& crossing:crossings) {
-        const int road=crossing.road;
+    for (auto& route:routes) route.stoppedAtCrossing=false;
+    for (auto first=crossings.begin();first!=crossings.end();) {
+        // Nearby gates guard one stretch of road. Move all arms together.
+        auto end=first+1;
+        while (end!=crossings.end() && end->road==first->road && end->entry==first->entry) ++end;
+        auto& barrier=first->barrier;
+        const int road=first->road;
         const auto& trader=market.merchant(road);
         const double at=trader.distance();
-        const double ahead=trader.returning() ? at-crossing.exit : crossing.entry-at;
-        const bool passing=trader.away() && at>crossing.entry && at<crossing.exit;
-        crossing.warning=false;
-        for (const auto& pass:crossing.passages) {
+        const double ahead=trader.returning() ? at-first->exit : first->entry-at;
+        const bool passing=trader.away() && at>first->entry && at<first->exit;
+        const bool queued=trader.away() && ahead>=0 && ahead<=trader.speed()*dt;
+        bool request=false, occupied=false;
+        for (auto it=first;it!=end;++it) for (const auto& pass:it->passages) {
             auto& route=routes[pass.line];
             if (!route.active || signals.hidden(pass.line)) continue;
             const float gap=(pass.position-cart(pass.line).position)*pass.length;
             const bool outward=route.firstTrip || route.seconds>=route.period*.40;
             const bool approaching=outward ? gap>0 : gap<0;
-            // Short spurs must also have a clear interval at both terminals.
-            const float limit=pass.length*(gap>0 ? pass.position : 1-pass.position)-1;
-            // The empty cart returns faster than the loaded one. Allow a full
-            // simulation step of braking distance at peak speed on either leg.
-            const float speed=float(1.2*pass.length/(route.period*(outward ? .5 : .34)));
-            const float clearance=std::min(19.f+speed*float(dt),limit);
-            const float warning=std::min(limit,clearance+(approaching ? speed*.16f : 0.f));
-            if (std::abs(gap)>warning) continue;
-            if (passing) {
-                // A merchant already on the deck has priority. Keep the
-                // physical cart outside without stopping the mine clock.
-                if (approaching && std::abs(gap)<=clearance) route.yieldToTrader=true;
-            } else crossing.warning=true;
+            const float stop=clearance(pass,gap);
+            occupied|=std::abs(gap)<stop;
+            // Include the return from the nearer door. There may be too
+            // little time for a complete lift before the cart comes back.
+            const bool quickReturn=outward ? pass.position>=.5f : pass.position<.5f;
+            if (!approaching && !(barrier.closed() && quickReturn)) continue;
+            const bool nextOut=gap>0;
+            const double start=nextOut ? (route.firstTrip ? .10 : .50) : (outward ? 1.06 : .06);
+            const double duration=nextOut ? 1-start : .34;
+            const auto distance=[&](double future) {
+                const double t=((route.seconds+future)/route.period-start)/duration;
+                const double progress=RailTraffic::travel(std::clamp(t,0.,1.));
+                return (nextOut ? pass.position-progress : 1-progress-pass.position)*pass.length;
+            };
+            const float lead=Barrier::preflash+Barrier::lowering+(approaching ? 0.f : Barrier::lifting);
+            if (!signals.waiting(pass.line) && distance(lead+dt)<=stop)
+                request=true;
+            // Cart travel can pause at the stop line. Ore production continues.
+            if (approaching && distance(dt)<=stop &&
+                (!barrier.closed() || passing || (queued && barrier.served && barrier.clearTime>0)))
+                route.stoppedAtCrossing=true;
         }
-        if (crossing.warning && ahead>=0 && ahead<=trader.speed()*dt && trader.away())
-            waitingAtRail[road]=true;
-        crossing.gate=std::clamp(crossing.gate+float(dt)*(crossing.warning ? 5.f : -5.f),0.f,1.f);
+        barrier.update(float(dt),request && !passing,occupied,queued);
+        for (auto it=first+1;it!=end;++it) it->barrier=barrier;
+        if (queued && barrier.warning()) waitingAtRail[road]=true;
+        first=end;
     }
 }

@@ -56,11 +56,15 @@ void TileScene::drawCrossings(bool signals,bool preview) {
             anchor.x-=dir.x*10+dir.y*15;
             anchor.y+=dir.x*15-dir.y*10;
             pivot={12,31};
-            const int pose=c.gate>=1 ? (int(tradeClock*5)%2 ? 11 : 8) : int(c.gate*8);
-            frame=12*row[axis]+pose;
+            const auto& gate=c.barrier;
+            // Lowering ends with a small recoil. Skip those poses when lifting.
+            const int pose=!gate.warning() ? 0 : gate.opening ? 1+int(gate.position*11)
+                                                             : 1+int(gate.position*14);
+            const int lamp=int(gate.elapsed*5)%2;
+            frame=16*(row[axis]+4*lamp)+pose;
         }
         const float z=camera.zoom;
-        const SDL_FRect src{40.f*(frame%12),48.f*(frame/12),40,48};
+        const SDL_FRect src{40.f*(frame%16),48.f*(frame/16),40,48};
         const SDL_FRect dst{std::round((anchor.x-pivot.x)*z+camera.offsetX),
                             std::round((anchor.y-pivot.y)*z+camera.offsetY),40*z,48*z};
         SDL_RenderTexture(renderer,crossingArt.get(),&src,&dst);

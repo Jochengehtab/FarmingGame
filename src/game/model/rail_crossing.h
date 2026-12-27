@@ -24,8 +24,15 @@ struct RailCrossing {
     float depth;
     std::vector<Passage> passages;
     float entry=0, exit=0;
-    float gate=0;
-    bool warning=false;
+    struct Barrier {
+        static constexpr float preflash=.24f, lowering=.70f, lifting=.60f;
+        float elapsed=0, position=0, clearTime=0;
+        bool opening=false, served=false;
+
+        bool warning() const { return elapsed>0; }
+        bool closed() const { return position==1 && !opening; }
+        void update(float dt, bool approaching, bool occupied, bool queued);
+    } barrier;
 
     static void survey(std::vector<RailCrossing>& result, int road, const TradeRoad& route,
                        std::size_t line, std::span<const Sample> path, int stop);

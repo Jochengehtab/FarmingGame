@@ -164,7 +164,7 @@ private:
             if (step<=0 || remaining-step==remaining) break;
             for (std::size_t i=0;i<routes.size();++i) {
                 auto& route=routes[i];
-                if (route.active && !route.yieldToTrader && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0)
+                if (route.active && !route.stoppedAtCrossing && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0)
                     route.firstTrip=false;
             }
             remaining-=step;
@@ -347,7 +347,7 @@ private:
         int mineLevel = 1;
         bool active = false, open = false, intact = true;
         double production = 0;
-        bool yieldToTrader = false;
+        bool stoppedAtCrossing = false;
     };
     // The first three lines are always the founding mines, one per village.
     std::vector<Route> routes{{0},{1},{2}};
