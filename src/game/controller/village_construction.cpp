@@ -89,6 +89,28 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     return {};
 }
 
+void TileScene::removeBrokenRails() {
+    const auto previous=railRemovals.size();
+    for (std::size_t i=0;i<rails.size();++i) {
+        if (rails[i].alignment().points.empty() || supplies.economy().hasTrack(i)) continue;
+        railRemovals.emplace_back(bases.buildings.size()-initialBuildings,i);
+        MineRail::retire(rails,i,tileModel);
+    }
+    if (previous==railRemovals.size()) return;
+
+    // Drop obsolete switches and reservations without resetting any delivery clock.
+    supplies.resetRails();
+    for (const auto& line : rails) supplies.appendRail(line.trafficPath());
+    supplies.syncRails();
+    if (proposal) {
+        const auto site=proposal->site;
+        proposal.emplace().site=site;
+        std::vector<const MineRoute*> tracks;
+        for (const auto& line : rails) tracks.push_back(&line.alignment());
+        checkGround(*proposal,tracks);
+    }
+}
+
 void TileScene::updateRivalConstruction(float elapsed) {
     for (int base : {1,2}) {
         auto& plan=rivalPlans[base-1];
@@ -191,6 +213,11 @@ bool TileScene::saveVillage() {
         out<<site.kind<<' '<<std::lround(tile.x)<<' '<<std::lround(tile.y);
         out<<' '<<site.base<<'\n';
     }
+    if (!railRemovals.empty()) {
+        out<<"REMOVED_RAILS "<<railRemovals.size();
+        for (const auto& [after,line] : railRemovals) out<<' '<<after<<' '<<line;
+        out<<'\n';
+    }
     upgrades.write(out);
     supplies.economy().writeHome(out);
     if (region.active) supplies.economy().writeRivals(out);
@@ -246,12 +273,35 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
     // Validate the entire expansion before registering collisions, towers or income.
     auto village=bases;
     auto restoredRoads=roads;
-    std::vector<const MineRoute*> tracks;
-    for (const auto& track : rails) tracks.push_back(&track.alignment());
+    // Replay removals in build order: later buildings can occupy former tracks
+    // and a replacement mine can become the first line to an existing depot.
+    decltype(railRemovals) removals;
     std::vector<MineRail> extra;
-    extra.reserve(sites.size());
+    extra.reserve(rails.size()+sites.size());
+    if ((in>>std::ws).peek()=='R') {
+        std::string tag;
+        std::size_t count;
+        if (!(in>>tag>>count) || tag!="REMOVED_RAILS" || !count || count>rails.size()+sites.size()) return false;
+        removals.resize(count);
+        for (auto& [after,line] : removals)
+            if (!(in>>after>>line) || after>sites.size()) return false;
+        for (const auto& track : rails) {
+            auto& copy=extra.emplace_back();
+            if (!track.alignment().points.empty() && !copy.build(renderer,tileModel,track.alignment())) return false;
+        }
+    }
+    std::vector<const MineRoute*> tracks;
+    for (const auto& track : removals.empty() ? rails : extra) tracks.push_back(&track.alignment());
     std::vector<float> lengths;
-    for (const auto& site : sites) {
+    auto removal=removals.begin();
+    for (std::size_t n=0;n<=sites.size();++n) {
+        while (removal!=removals.end() && removal->first==n) {
+            const auto line=removal++->second;
+            if (line>=extra.size() || extra[line].alignment().points.empty()) return false;
+            MineRail::retire(extra,line,tileModel);
+        }
+        if (n==sites.size()) break;
+        const auto& site=sites[n];
         const auto kind=site.kind;
         Proposal plan{};
         plan.site=site;
@@ -266,6 +316,7 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
             tracks.push_back(&line.alignment());
         }
     }
+    if (removal!=removals.end()) return false;
     const auto added=std::span(village.buildings).subspan(initialBuildings);
     // Replay the foundations in build order before validating the saved travel times.
     std::array<float,3> tradeLengths;
@@ -275,11 +326,18 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
     roads=std::move(restoredRoads);
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
+    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
+    if (!removals.empty()) {
+        supplies.update(0,bases,skeleton);
+        for (const auto& entry : removals)
+            if (supplies.economy().hasTrack(entry.second)) return false;
+        railRemovals=std::move(removals);
+        rails.clear();
+    }
     for (auto& line : extra) {
         line.clearGround(tileRenderer,tileModel);
         rails.push_back(std::move(line));
     }
-    if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
     if (!builders.empty()) {
         std::string tag;
         std::size_t workers;

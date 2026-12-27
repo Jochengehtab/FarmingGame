@@ -30,6 +30,7 @@ public:
     static constexpr double deliverySeconds = orePerDelivery / 2.5;
 
     const RailTraffic& traffic() const { return signals; }
+    void resetRails() { signals={}; }
     void appendRail(RailTraffic::Path path) { signals.append(std::move(path)); }
 
     const VillageTrade& trade() const { return market; }
@@ -81,8 +82,10 @@ public:
     }
 
     void update(float elapsed, const std::array<Buildings,3>& buildings) {
-        for (std::size_t i=0; i<stocks.size(); ++i)
+        for (std::size_t i=0; i<stocks.size(); ++i) {
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
+            stocks[i].hasTerminals = buildings[i].mine && buildings[i].depot;
+        }
         const bool trading=stocks[0].canHire && market.merchant(0).length>0;
         double remaining=std::isfinite(elapsed) ? std::max(0.f,elapsed) : 0;
         for (;;) {
@@ -256,9 +259,14 @@ public:
     std::size_t routeCount() const { return routes.size(); }
     int village(std::size_t line) const { return routes.at(line).base; }
 
+    bool hasTrack(std::size_t line) const {
+        const auto& route=routes.at(line);
+        return route.connected && route.intact && stocks[route.base].hasTerminals;
+    }
+
     float trackProgress(std::size_t line) const {
+        if (!hasTrack(line)) return 0;
         const auto& route = routes.at(line);
-        if (!route.connected) return 0;
         return route.seconds >= 0 ? 1.0f : static_cast<float>(1 + route.seconds / route.laying);
     }
 
@@ -317,7 +325,7 @@ public:
 private:
     struct Stock {
         int amount = 0;
-        bool canHire = false;
+        bool canHire = false, hasTerminals = true;
         int hallLevel = 1, workshopLevel = 1;
     };
     struct Route {

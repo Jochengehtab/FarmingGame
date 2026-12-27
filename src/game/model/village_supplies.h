@@ -56,6 +56,7 @@ public:
     }
 
     void disconnect(std::size_t line) { stocks.disconnect(line); }
+    void resetRails() { stocks.resetRails(); }
     void appendRail(RailTraffic::Path path) { stocks.appendRail(std::move(path)); }
     void syncRails() { stocks.update(0,sites); }
 

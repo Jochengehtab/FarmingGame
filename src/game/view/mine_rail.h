@@ -186,6 +186,35 @@ public:
 
     const MineRoute& alignment() const { return route; }
 
+    // Keep line numbers stable for upgrades and saved delivery clocks. Each
+    // branch already contains the full path from its mine to the depot.
+    static void retire(std::span<MineRail> lines, std::size_t index, TileModel& terrain) {
+        lines[index]=MineRail{};
+        for (std::size_t i=index+1;i<lines.size();++i) {
+            if (lines[i].route.turnout<0 || lines[i].route.parentLine!=index) continue;
+            auto branch=lines[i].route;
+            // The first surviving branch owns the shared exit. Later branches
+            // join at the start of their longest common run to the same depot.
+            branch.turnout=-1;
+            std::size_t longest=0;
+            for (std::size_t j=0;j<i;++j) {
+                const auto& trunk=lines[j].route.nodes;
+                const auto shared=std::mismatch(branch.nodes.rbegin(),branch.nodes.rend(),
+                    trunk.rbegin(),trunk.rend(),[](SDL_FPoint a,SDL_FPoint b){return a.x==b.x && a.y==b.y;});
+                const auto n=static_cast<std::size_t>(shared.first-branch.nodes.rbegin());
+                if (n<=longest || n<2) continue;
+                longest=n;
+                branch.parentLine=j;
+                branch.turnout=static_cast<int>(branch.nodes.size()-n);
+            }
+            // A spur's cached textures stop just beyond its old turnout.
+            // Rebuild their bounds when the spur takes over a longer section.
+            auto* renderer=SDL_GetRendererFromTexture(lines[i].track.get());
+            if (!lines[i].build(renderer,terrain,std::move(branch)))
+                SDL_Log("Could not rebuild rail %zu after removing line %zu",i,index);
+        }
+    }
+
     RailTraffic::Path trafficPath() const {
         RailTraffic::Path samples;
         const int last=static_cast<int>(path.size())-1;

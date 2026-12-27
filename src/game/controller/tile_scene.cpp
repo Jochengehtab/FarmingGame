@@ -111,6 +111,7 @@ void TileScene::populateVillage() {
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
         supplies.update(0,bases,skeleton);
+        removeBrokenRails();
     }
     int width = 640, height = 480;
     SDL_GetRenderOutputSize(renderer,&width,&height);
@@ -810,6 +811,7 @@ void TileScene::updateVillage(double dt) {
     std::array<int,VillageTrade::contracts.size()> deliveries{};
     for (int i=0;i<int(deliveries.size());++i) deliveries[i]=trade.merchant(i).deliveries;
     supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    removeBrokenRails();
     for (int i=0;i<int(deliveries.size());++i)
         if (trade.merchant(i).deliveries>deliveries[i]) playSound(Sound::Coin);
     if (region.active && !finished() && initialBuildings)

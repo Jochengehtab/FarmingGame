@@ -382,6 +382,15 @@ static void checkReplacements() {
     }
     supplies.update(30,bases,battle);
     require(supplies.economy().ore(1)==90,"Destroying the depot stops deliveries without erasing stored ore");
+    require(!supplies.economy().trackProgress(1) && supplies.economy().trackProgress(2)==1,
+            "The defeated depot loses its entire rail connection");
+    for (std::size_t i=0;i<guard;++i) {
+        const auto& building=battle.fighters()[i];
+        if (building.base==2 && building.kind==Campaign::Mine) battle.strike(i,100,terrain);
+    }
+    supplies.update(0,bases,battle);
+    require(!supplies.economy().trackProgress(2) && supplies.economy().trackProgress(0)==1,
+            "Destroying a mine removes the track in the same update without affecting the player");
 }
 
 static void preview(SDL_Renderer* renderer, const char* path) {

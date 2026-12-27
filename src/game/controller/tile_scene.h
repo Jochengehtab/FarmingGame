@@ -76,6 +76,9 @@ private:
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
     std::array<SDL_FPoint,3> houses{}, barracks{}, depots{};
     std::vector<MineRail> rails;
+    // Number of completed building placements and the line retired at that point.
+    std::vector<std::pair<std::size_t,std::size_t>> railRemovals;
+    void removeBrokenRails();
     MineRail::CartSheets mineCart{"assets/mine_cart.png"};
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> switchArt{
         FigureAnimations::load(renderer,"assets/mine_switch.png"),SDL_DestroyTexture};

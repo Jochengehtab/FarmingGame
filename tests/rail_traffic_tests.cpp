@@ -205,6 +205,49 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     }
     requireRail(forks==7,"Seven separate three-way turnouts for eight mines");
 
+    // Retire the trunk first, then several intermediate branches. No
+    // surviving path may stop at a former turnout or change its travel time.
+    std::array<MineRail,8> network;
+    for (std::size_t i=0;i<district.size();++i)
+        requireRail(network[i].build(renderer,meadow,district[i]),"Build the shared rail fixture");
+    int remaining=8;
+    for (int removed : {0,3,1,6,5,4,2,7}) {
+        MineRail::retire(network,removed,meadow);
+        --remaining;
+        RailTraffic traffic;
+        int roots=0;
+        for (std::size_t i=0;i<network.size();++i) {
+            const auto& line=network[i].alignment();
+            const auto path=network[i].trafficPath();
+            traffic.append(path);
+            if (line.points.empty()) {
+                requireRail(path.track.empty() && line.nodes.empty(),"Retired routes no longer reserve a corridor");
+                continue;
+            }
+            requireRail(line.length==district[i].length && node(line.nodes.back())==node(district[i].nodes.back()),
+                        "Keep the original delivery distance");
+            if (line.turnout<0) ++roots;
+            else requireRail(line.parentLine<i && !network[line.parentLine].alignment().points.empty(),
+                             "Every branch reaches a surviving trunk");
+        }
+        requireRail(roots==(remaining ? 1 : 0) && int(traffic.junctions().size())==remaining-roots,
+                    "Remove obsolete switches but keep one continuous line to the depot");
+        if (remaining==1) {
+            // The final spur needs a larger texture than it had at its old switch.
+            const auto door=network.back().trafficPath().track.back();
+            const Camera camera{1,32-std::round(door.x),32-std::round(door.y)};
+            SDL_SetRenderDrawColor(renderer,0,0,0,255);
+            SDL_RenderClear(renderer);
+            for (auto& line : network) line.drawTrack(renderer,camera,1);
+            const SDL_Rect sample{32,32,1,1};
+            auto* image=SDL_RenderReadPixels(renderer,&sample);
+            Uint8 r,g,b,a;
+            requireRail(image && SDL_ReadSurfacePixel(image,0,0,&r,&g,&b,&a) && (r || g || b),
+                        "The promoted branch draws all the way into the depot");
+            SDL_DestroySurface(image);
+        }
+    }
+
     // A switch reservation must not split merchant updates and change when
     // goods are paid for. Compare an operating district to the same free lines.
     Economy districtTrade;
