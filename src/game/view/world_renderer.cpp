@@ -133,19 +133,39 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
     // Distance decreases towards the mouth. The moving highlight therefore
     // follows the bed around bends and keeps the same phase at confluences.
     const int time=int(std::fmod(frame,64.)*5);
-    const auto flowPixel=[&](int pixel,int distance,int band) {
-        const int phase=(distance+time)/10%32;
-        const int x=pixel%MAP_WIDTH,y=pixel/MAP_WIDTH;
-        const auto color=atlas[(18+band)*32+phase];
-        if (!color) return;
+    // A current repeats the same handful of inks across thousands of
+    // river pixels. Sunlight only varies between map columns.
+    struct Palette {
+        std::vector<Uint32> inks;
+        std::array<Uint8,4*32> index{};
+        Palette() {
+            for (size_t i=0;i<index.size();++i) {
+                const auto color=atlas[18*32+i];
+                const auto it=std::find(inks.begin(),inks.end(),color);
+                index[i]=Uint8(it-inks.begin());
+                if (it==inks.end()) inks.push_back(color);
+            }
+        }
+    };
+    static const Palette palette;
+    std::vector<std::array<Uint32,waterWidth>> lit(palette.inks.size());
+    for (size_t i=0;i<lit.size();++i) for (int x=0;x<waterWidth;++x) {
+        const auto color=palette.inks[i];
+        if (!color) continue;
         // Keep the crest tied to the downstream phase, even against the wind.
-        const float shine=glare[x/PIXEL_SIZE]*SunriseWater::shine(float(color>>24)/130);
+        const float shine=glare[x]*SunriseWater::shine(float(color>>24)/130);
         const auto channel=[&](int shift,Uint8 light) {
             return Uint32(std::lerp(float((color>>shift)&255),float(light),shine));
         };
         const auto beam=skyColors[3];
-        put(x,y,(channel(24,beam.r)<<24)|(channel(16,beam.g)<<16)|(channel(8,beam.b)<<8)|
-                (worldModel.singleMap ? 212u : 255u));
+        lit[i][x]=(channel(24,beam.r)<<24)|(channel(16,beam.g)<<16)|(channel(8,beam.b)<<8)|
+                  (worldModel.singleMap ? 212u : 255u);
+    }
+    const auto flowPixel=[&](int pixel,int distance,int band) {
+        const int phase=(distance+time)/10%32;
+        const int x=pixel%MAP_WIDTH,y=pixel/MAP_WIDTH;
+        const auto color=lit[palette.index[band*32+phase]][x/PIXEL_SIZE];
+        if (color) put(x,y,color);
     };
     for (auto [i,d]:worldModel.getStreams()) flowPixel(i,d,0);
     for (auto [i,d,band]:worldModel.getStreamMargins()) flowPixel(i,d,band);

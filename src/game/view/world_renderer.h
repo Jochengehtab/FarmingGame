@@ -8,6 +8,7 @@
 #include <cstring>
 #include <vector>
 
+#include "game/view/render_bands.h"
 #include "game/view/water_surface.h"
 #include "game/view/world_light.h"
 #include "game/view/visible_texture.h"
@@ -57,6 +58,8 @@ public:
         // Sync texture if model changed
         if (worldModel.isDirty()) {
             SDL_UpdateTexture(texture, nullptr, worldModel.getPixels().data(), MAP_WIDTH * sizeof(uint32_t));
+            const auto& base=worldModel.getPixels();
+            opaque=std::all_of(base.begin(),base.end(),[](Uint32 pixel){ return (pixel&255)==255; });
             worldModel.clearDirty();
         }
         int width, height;
@@ -257,19 +260,33 @@ private:
         SDL_SetTextureScaleMode(shore, SDL_SCALEMODE_NEAREST);
     }
 
-    void refreshOcean() {
+    bool opaque=false;
+    std::array<int,4> oceanMargins{};
+
+    void refreshOcean(const std::array<int,4>& margins) {
         void* pixels = nullptr;
         int pitch = 0;
         if (!SDL_LockTexture(ocean, nullptr, &pixels, &pitch)) return;
         const int phase=int(std::round(windTravel*24));
-        for (int y = 0; y < oceanSize; ++y) {
-            auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + y * pitch);
-            for (int x = 0; x < oceanSize; ++x)
-                row[x] = surfaceColor(x,2*x,2*y,phase,true,0,1);
-        }
+        // The ocean repeats from the map origin. A texel is needed if
+        // any copy can appear in one of the four exposed strips.
+        const auto exposed=[](int extent,int before,int after) {
+            std::array<bool,oceanSize> mask{};
+            for (int i=0;i<before;++i) mask[oceanSize-1-i]=true;
+            for (int i=0;i<after;++i) mask[(extent+i)%oceanSize]=true;
+            return mask;
+        };
+        const auto columns=exposed(waterWidth,margins[0],margins[1]);
+        const auto rows=exposed(waterHeight,margins[2],margins[3]);
+        renderBands(oceanSize,[&](int y) {
+            auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+y*pitch);
+            for (int x=0;x<oceanSize;++x)
+                row[x]=rows[y] || columns[x] ? surfaceColor(x,2*x,2*y,phase,true,0,1) : 0;
+        });
         drawSeaCrests(pixels, pitch, waterFrame, true);
         SDL_UnlockTexture(ocean);
         oceanFrame = waterFrame;
+        oceanMargins=margins;
     }
 
     void renderOcean(float zoom, const SDL_FRect& map, const SDL_FRect& screen) {
@@ -280,7 +297,19 @@ private:
             SDL_SetTextureBlendMode(ocean, SDL_BLENDMODE_NONE);
             if (!worldModel.singleMap) prepareShore();
         }
-        if (oceanFrame != waterFrame) refreshOcean();
+        // Pad for rounded tile edges and small camera movements within one tick.
+        const auto margin=[&](float gap) {
+            if (!opaque || zoom<.1f) return oceanSize;
+            const float size=std::max(0.f,gap)/(PIXEL_SIZE*zoom);
+            return int(std::min(float(oceanSize),8+16*std::ceil(size/16)));
+        };
+        std::array margins{margin(map.x),margin(screen.w-map.x-map.w),
+                           margin(map.y),margin(screen.h-map.y-map.h)};
+        if (oceanFrame==waterFrame) {
+            for (size_t i=0;i<margins.size();++i)
+                margins[i]=std::max(margins[i],oceanMargins[i]);
+        }
+        if (oceanFrame!=waterFrame || margins!=oceanMargins) refreshOcean(margins);
 
         // Adjacent copies share rounded boundaries at fractional zoom.
         const float span = oceanSize * PIXEL_SIZE * zoom;
@@ -327,7 +356,7 @@ private:
         if (!SDL_LockTexture(waterTexture, nullptr, &pixels, &pitch)) return;
 
         // Match the terrain texture's resolution so both sample the same shoreline pixels at any zoom.
-        for (int gy = 0; gy < waterHeight; ++gy) {
+        renderBands(waterHeight,[&](int gy) {
             const int y = gy * PIXEL_SIZE;
             auto* row = static_cast<char*>(pixels) + y * pitch;
             auto* blocks = reinterpret_cast<std::uint32_t*>(row);
@@ -366,7 +395,7 @@ private:
             }
             for (int line = 1; line < PIXEL_SIZE; ++line)
                 std::memcpy(row + line * pitch, row, MAP_WIDTH * sizeof(std::uint32_t));
-        }
+        });
         drawSeaCrests(pixels, pitch, frame);
         drawInlets(pixels,pitch,seaPhase);
         drawStreams(pixels,pitch,frame);

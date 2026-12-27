@@ -26,7 +26,7 @@ static std::vector<uint32_t> copyFrame(const SDL_Surface* surface) {
     return result;
 }
 
-static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Surface* surface) {
+static void checkOuterOcean(WorldModel& world, WorldRenderer& view, SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
     const auto snapshot = [&](float zoom, float x, float y) {
         SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
@@ -38,6 +38,17 @@ static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Sur
               "The ocean covers the entire output without gaps between tiles");
         return pixels;
     };
+
+    // An off-screen transparency forces the entire repeating ocean to be drawn.
+    // Compare it to the culled version, including a pan within the same tick.
+    const auto corner=WorldModel::unpackColor(world.getPixels().back());
+    for (float zoom : {.43f,.75f,1.3f}) {
+        snapshot(zoom,12,10);
+        const auto exposed=snapshot(zoom,173.25f,88.5f);
+        world.setPixel(MAP_WIDTH-1,MAP_HEIGHT-1,corner.r,corner.g,corner.b,0);
+        check(snapshot(zoom,173.25f,88.5f)==exposed,"Culling leaves every visible ocean texel intact");
+        world.setPixel(MAP_WIDTH-1,MAP_HEIGHT-1,corner.r,corner.g,corner.b,corner.a);
+    }
 
     // The map occupies the middle half of the viewport, with sea on all sides.
     const auto before = snapshot(0.25f, 240, 135);
@@ -940,7 +951,7 @@ int main() {
             return ticks != 0 && ticks != *active;
         }), "Separate lakes animate on different ticks");
 
-        checkOuterOcean(view, renderer, surface);
+        checkOuterOcean(world, view, renderer, surface);
         DayCycle sun;
         sun.advance(20*30); // 08:00
         view.light.sky=sun.light();
