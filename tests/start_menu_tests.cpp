@@ -712,6 +712,8 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     board();
     tap(hud.village(1));
     village->update(.2);
+    const auto departure=village->takeSounds();
+    require((departure & cue(Sound::Lift)) && !(departure & cue(Sound::Dock)),"Engines start before landing");
     village->render(60);
     const auto lift=screen.sample();
     const auto during=save();
@@ -722,6 +724,7 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     require(village->handlesEscape() && screen.sample()!=lift,"The camera follows the airship");
     for (int i=0;i<55;++i) village->update(.1);
     require(!village->handlesEscape(),"The airship lands within six seconds");
+    require(village->takeSounds() & cue(Sound::Dock),"The landing cue follows disembarkation");
     const auto arrived=save();
     require(distance(houses[1],arrived[0])<500,"The airship uses the correct world flag");
     for (std::size_t i=0;i<before.size();++i) {
@@ -1072,6 +1075,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(!village->handlesEscape(),"The hero must reach the hall first");
     for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
     require(village->handlesEscape(),"Reaching the town hall starts the prologue automatically");
+    require(village->takeSounds() & cue(Sound::Memory),"Entering the story plays the memory cue");
     const auto opening=draw();
     for (int i=0;i<10;++i) advance();
     require(village->handlesEscape(),"Pressing Enter cannot bypass the first beat");
@@ -1127,7 +1131,9 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     };
     meetBoss();
     require(village->combatMusic(),"The beam brings in combat music");
+    village->takeSounds();
     knock();
+    require(village->takeSounds() & cue(Sound::DarkBeam),"The Marshal releases the beam during the jump");
     state(T::Ray);
     advance();
     advance();
@@ -1139,6 +1145,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     advance();
     knock();
     require(state(T::Truce).allies()==1,"The Marshal lays down his arms");
+    require(village->takeSounds() & cue(Sound::Alliance),"The truce has its own confirmation");
     advance();
     require(!village->handlesEscape(),"Return to the map to find Brummfels");
     meetBoss();
@@ -1147,6 +1154,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     state(T::Rattle);
     knock();
     require(state(T::Brother).allies()==2,"Brummfels calls off the second army");
+    require(village->takeSounds() & cue(Sound::Alliance),"The second alliance also sounds");
     advance();
     state(T::Descent);
     reach();
@@ -1161,6 +1169,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     tick(6);
     village->handleEvent(release);
     require(state(T::Workshop).found()==0,"Releasing the brake early cannot recover a fragment");
+    require(village->takeSounds() & cue(Sound::Denied),"Early release produces audible feedback");
     key(*village,SDL_SCANCODE_SPACE);
     tick(39);
     require(draw()!=pump,"Brake pressure builds while holding");

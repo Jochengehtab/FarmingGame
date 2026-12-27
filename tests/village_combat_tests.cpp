@@ -46,6 +46,7 @@ void checkRaids(SDL_Renderer* renderer) {
         check(fronts.approaching()==base,"The next hostile village is eligible for a raid");
         for (int i=0;i<600 && !fronts.raiders();++i) fronts.update(.25,hero,land);
         check(fronts.raiders()==3,"Launch three attackers and retain a home garrison");
+        check((fronts.takeSounds() & cue(Sound::Raid)) && !fronts.takeSounds(),"Signal a raid once per wave");
         for (const auto& foe:fronts.fighters()) if (foe.raiding)
             check(foe.base==base && !foe.isBuilding(),"Only the active army marches");
     }
@@ -370,6 +371,7 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     attack.update(0.15,hero,arena,allies);
     check(attack.fighters()[0].shotTime>0 && attack.fighters()[1].shotTime==0 && allies[0].health==4,
           "Only the nearby tower shoots, with damage delayed until impact");
+    check(attack.takeSounds()==cue(Sound::TowerShot),"A launched projectile has a separate sound from its impact");
     SDL_SetRenderDrawColor(renderer,0,0,0,255);
     SDL_RenderClear(renderer);
     attack.renderTowerShots(renderer,arena,1,80-home.x,160-home.y);
@@ -468,7 +470,10 @@ void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, S
             allies[0].position.x-=5;
             for (int i=0;i<40 && enemy.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
             check(enemy.windup>0 && allies[0].health==8-variant,"No damage before contact");
+            check(!battle.takeSounds(),"Do not sound a weapon while winding up");
             battle.update(0.05,hero,arena,allies);
+            const auto weapon=Battle::attackSound(unit.kind,unit.look);
+            check(battle.takeSounds()==(cue(weapon)|cue(Sound::Hit)),"Match the weapon and impact to the contact frame");
             const float aim=home.x+reach-(vines?0:5);
             check(enemy.strikeAnimation==length*0.5f && enemy.shotTime==0 && enemy.shotTarget.x==aim
                   && allies[0].health==7-variant,"One hit on the aimed target, with vines fixed to the original ground");
@@ -496,6 +501,10 @@ void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, S
     };
     for (const auto& unit : VillageRoster::marshal) test(unit);
     for (const auto& unit : VillageRoster::golem) test(unit);
+    for (const auto& unit : VillageRoster::bee) test(unit);
+    for (const auto& unit : VillageRoster::dragonfly) test(unit);
+    check(Battle::attackSound(C::Bee)==Sound::Bolt && Battle::attackSound(C::Dragonfly)==Sound::Laser &&
+          Battle::attackSound(C::DarkMarshal)==Sound::DarkBeam,"Leaders have distinct attack sounds");
 }
 }
 
@@ -533,9 +542,12 @@ void checkVillageCombat(SDL_Renderer* renderer) {
         const auto i=falls.fighters().size();
         falls.addBuilding(TileModel::tileToWorld(30+int(i),30),kind,18,i%2 ? 1 : 2);
         falls.setFighterLevel(i,20);
+        falls.takeSounds();
         falls.strike(i,1,arena);
+        check(falls.takeSounds()==cue(Sound::StoneHit),"A damaged building emits only a masonry impact");
         check(!falls.fighters()[i].collapseLeft,"Damage alone does not collapse a building");
         falls.strike(i,1000,arena);
+        check(falls.takeSounds()==(cue(Sound::StoneHit)|cue(Sound::Collapse)),"Rubble starts with the fatal hit");
         check(falls.fighters()[i].collapseLeft==Battle::collapseDuration,"Every fatal hit starts a full clip");
         falls.update(.1,hero,arena);
     }

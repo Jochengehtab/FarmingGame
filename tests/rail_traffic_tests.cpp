@@ -50,6 +50,13 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const auto diagonal=rail({{20,20},{260,260}});
     const auto bypass=rail({{0,380},{280,380}});
     {
+        Economy test;
+        requireRail(!test.update(0,villages) && !test.update(2.35f,villages),"No unloading before arrival");
+        requireRail(test.update(.06f,villages) && !test.update(.01f,villages),"Signal a physical unloading only once");
+        test.disconnect(0);
+        requireRail(!test.update(7,villages),"Distant enemy carts do not trigger home depot sounds");
+    }
+    {
         // A crossing follows the ground path, not a visual overlap on a hillside.
         TradeRoad road;
         road.path.points={{140,92},{140,140},{140,268}};

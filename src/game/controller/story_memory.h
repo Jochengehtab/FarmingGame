@@ -1,4 +1,5 @@
 #pragma once
+#include "game/audio/sound_events.h"
 #include "engine/view/character_animation.h"
 #include "game/model/story_trial.h"
 #include "game/view/strategy_atlas.h"
@@ -16,6 +17,6 @@ public:
     StoryTrial trial;
     explicit StoryMemory(SDL_Renderer* renderer);
     void begin(const FourthBeat& tale);
-    bool update(double dt,const FourthBeat& tale);
+    bool update(double dt,const FourthBeat& tale,SoundMask& sounds);
     void draw(SDL_FRect box,const FourthBeat& tale);
 };

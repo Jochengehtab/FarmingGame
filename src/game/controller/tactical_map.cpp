@@ -181,6 +181,7 @@ void TileScene::updateFall(double dt) {
     tileRenderer.update(elapsed);
     campArt.update(elapsed);
     if (next>=DefeatShot::film) {
+        playSound(Sound::Defeat);
         fallFrame=0;
         endingTime=(next-DefeatShot::film)/fps;
     } else fallFrame=next;

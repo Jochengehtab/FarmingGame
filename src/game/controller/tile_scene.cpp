@@ -370,6 +370,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     if (storyFrame && storyClick(screen,w,h)) return true;
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
     if (hit(layout.menu())) {
+        playSound(Sound::Click);
         const bool open=!panel.menuOpen;
         hovered.reset();
         panel.close();
@@ -380,6 +381,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     if (hit(layout.stock()) || hit(layout.selection())) return true;
     for (int base=0;base<VillageRoster::villageCount;++base) {
         if (hit(layout.village(base))) {
+            playSound(Sound::Click);
             if (panel.boarding) launchAirship({},base);
             else focusVillage(base);
             return true;
@@ -403,6 +405,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             if (sceneManager.singleMap()) sceneManager.returnToPreviousAfterEvent();
         } else if (hit(layout.world())) returnToWorld();
         else if (hit(layout.airship())) {
+            playSound(selected.empty() ? Sound::Denied : Sound::Click);
             panel.close();
             noticeTime=0;
             if (selected.empty()) showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
@@ -417,12 +420,15 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     }
     if (panel.trading) {
         if (hit(layout.upgrade())) {
-            if (supplies.upgradeMarket()) playSound(Sound::Upgrade);
+            playSound(supplies.upgradeMarket() ? Sound::Upgrade : Sound::Denied);
         } else if (!hit(layout.ledger(0,225))) panel.close();
         else for (int i=0;i<3;++i) {
             if (!hit(layout.route(i))) continue;
-            if (hit(layout.toggle(i))) supplies.toggleTrader(i);
-            else if (!roads[i].path.points.empty()) followTrader(i);
+            if (hit(layout.toggle(i))) playSound(supplies.toggleTrader(i) ? Sound::Trade : Sound::Denied);
+            else if (!roads[i].path.points.empty()) {
+                playSound(Sound::Select);
+                followTrader(i);
+            }
             break;
         }
         return true;
@@ -432,6 +438,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         for (std::size_t i=0;i<panel.choices.size();++i) {
             if (!hit(layout.option(static_cast<int>(i)))) continue;
             panel.placement=panel.choices[i];
+            playSound(Sound::Click);
             pointer={-1,-1};
             break;
         }
@@ -450,7 +457,10 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     if (!touch && hovered && hovered->actions.contains(screen) && !obscuredUnitAt(screen)) {
         const VillageUpgrades::Target target{VillageUpgrades::Village,hovered->slot};
         if (hit(hovered->actions.upgrade) && upgrades.buy(target)) playSound(Sound::Upgrade);
-        else if (hit(hovered->actions.info) || hit(hovered->actions.upgrade)) chooseUpgrade(target,w,h);
+        else if (hit(hovered->actions.info) || hit(hovered->actions.upgrade)) {
+            if (hit(hovered->actions.upgrade)) playSound(Sound::Denied);
+            chooseUpgrade(target,w,h);
+        }
         hovered.reset();
         return true;
     }
@@ -508,6 +518,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
             hovered.reset();
             if (!additive) selected={*own};
             else if (!selected.erase(*own)) selected.insert(*own);
+            playSound(selected.contains(*own) ? Sound::Select : Sound::Click);
             if (*own>=firstBuilder() && selected.contains(*own))
                 showRepairNotice(i18n::tr("KLICKE AUF BODEN, BAUM ODER BESCHAEDIGTES GEBAEUDE"));
             return;
@@ -526,7 +537,10 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
     const int count=static_cast<int>(std::distance(begin,end));
     if (builderSelected()) {
         noticeTime=0;
-        if (!count) showRepairNotice(i18n::tr("BAUARBEITER KOENNEN NICHT ANGREIFEN"));
+        if (!count) {
+            playSound(Sound::Denied);
+            showRepairNotice(i18n::tr("BAUARBEITER KOENNEN NICHT ANGREIFEN"));
+        }
     }
     if (!count) return;
     if (sceneManager.singleMap()) {
@@ -599,6 +613,7 @@ void TileScene::selectGroup(SDL_FRect area, bool additive) {
         center.y-=17*camera.zoom;
         if (SDL_PointInRectFloat(&center,&area)) selected.insert(firstBuilder()+i);
     }
+    if (!selected.empty()) playSound(Sound::Select);
 }
 
 void TileScene::updateAllies(float elapsed) {
@@ -633,9 +648,10 @@ void TileScene::updateAllies(float elapsed) {
             }
         }
         auto& attack=order.attack;
-        const auto previous=attack.count;
+        const bool windingUp=attack.phase<AllyAttack::contact;
         const bool hold=attack.engage(elapsed,kind,ally,order.enemy,skeleton,tileModel);
-        if (previous!=attack.count) playSound(flying || kind==StrategyCampaign::Spark ? Sound::Magic : Sound::Slash);
+        if (windingUp && attack.phase>=AllyAttack::contact && attack.phase<1)
+            playSound(SkeletonEncounter::attackSound(kind,VillageRoster::home[i].look));
         if (attack.phase<1) {
             order.motion.heading={attack.target.x-ally.position.x,attack.target.y-ally.position.y};
             order.motion.clip=UnitClip::Attack;
@@ -689,6 +705,9 @@ void TileScene::updateAllies(float elapsed) {
             ally.position = step;
             const bool swimming = !flying && tileModel.isWaterAt(ally.position);
             const float advance = swimming ? elapsed : SpriteSequence::unitWalkAdvance({dx*fraction,dy*fraction});
+            const bool contact=order.walkPhase+advance>=(order.walkPhase<.5f ? .5f : 1.f);
+            if (!flying && (swimming!=wasSwimming || contact) && withinEarshot(ally.position))
+                playSound(swimming!=wasSwimming ? Sound::Splash : swimming ? Sound::Swim : Sound::Step);
             order.walkPhase = std::fmod(order.walkPhase+advance,1.0f);
             order.motion = {{dx,dy},swimming ? UnitClip::Swim : UnitClip::Walk,order.walkPhase};
         } else {
@@ -702,6 +721,13 @@ SDL_FPoint TileScene::allyVisualFoot(std::size_t index) {
     const auto foot=projectFoot(defenders[index].position);
     const auto offset=gestures.figures[index+1].flight;
     return {foot.x+offset.x,foot.y+offset.y};
+}
+
+bool TileScene::withinEarshot(SDL_FPoint foot) {
+    if (overview) return false;
+    const auto p=workerFoot(foot);
+    int w,h;
+    return SDL_GetRenderOutputSize(renderer,&w,&h) && p.x>=-48 && p.y>=-48 && p.x<w+48 && p.y<h+48;
 }
 
 void TileScene::updateInteractions(float elapsed) {
@@ -718,8 +744,10 @@ void TileScene::updateInteractions(float elapsed) {
     }
     for (auto& actor : cast)
         if (actor.idle && skeleton.threatened(actor.foot)) actor.idle=false;
+    const bool interacting=interaction.active().has_value();
     interaction.update(elapsed,cast,tileModel);
     if (const auto& pair=interaction.active()) {
+        if (!interacting && withinEarshot(cast[pair->first].foot)) playSound(Sound::Greeting);
         const auto foot=[&](std::size_t slot) {
             return slot ? projectFoot(cast[slot].foot) : player->getVisualFootPosition();
         };
@@ -842,7 +870,8 @@ void TileScene::updateVillage(double dt) {
     const auto& trade=supplies.economy().trade();
     std::array<int,VillageTrade::contracts.size()> deliveries{};
     for (int i=0;i<int(deliveries.size());++i) deliveries[i]=trade.merchant(i).deliveries;
-    supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton);
+    if (supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton) && withinEarshot(depots[0]))
+        playSound(Sound::Cart);
     removeBrokenRails();
     for (int i=0;i<int(deliveries.size());++i)
         if (trade.merchant(i).deliveries>deliveries[i]) playSound(Sound::Coin);
@@ -863,7 +892,7 @@ void TileScene::update(double dt) {
         return;
     }
     if (reading) {
-        if (!storyPaused && memory->update(dt,*tale)) respond(0);
+        if (!storyPaused && memory->update(dt,*tale,sounds)) respond(0);
         return;
     }
     if (finished()) {

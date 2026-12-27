@@ -112,6 +112,7 @@ SDL_FPoint TileScene::upgradeFoot(U::Target t) {
 }
 
 void TileScene::chooseUpgrade(U::Target t, int w, int h) {
+    playSound(Sound::Click);
     hovered.reset();
     panel.upgrading=t;
     const auto card=UpgradeMenu(w,h,upgrades.count(t.tab)).bounds();
@@ -130,6 +131,7 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
     const UpgradeMenu menu(w,h,count);
     const auto hit=[&](SDL_FRect box){ return SDL_PointInRectFloat(&screen,&box); };
     if (!hit(menu.bounds()) || hit(menu.close())) {
+        playSound(Sound::Click);
         panel.close();
         return;
     }
@@ -137,9 +139,9 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
         if (focus.tab==U::Squad && focus.slot && upgrades.health(focus).first<=0) {
             if (supplies.replace(focus.slot-1,bases,defenders)) {
                 allyOrders[focus.slot-1]={};
-                playSound(Sound::Coin);
-            }
-        } else if (upgrades.buy(focus)) playSound(Sound::Upgrade);
+                playSound(Sound::Recruit);
+            } else playSound(Sound::Denied);
+        } else playSound(upgrades.buy(focus) ? Sound::Upgrade : Sound::Denied);
         return;
     }
     for (auto tab : {U::Squad,U::Village,U::Trade}) {

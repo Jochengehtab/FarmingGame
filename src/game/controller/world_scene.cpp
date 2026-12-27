@@ -129,6 +129,7 @@ void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
 void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
     auto* village=dynamic_cast<TileScene*>(scene.get());
     if (!village) return;
+    playSound(Sound::Map);
     mapTime=village->dayCycle;
     if (!sceneManager.singleMap()) return;
     // Keep unit orders, active routes, and the live simulation when the map
@@ -194,6 +195,7 @@ void WorldScene::openRegion(Point point) {
 void WorldScene::visit(std::size_t index,bool added) {
     const auto& site=regions[index].site;
     journey=std::make_unique<RegionLoad>(renderer,site,index,added);
+    playSound(Sound::Map);
     // A different existing region keeps its own saved time.
     if (added || last==index) journey->arrival=mapTime;
 }

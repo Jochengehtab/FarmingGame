@@ -23,6 +23,28 @@ float SkeletonEncounter::attackDuration(StrategyCampaign::Kind kind, int variant
     return sheet.clips.at(clip).duration()/1000.0f;
 }
 
+Sound SkeletonEncounter::attackSound(StrategyCampaign::Kind kind,TroopLook look) {
+    using C=StrategyCampaign;
+    using L=TroopLook;
+    if (look==L::Brummfels) return Sound::Stomp;
+    if (look==L::Rosenschild || look==L::Wabenwall) return Sound::Shield;
+    if (look==L::Leerenpriester || look==L::Spiegelseher || look==L::Grabglocke) return Sound::Magic;
+    if (look>=L::Rammwidder && look<=L::Eisenmammut)
+        return kind==C::Archer ? Sound::Boulder : Sound::Steam;
+    if (look>=L::Blitzlanze && look<=L::Voltstachel) return Sound::Bolt;
+    if (look>=L::Kesselschnecke) return kind==C::Archer ? Sound::Laser : Sound::Steam;
+    switch (kind) {
+        case C::DarkMarshal: return Sound::DarkBeam;
+        case C::Dragonfly: return Sound::Laser;
+        case C::Bee: return Sound::Bolt;
+        case C::Spark: return Sound::Magic;
+        case C::Archer: return Sound::Bow;
+        case C::Shield: return Sound::Shield;
+        case C::Worker: return Sound::Axe;
+        default: return Sound::Slash;
+    }
+}
+
 float SkeletonEncounter::attackPhase(const Fighter& enemy) {
     const float duration=enemy.isGolem() ? stompDuration : attackDuration(enemy.kind,enemy.attackVariant,true);
     // The atlas maps each ordinary attack's contact frame to phase 0.5.
@@ -104,7 +126,7 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     if (index >= enemies.size() || enemies[index].health <= 0) return;
     auto& enemy = enemies[index];
     if (enemy.airborne || allied(enemy.base)) return;
-    sounds|=cue(Sound::Hit);
+    sounds|=cue(enemy.isBuilding() ? Sound::StoneHit : Sound::Hit);
     enemy.health = std::max(0,enemy.health-damage);
     enemy.hitFlash = 0.2f;
     if (enemy.health != 0) return;
@@ -112,9 +134,10 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     for (auto& tower : friendlyTowers)
         if (tower.victim == index) tower.victim.reset();
     if (enemy.isBuilding()) {
+        sounds|=cue(Sound::Collapse);
         enemy.collapseLeft=collapseDuration;
         terrain.removeStructureFootprint(enemy.position);
-    }
+    } else sounds|=cue(enemy.isLeader() ? Sound::BossFall : Sound::Fallen);
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.
@@ -237,7 +260,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
         tower.shotTarget = candidate;
     }
     if (tower.victim) {
-        sounds|=cue(Sound::Slash);
+        sounds|=cue(Sound::TowerShot);
         tower.shotTime = towerFlight;
         tower.cooldown = BuildingLevels::cooldownMs(tower.level)/1000.f;
     }
@@ -314,6 +337,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             if (ally->hitCooldown == 0) {
                 sounds|=cue(Sound::Hit);
                 ally->health = std::max(0,ally->health-damage);
+                if (!ally->health) sounds|=cue(Sound::Fallen);
                 ally->hitCooldown = hitRecovery;
             }
             continue;
@@ -323,6 +347,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         sounds|=cue(Sound::Hit);
         playerHealth -= damage;
         if (playerHealth <= 0) {
+            sounds|=cue(Sound::Fallen);
             if (stronghold.isBuilding()) {
                 playerHealth=0;
                 knockedOut=25;
@@ -501,7 +526,7 @@ void SkeletonEncounter::performStrike(TileModel& terrain, Player& player, SDL_FP
     if (target && inReach(terrain,foot,enemies[*target],reach)) closest = target;
     const auto p = closest ? enemies[*closest].position : foot;
     strikeVictim=closest;
-    sounds|=cue(spin ? Sound::Magic : Sound::Slash);
+    sounds|=cue(spin ? Sound::Spin : Sound::Slash);
     const float delay=player.playAttack(spin, {p.x - foot.x, p.y - foot.y});
     attackTime=player.attackDuration();
     contactAt=attackTime-delay;
@@ -587,7 +612,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         }
         enemy.windup = std::max(0.0f,enemy.windup-elapsed);
         if (enemy.windup > 0) return false;
-        sounds|=cue(marshal || flying || enemy.kind==StrategyCampaign::Spark ? Sound::Magic : Sound::Slash);
+        sounds|=cue(attackSound(enemy.kind,enemy.look));
         enemy.strikeAnimation = attackDuration(enemy.kind,enemy.attackVariant,true)*0.5f;
         const float cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
         enemy.cooldown = std::max(cooldown,enemy.strikeAnimation+0.2f);
