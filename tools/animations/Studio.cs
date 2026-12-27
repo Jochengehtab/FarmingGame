@@ -104,39 +104,77 @@ namespace Morgenhain {
                 Message=text.Trim(),Clip=first,Next=second,Position=at,Cut=split,PinX=pinX,PinY=pinY,Context=context};
         }
         void Submit() {
-            if(sending||String.IsNullOrWhiteSpace(draft.Text))return;
+            if(String.IsNullOrWhiteSpace(draft.Text))return;
             Play(false);
             var comment=anchored??Capture(draft.Text);
             comment.Message=draft.Text.Trim();
             comment.Created=DateTime.UtcNow.ToString("O");
             Dispatch(comment,true);
         }
-        async void Dispatch(Note note,bool fresh) {
-            if(sending)return;
-            sending=true;send.IsEnabled=false;
+        readonly Queue<Note> pending=new Queue<Note>();
+        Note lastResult;
+        internal bool Busy { get {return sending;} }
+        void Dispatch(Note note,bool fresh) {
             try {
-                note.Status=chat.Thread==null?"Lokal":"Versand läuft";
+                note.Status=chat.Thread==null?"Lokal":Note.Queued;
+                note.Detail=null;note.Fork=null;
                 book.Store(note);
                 if(fresh)draft.Clear();
                 Text("Status").Text=note.Status;
-                History();
-                if(chat.Thread==null)return;
-                try {
-                    note.Detail=await Task.Run(()=>chat.Enqueue(note));
-                    note.Status="In Codex eingereiht";
-                    Text("Status").Text=note.Detail.IndexOf("warn",StringComparison.OrdinalIgnoreCase)>=0?
-                        "Eingereiht. Chat gegebenenfalls öffnen.":"An Codex übergeben. Die Bearbeitung kann etwas dauern.";
-                } catch(Exception ex) {
-                    note.Status=ex is TimeoutException?"Status unklar":"Nicht versandt";
-                    note.Detail=ex.Message;
-                    Text("Status").Text="Lokal gesichert. Details und erneuter Versand im Verlauf.";
+                if(chat.Thread!=null) {
+                    pending.Enqueue(note);
+                    if(!sending)ProcessQueue();
+                    else Text("Status").Text="In Bearbeitung · "+pending.Count+" weitere in der Warteschlange";
                 }
-                book.Store(note);
+                History();
             } catch(Exception ex) {
                 Text("Status").Text="Fehler beim Speichern. "+ex.Message;
-            } finally {
-                sending=false;send.IsEnabled=!String.IsNullOrWhiteSpace(draft.Text);History();
             }
+        }
+        void SaveProgress(Note n,string status,string fork,string detail) {
+            n.Status=status;n.Fork=fork;n.Detail=detail;
+            book.Store(n);
+            History();
+        }
+        async void ProcessQueue() {
+            sending=true;
+            try {
+                while(pending.Count>0) {
+                    var n=pending.Dequeue();
+                    Text("Status").Text=n.Name+" · Astra arbeitet"+(pending.Count==0?"":" · "+pending.Count+" warten");
+                    SaveProgress(n,Note.Working,null,null);
+                    try {
+                        await Task.Run(()=>chat.Process(n,(status,fork,detail)=>
+                            View.Dispatcher.Invoke(()=>SaveProgress(n,status,fork,detail)),
+                            question=>View.Dispatcher.Invoke(()=>MessageBox.Show(View,question+"\n\nDiesen Befehl einmal erlauben?",
+                                n.Name+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)));
+                    } catch(Exception ex) {
+                        SaveProgress(n,ex is TimeoutException?Note.Unknown:Note.Failed,n.Fork,ex.GetBaseException().Message);
+                    }
+                    Notify(n);
+                }
+            } catch(Exception ex) {
+                Text("Status").Text="Lokaler Fehler. "+ex.Message;
+            } finally {sending=false;}
+        }
+        void Notify(Note n) {
+            lastResult=n;
+            string label=n.Name+" · "+n.Status;
+            bool complete=n.Status==Note.Updated||n.Status==Note.Unchanged;
+            if(complete && n.Fork!=null)label+=" · Fork behalten";
+            if(n.Status==Note.Updated) {
+                try {Reload();}
+                catch(Exception ex) {
+                    label+=" · Vorschau mit F5 prüfen";
+                    Text("Status").ToolTip=ex.Message;
+                }
+            }
+            Text("Status").Text=label;
+            Text("NoticeTitle").Text=label;
+            Text("NoticeTitle").Foreground=complete && n.Fork==null?AccentText:Gold;
+            Text("NoticeDetail").Text=(n.Detail??"").Replace('\n',' ');
+            Btn("NoticeOpen").ToolTip=n.Detail;
+            UI<Border>("Notice").Visibility=Visibility.Visible;
         }
         void OpenNote(Note note) {
             var f=catalog.All.FirstOrDefault(x=>x.Id==note.Figure);
@@ -157,14 +195,18 @@ namespace Morgenhain {
                 var parts=n.Context.Split('\n');
                 if(parts.Length>1)stack.Children.Add(new TextBlock{Text=parts[1],Foreground=Subtle,FontSize=12,TextWrapping=TextWrapping.Wrap});
                 stack.Children.Add(new TextBlock{Text=n.Message,Margin=new Thickness(0,5,0,6),Foreground=Brushes.White,TextWrapping=TextWrapping.Wrap});
-                stack.Children.Add(new TextBlock{Text=DateTime.Parse(n.Created).ToLocalTime().ToString("dd.MM. HH:mm")+" · "+n.Status,Foreground=Subtle,FontSize=11});
+                stack.Children.Add(new TextBlock{Text=DateTime.Parse(n.Created).ToLocalTime().ToString("dd.MM. HH:mm")+" · "+n.Status,Foreground=n.Status==Note.Updated?AccentText:Subtle,FontSize=11});
+                if(!String.IsNullOrWhiteSpace(n.Detail)&&n.Status!="In Codex eingereiht")
+                    stack.Children.Add(new TextBlock{Text=n.Detail,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,0),Foreground=Subtle,FontSize=12});
+                if(n.Fork!=null)
+                    stack.Children.Add(new TextBlock{Text="Fork · "+n.Fork,TextWrapping=TextWrapping.Wrap,Foreground=Gold,FontSize=11});
                 var card=new Button{Content=stack,Background=Plain,HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip="Zur Stelle springen",Margin=new Thickness(0,0,4,8)};
                 card.Click+=(s,e)=>OpenNote(note);
                 panel.Children.Add(card);
-                if((n.Status=="Nicht versandt"||n.Status=="Status unklar")&&n.Thread==chat.Thread){
-                    var retry=new Button{Content="Erneut senden",ToolTip=n.Detail,IsEnabled=!sending,Margin=new Thickness(0,0,4,12)};
+                if((n.Status=="Nicht versandt"||n.Status==Note.Failed||n.Status==Note.Unknown)&&n.Thread==chat.Thread){
+                    var retry=new Button{Content="Erneut senden",ToolTip=n.Detail,Margin=new Thickness(0,0,4,12)};
                     retry.Click+=(s,e)=>{
-                        if(note.Status!="Status unklar" || MessageBox.Show(View,"Möglicherweise wurde der Kommentar bereits übergeben. Erneut senden?","Versand prüfen",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
+                        if((note.Status!=Note.Unknown && note.Fork==null) || MessageBox.Show(View,"Es kann schon Änderungen geben. In einem neuen Fork erneut bearbeiten?","Versand prüfen",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
                             Dispatch(note,false);
                     };panel.Children.Add(retry);
                 }

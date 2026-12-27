@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -8,11 +7,17 @@ using System.Web.Script.Serialization;
 
 namespace Morgenhain {
     sealed class Note {
-        public string Id, Thread, Created, Figure, Name, Clip, Next, Message, Context, Status, Detail;
+        public string Id, Thread, Created, Figure, Name, Clip, Next, Message, Context, Status, Detail, Fork;
+        public const string Queued="Wartet", Working="In Bearbeitung", Updated="Aktualisiert", Unchanged="Keine Änderung";
+        public const string Failed="Fehlgeschlagen", Unknown="Status unklar";
         public int Level, Direction, Position, Cut;
         public double PinX=-1,PinY=-1;
-        public string Prompt() {
-            return "Kommentar aus Morgenhain · Animationsansicht\n"+Context+"\n\n"+Message;
+        public string Prompt(string root) {
+            return "Bearbeite nur den folgenden neuen Kommentar im Spielprojekt \""+root+"\". Beachte dort AGENTS.md. "+
+                "Bei Grafiken und Animationen ist pixelart Pflicht. Antworte im vorgegebenen Format mit einer kurzen deutschen Zusammenfassung. "+
+                "updated nur nach erfolgreich geprüfter Änderung, file ist der relative Pfad einer aktualisierten Datei. "+
+                "Bei erfolgreicher Prüfung ohne Änderung unchanged, bei Fehlern oder Rückfragen blocked, file dann leer.\n\n"+
+                "Kommentar aus Morgenhain · Animationsansicht\n"+Context+"\n\n"+Message;
         }
     }
 
@@ -32,40 +37,11 @@ namespace Morgenhain {
             var old=json.Deserialize<Chat>(File.ReadAllText(path));
             return String.Equals(old.Root,root,StringComparison.OrdinalIgnoreCase)?old:new Chat();
         }
-        // Quote one literal Windows argument, including any slashes before quotes.
-        // No interpreter, shell expansion or command templates are involved.
-        static string Arg(string value) {
-            var b=new StringBuilder("\"");
-            int slashes=0;
-            foreach(char c in value) {
-                if(c=='\\'){slashes++;continue;}
-                b.Append('\\',c=='"'?2*slashes+1:slashes);
-                b.Append(c);slashes=0;
-            }
-            return b.Append('\\',slashes*2).Append('"').ToString();
-        }
-        public string Enqueue(Note n) {
-            if(String.IsNullOrEmpty(Thread)||Thread!=n.Thread)throw new InvalidOperationException("Kein passender Chat verbunden.");
+        public void Process(Note n,Action<string,string,string> save,Func<string,bool> confirm=null) {
             if(!File.Exists(Exe))throw new FileNotFoundException("Codex ist nicht installiert oder wurde verschoben.");
-            var info=new ProcessStartInfo {
-                FileName=Exe, WorkingDirectory=Path.GetDirectoryName(Exe),UseShellExecute=false,
-                RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,
-                StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8,CreateNoWindow=true,
-                Arguments="queue --thread "+Arg(Guid.Parse(Thread).ToString())+" --resume --message "+Arg(n.Prompt())
-            };
-            using(var p=Process.Start(info)) {
-                p.StandardInput.Close();
-                var stdout=p.StandardOutput.ReadToEndAsync();
-                var stderr=p.StandardError.ReadToEndAsync();
-                if(!p.WaitForExit(30000)){
-                    try{p.Kill();}catch(InvalidOperationException){}
-                    throw new TimeoutException("Codex antwortet nicht. Vor erneutem Versand im Chat prüfen.");
-                }
-                var answer=(stderr.Result+"\n"+stdout.Result).Trim();
-                if(p.ExitCode!=0) throw new InvalidOperationException(answer.Length>0?answer:"Codex meldet Fehler "+p.ExitCode);
-                return answer;
-            }
+            using(var codex=new Codex(this,confirm))codex.Run(this,n,save);
         }
+
     }
 
     sealed class Notebook {
@@ -77,7 +53,8 @@ namespace Morgenhain {
             foreach(string path in Directory.GetFiles(directory,"*.json")) {
                 var note=json.Deserialize<Note>(File.ReadAllText(path));
                 if(Path.GetFileName(path)!=Guid.Parse(note.Id).ToString()+".json")throw new InvalidDataException(path);
-                if(note.Status=="Versand läuft")note.Status="Status unklar";
+                if(note.Status=="Versand läuft"||note.Status==Note.Working)note.Status=Note.Unknown;
+                if(note.Status==Note.Queued)note.Status="Nicht versandt";
                 Notes.Add(note);
             }
             Notes.Sort((a,b)=>String.CompareOrdinal(b.Created,a.Created));

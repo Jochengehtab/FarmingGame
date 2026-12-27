@@ -126,6 +126,17 @@
       <Grid Grid.Column="1" Margin="19,17,19,14">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel>
+          <Border Name="Notice" Background="#18333E" CornerRadius="7" Margin="0,0,0,10" Padding="3" Visibility="Collapsed">
+            <DockPanel>
+              <Button Name="NoticeClose" Content="×" DockPanel.Dock="Right" FontSize="18" Background="Transparent" ToolTip="Schließen"/>
+              <Button Name="NoticeOpen" Background="Transparent" HorizontalContentAlignment="Stretch" Padding="9,4">
+                <StackPanel>
+                  <TextBlock Name="NoticeTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Name="NoticeDetail" Foreground="#C5DDE5" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Button>
+            </DockPanel>
+          </Border>
           <DockPanel Margin="0,0,0,13">
             <ComboBox Name="Level" DockPanel.Dock="Right" VerticalAlignment="Center" Width="107" Margin="10,0,0,0"/>
             <ComboBox Name="Angle" DockPanel.Dock="Right" VerticalAlignment="Center" Width="146"/>
@@ -184,8 +195,8 @@
               <TextBox Name="Draft" AcceptsReturn="True" MaxLength="3600" Height="112" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
               <TextBlock Name="Prompt" Text="Was fällt dir auf?" Foreground="#849EAC" Margin="11,10" IsHitTestVisible="False"/>
             </Grid>
-            <Button Name="Send" Content="An Chat senden" FontWeight="SemiBold" Margin="0,9,0,0" Padding="10,10" Background="#76DDBF" Foreground="#0B2723" ToolTip="Strg+Enter"/>
-            <TextBlock Style="{StaticResource Hint}" Name="Status" TextWrapping="Wrap" Margin="1,8,1,10" Text="Lokal gesichert. Strg+Enter sendet an Codex."/>
+            <Button Name="Send" Content="In eigenem Fork bearbeiten" FontWeight="SemiBold" Margin="0,9,0,0" Padding="10,10" Background="#76DDBF" Foreground="#0B2723" ToolTip="Strg+Enter"/>
+            <TextBlock Style="{StaticResource Hint}" Name="Status" TextWrapping="Wrap" Margin="1,8,1,10" Text="Strg+Enter · Nach Erfolg wird der Fork gelöscht."/>
             <Border Background="#2C424F" Height="1" Margin="0,7,0,13"/>
             <DockPanel Margin="0,0,0,11">
               <TextBlock Text="Verlauf" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>

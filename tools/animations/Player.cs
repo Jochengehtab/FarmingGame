@@ -82,7 +82,7 @@ namespace Morgenhain {
         bool loading,playing,updating,sending;
         static readonly double[] rates={.1,.25,.5,.75,1,1.5,2};
         static readonly string[] backgrounds={"#1B2F3D","#F2EBDB","#212025","#536E49"};
-        static readonly Brush Plain=BrushFor("#20323E"), Accent=BrushFor("#256759"), Gold=BrushFor("#FFCF7D"), Subtle=BrushFor("#A2BDCB");
+        static readonly Brush AccentText=BrushFor("#79DFBD"), Plain=BrushFor("#20323E"), Accent=BrushFor("#256759"), Gold=BrushFor("#FFCF7D"), Subtle=BrushFor("#A2BDCB");
         static Brush BrushFor(string value){var brush=(Brush)new BrushConverter().ConvertFromString(value);brush.Freeze();return brush;}
         public T UI<T>(string name) where T:class{return View.FindName(name) as T;}
         Button Btn(string name){return UI<Button>(name);}
@@ -112,9 +112,11 @@ namespace Morgenhain {
             Set(filter,new[]{"Alle Gruppen","40 neue Einheiten"}.Concat(data.All.Select(f=>f.Group).Distinct()));
             Set(speed,rates.Select(r=>r.ToString("0.##",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" ×"),4);
             Set(scope,new[]{"Einzelbild","Ganze Animation","Gesamte Figur"});
-            Text("Link").Text=chat.Thread==null?"Nur lokale Ablage":"●  Codex  ·  Chat "+chat.Thread.Substring(0,8);
+            Text("Link").Text=chat.Thread==null?"Nur lokale Ablage":"●  Astra 6.3 Medium  ·  "+chat.Thread.Substring(0,8);
             Text("Link").ToolTip=chat.Thread;
             if(chat.Thread==null){send.Content="Lokal speichern";Text("Status").Text="Kein Chat eingerichtet. Kommentare bleiben lokal.";}
+            Btn("NoticeOpen").Click+=(s,e)=>{if(lastResult!=null)OpenNote(lastResult);};
+            Btn("NoticeClose").Click+=(s,e)=>UI<Border>("Notice").Visibility=Visibility.Collapsed;
             Btn("Refresh").Click+=(s,e)=>Reload();
             Btn("Folder").Click+=(s,e)=>Process.Start("explorer.exe","\""+book.DirectoryPath+"\"");
             filter.SelectionChanged+=(s,e)=>Filter();
@@ -147,14 +149,14 @@ namespace Morgenhain {
                 if(String.IsNullOrWhiteSpace(draft.Text))anchored=null;
                 else if(anchored==null)anchored=Capture(draft.Text);
                 UpdateTarget();
-                send.IsEnabled=!sending && !String.IsNullOrWhiteSpace(draft.Text);
+                send.IsEnabled=!String.IsNullOrWhiteSpace(draft.Text);
             };
             send.IsEnabled=false;
             send.Click+=(s,e)=>Submit();
             UI<CheckBox>("ShowAll").Click+=(s,e)=>History();
             View.PreviewKeyDown+=OnKey;
             View.Closing+=(s,e)=>{
-                if(sending){e.Cancel=true;Text("Status").Text="Versand läuft noch …";return;}
+                if(sending){e.Cancel=true;View.WindowState=WindowState.Minimized;return;}
                 if(!DiscardDraft())e.Cancel=true;
             };
             View.Closed+=(s,e)=>timer.Stop();
@@ -191,10 +193,13 @@ namespace Morgenhain {
         void Reload() {
             Note mark=Capture("");
             bool running=playing;
+            var savedAnchor=anchored;int savedScope=scope.SelectedIndex;double savedZoom=zoom;
+            anchored=null;
             var fresh=new Catalog(catalog.Root);
             current=fresh.All.First(f=>f.Id==mark.Figure);
             catalog=fresh;pics=new Pictures(fresh);
             thumbs.Clear();Filter();Select(current,mark);Play(running);
+            scope.SelectedIndex=savedScope;anchored=savedAnchor;zoom=savedZoom;Layout();UpdateTarget();
             if(library.SelectedItem!=null)library.ScrollIntoView(library.SelectedItem);
         }
         void Filter() {

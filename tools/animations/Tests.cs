@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
+using Json = System.Collections.Generic.Dictionary<string,object>;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -58,13 +61,89 @@ namespace Morgenhain {
             using(var output=File.Create(Path.Combine(path,file)))enc.Save(output);
         }
 
+        static int Simulate() {
+            Console.InputEncoding=new UTF8Encoding(false);
+            Console.OutputEncoding=new UTF8Encoding(false);
+            var json=new JavaScriptSerializer();
+            string line,parent=null,child=Guid.NewGuid().ToString(),turn=Guid.NewGuid().ToString();
+            string test=File.Exists("case.txt")?File.ReadAllText("case.txt"):"ok";
+            Action<object> emit=msg=>Console.WriteLine(json.Serialize(msg));
+            while((line=Console.ReadLine())!=null) {
+                var packet=json.Deserialize<Json>(line);
+                var method=(string)packet["method"];
+                if(method=="initialized")continue;
+                object id=packet["id"],result=new {};
+                var p=(Json)packet["params"];
+                if(method=="thread/read"&&parent==null) {
+                    result=new {thread=new {id=File.ReadAllText("parent.txt"),cwd=Directory.GetCurrentDirectory()}};
+                } else if(method=="thread/fork") {
+                    parent=File.ReadAllText("parent.txt");
+                    Check((string)p["threadId"]==parent && (bool)p["excludeTurns"] && (string)p["sandbox"]=="workspace-write","parent");
+                    Check((string)p["model"]=="gpt-6.3-astra" && (string)((Json)p["config"])["model_reasoning_effort"]=="medium","fork model");
+                    if(test=="parent")child=parent;
+                    result=new {thread=new {id=child,forkedFromId=parent},model=p["model"],reasoningEffort=test=="effort"?"high":"medium"};
+                    File.AppendAllText("created.txt",child+"\n");
+                } else if(method=="turn/start") {
+                    Check((string)p["threadId"]==child && child!=parent,"new child");
+                    Check((string)p["model"]=="gpt-6.3-astra"&&(string)p["effort"]=="medium"&&p.ContainsKey("outputSchema"),"turn model");
+                    var item=(Json)((System.Collections.IList)p["input"])[0];
+                    File.WriteAllText("received.txt",(string)item["text"]);
+                    emit(new {id,result=new {turn=new {id=turn}}});
+                    emit(new {method="turn/completed",@params=new {threadId=parent,turn=new {id=turn,status="failed"}}});
+                    emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id="other",status="failed"}}});
+                    if(test=="interrupt"){
+                        emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="interrupted"}}});
+                        continue;
+                    }
+                    if(test=="serverRequest"){
+                        emit(new {method="item/commandExecution/requestApproval",id=47,@params=new {threadId=child}});
+                        return 0;
+                    }
+                    string path=child+".txt";
+                    if(test!="missing")File.WriteAllText(path,"updated");
+                    string status=test=="blocked"||test=="unchanged"?test:"updated";
+                    var msg=new {type="agentMessage",phase="final_answer",text=json.Serialize(new {status,summary="Änderung geprüft.",file=path})};
+                    emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=msg}});
+                    emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="completed",items=new object[0]}}});
+                    continue;
+                } else if(method=="thread/read") {
+                    Check((string)p["threadId"]==child,"only inspect fork");
+                    result=new {thread=new {id=child,forkedFromId=test=="mismatch"?child:parent,status=new {type="idle"}}};
+                } else if(method=="thread/turns/list") {
+                    result=new {data=new[]{new {id=test=="later"?"unexpected":turn}}};
+                } else if(method=="thread/delete") {
+                    File.AppendAllText("deletes.txt",(string)p["threadId"]+"\n");
+                    Check((string)p["threadId"]==child && child!=parent,"only delete fork");
+                    if(test=="cleanup"){emit(new {id,error=new {code=-1,message="locked"}});continue;}
+                } else if(method!="initialize")return 2;
+                emit(new {id,result});
+            }
+            return 0;
+        }
+        static void Finish(Studio ui,Notebook book) {
+            var start=DateTime.UtcNow;
+            while(ui.Busy && (DateTime.UtcNow-start).TotalSeconds<15) {
+                Act(ui);System.Threading.Thread.Sleep(10);
+            }
+            Act(ui);
+        }
+        static void Scenarios(string tmp,Chat chat) {
+            foreach(var test in new[]{"parent","effort","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest"}) {
+                File.WriteAllText(Path.Combine(tmp,"case.txt"),test);
+                var deletes=Path.Combine(tmp,"deletes.txt");int before=File.ReadAllLines(deletes).Length;
+                string status=null,fork=null;
+                bool success=test=="unchanged"||test=="cleanup"||test=="later"||test=="mismatch";
+                try {chat.Process(new Note{Thread=chat.Thread},(state,child,detail)=>{status=state;fork=child;});}
+                catch(Exception){if(success)throw;status=Note.Failed;}
+                Check(status==(success?(test=="unchanged"?Note.Unchanged:Note.Updated):Note.Failed),test+" status");
+                Check(File.ReadAllLines(deletes).Length==before+(test=="cleanup"||test=="unchanged"?1:0),test+" delete");
+                Check((fork==null)==(test=="parent"||test=="unchanged"),test+" preserved");
+            }
+        }
+
         [STAThread]
         public static int Main(string[] args) {
-            // Executed as an isolated stand-in. No real chat or credentials required.
-            if(args.Length>0&&args[0]=="queue") {
-                if(args.Length!=6||args[1]!="--thread"||args[3]!="--resume"||args[4]!="--message")return 2;
-                File.WriteAllText("received.txt",args[2]+"\n"+args[5]);return 0;
-            }
+            if(args.Length==2&&args[0]=="app-server"&&args[1]=="--stdio")return Simulate();
             string tmp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
             Directory.CreateDirectory(tmp);
             try {
@@ -77,6 +156,8 @@ namespace Morgenhain {
                 var chat=Chat.Open(tmp,c.Root,new[]{"--bind",id,exe});
                 var book=new Notebook(Path.Combine(tmp,"notes"));
                 Check(Chat.Open(tmp,c.Root,new string[0]).Thread==id,"binding");
+                File.WriteAllText(Path.Combine(tmp,"parent.txt"),id);
+                chat.Root=tmp;
                 var ui=new Studio(c,chat,book);
                 var w=ui.View;
                 w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-9000;w.ShowActivated=false;
@@ -99,11 +180,13 @@ namespace Morgenhain {
                 ui.UI<TextBox>("Draft").Text=message;
                 Act(ui);Screen(w,"detail.png");Click(ui,"Forward");
                 Click(ui,"Send");Click(ui,"Send");
-                var start=DateTime.UtcNow;
-                while(book.Notes.First().Status=="Versand läuft" && (DateTime.UtcNow-start).TotalSeconds<10){Act(ui);System.Threading.Thread.Sleep(10);}
-                Check(book.Notes.Count==1&&book.Notes[0].Status=="In Codex eingereiht","queue");
-                Check(File.ReadAllText(Path.Combine(tmp,"received.txt"))==id+"\n"+book.Notes.First().Prompt() && book.Notes.First().Context==note.Context && book.Notes.First().Message==message,"literal message");
+                Finish(ui,book);
+                Check(book.Notes.Count==1&&book.Notes[0].Status==Note.Updated&&book.Notes[0].Fork==null,"fork "+book.Notes.First().Detail);
+                Check(File.ReadAllText(Path.Combine(tmp,"received.txt"))==book.Notes.First().Prompt(tmp) && book.Notes.First().Context==note.Context && book.Notes.First().Message==message,"literal message");
                 Check(new Notebook(book.DirectoryPath).Notes.Single().Message==message,"saved");
+                Check(ui.UI<Border>("Notice").IsVisible&&ui.UI<TextBlock>("NoticeTitle").Text.Contains("Spulenhirsch"),"notice");
+                Screen(w,"updated.png");
+                Click(ui,"NoticeClose");Check(!ui.UI<Border>("Notice").IsVisible,"dismiss");
                 ui.UI<TextBox>("Search").Clear();
                 ui.UI<ComboBox>("Filter").SelectedIndex=0;
                 list.SelectedIndex=0;Act(ui);
@@ -119,16 +202,24 @@ namespace Morgenhain {
                 chat.Exe=Path.Combine(tmp,"missing.exe");
                 ui.UI<TextBox>("Draft").Text="Fehlerfall";
                 Click(ui,"Send");
-                start=DateTime.UtcNow;
-                while(book.Notes.First().Status=="Versand läuft" && (DateTime.UtcNow-start).TotalSeconds<10){Act(ui);System.Threading.Thread.Sleep(10);}
-                Check(book.Notes[0].Status=="Nicht versandt","failed send");
+                Finish(ui,book);
+                Check(book.Notes[0].Status==Note.Failed,"failed send");
                 chat.Exe=exe;
                 var retry=(Button)ui.UI<StackPanel>("History").Children[1];
                 retry.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                while(book.Notes.First().Status=="Versand läuft" && (DateTime.UtcNow-start).TotalSeconds<10){Act(ui);System.Threading.Thread.Sleep(10);}
-                Check(book.Notes[0].Status=="In Codex eingereiht"&&book.Notes.Count==3,"retry");
+                ui.UI<TextBox>("Draft").Text="Zweiter Auftrag";Click(ui,"Send");
+                ui.UI<TextBox>("Draft").Text="Entwurf";
+                Check(book.Notes[0].Status==Note.Queued,"queue during work");
+                Finish(ui,book);
+                Check(book.Notes[0].Status==Note.Updated&&book.Notes[1].Status==Note.Updated&&book.Notes.Count==4,"retry and queue");
+                Check(ui.UI<TextBox>("Draft").Text=="Entwurf","draft preserved");ui.UI<TextBox>("Draft").Clear();
+                var created=File.ReadAllLines(Path.Combine(tmp,"created.txt"));
+                Check(created.Length==3&&created.Distinct().Count()==3&&!created.Contains(id)&&created.SequenceEqual(File.ReadAllLines(Path.Combine(tmp,"deletes.txt"))),"one child per request");
+                Click(ui,"NoticeOpen");Act(ui);
+                Check(ui.Capture("").Context==book.Notes[0].Context,"notice jump");
                 w.Close();
-                Console.WriteLine("OK UI, filtering, transition, queue arguments, persistence, history");
+                Scenarios(tmp,chat);
+                Console.WriteLine("OK UI, filtering, queue, fork isolation, notifications, cleanup, failure handling and history");
                 CheckImages(c);
                 return 0;
             }catch(Exception e){Console.Error.WriteLine(e);return 1;}
