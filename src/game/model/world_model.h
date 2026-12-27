@@ -35,6 +35,7 @@ public:
     static SDL_FPoint mapPoint(SDL_FPoint tile);
     static std::optional<SDL_FPoint> tileAt(SDL_FPoint point);
     std::optional<SDL_FPoint> home;
+    std::array<SDL_FPoint,2> rivals{};
     bool singleMap=false;
     // Heights in quarter map pixels. Lighting must never change selection colors or seeds.
     int reliefStep() const { return singleMap ? 2 : PIXEL_SIZE; }

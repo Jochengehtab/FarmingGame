@@ -180,10 +180,12 @@ void WorldModel::projectVillage(const Selection& site) {
     TileModel terrain(site);
     IsoBases bases;
     std::array<SDL_FPoint,3> halls{};
-    if (bases.findStart(terrain)) {
+    if (bases.findStart(terrain,!site.compactVillages)) {
         for (const auto& building:bases.buildings)
             if (building.kind==StrategyCampaign::Hall) halls[building.base]=building.foot;
         home=TileModel::worldToTile(halls[0].x,halls[0].y);
+        for (int base=1;base<3;++base)
+            rivals[base-1]=TileModel::worldToTile(halls[base].x,halls[base].y);
         terrain.levelVillages(halls);
     }
 

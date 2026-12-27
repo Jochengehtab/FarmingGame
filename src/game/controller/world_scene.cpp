@@ -9,13 +9,16 @@
 #include <sstream>
 
 namespace {
-std::optional<int> readAlert(const std::filesystem::path& path) {
+std::optional<int> readAlert(const std::filesystem::path& path, Selection* site=nullptr) {
     std::ifstream in(path);
     std::string version;
     std::uint64_t seed;
     int count,alert;
-    if (in>>version>>seed>>count>>alert && version==SceneManager::villageFormat &&
-        count>=0 && alert>=0 && alert<=2) return alert;
+    if (in>>version>>seed>>count>>alert && SceneManager::supportsVillage(version) &&
+        count>=0 && alert>=0 && alert<=2) {
+        if (site) site->compactVillages=version==SceneManager::compactFormat;
+        return alert;
+    }
     return {};
 }
 }
@@ -41,7 +44,7 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
     if (last && !sm.villageDirectory.empty()) {
         std::ifstream saved(regions[*last].path);
         std::string line;
-        if (saved>>line && line==SceneManager::villageFormat) {
+        if (saved>>line && SceneManager::supportsVillage(line)) {
             while (std::getline(saved,line)) if (line.starts_with("DAY1 ")) {
                 std::istringstream record(line);
                 mapTime.read(record);
@@ -67,9 +70,9 @@ std::optional<Selection> WorldScene::findRegions() {
     const auto& sm=sceneManager;
     if (sm.singleMap()) {
         // A named world always projects its own central village, even before the first save.
-        const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},sm.worldSeed};
+        Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},sm.worldSeed};
         const auto path=sm.villagePath(site.regionId());
-        const auto alert=sm.villageDirectory.empty() ? std::nullopt : readAlert(path);
+        const auto alert=sm.villageDirectory.empty() ? std::nullopt : readAlert(path,&site);
         regions.push_back({site,path,alert.value_or(0)});
         last=0;
         return site;
@@ -128,6 +131,10 @@ void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
     if (!parked->bases.buildings.empty()) {
         const auto hall=parked->houses[0];
         worldModel.home=TileModel::worldToTile(hall.x,hall.y);
+        for (int base=1;base<3;++base) {
+            const auto rival=parked->houses[base];
+            worldModel.rivals[base-1]=TileModel::worldToTile(rival.x,rival.y);
+        }
     }
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
@@ -143,6 +150,10 @@ void WorldScene::openAt(const ClickEvent& click) {
         if (worldModel.home) {
             const auto home=WorldModel::mapPoint(*worldModel.home);
             if (std::hypot(p.x-home.x,p.y-home.y)*camera.zoom<12) return visitSolo({});
+            for (auto tile:worldModel.rivals) {
+                const auto rival=WorldModel::mapPoint(tile);
+                if (std::hypot(p.x-rival.x,p.y-rival.y)*camera.zoom<10) return visitSolo(tile);
+            }
         }
         if (auto tile=WorldModel::tileAt(p)) visitSolo(tile);
         return;
@@ -339,6 +350,10 @@ void WorldScene::renderSolo(int w,int h,double fps) {
     };
     if (focus) pin(project(*focus));
     if (worldModel.home) {
+        for (int i=0;i<2;++i) {
+            const auto p=project(worldModel.rivals[i]);
+            FigureAnimations::drawCell(renderer,pins.get(),i+1,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
+        }
         const auto p=project(*worldModel.home);
         const int alert=regions[*last].alert;
         if (alert!=2) worldView.light.village(p,camera.zoom);

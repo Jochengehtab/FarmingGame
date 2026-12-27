@@ -61,7 +61,7 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
     }
 
     // Flood again after installing the foundations so a blocked crossing cannot pass the test.
-    constexpr int radius=36, side=radius*2+1;
+    constexpr int radius=64, side=radius*2+1;
     const auto center=TileModel::worldToTile(start.x,start.y);
     const int left=static_cast<int>(center.x)-radius, top=static_cast<int>(center.y)-radius;
     const auto index=[&](Point p){return (p.y-top)*side+p.x-left;};
@@ -134,6 +134,26 @@ void checkBaseLayout() {
         requireLayout(east.blocks({C::Tower,{224,-80},false}) && east.blocks({C::Tower,east.stall,false}),
                       "Distinguish a free plot from one on a stall or a trade path");
         requireLayout(east.path.crosses(tower),"A rail line still reserves space for the cart");
+    }
+    for (unsigned seed:{0u,1u,315u,storySeed}) {
+        const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{},seed};
+        TileModel land(site), reload(site);
+        IsoBases bases,copy;
+        const auto start=bases.findStart(land);
+        requireLayout(start && copy.findStart(reload) && bases.buildings.size()==copy.buildings.size(),
+                      "Generate all three villages twice from the same world seed");
+        std::array<SDL_FPoint,3> halls{};
+        for (std::size_t i=0;i<bases.buildings.size();++i) {
+            const auto& a=bases.buildings[i];
+            const auto& b=copy.buildings[i];
+            requireLayout(a.base==b.base && a.kind==b.kind && a.foot.x==b.foot.x && a.foot.y==b.foot.y,
+                          "Save replay uses identical founding positions and order");
+            if (a.kind==StrategyCampaign::Hall) halls[a.base]=a.foot;
+        }
+        for (int i=1;i<3;++i) for (int j=0;j<i;++j)
+            requireLayout(std::hypot(halls[i].x-halls[j].x,halls[i].y-halls[j].y)>1250,
+                          "Spread both rivals away from the player and one another");
+        checkVillagePaths(land,*start,bases);
     }
     {
         // A narrow strip fits all founding structures. A larger connected

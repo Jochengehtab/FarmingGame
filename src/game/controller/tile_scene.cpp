@@ -52,7 +52,7 @@ void TileScene::populateVillage() {
             sites.clear();
         }
     }
-    const auto start=bases.findStart(tileModel);
+    const auto start=bases.findStart(tileModel,region.active && !region.compactVillages);
     bool placed=start && player->setFootPosition(*start);
     if (!placed) placed=bases.place(tileModel,player->getFootPosition());
     if (!placed) {

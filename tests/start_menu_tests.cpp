@@ -811,7 +811,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     };
     const auto reach=[&] {
         if (!village->handlesEscape()) advance();
-        for (int i=0;i<500 && !village->handlesEscape();++i) tick(1);
+        for (int i=0;i<1000 && !village->handlesEscape();++i) tick(1);
         require(village->handlesEscape(),"The village pathfinder reaches the next clue");
     };
     const auto knock=[&](bool touch=false) {
@@ -898,7 +898,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         advance();
         require(!village->handlesEscape(),"Scouting cannot skip a boss encounter");
         click(*village,480,249);
-        for (int i=0;i<360 && !village->handlesEscape();++i) tick(1);
+        for (int i=0;i<1200 && !village->handlesEscape();++i) tick(1);
         require(village->handlesEscape(),"A squad approaching the boss unlocks its memory");
     };
     meetBoss();

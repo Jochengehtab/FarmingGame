@@ -200,7 +200,7 @@ bool TileScene::saveVillage() {
     auto temp=villageSave;
     temp+=".tmp";
     std::ofstream out(temp);
-    out<<SceneManager::villageFormat<<' '<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
+    out<<(region.compactVillages?SceneManager::compactFormat:SceneManager::villageFormat)<<' '<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
     out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
     if (region.active) {
         out<<std::setprecision(std::numeric_limits<float>::max_digits10);
@@ -242,9 +242,10 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
     std::uint64_t seed;
     std::size_t count;
     int alert;
-    if (!(in>>version>>seed>>count>>alert) || version!=SceneManager::villageFormat ||
+    if (!(in>>version>>seed>>count>>alert) || !SceneManager::supportsVillage(version) ||
         seed!=tileModel.terrainSeed() || count>512+4*rivalLimit ||
         (region.active ? alert<0 || alert>2 : alert!=-1)) return false;
+    region.compactVillages=version==SceneManager::compactFormat;
     auto plans=rivalPlans;
     if (region.active) {
         constexpr int width=2*searchRadius+1;
