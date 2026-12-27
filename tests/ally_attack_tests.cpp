@@ -50,6 +50,17 @@ void checkAllyAttacks() {
     const auto foot=TileModel::tileToWorld(32,32);
     for (const auto& unit : VillageRoster::home) checkAttackCycle(unit.kind,terrain,foot);
 
+    SkeletonEncounter crowd;
+    crowd.addBuilding({foot.x+4,foot.y},C::Tower,25,2);
+    crowd.addFighter({foot.x+8,foot.y},C::Guard,TroopLook::Standard,1);
+    crowd.addFighter({foot.x+32,foot.y},C::Guard,TroopLook::Standard,2);
+    crowd.addFighter({foot.x-23,foot.y},C::Guard,TroopLook::Standard,2);
+    crowd.setTruces(1);
+    requireAllyAttack(crowd.nearbyOpponent(foot,terrain)==3,"Choose the nearest hostile fighter, not a building or ally");
+    terrain.addStructureFootprint({foot.x-12,foot.y},4);
+    requireAllyAttack(crowd.nearbyOpponent(foot,terrain)==2,"Do not chain attacks through a wall");
+    terrain.removeStructureFootprint({foot.x-12,foot.y});
+
     SkeletonEncounter foes;
     foes.addFighter({foot.x+33,foot.y},C::Guard);
     foes.addFighter({foot.x-33,foot.y},C::Guard);

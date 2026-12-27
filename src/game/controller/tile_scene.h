@@ -16,6 +16,8 @@
 #include "game/view/strategy_atlas.h"
 #include "game/view/building_collapses.h"
 #include "game/view/village_panel.h"
+#include "game/view/ship_menu.h"
+#include "game/model/water_route.h"
 #include "game/view/mine_rail.h"
 #include "game/view/friendly_gestures.h"
 #include "engine/view/camera.h"
@@ -57,6 +59,7 @@ private:
     friend class RegionLoad;
     friend class WorldScene;
     void focusMap(std::optional<SDL_FPoint> tile);
+    void prepareMapFocus();
     void fitOverview(int w,int h);
     void updateVillage(double dt);
     void populateVillage();
@@ -75,15 +78,20 @@ private:
     VillagePanel panel;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
+    decltype(actionIcons) raidAlertArt{FigureAnimations::load(renderer,"assets/village_raid_alert.png"),SDL_DestroyTexture};
+    decltype(actionIcons) shipIcon{FigureAnimations::load(renderer,"assets/ship_button.png"),SDL_DestroyTexture};
+    ShipMenu ships;
     struct Flight {
         SDL_FPoint from{},to{},ground{},anchor{};
         float duration=0,elapsed=0,zoom=1,lift=0;
         std::vector<SDL_FPoint> landing;
+        WaterRoute voyage;
+        bool left=false;
     };
     std::optional<Flight> flight;
     decltype(actionIcons) airship{nullptr,SDL_DestroyTexture};
     bool aboard(std::size_t id) const { return flight && selected.contains(id); }
-    void launchAirship(SDL_FPoint target,int base=-1);
+    void startTransport(SDL_FPoint target,int base=-1);
     void fly(double dt);
     void drawAirships(VillageLight* shadows);
     std::array<SDL_FPoint,VillageRoster::villageCount> houses{}, barracks{}, depots{};
@@ -156,6 +164,9 @@ private:
     void renderOverview(int w,int h,double fps);
     void drawOverviewPins(int w,int h,const Camera* map=nullptr);
     void renderWarning(int w,int h);
+    bool handleRaidAlert(const SDL_Event& event,int w,int h);
+    std::optional<SDL_FingerID> raidPress;
+    std::optional<std::size_t> lastRaidFocus;
     void handleEnding(SDL_Event& event,int w,int h);
     void renderEnding(int w,int h);
     void restartRegion();
@@ -172,6 +183,7 @@ private:
     struct UnitOrder {
         std::optional<SDL_FPoint> destination;
         std::optional<std::size_t> enemy;
+        bool followUp=false;
         SDL_FPoint approachOffset{};
         StrategySprites::UnitMotion motion;
         float walkPhase = 0;
@@ -186,6 +198,7 @@ private:
         std::string problem;
         std::optional<TileModel::Tree> blocker;
         std::optional<SDL_FPoint> obstruction;
+        std::vector<std::pair<std::size_t,SDL_FPoint>> sidesteps;
     };
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
@@ -193,7 +206,8 @@ private:
     std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks,
                          std::span<const TradeRoad> routes);
     void checkGround(Proposal& plan, std::span<const MineRoute* const> tracks);
-    std::string occupancy(Proposal& plan) const;
+    std::optional<SDL_FPoint> troopSpot(SDL_FPoint origin,const Proposal* plan=nullptr);
+    std::string occupancy(Proposal& plan);
     bool construct(Proposal& plan);
     std::string buildNotice();
     void buildAtSurvey();

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "morgenhain-schiffsauswahl",
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "k": "17162e",
+    "w": "fff7cf",
+    "y": "ffcd65",
+    "o": "e77c3e",
+    "b": "87403d",
+    "r": "f75053",
+    "d": "9e3149",
+    "t": "30c5bc",
+    "c": "97fff2",
+    "s": "328ba4"
+  },
+  "layers": [
+    {
+      "name": "segler",
+      "ops": [
+        "grid 0 0 ......kk........./.....kyrddk....../.....kykkk....../.....kykwk....../....kwykwyk...../...kwwykwwyk..../...kwcykwwwyk.../..kwctykwwwwyk../..kttsykyyyyok../.kkkkkykkkkkkkk./.koyyyyyyyyyyok./..kobbboobbbok../...kbbooooobk.../..cskkkkkkkksc../.sttccstttccsts./....ss....ss...."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

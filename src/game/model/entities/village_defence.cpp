@@ -83,7 +83,7 @@ void SkeletonEncounter::finishHallStrike(float seconds) {
 void SkeletonEncounter::setTruces(int count) {
     if (count==truces) return;
     truces=count;
-    setTarget(target);
+    if (target && allied(enemies[*target].base)) cancelTarget();
     for (auto& f:enemies) {
         if (!allied(f.base)) continue;
         f.victim.reset();
@@ -107,6 +107,24 @@ int SkeletonEncounter::approaching() const {
         if (hall && army) return base;
     }
     return 0;
+}
+
+// The countdown and the actual departure must identify the same patrol.
+std::vector<std::size_t> SkeletonEncounter::raidParty(int base) const {
+    std::vector<std::size_t> party;
+    if (!base || allied(base)) return party;
+    const int limit=std::min(5,3+wave/static_cast<int>(VillageRoster::rivals.size()));
+    const bool patrol=wave==0 && std::any_of(enemies.begin(),enemies.end(),[base](const Fighter& f) {
+        return f.base==base && f.health>0 && !f.isBuilding() && !f.isLeader();
+    });
+    for (std::size_t i=0;i<enemies.size() && int(party.size())<limit;++i) {
+        const auto& f=enemies[i];
+        if (f.base!=base || f.isBuilding() || f.health<=0 || f.raiding) continue;
+        if (patrol && f.isLeader()) continue;
+        if (distance(f.home,stronghold.position)>4000 && (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0)) continue;
+        party.push_back(i);
+    }
+    return party;
 }
 
 bool SkeletonEncounter::safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const {
@@ -162,20 +180,11 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
     if (waveClock>0) return;
     const int base=approaching();
     if (!base) return;
-    // Send a patrol, leaving defenders at home. Escalate after a full round.
-    int remaining=std::min(5,3+wave/static_cast<int>(VillageRoster::rivals.size()));
-    const bool patrol=wave==0 && std::any_of(enemies.begin(),enemies.end(),[base](const Fighter& f) {
-        return f.base==base && f.health>0 && !f.isBuilding() && !f.isLeader();
-    });
-    for (auto& f : enemies) {
-        if (f.base!=base || f.isBuilding() || f.health<=0 || f.raiding) continue;
-        if (patrol && f.isLeader()) continue;
+    for (const auto i:raidParty(base)) {
+        auto& f=enemies[i];
         const bool distant=distance(f.home,stronghold.position)>4000;
-        if (distant && (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0)) continue;
-        if (!remaining) break;
-        --remaining;
         f.airborne=distant;
-        if (distant && target && &enemies[*target]==&f) target.reset();
+        if (distant && target && &enemies[*target]==&f) cancelTarget();
         f.raiding=true;
         sounds|=cue(Sound::Raid);
         f.retreating=false;

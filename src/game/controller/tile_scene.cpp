@@ -129,6 +129,14 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto [kind,foot,enemy,base]=building;
     tileModel.addStructureFootprint(foot,building.buildingHalfWidth());
     tileModel.reserveTrees(foot,building.buildingHalfWidth()+8,24);
+    // Rebuild fallback posts in construction order on load, too. A guard
+    // out on patrol keeps its current position and returns to the new post.
+    if (initialBuildings) for (std::size_t i=0;i<skeleton.fighters().size();++i) {
+        const auto& guard=skeleton.fighters()[i];
+        if (guard.isBuilding() || std::abs(guard.home.x-foot.x)>=building.buildingHalfWidth() ||
+            std::abs(guard.home.y-foot.y)>=TileModel::structureHalfHeight) continue;
+        if (auto spot=troopSpot(guard.home)) skeleton.setGuardPost(i,*spot);
+    }
     // Keep tree crowns out of the foundation and its patch of shaded ground.
     const auto anchor=projectFoot(foot);
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
@@ -163,6 +171,7 @@ void TileScene::handleEvent(SDL_Event& event) {
     if (finished()) return handleEnding(event,winW,winH);
     panel.buttons.update(event,winW,winH);
     if (!overview && storyFrame && storyEvent(event,winW,winH)) return;
+    if (handleRaidAlert(event,winW,winH)) return;
     if (!bases.buildings.empty() && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat &&
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
         const auto action=sceneManager.settings.shortcut(event.key.scancode);
@@ -307,8 +316,7 @@ SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
     return foot;
 }
 
-void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
-    if (finished()) return;
+void TileScene::prepareMapFocus() {
     if (overview) leaveOverview();
     panel.close();
     panel.following=-1;
@@ -316,8 +324,14 @@ void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
     proposal.reset();
     dragStart.reset();
     panStart.reset();
+    pressedFighter.reset();
     draggingSelection=false;
     freeCam=true;
+}
+
+void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
+    if (finished()) return;
+    prepareMapFocus();
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     if (!tile && !bases.buildings.empty()) {
@@ -367,8 +381,30 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto layout=VillagePanel::layout(w,h);
-    if (storyFrame && storyClick(screen,w,h)) return true;
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
+    if (panel.choosingShip) {
+        const ShipMenu::Layout fleet(w,h);
+        if (hit(fleet.previous()) || hit(fleet.next())) {
+            const int count=VillageRoster::villageCount;
+            ships.village=(ships.village+count+(hit(fleet.next()) ? 1 : -1))%count;
+        } else if (hit(fleet.back()) || !hit(fleet.bounds())) {
+            panel.close();
+            panel.menuOpen=hit(fleet.back());
+        } else if (hit(fleet.plan())) {
+            panel.close();
+            if (selected.empty()) {
+                playSound(Sound::Denied);
+                showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
+                return true;
+            }
+            panel.boarding=panel.sailing=true;
+        } else {
+            for (int i=0;i<ShipMenu::models;++i) if (hit(fleet.card(i))) ships.model=i;
+        }
+        playSound(Sound::Click);
+        return true;
+    }
+    if (storyFrame && storyClick(screen,w,h)) return true;
     if (hit(layout.menu())) {
         playSound(Sound::Click);
         const bool open=!panel.menuOpen;
@@ -382,7 +418,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     for (int base=0;base<VillageRoster::villageCount;++base) {
         if (hit(layout.village(base))) {
             playSound(Sound::Click);
-            if (panel.boarding) launchAirship({},base);
+            if (panel.boarding) startTransport({},base);
             else focusVillage(base);
             return true;
         }
@@ -391,7 +427,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         if (sceneManager.singleMap() && hit(layout.flightMap())) returnToWorld();
         else if (!hit(layout.message())) {
             const SDL_FPoint point{(screen.x-camera.offsetX)/camera.zoom,(screen.y-camera.offsetY)/camera.zoom};
-            launchAirship(tileModel.groundAtProjection(point));
+            startTransport(tileModel.groundAtProjection(point));
         }
         return true;
     }
@@ -404,7 +440,12 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             showOverview();
             if (sceneManager.singleMap()) sceneManager.returnToPreviousAfterEvent();
         } else if (hit(layout.world())) returnToWorld();
-        else if (hit(layout.airship())) {
+        else if (hit(layout.ships())) {
+            playSound(Sound::Click);
+            panel.close();
+            noticeTime=0;
+            panel.choosingShip=true;
+        } else if (hit(layout.airship())) {
             playSound(selected.empty() ? Sound::Denied : Sound::Click);
             panel.close();
             noticeTime=0;
@@ -583,6 +624,7 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
         } else {
             auto& order=allyOrders[i-1];
             order.enemy=enemy;
+            order.followUp=false;
             order.destination=destination;
             order.approachOffset={};
             if (enemy && count>1) {
@@ -631,7 +673,15 @@ void TileScene::updateAllies(float elapsed) {
         else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy) {
             const auto& target=skeleton.fighters()[*order.enemy];
-            if (target.health<=0 || target.airborne || skeleton.allied(target.base)) order.enemy.reset();
+            if (target.airborne || skeleton.allied(target.base)) {
+                order.enemy.reset();
+                order.followUp=false;
+            } else if (target.health<=0 || (order.followUp &&
+                       !skeleton.canStrike(*order.enemy,ally.position,tileModel,SkeletonEncounter::strikeRange,flying))) {
+                order.enemy=skeleton.nearbyOpponent(ally.position,tileModel,flying);
+                order.followUp=order.enemy.has_value();
+            }
+            if (!order.enemy || order.followUp) order.approachOffset={};
         }
         if (!order.enemy && !order.destination) {
             // Idle troops retaliate against watchtowers within weapon reach.
@@ -659,7 +709,7 @@ void TileScene::updateAllies(float elapsed) {
             order.motion.attackVariant=attack.variant();
             continue;
         }
-        if (!hold && order.enemy) {
+        if (!hold && order.enemy && !order.followUp) {
             const auto index = *order.enemy;
             const auto offset=order.approachOffset;
             const auto target=skeleton.fighters()[index].position;
@@ -1409,7 +1459,8 @@ void TileScene::render(const double fps) {
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
-                         sceneManager.singleMap(),airship.get());
+                         sceneManager.singleMap(),airship.get(),shipIcon.get());
+        if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {
