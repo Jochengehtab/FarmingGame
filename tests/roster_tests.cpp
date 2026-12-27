@@ -1066,7 +1066,7 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
 }
 
 // Start with an actual current-format village, then fund construction and upgrades.
-static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes) {
+static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes, int ore=600) {
     const auto path=scenes.villagePath(0);
     std::filesystem::remove(path);
     { TileScene fresh(renderer,scenes,{}); }
@@ -1075,7 +1075,7 @@ static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes) {
     for (std::string line;std::getline(input,line);) lines.push_back(line);
     input.close();
     require(lines.size()>5 && lines[0].starts_with(SceneManager::villageFormat),"Create a current village fixture");
-    lines[5]="600"; // Header and four upgrade rows precede the stock.
+    lines[5]=std::to_string(ore); // Header and four upgrade rows precede the stock.
     std::ofstream out(path);
     for (const auto& line:lines) out<<line<<'\n';
 }
@@ -1259,7 +1259,8 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(laying.right>100 && !laying.rim,"Sleepers extend from the new mine before the first cart");
     const auto first=view(150);
     require(first.right>laying.right+75 && first.rim>=10 && first.cargo>=6,"The new mine dispatches its own loaded cart");
-    view(1009);
+    // Fund the third mine and tower without shifting the daylight used for pixel checks.
+    scene->update(DayCycle::period);
     click(hud.menu(),true);
     click(hud.build(),true);
     click(hud.option(0),true);
@@ -1268,7 +1269,8 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(preview.valid>250 && preview.left<30,"First tap only surveys the next railway");
     click(west,true);
     const auto both=view(120);
-    require(both.left>250 && both.right>250,"Second tap lays the western track without removing the eastern line");
+    require(!scene->handlesEscape() && both.left>250 && both.right>250,
+            "Second tap lays the western track without removing the eastern line");
     click(hud.menu());
     click(hud.build());
     click(hud.option(1));
@@ -1342,7 +1344,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     scenes.villageDirectory=std::filesystem::temp_directory_path()/("levels-test-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate upgrade tests from player saves");
     const auto file=scenes.villageDirectory/"village-0.sav";
-    fundVillage(renderer,scenes);
+    fundVillage(renderer,scenes,1040);
     const int w=surface->w,h=surface->h;
     const auto hud=VillagePanel::layout(w,h);
     const UpgradeMenu team(w,h,7), village(w,h,6), trade(w,h,6);

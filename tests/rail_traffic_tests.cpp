@@ -352,7 +352,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     // A switch reservation must not split merchant updates and change when
     // goods are paid for. Compare an operating district to the same free lines.
     Economy districtTrade;
-    districtTrade.update(240,villages);
+    districtTrade.update(12000,villages); // Fund all seven extensions before connecting the traders.
     for (std::size_t i=1;i<district.size();++i)
         requireRail(districtTrade.construct(StrategyCampaign::Mine,district[i].length),"Fund the mining district");
     districtTrade.update(24,villages);
@@ -387,7 +387,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     requireRail(districtTrade.trade().complete(),"Test the final trading bonus under load");
 
     Economy works;
-    works.update(120,villages);
+    works.update(144,villages);
     requireRail(works.construct(StrategyCampaign::Mine,576) && works.construct(StrategyCampaign::Mine,96),
                 "Plan a short branch while the trunk is under construction");
     for (int i=0;i<3;++i) works.appendRail({});

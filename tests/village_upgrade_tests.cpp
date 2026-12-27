@@ -44,9 +44,48 @@ struct Village {
         return stream.str();
     }
 };
+
+// Two short branches, then reinvest ore in the cheapest available upgrade.
+// Use actual delivery and trade clocks without combat expenses.
+void checkVillagePacing() {
+    Village town;
+    auto& levels=town.levels;
+    const auto& stocks=town.supplies.economy();
+    for (int i=0;i<3;++i) town.supplies.connectTrader(i,300);
+    for (int second=5;second<=3*3600;second+=5) {
+        town.supplies.update(5,town.bases,town.battle);
+        if (levels.count(U::Village)<U::foundingSites+2) {
+            if (town.supplies.construct(C::Mine,192)) levels.addSite({C::Mine,{},false});
+            continue;
+        }
+        town.supplies.upgradeMarket();
+        U::Target next;
+        int cheapest=0;
+        for (auto tab : {U::Village,U::Squad,U::Trade}) {
+            for (int i=0;i<levels.count(tab);++i) {
+                const U::Target target{tab,i};
+                const int cost=levels.price(target);
+                if (cost && (!cheapest || cost<cheapest) && levels.blocked(target).empty()) {
+                    cheapest=cost;
+                    next=target;
+                }
+            }
+        }
+        if (!cheapest && stocks.trade().complete()) {
+            check(second>=3600,"Full development should still take at least an hour with three mines");
+            return;
+        }
+        if (cheapest && stocks.ore(0)>=cheapest) check(levels.buy(next),"Buy the quoted upgrade");
+        if (second==1200)
+            check(stocks.trade().complete() && stocks.hallLevel(0)>=4 && stocks.hallLevel(0)<15,
+                  "After twenty minutes trade is active and the hall is still progressing");
+    }
+    check(false,"The three-mine village should finish within three hours");
+}
 }
 
 void checkVillageUpgrades() {
+    checkVillagePacing();
     {
         Village town, restored;
         town.supplies.connectTrader(0,440);
@@ -99,6 +138,8 @@ void checkVillageUpgrades() {
               restored.trackProgress(3)==.25f && restored.trackProgress(4)==.5f &&
               restored.trackProgress(5)==stocks.trackProgress(5),
               "Rival towers stay hostile and each route keeps its owner and progress");
+        for (int base : {0,1,2})
+            check(restored.constructionPrice(C::Mine,base)==325,"Restore expansion prices per village");
         loaded.supplies.update(30,loaded.bases,loaded.battle);
         check(loaded.levels.buy({U::Village,5}) && restored.mineLevel(4)==2 && restored.mineLevel(3)==1,
               "Home upgrades skip rival mines");
@@ -123,7 +164,7 @@ void checkVillageUpgrades() {
           levels.effect({U::Village,3}).find("MAX. 1 > 2 SCHADEN")!=std::string::npos,
           "The upgrade menu distinguishes tower protection from maximum shot damage");
     check(!levels.buy({U::Squad,0}) && levels.level({U::Squad,0})==1,"No upgrades on credit");
-    home.supplies.update(1000,home.bases,home.battle);
+    home.supplies.update(2000,home.bases,home.battle);
     levels.updateRivals(1000);
     check(home.battle.fighters()[0].level==1 && !levels.buy({U::Squad,-1}) &&
           !levels.buy({U::Village,5}) && !levels.buy({U::Trade,2}),"No free rival levels or locked purchases");
@@ -188,7 +229,7 @@ void checkVillageUpgrades() {
     check(restored.levels.read(in,lengths,buildings) && restored.save()==snapshot,
           "All levels including added structures and both rival villages round trip");
 
-    home.supplies.update(18000,home.bases,home.battle);
+    home.supplies.update(60000,home.bases,home.battle);
     for (auto tab : {U::Village,U::Trade}) {
         for (int i=0;i<levels.count(tab);i+=tab==U::Village?1:2) {
             U::Target target{tab,i};
@@ -206,7 +247,9 @@ void checkVillageUpgrades() {
                 check(home.battle.wall(0).health==86 && home.battle.wall(1).health==18,
                       "Upgrading one wall to level twenty does not affect its neighbour");
             if (tab==U::Village && i==0) {
+                const int treasury=economy.ore(1);
                 levels.updateRivals(35);
+                check(economy.ore(1)==treasury-240,"The rival pays the same level-four hall price");
                 for (const auto& foe : home.battle.fighters())
                     check(foe.level==(foe.kind==C::Hall?4:3),"Advanced rival upgrades follow the same building type");
             }

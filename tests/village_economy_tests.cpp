@@ -95,11 +95,15 @@ void checkVillageEconomy() {
     Economy extension;
     extension.update(0,sites);
     require(!extension.construct(C::Mine,192) && extension.routeCount()==3,"No construction on credit");
-    extension.update(24,sites);
-    require(!extension.construct(C::Mine,0) && !extension.construct(C::Blade) && extension.ore(0)==60,
+    extension.update(144,sites);
+    require(!extension.construct(C::Mine,0) && !extension.construct(C::Blade) && extension.ore(0)==360,
             "An invalid connection or building costs nothing");
-    require(extension.construct(C::Mine,192) && extension.ore(0)==35 &&
-            extension.construct(C::Mine,288) && extension.ore(0)==10,"Each new mine pays once");
+    require(extension.constructionPrice(C::Mine)==25 && extension.construct(C::Mine,192) && extension.ore(0)==335 &&
+            extension.constructionPrice(C::Mine)==325 && extension.construct(C::Mine,288) && extension.ore(0)==10,
+            "Each new mine pays the quoted price, even with the previous branch still being laid");
+    require(extension.constructionPrice(C::Mine)==1225 && !extension.construct(C::Mine,192) &&
+            extension.routeCount()==5 && extension.ore(0)==10 && extension.constructionPrice(C::Mine,1)==25,
+            "An unaffordable branch costs nothing and the other villages keep their starting prices");
     extension.update(1,sites);
     require(extension.orePerSecond(0)==2.5,"Unfinished tracks add no production");
     auto damaged=extension;
@@ -120,12 +124,12 @@ void checkVillageEconomy() {
     extension.update(1.4f,sites);
     require(std::abs(extension.orePerSecond(0)-(5+6/2.88))<1e-6,
             "Each active home mine contributes its own yield divided by its trip duration");
-    require(extension.ore(0)==22 && extension.cart(3).position==1 && extension.ore(1)==66,
+    require(extension.ore(0)==22 && extension.cart(3).position==1 && extension.ore(1)==366,
             "A new line credits its own arrival without affecting another village");
     extension.update(1.48f,sites);
     require(extension.ore(0)==34 && extension.cart(4).position==1, "The longer line takes 2.88 seconds after construction");
     extension.update(0.92f,sites);
-    require(extension.ore(0)==40 && extension.ore(2)==72,"Both new carts and the original deliver independently");
+    require(extension.ore(0)==40 && extension.ore(2)==372,"Both new carts and the original deliver independently");
 
     require(!extension.construct(C::Tower) && extension.ore(0)==40,"A tower needs the full price");
     extension.update(0.4f,sites);
@@ -169,7 +173,8 @@ void checkVillageEconomy() {
     require(trade.constructionPrice(C::Tower,1)==45 && trade.constructionPrice(C::Mine,2)==25 &&
             !trade.construct(C::Tower,0,3) && !trade.construct(C::BuilderHut,0,2),
             "Only the home village receives guild discounts and can hire builders");
-    require(trade.constructionPrice(C::Tower)==35 && trade.construct(C::Mine,180) && trade.ore(0)==before-15,
+    require(trade.constructionPrice(C::Tower)==35 && trade.construct(C::Mine,180) && trade.ore(0)==before-15 &&
+            trade.constructionPrice(C::Mine)==315,
             "Guild building prices are charged at construction");
     trade.update(80,sites);
     before=trade.ore(0);

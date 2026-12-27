@@ -5,6 +5,18 @@ namespace {
 constexpr int heroPrice=55, guardPrice=30;
 constexpr std::array buildingPrice{60,45,35,40,30};
 constexpr std::array buildingNames{"RATHAUS","KASERNE","MINE","WACHTURM","ERZLAGER"};
+
+// Keep levels 2 and 3 accessible. Later upgrades add one more base price
+// to the increment each time, as the hall, mines and trade compound.
+constexpr int buildingCost(int base, int rank) {
+    return base*(1+rank*(rank-1)/2);
+}
+
+// Units and merchants only have two purchases. Make the final one a
+// separate investment without making fallen units harder to replace.
+constexpr int trainingCost(int base, int rank) {
+    return base*(rank==1 ? 1 : 10);
+}
 }
 
 const SkeletonEncounter::Fighter* VillageUpgrades::defence(int slot) const {
@@ -49,10 +61,11 @@ int VillageUpgrades::level(Target t) const {
 int VillageUpgrades::price(Target t) const {
     const int rank=level(t);
     if (!rank || rank>=maximum(t)) return 0;
-    if (t.tab==Squad) return rank*(t.slot ? guardPrice : heroPrice);
-    if (t.tab==Trade) return rank*(t.slot%2 ? 25 : 40);
-    if (kind(t.slot)==C::BuilderHut) return rank*25;
-    return rank*(kind(t.slot)==C::Wall ? 8 : buildingPrice[kind(t.slot)]);
+    if (t.tab==Squad) return trainingCost(t.slot ? guardPrice : heroPrice,rank);
+    if (t.tab==Trade) return t.slot%2 ? trainingCost(25,rank) : buildingCost(40,rank);
+    const auto site=kind(t.slot);
+    if (site==C::BuilderHut) return buildingCost(25,rank);
+    return buildingCost(site==C::Wall ? 8 : buildingPrice[site],rank);
 }
 
 std::string VillageUpgrades::name(Target t) const {
@@ -190,8 +203,8 @@ void VillageUpgrades::updateRivals(float elapsed) {
         }
         if (chosen==foes.size()) continue;
         const auto& foe=foes[chosen];
-        const int cost=lowest*(foe.isBuilding()?buildingPrice[foe.kind]:
-            (foe.isGolem() || foe.kind==C::DarkMarshal) ? heroPrice : guardPrice);
+        const int cost=foe.isBuilding() ? buildingCost(buildingPrice[foe.kind],lowest) :
+            trainingCost((foe.isGolem() || foe.kind==C::DarkMarshal) ? heroPrice : guardPrice,lowest);
         if (stocks.ore(base)>=cost+guardPrice && stocks.payForUpgrade(base,cost)) applyRival(chosen,lowest+1);
     }
 }
