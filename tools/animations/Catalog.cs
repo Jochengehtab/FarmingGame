@@ -27,6 +27,7 @@ namespace Morgenhain {
     sealed class Figure {
         public readonly string Name, Group, Id;
         public readonly int Levels, Directions;
+        public readonly int[] Ranks;
         public bool CompanyMember;
         public readonly List<string> Clips=new List<string>();
         public readonly Func<int,int,Dictionary<string,Frame[]>> Get;
@@ -37,23 +38,23 @@ namespace Morgenhain {
                 return new[]{"Ansicht"};
             }
         }
-        public Figure(string id,string name,string group,int levels,int directions,Func<int,int,Dictionary<string,Frame[]>> get) {
+        public Figure(string id,string name,string group,int levels,int directions,Func<int,int,Dictionary<string,Frame[]>> get,int[] ranks=null) {
             Name=name; Id=id; Group=group; Levels=levels; Directions=directions;
+            Ranks=ranks??Enumerable.Range(1,levels).ToArray();
             Get=(l,d)=>{
                 bool flip=directions==8 ? d>4 : d==1;
                 var clips=get(l,directions==8 ? (flip?8-d:d) : 0);
-                if(flip) foreach(var v in clips.Values)
-                    for(int i=0;i<v.Length;i++) v[i]=v[i].Flip();
-                return clips;
+                return flip?clips.ToDictionary(pair=>pair.Key,pair=>pair.Value.Select(f=>f.Flip()).ToArray()):clips;
             };
             Clips.AddRange(Get(1,0).Keys);
         }
     }
 
-    sealed class Catalog {
+    sealed partial class Catalog {
         public readonly List<Figure> All=new List<Figure>();
         public readonly string Root;
-        public string PathFor(string sheet) {return Path.Combine(Root,"assets",sheet+".png");}
+        public string Relative(string sheet) {return (sheet.StartsWith("art/pixelart/exports/")?"":"assets/")+sheet+".png";}
+        public string PathFor(string sheet) {return Path.Combine(Root,Relative(sheet));}
         readonly Dictionary<string,List<int[]>> sheets=new Dictionary<string,List<int[]>>();
         readonly Dictionary<int,int[]> lengths=new Dictionary<int,int[]>();
         static int[] Numbers(string text) {return Regex.Matches(text,@"-?\d+").Cast<Match>().Select(m=>int.Parse(m.Value)).ToArray();}
@@ -61,7 +62,7 @@ namespace Morgenhain {
         // Mirror levelSheet() from roster_sheet.h. Read frame durations from the same
         // generated tables as the game, including nonuniform holds in idle clips.
         void ParseSheets() {
-            string text=File.ReadAllText(Path.Combine(Root,"src/engine/view/roster_timing.h"));
+            string text=ReadSource("src/engine/view/roster_timing.h");
             foreach(Match t in Regex.Matches(text,@"int timing(\d+)\[\]\s*\{([^}]+)\}")) {
                 int[] ends=Numbers(t.Groups[2].Value);
                 lengths[int.Parse(t.Groups[1].Value)]=ends.Select((end,i)=>end-(i==0 ? 0 : ends[i-1])).ToArray();
@@ -75,7 +76,7 @@ namespace Morgenhain {
                 var rows=sheets[key]=new List<int[]>();
                 foreach(Match row in Regex.Matches(s.Groups[3].Value,@"\{[^}]*?timing\d+[^}]*\}")) {
                     int[] a=Numbers(row.Value);
-                    if(key!="volley") {
+                    if(key!="volley"&&Ranked(key)) {
                         a[0]=y; a[2]=size(a[2]+12); a[3]=size(a[3]+8);
                         a[4]=size(a[4]+6); a[5]=size(a[5]+8);
                         y+=((lengths[a[6]].Length+a[1]-1)/a[1])*a[3];
@@ -86,8 +87,9 @@ namespace Morgenhain {
             }
         }
         Frame[] Timed(string role,int level,int index) {
+            if(!sheets.ContainsKey(role)||index>=sheets[role].Count)return new Frame[0];
             int[] a=sheets[role][index];
-            string sheet="roster_"+role+(role=="volley"?"":"_"+level);
+            string sheet="roster_"+role+(level==0||role=="volley"?"":"_"+level);
             return lengths[a[6]].Select((ms,i)=>new Frame(sheet,i%a[1]*a[2],a[0]+i/a[1]*a[3],
                 a[2],a[3],a[4],a[5],ms)).ToArray();
         }
@@ -96,8 +98,10 @@ namespace Morgenhain {
                 w,h,w/2,baseline==0?h:baseline,ms)).ToArray();
         }
         void Person(string key,string name,string group,int role) {
+            if(!sheets.ContainsKey(key))return;
             All.Add(new Figure(key,name,group,3,8,(l,d)=>{
                 var clips=new Dictionary<string,Frame[]>();
+                if(!Exists("roster_"+key+"_"+l))return clips;
                 bool hero=role==0, marshal=role==8;
                 int side=hero?90:marshal?106:73, cols=hero?13:marshal?19:28;
                 Func<int,Frame> land=n=>{
@@ -108,10 +112,13 @@ namespace Morgenhain {
                 clips["Grundpose"]=new[]{land(0)};
                 var idle=new[]{"Schmetterling","Blüten öffnen","Atmen","Lauschen","Verbeugen"};
                 var attacks=new[]{"Blattklinge","Samenwurf","Rankenhieb","Bogenschuss","Sonnenaufgang"};
-                for(int i=0;i<5;i++)clips["Ruhe "+(i+1)+(hero?" · "+idle[i]:"")]=Timed(key,l,d*8+i);
+                int stride=sheets[key].Count/5;
+                for(int i=0;i<5;i++)clips["Ruhe "+(i+1)+(hero?" · "+idle[i]:"")]=Timed(key,l,d*stride+i);
                 clips["Laufen"]=Enumerable.Range(1,6).Select(land).ToArray();
                 for(int i=0;i<(hero||marshal?5:3);i++)
-                    clips["Angriff "+(i+1)+(hero?" · "+attacks[i]:"")]=i<3?Timed(key,l,d*8+5+i):Timed(hero?"rose":"eclipse",l,d*2+i-3);
+                    clips["Angriff "+(i+1)+(hero?" · "+attacks[i]:"")]=i<3?Timed(key,l,d*stride+5+i):Timed(hero?"rose":"eclipse",l,d*2+i-3);
+                for(int i=8;i<stride;i++)clips["Animation "+(i+1)]=Timed(key,l,d*stride+i);
+                for(int i=stride*5;i<sheets[key].Count;i++)clips["Zusatz "+(i-stride*5+1)]=Timed(key,l,i);
                 if(hero || (role>=2&&role<=4)) {
                     var spin=Enumerable.Range(7,6).Select(i=>{
                         int cell=(hero?0:(role-1)*78)+5*13+i;
@@ -157,7 +164,7 @@ namespace Morgenhain {
         }
         readonly Dictionary<string,List<int[]>> interactions=new Dictionary<string,List<int[]>>();
         void ReadGestures() {
-            var text=File.ReadAllText(Path.Combine(Root,"src/game/view/friendly_gestures.cpp"));
+            var text=ReadSource("src/game/view/friendly_gestures.cpp");
             string[] poses="Rest Dip Bow Low Cradle Offer Toss Out Up In High Salute".Split(' ');
             string[] titles={"Grüßen","Zurückgrüßen","Apfel anbieten","Apfel annehmen","Glühwürmchen"};
             int i=0;
@@ -171,13 +178,16 @@ namespace Morgenhain {
                 int prev=0;
                 foreach(int[] p in keys.Take(keys.Count-1)){int end=p[1];p[1]-=prev;prev=end;}
                 keys.Last()[1]=3800-prev;
-                interactions[titles[i++]]=keys;
+                interactions[i<titles.Length?titles[i]:"Geste "+(i+1)]=keys;
+                i++;
             }
         }
 
         void Boss(string id,string name,string group) {
+            if(!sheets.ContainsKey(id))return;
             All.Add(new Figure(id,name,group,3,2,(l,d)=>{
                 var clips=new Dictionary<string,Frame[]>();
+                if(!Exists("roster_"+id+"_"+l))return clips;
                 bool golem=id=="brummfels";
                 for(int i=0;i<5;i++)clips[i==0&&!golem?"Flug":"Ruhe "+(i+1)]=Timed(id,l,i);
                 if(golem){
@@ -188,10 +198,13 @@ namespace Morgenhain {
                     for(int i=0;i<3;i++)clips["Angriff "+(i+1)]=Timed(id,l,i+5);
                     for(int i=0;i<2;i++)clips["Geschoss "+(i+2)]=Timed("volley",1,(id=="bee"?2:4)+i);
                 }
+                for(int i=8;i<sheets[id].Count;i++)clips["Animation "+(i+1)]=Timed(id,l,i);
                 return clips;
             }));
         }
         sealed class Project {
+            public int width {get;set;}
+            public int height {get;set;}
             public Dictionary<string,Animation> animations {get;set;}
         }
         sealed class Animation {
@@ -203,54 +216,31 @@ namespace Morgenhain {
             return keys.Select(key=>{
                 Animation clip;
                 if(data==null||data.animations==null||!data.animations.TryGetValue(key,out clip)||
-                    clip==null||clip.durations==null||clip.durations.Length!=8||clip.durations.Any(t=>t<=0))
+                    clip==null||clip.durations==null||clip.durations.Length==0||clip.durations.Any(t=>t<=0))
                     throw new InvalidDataException(project+" · "+key);
                 return clip.durations;
             }).ToArray();
         }
-        void Company(int group,int slot,string id,string name,string team) {
-            string atlas="company_"+new[]{"void","motor","volt","steam"}[group]+"_";
-            string project="morgenhain-"+"dmes"[group]+(slot+1).ToString("00");
-            string[] keys={"idle","walk","strike","sweep","rush","swim"};
-            var labels=new[]{"Ruhe","Laufen","Angriff 1 · Schlag","Angriff 2 · Schwung","Angriff 3 · Vorstoß","Schwimmen"};
-            var durations=new Dictionary<int,int[][]>();
-            All.Add(new Figure(id,name,team,3,2,(l,d)=>{
-                if(!durations.ContainsKey(l)) {
-                    var json=File.ReadAllText(Path.Combine(Root,"art/pixelart/companies",project+(l==1?"":"-"+l)+".json"));
-                    durations[l]=CompanyTiming(json,project,keys);
-                }
-                var clips=new Dictionary<string,Frame[]>();
-                for(int i=0;i<keys.Length;i++) {
-                    var cells=Strip(atlas+l,24,52,52,slot*48+i*8,8,100,39);
-                    for(int f=0;f<8;f++) cells[f].Ms=durations[l][i][f];
-                    clips[labels[i]]=cells;
-                }
-                return clips;
-            }) {CompanyMember=true});
-        }
         public Catalog(string root) {
-            Root=root;
+            Root=Path.GetFullPath(root);
+            Stamp=SourceStamp(Root);
             ParseSheets();ReadGestures();
             var players=new[]{"Blumenheld","Arbeiter","Klingenritter","Schildritter","Funkenmagier"};
             var ids=new[]{"hero","worker","blade","shield","spark","guard","archer","enemy_worker","marshal"};
             for(int i=0;i<players.Length;i++) Person(ids[i],players[i],"Heimat",i);
-            string roster=File.ReadAllText(Path.Combine(Root,"src/game/model/village_roster.h"));
-            var companies=Regex.Matches(roster,@"static constexpr Company \w+\{\{([\s\S]+?)\}\};");
-            var factions=new[]{"Dunkler Marschall","Brummfels","Elektrobiene","Dampflibelle"};
-            for(int g=0;g<4;g++) {
-                if(g==0) Person("marshal",factions[g],factions[g],8);
-                else Boss(new[]{"","brummfels","bee","dragonfly"}[g],factions[g],factions[g]);
-                var members=Regex.Matches(companies[g].Groups[1].Value,@"L::(\w+),").Cast<Match>().Skip(1).ToList();
-                if(members.Count!=10)throw new InvalidDataException(factions[g]);
-                for(int n=0;n<members.Count;n++){
-                    string id=members[n].Groups[1].Value;
-                    Company(g,n,id,id.Replace("ae","ä").Replace("oe","ö").Replace("ue","ü"),factions[g]);
-                }
-            }
+            ReadCompanies();
             Extras();
             Person(ids[5],"Hornwache","Reserve",5);
             Person(ids[6],"Bogenschütze","Reserve",6);
             Person(ids[7],"Pilzsammler","Reserve",7);
+            foreach(string role in sheets.Keys.Except(ids).Except(new[]{"eclipse","rose","bee","dragonfly","brummfels","volley"})) {
+                bool ranked=Ranked(role);
+                int[] ranks=ranked?Levels("roster_"+role):new[]{1};
+                All.Add(new Figure(role,Title(role),"Kader",ranks.Length,2,(l,d)=>Enumerable.Range(0,sheets[role].Count)
+                    .ToDictionary(i=>"Animation "+(i+1),i=>Timed(role,ranked?ranks[l-1]:0,i)),ranks));
+            }
+            ReadExports();
+            PrepareFigures();
         }
 
 

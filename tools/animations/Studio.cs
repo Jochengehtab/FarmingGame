@@ -11,7 +11,7 @@ namespace Morgenhain {
     sealed partial class Studio {
 
         void Tick() {
-            if(!playing)return;
+            if(!playing||frames.Count==0)return;
             elapsed+=watch.Elapsed.TotalMilliseconds*rates[Math.Max(0,speed.SelectedIndex)];watch.Restart();
             int pos=at;
             while(elapsed>=frames[pos].Ms) {
@@ -26,8 +26,9 @@ namespace Morgenhain {
             watch.Restart();
             if(playing)ClearPin();
         }
-        void Step(int n) {Jump((at+n+frames.Count)%frames.Count);}
+        void Step(int n) {if(frames.Count>0)Jump((at+n+frames.Count)%frames.Count);}
         void Jump(int i) {
+            if(frames.Count==0)return;
             Play(false);elapsed=0;
             Display(Math.Min(frames.Count-1,Math.Max(0,i)));
         }
@@ -68,7 +69,7 @@ namespace Morgenhain {
         void ClearPin(){pinX=pinY=-1;UI<Border>("Pin").Visibility=Visibility.Collapsed;UpdateTarget();}
         string Description() {
             if(current==null||at<0)return "";
-            string label=current.Name+" · Stufe "+(level.SelectedIndex+1);
+            string label=current.Name+" · Stufe "+Rank;
             if(scope.SelectedIndex==2)return label;
             if(angle.IsEnabled)label+=" · "+angle.SelectedItem;
             label+="\n"+first+(second==null?"":" → "+second);
@@ -82,29 +83,43 @@ namespace Morgenhain {
             return label;
         }
         void Anchor() {
-            if(anchored!=null)anchored=Capture(draft.Text);
+            if(anchored!=null&&current!=null)anchored=Capture(draft.Text);
             UpdateTarget();
+        }
+        bool Available(Note n) {
+            var actor=catalog.All.FirstOrDefault(f=>f.Id==n.Figure);
+            if(actor==null||n.Direction<0||n.Direction>=actor.Directions)return false;
+            int rank=Array.IndexOf(actor.Ranks,n.Level);
+            if(rank<0)return false;
+            var clips=actor.Get(rank+1,n.Direction);
+            bool after=n.Next!=null&&n.Position>=n.Cut;
+            Frame[] take;
+            return clips.TryGetValue(after?n.Next:n.Clip,out take)&&n.Position-(after?n.Cut:0)<take.Length;
         }
         void UpdateTarget() {
             string target=Description();
+            bool ready=current!=null;
             if(anchored!=null){
-                string old=anchored.Context.Split(new[]{"\nassets/"},StringSplitOptions.None)[0];
+                string old=anchored.Context.Split(new[]{"\nassets/","\nart/pixelart/"},StringSplitOptions.None)[0];
                 if(old!=target)target="Angeheftet · "+old;
+                ready=Available(anchored);
+                if(!ready)target="Nicht mehr verfügbar · "+old;
             }
+            send.IsEnabled=ready&&!String.IsNullOrWhiteSpace(draft.Text);
             Text("Target").Text=target;
         }
         public Note Capture(string text) {
             Frame frame=frames[at];
             string context=Description();
             if(scope.SelectedIndex==0)
-                context+="\nassets/"+frame.Sheet+".png · Ausschnitt "+frame.Rect.X+","+frame.Rect.Y+" ("+
+                context+="\n"+catalog.Relative(frame.Sheet)+" · Ausschnitt "+frame.Rect.X+","+frame.Rect.Y+" ("+
                     frame.Rect.Width+"×"+frame.Rect.Height+")"+(frame.Mirror?" · gespiegelt":"");
             return new Note{Id=Guid.NewGuid().ToString(),Thread=chat.Thread,Figure=current.Id,Name=current.Name,
-                Created=DateTime.UtcNow.ToString("O"),Level=level.SelectedIndex+1,Direction=angle.SelectedIndex,
+                Created=DateTime.UtcNow.ToString("O"),Level=Rank,Direction=angle.SelectedIndex,
                 Message=text.Trim(),Clip=first,Next=second,Position=at,Cut=split,PinX=pinX,PinY=pinY,Context=context};
         }
         void Submit() {
-            if(String.IsNullOrWhiteSpace(draft.Text))return;
+            if(!send.IsEnabled||String.IsNullOrWhiteSpace(draft.Text))return;
             Play(false);
             var comment=anchored??Capture(draft.Text);
             comment.Message=draft.Text.Trim();
@@ -200,7 +215,8 @@ namespace Morgenhain {
         }
         void OpenNote(Note note) {
             var f=catalog.All.FirstOrDefault(x=>x.Id==note.Figure);
-            if(f==null || !DiscardDraft())return;
+            if(f==null||!Available(note)) {Text("Status").Text="Die kommentierte Stelle ist nicht mehr verfügbar.";return;}
+            if(!DiscardDraft())return;
             draft.Clear();
             search.Clear(); filter.SelectedIndex=0;
             var row=library.Items.Cast<ListBoxItem>().First(b=>b.Tag==f);
@@ -209,7 +225,7 @@ namespace Morgenhain {
         }
         void History() {
             var panel=UI<StackPanel>("History");panel.Children.Clear();
-            foreach(Note n in book.Notes.Where(n=>n.Figure==current.Id||UI<CheckBox>("ShowAll").IsChecked==true)) {
+            foreach(Note n in book.Notes.Where(n=>current==null||n.Figure==current.Id||UI<CheckBox>("ShowAll").IsChecked==true)) {
                 Note note=n;
                 var stack=new StackPanel();
                 var meta=new TextBlock{Text=n.Context.Split('\n')[0],FontWeight=FontWeights.SemiBold,Foreground=Gold,FontSize=12,TextWrapping=TextWrapping.Wrap};

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,7 +23,7 @@ namespace Morgenhain {
         public Pictures(Catalog c) {catalog=c;}
         public BitmapSource Sheet(string key) {
             if(cache.ContainsKey(key))return cache[key];
-            using(var f=File.OpenRead(catalog.PathFor(key))) {
+            using(var f=new FileStream(catalog.PathFor(key),FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) {
                 var png=new PngBitmapDecoder(f,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
                 var b=new FormatConvertedBitmap(png.Frames[0],PixelFormats.Bgra32,null,0);
                 b.Freeze();
@@ -104,12 +105,12 @@ namespace Morgenhain {
             View.MinWidth*=scale;View.MinHeight*=scale;
             UI<Grid>("Root").LayoutTransform=new ScaleTransform(scale,scale);
             View.Width=Math.Min(View.Width,work.Width);View.Height=Math.Min(View.Height,work.Height);
-            UI<Image>("Logo").Source=View.Icon=pics.Sheet("morgenhain_icon");
+            if(File.Exists(data.PathFor("morgenhain_icon")))UI<Image>("Logo").Source=View.Icon=pics.Sheet("morgenhain_icon");
             filter=Pick("Filter"); level=Pick("Level"); angle=Pick("Angle"); clip=Pick("Clip"); next=Pick("Next");
             speed=Pick("Speed");scope=Pick("Scope");library=UI<ListBox>("Library");draft=UI<TextBox>("Draft");
             search=UI<TextBox>("Search");surface=UI<Canvas>("Surface");sprite=UI<Image>("Sprite");
             seek=UI<Slider>("Seek");send=Btn("Send");
-            Set(filter,new[]{"Alle Gruppen","40 neue Einheiten"}.Concat(data.All.Select(f=>f.Group).Distinct()));
+            Groups();
             Set(speed,rates.Select(r=>r.ToString("0.##",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" ×"),4);
             Set(scope,new[]{"Einzelbild","Ganze Animation","Gesamte Figur"});
             Text("Link").Text=chat.Thread==null?"Nur lokale Ablage":"●  Astra 6.3 Medium  ·  "+chat.Thread.Substring(0,8);
@@ -119,13 +120,14 @@ namespace Morgenhain {
             Btn("NoticeClose").Click+=(s,e)=>UI<Border>("Notice").Visibility=Visibility.Collapsed;
             Btn("Refresh").Click+=(s,e)=>RefreshView();
             Btn("Folder").Click+=(s,e)=>Process.Start("explorer.exe","\""+book.DirectoryPath+"\"");
-            filter.SelectionChanged+=(s,e)=>Filter();
+            filter.SelectionChanged+=(s,e)=>{if(!loading)Filter();};
             search.TextChanged+=(s,e)=>Filter();
             library.SelectionChanged+=(s,e)=>{
                 var item=library.SelectedItem as ListBoxItem;
                 if(!loading && item!=null)Select((Figure)item.Tag);
             };
-            foreach(var b in new[]{clip,angle,level,next})b.SelectionChanged+=(s,e)=>{if(!loading)LoadClips();};
+            foreach(var b in new[]{angle,level})b.SelectionChanged+=(s,e)=>{if(!loading&&current!=null)Options(first,second);};
+            foreach(var b in new[]{clip,next})b.SelectionChanged+=(s,e)=>{if(!loading&&current!=null)LoadClips();};
             Btn("Play").Click+=(s,e)=>Play(!playing);
             Btn("Prev").Click+=(s,e)=>Step(-1);Btn("Forward").Click+=(s,e)=>Step(1);
             Btn("Cut").Click+=(s,e)=>Jump(split-1);
@@ -147,9 +149,8 @@ namespace Morgenhain {
             draft.TextChanged+=(s,e)=>{
                 Text("Prompt").Visibility=Show(draft.Text.Length==0);
                 if(String.IsNullOrWhiteSpace(draft.Text))anchored=null;
-                else if(anchored==null)anchored=Capture(draft.Text);
+                else if(anchored==null&&current!=null)anchored=Capture(draft.Text);
                 UpdateTarget();
-                send.IsEnabled=!String.IsNullOrWhiteSpace(draft.Text);
             };
             send.IsEnabled=false;
             send.Click+=(s,e)=>Submit();
@@ -159,10 +160,13 @@ namespace Morgenhain {
                 if(sending){e.Cancel=true;View.WindowState=WindowState.Minimized;return;}
                 if(!DiscardDraft())e.Cancel=true;
             };
-            View.Closed+=(s,e)=>timer.Stop();
+            View.Closed+=(s,e)=>{closed=true;timer.Stop();monitor.Stop();};
             timer.Interval=TimeSpan.FromMilliseconds(16);
             timer.Tick+=(s,e)=>Tick();
             Filter();timer.Start();
+            monitor.Interval=TimeSpan.FromMilliseconds(550);
+            monitor.Tick+=(s,e)=>CheckSources();
+            monitor.Start();
         }
         bool DiscardDraft() {
             return String.IsNullOrWhiteSpace(draft.Text) || MessageBox.Show(View,"Ungesendeten Kommentar verwerfen?",
@@ -177,6 +181,7 @@ namespace Morgenhain {
                 Submit();e.Handled=true;return;
             }
             if(Keyboard.FocusedElement is TextBox || new[]{level,angle,filter,speed,next,scope,clip}.Any(b=>b.IsDropDownOpen))return;
+            if(current==null)return;
             if(e.Key==Key.Space) Play(!playing);
             else if(e.Key==Key.Left)Step(-1);
             else if(e.Key==Key.Right)Step(1);
@@ -190,27 +195,108 @@ namespace Morgenhain {
             RenderOptions.SetBitmapScalingMode(img,BitmapScalingMode.NearestNeighbor);
             return img;
         }
-        void RefreshView() {
-            try {Reload();}
-            catch(Exception e) {
-                Text("Status").Text="Vorschau konnte nicht geladen werden.";
-                Text("Status").ToolTip=e.Message;
+        readonly DispatcherTimer monitor=new DispatcherTimer();
+        bool checking,closed;
+        string pendingStamp;
+        int revision;
+        void Groups() {
+            int index=filter.SelectedIndex;
+            string group=(string)filter.SelectedItem;
+            var options=new[]{"Alle Gruppen",catalog.All.Count(f=>f.CompanyMember)+" Truppen"}.Concat(catalog.All.Select(f=>f.Group).Distinct()).ToArray();
+            loading=true;
+            Set(filter,options,index<=1?index:Array.IndexOf(options,group));
+            loading=false;
+        }
+        // Decode the new thumbnails before replacing the visible catalog. Only
+        // frozen bitmaps and value types cross the dispatcher boundary.
+        sealed class Snapshot {
+            public readonly Catalog Data;
+            public readonly Pictures Pictures;
+            public readonly Dictionary<string,BitmapSource> Thumbs=new Dictionary<string,BitmapSource>();
+            public Snapshot(string root) {
+                Data=new Catalog(root);Pictures=new Pictures(Data);
+                foreach(var f in Data.All)Thumbs[f.Id]=Pictures.Cell(f.Get(1,0).First().Value[0]);
+                if(Data.Stamp!=Catalog.SourceStamp(root))throw new IOException("Dateien werden noch geschrieben.");
             }
         }
+        void SyncError(Exception ex) {
+            Text("Sync").Text="Änderung noch nicht lesbar";
+            Text("Sync").Foreground=Gold;
+            Text("Sync").ToolTip=ex.GetBaseException().Message;
+        }
+        async void CheckSources() {
+            if(checking||closed)return;
+            checking=true;
+            int request=revision;
+            string root=catalog.Root;
+            try {
+                string stamp=await Task.Run(()=>Catalog.SourceStamp(root));
+                if(closed||request!=revision)return;
+                if(stamp==catalog.Stamp) {pendingStamp=null;return;}
+                // Require two identical observations so a burst of file saves is one refresh.
+                if(stamp!=pendingStamp) {pendingStamp=stamp;return;}
+                Text("Sync").Text="Aktualisiere …";
+                var fresh=await Task.Run(()=>new Snapshot(root));
+                if(!closed&&request==revision&&fresh.Data.Stamp==pendingStamp)Apply(fresh);
+            } catch(Exception ex) {
+                if(!closed&&request==revision)SyncError(ex);
+            } finally {checking=false;}
+        }
+        void RefreshView() {
+            try {Reload();}
+            catch(Exception e) {SyncError(e);}
+        }
         void Reload() {
-            Note mark=Capture("");
+            revision++;
+            Apply(new Snapshot(catalog.Root));
+        }
+        void Apply(Snapshot fresh) {
+            Note mark=current==null?null:Capture("");
             bool running=playing;
             var savedAnchor=anchored;int savedScope=scope.SelectedIndex;double savedZoom=zoom;
-            var fresh=new Catalog(catalog.Root);
-            current=fresh.All.First(f=>f.Id==mark.Figure);
-            catalog=fresh;pics=new Pictures(fresh);
+            var found=mark==null?null:fresh.Data.All.FirstOrDefault(f=>f.Id==mark.Figure);
+            if(found!=null) {
+                var options=found.Get(Math.Max(0,Array.IndexOf(found.Ranks,mark.Level))+1,Math.Min(mark.Direction,found.Directions-1));
+                foreach(var p in options.Where(p=>p.Key==mark.Clip||p.Key==mark.Next))
+                    foreach(var sheet in p.Value.Select(f=>f.Sheet).Distinct())fresh.Pictures.Sheet(sheet);
+            }
+            catalog=fresh.Data;pics=fresh.Pictures;current=found;
+            thumbs.Clear();
+            foreach(var pair in fresh.Thumbs)thumbs.Add(pair.Key,pair.Value);
             anchored=null;
             try {
-                thumbs.Clear();Filter();Select(current,mark);Play(running);
+                Groups();
+                Filter();
+                if(found!=null&&current==found) {
+                    Select(found,mark);
+                    Play(running);
+                    zoom=savedZoom;
+                }
                 scope.SelectedIndex=savedScope;
-            } finally {anchored=savedAnchor;zoom=savedZoom;}
+            } finally {anchored=savedAnchor;}
             Layout();UpdateTarget();
             if(library.SelectedItem!=null)library.ScrollIntoView(library.SelectedItem);
+            pendingStamp=null;
+            Text("Sync").Text="Aktualisiert · "+DateTime.Now.ToString("HH:mm:ss");
+            Text("Sync").Foreground=AccentText;
+            Text("Sync").ToolTip=null;
+        }
+        void Empty() {
+            Play(false);
+            current=null;at=-1;first=second=null;pinX=pinY=-1;
+            frames.Clear();images.Clear();cells.Clear();sprite.Source=null;
+            UI<Border>("Pin").Visibility=Visibility.Collapsed;
+            UI<StackPanel>("Frames").Children.Clear();
+            loading=true;
+            foreach(var b in new[]{clip,next,angle,level})b.ItemsSource=null;
+            loading=false;
+            Text("Title").Text="Keine passenden Figuren";
+            Text("Group").Text=Text("Active").Text=Text("Time").Text="";
+            Btn("Cut").Visibility=Visibility.Collapsed;
+            foreach(var b in new[]{"Prev","Forward","Play","Plus","Minus"})Btn(b).IsEnabled=false;
+            seek.IsEnabled=surface.IsEnabled=false;
+            draft.IsEnabled=!String.IsNullOrEmpty(draft.Text);
+            History();UpdateTarget();
         }
         void Filter() {
             loading=true;
@@ -233,6 +319,7 @@ namespace Morgenhain {
             }
             Text("Count").Text=library.Items.Count+(library.Items.Count==1?" Eintrag":" Einträge");
             loading=false;
+            if(library.Items.Count==0){Empty();return;}
             if(library.SelectedIndex<0 && library.Items.Count>0)library.SelectedIndex=0;
         }
         void Select(Figure f,Note saved=null) {
@@ -240,20 +327,37 @@ namespace Morgenhain {
             current=f;
             Text("Title").Text=f.Name;
             Text("Group").Text=f.Group.ToUpperInvariant();
-            Set(level,Enumerable.Range(1,f.Levels).Select(n=>"Stufe "+n),saved==null?0:saved.Level-1);
+            foreach(var b in new[]{"Prev","Forward","Plus","Minus"})Btn(b).IsEnabled=true;
+            seek.IsEnabled=surface.IsEnabled=draft.IsEnabled=true;
+            Set(level,f.Ranks.Select(n=>"Stufe "+n),saved==null?0:Array.IndexOf(f.Ranks,saved.Level));
             Set(angle,f.Angles,saved==null?0:saved.Direction);
             level.IsEnabled=f.Levels>1;angle.IsEnabled=f.Directions>1;
-            Set(clip,f.Clips,saved==null?(f.Clips[0]=="Grundpose"?1:0):f.Clips.IndexOf(saved.Clip));
-            Set(next,new[]{"Ohne Folgeclip"}.Concat(f.Clips),saved==null?0:f.Clips.IndexOf(saved.Next)+1);
-            loading=false;
-            LoadClips();
+            Options(saved==null?null:saved.Clip,saved==null?null:saved.Next);
             if(saved!=null){
-                Jump(saved.Position);pinX=saved.PinX;pinY=saved.PinY;
+                bool after=saved.Next!=null&&saved.Position>=saved.Cut;
+                int local=saved.Position-(after?saved.Cut:0);
+                bool same=after?saved.Next==second:saved.Clip==first;
+                int length=after?frames.Count-split:split;
+                Jump(same?(after?split:0)+Math.Min(local,length-1):0);
+                if(same&&local<length&&saved.Level==Rank){pinX=saved.PinX;pinY=saved.PinY;}
                 scope.SelectedIndex=0;Layout();UpdateTarget();
             }
             History();
         }
+        int Rank {get{return current.Ranks[level.SelectedIndex];}}
+        void Options(string preferred,string follow) {
+            loading=true;
+            var names=current.Get(level.SelectedIndex+1,angle.SelectedIndex).Keys.ToList();
+            Set(clip,names,preferred==null&&names[0]=="Grundpose"?1:names.IndexOf(preferred));
+            Set(next,new[]{"Ohne Folgeclip"}.Concat(names),names.IndexOf(follow)+1);
+            loading=false;
+            LoadClips();
+        }
         void LoadClips() {
+            try {ReadClips();}
+            catch(Exception ex) {Empty();SyncError(ex);}
+        }
+        void ReadClips() {
             var source=current.Get(level.SelectedIndex+1,angle.SelectedIndex);
             first=(string)clip.SelectedItem;
             second=next.SelectedIndex>0?(string)next.SelectedItem:null;

@@ -118,7 +118,8 @@
               <TextBox Name="Search" ToolTip="Figur oder Gruppe suchen · Strg+F"/>
               <TextBlock Name="Placeholder" Text="Suchen …" Margin="11,0" VerticalAlignment="Center" Foreground="#8BA1AF" IsHitTestVisible="False"/>
             </Grid>
-            <ComboBox Name="Filter" Margin="0,0,0,12"/>
+            <ComboBox Name="Filter" Margin="0,0,0,6"/>
+            <TextBlock Name="Sync" Style="{StaticResource Hint}" Text="Automatisch aktuell" TextWrapping="Wrap" Margin="3,0,0,7"/>
           </StackPanel>
           <ListBox Name="Library" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         </DockPanel>

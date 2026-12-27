@@ -19,13 +19,71 @@ namespace Morgenhain {
             app.View.Dispatcher.Invoke(DispatcherPriority.Background,new Action(()=>{}));
             app.View.UpdateLayout();
         }
+        static void AwaitChange(Studio app,Func<bool> ready,string label) {
+            var end=DateTime.UtcNow.AddSeconds(12);
+            while(!ready()&&DateTime.UtcNow<end) {
+                Act(app);
+                System.Threading.Thread.Sleep(20);
+            }
+            Check(ready(),label+" · "+app.UI<TextBlock>("Sync").ToolTip);
+        }
+        static void CheckSync(Catalog game,string tmp) {
+            string root=Path.Combine(tmp,"watch");
+            string assets=Directory.CreateDirectory(Path.Combine(root,"assets")).FullName;
+            string atlas=Path.Combine(assets,"falter_sprites.png");
+            string json=Path.Combine(assets,"falter_clips.json");
+            var app=new Studio(new Catalog(root),new Chat(),new Notebook(Path.Combine(tmp,"offline")));
+            var window=app.View;
+            window.ShowInTaskbar=false;window.WindowStartupLocation=WindowStartupLocation.Manual;window.Left=-9000;window.ShowActivated=false;
+            window.Show();Act(app);
+            try {
+                var list=app.UI<ListBox>("Library");
+                var clips=app.UI<ComboBox>("Clip");
+                var draft=app.UI<TextBox>("Draft");
+                Check(list.Items.Count==0&&!app.UI<Button>("Send").IsEnabled,"empty launch");
+                // Use existing game textures unchanged. All saves happen outside the game.
+                File.Copy(game.PathFor("village_axes"),atlas);
+                File.WriteAllText(json,@"{""name"":""Falter"",""columns"":8,""clips"":[{""name"":""A"",""start"":0,""durations"":[100,100]},{""name"":""B"",""start"":2,""durations"":[100,100]}]}");
+                AwaitChange(app,()=>list.Items.Count==1&&clips.Items.Count==2,"auto-discover figure");
+                app.UI<ComboBox>("Next").SelectedIndex=2;
+                Click(app,"Cut");Click(app,"Forward");Click(app,"Forward");
+                Check(app.Capture("").Context.Contains("144,0 (48×96)"),"inferred dimensions");
+                File.WriteAllText(json,"{");
+                AwaitChange(app,()=>app.UI<TextBlock>("Sync").ToolTip!=null,"incomplete save");
+                Check(app.Capture("").Position==3,"last valid preview");
+                File.Copy(game.PathFor("village_builders"),atlas,true);
+                File.WriteAllText(json+".tmp",@"{""name"":""Falter"",""columns"":8,""clips"":[{""name"":""A"",""start"":0,""durations"":[200,100,100]},{""name"":""B"",""start"":3,""durations"":[80,90]},{""name"":""Neu"",""start"":5,""durations"":[70]}]}");
+                File.Replace(json+".tmp",json,null);
+                AwaitChange(app,()=>clips.Items.Count==3,"new clip");
+                Check(app.Capture("").Position==4&&app.Capture("").Context.Contains("192,0 (48×288)"),"follow-up clip and new size");
+                File.Copy(game.PathFor("village_axes"),atlas,true);
+                AwaitChange(app,()=>app.Capture("").Context.Contains("192,0 (48×96)"),"PNG-only reload");
+                draft.Text="Entwurf am Falter";
+                string export=Directory.CreateDirectory(Path.Combine(root,"art/pixelart/exports/sonne/flug-X")).FullName;
+                File.Copy(game.PathFor("village_axes"),Path.Combine(export,"sheet.png"));
+                File.WriteAllText(Path.Combine(export,"sheet.json"),@"{""project"":""sonne"",""animation"":""flug"",""sheet"":""sheet.png"",""columns"":8,""frames"":[{""x"":48,""y"":0,""w"":48,""h"":48,""ms"":137}]}");
+                AwaitChange(app,()=>list.Items.Count==2,"new MCP export");
+                File.Delete(atlas);
+                AwaitChange(app,()=>list.Items.Count==1&&app.Capture("").Figure=="sonne","deleted figure fallback");
+                Check(draft.Text=="Entwurf am Falter"&&!app.UI<Button>("Send").IsEnabled,"deleted target stays pinned");
+                Check(app.Capture("").Context.Contains("art/pixelart/exports/sonne/flug-X/sheet.png")&&app.Capture("").Clip=="Flug","MCP path");
+                draft.Clear();
+                File.Delete(Path.Combine(export,"sheet.json"));
+                AwaitChange(app,()=>list.Items.Count==0,"last figure deleted");
+                Click(app,"Forward");Click(app,"Refresh");
+                Check(!app.UI<Button>("Play").IsEnabled,"safe empty catalog");
+                File.Copy(game.PathFor("village_axes"),atlas);
+                AwaitChange(app,()=>list.Items.Count==1&&app.Capture("").Figure=="falter","return from empty");
+                Console.WriteLine("OK automatic file discovery, metadata, atlas resizing, partial writes, deletion and recovery");
+            } finally {app.UI<TextBox>("Draft").Clear();window.Close();}
+        }
         static void CheckImages(Catalog c) {
             int clips=0,frames=0;
             var pictures=new Pictures(c);
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
                 var takes=figure.Get(l,d);
-                Check(takes.Keys.SequenceEqual(figure.Clips),figure.Id);
+                Check(takes.Count>0&&takes.Keys.SequenceEqual(figure.Get(l,0).Keys),figure.Id+" · Stufe "+l);
                 foreach(var pair in takes){
                     clips++;
                     Check(pair.Value.Length>0,figure.Name);
@@ -274,6 +332,7 @@ namespace Morgenhain {
                 Check(created.Length==3&&created.Distinct().Count()==3&&!created.Contains(id)&&created.SequenceEqual(File.ReadAllLines(Path.Combine(tmp,"deletes.txt"))),"one child per request");
                 Click(ui,"NoticeOpen");Act(ui);
                 Check(ui.Capture("").Context==book.Notes[0].Context,"notice jump");
+                CheckSync(c,tmp);
                 w.Close();
                 Scenarios(tmp,chat);
                 Console.WriteLine("OK UI, filtering, queue, fork isolation, notifications, cleanup, failure handling and history");
