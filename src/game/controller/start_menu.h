@@ -1,5 +1,6 @@
 #pragma once
 #include "scene_manager.h"
+#include "engine/ui/button_skin.h"
 #include "lan_session.h"
 #include "game/model/solo_world.h"
 #include "game/view/sunrise.h"
@@ -38,6 +39,7 @@ private:
     using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
     Texture art,logo,crest,worldArt;
     Sunrise landscape;
+    ButtonSkin::Pointer buttons;
     Page page=Home;
     int focus=0, binding=-1;
     struct Drag { int index; bool touch; SDL_FingerID finger; };

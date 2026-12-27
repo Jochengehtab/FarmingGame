@@ -49,6 +49,7 @@ void StartMenu::change(Page next) {
         if (next==Direct) SDL_StartTextInput(window);
         else if (page==Direct || page==WorldForm) SDL_StopTextInput(window);
     }
+    buttons={};
     page=next;
     slider.reset();
     status.clear();
@@ -236,6 +237,8 @@ void StartMenu::handleEvent(SDL_Event& event) {
         return leave();
     }
     if (lan && lan->state()==LanSession::Playing) return lan->control(event,w,h,owner.settings);
+    buttons.update(event,w,h);
+    if (key) buttons={};
     if (binding!=-1 && key) {
         if (owner.settings.bind(binding,code)) { status.clear(); binding=-1; }
         else status=i18n::tr("NUR A BIS Z ODER 0 BIS 9   ESC BRICHT AB");
@@ -538,15 +541,14 @@ void StartMenu::render(double fps) {
             label(item.label,x,118,1,focus==i ? gold : ivory,78);
             continue;
         }
-        const int row=focus==i?1:(item.action==Back || item.action==Options || item.action==Reset ? 2 : 0);
-        const SDL_FRect button{0,float(row*24),160,24};
-        const float edge=(item.action==EditWorld || item.action==Roll) ? 5.f : 12.f;
-        SDL_RenderTexture9Grid(renderer,art.get(),&button,edge,edge,6,6,layout.scale,&item.bounds);
+        const auto state=buttons.state(item.bounds,focus==i);
+        ButtonSkin::draw(renderer,item.bounds,state,layout.scale);
+        const auto tint=state==ButtonSkin::Normal ? ivory : gold;
         if (item.action==OpenWorld || item.action==CopySeed) {
             const bool copy=item.action==CopySeed;
             icon(copy?1:0,x-(copy?23:51),y,14);
             label(copy ? item.label : SoloWorld::display(item.label),x+8,y,copy?1.f:1.25f,
-                  focus==i?gold:ivory,copy?42.f:100.f);
+                  tint,copy?42.f:100.f);
             continue;
         }
         if (item.action==Roll || item.action==EditWorld) {
@@ -555,11 +557,11 @@ void StartMenu::render(double fps) {
         }
         if (item.action==Seed || item.action==WorldName) {
             const bool cursor=focus==i && !replaceInput && std::fmod(clock,1.)<.6;
-            label(item.label+(cursor?"|":""),x,y,1.5f,focus==i?gold:ivory,item.bounds.w/layout.scale-20);
+            label(item.label+(cursor?"|":""),x,y,1.5f,tint,item.bounds.w/layout.scale-20);
             continue;
         }
         if (main) paint({float(i*16),107,16,16},layout.box(-58,y,16,16));
-        label(item.label,x+(main?7:0),y,main?1.5f:1.25f,focus==i?gold:ivory,item.bounds.w/layout.scale-(main?47:23));
+        label(item.label,x+(main?7:0),y,main?1.5f:1.25f,tint,item.bounds.w/layout.scale-(main?47:23));
     }
     if (!status.empty()) {
         const float y=page==Home?248.f:page==Settings?211.f:page==Worlds?208.f:

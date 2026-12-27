@@ -9,6 +9,7 @@
 #include "engine/input/camera_pan.h"
 #include "engine/view/character_animation.h"
 #include "engine/ui/text.h"
+#include "engine/ui/button_skin.h"
 
 class StrategyScene : public Scene {
 public:
@@ -36,6 +37,7 @@ private:
     std::filesystem::path savePath, checkpoint;
     std::vector<int> selection;
     std::vector<ControlButton> buttons;
+    ButtonSkin::Pointer controls;
     std::optional<StrategyCampaign::Kind> placement;
     std::optional<SDL_FPoint> dragStart;
     SDL_FPoint pointer{};

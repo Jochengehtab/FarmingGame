@@ -214,6 +214,7 @@ void StrategyScene::selectGroup(SDL_FPoint a,SDL_FPoint b) {
 void StrategyScene::handleEvent(SDL_Event& event) {
     cameraPan.handleEvent(event);
     SDL_GetRenderOutputSize(renderer,&width,&height);
+    controls.update(event,width,height);
     const MapViewport view{width,height};
     panel();
     if ((event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_UP)
@@ -513,8 +514,8 @@ void StrategyScene::render(double) {
     text.drawText(13,62,placement?i18n::tr("BAUPLATZ ANTIPPEN"):targetingSkill?i18n::tr("ZIEL FUER FAEHIGKEIT WAHLEN"):game.notice,true,ink,4);
     panel();
     for (const auto& button:buttons) {
-        rect(button.rect.x,button.rect.y,button.rect.w,button.rect.h,button.active?SDL_Color{62,111,101,255}:ink);
-        rect(button.rect.x,button.rect.y,button.rect.w,2,button.active?gold:friendly);
-        text.drawText(button.rect.x+9,button.rect.y+11,button.label,false);
+        const auto state=controls.state(button.rect,button.active);
+        ButtonSkin::draw(renderer,button.rect,state);
+        ButtonSkin::label(renderer,button.rect,button.label,state,text.getScale());
     }
 }

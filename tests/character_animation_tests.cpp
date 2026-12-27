@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <set>
 #include "engine/input/virtual_joystick.h"
+#include "engine/ui/button_skin.h"
 #include "engine/ui/ui_manager.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
@@ -340,6 +341,41 @@ static void checkMovement(SDL_Renderer* renderer) {
     require(!player.isJumping(), "Jump does not repeat without another press");
 }
 
+static void checkButtonSkin(SDL_Renderer* renderer, SDL_Surface* surface) {
+    using namespace ButtonSkin;
+    Pointer pointer;
+    const SDL_FRect box{20,20,110,30};
+    require(pointer.state(box)==Normal && pointer.state(box,true)==Selected,"Selection survives pointer leave");
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_MOTION;
+    e.motion.x=60;
+    e.motion.y=30;
+    pointer.update(e,640,480);
+    require(pointer.state(box)==Hover && pointer.state(box,true,false)==Disabled,"Unavailable controls ignore hover");
+    pointer.update(finger(SDL_EVENT_FINGER_DOWN,4,60,30),640,480);
+    pointer.update(finger(SDL_EVENT_FINGER_UP,5,60,30),640,480);
+    require(pointer.state(box)==Pressed,"Only the initiating touch owns feedback");
+    pointer.update(finger(SDL_EVENT_FINGER_CANCELED,4,60,30),640,480);
+    require(pointer.state(box)==Normal,"A canceled touch does not leave a hover");
+
+    for (auto state : {Normal,Hover,Pressed,Selected,Disabled}) {
+        const SDL_FRect small{.4f,1.3f,21,21}, wide{32.6f,.7f,467.3f,68};
+        draw(renderer,small,state);
+        draw(renderer,wide,state);
+        SDL_RenderPresent(renderer);
+        const auto color=[&](int x,int y) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a),"Read button sheet");
+            return (r<<16)|(g<<8)|b;
+        };
+        constexpr int faces[]{0x15434a,0x196568,0x11353e,0x18534d,0x27374a};
+        require(color(10,11)==faces[state] && color(260,34)==faces[state],
+                "Icon buttons and wide actions draw the same state");
+        for (int x=45;x<488;++x)
+            require(color(x,4)==color(45,4),"Fractional layouts keep the upper rim continuous");
+    }
+}
+
 static void checkTouchControls(SDL_Renderer* renderer) {
     VirtualJoystick joystick(80);
     joystick.updateLayout(640, 480);
@@ -465,6 +501,7 @@ int main(int argc, char** argv) {
     checkMovement(renderer);
     checkWorldMovement(renderer);
     checkTerrainHeights(renderer);
+    checkButtonSkin(renderer,surface);
     checkTouchControls(renderer);
     if (argc > 1) renderPreview(renderer, surface, argv[1]);
     SDL_DestroyRenderer(renderer);
