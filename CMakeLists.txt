@@ -224,7 +224,8 @@ endif()
 
 # Define the source assets directory
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png")
+file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png"
+        "${ASSETS_DIR}/company_*_[123].png")
 set(GAME_ASSETS
         "${ASSETS_DIR}/morgentau.wav"
         "${ASSETS_DIR}/glutwacht.wav"
