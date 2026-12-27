@@ -1571,6 +1571,57 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             "The trade controls fit a narrow screen without obscuring construction");
 }
 
+static void checkGroupCombat(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,{});
+    scene.update(1.0/60);
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto drag=[&](float x,float y,float endX,float endY) {
+        SDL_Event e{};
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=x;
+        e.button.y=y;
+        scene.handleEvent(e);
+        e.type=SDL_EVENT_MOUSE_MOTION;
+        e.motion.state=SDL_BUTTON_LMASK;
+        e.motion.x=endX;
+        e.motion.y=endY;
+        scene.handleEvent(e);
+        e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=endX;
+        e.button.y=endY;
+        scene.handleEvent(e);
+    };
+    drag(260,150,850,715);
+    clickVillage(scene,surface,hud.village(1),false);
+    scene.takeSounds();
+    // The guard at the Marshal's left post starts at (456, 506) on this map.
+    drag(456,506,464,508);
+    require((scene.takeSounds() & cue(Sound::Order)) && scene.combatMusic(),
+            "A slight drag on one enemy orders an attack instead of clearing the squad");
+    for (int i=0;i<110;++i) scene.update(.05);
+    // The advancing blade now overlaps the lower left of that guard.
+    const SDL_FRect overlap{404,520,0,0};
+    for (bool touch : {false,true}) {
+        scene.takeSounds();
+        clickVillage(scene,surface,overlap,touch);
+        require(scene.takeSounds() & cue(Sound::Order),"An allied fighter cannot intercept a focus attack");
+    }
+    scene.render(60);
+    SDL_RenderPresent(renderer);
+    require(commandMarkers(surface).size()==1+VillageRoster::home.size(),
+            "Repeating a focus attack keeps the whole squad selected");
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    clickVillage(scene,surface,overlap,false);
+    SDL_SetModState(SDL_KMOD_NONE);
+    scene.render(60);
+    SDL_RenderPresent(renderer);
+    require(commandMarkers(surface).size()==VillageRoster::home.size(),
+            "Shift-click still removes one friendly in the middle of combat");
+}
+
 static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
@@ -1740,6 +1791,7 @@ int main(int argc, char** argv) {
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);
+    checkGroupCombat(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);

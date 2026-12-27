@@ -254,6 +254,13 @@ void TileScene::handleEvent(SDL_Event& event) {
             if (event.button.button==SDL_BUTTON_LEFT) {
                 dragStart=pointer;
                 draggingSelection=false;
+                pressedFighter.reset();
+                if (!panel.active() && fighterSelected()) {
+                    // Track the fighter from mouse-down even if it moves before release.
+                    const auto enemy=skeleton.targetAt((pointer.x-camera.offsetX)/camera.zoom,
+                        (pointer.y-camera.offsetY)/camera.zoom,tileModel,&campArt);
+                    if (enemy && !skeleton.fighters()[*enemy].isBuilding()) pressedFighter=enemy;
+                }
             } else if (event.button.button==SDL_BUTTON_MIDDLE || event.button.button==SDL_BUTTON_RIGHT) {
                 panStart=pointer;
             }
@@ -261,7 +268,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_MOUSE_MOTION:
             pointer={event.motion.x,event.motion.y};
             if (!panel.active() && dragStart &&
-                std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>6)
+                std::hypot(pointer.x-dragStart->x,pointer.y-dragStart->y)>(pressedFighter ? 14 : 6))
                 draggingSelection=true;
             if (panStart && (event.motion.state & (SDL_BUTTON_MMASK | SDL_BUTTON_RMASK))) {
                 panel.following=-1;
@@ -437,7 +444,12 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
     }
     if (!forceOrder && handleVillageClick(screen,source==Click::Touch)) return;
     const SDL_FPoint click{(screen.x-camera.offsetX)/camera.zoom,(screen.y-camera.offsetY)/camera.zoom};
-    const auto enemy = skeleton.targetAt(click.x,click.y,tileModel,&campArt,forceOrder);
+    std::optional<std::size_t> enemy;
+    if (source==Click::Mouse && !additive && pressedFighter) {
+        const auto& foe=skeleton.fighters()[*pressedFighter];
+        if (foe.health<=0 || skeleton.allied(foe.base)) return;
+        enemy=pressedFighter;
+    } else enemy=skeleton.targetAt(click.x,click.y,tileModel,&campArt,forceOrder);
     if (!forceOrder) {
         std::optional<std::size_t> own;
         float best = std::numeric_limits<float>::infinity(), depth = 0;
@@ -464,7 +476,12 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
         const auto obscured=obscuredUnitAt(screen);
         if (obscured) own=obscured;
         const auto* hostile = enemy ? &skeleton.fighters()[*enemy] : nullptr;
-        if (own && (obscured || !hostile || hostile->isBuilding() || depth >= projectFoot(hostile->position).y)) {
+        // In a melee a squad order wins over a friendly sprite in the foreground.
+        // Shift/Ctrl and the eye marker still pick individual friendlies.
+        const bool toggle=source==Click::Mouse && additive;
+        const bool focus=selected.size()>1 && fighterSelected();
+        if (own && (obscured || toggle || !hostile || hostile->isBuilding() ||
+                    (!focus && depth >= projectFoot(hostile->position).y))) {
             noticeTime=0;
             hovered.reset();
             if (!additive) selected={*own};
@@ -627,7 +644,9 @@ void TileScene::updateAllies(float elapsed) {
                     if (j!=i && defenders[j].health>0) avoid(defenders[j].position);
                 drift=std::clamp(drift,-1.0f,1.0f)*gap*fraction;
                 const SDL_FPoint spaced{step.x+side.x*drift,step.y+side.y*drift};
-                if (tileModel.canOccupy(spaced) && !tileModel.crossesLedge(ally.position,spaced)) step=spaced;
+                // A sidestep around a teammate must not lose the approach to a stair or corner.
+                if (drift!=0 && tileModel.canOccupy(spaced) && !tileModel.crossesLedge(ally.position,spaced) &&
+                    (!order.enemy || SkeletonEncounter::clearPath(tileModel,spaced,next,true))) step=spaced;
             }
             if (!tileModel.canOccupy(step) || tileModel.crossesLedge(ally.position,step)) {
                 order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;

@@ -189,6 +189,10 @@ private:
     std::string repairNotice;
     float noticeTime=0;
     std::size_t firstBuilder() const { return defenders.size()+1; }
+    bool fighterSelected() const {
+        const auto first=skeleton.remainingPlayerHealth() ? selected.begin() : selected.upper_bound(0);
+        return first!=selected.end() && *first<firstBuilder();
+    }
     bool builderSelected() const { return !selected.empty() && *selected.rbegin()>=firstBuilder(); }
     std::optional<std::size_t> builderAt(SDL_FPoint screen);
     bool handleRepairClick(SDL_FPoint screen);
@@ -244,6 +248,7 @@ private:
     // Hero, fixed defender posts, then the builders from each hut in construction order.
     std::set<std::size_t> selected{0};
     std::optional<SDL_FPoint> dragStart, panStart;
+    std::optional<std::size_t> pressedFighter;
     SDL_FPoint pointer{-1,-1};
     bool draggingSelection = false;
     bool freeCam = false;
