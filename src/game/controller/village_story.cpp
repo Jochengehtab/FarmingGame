@@ -26,12 +26,20 @@ void StoryMemory::begin(const Tale& tale) {
         contact=hero.playAttack(false,{1,0},1.35f);
 }
 
-bool StoryMemory::update(double dt,const Tale& tale) {
+bool StoryMemory::update(double dt,const Tale& tale,SoundMask& sounds) {
     const float elapsed=std::clamp(float(dt),0.f,.25f);
     clock+=elapsed;
     if ((tale.step==Tale::Order || tale.step==Tale::Stomp) && trial.success>0 && !hero.isJumping())
         hero.jump();
+    const float age=trial.age,success=trial.success;
+    const bool holding=trial.holding;
     trial.tick(elapsed);
+    if (holding && !trial.holding && trial.error>0) sounds|=cue(Sound::Denied);
+    if ((tale.step==Tale::Clash || tale.step==Tale::Repeat || tale.step==Tale::Rattle) &&
+        age<contact && trial.age>=contact) sounds|=cue(Sound::Slash)|cue(Sound::Hit);
+    if ((tale.step==Tale::Order || tale.step==Tale::Stomp) && success<.39f && trial.success>=.39f)
+        sounds|=cue(tale.step==Tale::Stomp ? Sound::Stomp : Sound::DarkBeam);
+    if (tale.step==Tale::Descent && age==0 && trial.age>0) sounds|=cue(Sound::Lift);
     hero.update(elapsed,0,0,0);
     for (auto* actor:{&marshal,&bee,&golem}) actor->update(elapsed);
     if (trial.task!=StoryTrial::Film) return trial.success>=.65f;
@@ -308,6 +316,7 @@ void TileScene::followStory(int w,int h) {
     if (tale->exploring()) tale->station=goal.station;
     if (!memory) memory=std::make_unique<StoryMemory>(renderer);
     memory->begin(*tale);
+    playSound(Sound::Memory);
     reading=true;
     storyDismissed=false;
     cameraPan={};
@@ -325,7 +334,9 @@ void TileScene::respond(int answer) {
         const auto before=tale->destination();
         const bool returning=tale->step==Tale::Memory || tale->ended();
         // Inspect the machine at this building.
+        const int allies=tale->allies();
         tale->choose(answer);
+        if (tale->allies()>allies) playSound(Sound::Alliance);
         if (returning || before!=tale->destination()) reading=false;
         if (reading) memory->begin(*tale);
     }
@@ -375,7 +386,13 @@ bool TileScene::storyEvent(const SDL_Event& event,int w,int h) {
         if (trial.success>0) return;
         if (task==StoryTrial::Choice || task==StoryTrial::Film || (task==StoryTrial::Knock && i==1))
             respond(i);
-        else trial.act(i);
+        else {
+            trial.act(i);
+            if (trial.error>0) playSound(Sound::Denied);
+            else if (trial.success<=0) playSound(Sound::Click);
+            else if (tale->step==Tale::Order || tale->step==Tale::Stomp) playSound(Sound::Jump);
+            else playSound(Sound::Fixed);
+        }
     };
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST || event.type==SDL_EVENT_FINGER_CANCELED) {
         trial.holding=false;

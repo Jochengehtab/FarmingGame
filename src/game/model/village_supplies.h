@@ -16,7 +16,7 @@ public:
     const VillageEconomy& economy() const { return stocks; }
     const auto& buildings() const { return sites; }
 
-    void update(float elapsed, const IsoBases& bases, SkeletonEncounter& battle) {
+    bool update(float elapsed, const IsoBases& bases, SkeletonEncounter& battle) {
         sites = {};
         const auto mark = [&](int base, C::Kind kind) {
             auto& site = sites[base];
@@ -37,7 +37,7 @@ public:
             }
             if (foe.health>0) mark(foe.base,foe.kind);
         }
-        stocks.update(elapsed,sites);
+        const bool unloaded=stocks.update(elapsed,sites);
 
         // A stored surplus must not bring a guard back in the same frame as the hit.
         fallenTime.resize(foes.size());
@@ -53,6 +53,7 @@ public:
                 fallenTime[i]=0;
             }
         }
+        return unloaded;
     }
 
     void disconnect(std::size_t line) { stocks.disconnect(line); }

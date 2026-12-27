@@ -234,6 +234,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/gluehmoos.wav"
         "${ASSETS_DIR}/kesselfeuer.wav"
         "${ASSETS_DIR}/dorfklaenge.wav"
+        "${ASSETS_DIR}/aktionsklaenge.wav"
         "${ASSETS_DIR}/hainluft.wav"
         "${ASSETS_DIR}/nachtluft.wav"
         ${ROSTER_ASSETS}

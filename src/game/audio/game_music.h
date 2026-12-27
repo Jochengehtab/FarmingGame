@@ -6,6 +6,7 @@
 #include <memory>
 #include <span>
 #include "sound_events.h"
+#include "game/core/consts.h"
 #include "game/model/game_settings.h"
 
 class MusicMix {
@@ -15,27 +16,31 @@ public:
     static constexpr int beat=rate/2; // 120 BPM
     static constexpr int songs=3;
 
-    bool load(unsigned first=0);
+    // Keep package validation strict even when a partial installation can play.
+    using AssetPath=std::string (*)(const std::string&);
+    bool load(unsigned first=0,AssetPath resolve=getAssetPath);
+    bool playable() const;
     void render(std::span<Sint16> stereo,bool fighting,float volume,float effects=0,
                 SoundMask sounds=0,float night=-1);
 
 private:
     struct Buffer {
-        std::unique_ptr<Uint8,decltype(&SDL_free)> bytes{nullptr,SDL_free};
+        std::shared_ptr<Uint8> bytes;
         bool load(const char* path,int channels,int length);
         float sample(int offset) const;
     };
     struct Pair { Buffer village,battle; };
     std::array<Pair,songs> score;
-    Buffer bank,daytime,nighttime;
+    Buffer bank,actions,daytime,nighttime;
     int song=0,cursor=0,hold=0,blend=0;
     bool attack=false;
     float gain=0,fxGain=0,dayGain=0,nightGain=0;
     int outside=0;
     static constexpr int ambientFrames=16*rate;
     static constexpr int variants=3;
+    static constexpr int firstAction=static_cast<int>(Sound::Wall);
     struct CueState { int cooldown=0,take=0; };
-    struct Voice { int start=0,position=rate; float level=0; };
+    struct Voice { int start=0,position=rate; float level=0; bool action=false; };
     std::array<CueState,static_cast<int>(Sound::Count)> cues{};
     std::array<Voice,16> voices{};
     void trigger(SoundMask sounds,int elapsed);

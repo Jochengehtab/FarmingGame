@@ -95,7 +95,9 @@ public:
         return std::max(1,price(kind)-BuildingLevels::discount(stocks[base].workshopLevel)-(base==0 && market.level()>=2?5:0));
     }
 
-    void update(float elapsed, const std::array<Buildings,VillageRoster::villageCount>& buildings) {
+    // Report an actual unloading at the home depot, independent of production credits.
+    bool update(float elapsed, const std::array<Buildings,VillageRoster::villageCount>& buildings) {
+        bool unloaded=false;
         for (std::size_t i=0; i<stocks.size(); ++i) {
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
             stocks[i].hasTerminals = buildings[i].mine && buildings[i].depot;
@@ -140,11 +142,12 @@ public:
                         stock.amount+deliveries*deliveryYield(i)));
                 }
             }
-            advanceCarts(step);
+            unloaded|=advanceCarts(step);
             if (step<=0 || remaining-step==remaining) break;
             remaining=remaining-step<1e-6 ? 0 : remaining-step;
             if (!signals.shared() && remaining<=0) break;
         }
+        return unloaded;
     }
 
 private:
@@ -160,7 +163,8 @@ private:
 
     // Signal changes subdivide physical travel only. A stop never shifts a mine
     // credit or gives a merchant an extra opportunity to depart.
-    void advanceCarts(double remaining) {
+    bool advanceCarts(double remaining) {
+        bool unloaded=false;
         for (;;) {
             double step=remaining;
             if (signals.shared()) {
@@ -174,12 +178,15 @@ private:
             if (step<=0 || remaining-step==remaining) break;
             for (std::size_t i=0;i<routes.size();++i) {
                 auto& route=routes[i];
-                if (route.active && !route.stoppedAtCrossing && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0)
+                if (route.active && !route.stoppedAtCrossing && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0) {
                     route.firstTrip=false;
+                    unloaded|=route.base==0;
+                }
             }
             remaining-=step;
             if (remaining<=0) break;
         }
+        return unloaded;
     }
 
 public:

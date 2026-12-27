@@ -23,6 +23,7 @@ public:
     static constexpr float strikeRange = 34.0f;
     static constexpr float towerRange = 125.0f;
     static float attackDuration(StrategyCampaign::Kind kind, int variant, bool enemy);
+    static Sound attackSound(StrategyCampaign::Kind kind,TroopLook look=TroopLook::Standard);
     static constexpr float stompDuration = RosterSprites::brummfels.clips[5].duration()/1000.0f;
     // The leading sole first touches the ground at frame 24 of the authored clip.
     static constexpr float stompContact = RosterSprites::brummfels.clips[5].ends[23]/(1000*stompDuration);

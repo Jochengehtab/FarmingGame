@@ -10,8 +10,12 @@ float gap(SDL_FPoint a,SDL_FPoint b) { return std::hypot(a.x-b.x,a.y-b.y); }
 void TileScene::launchAirship(SDL_FPoint target,int base) {
     panel.close();
     noticeTime=0;
+    const auto deny=[&](const std::string& reason) {
+        playSound(Sound::Denied);
+        showRepairNotice(reason);
+    };
     if (selected.empty() || (selected.contains(0) && !skeleton.remainingPlayerHealth()))
-        return showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
+        return deny(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
 
     Flight trip;
     const auto position=[&](std::size_t id) {
@@ -23,14 +27,14 @@ void TileScene::launchAirship(SDL_FPoint target,int base) {
         const auto p=position(id);
         if (skeleton.threatened(p) || (!id && (player->isJumping() || skeleton.playerInCombat())) ||
             (id && id<firstBuilder() && allyOrders[id-1].attack.phase<1))
-            return showRepairNotice(i18n::tr("KEIN START IM KAMPF"));
+            return deny(i18n::tr("KEIN START IM KAMPF"));
         trip.from.x+=p.x;
         trip.from.y+=p.y;
     }
     trip.from.x/=static_cast<float>(selected.size());
     trip.from.y/=static_cast<float>(selected.size());
     for (auto id:selected) if (gap(position(id),trip.from)>280)
-        return showRepairNotice(i18n::tr("TRUPPEN VOR DEM START SAMMELN"));
+        return deny(i18n::tr("TRUPPEN VOR DEM START SAMMELN"));
 
     // Flags land on the near side of a village. Never auto-deploy in tower
     // range, even if a new tower was built since the map was opened.
@@ -108,11 +112,11 @@ void TileScene::launchAirship(SDL_FPoint target,int base) {
     }
     if (trip.landing.size()!=selected.size()) {
         panel.boarding=true;
-        return showRepairNotice(i18n::tr("KEIN SICHERER LANDEPLATZ"));
+        return deny(i18n::tr("KEIN SICHERER LANDEPLATZ"));
     }
     trip.to=trip.landing.front();
     const float distance=gap(trip.from,trip.to);
-    if (distance<180) return showRepairNotice(i18n::tr("ZIEL ZU NAH"));
+    if (distance<180) return deny(i18n::tr("ZIEL ZU NAH"));
     trip.duration=std::clamp(1.4f+distance/890,2.f,6.f);
     trip.zoom=camera.zoom;
     flight=std::move(trip);
@@ -120,7 +124,7 @@ void TileScene::launchAirship(SDL_FPoint target,int base) {
     gestures={};
     freeCam=true;
     cameraPan={};
-    playSound(Sound::Order);
+    playSound(Sound::Lift);
     fly(0);
 }
 
@@ -160,7 +164,7 @@ void TileScene::fly(double dt) {
         } else builders[id-firstBuilder()].disembark(p);
     }
     flight.reset();
-    playSound(Sound::Land);
+    playSound(Sound::Dock);
 }
 
 void TileScene::drawAirships(VillageLight* shadows) {

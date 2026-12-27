@@ -242,6 +242,7 @@ private:
     FriendlyGestures gestures;
     FigureAnimations::LevelSheets friendArt{"assets/roster_friends.png"};
     void updateInteractions(float elapsed);
+    bool withinEarshot(SDL_FPoint foot);
     SDL_FPoint allyVisualFoot(std::size_t index);
     SDL_FPoint projectFoot(SDL_FPoint foot);
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> commandArt{

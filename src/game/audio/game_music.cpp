@@ -1,5 +1,4 @@
 #include "game_music.h"
-#include "game/core/consts.h"
 #include <algorithm>
 #include <cmath>
 
@@ -7,30 +6,57 @@ bool MusicMix::Buffer::load(const char* path,int channels,int length) {
     SDL_AudioSpec format{};
     Uint8* data=nullptr;
     Uint32 size=0;
-    if (!SDL_LoadWAV(getAssetPath(path).c_str(),&format,&data,&size)) return false;
-    bytes.reset(data);
+    bytes.reset();
+    if (!SDL_LoadWAV(path,&format,&data,&size)) return false;
     if (format.format!=SDL_AUDIO_S16LE || format.freq!=rate || format.channels!=channels ||
-        size!=length*channels*sizeof(Sint16)) return SDL_SetError("Invalid audio format or length in %s",path);
+        size!=length*channels*sizeof(Sint16)) {
+        SDL_free(data);
+        return SDL_SetError("Invalid audio format or length in %s",path);
+    }
+    bytes.reset(data,SDL_free);
     return true;
 }
 
 float MusicMix::Buffer::sample(int offset) const {
+    if (!bytes) return 0;
     Uint16 value;
     SDL_memcpy(&value,bytes.get()+offset*sizeof(value),sizeof(value));
     return static_cast<Sint16>(SDL_Swap16LE(value));
 }
 
-bool MusicMix::load(unsigned first) {
+bool MusicMix::load(unsigned first,AssetPath resolve) {
     song=first%songs;
-    return score[0].village.load("assets/morgentau.wav",2,frames) &&
-           score[0].battle.load("assets/glutwacht.wav",2,frames) &&
-           score[1].village.load("assets/apfelmarkt.wav",2,frames) &&
-           score[1].battle.load("assets/feldwacht.wav",2,frames) &&
-           score[2].village.load("assets/gluehmoos.wav",2,frames) &&
-           score[2].battle.load("assets/kesselfeuer.wav",2,frames) &&
-           daytime.load("assets/hainluft.wav",2,ambientFrames) &&
-           nighttime.load("assets/nachtluft.wav",2,ambientFrames) &&
-           bank.load("assets/dorfklaenge.wav",1,rate*variants*int(cues.size()));
+    bool complete=true;
+    const auto read=[&](Buffer& buffer,const char* path,int channels,int length) {
+        if (buffer.load(resolve(path).c_str(),channels,length)) return;
+        SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Skipping %s: %s",path,SDL_GetError());
+        complete=false;
+    };
+    read(score[0].village,"assets/morgentau.wav",2,frames);
+    read(score[0].battle,"assets/glutwacht.wav",2,frames);
+    read(score[1].village,"assets/apfelmarkt.wav",2,frames);
+    read(score[1].battle,"assets/feldwacht.wav",2,frames);
+    read(score[2].village,"assets/gluehmoos.wav",2,frames);
+    read(score[2].battle,"assets/kesselfeuer.wav",2,frames);
+    read(daytime,"assets/hainluft.wav",2,ambientFrames);
+    read(nighttime,"assets/nachtluft.wav",2,ambientFrames);
+    read(bank,"assets/dorfklaenge.wav",1,rate*variants*firstAction);
+    read(actions,"assets/aktionsklaenge.wav",1,rate*variants*(int(cues.size())-firstAction));
+
+    // Resolve gaps once, before the audio callback. All themes share the same clock.
+    for (auto part:{&Pair::village,&Pair::battle}) {
+        for (int i=0;i<songs;++i) {
+            auto& track=score[i].*part;
+            for (int j=1;!track.bytes && j<songs;++j) track=score[(i+j)%songs].*part;
+        }
+    }
+    for (auto& pair:score) if (!pair.battle.bytes) pair.battle=pair.village;
+    return complete;
+}
+
+bool MusicMix::playable() const {
+    return score[0].village.bytes || score[0].battle.bytes || bank.bytes || actions.bytes ||
+           daytime.bytes || nighttime.bytes;
 }
 
 void MusicMix::trigger(SoundMask sounds,int elapsed) {
@@ -39,16 +65,23 @@ void MusicMix::trigger(SoundMask sounds,int elapsed) {
     static constexpr Level levels[]={
         {.23f,55}, {.17f,120}, {.31f,170}, {.33f,120}, {.44f,300}, {.22f,245}, // UI and movement
         {.33f,150}, {.46f,115}, {.37f,260}, {.66f,300}, // combat
-        {.34f,170}, {.32f,170}, {.47f,225}, {.43f,200}, {.29f,260}, {.26f,90} // village
+        {.34f,170}, {.32f,170}, {.47f,225}, {.43f,200}, {.29f,260}, {.26f,90}, // village
+        {.40f,120}, {.47f,205}, {.46f,210}, {.23f,235}, {.33f,320}, {.47f,370}, {.40f,290}, {.20f,75}, // work
+        {.33f,145}, {.35f,185}, {.34f,180}, {.32f,175}, {.37f,225}, {.34f,180}, {.36f,180}, {.42f,330}, // weapons
+        {.29f,190}, {.35f,140}, {.47f,420}, {.29f,265}, {.48f,950}, {.51f,545}, {.20f,850}, {.26f,150}, // battle & trade
+        {.40f,600}, {.40f,500}, {.27f,260}, {.33f,500}, {.39f,620}, {.44f,900}, {.18f,750}, {.37f,225} // travel & story
     };
     static_assert(std::size(levels)==static_cast<int>(Sound::Count));
     for (std::size_t n=0;n<cues.size();++n) {
         auto& state=cues[n];
         if ((sounds & cue(Sound(n))) && !state.cooldown) {
+            const bool action=n>=firstAction;
+            if (!(action ? actions : bank).bytes) continue;
+            const int index=int(n)-(action ? firstAction : 0);
             // Reuse a finished slot first, otherwise replace the oldest tail.
             auto& voice=*std::max_element(voices.begin(),voices.end(),
                 [](auto a,auto b){ return a.position<b.position; });
-            voice={int(n*variants+state.take)*rate,0,levels[n].gain};
+            voice={(index*variants+state.take)*rate,0,levels[n].gain,action};
             state.take=(state.take+1)%variants;
             state.cooldown=rate*levels[n].intervalMs/1000;
         }
@@ -78,7 +111,7 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
         for (auto& voice:voices) {
             if (voice.position>=rate) continue;
             if (fxGain==0) voice.position=rate;
-            else foley+=bank.sample(voice.start+voice.position++)*voice.level;
+            else foley+=(voice.action ? actions : bank).sample(voice.start+voice.position++)*voice.level;
         }
 
         const float t=float(blend)/fade;
@@ -112,7 +145,9 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
 }
 
 bool GameMusic::start(const GameSettings& settings) {
-    if (!SDL_InitSubSystem(SDL_INIT_AUDIO) || !mix.load(SDL_GetPerformanceCounter()%MusicMix::songs)) return false;
+    if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) return false;
+    mix.load(SDL_GetPerformanceCounter()%MusicMix::songs);
+    if (!mix.playable()) return SDL_SetError("No playable audio assets found");
     update(false,settings);
     const SDL_AudioSpec format{SDL_AUDIO_S16,2,MusicMix::rate};
     device.reset(SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&format,supply,this));

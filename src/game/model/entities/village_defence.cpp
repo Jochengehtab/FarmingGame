@@ -177,6 +177,7 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         f.airborne=distant;
         if (distant && target && &enemies[*target]==&f) target.reset();
         f.raiding=true;
+        sounds|=cue(Sound::Raid);
         f.retreating=false;
         f.marchTime=0;
     }
@@ -297,10 +298,11 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
                    f.siegeTarget<=-2 ? friendlyTowers.at(-2-f.siegeTarget) : stronghold;
     const auto p=attackPoint(building,f.position);
     if (!updateEnemy(f,terrain,p,building.health>0,true,elapsed) || building.health<=0) return false;
-    sounds|=cue(Sound::Hit);
+    sounds|=cue(Sound::StoneHit);
     building.hitFlash=.22f;
     building.health=std::max(0,building.health-f.siegeDamage());
     if (building.health>0) return false;
+    sounds|=cue(Sound::Collapse);
     building.collapseLeft=collapseDuration;
     if (&building!=&stronghold) {
         terrain.removeStructureFootprint(building.position);

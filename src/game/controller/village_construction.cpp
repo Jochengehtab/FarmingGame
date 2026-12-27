@@ -401,9 +401,9 @@ std::string TileScene::occupancy(Proposal& plan) const {
 }
 
 void TileScene::buildAtSurvey() {
-    if (!buildNotice().empty()) return;
+    if (!proposal || !buildNotice().empty()) return playSound(Sound::Denied);
     const bool repeat=proposal->site.kind==C::Wall;
-    if (!construct(*proposal)) return;
+    if (!construct(*proposal)) return playSound(Sound::Denied);
     if (proposal->site.kind==C::BuilderHut) showRepairNotice(i18n::tr("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN"));
     proposal.reset();
     if (!repeat) panel.close();
@@ -419,7 +419,14 @@ bool TileScene::construct(Proposal& plan) {
         return false;
     }
     if (!supplies.construct(plan.site.kind,length,plan.site.base)) return false;
-    if (!plan.site.base) playSound(Sound::Build);
+    if (!plan.site.base) {
+        switch (plan.site.kind) {
+            case C::Mine: playSound(Sound::Rail); break;
+            case C::Tower: playSound(Sound::Tower); break;
+            case C::Wall: playSound(Sound::Wall); break;
+            default: playSound(Sound::Build); break;
+        }
+    }
     bases.buildings.push_back(plan.site);
     registerBuilding(bases.buildings.back());
     upgrades.addSite(plan.site);

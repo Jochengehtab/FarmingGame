@@ -1108,6 +1108,7 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         click(site);
     };
     build(3,{820,584,0,0});
+    require(scene->takeSounds() & cue(Sound::Build),"The builder hut uses the timber construction sound");
     const auto mouse=[&](SDL_EventType type, Uint8 button, float x,float y) {
         SDL_Event e{};
         e.type=type;
@@ -1126,6 +1127,7 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,SDL_BUTTON_RIGHT,700,550);
     mouse(SDL_EVENT_MOUSE_BUTTON_UP,SDL_BUTTON_RIGHT,700,550);
     const auto single=markers(60);
+    require(scene->takeSounds() & cue(Sound::Step),"A walking builder produces footsteps in view");
     require(single.size()==1 && std::abs(single.front().x-700)<1 && std::abs(single.front().y-500)<1,
             "A right-click moves just the selected builder, keeping its marker at the destination");
     SDL_SetModState(SDL_KMOD_SHIFT);
@@ -1248,6 +1250,8 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(hud.build());
     click(hud.option(0));
     click(east);
+    const auto rejected=scene->takeSounds();
+    require((rejected & cue(Sound::Denied)) && !(rejected & cue(Sound::Rail)),"No construction sound on a failed purchase");
     auto poor=view(84);
     require(poor.blocked>100 && poor.right<50,"No credit and no track before the home mine has earned the cost");
     view(642);
@@ -1260,6 +1264,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     scene->handleEvent(move);
     require(view(0).valid>200,"A dotted route previews the site before spending the first 25 ore");
     click(east);
+    require(scene->takeSounds() & cue(Sound::Rail),"An accepted mine starts the rail sound");
     const auto laying=view(65);
     require(laying.right>100 && !laying.rim,"Sleepers extend from the new mine before the first cart");
     const auto first=view(150);
@@ -1269,10 +1274,13 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(hud.menu(),true);
     click(hud.build(),true);
     click(hud.option(0),true);
+    scene->takeSounds();
     click(west,true);
+    require(!scene->takeSounds(),"Touch preview does not sound a purchase");
     const auto preview=view(0);
     require(preview.valid>250 && preview.left<30,"First tap only surveys the next railway");
     click(west,true);
+    require(scene->takeSounds()==cue(Sound::Rail),"Confirming on touch triggers the rail sound exactly once");
     const auto both=view(120);
     require(!scene->handlesEscape() && both.left>250 && both.right>250,
             "Second tap lays the western track without removing the eastern line");
@@ -1306,6 +1314,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     scene->handleEvent(move);
     require(view(0).valid>60,"A free tower foundation beside the barracks previews in green");
     click({808,320,0,0});
+    require(scene->takeSounds() & cue(Sound::Tower),"A watchtower has its own construction sound");
     require(!scene->handlesEscape(),"The previewed tower can be built");
     scene.reset();
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
