@@ -13,6 +13,13 @@ public:
 
     VillageBuilder(int hutSlot, SDL_FPoint hut, bool redHelmet);
 
+    void disembark(SDL_FPoint foot) {
+        position=foot;
+        route.clear();
+        target=treeId=-1;
+        toolContact=false;
+        start(Idle);
+    }
     bool moveTo(SDL_FPoint goal, TileModel& terrain);
     bool fell(int tree, TileModel& terrain);
     bool assign(int slot, const VillageUpgrades& village, TileModel& terrain);

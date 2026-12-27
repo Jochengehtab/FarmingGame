@@ -40,7 +40,7 @@ public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection,
               StrategySprites::Atlas::Preparation* prepared=nullptr);
     ~TileScene() override;
-    bool handlesEscape() const override { return reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
+    bool handlesEscape() const override { return flight || reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
 
     float villageNight() const override { return dayCycle.light().night; }
     bool combatMusic() const override;
@@ -75,6 +75,17 @@ private:
     VillagePanel panel;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
+    struct Flight {
+        SDL_FPoint from{},to{},ground{},anchor{};
+        float duration=0,elapsed=0,zoom=1,lift=0;
+        std::vector<SDL_FPoint> landing;
+    };
+    std::optional<Flight> flight;
+    decltype(actionIcons) airship{nullptr,SDL_DestroyTexture};
+    bool aboard(std::size_t id) const { return flight && selected.contains(id); }
+    void launchAirship(SDL_FPoint target,int base=-1);
+    void fly(double dt);
+    void drawAirships(VillageLight* shadows);
     std::array<SDL_FPoint,3> houses{}, barracks{}, depots{};
     std::vector<MineRail> rails;
     // Number of completed building placements and the line retired at that point.
@@ -143,7 +154,7 @@ private:
     void leaveOverview();
     void handleOverview(SDL_Event& event,int w,int h);
     void renderOverview(int w,int h,double fps);
-    void drawOverviewPins(int w,int h);
+    void drawOverviewPins(int w,int h,const Camera* map=nullptr);
     void renderWarning(int w,int h);
     void handleEnding(SDL_Event& event,int w,int h);
     void renderEnding(int w,int h);

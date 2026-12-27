@@ -148,6 +148,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/village_construction.cpp
         src/game/controller/village_repairs.cpp
         src/game/controller/village_trade.cpp
+        src/game/controller/village_airship.cpp
         src/game/controller/village_levels.cpp
         src/game/view/friendly_gestures.cpp
         src/game/view/upgrade_menu.cpp
@@ -278,6 +279,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"
+        "${ASSETS_DIR}/airship.png"
         "${ASSETS_DIR}/village_embers.png"
         "${ASSETS_DIR}/village_wake_1.png"
         "${ASSETS_DIR}/village_wake_2.png"

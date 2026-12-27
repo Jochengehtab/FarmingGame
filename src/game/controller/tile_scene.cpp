@@ -52,7 +52,7 @@ void TileScene::populateVillage() {
             sites.clear();
         }
     }
-    const auto start=bases.findStart(tileModel,region.active && !region.compactVillages);
+    const auto start=bases.findStart(tileModel,region.active && !region.compactVillages,sceneManager.singleMap());
     bool placed=start && player->setFootPosition(*start);
     if (!placed) placed=bases.place(tileModel,player->getFootPosition());
     if (!placed) {
@@ -142,7 +142,7 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
 void TileScene::handleEvent(SDL_Event& event) {
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) storyPaused=true;
     if (event.type==SDL_EVENT_WINDOW_FOCUS_GAINED) storyPaused=false;
-    if (!reading) cameraPan.handleEvent(event,sceneManager.settings.camera);
+    if (!reading && !flight) cameraPan.handleEvent(event,sceneManager.settings.camera);
     // Touches have their own controls; ignore SDL's duplicate mouse events here.
     if (((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP)
          && event.button.which == SDL_TOUCH_MOUSEID)
@@ -151,7 +151,7 @@ void TileScene::handleEvent(SDL_Event& event) {
     int winW, winH;
     SDL_GetRenderOutputSize(renderer, &winW, &winH);
 
-    if (fallFrame>0) {
+    if (fallFrame>0 || flight) {
         if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) saveVillage();
         if (event.type==SDL_EVENT_FINGER_UP || event.type==SDL_EVENT_FINGER_CANCELED) {
             mouse.handleTouch(event,winW,winH,MapViewport{winW,winH}.villageMinimum());
@@ -379,15 +379,35 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     }
     if (hit(layout.stock()) || hit(layout.selection())) return true;
     for (int base=0;base<3;++base) {
-        if (hit(layout.village(base))) { focusVillage(base); return true; }
+        if (hit(layout.village(base))) {
+            if (panel.boarding) launchAirship({},base);
+            else focusVillage(base);
+            return true;
+        }
+    }
+    if (panel.boarding) {
+        if (sceneManager.singleMap() && hit(layout.flightMap())) returnToWorld();
+        else if (!hit(layout.message())) {
+            const SDL_FPoint point{(screen.x-camera.offsetX)/camera.zoom,(screen.y-camera.offsetY)/camera.zoom};
+            launchAirship(tileModel.groundAtProjection(point));
+        }
+        return true;
     }
     if (panel.menuOpen) {
         if (hit(layout.workshop())) toggleVillageMenu(GameSettings::Barracks,w,h);
         else if (hit(layout.build())) toggleVillageMenu(GameSettings::Build,w,h);
         else if (hit(layout.levels())) toggleVillageMenu(GameSettings::Village,w,h);
         else if (hit(layout.trade())) toggleVillageMenu(GameSettings::Trade,w,h);
-        else if (hit(layout.overview())) showOverview();
-        else if (hit(layout.world())) returnToWorld();
+        else if (hit(layout.overview())) {
+            showOverview();
+            if (sceneManager.singleMap()) sceneManager.returnToPreviousAfterEvent();
+        } else if (hit(layout.world())) returnToWorld();
+        else if (hit(layout.airship())) {
+            panel.close();
+            noticeTime=0;
+            if (selected.empty()) showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
+            else panel.boarding=true;
+        }
         else panel.close();
         return true;
     }
@@ -509,6 +529,16 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
         if (!count) showRepairNotice(i18n::tr("BAUARBEITER KOENNEN NICHT ANGREIFEN"));
     }
     if (!count) return;
+    if (sceneManager.singleMap()) {
+        const auto id=*begin;
+        const auto foot=id==0 ? player->getFootPosition() : id<firstBuilder() ?
+            defenders[id-1].position : builders[id-firstBuilder()].position;
+        if (std::hypot(point.x-foot.x,point.y-foot.y)>4000) {
+            panel.close();
+            panel.boarding=true;
+            return showRepairNotice(i18n::tr("FERNZIEL   /   LANDEPLATZ WAEHLEN"));
+        }
+    }
     playSound(Sound::Order);
     const int columns=static_cast<int>(std::ceil(std::sqrt(count)));
     const int rows=(count+columns-1)/columns;
@@ -585,7 +615,7 @@ void TileScene::updateAllies(float elapsed) {
         else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy) {
             const auto& target=skeleton.fighters()[*order.enemy];
-            if (target.health<=0 || skeleton.allied(target.base)) order.enemy.reset();
+            if (target.health<=0 || target.airborne || skeleton.allied(target.base)) order.enemy.reset();
         }
         if (!order.enemy && !order.destination) {
             // Idle troops retaliate against watchtowers within weapon reach.
@@ -827,6 +857,10 @@ void TileScene::updateVillage(double dt) {
 }
 
 void TileScene::update(double dt) {
+    if (flight) {
+        if (!storyPaused) fly(dt);
+        return;
+    }
     if (reading) {
         if (!storyPaused && memory->update(dt,*tale)) respond(0);
         return;
@@ -1079,11 +1113,11 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         }
     }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
-        if (defenders[i].health > 0)
+        if (defenders[i].health > 0 && !aboard(i+1))
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
     for (const auto& fighter : skeleton.fighters()) {
-        if (fighter.health<=0 && !fighter.collapseLeft) continue;
+        if (fighter.airborne || (fighter.health<=0 && !fighter.collapseLeft)) continue;
         drawables.push_back({fighter.position.y,nullptr,&fighter});
         if (!fighter.health) falling(fighter,true);
         else if (!warmIndex && fighter.isBuilding()) {
@@ -1092,8 +1126,9 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         }
     }
     for (std::size_t i=0;i<builders.size();++i)
-        drawables.push_back({builders[i].position.y,nullptr,nullptr,0,nullptr,-1,static_cast<int>(i)});
-    drawables.push_back({player->getFootPosition().y,nullptr,nullptr});
+        if (!aboard(firstBuilder()+i))
+            drawables.push_back({builders[i].position.y,nullptr,nullptr,0,nullptr,-1,static_cast<int>(i)});
+    if (!aboard(0)) drawables.push_back({player->getFootPosition().y,nullptr,nullptr});
     std::stable_sort(drawables.begin(),drawables.end(),[](const Drawable& a,const Drawable& b) {
         return a.depth < b.depth;
     });
@@ -1119,7 +1154,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     // Cast onto the tracks and ground before any actor can cover a shadow.
     if (!warmIndex) {
         using L=VillageLight;
-        if (skeleton.remainingPlayerHealth() && !player->isSwimming() && !player->isEnteringWater() && !player->isLeavingWater()) {
+        drawAirships(&light);
+        if (!aboard(0) && skeleton.remainingPlayerHealth() && !player->isSwimming() && !player->isEnteringWater() && !player->isLeavingWater()) {
             const auto p=player->getVisualFootPosition();
             const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
             SpriteSequence::Cell body;
@@ -1129,6 +1165,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             light.cast(foot,camera.zoom,L::Flower,body,player->getJumpHeight());
         }
         for (size_t i=0;i<builders.size();++i) {
+            if (aboard(firstBuilder()+i)) continue;
             SpriteSequence::Cell body;
             drawBuilder(i,&body);
             light.cast(workerFoot(builders[i].position),camera.zoom,L::Builder,body);
@@ -1136,7 +1173,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         for (std::size_t i=0;i<defenders.size();++i) {
             const auto p=defenders[i].position;
             const auto kind=bases.allies[i].kind;
-            if (defenders[i].health<=0 || (!StrategyCampaign::flying(kind) && tileModel.isWaterAt(p))) continue;
+            if (aboard(i+1) || defenders[i].health<=0 || (!StrategyCampaign::flying(kind) && tileModel.isWaterAt(p))) continue;
             const auto& gesture=gestures.figures[i+1];
             auto ground=workerFoot(p);
             ground.x+=gesture.flight.x*camera.zoom;
@@ -1277,14 +1314,17 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     gestures.drawProps(renderer,friendArt.get(renderer),camera);
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
-    if (skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
+    if (!aboard(0) && skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (!warmIndex) {
+        drawAirships(nullptr);
         light.finish();
-        if (light.sky.night>0) for (const auto& worker:builders) {
+        if (light.sky.night>0) for (std::size_t i=0;i<builders.size();++i) {
+            if (aboard(firstBuilder()+i)) continue;
+            const auto& worker=builders[i];
             if (const auto aim=worker.lampTarget(upgrades,tileModel))
                 light.headlamp(worker,workerFoot(worker.position),workerFoot(*aim),camera.zoom);
         }
-        if (fallFrame>0 || reading) {
+        if (fallFrame>0 || reading || flight) {
             campArt.discardHealth();
             return 1.f;
         }
@@ -1303,6 +1343,7 @@ void TileScene::render(const double fps) {
     if (overview) return renderOverview(winW,winH,fps);
     if (reading) return drawStory(winW,winH);
     renderVillage(winW,winH);
+    if (flight) return;
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
     if (!panel.active()) joystick.render(renderer);
@@ -1322,10 +1363,12 @@ void TileScene::render(const double fps) {
         const auto notice=buildNotice();
         if (panel.placement) drawSurvey(notice);
         drawBuildingHover(winW,winH);
-        if (!panel.active()) drawBuilderTools(winW,winH);
+        if (!panel.active() || panel.boarding) drawBuilderTools(winW,winH);
         ui.render(fps,std::max(550,winW-115));
+        if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
-            panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,pointer);
+            panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,pointer,
+                         sceneManager.singleMap(),airship.get());
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {

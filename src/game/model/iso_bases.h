@@ -49,17 +49,43 @@ struct IsoBases {
     std::array<std::vector<SDL_FPoint>,2> enemyPosts;
 
     // A narrow island may have room for the founding buildings only.
-    std::optional<SDL_FPoint> findStart(TileModel& terrain, bool spread=true) {
+    std::optional<SDL_FPoint> findStart(TileModel& terrain, bool spread=true, bool world=false) {
         for (bool preferRoom : {true,false}) {
             const int end=preferRoom ? 128 : TILE_SIZE-64;
             for (int tile=64;tile<end;tile+=16) {
                 for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
                     const auto foot=TileModel::tileToWorld(p.x,p.y);
-                    if (place(terrain,foot,preferRoom,spread)) return foot;
+                    if (place(terrain,foot,preferRoom,spread)) {
+                        if (world && spread) placeRemoteVillages(terrain);
+                        return foot;
+                    }
                 }
             }
         }
         return {};
+    }
+
+    // A named world covers the entire diamond. Reuse the same local foundation
+    // and post checks at two distant sites, keeping every building's save slot.
+    void placeRemoteVillages(TileModel& terrain) {
+        const auto seed=terrain.terrainSeed();
+        std::uint32_t roll=std::uint32_t(seed^(seed>>32));
+        const auto offset=[&]() { roll=roll*1664525u+1013904223u; return int(roll>>24); };
+        const bool flip=offset()>=128;
+        for (int base=1;base<3;++base) {
+            for (int attempt=0;attempt<24;++attempt) {
+                int x=210+offset(),y=735+offset();
+                if (flip==(base==1)) std::swap(x,y);
+                IsoBases local;
+                if (!local.place(terrain,TileModel::tileToWorld(x,y))) continue;
+                for (auto& site:buildings) if (site.base==base) {
+                    for (const auto& candidate:local.buildings)
+                        if (candidate.base==base && candidate.kind==site.kind) site.foot=candidate.foot;
+                }
+                enemyPosts[base-1]=std::move(local.enemyPosts[base-1]);
+                break;
+            }
+        }
     }
 
     bool place(TileModel& terrain, SDL_FPoint initial, bool preferRoom=false, bool spread=false) {

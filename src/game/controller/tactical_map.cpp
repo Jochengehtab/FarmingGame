@@ -1,6 +1,7 @@
 #include "tile_scene.h"
 #include "game/i18n/language.h"
 #include "map_camera.h"
+#include "game/model/world_model.h"
 #include "scene_factory.h"
 #include "game/view/defeat_shot.h"
 #include "game/view/sunrise.h"
@@ -82,11 +83,12 @@ void TileScene::fitOverview(int w,int h) {
     camera.offsetY=(h-(lo.y+hi.y)*camera.zoom)*.5f+6;
 }
 
-void TileScene::drawOverviewPins(int w,int h) {
+void TileScene::drawOverviewPins(int w,int h,const Camera* map) {
     const float size=w>=850 && h>=480 ? 2.f : 1.f;
     const auto pin=[&](int icon,SDL_FPoint foot,float scale) {
-        auto p=projectFoot(foot);
-        p={p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
+        const auto& view=map ? *map : camera;
+        auto p=map ? WorldModel::mapPoint(TileModel::worldToTile(foot.x,foot.y)) : projectFoot(foot);
+        p={p.x*view.zoom+view.offsetX,p.y*view.zoom+view.offsetY};
         FigureAnimations::drawCell(renderer,pins.get(),icon,7,12,12,{6,6},p,scale,SDL_FLIP_NONE);
         return p;
     };
