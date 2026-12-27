@@ -87,6 +87,9 @@ private:
     FigureAnimations::LevelSheets traders{"assets/village_trade.png"};
     double tradeClock=0;
     void startTrade();
+    decltype(switchArt) crossingArt{FigureAnimations::load(renderer,"assets/mine_crossing.png"),SDL_DestroyTexture};
+    void planCrossings();
+    void drawCrossings(bool signals,bool preview=false);
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
     std::vector<std::size_t> rivalSites; // Global building indices skipped by the home upgrade menu.
@@ -168,6 +171,7 @@ private:
         IsoBases::Placement site;
         MineRoute route;
         std::array<TradeRoad,3> detours;
+        std::vector<RailCrossing> crossings;
         std::string problem;
         std::optional<TileModel::Tree> blocker;
         std::optional<SDL_FPoint> obstruction;

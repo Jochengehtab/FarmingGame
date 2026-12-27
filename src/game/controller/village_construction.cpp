@@ -49,6 +49,16 @@ void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tr
             break;
         }
     }
+    if (plan.site.enemy || !plan.problem.empty()) return;
+    MineRail next;
+    if (!plan.route.points.empty()) next.survey(tileModel,plan.route);
+    for (int i=0;i<int(roads.size());++i) {
+        const bool changed=!plan.detours[i].path.points.empty();
+        const auto& road=changed ? plan.detours[i] : roads[i];
+        if (changed) for (std::size_t j=0;j<rails.size();++j)
+            rails[j].crossings(plan.crossings,i,road,j);
+        if (!plan.route.points.empty()) next.crossings(plan.crossings,i,road,rails.size());
+    }
 }
 
 std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks,
@@ -76,7 +86,9 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     for (const auto* track : tracks)
         if (auto p=track->crossing(plan.site)) return blocked(*p,"GLEIS FREIHALTEN");
     if (kind==C::Mine) {
-        plan.route=MineRoute::plan(tileModel,village,foot,depots[base],tracks);
+        std::vector<const MineRoute*> paths;
+        for (const auto& road:routes) paths.push_back(&road.path);
+        plan.route=MineRoute::plan(tileModel,village,foot,depots[base],tracks,true,{},paths);
         if (plan.route.points.empty()) return i18n::tr("KEIN WEG ZUM ERZLAGER");
     }
     // A survey is tentative. Cache only the affected paths until construction succeeds.
@@ -100,6 +112,7 @@ void TileScene::removeBrokenRails() {
 
     // Drop obsolete switches and reservations without resetting any delivery clock.
     supplies.resetRails();
+    planCrossings();
     for (const auto& line : rails) supplies.appendRail(line.trafficPath());
     supplies.syncRails();
     if (proposal) {
@@ -410,6 +423,7 @@ bool TileScene::construct(Proposal& plan) {
     bases.buildings.push_back(plan.site);
     registerBuilding(bases.buildings.back());
     upgrades.addSite(plan.site);
+    bool changed=mine;
     for (int i=0;i<static_cast<int>(roads.size());++i) {
         auto& next=plan.detours[i];
         if (next.path.points.empty()) continue;
@@ -417,6 +431,7 @@ bool TileScene::construct(Proposal& plan) {
         const auto foot=roads[i].at(trader.distance());
         supplies.connectTrader(i,next.path.length,next.closestDistance(foot));
         roads[i]=std::move(next);
+        changed=true;
     }
     if (mine) {
         line.clearGround(tileRenderer,tileModel);
@@ -424,6 +439,7 @@ bool TileScene::construct(Proposal& plan) {
         rails.push_back(std::move(line));
         supplies.syncRails();
     }
+    if (changed) planCrossings();
     return true;
 }
 
@@ -449,6 +465,10 @@ void TileScene::drawSurvey(const std::string& notice) {
         SDL_RenderFillRect(renderer,&outline);
         color(ink);
         SDL_RenderFillRect(renderer,&dot);
+    }
+    if (valid && !proposal->crossings.empty()) {
+        drawCrossings(false,true);
+        drawCrossings(true,true);
     }
     if (proposal->blocker) markTree(*proposal->blocker);
     else {

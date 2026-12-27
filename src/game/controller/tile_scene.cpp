@@ -110,6 +110,7 @@ void TileScene::populateVillage() {
             if (tale) skeleton.setTruces(tale->allies());
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
+        planCrossings();
         supplies.update(0,bases,skeleton);
         removeBrokenRails();
     }
@@ -1047,11 +1048,13 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         carts[i]=rails[i].pose(economy.cart(i));
         drawables.push_back({carts[i].depth,nullptr,nullptr,0,&carts[i]});
     }
-    // Ballast and sleepers never paint over a neighbouring rail.
+    // Keep the crossing boards above the sleepers and below both rail heads.
     if (!warmIndex) {
+        drawCrossings(false);
         for (std::size_t i=0;i<rails.size();++i)
             if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
         MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
+        drawCrossings(true);
     }
     collapses.beginFrame();
     const auto falling=[&](const SkeletonEncounter::Fighter& site,bool enemy) {
