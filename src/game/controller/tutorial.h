@@ -47,6 +47,7 @@ private:
     Stop stop=Map;
     double elapsed=0;
     bool paused=false;
+    ButtonSkin::Pointer controls;
     Action pressed=None;
     std::optional<SDL_FingerID> finger;
     static constexpr double travel=1.7, duration=8.5;

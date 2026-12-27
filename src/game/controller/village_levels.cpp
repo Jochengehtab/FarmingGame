@@ -63,7 +63,7 @@ void TileScene::drawBuildingHover(int w, int h) {
     const U::Target target{U::Village,hovered->slot};
     const int cost=upgrades.price(target);
     const bool ready=upgrades.blocked(target).empty() && supplies.economy().ore(0)>=cost;
-    hovered->actions.draw(renderer,pointer,cost,ready);
+    hovered->actions.draw(renderer,panel.buttons,cost,ready);
 }
 
 SDL_FPoint TileScene::upgradeFoot(U::Target t) {

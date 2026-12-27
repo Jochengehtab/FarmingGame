@@ -445,8 +445,7 @@ void TileScene::drawStory(int w,int h) {
     const Layout layout(w,h);
     const float s=layout.s;
     const auto button=[&](SDL_FRect box,bool active) {
-        const SDL_FRect src{0,active?24.f:0.f,160,24};
-        SDL_RenderTexture9Grid(renderer,storyFrame.get(),&src,12,12,6,6,s,&box);
+        ButtonSkin::draw(renderer,box,panel.buttons.state(box,active));
     };
     const auto label=[&](const std::string& value,SDL_FRect box,SDL_Color color) {
         const int size=std::max(2,int(std::round(2*s)));
@@ -482,16 +481,29 @@ void TileScene::drawStory(int w,int h) {
     };
     if (!reading) {
         const auto box=panel.menuOpen ? layout.toggle : layout.prompt;
-        button(box,SDL_PointInRectFloat(&pointer,&box));
-        const float side=std::min(32*s,box.h-6);
-        const SDL_FRect icon{box.x+6,box.y+(box.h-side)/2,side,side};
-        if (panel.menuOpen && book) SDL_RenderTexture(renderer,book.get(),nullptr,&icon);
-        else signal(icon,int(storyClock*10)%8);
         if (panel.menuOpen) {
-            label(following?i18n::tr("STORY AUSBLENDEN"):i18n::tr("STORY EINBLENDEN"),
-                  {box.x+side+10,box.y,box.w-side-14,box.h},ivory);
+            const float scale=VillagePanel::layout(w,h).dockScale;
+            const auto state=panel.buttons.state(box,following);
+            ButtonSkin::draw(renderer,box,state,scale);
+            const SDL_FRect icon{box.x+5*scale,box.y+7*scale,26*scale,26*scale};
+            if (book) SDL_RenderTexture(renderer,book.get(),nullptr,&icon);
+            const std::string action=following?i18n::tr("STORY AUSBLENDEN"):i18n::tr("STORY EINBLENDEN");
+            const auto split=action.find(' ');
+            const int font=std::max(2,int(2*scale));
+            SDL_FRect area{box.x+31*scale,box.y,box.w-35*scale,box.h};
+            if (split!=action.npos && Text(font).measureTextWidth(action)>area.w-8) {
+                area.h=20*scale;
+                area.y+=2*scale;
+                ButtonSkin::label(renderer,area,action.substr(0,split),state,font);
+                area.y+=15*scale;
+                ButtonSkin::label(renderer,area,action.substr(split+1),state,font);
+            } else ButtonSkin::label(renderer,area,action,state,font);
             return;
         }
+        button(box,false);
+        const float side=std::min(32*s,box.h-6);
+        const SDL_FRect icon{box.x+6,box.y+(box.h-side)/2,side,side};
+        signal(icon,int(storyClock*10)%8);
         const auto goal=objective();
         constexpr const char* names[]{"RATHAUS","MARSCHALL","BRUMMFELS","MINE","WACHTURM","KASERNE","ERZLAGER"};
         constexpr const char* objectives[]{
@@ -623,6 +635,7 @@ void TileScene::drawStory(int w,int h) {
         }
     } else {
         const auto next=layout.action(0,1);
+        button(next,true);
         label(i18n::tr("WEITER   /   ENTER"),next,gold);
     }
 }

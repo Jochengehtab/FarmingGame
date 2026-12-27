@@ -1367,8 +1367,8 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         SDL_RenderPresent(renderer);
         const auto buy=team.buy();
         Uint8 r,g,b,a;
-        require(SDL_ReadSurfacePixel(surface,int(buy.x+5),int(buy.y+buy.h-2),&r,&g,&b,&a) &&
-                r==255 && g==202 && b==99,"The third level replaces the buy action with the max-level indicator");
+        require(SDL_ReadSurfacePixel(surface,int(buy.x+buy.w/2),int(std::round(buy.y)+std::round(team.s)),&r,&g,&b,&a) &&
+                r==112 && g==129 && b==151,"The third level disables the purchase button");
         if (first) {
             press(team.item(5),true);
             press(team.buy());
@@ -1489,8 +1489,8 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         scene.render(60);
         SDL_RenderPresent(renderer);
         Uint8 r,g,b,a;
-        require(SDL_ReadSurfacePixel(surface,int(compact.info.x+3),int(compact.info.y+3),&r,&g,&b,&a)
-                && r==22 && g==28 && b==47,"Scrolling updates the hover buttons without moving the mouse");
+        require(SDL_ReadSurfacePixel(surface,int(compact.info.x+compact.info.w/2),int(std::round(compact.info.y)+1),&r,&g,&b,&a)
+                && r==255 && g==242 && b==177,"Scrolling updates the hover buttons without moving the mouse");
         move(compact.upgrade);
         wheel(9);
         move(hall);
@@ -1549,8 +1549,8 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         SDL_RenderPresent(renderer);
         const auto button=hud.upgrade();
         Uint8 r,g,b,a;
-        return SDL_ReadSurfacePixel(surface,static_cast<int>(button.x+4),static_cast<int>(button.y+button.h-2),
-                                    &r,&g,&b,&a) && r==255 && g==202 && b==99;
+        return SDL_ReadSurfacePixel(surface,int(button.x+button.w/2),int(std::round(button.y)+std::round(hud.tradeScale)),
+                                    &r,&g,&b,&a) && r==255 && g==242 && b==177;
     };
     const auto wait=[&](int seconds) {
         for (int i=0;i<20*seconds;++i) scene.update(0.05);
@@ -1749,9 +1749,14 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     frame("losses");
     const auto ready=[&](int i) {
         const auto card=team.item(i+1);
-        Uint8 r,g,b,a;
-        return SDL_ReadSurfacePixel(surface,static_cast<int>(card.x+card.w/2),static_cast<int>(card.y+card.h-2),
-                                    &r,&g,&b,&a) && r==255 && g==202 && b==99;
+        // The frame is gold on every card. Only an affordable replacement has a gold price label.
+        for (int y=int(card.y+34*team.s);y<card.y+45*team.s;++y) {
+            for (int x=int(card.x+90*team.s);x<card.x+card.w-8*team.s;++x) {
+                Uint8 r,g,b,a;
+                if (SDL_ReadSurfacePixel(surface,x,y,&r,&g,&b,&a) && r==255 && g==202 && b==99) return true;
+            }
+        }
+        return false;
     };
     int fallen=0;
     while (fallen<static_cast<int>(VillageRoster::home.size()) && !ready(fallen)) ++fallen;

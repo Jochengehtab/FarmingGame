@@ -516,12 +516,13 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
             require(screen,"Read the last shot");
             if (ms<3000) checkEmptyCaption(screen);
             else for (int top:{370,420}) {
-                int white=0;
+                int lettering=0;
                 for (int y=top;y<top+45;++y) for (int x=440;x<620;++x) {
                     Uint8 r,g,b,a;
-                    if (SDL_ReadSurfacePixel(screen,x,y,&r,&g,&b,&a) && r>240 && g>240 && b>240) ++white;
+                    if (SDL_ReadSurfacePixel(screen,x,y,&r,&g,&b,&a) && r==255 &&
+                        ((g==248 && b==213) || (g==206 && b==100))) ++lettering;
                 }
-                require(white>100,"Both options appear in sharp lettering at three seconds");
+                require(lettering>100,"Both options appear in sharp lettering at three seconds");
             }
             if (capture) {
                 const auto name=std::string(capture)+"/focus-"+std::to_string(outcome)+"-"+std::to_string(ms)+".png";
@@ -668,8 +669,9 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
 static bool villageMenuVisible(SDL_Surface* screen) {
     const auto bar=VillagePanel::layout(screen->w,screen->h).menu();
     Uint8 r,g,b,a;
-    return SDL_ReadSurfacePixel(screen,static_cast<int>(bar.x+bar.w/2),static_cast<int>(bar.y+bar.h)-1,
-                                &r,&g,&b,&a) && r==92 && g==209 && b==161;
+    const float pixel=std::max(1.f,std::round(bar.h/28));
+    return SDL_ReadSurfacePixel(screen,int(bar.x+bar.w/2),int(std::round(bar.y)+pixel),
+                                &r,&g,&b,&a) && r==255 && g==242 && b==177;
 }
 
 static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surface* screen) {

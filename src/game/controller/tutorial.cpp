@@ -233,6 +233,9 @@ bool Tutorial::act(Action action) {
 }
 
 bool Tutorial::handleEvent(const SDL_Event& event) {
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
+    controls.update(event,w,h);
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
         pressed=None;
         finger.reset();
@@ -255,8 +258,6 @@ bool Tutorial::handleEvent(const SDL_Event& event) {
     if (mouse && (event.button.which==SDL_TOUCH_MOUSEID || event.button.button!=SDL_BUTTON_LEFT || finger))
         return false;
     if (touch && finger && event.tfinger.fingerID!=*finger) return false;
-    int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto ui=layout(w,h);
     const SDL_FPoint point=mouse ? SDL_FPoint{event.button.x,event.button.y}
                                  : SDL_FPoint{event.tfinger.x*w,event.tfinger.y*h};
@@ -502,12 +503,11 @@ void Tutorial::drawCard(const Layout& ui) {
     fill(renderer,{card.x,card.y,card.w*progress,2*s},mint);
 
     Text text(ui.font,gold,1,renderer,Text::Reading);
-    const auto label=[&](SDL_FRect box,const std::string& value,SDL_Color color,int size) {
-        Text caption(size,color,1,renderer);
-        caption.fitLabel(value,box.w-6,box.h-4,size);
-        const auto p=center(box);
-        caption.drawText(p.x-caption.measureTextWidth(value)/2.f,
-                         p.y-caption.labelHeight(value)/2.f,value,false);
+    const auto button=[&](Action action,const char* value,int size) {
+        const auto rect=ui.buttons[action];
+        const auto state=controls.state(rect,action==Next,stop!=Map || action!=Back);
+        ButtonSkin::draw(renderer,rect,state);
+        ButtonSkin::label(renderer,rect,value,state,size);
     };
     const auto number=std::to_string(stop+1)+"/"+std::to_string(std::size(lessons));
     text.setColor(mint);
@@ -517,8 +517,7 @@ void Tutorial::drawCard(const Layout& ui) {
     Text heading(ui.font+1,gold,1,renderer);
     heading.fitLabel(title,ui.buttons[Close].x-titleX-6,15*s,ui.font+1);
     heading.drawText(titleX,card.y+11.5f*s-heading.labelHeight(title)/2.f,title,false);
-    fill(renderer,ui.buttons[Close],pressed==Close ? mint : SDL_Color{45,60,82,255});
-    label(ui.buttons[Close],"X",pressed==Close ? ink : paper,ui.font+1);
+    button(Close,"X",ui.font+1);
 
     float y=card.y+21*s;
     text.setColor(paper);
@@ -528,12 +527,5 @@ void Tutorial::drawCard(const Layout& ui) {
     }
     const char* labels[]{i18n::tr("ZURUECK"),stop==Ready ? i18n::tr("VON VORN") : paused ? i18n::tr("AUTO") : i18n::tr("PAUSE"),
                          stop==Ready ? i18n::tr("FERTIG") : stop==Map ? i18n::tr("ZUM GEBIET") : i18n::tr("WEITER")};
-    for (const auto action : {Back,Play,Next}) {
-        const auto rect=ui.buttons[action];
-        const bool disabled=stop==Map && action==Back;
-        const auto bg=pressed==action ? mint : action==Next ? gold : SDL_Color{45,60,82,255};
-        fill(renderer,rect,bg);
-        const auto color=disabled ? SDL_Color{112,131,153,255} : action==Next || pressed==action ? ink : paper;
-        label(rect,labels[action],color,ui.font);
-    }
+    for (const auto action : {Back,Play,Next}) button(action,labels[action],ui.font);
 }

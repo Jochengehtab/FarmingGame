@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include "engine/ui/text.h"
+#include "engine/ui/button_skin.h"
 #include "game/model/village_supplies.h"
 #include "game/model/village_upgrades.h"
 #include "game/view/strategy_atlas.h"
@@ -14,6 +15,7 @@ public:
     using C=StrategyCampaign;
     static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut};
     bool menuOpen=false, boarding=false, building=false, touchPreview=false, trading=false;
+    ButtonSkin::Pointer buttons;
     int following=-1;
     std::optional<C::Kind> placement;
     std::optional<VillageUpgrades::Target> upgrading;
@@ -42,23 +44,18 @@ public:
         SDL_FRect info, upgrade;
 
         bool contains(SDL_FPoint p, float extraHeight=0) const {
-            const SDL_FRect buttons{info.x,info.y,upgrade.x+upgrade.w-info.x,info.h+extraHeight};
-            return SDL_PointInRectFloat(&p,&buttons);
+            const SDL_FRect area{info.x,info.y,upgrade.x+upgrade.w-info.x,info.h+extraHeight};
+            return SDL_PointInRectFloat(&p,&area);
         }
 
-        void draw(SDL_Renderer* renderer, SDL_FPoint pointer, int cost, bool ready) const {
-            const auto label=[&](SDL_FRect r,const std::string& value,SDL_Color color) {
-                fill(renderer,r,SDL_PointInRectFloat(&pointer,&r)?SDL_Color{31,77,73,255}:SDL_Color{22,28,47,255});
-                const float line=std::max(1.f,std::round(r.h/21));
-                fill(renderer,{r.x,r.y+r.h-line,r.w,line},color);
-                int size=std::max(1,static_cast<int>(std::round(r.h/14)));
-                Text text(size,color,1,renderer);
-                text.fitLabel(value,r.w-4,r.h-3,size);
-                text.drawText(r.x+(r.w-text.measureTextWidth(value))/2,r.y+(r.h-text.labelHeight(value))/2,value,false);
+        void draw(SDL_Renderer* renderer, const ButtonSkin::Pointer& buttons, int cost, bool ready) const {
+            const auto button=[&](SDL_FRect r,const std::string& value,ButtonSkin::State state) {
+                ButtonSkin::draw(renderer,r,state);
+                ButtonSkin::label(renderer,r,value,state,std::max(1,int(std::round(r.h/14))));
             };
-            label(info,i18n::tr("INFO"),{250,238,208,255});
-            label(upgrade,cost?i18n::tr("AUSBAU ")+std::to_string(cost):i18n::tr("MAX"),
-                  ready?SDL_Color{255,202,99,255}:SDL_Color{170,184,199,255});
+            button(info,i18n::tr("INFO"),buttons.state(info));
+            button(upgrade,cost?i18n::tr("AUSBAU ")+std::to_string(cost):i18n::tr("MAX"),
+                   buttons.state(upgrade,ready,ready));
         }
     };
 
@@ -137,7 +134,7 @@ public:
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, SDL_Texture* icons,
                 std::size_t selected, int width, int height, const std::string& notice = {},
-                const FigureAnimations::LevelSheets* traders = nullptr, SDL_FPoint pointer={-1,-1}, bool singleMap=false, SDL_Texture* airship=nullptr) const {
+                const FigureAnimations::LevelSheets* traders = nullptr, bool singleMap=false, SDL_Texture* airship=nullptr) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -166,36 +163,39 @@ public:
             const SDL_FRect dest{box.x+x*s,box.y+box.h/2-13*s,24*s,24*s};
             if (icons) SDL_RenderTexture(renderer,icons,&src,&dest);
         };
-        constexpr SDL_Color flags[]{{89,215,167,255},{213,129,237,255},{247,140,75,255}};
+        constexpr SDL_Color green{89,215,167,255},orange{247,140,75,255};
         const auto menu=ui.menu();
-        box(menu,menuOpen || SDL_PointInRectFloat(&pointer,&menu)?moss:navy,{92,209,161,255});
-        label({menu.x,menu.y,menu.w-21*s,menu.h},i18n::tr("DORFMENUE"),paper);
-        icon(menu,menuOpen?9:8,71);
+        const auto menuState=buttons.state(menu,menuOpen);
+        ButtonSkin::draw(renderer,menu,menuState,s);
+        ButtonSkin::label(renderer,{menu.x+3*s,menu.y,menu.w-26*s,menu.h},i18n::tr("DORFMENUE"),menuState,font);
+        icon(menu,menuOpen?9:8,69);
         if (menuOpen) {
-            const auto entry=[&](SDL_FRect rect,int sprite,const char* name,SDL_Color border) {
-                box(rect,SDL_PointInRectFloat(&pointer,&rect)?moss:navy,border);
+            const auto entry=[&](SDL_FRect rect,int sprite,const char* name,bool highlight=false) {
+                const auto state=buttons.state(rect,highlight);
+                ButtonSkin::draw(renderer,rect,state,s);
                 icon(rect,sprite,6);
-                label({rect.x+30*s,rect.y,rect.w-32*s,rect.h},name,paper);
+                ButtonSkin::label(renderer,{rect.x+30*s,rect.y,rect.w-34*s,rect.h},name,state,font);
             };
-            entry(ui.workshop(),0,i18n::tr("KASERNE"),{92,209,161,255});
-            entry(ui.build(),1,i18n::tr("BAUEN"),amber);
-            entry(ui.levels(),2,i18n::tr("DORF"),{119,198,231,255});
-            entry(ui.trade(),3,i18n::tr("HANDEL"),economy.trade().canUpgrade(economy.ore(0))?amber:muted);
-            entry(ui.overview(),10,i18n::tr("UEBERSICHT"),amber);
-            entry(ui.world(),11,i18n::tr("KARTE"),{92,209,161,255});
+            entry(ui.workshop(),0,i18n::tr("KASERNE"));
+            entry(ui.build(),1,i18n::tr("BAUEN"));
+            entry(ui.levels(),2,i18n::tr("DORF"));
+            entry(ui.trade(),3,i18n::tr("HANDEL"),economy.trade().canUpgrade(economy.ore(0)));
+            entry(ui.overview(),10,i18n::tr("UEBERSICHT"));
+            entry(ui.world(),11,i18n::tr("KARTE"));
             const auto flight=ui.airship();
-            box(flight,SDL_PointInRectFloat(&pointer,&flight)?moss:navy,flags[0]);
+            const auto state=buttons.state(flight);
+            ButtonSkin::draw(renderer,flight,state,s);
             if (airship) FigureAnimations::drawCell(renderer,airship,0,3,72,48,{36,24},
-                {flight.x+20*s,flight.y+20*s},s*.5f,SDL_FLIP_NONE);
-            label({flight.x+38*s,flight.y,flight.w-40*s,flight.h},i18n::tr("LUFTSCHIFF"),paper);
+                {flight.x+21*s,flight.y+20*s},s*.45f,SDL_FLIP_NONE);
+            ButtonSkin::label(renderer,{flight.x+38*s,flight.y,flight.w-42*s,flight.h},i18n::tr("LUFTSCHIFF"),state,font);
         }
         constexpr const char* tips[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
         for (int i=0;i<3;++i) {
             const auto rect=ui.village(i);
-            const bool hover=SDL_PointInRectFloat(&pointer,&rect);
-            box(rect,hover?moss:navy,flags[i]);
+            const auto state=buttons.state(rect);
+            ButtonSkin::draw(renderer,rect,state,s);
             icon(rect,i+4,3);
-            if (hover && !active()) {
+            if (state==ButtonSkin::Hover && !active()) {
                 const SDL_FRect tip{std::clamp(rect.x-26*s,2.f,width-100*s),rect.y+rect.h+2,98*s,21*s};
                 fill(renderer,tip,navy);
                 label(tip,i18n::tr(tips[i]),paper);
@@ -214,7 +214,7 @@ public:
                 label({card.x+x*tradeSize,card.y+y*tradeSize,w*tradeSize,18*tradeSize},value,color);
             };
             const auto top=ui.ledger(0,42);
-            box(top,navy,flags[0]);
+            box(top,navy,green);
             line(top,0,1,132,i18n::tr(VillageTrade::names[trade.level()-1]),amber);
             line(top,132,1,167,i18n::tr("RESERVE ")+std::to_string(VillageTrade::reserve)+i18n::tr(" ERZ"),muted);
             for (int i=0;i<3;++i) {
@@ -224,7 +224,8 @@ public:
                 line(top,i*94.f,20,i==2?111.f:94.f,std::to_string(trade.goods(i))+" "+i18n::tr(c.goodsName(trade.goods(i))),unlocked?paper:muted);
                 const auto card=ui.route(i);
                 const bool focus=following==i;
-                box(card,focus?moss:navy,{59,77,91,255});
+                const SDL_FRect route{card.x,card.y,229*tradeSize,card.h};
+                ButtonSkin::draw(renderer,route,buttons.state(route,focus,merchant.length>0),tradeSize);
                 if (auto* portrait=traders?traders->get(renderer,merchant.level):nullptr)
                     FigureAnimations::drawCell(renderer,portrait,12*i+8,12,50,50,{25,47},
                         {card.x+18*tradeSize,card.y+36*tradeSize},tradeSize*32/50,SDL_FLIP_NONE,unlocked?paper:muted);
@@ -232,7 +233,7 @@ public:
                 const auto title=i18n::format("{0} {1} {2}>{3} {4}",{i18n::tr(c.destination),std::to_string(c.cost),
                     i ? i18n::tr(contracts[i-1].goodsName(c.cost)) : i18n::tr("ERZ"),
                     std::to_string(amount),i18n::tr(c.goodsName(amount))});
-                line(card,32,2,197,title,unlocked?paper:muted);
+                line(card,32,3,193,title,unlocked?paper:muted);
                 std::string status;
                 if (!merchant.length) status=i18n::tr("KEIN LANDWEG");
                 else if (!unlocked) status=std::string(i18n::tr("AB "))+i18n::tr(VillageTrade::names[i]);
@@ -240,16 +241,18 @@ public:
                 else if (merchant.away()) {
                     status=merchant.atMarket()?i18n::tr("TAUSCH"):merchant.returning()?i18n::tr("HEIMWEG"):i18n::tr("HINWEG");
                     status+="  "+std::to_string(static_cast<int>(std::ceil(merchant.arrival()-merchant.time)))+i18n::tr(" S");
-                    fill(renderer,{card.x,card.y+39*tradeSize,static_cast<float>(merchant.time/merchant.arrival())*229*tradeSize,3*tradeSize},amber);
+                    fill(renderer,{card.x+5*tradeSize,card.y+36*tradeSize,static_cast<float>(merchant.time/merchant.arrival())*219*tradeSize,2*tradeSize},amber);
                 } else if (!merchant.enabled) status=i18n::tr("PAUSIERT");
                 else if (trade.full(i)) status=i18n::tr("LAGER VOLL");
                 else if (!i) status=i18n::tr("START AB ")+std::to_string(VillageTrade::reserve+c.cost)+i18n::tr(" ERZ");
                 else status=std::string(i18n::tr("WARTET AUF "))+i18n::tr(contracts[i-1].goods);
-                line(card,32,20,197,status,unlocked?amber:muted);
-                if (unlocked) {
-                    box(ui.toggle(i),merchant.enabled?moss:navy,flags[0]);
-                    label(ui.toggle(i),merchant.enabled?i18n::tr("PAUSE"):i18n::tr("START"),paper);
-                } else label(ui.toggle(i),i18n::tr("STUFE ")+std::to_string(i+1),muted);
+                line(card,32,19,193,status,unlocked?amber:muted);
+                const auto toggle=ui.toggle(i);
+                const auto state=buttons.state(toggle,merchant.enabled,unlocked);
+                ButtonSkin::draw(renderer,toggle,state,tradeSize);
+                const std::string action=unlocked ? (merchant.enabled?i18n::tr("PAUSE"):i18n::tr("START")) :
+                    i18n::tr("STUFE ")+std::to_string(i+1);
+                ButtonSkin::label(renderer,toggle,action,state,font);
             }
             const auto next=ui.upgrade();
             if (trade.complete()) {
@@ -259,7 +262,7 @@ public:
             } else {
                 const auto& c=contracts[trade.level()-1];
                 const bool ready=trade.canUpgrade(economy.ore(0));
-                box(next,ready?moss:navy,ready?amber:muted);
+                ButtonSkin::draw(renderer,next,buttons.state(next,ready,ready),tradeSize);
                 line(next,0,2,299,std::string(i18n::tr("AUSBAU "))+(trade.level()==3?i18n::tr("STADT"):i18n::tr(VillageTrade::names[trade.level()]))+"  "+
                      std::to_string(c.required)+" "+i18n::tr(c.goodsName(c.required))+" + "+std::to_string(c.ore)+i18n::tr(" ERZ"),ready?amber:paper);
                 line(next,0,21,299,i18n::tr(c.benefit),ready?paper:muted);
@@ -272,29 +275,32 @@ public:
                 const auto card=ui.option(static_cast<int>(i));
                 const int price=economy.constructionPrice(kind);
                 const bool ready=economy.ore(0)>=price;
-                box(card,ready?moss:navy,ready?amber:muted);
+                ButtonSkin::draw(renderer,card,buttons.state(card),ui.scale);
                 C::Entity sprite;
                 sprite.kind=kind;
-                const auto bounds=atlas.spriteBounds(kind,false,{0,0},1);
-                const float size=(card.h-10)/std::max(bounds.w,bounds.h);
-                atlas.draw(renderer,sprite,{card.x+card.h/2,card.y+card.h-6},size);
-                const float w=card.w-card.h;
-                label({card.x+card.h,card.y,w,card.h/2},constructionName(kind),paper);
-                label({card.x+card.h,card.y+card.h/2,w,card.h/2},std::to_string(price)+i18n::tr(" ERZ"),
+                // The first wall occupies only the lower part of the twenty-level sheet.
+                const auto bounds=kind==C::Wall ? SDL_FRect{-16,-16,32,24} : atlas.spriteBounds(kind,false,{0,0},1);
+                const float size=(card.h-14*ui.scale)/std::max(bounds.w,bounds.h);
+                const float mid=card.y+card.h/2;
+                atlas.draw(renderer,sprite,{card.x+card.h/2,mid-(bounds.y+bounds.h/2)*size},size);
+                const float w=card.w-card.h-6*ui.scale;
+                label({card.x+card.h,card.y+3*ui.scale,w,card.h/2},constructionName(kind),paper);
+                label({card.x+card.h,mid-3*ui.scale,w,card.h/2},std::to_string(price)+i18n::tr(" ERZ"),
                       ready?amber:SDL_Color{255,163,126,255});
             }
         }
         if (boarding) {
-            box(ui.message(),navy,flags[0]);
+            box(ui.message(),navy,green);
             label(ui.message(),i18n::tr("LAND ODER FLAGGE WAEHLEN"),paper);
             if (singleMap) {
                 const auto map=ui.flightMap();
-                box(map,SDL_PointInRectFloat(&pointer,&map)?moss:navy,amber);
-                label(map,i18n::tr("FLUGZIEL AUF DER KARTE"),amber);
+                const auto state=buttons.state(map);
+                ButtonSkin::draw(renderer,map,state,ui.tradeScale);
+                ButtonSkin::label(renderer,map,i18n::tr("FLUGZIEL AUF DER KARTE"),state,font);
             }
         }
         if (placement) {
-            box(ui.message(),navy,notice.empty()?flags[0]:flags[2]);
+            box(ui.message(),navy,notice.empty()?green:orange);
             const auto price=std::to_string(economy.constructionPrice(*placement));
             const auto action=touchPreview?i18n::tr(" ERZ   NOCHMAL TIPPEN"):i18n::tr(" ERZ   PLATZ WAEHLEN");
             label(ui.message(),notice.empty()?std::string(constructionName(*placement))+" "+price+action:notice,

@@ -4,6 +4,7 @@
 #include <string>
 #include <utility>
 #include "text.h"
+#include "button_skin.h"
 #include "game/core/consts.h"
 
 class Button {
@@ -65,15 +66,11 @@ public:
         return {};
     }
 
-    void render() const {
-        float mx, my;
-        const SDL_MouseButtonFlags mouseButtons = SDL_GetMouseState(&mx, &my);
-        const bool isPressed = pressed != Pointer::None;
-        const bool isDraggingMap = (mouseButtons & SDL_BUTTON_LMASK) && !isPressed;
-        const bool hover = !isDraggingMap && isHovered(mx, my);
-        const SDL_Color bgCol = isPressed ? SDL_Color{30, 150, 30, 255}
-            : hover ? SDL_Color{50, 200, 50, 255} : SDL_Color{0, 0, 0, 200};
-        textEngine.drawText(x + padding, y + padding, label, true, bgCol, static_cast<int>(padding));
+    void render(SDL_Renderer* renderer, const ButtonSkin::Pointer& pointer) const {
+        const SDL_FRect bounds{x,y,width,height};
+        const auto state=pressed==Pointer::Touch ? ButtonSkin::Pressed : pointer.state(bounds);
+        ButtonSkin::draw(renderer,bounds,state);
+        ButtonSkin::label(renderer,bounds,label,state,textEngine.getScale());
     }
 
 private:

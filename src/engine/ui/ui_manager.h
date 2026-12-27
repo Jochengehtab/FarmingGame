@@ -20,7 +20,8 @@ public:
         buttons.push_back(std::move(btn));
     }
 
-    [[nodiscard]] bool handleEvent(const SDL_Event& event, const int windowW, const int windowH) const {
+    [[nodiscard]] bool handleEvent(const SDL_Event& event, const int windowW, const int windowH) {
+        pointer.update(event,windowW,windowH);
         float verticalOffset = 0.0f;
         for (size_t i = 0; i < buttons.size(); ++i) {
             const auto result = buttons[i]->update(event, static_cast<float>(windowW),
@@ -49,7 +50,7 @@ public:
 
         // Draw all buttons
         for (const auto& btn : buttons) {
-            btn->render();
+            btn->render(renderer,pointer);
         }
 
         const int oldScale = textEngine.getScale();
@@ -61,6 +62,7 @@ public:
 private:
     SDL_Renderer* renderer;
     Text textEngine;
+    ButtonSkin::Pointer pointer;
     std::vector<std::unique_ptr<Button>> buttons;
     std::vector<std::function<void()>> callbacks;
 };
