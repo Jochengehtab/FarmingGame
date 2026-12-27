@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include "engine/view/roster_timing.h"
+#include "engine/view/shield_idle.h"
 #include "engine/view/figure_timing.h"
 #include "engine/view/sprite_sequence.h"
 #include "game/core/consts.h"
@@ -147,6 +148,11 @@ public:
                   float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}, int level=1,
                   SpriteSequence::Cell* body=nullptr) const {
         if (pose.index<0 || !available(role,facing)) return false;
+        if (role==3 && pose.index==0) {
+            static constexpr auto front=RosterSprites::shieldIdleSheet(roles[3]);
+            static_assert(front.clips[0].ends.back()==roles[3].clips[0].ends.back());
+            return textures[role].draw(renderer,front,pose,foot,scale,facing.flip,tint,level,body);
+        }
         return textures[role].draw(renderer,roles[role],pose,foot,scale,facing.flip,tint,level,body);
     }
 

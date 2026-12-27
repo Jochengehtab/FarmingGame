@@ -1,0 +1,706 @@
+{
+  "version": 1,
+  "id": "funkenwacht",
+  "width": 49,
+  "height": 57,
+  "palette": {
+    "A": "18162c",
+    "K": "30204b",
+    "E": "52267c",
+    "D": "873fc0",
+    "C": "ce69e6",
+    "B": "ffc5f4",
+    "F": "fff7bf",
+    "G": "ffc751",
+    "T": "e89041",
+    "I": "a84934",
+    "U": "59304a",
+    "P": "defff4",
+    "R": "48e5ca",
+    "S": "197c93",
+    "N": "fff9df",
+    "H": "342652",
+    "J": "8e4a43",
+    "L": "472455",
+    "M": "b45cd6"
+  },
+  "layers": [
+    {
+      "name": "boots",
+      "ops": [
+        "grid 15 49 ..AAAAA...AAAAA../.AUUUKA...AKUUKA./.AJJJUA...AUJJUA./.AGGGIA...ATGIIA./.AJUUUA...AUKUUA./AAJJUUA...AUUJAAA/ATIJUUA...AUUJIJA/AAAAAAA...AAAAAAA"
+      ]
+    },
+    {
+      "name": "cape",
+      "ops": [
+        "grid 14 37 ....AAAAAAAAAAAA..../...ADDEEEEEEEEDEA.../..ACDEKKKKKKKKEEDA../.ACDEKKKKKKKKKKEEDA./.ADEKKKKKKKKKKKKEEA./.ADEKKKKKKKKKKKKEEA./.ADEKKKKKKKKKKKKEEA./ADEKKKKKKKKKKKKKKEEA/ADEKKKKKKKKKKKKKKEEA/ADEKKKKKKKKKKKKKKEEA/AGIKKKKKKKKKKKKKKTIA/ATGIKKKKKKKKKKKKTGIA/ADETIIIIIIIIIIIITEKA/.ADEDDDEEEEEEEEEKEA./..AAAAAAAAAAAAAAAA.."
+      ]
+    },
+    {
+      "name": "robe",
+      "ops": [
+        "grid 16 38 ..AAAAAAAAAAAA../.ACDEEEEEEEEEDA./ACCDDEEEEEEEEDDA/ABCDDDDDDDDDEEDA/AGTCCDDDDDDEETIA/.ATGCCDEDEETGIA./.ADDTGDKKDTIEEA./.ACDDDEGGEEEEEA./.AGTIIUGGUUIITA./.AUUUUAGGAUUUUA./.ACDDEAIIAEEDEA./ACDDETAEEATEDEEA/AGTTGIEEEEIITGIA/.AAAAKKKKKKAAAA./....AAAAAAAA...."
+      ]
+    },
+    {
+      "name": "left",
+      "ops": [
+        "grid 11 41 .....AAAA/...AACDDA/..ABCDDEA/..ACDDEEA/.AGTDEKA./.AFTGIA../.AJUUA.../.AIUA..../..AA....."
+      ]
+    },
+    {
+      "name": "right",
+      "ops": [
+        "grid 28 40 AAAA..../ADDEA.../ACDDEA../.AEDDEA./..AETGA./...AGFTA/...AJJUA/....AAA."
+      ]
+    },
+    {
+      "name": "wand",
+      "ops": [
+        "grid 32 32 ....AA.../...APRA../..APNPRA./.AGPRRSA./.AGRRSA../..ATGIA../...AGA.../...AIA.../...AJA.../...AGA.../...ATA.../...AIA.../...AJA.../...AIA.../...AJA.../...AIA.../...AJA.../...AIA.../...AJA.../...ATA.../...AGA.../...AIA.../....A...."
+      ]
+    },
+    {
+      "name": "grip",
+      "ops": [
+        "grid 33 44 AAAA./AJTUA/AIIUA/.AAA."
+      ]
+    },
+    {
+      "name": "hood",
+      "ops": [
+        "grid 15 30 ....AAAAAAAAAA..../..AACDEEEEEEEDAA../.ACDKKKKKKKKKKEDA./.ADAAAAAAAAAAAAEA./.ADAAAAAAAAAAAAEA./.AEAKAAAAAAAAKAEA./.AEARPPNAANPPRAEA./.AEASRRAAAARRSAEA./.ADEKAAAAAAAAKEDA./.ACDDKAAAAAAKDEEA./..AGCDKKKKKKEDGA../...ATGDEEEEDGIA.../....AATGRRGIAA..../......AIPRIA....../.......AIIA......./........AA........"
+      ]
+    },
+    {
+      "name": "hat",
+      "ops": [
+        "grid 10 19 ................AAAAAAA..../..............AABCCDDDA..../.............ABCDEEAAA...../............ACDDEKA......../..........AACCDDEEA......../.........ACCDDDDEEAA......./........ACCDDEEKDEEDA....../.......ABCDDDATGAKDEEA...../.......AGTTTAGFNGATGIA...../......AIGGGGATRGIATIIA...../....AACCCDDDDAIADEEEEAAA.../..AABCCCDDDDDDDEEEEEEKKDA../.ABCDDDEEKKKKKKKKKEEEDDCCA./AGGTTGGGGGGGGGGGGTGGGTITTGA/.AAAAAAAAAAAAAAAAAAAAAAAAA."
+      ]
+    },
+    {
+      "name": "spark",
+      "ops": [
+        "grid 7 20 ....R..../....P..../.R..P..R./...PNP.../RPPNNNPPR/...PNP.../.R..P..R./....P..../....R...."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "ruhe": {
+      "durations": [
+        170,
+        130,
+        130,
+        170,
+        160,
+        100,
+        100,
+        110,
+        110,
+        90,
+        90,
+        150,
+        210,
+        220
+      ],
+      "tracks": {
+        "hood": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "hat": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "robe": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "cape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wand": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            -1
+          ]
+        ],
+        "grip": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            -1
+          ]
+        ],
+        "right": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        "left": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -4
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "spark": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            -1,
+            5
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            7,
+            -9
+          ],
+          [
+            14,
+            -12
+          ],
+          [
+            20,
+            -10
+          ],
+          [
+            24,
+            -5
+          ],
+          [
+            27,
+            2
+          ],
+          false,
+          false
+        ]
+      },
+      "cels": {
+        "2": [
+          "dot R 11 39 15 37"
+        ],
+        "3": [
+          "line P 11 34 11 38",
+          "line P 9 36 13 36"
+        ],
+        "4": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "line P 9 30 9 36",
+          "line P 6 33 12 33",
+          "dot N 10 33",
+          "dot R 8 31 12 35"
+        ],
+        "5": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "dot R 8 35 12 37"
+        ],
+        "6": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "dot P 8 28 7 30",
+          "dot R 9 26"
+        ],
+        "7": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "dot R 9 23 14 19",
+          "dot P 12 23"
+        ],
+        "8": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "dot P 16 15 12 19",
+          "dot R 21 7 18 11"
+        ],
+        "9": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "dot R 23 10 27 7",
+          "dot P 28 12"
+        ],
+        "10": [
+          "grid 8 37 ..AA......./.AJJAA...../AJJGGTAAAAA/.AATGCDDDDA/...AACCDEEA/.....AAEEKA/.......AAA.",
+          "dot P 31 13 29 10",
+          "dot R 39 17"
+        ],
+        "11": [
+          "dot P 36 18",
+          "dot R 39 22"
+        ],
+        "12": [
+          "line P 38 29 38 33",
+          "line P 36 31 40 31",
+          "dot R 41 28 34 29"
+        ]
+      },
+      "layerCels": {
+        "hood": {
+          "11": [
+            "box A 19 36 10 2",
+            "line S 19 37 22 37",
+            "line S 25 37 28 37"
+          ]
+        },
+        "grip": {
+          "0": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "1": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "2": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "3": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "4": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "5": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "6": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "7": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "8": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "9": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "10": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "11": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "12": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ],
+          "13": [
+            "grid 32 43 ..AAAAA/.AUJJUA/ADUTGJA/.AUJIUA/..AAAAA"
+          ]
+        },
+        "left": {}
+      }
+    }
+  }
+}
