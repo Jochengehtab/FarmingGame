@@ -19,13 +19,102 @@ namespace Morgenhain {
             app.View.Dispatcher.Invoke(DispatcherPriority.Background,new Action(()=>{}));
             app.View.UpdateLayout();
         }
+        static void AwaitChange(Studio app,Func<bool> ready,string label) {
+            var end=DateTime.UtcNow.AddSeconds(12);
+            while(!ready()&&DateTime.UtcNow<end) {
+                Act(app);
+                System.Threading.Thread.Sleep(20);
+            }
+            Check(ready(),label+" · "+app.UI<TextBlock>("Sync").ToolTip);
+        }
+        static void CheckSync(Catalog game,string tmp) {
+            string root=Path.Combine(tmp,"watch");
+            string assets=Directory.CreateDirectory(Path.Combine(root,"assets")).FullName;
+            string atlas=Path.Combine(assets,"falter_sprites.png");
+            string json=Path.Combine(assets,"falter_clips.json");
+            var app=new Studio(new Catalog(root),new Chat(),new Notebook(Path.Combine(tmp,"offline")));
+            var window=app.View;
+            window.ShowInTaskbar=false;window.WindowStartupLocation=WindowStartupLocation.Manual;window.Left=-9000;window.ShowActivated=false;
+            window.Show();Act(app);
+            try {
+                var list=app.UI<ListBox>("Library");
+                var clips=app.UI<ComboBox>("Clip");
+                var draft=app.UI<TextBox>("Draft");
+                Check(list.Items.Count==0&&!app.UI<Button>("Send").IsEnabled,"empty launch");
+                // Use existing game textures unchanged. All saves happen outside the game.
+                File.Copy(game.PathFor("village_axes"),atlas);
+                File.WriteAllText(json,@"{""name"":""Falter"",""columns"":8,""clips"":[{""name"":""A"",""start"":0,""durations"":[100,100]},{""name"":""B"",""start"":2,""durations"":[100,100]}]}");
+                AwaitChange(app,()=>list.Items.Count==1&&clips.Items.Count==2,"auto-discover figure");
+                app.UI<ComboBox>("Next").SelectedIndex=2;
+                Click(app,"Cut");Click(app,"Forward");Click(app,"Forward");
+                Check(app.Capture("").Context.Contains("144,0 (48×96)"),"inferred dimensions");
+                File.WriteAllText(json,"{");
+                AwaitChange(app,()=>app.UI<TextBlock>("Sync").ToolTip!=null,"incomplete save");
+                Check(app.Capture("").Position==3,"last valid preview");
+                File.Copy(game.PathFor("village_builders"),atlas,true);
+                File.WriteAllText(json+".tmp",@"{""name"":""Falter"",""columns"":8,""clips"":[{""name"":""A"",""start"":0,""durations"":[200,100,100]},{""name"":""B"",""start"":3,""durations"":[80,90]},{""name"":""Neu"",""start"":5,""durations"":[70]}]}");
+                File.Replace(json+".tmp",json,null);
+                AwaitChange(app,()=>clips.Items.Count==3,"new clip");
+                Check(app.Capture("").Position==4&&app.Capture("").Context.Contains("192,0 (48×288)"),"follow-up clip and new size");
+                File.Copy(game.PathFor("village_axes"),atlas,true);
+                AwaitChange(app,()=>app.Capture("").Context.Contains("192,0 (48×96)"),"PNG-only reload");
+                draft.Text="Entwurf am Falter";
+                string export=Directory.CreateDirectory(Path.Combine(root,"art/pixelart/exports/sonne/flug-X")).FullName;
+                File.Copy(game.PathFor("village_axes"),Path.Combine(export,"sheet.png"));
+                File.WriteAllText(Path.Combine(export,"sheet.json"),@"{""project"":""sonne"",""animation"":""flug"",""sheet"":""sheet.png"",""columns"":8,""frames"":[{""x"":48,""y"":0,""w"":48,""h"":48,""ms"":137}]}");
+                AwaitChange(app,()=>list.Items.Count==2,"new MCP export");
+                File.Delete(atlas);
+                AwaitChange(app,()=>list.Items.Count==1&&app.Capture("").Figure=="sonne","deleted figure fallback");
+                Check(draft.Text=="Entwurf am Falter"&&!app.UI<Button>("Send").IsEnabled,"deleted target stays pinned");
+                Check(app.Capture("").Context.Contains("art/pixelart/exports/sonne/flug-X/sheet.png")&&app.Capture("").Clip=="Flug","MCP path");
+                draft.Clear();
+                File.Delete(Path.Combine(export,"sheet.json"));
+                AwaitChange(app,()=>list.Items.Count==0,"last figure deleted");
+                Click(app,"Forward");Click(app,"Refresh");
+                Check(!app.UI<Button>("Play").IsEnabled,"safe empty catalog");
+                File.Copy(game.PathFor("village_axes"),atlas);
+                AwaitChange(app,()=>list.Items.Count==1&&app.Capture("").Figure=="falter","return from empty");
+                Console.WriteLine("OK automatic file discovery, metadata, atlas resizing, partial writes, deletion and recovery");
+            } finally {app.UI<TextBox>("Draft").Clear();window.Close();}
+        }
+        static void CheckCompany(Catalog game,string tmp) {
+            string root=Directory.CreateDirectory(Path.Combine(tmp,"company")).FullName;
+            string assets=Directory.CreateDirectory(Path.Combine(root,"assets")).FullName;
+            string art=Directory.CreateDirectory(Path.Combine(root,"art/pixelart/companies")).FullName;
+            string roster=Path.Combine(Directory.CreateDirectory(Path.Combine(root,"src/game/model")).FullName,"village_roster.h");
+            string header="enum class TroopLook {Standard,Brummfels,Alba,Falke,}; static constexpr int companySize=2; ";
+            File.WriteAllText(roster,header+"static constexpr Company marshal{{ L::Standard, L::Alba, L::Falke, }};");
+            string draw=Path.Combine(Directory.CreateDirectory(Path.Combine(root,"src/game/view")).FullName,"strategy_atlas.cpp");
+            File.WriteAllText(draw,"drawCell(renderer,sheet,slot*8+clip*4+frame,8,48,48,{24,42},foot);");
+            string spec=@"{""width"":48,""height"":48,""animations"":{""base"":{""durations"":[100]},""idle"":{""durations"":[80,90]},""tauchen"":{""durations"":[90,80,70,60,50,40]}}}";
+            foreach(int l in new[]{1,3}) {
+                File.Copy(game.PathFor("village_axes"),Path.Combine(assets,"company_void_"+l+".png"));
+                foreach(string id in new[]{"d01","d02"})
+                    File.WriteAllText(Path.Combine(art,"morgenhain-"+id+(l==1?"":"-3")+".json"),spec);
+            }
+            var group=new Catalog(root).All;
+            Check(group.Count==2&&group[0].Ranks.SequenceEqual(new[]{1,3}),"variable roster and nonconsecutive ranks");
+            var frames=group[1].Get(2,0)["Tauchen"];
+            Check(frames.Length==6&&frames[5].Ms==40&&frames[0].Rect.Y==48,"custom movement and duration");
+            File.WriteAllText(roster,header+"static constexpr Company marshal{{ L::Standard, L::Falke, }};");
+            File.Copy(game.PathFor("village_builders"),Path.Combine(assets,"company_void_1.png"),true);
+            var after=new Catalog(root).All.Single();
+            Check(after.Id=="Falke"&&after.Get(1,0)["Tauchen"][0].Rect.Y==144,"resized atlas with remaining slot intact");
+            File.Delete(Path.Combine(art,"morgenhain-d02.json"));
+            Check(new Catalog(root).All.Single().Ranks.SequenceEqual(new[]{3}),"deleted rank");
+            string characters=Directory.CreateDirectory(Path.Combine(assets,"characters")).FullName;
+            File.Copy(game.PathFor("village_axes"),Path.Combine(characters,"fuchs.png"));
+            File.WriteAllText(Path.Combine(root,"art/pixelart/fuchs.json"),spec);
+            var guest=new Catalog(root).All.Single(f=>f.Id=="fuchs");
+            Check(guest.Get(1,0)["Tauchen"][0].Rect.X==96,"discover matching project and packed PNG");
+        }
         static void CheckImages(Catalog c) {
             int clips=0,frames=0;
             var pictures=new Pictures(c);
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
                 var takes=figure.Get(l,d);
-                Check(takes.Keys.SequenceEqual(figure.Clips),figure.Id);
+                Check(takes.Count>0&&takes.Keys.SequenceEqual(figure.Get(l,0).Keys),figure.Id+" · Stufe "+l);
                 foreach(var pair in takes){
                     clips++;
                     Check(pair.Value.Length>0,figure.Name);
@@ -65,7 +154,7 @@ namespace Morgenhain {
             Console.InputEncoding=new UTF8Encoding(false);
             Console.OutputEncoding=new UTF8Encoding(false);
             var json=new JavaScriptSerializer();
-            string line,parent=null,child=Guid.NewGuid().ToString(),turn=Guid.NewGuid().ToString();
+            string line,parent=null,child=Guid.NewGuid().ToString(),turn=Guid.NewGuid().ToString(),workspace=null;
             string test=File.Exists("case.txt")?File.ReadAllText("case.txt"):"ok";
             Action<object> emit=msg=>Console.WriteLine(json.Serialize(msg));
             while((line=Console.ReadLine())!=null) {
@@ -78,22 +167,35 @@ namespace Morgenhain {
                     result=new {thread=new {id=File.ReadAllText("parent.txt"),cwd=Directory.GetCurrentDirectory()}};
                 } else if(method=="thread/fork") {
                     parent=File.ReadAllText("parent.txt");
+                    workspace=(string)p["cwd"];
+                    Check(workspace!=Directory.GetCurrentDirectory()&&Directory.Exists(workspace),"private copy");
                     Check((string)p["threadId"]==parent && (bool)p["excludeTurns"] && (string)p["sandbox"]=="workspace-write","parent");
                     Check((string)p["model"]=="gpt-6.3-astra" && (string)((Json)p["config"])["model_reasoning_effort"]=="medium","fork model");
                     if(test=="parent")child=parent;
-                    result=new {thread=new {id=child,forkedFromId=parent},model=p["model"],reasoningEffort=test=="effort"?"high":"medium"};
-                    File.AppendAllText("created.txt",child+"\n");
+                    result=new {thread=new {id=child,forkedFromId=parent,cwd=test=="wrongFolder"?Directory.GetCurrentDirectory():workspace},model=p["model"],reasoningEffort=test=="effort"?"high":"medium"};
+                    if(test!="parallel")File.AppendAllText("created.txt",child+"\n");
                 } else if(method=="turn/start") {
                     Check((string)p["threadId"]==child && child!=parent,"new child");
                     Check((string)p["model"]=="gpt-6.3-astra"&&(string)p["effort"]=="medium"&&p.ContainsKey("outputSchema"),"turn model");
                     var item=(Json)((System.Collections.IList)p["input"])[0];
-                    File.WriteAllText("received.txt",(string)item["text"]);
+                    string job=((string)item["text"]).Split('\n').Last();
+                    if(test!="parallel") {
+                        File.WriteAllText("received.txt",(string)item["text"]);
+                        File.WriteAllText("workspace.txt",workspace);
+                    }
                     var update=new {type="agentMessage",id="a",phase="commentary",text="Ich prüfe die Schritte."};
                     if(test=="live") {
                         emit(new {method="turn/plan/updated",@params=new {threadId=child,turnId=turn,plan=new[]{
                             new {status="inProgress",step="Schritte prüfen"},new {status="pending",step="Später"}}}});
                     }
                     emit(new {id,result=new {turn=new {id=turn}}});
+                    if(test=="parallel") {
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,
+                            item=new {type="agentMessage",id="a",phase="commentary",text="Live "+job}}});
+                        File.WriteAllText(job+".started",workspace);
+                        var limit=DateTime.UtcNow.AddSeconds(35);
+                        while(!File.Exists(job+".resume")&&DateTime.UtcNow<limit)System.Threading.Thread.Sleep(15);
+                    }
                     emit(new {method="turn/completed",@params=new {threadId=parent,turn=new {id=turn,status="failed"}}});
                     emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id="other",status="failed"}}});
                     if(test=="interrupt"){
@@ -122,8 +224,8 @@ namespace Morgenhain {
                         emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="c",phase="final_answer"}}});
                         emit(new {method="item/agentMessage/delta",@params=new {threadId=child,turnId=turn,itemId="c",delta="Intern"}});
                     }
-                    string path=child+".txt";
-                    if(test!="missing")File.WriteAllText(path,"updated");
+                    string path=Path.Combine("assets",child+".txt");
+                    if(test!="missing"&&test!="unchanged")File.WriteAllText(Path.Combine(workspace,path),"updated");
                     string status=test=="blocked"||test=="unchanged"?test:"updated";
                     var msg=new {type="agentMessage",phase="final_answer",text=json.Serialize(new {status,summary="Änderung geprüft.",file=path})};
                     emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=msg}});
@@ -135,7 +237,7 @@ namespace Morgenhain {
                 } else if(method=="thread/turns/list") {
                     result=new {data=new[]{new {id=test=="later"?"unexpected":turn}}};
                 } else if(method=="thread/delete") {
-                    File.AppendAllText("deletes.txt",(string)p["threadId"]+"\n");
+                    if(test!="parallel")File.AppendAllText("deletes.txt",(string)p["threadId"]+"\n");
                     Check((string)p["threadId"]==child && child!=parent,"only delete fork");
                     if(test=="cleanup"){emit(new {id,error=new {code=-1,message="locked"}});continue;}
                 } else if(method!="initialize")return 2;
@@ -150,8 +252,95 @@ namespace Morgenhain {
             }
             Act(ui);
         }
+        static void ConcurrentNotes(Studio ui,Notebook book,string tmp) {
+            File.WriteAllText(Path.Combine(tmp,"case.txt"),"parallel");
+            ui.UI<TextBox>("Search").Clear();
+            ui.UI<ComboBox>("Filter").SelectedIndex=0;
+            var picker=ui.UI<ComboBox>("ForkPicker");
+            var actors=ui.UI<ListBox>("Library");
+            Action<int,string> send=(i,name)=>{
+                actors.SelectedIndex=i;
+                ui.UI<TextBox>("Draft").Text=name;
+                Click(ui,"Send");
+            };
+            Func<string,bool> started=name=>File.Exists(Path.Combine(tmp,name+".started"));
+            Action<string> resume=name=>File.WriteAllText(Path.Combine(tmp,name+".resume"),"");
+            string[] names={"first","again","second","third","last"};
+            try {
+                send(0,"first");send(0,"again");send(1,"second");send(2,"third");send(3,"last");
+                AwaitChange(ui,()=>started("first")&&started("second")&&started("third")&&
+                    book.Notes.Count(n=>n.Updates.Any(u=>u.Contains("Live ")))==3,"three overlapping requests");
+                Check(!started("again")&&!started("last")&&picker.Items.Count==3,"capacity and same figure lock");
+                Check(picker.IsVisible,"active fork selector");
+                for(int i=0;i<3;i++) {
+                    picker.SelectedIndex=i;
+                    string msg=new[]{"first","second","third"}[i];
+                    Check(ui.UI<TextBlock>("LiveText").Text.EndsWith("Live "+msg),"independent updates "+msg);
+                }
+                Act(ui);Screen(ui.View,"parallel.png");
+                resume("second");
+                AwaitChange(ui,()=>started("last"),"skip busy figure");
+                Check(!started("again")&&ui.UI<TextBlock>("LiveText").Text.EndsWith("Live third"),"preserve selected job");
+                resume("first");
+                AwaitChange(ui,()=>started("again"),"same figure released");
+                var roots=names.Select(n=>File.ReadAllText(Path.Combine(tmp,n+".started"))).ToArray();
+                Check(roots.Distinct().Count()==5&&Directory.GetFiles(Path.Combine(roots[1],"assets"),"*.txt").Length>=2,"separate copies include earlier edits");
+                foreach(var name in names)resume(name);
+                Finish(ui,book);
+                Check(!ui.Busy&&!picker.IsVisible&&book.Notes.Take(5).All(n=>n.Status==Note.Updated&&n.Fork==null&&n.Updates.Single().EndsWith("Live "+n.Message)),"all jobs finished");
+                Check(roots.All(p=>!Directory.Exists(p)),"success cleanup");
+                Console.WriteLine("OK three concurrent jobs, bounded queue, per-figure order, independent progress and cleanup");
+            } finally {foreach(var name in names)resume(name);}
+        }
+
+        // Assemble test pairs from existing exports, without generating artwork.
+        static void FramePair(BitmapSource src,int left,int right,string path) {
+            byte[] pixels=new byte[96*48*4];
+            src.CopyPixels(new Int32Rect(48*left,0,48,48),pixels,96*4,0);
+            src.CopyPixels(new Int32Rect(48*right,0,48,48),pixels,96*4,48*4);
+            var enc=new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(BitmapSource.Create(96,48,96,96,PixelFormats.Bgra32,null,pixels,96*4)));
+            using(var output=File.Create(path))enc.Save(output);
+        }
+        static void CheckMerge(Catalog game,string tmp) {
+            var root=Path.Combine(tmp,"merge");
+            var assets=Directory.CreateDirectory(Path.Combine(root,"assets")).FullName;
+            string png=@"assets\pair.png",path=Path.Combine(root,png);
+            var sheet=new Pictures(game).Sheet("village_builders");
+            FramePair(sheet,0,1,path);
+            Func<int,ForkWorkspace> copy=x=>new ForkWorkspace(root,new Dictionary<string,HashSet<Int32Rect>>{
+                {png,new HashSet<Int32Rect>{new Int32Rect(x,0,48,48)}}});
+            using(var a=copy(0))using(var b=copy(48))using(var c=copy(0)) {
+                FramePair(sheet,3,1,Path.Combine(a.Root,png));
+                FramePair(sheet,0,5,Path.Combine(b.Root,png));
+                FramePair(sheet,6,1,Path.Combine(c.Root,png));
+                a.Publish(png,()=>{});
+                b.Publish(png,()=>{});
+                FramePair(sheet,3,5,Path.Combine(assets,"expected.png"));
+                var pics=new Pictures(new Catalog(root));
+                byte[] expected=new byte[96*48*4],actual=new byte[expected.Length];
+                pics.Sheet("expected").CopyPixels(expected,96*4,0);
+                pics.Sheet("pair").CopyPixels(actual,96*4,0);
+                Check(expected.SequenceEqual(actual),"lossless integration of exported cells");
+                var before=File.ReadAllBytes(path);
+                File.WriteAllText(Path.Combine(c.Root,"assets","extra.txt"),"other");
+                try {c.Publish(png,()=>{});throw new Exception("same cell accepted");}catch(IOException){}
+                Check(before.SequenceEqual(File.ReadAllBytes(path))&&!File.Exists(Path.Combine(assets,"extra.txt")),"atomic conflict");
+            }
+            string text=@"assets\data.txt";
+            File.WriteAllText(Path.Combine(root,text),"first");
+            using(var edit=copy(0)) {
+                File.WriteAllText(Path.Combine(edit.Root,text),"second");
+                try {edit.Publish(text,()=>{throw new InvalidDataException("catalog");});}catch(InvalidDataException){}
+                Check(File.ReadAllText(Path.Combine(root,text))=="first","rollback failed preview");
+                File.WriteAllText(Path.Combine(root,text),"external");
+                try {edit.Publish(text,()=>{});throw new Exception("external change lost");}catch(IOException){}
+                Check(File.ReadAllText(Path.Combine(root,text))=="external","protect external changes");
+            }
+            Console.WriteLine("OK disjoint sheet cells, overlap conflict, external edits and rollback");
+        }
         static void Scenarios(string tmp,Chat chat) {
-            foreach(var test in new[]{"parent","effort","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest","reloadError"}) {
+            foreach(var test in new[]{"parent","effort","wrongFolder","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest","reloadError"}) {
                 File.WriteAllText(Path.Combine(tmp,"case.txt"),test);
                 var deletes=Path.Combine(tmp,"deletes.txt");int before=File.ReadAllLines(deletes).Length;
                 string status=null,fork=null,progress=null;
@@ -192,6 +381,7 @@ namespace Morgenhain {
                 Check(Chat.Open(tmp,c.Root,new string[0]).Thread==id,"binding");
                 File.WriteAllText(Path.Combine(tmp,"parent.txt"),id);
                 chat.Root=tmp;
+                chat.Scratch=Path.Combine(tmp,"forks");
                 var ui=new Studio(c,chat,book);
                 var w=ui.View;
                 w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-9000;w.ShowActivated=false;
@@ -238,7 +428,7 @@ namespace Morgenhain {
                 Check(((TextBlock)details.Content).Text.Contains("Die Schritte stimmen."),"expanded log");
                 Screen(w,"progress.png");
                 Check(book.Notes.Count==1&&book.Notes[0].Status==Note.Updated&&book.Notes[0].Fork==null,"fork "+book.Notes.First().Detail);
-                Check(File.ReadAllText(Path.Combine(tmp,"received.txt"))==book.Notes.First().Prompt(tmp) && book.Notes.First().Context==note.Context && book.Notes.First().Message==message,"literal message");
+                Check(File.ReadAllText(Path.Combine(tmp,"received.txt"))==book.Notes.First().Prompt(File.ReadAllText(Path.Combine(tmp,"workspace.txt"))) && book.Notes.First().Context==note.Context && book.Notes.First().Message==message,"literal message");
                 Check(new Notebook(book.DirectoryPath).Notes.Single().Message==message,"saved");
                 Check(ui.UI<Border>("Notice").IsVisible&&ui.UI<TextBlock>("NoticeTitle").Text.Contains("Spulenhirsch"),"notice");
                 Screen(w,"updated.png");
@@ -274,6 +464,10 @@ namespace Morgenhain {
                 Check(created.Length==3&&created.Distinct().Count()==3&&!created.Contains(id)&&created.SequenceEqual(File.ReadAllLines(Path.Combine(tmp,"deletes.txt"))),"one child per request");
                 Click(ui,"NoticeOpen");Act(ui);
                 Check(ui.Capture("").Context==book.Notes[0].Context,"notice jump");
+                CheckMerge(c,tmp);
+                ConcurrentNotes(ui,book,tmp);
+                CheckSync(c,tmp);
+                CheckCompany(c,tmp);
                 w.Close();
                 Scenarios(tmp,chat);
                 Console.WriteLine("OK UI, filtering, queue, fork isolation, notifications, cleanup, failure handling and history");

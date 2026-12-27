@@ -11,7 +11,7 @@ namespace Morgenhain {
     sealed partial class Studio {
 
         void Tick() {
-            if(!playing)return;
+            if(!playing||frames.Count==0)return;
             elapsed+=watch.Elapsed.TotalMilliseconds*rates[Math.Max(0,speed.SelectedIndex)];watch.Restart();
             int pos=at;
             while(elapsed>=frames[pos].Ms) {
@@ -26,8 +26,9 @@ namespace Morgenhain {
             watch.Restart();
             if(playing)ClearPin();
         }
-        void Step(int n) {Jump((at+n+frames.Count)%frames.Count);}
+        void Step(int n) {if(frames.Count>0)Jump((at+n+frames.Count)%frames.Count);}
         void Jump(int i) {
+            if(frames.Count==0)return;
             Play(false);elapsed=0;
             Display(Math.Min(frames.Count-1,Math.Max(0,i)));
         }
@@ -68,7 +69,7 @@ namespace Morgenhain {
         void ClearPin(){pinX=pinY=-1;UI<Border>("Pin").Visibility=Visibility.Collapsed;UpdateTarget();}
         string Description() {
             if(current==null||at<0)return "";
-            string label=current.Name+" · Stufe "+(level.SelectedIndex+1);
+            string label=current.Name+" · Stufe "+Rank;
             if(scope.SelectedIndex==2)return label;
             if(angle.IsEnabled)label+=" · "+angle.SelectedItem;
             label+="\n"+first+(second==null?"":" → "+second);
@@ -82,41 +83,67 @@ namespace Morgenhain {
             return label;
         }
         void Anchor() {
-            if(anchored!=null)anchored=Capture(draft.Text);
+            if(anchored!=null&&current!=null)anchored=Capture(draft.Text);
             UpdateTarget();
+        }
+        bool Available(Note n) {
+            var actor=catalog.All.FirstOrDefault(f=>f.Id==n.Figure);
+            if(actor==null||n.Direction<0||n.Direction>=actor.Directions)return false;
+            int rank=Array.IndexOf(actor.Ranks,n.Level);
+            if(rank<0)return false;
+            int raw=actor.Directions==8?Math.Min(n.Direction,8-n.Direction):0;
+            var clips=actor.Get(rank+1,raw);
+            bool after=n.Next!=null&&n.Position>=n.Cut;
+            Frame[] take;
+            return n.Clip!=null&&clips.TryGetValue(after?n.Next:n.Clip,out take)&&n.Position-(after?n.Cut:0)<take.Length;
         }
         void UpdateTarget() {
             string target=Description();
+            bool ready=current!=null;
             if(anchored!=null){
-                string old=anchored.Context.Split(new[]{"\nassets/"},StringSplitOptions.None)[0];
+                string old=anchored.Context.Split(new[]{"\nassets/","\nart/pixelart/"},StringSplitOptions.None)[0];
                 if(old!=target)target="Angeheftet · "+old;
+                ready=Available(anchored);
+                if(!ready)target="Nicht mehr verfügbar · "+old;
             }
+            send.IsEnabled=ready&&!String.IsNullOrWhiteSpace(draft.Text);
             Text("Target").Text=target;
         }
         public Note Capture(string text) {
             Frame frame=frames[at];
             string context=Description();
             if(scope.SelectedIndex==0)
-                context+="\nassets/"+frame.Sheet+".png · Ausschnitt "+frame.Rect.X+","+frame.Rect.Y+" ("+
+                context+="\n"+catalog.Relative(frame.Sheet)+" · Ausschnitt "+frame.Rect.X+","+frame.Rect.Y+" ("+
                     frame.Rect.Width+"×"+frame.Rect.Height+")"+(frame.Mirror?" · gespiegelt":"");
             return new Note{Id=Guid.NewGuid().ToString(),Thread=chat.Thread,Figure=current.Id,Name=current.Name,
-                Created=DateTime.UtcNow.ToString("O"),Level=level.SelectedIndex+1,Direction=angle.SelectedIndex,
+                Created=DateTime.UtcNow.ToString("O"),Level=Rank,Direction=angle.SelectedIndex,
                 Message=text.Trim(),Clip=first,Next=second,Position=at,Cut=split,PinX=pinX,PinY=pinY,Context=context};
         }
         void Submit() {
-            if(String.IsNullOrWhiteSpace(draft.Text))return;
+            if(!send.IsEnabled||String.IsNullOrWhiteSpace(draft.Text))return;
             Play(false);
             var comment=anchored??Capture(draft.Text);
             comment.Message=draft.Text.Trim();
             comment.Created=DateTime.UtcNow.ToString("O");
             Dispatch(comment,true);
         }
-        readonly Queue<Note> pending=new Queue<Note>();
+        const int Capacity=3;
+        sealed class Job {
+            public readonly Note Note;
+            public readonly Stopwatch LastWrite=new Stopwatch();
+            public string Progress="Arbeitskopie wird vorbereitet …";
+            public Job(Note note){Note=note;}
+            public string Title {
+                get {return Note.Name+" · "+(Note.Next!=null && Note.Position>=Note.Cut?Note.Next:Note.Clip)+" · Stufe "+Note.Level;}
+            }
+        }
+        readonly List<Job> running=new List<Job>();
+        readonly List<Note> pending=new List<Note>();
         readonly HashSet<string> expanded=new HashSet<string>();
-        readonly Stopwatch lastWrite=new Stopwatch();
         Note lastResult;
-        internal bool Busy { get {return sending;} }
+        internal bool Busy { get {return running.Count>0||pending.Count>0;} }
         void Dispatch(Note note,bool fresh) {
+            if(pending.Contains(note)||running.Any(j=>j.Note==note))return;
             try {
                 note.Status=chat.Thread==null?"Lokal":Note.Queued;
                 note.Detail=null;note.Fork=null;
@@ -124,14 +151,53 @@ namespace Morgenhain {
                 if(fresh)draft.Clear();
                 Text("Status").Text=note.Status;
                 if(chat.Thread!=null) {
-                    pending.Enqueue(note);
-                    if(!sending)ProcessQueue();
-                    else Text("Status").Text="In Bearbeitung · "+pending.Count+" weitere in der Warteschlange";
+                    pending.Add(note);
+                    Schedule();
                 }
                 History();
             } catch(Exception ex) {
                 Text("Status").Text="Fehler beim Speichern. "+ex.Message;
             }
+        }
+        void Schedule(Job selected=null) {
+            var picker=Pick("ForkPicker");
+            if(selected==null&&picker.SelectedIndex>=0&&picker.SelectedIndex<running.Count)selected=running[picker.SelectedIndex];
+            while(running.Count<Capacity) {
+                // Older notes for this figure have priority. Skip over them to
+                // keep independent work moving even when the queue starts with duplicates.
+                var nextNote=pending.FirstOrDefault(n=>!running.Any(j=>j.Note.Figure==n.Figure));
+                if(nextNote==null)break;
+                pending.Remove(nextNote);
+                if(!Available(nextNote)) {
+                    SaveProgress(nextNote,Note.Failed,null,"Die kommentierte Stelle ist nicht mehr verfügbar.");
+                    Notify(nextNote);
+                    continue;
+                }
+                var job=new Job(nextNote);
+                running.Add(job);
+                ProcessJob(job);
+            }
+            if(running.Count==0) {
+                UI<Border>("Live").Visibility=Visibility.Collapsed;
+                Text("LiveText").Text="";
+                picker.ItemsSource=null;
+                return;
+            }
+            Text("Status").Text=running.Count+" von "+Capacity+" aktiv"+(pending.Count==0?"":" · "+pending.Count+" warten");
+            Set(picker,running.Select(j=>j.Title),running.IndexOf(selected));
+            picker.Visibility=Show(running.Count>1);
+            Text("LiveTitle").Visibility=Show(running.Count==1);
+            UI<Border>("Live").Visibility=Visibility.Visible;
+            DisplayJob();
+        }
+        void DisplayJob() {
+            int index=Pick("ForkPicker").SelectedIndex;
+            if(index<0||index>=running.Count)return;
+            var job=running[index];
+            Text("LiveTitle").Text="Live · "+job.Title;
+            Text("LiveTitle").ToolTip=job.Note.Context+"\n"+job.Note.Message;
+            Text("LiveText").Text=job.Progress;
+            UI<ScrollViewer>("LiveScroll").ScrollToHome();
         }
         void SaveProgress(Note n,string status,string fork,string detail) {
             // The first successful result is saved before the fork is deleted.
@@ -141,49 +207,40 @@ namespace Morgenhain {
             book.Store(n);
             History();
         }
-        void ShowProgress(Note n,string text,bool keep) {
+        void ShowProgress(Job job,string text,bool keep) {
+            var n=job.Note;
             if(keep) {
                 n.AddUpdate(text);
-                // Save complete messages only. The final status always flushes the log.
-                if(!lastWrite.IsRunning||lastWrite.ElapsedMilliseconds>=1000) {
+                if(!job.LastWrite.IsRunning||job.LastWrite.ElapsedMilliseconds>=1000) {
                     book.Store(n);
-                    lastWrite.Restart();
+                    job.LastWrite.Restart();
                 }
             }
             var log=n.Updates.AsEnumerable().Reverse().Take(8);
             if(!keep)log=new[]{text}.Concat(log);
-            Text("LiveText").Text=String.Join("\n\n",log);
-            UI<Border>("Live").Visibility=Visibility.Visible;
+            job.Progress=String.Join("\n\n",log);
+            if(running.IndexOf(job)==Pick("ForkPicker").SelectedIndex)Text("LiveText").Text=job.Progress;
         }
-        async void ProcessQueue() {
-            sending=true;
+        async void ProcessJob(Job job) {
+            var n=job.Note;
             try {
-                while(pending.Count>0) {
-                    var n=pending.Dequeue();
-                    lastWrite.Reset();
-                    string activeClip=n.Next!=null && n.Position>=n.Cut?n.Next:n.Clip;
-                    Text("LiveTitle").Text="Live · "+n.Name+" · "+activeClip;
-                    Text("LiveTitle").ToolTip=n.Context+"\n"+n.Message;
-                    UI<ScrollViewer>("LiveScroll").ScrollToHome();
-                    Text("Status").Text=n.Name+" · Astra arbeitet"+(pending.Count==0?"":" · "+pending.Count+" warten");
-                    SaveProgress(n,Note.Working,null,null);
-                    try {
-                        await Task.Run(()=>chat.Process(n,(status,fork,detail)=>
-                            View.Dispatcher.Invoke(()=>SaveProgress(n,status,fork,detail)),
-                            question=>View.Dispatcher.Invoke(()=>MessageBox.Show(View,question+"\n\nDiesen Befehl einmal erlauben?",
-                                n.Name+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes),
-                            (text,keep)=>View.Dispatcher.Invoke(()=>ShowProgress(n,text,keep))));
-                    } catch(Exception ex) {
-                        SaveProgress(n,ex is TimeoutException?Note.Unknown:Note.Failed,n.Fork,ex.GetBaseException().Message);
-                    } finally {
-                        UI<Border>("Live").Visibility=Visibility.Collapsed;
-                        Text("LiveText").Text="";
-                    }
-                    Notify(n);
-                }
+                SaveProgress(n,Note.Working,null,null);
+                var regions=ForkWorkspace.Regions(catalog,n);
+                await Task.Run(()=>chat.Process(n,(status,fork,detail)=>
+                    View.Dispatcher.Invoke(()=>SaveProgress(n,status,fork,detail)),
+                    question=>View.Dispatcher.Invoke(()=>MessageBox.Show(View,question+"\n\nDiesen Befehl einmal erlauben?",
+                        job.Title+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes),
+                    (text,keep)=>View.Dispatcher.Invoke(()=>ShowProgress(job,text,keep)),regions));
             } catch(Exception ex) {
-                Text("Status").Text="Lokaler Fehler. "+ex.Message;
-            } finally {sending=false;}
+                try {SaveProgress(n,ex is TimeoutException?Note.Unknown:Note.Failed,n.Fork,ex.Message);}
+                catch(Exception local){n.Detail="Lokaler Fehler. "+local.Message;}
+            } finally {
+                int index=Pick("ForkPicker").SelectedIndex;
+                var selected=index>=0&&index<running.Count?running[index]:null;
+                running.Remove(job);
+                Notify(n);
+                Schedule(selected);
+            }
         }
         void Notify(Note n) {
             lastResult=n;
@@ -200,7 +257,8 @@ namespace Morgenhain {
         }
         void OpenNote(Note note) {
             var f=catalog.All.FirstOrDefault(x=>x.Id==note.Figure);
-            if(f==null || !DiscardDraft())return;
+            if(f==null||!Available(note)) {Text("Status").Text="Die kommentierte Stelle ist nicht mehr verfügbar.";return;}
+            if(!DiscardDraft())return;
             draft.Clear();
             search.Clear(); filter.SelectedIndex=0;
             var row=library.Items.Cast<ListBoxItem>().First(b=>b.Tag==f);
@@ -209,7 +267,7 @@ namespace Morgenhain {
         }
         void History() {
             var panel=UI<StackPanel>("History");panel.Children.Clear();
-            foreach(Note n in book.Notes.Where(n=>n.Figure==current.Id||UI<CheckBox>("ShowAll").IsChecked==true)) {
+            foreach(Note n in book.Notes.Where(n=>current==null||n.Figure==current.Id||UI<CheckBox>("ShowAll").IsChecked==true)) {
                 Note note=n;
                 var stack=new StackPanel();
                 var meta=new TextBlock{Text=n.Context.Split('\n')[0],FontWeight=FontWeights.SemiBold,Foreground=Gold,FontSize=12,TextWrapping=TextWrapping.Wrap};
@@ -256,7 +314,13 @@ namespace Morgenhain {
                 var chat=Chat.Open(dir,root,args);
                 if(args.Length==3&&args[0]=="--bind")return;
                 var notes=new Notebook(Path.Combine(dir,chat.Thread??"offline"));
-                var studio=new Studio(new Catalog(root),chat,notes);
+                Studio studio;
+                try {studio=new Studio(new Catalog(root),chat,notes);}
+                catch(Exception ex) {
+                    // An export can be in flight at startup as well as during playback.
+                    studio=new Studio(new Catalog(root,true),chat,notes);
+                    studio.SyncError(ex);
+                }
                 app.Run(studio.View);
             } catch(Exception ex){MessageBox.Show(ex.Message,"Animationsstudio",MessageBoxButton.OK,MessageBoxImage.Error);}
         }

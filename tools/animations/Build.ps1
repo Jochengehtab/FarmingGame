@@ -5,7 +5,8 @@ $compiler = Join-Path $fx 'csc.exe'
 $flags = @('/nologo','/optimize+','/codepage:65001','/r:System.Web.Extensions.dll','/r:System.Xaml.dll',
     "/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",
     "/resource:$PSScriptRoot\Studio.xaml,Studio.xaml")
-$files = @("$PSScriptRoot\Catalog.cs","$PSScriptRoot\Comments.cs","$PSScriptRoot\Codex.cs","$PSScriptRoot\Studio.cs","$PSScriptRoot\Player.cs")
+$files = @("$PSScriptRoot\Catalog.cs","$PSScriptRoot\Sources.cs","$PSScriptRoot\Comments.cs","$PSScriptRoot\Codex.cs","$PSScriptRoot\Studio.cs","$PSScriptRoot\Player.cs")
+$files += "$PSScriptRoot\ForkWorkspace.cs"
 if ($Test) {
     $out = Join-Path ([System.IO.Path]::GetTempPath()) "Morgenhain-Tests-$PID.exe"
     try {
