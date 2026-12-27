@@ -92,11 +92,11 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
         menu.handleEvent(e);
     };
     menu.takeSounds();
-    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,278,206);
+    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,410,168);
     require(settings.volume[0]==25,"Pressing the master track sets its absolute value");
-    mouse(SDL_EVENT_MOUSE_MOTION,312,206);
+    mouse(SDL_EVENT_MOUSE_MOTION,470,168);
     require(settings.volume[0]==50,"Dragging updates the mix before release");
-    mouse(SDL_EVENT_MOUSE_MOTION,5,205);
+    mouse(SDL_EVENT_MOUSE_MOTION,5,168);
     require(settings.volume[0]==0,"Dragging below the range mutes the master");
     require(!menu.takeSounds(),"Dragging volume does not fire a stream of clicks");
     mouse(SDL_EVENT_MOUSE_BUTTON_UP,608,466);
@@ -117,11 +117,11 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
         e.type=type;
         e.tfinger.fingerID=finger;
         e.tfinger.x=x/960;
-        e.tfinger.y=206.f/540;
+        e.tfinger.y=208.f/540;
         menu.handleEvent(e);
     };
-    touch(SDL_EVENT_FINGER_DOWN,1,480);
-    touch(SDL_EVENT_FINGER_MOTION,1,514);
+    touch(SDL_EVENT_FINGER_DOWN,1,470);
+    touch(SDL_EVENT_FINGER_MOTION,1,530);
     touch(SDL_EVENT_FINGER_UP,2,648);
     require(settings.volume==std::array{99,75,80},"Only the initiating finger controls music");
     touch(SDL_EVENT_FINGER_CANCELED,1,0);
@@ -130,10 +130,10 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
     click(menu,352,466);
     require(settings.volume==GameSettings{}.volume,"Reset restores the three volume sliders");
 
-    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,460,134);
-    mouse(SDL_EVENT_MOUSE_MOTION,310,206);
+    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,460,128);
+    mouse(SDL_EVENT_MOUSE_MOTION,310,208);
     require(settings.fps==30,"Dragging left stops at 30, even over an audio slider");
-    mouse(SDL_EVENT_MOUSE_BUTTON_UP,668,134);
+    mouse(SDL_EVENT_MOUSE_BUTTON_UP,668,128);
     require(!settings.fps && settings.volume==GameSettings{}.volume,"Dragging past the right edge selects MAX");
     click(menu,352,466);
     require(settings.fps==60,"Reset restores the original frame limit");
@@ -141,14 +141,14 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
 
 void checkFrameLimit(StartMenu& menu,GameSettings& settings,const std::filesystem::path& dir) {
     const auto mix=settings.volume;
-    click(menu,350,134);
+    click(menu,350,128);
     key(menu,SDL_SCANCODE_LEFT);
     require(settings.fps==30,"The left stop is 30 FPS");
-    click(menu,460,134,true);
+    click(menu,460,128,true);
     require(settings.fps==265,"Touch selects a value on the linear scale");
-    click(menu,570,134);
+    click(menu,570,128);
     require(settings.fps==500,"500 remains a distinct capped setting");
-    click(menu,590,134);
+    click(menu,590,128);
     GameSettings saved;
     require(!settings.fps && settings.save(dir) && saved.load(dir) && !saved.fps,
             "The far right stop persists as unlimited");
@@ -160,7 +160,7 @@ void checkFrameLimit(StartMenu& menu,GameSettings& settings,const std::filesyste
     key(menu,SDL_SCANCODE_END);
     require(!settings.fps,"End selects MAX");
 
-    const auto number=[&] { click(menu,668,134,false,2); };
+    const auto number=[&] { click(menu,668,128,false,2); };
     number();
     typeText(menu,"29");
     key(menu,SDL_SCANCODE_RETURN);
@@ -175,8 +175,8 @@ void checkFrameLimit(StartMenu& menu,GameSettings& settings,const std::filesyste
     typeText(menu,"165");
     key(menu,SDL_SCANCODE_ESCAPE);
     require(settings.fps==500 && menu.handlesEscape(),"Escape cancels editing without leaving settings");
-    click(menu,668,134,true);
-    click(menu,668,134,true);
+    click(menu,668,128,true);
+    click(menu,668,128,true);
     typeText(menu,"237");
     key(menu,SDL_SCANCODE_BACKSPACE);
     typeText(menu,"9");
@@ -197,6 +197,44 @@ void checkFrameLimit(StartMenu& menu,GameSettings& settings,const std::filesyste
     typeText(menu,"144");
     key(menu,SDL_SCANCODE_RETURN);
     require(settings.fps==144 && settings.volume==mix,"An exact limit leaves the audio sliders untouched");
+}
+
+void checkVolumeInput(StartMenu& menu,GameSettings& settings) {
+    const auto number=[&](int channel) { click(menu,668,168+channel*40.f,false,2); };
+    const auto original=settings.volume;
+    number(0);
+    key(menu,SDL_SCANCODE_DELETE);
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.volume==original,"A blank value cannot accidentally mute the game");
+    typeText(menu,"101");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.volume==original,"Reject a percentage above 100");
+    typeText(menu,"0");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.volume[0]==0 && settings.musicVolume()==0 && settings.effectsVolume()==0,
+            "An explicit zero mutes both channels");
+
+    number(0);
+    typeText(menu,"50");
+    click(menu,668,208,true);
+    click(menu,668,248,true);
+    typeText(menu,"17");
+    click(menu,668,208);
+    require(settings.volume==std::array{50,25,100},"Changing rows applies the old value without a cross-row double tap");
+    click(menu,668,248,true);
+    click(menu,668,248,true);
+    typeText(menu,"80");
+    key(menu,SDL_SCANCODE_KP_ENTER);
+    require(settings.volume==std::array{50,25,80},"Double-tap edits only the chosen channel");
+    number(1);
+    typeText(menu,"73");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(menu.handlesEscape() && settings.volume[1]==25,"Escape cancels the draft");
+    key(menu,SDL_SCANCODE_RETURN);
+    typeText(menu,"100");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.musicVolume()==.5f && settings.effectsVolume()==.4f && settings.fps==144,
+            "Typed levels change the mix and preserve the frame limit");
 }
 
 void checkMenuVisitors() {
@@ -398,16 +436,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,658,82);
     click(menu,404,82);
     checkFrameLimit(menu,sm.settings,dir);
-    click(menu,312,210);
-    click(menu,446,210,true);
-    click(menu,716,210);
+    click(menu,470,168);
+    click(menu,410,208,true);
+    click(menu,590,248);
     draw();
-    require(sample(262,206).g>140 && sample(350,206).g<100 && sample(640,206).g>140,
+    require(sample(390,168).g>140 && sample(520,168).g<100 && sample(480,248).g>140,
             "The volume tracks show filled and empty sections at the chosen values");
     key(menu,SDL_SCANCODE_HOME);
     draw();
-    require(sample(640,206).g<100,"The effects track empties at zero");
+    require(sample(480,248).g<100,"The effects track empties at zero");
     key(menu,SDL_SCANCODE_END);
+    checkVolumeInput(menu,sm.settings);
     click(menu,291,302);
     key(menu,SDL_SCANCODE_I);
     constexpr std::array keys{SDL_SCANCODE_Y,SDL_SCANCODE_H,SDL_SCANCODE_T,SDL_SCANCODE_U,SDL_SCANCODE_1};
@@ -422,7 +461,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(!menu.handlesEscape(),"Done returns home");
     GameSettings saved;
     require(saved.load(dir) && saved.language=="en" && saved.fps==144 && saved.quality==GameSettings::Economy &&
-        saved.volume==std::array{50,25,100} && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==keys,
+        saved.volume==std::array{50,100,80} && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==keys,
         "Restore graphics, volume and custom keys");
     const auto economy=draw(),quietWater=water();
     menu.update(.8);

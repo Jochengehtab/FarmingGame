@@ -30,6 +30,7 @@ private:
         SDL_FRect bounds;
         std::string label;
         int world=-1;
+        SDL_FRect valueBox{};
         bool isSlider() const { return action>=Rate && action<=Effects; }
     };
     SDL_Renderer* renderer;
@@ -37,15 +38,17 @@ private:
     std::unique_ptr<SceneManager> game;
     std::unique_ptr<LanSession> lan;
     using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
-    Texture art,logo,crest,worldArt,rateArt;
+    Texture art,logo,crest,worldArt,rateArt,volumeArt;
     Sunrise landscape;
     ButtonSkin::Pointer buttons;
     Page page=Home;
     int focus=0, binding=-1;
     struct Drag { int index; bool touch; SDL_FingerID finger; };
     std::optional<Drag> slider;
-    std::optional<std::string> rateInput;
-    std::optional<Uint64> rateTap;
+    struct ValueInput { Action action; std::string text; };
+    struct Tap { Action action; Uint64 time; };
+    std::optional<ValueInput> valueInput;
+    std::optional<Tap> valueTap;
     double clock=0;
     std::string status, address;
     static constexpr int pageSize=4;
@@ -57,10 +60,10 @@ private:
     void openWorld(const SoloWorld& world);
     void worldAction(Action action);
     void selectInput(int index);
-    void beginRate(SDL_FRect box);
-    void typeRate(const char* digits);
-    enum class RateExit { Confirm, Cancel, Blur };
-    void finishRate(RateExit how);
+    void beginValue(const Item& item);
+    void typeValue(const char* digits);
+    enum class ValueExit { Confirm, Cancel, Blur };
+    void finishValue(ValueExit how);
     void input(const char* text);
     void pasteSeed();
     void copySeed(const std::string& value);

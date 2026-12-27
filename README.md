@@ -8,7 +8,7 @@ On the world map, **TUTORIAL** starts a guided tour of the tactical map, village
 
 **Singleplayer** gives each named world its own village. **Storymode** has a separate regional map. During development, only the current world format is supported. Older saves stay on disk and are hidden from the world list. Toggle [Der vierte Schlag](docs/der-vierte-schlag.md) in the village menu. Click the book or press Enter to follow a clue. Use the arrow keys and Enter or tap an answer. Esc closes the dialogue. Progress saves with each village.
 
-**Einstellungen** saves graphics, frame rate, audio levels and key bindings. Drag **Bildrate** from 30 to 500 FPS or to **MAX** for uncapped rendering. Double-click the value to enter an exact limit. Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
+**Einstellungen** saves graphics, frame rate, audio levels and key bindings. Drag **Bildrate** from 30 to 500 FPS or to **MAX** for uncapped rendering. Double-click or double-tap a value to enter an exact frame rate or audio level (0–100%). Select a camera or village action and press a letter or digit. Occupied keys swap. **Standard** restores the defaults.
 
 **Multiplayer** has three local test worlds and two-player LAN co-op. Choose **Welt ?ffnen**, then use **Direkt beitreten** on the second device with the host's private IPv4 address and TCP port 37241. The host approves the guest, runs the game and saves a separate co-op village. Both use the same camera, selection and resources. Both players need the same build. Guests see a scaled game stream and can hover, click, drag, zoom and use their own camera keys and village shortcuts. Use a trusted network. Esc disconnects the guest.
 

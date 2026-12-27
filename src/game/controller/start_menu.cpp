@@ -14,11 +14,10 @@ struct Layout {
         return {std::round(x+(cx-width/2)*scale),std::round(y+(cy-135-height/2)*scale),
                 std::round(width*scale),std::round(height*scale)};
     }
-    SDL_FRect rateValue() const { return box(94,67,58,21); }
 };
 // Six pixels of travel margin leave room for the grip at both ends.
-SDL_FRect sliderTrack(SDL_FRect bounds,bool rate) {
-    const float scale=bounds.w/(rate?132:80);
+SDL_FRect sliderTrack(SDL_FRect bounds) {
+    const float scale=bounds.w/132;
     const float inset=std::round(6*scale),height=std::round(7*scale);
     return {bounds.x+inset,std::round(bounds.y+(bounds.h-height)/2),bounds.w-2*inset,height};
 }
@@ -36,6 +35,7 @@ int rateAt(float position) {
 }
 
 constexpr const char* qualityNames[]={"SPARSAM","BALANCIERT","HOCH"};
+constexpr const char* sliderNames[]={"BILDRATE","GESAMT","MUSIK","EFFEKTE"};
 constexpr const char* direction[]={"OBEN","LINKS","UNTEN","RECHTS"};
 constexpr const char* commands[]={"BAUEN","KASERNE","DORF","HANDEL","KARTE"};
 static_assert(std::size(commands)==GameSettings::ShortcutCount);
@@ -46,12 +46,13 @@ StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm)
       logo(FigureAnimations::load(r,"assets/morgenhain.png"),SDL_DestroyTexture),
       crest(FigureAnimations::load(r,"assets/morgenhain_crest.png"),SDL_DestroyTexture),
       worldArt(FigureAnimations::load(r,"assets/world_icons.png"),SDL_DestroyTexture),
-      rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),landscape(r) {
+      rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),
+      volumeArt(FigureAnimations::load(r,"assets/volume_slider.png"),SDL_DestroyTexture),landscape(r) {
     i18n::select(owner.settings.language);
 }
 
 StartMenu::~StartMenu() {
-    if (page==Direct || page==WorldForm || rateInput) {
+    if (page==Direct || page==WorldForm || valueInput) {
         if (auto* window=SDL_GetRenderWindow(renderer)) SDL_StopTextInput(window);
     }
 }
@@ -64,7 +65,7 @@ void StartMenu::change(Page next) {
         else if (page==Direct || page==WorldForm) SDL_StopTextInput(window);
     }
     buttons={};
-    rateTap.reset();
+    valueTap.reset();
     page=next;
     slider.reset();
     status.clear();
@@ -164,14 +165,18 @@ std::vector<StartMenu::Item> StartMenu::items() const {
         const auto& s=owner.settings;
         add(Graphics,41,i18n::tr(qualityNames[s.quality]),-38,68,21);
         add(Language,41,i18n::nativeName(s.language),89,68,21);
-        add(Rate,67,s.fps?std::to_string(s.fps)+" FPS":i18n::tr("MAX"),-5,132,24);
-        for (int i=0;i<3;++i)
-            add(Action(Master+i),103,std::to_string(s.volume[i])+" %",(i-1)*84.f,80,26);
+        for (int i=0;i<=Effects-Rate;++i) {
+            const float y=64+20.f*i;
+            const auto value=i ? std::to_string(s.volume[i-1])+" %" :
+                               s.fps ? std::to_string(s.fps)+" FPS" : i18n::tr("MAX");
+            add(Action(Rate+i),y,value,-5,132,20);
+            entries.back().valueBox=layout.box(94,y,58,18);
+        }
         const auto keyLabel=[&](int i, SDL_Scancode key) {
             return binding==i ? "..." : GameSettings::keyName(key);
         };
         for (int i=0;i<4;++i)
-            add(Action(Up+i),151,keyLabel(i,s.camera[i]),(i-1.5f)*63,58,20);
+            add(Action(Up+i),155,keyLabel(i,s.camera[i]),(i-1.5f)*63,58,20);
         for (int i=0;i<GameSettings::ShortcutCount;++i)
             add(Action(Build+i),190,keyLabel(4+i,s.shortcuts[i]),(i-2.f)*50,46,20);
         add(Reset,233,i18n::tr("STANDARD"),-64,118);
@@ -233,12 +238,16 @@ void StartMenu::activate(Action action,int step) {
     }
 }
 
-void StartMenu::beginRate(SDL_FRect box) {
-    rateTap.reset();
-    rateInput=owner.settings.fps ? std::to_string(owner.settings.fps) : "";
+void StartMenu::beginValue(const Item& item) {
+    valueTap.reset();
+    const auto& s=owner.settings;
+    const auto text=item.action==Rate ? (s.fps ? std::to_string(s.fps) : "") :
+                                        std::to_string(s.volume[item.action-Master]);
+    valueInput=ValueInput{item.action,text};
     replaceInput=true;
     status.clear();
     if (auto* window=SDL_GetRenderWindow(renderer)) {
+        const auto box=item.valueBox;
         const SDL_Rect area{int(box.x),int(box.y),int(box.w),int(box.h)};
         SDL_SetTextInputArea(window,&area,0);
         const auto props=SDL_CreateProperties();
@@ -248,33 +257,39 @@ void StartMenu::beginRate(SDL_FRect box) {
     }
 }
 
-void StartMenu::typeRate(const char* digits) {
+void StartMenu::typeValue(const char* digits) {
     if (!digits || !*digits) return;
-    std::string value=replaceInput ? "" : *rateInput;
+    std::string value=replaceInput ? "" : valueInput->text;
     for (;*digits;++digits) {
         if (*digits<'0' || *digits>'9' || value.size()==3) {
-            rateInput->clear();
-            status=i18n::tr("ZAHL VON 30 BIS 500 EINGEBEN");
+            valueInput->text.clear();
+            status=valueInput->action==Rate ? i18n::tr("ZAHL VON 30 BIS 500 EINGEBEN") :
+                                             i18n::tr("ZAHL VON 0 BIS 100 EINGEBEN");
             return;
         }
         value+=*digits;
     }
-    *rateInput=value;
+    valueInput->text=value;
     replaceInput=false;
     status.clear();
 }
 
-void StartMenu::finishRate(RateExit how) {
-    if (how!=RateExit::Cancel) {
-        const int value=SDL_atoi(rateInput->c_str());
-        if (value>=GameSettings::minFps && value<=GameSettings::maxFps) owner.settings.fps=value;
-        else if (how==RateExit::Confirm) {
-            status=i18n::tr("ZAHL VON 30 BIS 500 EINGEBEN");
+void StartMenu::finishValue(ValueExit how) {
+    if (how!=ValueExit::Cancel) {
+        const bool rate=valueInput->action==Rate;
+        const int value=SDL_atoi(valueInput->text.c_str());
+        const int min=rate ? GameSettings::minFps : 0;
+        const int max=rate ? GameSettings::maxFps : 100;
+        if (!valueInput->text.empty() && value>=min && value<=max) {
+            if (rate) owner.settings.fps=value;
+            else owner.settings.volume[valueInput->action-Master]=value;
+        } else if (how==ValueExit::Confirm) {
+            status=rate ? i18n::tr("ZAHL VON 30 BIS 500 EINGEBEN") : i18n::tr("ZAHL VON 0 BIS 100 EINGEBEN");
             replaceInput=true;
             return;
         }
     }
-    rateInput.reset();
+    valueInput.reset();
     replaceInput=false;
     status.clear();
     if (auto* window=SDL_GetRenderWindow(renderer)) SDL_StopTextInput(window);
@@ -295,23 +310,23 @@ void StartMenu::handleEvent(SDL_Event& event) {
         if (game->menuRequested) leave();
         return;
     }
-    if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST || event.type==SDL_EVENT_FINGER_CANCELED) rateTap.reset();
-    if (rateInput) {
-        if (escape || event.type==SDL_EVENT_WINDOW_FOCUS_LOST) return finishRate(RateExit::Cancel);
-        if (event.type==SDL_EVENT_TEXT_INPUT) return typeRate(event.text.text);
+    if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST || event.type==SDL_EVENT_FINGER_CANCELED) valueTap.reset();
+    if (valueInput) {
+        if (escape || event.type==SDL_EVENT_WINDOW_FOCUS_LOST) return finishValue(ValueExit::Cancel);
+        if (event.type==SDL_EVENT_TEXT_INPUT) return typeValue(event.text.text);
         if (event.type==SDL_EVENT_KEY_DOWN) {
             const bool ctrl=(event.key.mod & (SDL_KMOD_CTRL|SDL_KMOD_GUI))!=0;
             if (code==SDL_SCANCODE_RETURN || code==SDL_SCANCODE_KP_ENTER || code==SDL_SCANCODE_TAB)
-                return finishRate(RateExit::Confirm);
+                return finishValue(ValueExit::Confirm);
             if (ctrl && code==SDL_SCANCODE_A) replaceInput=true;
             if (ctrl && code==SDL_SCANCODE_V) {
                 char* paste=SDL_GetClipboardText();
-                typeRate(paste);
+                typeValue(paste);
                 SDL_free(paste);
             }
             if (event.key.scancode==SDL_SCANCODE_BACKSPACE || event.key.scancode==SDL_SCANCODE_DELETE) {
-                if (replaceInput) rateInput->clear();
-                else if (!rateInput->empty()) rateInput->pop_back();
+                if (replaceInput) valueInput->text.clear();
+                else if (!valueInput->text.empty()) valueInput->text.pop_back();
                 replaceInput=false;
                 status.clear();
             }
@@ -400,7 +415,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
         case SDL_SCANCODE_HOME: return activate(focused,-range);
         case SDL_SCANCODE_END: return activate(focused,range);
         case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_SPACE:
-            if (focused==Rate && key) beginRate(Layout(w,h).rateValue());
+            if (key) beginValue(entries[focus]);
             return;
         default: break;
         }
@@ -441,7 +456,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
     // Releasing over another control must not activate it.
     const auto adjust=[&](const Item& item) {
         const bool rate=item.action==Rate;
-        const auto track=sliderTrack(item.bounds,rate);
+        const auto track=sliderTrack(item.bounds);
         const float fraction=std::clamp((point.x-track.x)/track.w,0.f,1.f);
         if (rate) owner.settings.fps=rateAt(fraction);
         else owner.settings.volume[item.action-Master]=int(std::round(100*fraction));
@@ -456,29 +471,28 @@ void StartMenu::handleEvent(SDL_Event& event) {
         }
         return;
     }
-    if (page==Settings) {
-        const auto value=Layout(w,h).rateValue();
-        const bool inside=SDL_PointInRectFloat(&point,&value);
-        if (rateInput) {
-            if (!down || inside) return;
-            finishRate(RateExit::Blur);
-        }
-        if (down && !inside) rateTap.reset();
-        if (inside) {
-            focus=Rate-Graphics;
+    if (valueInput) {
+        if (!down || SDL_PointInRectFloat(&point,&entries[focus].valueBox)) return;
+        finishValue(ValueExit::Blur);
+    }
+    if ((touch || page==WorldForm) && !down && !up) return;
+    const auto lastTap=valueTap;
+    if (down) valueTap.reset();
+    for (int i=0;i<count;++i) {
+        const auto& item=entries[i];
+        if (item.isSlider() && SDL_PointInRectFloat(&point,&item.valueBox)) {
+            focus=i;
             if (down && (touch || event.button.button==SDL_BUTTON_LEFT)) {
                 binding=-1;
                 status.clear();
                 const auto now=SDL_GetTicks();
-                if (touch ? (rateTap && now-*rateTap<=400) : event.button.clicks==2) beginRate(value);
-                else if (touch) rateTap=now;
+                const bool twice=touch ? lastTap && lastTap->action==item.action && now-lastTap->time<=400 :
+                                         event.button.clicks==2;
+                if (twice) beginValue(item);
+                else if (touch) valueTap=Tap{item.action,now};
             }
             return;
         }
-    }
-    if ((touch || page==WorldForm) && !down && !up) return;
-    for (int i=0;i<count;++i) {
-        const auto& item=entries[i];
         if (!SDL_PointInRectFloat(&point,&item.bounds)) continue;
         if (down) {
             if (!item.isSlider() || (!touch && event.button.button!=SDL_BUTTON_LEFT)) return;
@@ -605,17 +619,15 @@ void StartMenu::render(double fps) {
             label(i18n::tr("EINSTELLUNGEN"),0,19,2,gold);
             label(i18n::tr("GRAFIK"),-98,41,1,ivory,50);
             label(i18n::tr("SPRACHE"),29,41,1,ivory,48);
-            label(i18n::tr("BILDRATE"),-98,67,1,ivory,50);
-            label(i18n::tr("GESAMT"),-84,87,1,ivory);
-            label(i18n::tr("MUSIK"),0,87,1,ivory);
-            label(i18n::tr("EFFEKTE"),84,87,1,ivory);
-            for (int i=0;i<4;++i) label(i18n::tr(direction[i]),(i-1.5f)*63,134,1,ivory);
+            for (int i=0;i<4;++i) label(i18n::tr(direction[i]),(i-1.5f)*63,140,1,ivory);
             for (int i=0;i<GameSettings::ShortcutCount;++i)
                 label(i18n::tr(commands[i]),(i-2.f)*50,173,1,ivory,48);
             if (status.empty() && binding==-1) {
                 if (focus==0) label(i18n::tr("SPARSAM   RUHIGES WASSER UND WENIGER DETAILS"),0,211,1,gold,248);
-                if (entries[focus].action==Rate) label(rateInput ? i18n::tr("30-500 FPS   ENTER OK   ESC ABBRUCH") :
+                if (entries[focus].action==Rate) label(valueInput ? i18n::tr("30-500 FPS   ENTER OK   ESC ABBRUCH") :
                     i18n::tr("30-500 FPS   DOPPELKLICK AUF ZAHL"),0,211,1,gold,248);
+                else if (entries[focus].isSlider()) label(valueInput ? i18n::tr("0-100 %   ENTER OK   ESC ABBRUCH") :
+                    i18n::tr("0-100 %   DOPPELKLICK AUF ZAHL"),0,211,1,gold,248);
             }
         } else if (page==Multiplayer) {
             label(i18n::tr("MEHRSPIELER"),0,24,2,gold);
@@ -643,29 +655,29 @@ void StartMenu::render(double fps) {
         const float y=(item.bounds.y+item.bounds.h*.5f-layout.y)/layout.scale+134;
         if (item.isSlider()) {
             const bool rate=item.action==Rate;
-            auto track=sliderTrack(item.bounds,rate);
+            const auto rowY=y+1;
+            label(i18n::tr(sliderNames[item.action-Rate]),-98,rowY,1,ivory,50);
+            auto box=item.valueBox;
+            const bool editingValue=valueInput && valueInput->action==item.action;
+            const auto state=buttons.state(box,focus==i);
+            const float edge=std::max(1.f,std::floor(layout.scale));
+            ButtonSkin::draw(renderer,box,state,edge);
+            box.h-=2*edge; // Centre the digits above the lower bevel.
+            const bool cursor=editingValue && std::fmod(clock,1.)<.6;
+            ButtonSkin::label(renderer,box,editingValue ? valueInput->text+(cursor?"|":"") : item.label,
+                              state,std::max(2,int(std::round(layout.scale))));
+
+            auto track=sliderTrack(item.bounds);
             const float fraction=rate ? ratePosition(owner.settings.fps) : owner.settings.volume[item.action-Master]/100.f;
             const float fill=std::round(track.w*fraction);
-            if (rate) {
-                const auto box=layout.rateValue();
-                const auto state=buttons.state(box,rateInput.has_value() || focus==i);
-                ButtonSkin::draw(renderer,box,state,layout.scale);
-                const bool cursor=rateInput && std::fmod(clock,1.)<.6;
-                ButtonSkin::label(renderer,box,rateInput ? *rateInput+(cursor?"|":"") : item.label,
-                                  state,std::max(2,int(std::round(layout.scale))));
-                const SDL_FRect empty{0,0,120,11},full{0,11,std::round(120*fraction),11};
-                track.y-=std::round(layout.scale);
-                track.h=std::round(11*layout.scale);
-                SDL_RenderTexture(renderer,rateArt.get(),&empty,&track);
-                track.w=fill;
-                if (full.w>0 && fill>0) SDL_RenderTexture(renderer,rateArt.get(),&full,&track);
-            } else {
-                paint({65,108,68,7},track);
-                track.w=fill;
-                if (fill>0) paint({65,116,68,7},track);
-                label(item.label,x,118,1,focus==i ? gold : ivory,78);
-            }
-            auto grip=layout.box(x,rate?67.f:103.f,11,15);
+            const SDL_FRect empty{0,0,120,11},full{0,11,std::round(120*fraction),11};
+            track.y-=std::round(layout.scale);
+            track.h=std::round(11*layout.scale);
+            auto* sheet=rate ? rateArt.get() : volumeArt.get();
+            SDL_RenderTexture(renderer,sheet,&empty,&track);
+            track.w=fill;
+            if (full.w>0 && fill>0) SDL_RenderTexture(renderer,sheet,&full,&track);
+            auto grip=layout.box(x,rowY,11,15);
             grip.x=std::round(track.x+fill-grip.w*.5f);
             paint({focus==i ? 148.f : 135.f,108,11,15},grip);
             continue;
