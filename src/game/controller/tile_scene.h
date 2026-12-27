@@ -183,6 +183,7 @@ private:
     struct UnitOrder {
         std::optional<SDL_FPoint> destination;
         std::optional<std::size_t> enemy;
+        bool followUp=false;
         SDL_FPoint approachOffset{};
         StrategySprites::UnitMotion motion;
         float walkPhase = 0;

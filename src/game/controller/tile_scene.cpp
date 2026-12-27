@@ -624,6 +624,7 @@ void TileScene::orderGroup(std::optional<std::size_t> enemy, SDL_FPoint point) {
         } else {
             auto& order=allyOrders[i-1];
             order.enemy=enemy;
+            order.followUp=false;
             order.destination=destination;
             order.approachOffset={};
             if (enemy && count>1) {
@@ -672,7 +673,15 @@ void TileScene::updateAllies(float elapsed) {
         else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy) {
             const auto& target=skeleton.fighters()[*order.enemy];
-            if (target.health<=0 || target.airborne || skeleton.allied(target.base)) order.enemy.reset();
+            if (target.airborne || skeleton.allied(target.base)) {
+                order.enemy.reset();
+                order.followUp=false;
+            } else if (target.health<=0 || (order.followUp &&
+                       !skeleton.canStrike(*order.enemy,ally.position,tileModel,SkeletonEncounter::strikeRange,flying))) {
+                order.enemy=skeleton.nearbyOpponent(ally.position,tileModel,flying);
+                order.followUp=order.enemy.has_value();
+            }
+            if (!order.enemy || order.followUp) order.approachOffset={};
         }
         if (!order.enemy && !order.destination) {
             // Idle troops retaliate against watchtowers within weapon reach.
@@ -700,7 +709,7 @@ void TileScene::updateAllies(float elapsed) {
             order.motion.attackVariant=attack.variant();
             continue;
         }
-        if (!hold && order.enemy) {
+        if (!hold && order.enemy && !order.followUp) {
             const auto index = *order.enemy;
             const auto offset=order.approachOffset;
             const auto target=skeleton.fighters()[index].position;

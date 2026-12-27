@@ -83,7 +83,7 @@ void SkeletonEncounter::finishHallStrike(float seconds) {
 void SkeletonEncounter::setTruces(int count) {
     if (count==truces) return;
     truces=count;
-    setTarget(target);
+    if (target && allied(enemies[*target].base)) cancelTarget();
     for (auto& f:enemies) {
         if (!allied(f.base)) continue;
         f.victim.reset();
@@ -184,7 +184,7 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         auto& f=enemies[i];
         const bool distant=distance(f.home,stronghold.position)>4000;
         f.airborne=distant;
-        if (distant && target && &enemies[*target]==&f) target.reset();
+        if (distant && target && &enemies[*target]==&f) cancelTarget();
         f.raiding=true;
         sounds|=cue(Sound::Raid);
         f.retreating=false;

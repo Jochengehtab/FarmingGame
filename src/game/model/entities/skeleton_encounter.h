@@ -163,14 +163,16 @@ public:
             return distance(enemy.position,foot)<=range;
         });
     }
-    void cancelTarget() { target.reset(); }
+    void cancelTarget() { setTarget(std::nullopt); }
 
     void select(float x, float y, TileModel& terrain, const StrategySprites::Atlas* atlas = nullptr);
     std::optional<std::size_t> targetAt(float x, float y, TileModel& terrain,
                                        const StrategySprites::Atlas* atlas = nullptr, bool preferTower = false) const;
     void setTarget(std::optional<std::size_t> next) {
+        followUp=false;
         target=next && *next<enemies.size() && !allied(enemies[*next].base) ? next : std::nullopt;
     }
+    std::optional<std::size_t> nearbyOpponent(SDL_FPoint foot,TileModel& terrain,bool flying=false) const;
     bool canStrike(std::size_t index, SDL_FPoint foot, TileModel& terrain,
                    float reach = strikeRange, bool allowWater = false) const;
     void strike(std::size_t index, int damage, TileModel& terrain);
@@ -229,6 +231,7 @@ private:
     float contactAt = -1, impactHeight = 0;
     SDL_FPoint impactFoot{};
     std::optional<std::size_t> target;
+    bool followUp=false;
 
     void performStrike(TileModel& terrain, Player& player, SDL_FPoint foot);
     void updateStrike(TileModel& terrain, SDL_FPoint foot, bool grounded);

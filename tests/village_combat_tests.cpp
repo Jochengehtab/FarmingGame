@@ -24,6 +24,51 @@ void check(bool condition, const char* message) {
     }
 }
 
+void checkFollowUp(SDL_Renderer* renderer) {
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto p=TileModel::tileToWorld(30,30);
+    Player hero(renderer,&land);
+    check(hero.setFootPosition(p),"Place hero for consecutive attacks");
+    Battle fight;
+    fight.setPlayerLevel(3);
+    fight.addFighter({p.x+30,p.y},C::Guard);
+    fight.addFighter({p.x-21,p.y},C::Guard);
+    fight.strike(0,4,land);
+    fight.setTarget(0);
+    const auto tick=[&] {
+        fight.assist(hero,&land);
+        hero.update(.04);
+        fight.update(.04,hero,land);
+    };
+    for (int i=0;i<60 && fight.health();++i) tick();
+    check(!fight.health() && fight.fighters()[1].health==Battle::enemyMaxHealth && fight.hasTarget(),
+          "Finish the ordered target first without transferring the same hit");
+    for (int i=0;i<75 && fight.fighters()[1].health==Battle::enemyMaxHealth;++i) tick();
+    check(fight.fighters()[1].health<Battle::enemyMaxHealth,"Strike the nearby guard on the next swing");
+
+    Battle squad;
+    squad.addFighter({p.x-15,p.y},C::Guard);
+    squad.addFighter({p.x+Battle::strikeRange,p.y},C::Guard);
+    squad.addFighter({p.x+Battle::strikeRange+1,p.y},C::Guard);
+    squad.update(0,hero,land);
+    check(!squad.hasTarget(),"Standing next to a guard alone is not an attack order");
+    squad.setTarget(0);
+    squad.strike(0,100,land);
+    squad.update(0,hero,land);
+    check(squad.hasTarget(),"A teammate's finishing blow also allows a follow-up at melee range");
+    squad.strike(1,100,land);
+    squad.update(0,hero,land);
+    check(!squad.hasTarget() && !squad.nearbyOpponent(p,land,true),
+          "One step outside melee range is too far, even for fliers");
+    squad.revive(0);
+    squad.revive(1);
+    squad.setTarget(0);
+    squad.strike(0,100,land);
+    squad.cancelTarget();
+    squad.update(0,hero,land);
+    check(!squad.hasTarget(),"A move order cancels a pending follow-up");
+}
+
 void checkRaids(SDL_Renderer* renderer) {
     using End=Battle::Ending;
     const auto home=TileModel::tileToWorld(30,30);
@@ -570,6 +615,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
     checkWoodland(renderer);
+    checkFollowUp(renderer);
     checkRaids(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
