@@ -69,10 +69,18 @@ public:
     }
 
     int constructionPrice(StrategyCampaign::Kind kind, int base=0) const {
+        const int discount=base==0 && market.level()>=3 ? 10 : 0;
+        if (kind==StrategyCampaign::Mine) {
+            // The first extension is cheap. Later branches also benefit from
+            // every hall upgrade. Count paid sites, including unfinished tracks.
+            const int extra=static_cast<int>(std::count_if(routes.begin()+3,routes.end(),
+                [base](const auto& route){return route.base==base;}));
+            return StrategyCampaign::buildPrice(kind)-discount+300*extra*extra;
+        }
         if (base) return StrategyCampaign::buildPrice(kind);
         if (kind==StrategyCampaign::BuilderHut) return market.level()>=3 ? 40 : 50;
         if (kind==StrategyCampaign::Wall) return market.level()>=3 ? 9 : 12;
-        return std::max(0,StrategyCampaign::buildPrice(kind)-(market.level()>=3?10:0));
+        return std::max(0,StrategyCampaign::buildPrice(kind)-discount);
     }
 
     int recruitPrice(int base, StrategyCampaign::Kind kind) const {
