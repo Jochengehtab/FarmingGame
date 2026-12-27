@@ -12,9 +12,61 @@ static void check(bool ok,const char* why) {
     }
 }
 
+static void checkTheme(const char* path,std::span<const Sint16> clip,int second,float gain) {
+    SDL_AudioSpec format{};
+    Uint8* data=nullptr;
+    Uint32 size=0;
+    check(SDL_LoadWAV(getAssetPath(path).c_str(),&format,&data,&size),path);
+    check(size==MusicMix::frames*4 && format.format==SDL_AUDIO_S16LE,"Full stereo theme");
+    const auto* source=reinterpret_cast<const Uint16*>(data)+second*2*MusicMix::rate;
+    bool audible=false;
+    for (std::size_t i=0;i<clip.size();++i) {
+        const auto sample=static_cast<Sint16>(SDL_Swap16LE(source[i]));
+        check(std::abs(clip[i]-gain*sample)<=1.f,path);
+        audible|=std::abs(clip[i])>100;
+    }
+    SDL_free(data);
+    check(audible,"Theme contains audible samples");
+}
+
+static void checkSoundtrack() {
+    constexpr const char* pairs[][2]={
+        {"assets/morgentau.wav","assets/glutwacht.wav"},
+        {"assets/apfelmarkt.wav","assets/feldwacht.wav"},
+        {"assets/gluehmoos.wav","assets/kesselfeuer.wav"}
+    };
+    static_assert(std::size(pairs)==MusicMix::songs);
+    std::vector<Sint16> clip(2*MusicMix::rate);
+    for (int i=0;i<MusicMix::songs;++i) {
+        MusicMix mix;
+        check(mix.load(i) && mix.playable(),"Load each opening arrangement");
+        for (int second=0;second<=10;++second) {
+            mix.render(clip,second>=2 && second<5,1);
+            if (second==1 || second==10) checkTheme(pairs[i][0],clip,second,.64f);
+            if (second==4) checkTheme(pairs[i][1],clip,second,.89f);
+        }
+    }
+
+    MusicMix partial;
+    const auto incomplete=[](const std::string& path) {
+        if (path=="assets/dorfklaenge.wav" || path=="assets/glutwacht.wav") return std::string{};
+        if (path=="assets/morgentau.wav") return getAssetPath("assets/hainluft.wav"); // Too short.
+        return getAssetPath(path);
+    };
+    check(!partial.load(0,incomplete) && partial.playable(),"Report damaged assets but keep usable music");
+    for (int second=0;second<=4;++second) {
+        partial.render(clip,second>=2,1,1,cue(Sound::Hit));
+        if (second==1) checkTheme(pairs[1][0],clip,second,.64f);
+        if (second==4) checkTheme(pairs[1][1],clip,second,.89f);
+    }
+    check(!partial.load(0,[](const std::string&){return std::string{};}) && !partial.playable(),
+          "A completely missing package leaves no stale audio");
+}
+
 int main(int argc,char** argv) {
     SDL_SetHint(SDL_HINT_AUDIO_DRIVER,"dummy");
     check(SDL_Init(SDL_INIT_AUDIO),"Initialize headless audio");
+    checkSoundtrack();
     GameSettings settings;
     settings.volume={50,40,0};
     check(settings.musicVolume()==.2f && settings.effectsVolume()==0,"Master and music multiply independently of effects");
