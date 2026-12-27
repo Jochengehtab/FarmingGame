@@ -128,12 +128,15 @@ namespace Morgenhain {
             Act(ui);
         }
         static void Scenarios(string tmp,Chat chat) {
-            foreach(var test in new[]{"parent","effort","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest"}) {
+            foreach(var test in new[]{"parent","effort","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest","reloadError"}) {
                 File.WriteAllText(Path.Combine(tmp,"case.txt"),test);
                 var deletes=Path.Combine(tmp,"deletes.txt");int before=File.ReadAllLines(deletes).Length;
                 string status=null,fork=null;
                 bool success=test=="unchanged"||test=="cleanup"||test=="later"||test=="mismatch";
-                try {chat.Process(new Note{Thread=chat.Thread},(state,child,detail)=>{status=state;fork=child;});}
+                try {chat.Process(new Note{Thread=chat.Thread},(state,child,detail)=>{
+                    if(test=="reloadError"&&state==Note.Updated)throw new InvalidDataException("catalog");
+                    status=state;fork=child;
+                });}
                 catch(Exception){if(success)throw;status=Note.Failed;}
                 Check(status==(success?(test=="unchanged"?Note.Unchanged:Note.Updated):Note.Failed),test+" status");
                 Check(File.ReadAllLines(deletes).Length==before+(test=="cleanup"||test=="unchanged"?1:0),test+" delete");
@@ -147,6 +150,13 @@ namespace Morgenhain {
             string tmp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
             Directory.CreateDirectory(tmp);
             try {
+                const string effect="{\"animations\":{\"strike\":{\"effects\":[{\"id\":\"Licht\"}],\"durations\":[110,90,90,100,95,85,100,125]}}}";
+                var ms=Catalog.CompanyTiming(effect,"test",new[]{"strike"})[0];
+                Check(ms[0]==110&&ms[7]==125,"timing after effects");
+                try {
+                    Catalog.CompanyTiming(effect.Replace("125","0"),"test",new[]{"strike"});
+                    throw new Exception("zero frame duration accepted");
+                } catch(InvalidDataException) {}
                 var c=new Catalog(args[0]);
                 var application=new Application();
                 System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));

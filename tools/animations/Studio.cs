@@ -132,6 +132,9 @@ namespace Morgenhain {
             }
         }
         void SaveProgress(Note n,string status,string fork,string detail) {
+            // The first successful result is saved before the fork is deleted.
+            // Keep the fork for inspection if the new catalog cannot be opened.
+            if(status==Note.Updated && n.Status==Note.Working)Reload();
             n.Status=status;n.Fork=fork;n.Detail=detail;
             book.Store(n);
             History();
@@ -162,13 +165,7 @@ namespace Morgenhain {
             string label=n.Name+" · "+n.Status;
             bool complete=n.Status==Note.Updated||n.Status==Note.Unchanged;
             if(complete && n.Fork!=null)label+=" · Fork behalten";
-            if(n.Status==Note.Updated) {
-                try {Reload();}
-                catch(Exception ex) {
-                    label+=" · Vorschau mit F5 prüfen";
-                    Text("Status").ToolTip=ex.Message;
-                }
-            }
+            Text("Status").ToolTip=n.Detail;
             Text("Status").Text=label;
             Text("NoticeTitle").Text=label;
             Text("NoticeTitle").Foreground=complete && n.Fork==null?AccentText:Gold;

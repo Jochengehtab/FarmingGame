@@ -117,7 +117,7 @@ namespace Morgenhain {
             if(chat.Thread==null){send.Content="Lokal speichern";Text("Status").Text="Kein Chat eingerichtet. Kommentare bleiben lokal.";}
             Btn("NoticeOpen").Click+=(s,e)=>{if(lastResult!=null)OpenNote(lastResult);};
             Btn("NoticeClose").Click+=(s,e)=>UI<Border>("Notice").Visibility=Visibility.Collapsed;
-            Btn("Refresh").Click+=(s,e)=>Reload();
+            Btn("Refresh").Click+=(s,e)=>RefreshView();
             Btn("Folder").Click+=(s,e)=>Process.Start("explorer.exe","\""+book.DirectoryPath+"\"");
             filter.SelectionChanged+=(s,e)=>Filter();
             search.TextChanged+=(s,e)=>Filter();
@@ -169,7 +169,7 @@ namespace Morgenhain {
                 "Morgenhain",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes;
         }
         void OnKey(object sender,KeyEventArgs e) {
-            if(e.Key==Key.F5){Reload();e.Handled=true;return;}
+            if(e.Key==Key.F5){RefreshView();e.Handled=true;return;}
             if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control) {
                 search.Focus();search.SelectAll();e.Handled=true;return;
             }
@@ -190,16 +190,26 @@ namespace Morgenhain {
             RenderOptions.SetBitmapScalingMode(img,BitmapScalingMode.NearestNeighbor);
             return img;
         }
+        void RefreshView() {
+            try {Reload();}
+            catch(Exception e) {
+                Text("Status").Text="Vorschau konnte nicht geladen werden.";
+                Text("Status").ToolTip=e.Message;
+            }
+        }
         void Reload() {
             Note mark=Capture("");
             bool running=playing;
             var savedAnchor=anchored;int savedScope=scope.SelectedIndex;double savedZoom=zoom;
-            anchored=null;
             var fresh=new Catalog(catalog.Root);
             current=fresh.All.First(f=>f.Id==mark.Figure);
             catalog=fresh;pics=new Pictures(fresh);
-            thumbs.Clear();Filter();Select(current,mark);Play(running);
-            scope.SelectedIndex=savedScope;anchored=savedAnchor;zoom=savedZoom;Layout();UpdateTarget();
+            anchored=null;
+            try {
+                thumbs.Clear();Filter();Select(current,mark);Play(running);
+                scope.SelectedIndex=savedScope;
+            } finally {anchored=savedAnchor;zoom=savedZoom;}
+            Layout();UpdateTarget();
             if(library.SelectedItem!=null)library.ScrollIntoView(library.SelectedItem);
         }
         void Filter() {

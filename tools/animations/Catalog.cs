@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Web.Script.Serialization;
 
 namespace Morgenhain {
     // All coordinates are native sprite pixels relative to the game's pivot.
@@ -190,6 +191,23 @@ namespace Morgenhain {
                 return clips;
             }));
         }
+        sealed class Project {
+            public Dictionary<string,Animation> animations {get;set;}
+        }
+        sealed class Animation {
+            public int[] durations {get;set;}
+        }
+        // MCP can serialize effects before durations. Only the clip name matters.
+        internal static int[][] CompanyTiming(string json,string project,string[] keys) {
+            var data=new JavaScriptSerializer {MaxJsonLength=int.MaxValue}.Deserialize<Project>(json);
+            return keys.Select(key=>{
+                Animation clip;
+                if(data==null||data.animations==null||!data.animations.TryGetValue(key,out clip)||
+                    clip==null||clip.durations==null||clip.durations.Length!=8||clip.durations.Any(t=>t<=0))
+                    throw new InvalidDataException(project+" · "+key);
+                return clip.durations;
+            }).ToArray();
+        }
         void Company(int group,int slot,string id,string name,string team) {
             string atlas="company_"+new[]{"void","motor","volt","steam"}[group]+"_";
             string project="morgenhain-"+"dmes"[group]+(slot+1).ToString("00");
@@ -199,8 +217,7 @@ namespace Morgenhain {
             All.Add(new Figure(id,name,team,3,2,(l,d)=>{
                 if(!durations.ContainsKey(l)) {
                     var json=File.ReadAllText(Path.Combine(Root,"art/pixelart/companies",project+(l==1?"":"-"+l)+".json"));
-                    durations[l]=keys.Select(key=>Numbers(Regex.Match(json,"\""+key+"\"\\s*:\\s*\\{\\s*\"durations\"\\s*:\\s*\\[([^\\]]+)").Groups[1].Value)).ToArray();
-                    if(durations[l].Any(t=>t.Length!=8))throw new InvalidDataException(project);
+                    durations[l]=CompanyTiming(json,project,keys);
                 }
                 var clips=new Dictionary<string,Frame[]>();
                 for(int i=0;i<keys.Length;i++) {
