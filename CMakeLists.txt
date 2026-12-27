@@ -309,6 +309,12 @@ foreach(level RANGE 1 20)
     list(APPEND GAME_ASSETS "${ASSETS_DIR}/mine_cart_${level}.png")
 endforeach()
 
+foreach(site hall barracks mine tower depot rival_hall rival_barracks rival_mine rival_tower rival_depot wall hut post1 post2 post3)
+    foreach(page RANGE 1 4)
+        list(APPEND GAME_ASSETS "${ASSETS_DIR}/collapse_${site}_${page}.png")
+    endforeach()
+endforeach()
+
 if(APPLE)
     # macOS/iOS: Gather all files and register them as Apple Bundle resources.
     # This automatically packages them inside FarmingGame.app/Contents/Resources/

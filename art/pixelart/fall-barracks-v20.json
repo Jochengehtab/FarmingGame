@@ -1,0 +1,2236 @@
+{
+  "version": 1,
+  "id": "fall-barracks-v20",
+  "width": 128,
+  "height": 120,
+  "palette": {
+    "Q": "211b36",
+    "R": "49334b",
+    "S": "805253",
+    "T": "b47958",
+    "U": "dd9f69",
+    "V": "ffdc93",
+    "W": "634353",
+    "X": "a56c55",
+    "Y": "d29b70",
+    "Z": "f2c790",
+    "J": "51455c",
+    "K": "817689",
+    "L": "bbb0a0",
+    "M": "fff3b7",
+    "a": "ffb737",
+    "b": "ffc668",
+    "c": "ffeab0",
+    "d": "50283b",
+    "e": "f28a3c",
+    "f": "884138",
+    "g": "bc5933",
+    "h": "4b3963",
+    "i": "fff5ad",
+    "j": "ecdfd5",
+    "k": "a893bc",
+    "l": "39344f",
+    "m": "e5ac5c",
+    "n": "eafff6",
+    "o": "4c933e",
+    "p": "84f9c2",
+    "q": "11a699",
+    "r": "17587e",
+    "s": "123756",
+    "t": "fffff1",
+    "u": "14344e",
+    "v": "9995a1",
+    "w": "62546a"
+  },
+  "layers": [
+    {
+      "name": "yard",
+      "pivot": [
+        64,
+        86
+      ],
+      "ops": [
+        "grid 26 77 QQaQQbQQccbdbbeQQfQQQggQQaaeeeeeeeeQQQaaQQbggQQdffQQhggeQQbQQccbdbbeQQfQQQQQ/QQQQQbQQccbdbbeQQfQQQggQQddaiaddddQQQQeeQQbggQQQffQQQjiiQQbQQccbdbbeQQfQQQQQ/QQaQQbQQeeedeeeQQfQQQggQQffefgfegfdQQQhhQQbggQQQffQkkkkkQQbQQeeedeeeQQfQQQQQ/QQaQccQQQQQQQQQQQbbQQggQQfdefgaeddfQQQhhQQbggQQQffQkkkkkQccQQQQQQQQQQQbbQQQQ/QQdQbbQQQQQQQQQQQbbQQggQQdddddaddkQQQQllQQbggQQQffQQQQQQQbbQQQQQQQQQQQbbQQQQ/QQdQQQQQQQQQQQQQQQQQQggQQgfgggfdfdQhQQllQQbggQQQffQQQQQQQQQQQQQQQQQQQQQQQQQQ/QQQQQQQQQQQQQQQQQQQQQggQQddddddddQQhhhkkQQbggQQQfffffdddQQQQQQQQQQQQQQQQQQQQ/QQQfffQeeeeeeeeeeeeQbggQQQQQQQQQQQQQkkkkQQbggQQQQQQQQmmQQQjjjjjQQeggfffddeQQ/QQQfffQQQQQQQQQQQQQQccccQQQQQQQQQQQQkkkkQcccccQQQQQQQmkkkkkjjjjQeeggffdddeQQ/QQkkkkkkkkkkkhhkkhQbbbbbQkkkkkkkkhhhhhllQbbbbbQhhhhQQQQQQQkhhhhQdddddddddeQQ/QQkkkkkkkkkkkhhkkhQQQQQQQkkkkkkkkhhhhhllQQQQQQQhhhhQQQQQQQkhhhQQdddddddddeQQ/QQQQQQQQQQQQQQQQQQQQQQQQQnnnnnnknnnnnknnQQQQQQQlQQQQQjjhllQQQQQkkkjjjkkhhhQQ/QQoQQQQQQQQQQQQQQQQQQhkkkhhhhhhkhkkhhkhhhllQQkllQQhllllllQQQQQQhllllllllllQQ/QQooQQQQQQQQQQQQQQQQhhhhhhhhhhhhhhhhhhhhhhhQkklQlQhhllllQQQQQQQhllllllllllQQ/...oo...QQQQQQQQQjjjjjjjjjjjjjjjjjkkkkkkkkkkQQQQllllhQQQQQQQQQQQ............/...oo....QQQQQQQQjjjjjjjjljjjjjjjjjljjjjjjkkkQQQlllhQQQQQQQQQQQQ............/...............QQkkkhhhhhlhhkkkhhhhlkkkkhhhhhQllQQQQQQQQQQ................../.................QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ........................./.................QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ........................."
+      ]
+    },
+    {
+      "name": "doorL",
+      "pivot": [
+        40,
+        69
+      ],
+      "ops": [
+        "grid 26 62 QQQQpqqqqqqqqqqrrrsQQQrqQbrrr/QQgQQQQQQQQQQQQQQQQQgQrqQbbrr/QQgQcccccccccccccbbQgQbQQQber/QQQQbbbbbbbbbbbbbbbQQQQQQcQbb/QQQQQbQQQQQQQQQQQfQQeQQQcbbQb/QQQQQbQQQQQQQQQQQfQQQQQcbbbbQ/QQQQQbQQccbdbbeQQfQQQQcbbbbbb/QQQQQbQQccbdbbeQQfQQQcbbbbbbb/QQQQQbQQccbdbbeQQQQQcbbbbbbbb/QQQQQbQQdddddddQQQgcccccccccc/QQQQQbQQccbdbbeQQQggggggggggg/QQjQQbQQccbdbbeQQQQQQQQQQQQQQ/QQhQQbQQccbdbbeQQfQQQQQQQQQQQ/QQhQQbQQccbdbbeQQfQQQggQQfdef/QQaQQbQQccbdbbeQQfQQQggQQdddd"
+      ]
+    },
+    {
+      "name": "gate",
+      "pivot": [
+        78,
+        69
+      ],
+      "ops": [
+        "grid 55 62 eberrssgeQQaaaQQeaaaaaaaaQQQpqqqqqqqqqqrrrsQQQQ/eberssgeeQQQddQQdddddddddQgQQQQQQQQQQQQQQQQQgQQ/ebessgeeQgQQQQiiiiieeQjjjQgQcccccccccccccbbQgQQ/eeeegeeQeegQQQiiiiieeQjjjQQQbbbbbbbbbbbbbbbQQQQ/bbbbeeQeeeegQQQQtiieeQhhQQQQQbQQQQQQQQQQQfQQQQQ/QebeQQeeeeeegQQQtiieeQhhQQQQQbQQQQQQQQQQQfQQQQQ/bQQQbbbeeeeeegQQQaaeeQQQQQQQQbQQccbdbbeQQfQQQQQ/bbbbbbbeeeeeeegQQQdQQQQQQQQQQbQQccbdbbeQQfQQQQQ/bbbbbbbeeeeeeeegQQQQQQQQQQQQQbQQccbdbbeQQfQQQQQ/bbbbbbbbbbbbbbbbbgQQQQQjeeaQQbQQdddddddQQfQQbQQ/ggggggggggggggggggQQQQjjeeaQQbQQccbdbbeQQfQQbQQ/QQQQQQQQQQQQQQQQQQQuuQkkeeQQQbQQccbdbbeQQfQQbQQ/QQQQQQQQQQQQQQQQQQQQQQhheeaQQbQQccbdbbeQQfQQQQQ/gfedddQQQllQQbggQQQQQQhheeeQQbQQccbdbbeQQfQQQQQ/ddddkQQQQaaQQbggQQdfQQhhgeeQQbQQccbdbbeQQfQQQQQ"
+      ]
+    },
+    {
+      "name": "forge",
+      "pivot": [
+        88,
+        51
+      ],
+      "ops": [
+        "grid 75 41 ........jQQQQQQQQQQQ......./.......jQQQQQQQQQQQQQ....../..QQQQQQQQQQQQcccQQQQ....../..QcccccccbbbQbbbgQQQQ...../..QbbbbbbbbbbQbbbegQQQ...../QQQQQQQQQQQQQQbbbbgQQQQQQ../QQQQQQQQQQQQQQbbbbegQQQQQ../paQQvvvwwwwwQbbbbbegQQQQQQQ/paaQvvvlllllQbbbbbeegQQQQQQ/QQaQvvvwwwwwQbbbbbeegQQQQQQ/apQQvvvwwwwwQbbbbbeeegQQQQ./ppQQvvvwwwwwQbbbbbbeegQQQQ./pQQQQQQQQQQQQQQQQQbeeegQQQQ/QQaQQQQQQQQQQQQQQQQeeegQQQQ/QaqqQgcccccQQQpppQQQbbbbgQQ/arrrQgggggQQQpqqqsQQQggggQQ/arrrQQQQQQQQpqqqqqsQQQQQQQQ/uuuuqQQddQQpqqqqqqrsQQQQQQQ/uuuuqqQdQQQpqqqqqqrrsQQQQQQ/ruuurrQQQQpqqqqqqqrrsQQQQQQ/aaaaaaQQQpqqqqqqqqqrrsQQQQQ"
+      ]
+    },
+    {
+      "name": "rafters",
+      "pivot": [
+        37,
+        47
+      ],
+      "ops": [
+        "grid 26 33 .....................k/.....................k/..................QQQQ/.................QQQnj/.................QQnnn/..........QQ....jQnnQn/.........QQQQQQQjQnnkQ/........QQQQQQQQQQjjnk/.......QiQQQcccQQkQQkn/.......QQQQcbbbgQQQQkk/........QQQcbbbgQQkkQk/.......QQQcbbbbegQQkQQ/.......QQQcbbbbbgQQQQQ/......QQQcbbbbbbegQQpQ/....QQQQQcbbbbbbegQQpQ/....QQQQcbbbbbbbeegQQq/...QQQQecbbbbbbbeegQQq/QQQQQQQcbbbbbbbbeegeQQ/QQiaQQecbbbbbbbbbeegQQ/QQiQQQcbbbbbbbbbbeegeQ/QQQQQecbbQQQQQbbbeeegQ/QQQQQcbbQQQQQQQbbeeege/QQQgcccQQQpppQQQbbbbbb/QQQgggQQQpqqqsQQQggggg/QQQQQQQQpqqqqqsQQQQQQQ/QQgQQQQpqqqqqqrsQQQQQg/QQQQQQQpqqqqqqrrsQQbQQ/QQgQQQpqqqqqqqrrsQQQQg/QQQQQpqqqqqqqqqrrsQQQQ"
+      ]
+    },
+    {
+      "name": "roof",
+      "pivot": [
+        61,
+        47
+      ],
+      "ops": [
+        "grid 48 33 kkk......................../kkk......................../Q...............QQQQQ....../QQ.............QQnjQQQ...../jjQ...........QnnnjQQQQ..../njQQ.........QQnnjQnnQQ..../nnjQQ.......QQnkjQQnnQQ..../QnnjQQ.....QQnkjQQjkkQQ..../kQQnjQQ...QQnkjQQjkkQQ...../nkQnnjjQ.QQnkjQjjkkQ......./nknQnjjQQjjkjQQjjkQQ......./knkQQnjjQjjjkQjkkQQ......../QQQkQQniaQQaaQkkQQ........./QaaQkiinqQQeaaQQQQQQQQQQQQQ/QaaQiipqqQQQeaQQQQQQQQQQQQQ/qQQQaaiiraaQQQQpppppppppppp/qQQQQaaqraaaQQpppqqqqqqqqpp/QQQaQQaQQQQQaQqqqppppqqqqqQ/QaaQQQQbcccbQQQQqqQQqqqQQQQ/QQQbbcccbbbbbbeeQQQQQqqQQQa/QbberqqqpqqqqqrrgeQQQQQappp/QbrqqpppqppqqqrreeQQQQaappp/QbrqqqqqcqqqqrrrgeQQQaaqqqQ/QbrqqqqcbcqqqrrrgeQQaarrQQQ/QbrqqqqcbcqqrrssgeQaarrrQQa/QbrqqqqcbcqqrrssgeQuuuuQQeu/QQbrqqqcbcqrrssgeQeuuuQQeeu/gQbrqqqcbcqrrssgeQarrQQeaar/QQbrqbccccbbrssgeQaaaQQeaaa"
+      ]
+    },
+    {
+      "name": "pileL",
+      "pivot": [
+        40,
+        97
+      ],
+      "ops": [
+        "grid 28 93 .........QQQ............./....QQ..QLLKQ..QQ......../...QLKQQKKKJQQQUUQQ....../..QKKJJQJJJQUUUTSJTQ.QQ../QQJJQQQJQQTTSSSQKJJQQKLQ/QLLKKQSSSSQQQQJQJJJJQKJQ/.QQJJJQQQUUUTTQJJJQQQQQ../...QQQQQQQQQQQQQQQQQ....."
+      ]
+    },
+    {
+      "name": "pileR",
+      "pivot": [
+        83,
+        95
+      ],
+      "ops": [
+        "grid 71 92 ....QQ.....QQQQ........../..QQLKQ...QLLLKQ...QQ..../.QLKKJQQQQKKKKJQQ.QUTQ.../QKKJJQQUTTQJJJJQQQTSQQQQ./QJJQQLKQQSSQQQQQKSQQQLKJQ/.QQJJJJJQQQQJQQQQQQQQQQQ."
+      ]
+    },
+    {
+      "name": "pile",
+      "pivot": [
+        66,
+        95
+      ],
+      "ops": [
+        "grid 54 91 .........QQQ............./....QQ..QLLKQ..QQ......../...QLKQQKKKJQQQUUQQ....../..QKKJJQJJJQUUUTSJTQ.QQ../QQJJQQQJQQTTSSSQKJJQQKLQ/QLLKKQSSSSQQQQJQJJJJQKJQ/.QQJJJQQQUUUTTQJJJQQQQQ../...QQQQQQQQQQQQQQQQQ....."
+      ]
+    },
+    {
+      "name": "spall",
+      "pivot": [
+        42,
+        70
+      ],
+      "ops": [
+        "grid 38 67 .Q......./QTUQ...../.QTUUQ.../..QSTUUQ./....QQSTQ/......QQ."
+      ]
+    },
+    {
+      "name": "lintel",
+      "pivot": [
+        86,
+        72
+      ],
+      "ops": [
+        "grid 80 70 ..Q......QQ./.QVUUUUUUTUQ/QUTTTTTUTTQ./.QSSSSSSSQ../..QQQQQQQ..."
+      ]
+    },
+    {
+      "name": "rollLeft",
+      "pivot": [
+        42,
+        87
+      ],
+      "ops": [
+        "grid 30 81 ..........ZZZZZZ........./........ZZYYYYYYZ......../.......ZYYYYYYYYYZ..Z..../...ZZZZYYYYYYYYYYY..YZ.../..ZYYYYYYYYYXXXYYZZZYYZ../.ZYYYYYYXYYXXXXXYYYYYYYZ./.YYYYYYXXXXXXXXXXYYYYYYY./YYYYYXXXXXWXXXXXYYYYYYXYX/YYYXXXXXWWWWWXXXXYYYYXXX./.XXXXXWWWXXXXXXWXXXXXXX../..XXWWXXXXXXWWWWWWXXXX.../....WWW..WWWW....WWW....."
+      ]
+    },
+    {
+      "name": "rollRight",
+      "pivot": [
+        84,
+        88
+      ],
+      "ops": [
+        "grid 72 82 ..........ZZZZZZ........./........ZZYYYYYYZ......../.......ZYYYYYYYYYZ..Z..../...ZZZZYYYYYYYYYYY..YZ.../..ZYYYYYYYYYXXXYYZZZYYZ../.ZYYYYYYXYYXXXXXYYYYYYYZ./.YYYYYYXXXXXXXXXXYYYYYYY./YYYYYXXXXXWXXXXXYYYYYYXYX/YYYXXXXXWWWWWXXXXYYYYXXX./.XXXXXWWWXXXXXXWXXXXXXX../..XXWWXXXXXXWWWWWWXXXX.../....WWW..WWWW....WWW....."
+      ]
+    },
+    {
+      "name": "mistLeft",
+      "pivot": [
+        35,
+        79
+      ],
+      "ops": [
+        "grid 29 76 ...Y........./..Y.Y..Z.Y.../.Y.Y.YZ.Y.Y../Y.Y.YY.Y.Y.X./.X.X.YX.Y.X.X/..X.X..X.X..."
+      ]
+    },
+    {
+      "name": "mistRight",
+      "pivot": [
+        89,
+        79
+      ],
+      "ops": [
+        "grid 83 76 ...Y........./..Y.Y..Z.Y.../.Y.Y.YZ.Y.Y../Y.Y.YY.Y.Y.X./.X.X.YX.Y.X.X/..X.X..X.X..."
+      ]
+    },
+    {
+      "name": "sediment",
+      "pivot": [
+        58,
+        98
+      ],
+      "ops": [
+        "grid 53 94 ...ZZZ...../..ZYYYZ..../.ZYYYYYY.../.YYYYYXYZZ./YYYYXXXYYYY/YXXXXXXYYYX/.XXWXXXXX../...WWWX...."
+      ]
+    },
+    {
+      "name": "ash",
+      "pivot": [
+        55,
+        93
+      ],
+      "ops": [
+        "grid 51 90 ...ZY.Y../..ZY.Y.../.Y.Y..Y.Y/Y.Y.Y.XY./.X.X.X.../..X...X.."
+      ]
+    },
+    {
+      "name": "mound",
+      "pivot": [
+        63,
+        97
+      ],
+      "ops": [
+        "grid 54 95 ...QQQ......QQ..../..QLKKQ....QUUQ.../.QKKJJQ..QQTSQ.QQ./QJJQSSSQQLKJJQQKTQ/.QQQQQQQQQQQQQQQQ."
+      ]
+    },
+    {
+      "name": "shale",
+      "pivot": [
+        43,
+        94
+      ],
+      "ops": [
+        "grid 34 92 ...QQQ......QQ..../..QLKKQ....QUUQ.../.QKKJJQ..QQTSQ.QQ./QJJQSSSQQLKJJQQKTQ/.QQQQQQQQQQQQQQQQ."
+      ]
+    },
+    {
+      "name": "masonry",
+      "pivot": [
+        87,
+        96
+      ],
+      "ops": [
+        "grid 78 94 ...QQQ......QQ..../..QLKKQ....QUUQ.../.QKKJJQ..QQTSQ.QQ./QJJQSSSQQLKJJQQKTQ/.QQQQQQQQQQQQQQQQ."
+      ]
+    },
+    {
+      "name": "break",
+      "pivot": [
+        46,
+        76
+      ],
+      "ops": [
+        "grid 40 74 ..Q......QQ./.QVUUUUUUTUQ/QUTTTTTUTTQ./.QSSSSSSSQ../..QQQQQQQ..."
+      ]
+    },
+    {
+      "name": "block",
+      "pivot": [
+        86,
+        73
+      ],
+      "ops": [
+        "grid 83 70 ..QQQ../.QLLLQ./QLKKKKQ/QKKKKJQ/.QJJJQ./..QQQ.."
+      ]
+    },
+    {
+      "name": "slat",
+      "pivot": [
+        73,
+        79
+      ],
+      "ops": [
+        "grid 67 77 ..Q......QQ./.QVUUUUUUTUQ/QUTTTTTUTTQ./.QSSSSSSSQ../..QQQQQQQ..."
+      ]
+    },
+    {
+      "name": "brick",
+      "pivot": [
+        61,
+        87
+      ],
+      "ops": [
+        "grid 58 85 .QQQQ./QUUTTQ/QTTTSQ/.QSSQ./..QQ.."
+      ]
+    },
+    {
+      "name": "grit",
+      "pivot": [
+        33,
+        84
+      ],
+      "ops": [
+        "grid 32 83 .LJ/KJJ/.Q."
+      ]
+    },
+    {
+      "name": "flake",
+      "pivot": [
+        88,
+        79
+      ],
+      "ops": [
+        "grid 87 78 .LJ/KJJ/.Q."
+      ]
+    },
+    {
+      "name": "left",
+      "pivot": [
+        37,
+        94
+      ],
+      "ops": [
+        "grid 32 90 ...ZZZ...../..ZYYYZ..../.ZYYYYYY.../.YYYYYXYZZ./YYYYXXXYYYY/YXXXXXXYYYX/.XXWXXXXX../...WWWX...."
+      ]
+    },
+    {
+      "name": "right",
+      "pivot": [
+        84,
+        94
+      ],
+      "ops": [
+        "grid 79 90 ...ZZZ...../..ZYYYZ..../.ZYYYYYY.../.YYYYYXYZZ./YYYYXXXYYYY/YXXXXXXYYYX/.XXWXXXXX../...WWWX...."
+      ]
+    },
+    {
+      "name": "burstL",
+      "pivot": [
+        46,
+        94
+      ],
+      "ops": [
+        "grid 38 89 ......ZZZZ......./....ZZYYYYZ....../...ZYYYYYYYY...../..ZYYYYYYYYY.ZZ../..YYYYYYYXYYZYYZ./.ZYYYXYYXXXYYYYYY/YYYYXXXXXXYYYYYYY/YYYXXXXXXXXYYYYXX/.YXXWXXXXXXXYYXX./..WWWWXXWWWXXXX../.....WWWW..WWW..."
+      ]
+    },
+    {
+      "name": "burstR",
+      "pivot": [
+        77,
+        96
+      ],
+      "ops": [
+        "grid 69 91 ......ZZZZ......./....ZZYYYYZ....../...ZYYYYYYYY...../..ZYYYYYYYYY.ZZ../..YYYYYYYXYYZYYZ./.ZYYYXYYXXXYYYYYY/YYYYXXXXXXYYYYYYY/YYYXXXXXXXXYYYYXX/.YXXWXXXXXXXYYXX./..WWWWXXWWWXXXX../.....WWWW..WWW..."
+      ]
+    },
+    {
+      "name": "center",
+      "pivot": [
+        62,
+        93
+      ],
+      "ops": [
+        "grid 54 88 ......ZZZZ......./....ZZYYYYZ....../...ZYYYYYYYY...../..ZYYYYYYYYY.ZZ../..YYYYYYYXYYZYYZ./.ZYYYXYYXXXYYYYYY/YYYYXXXXXXYYYYYYY/YYYXXXXXXXXYYYYXX/.YXXWXXXXXXXYYXX./..WWWWXXWWWXXXX../.....WWWW..WWW..."
+      ]
+    },
+    {
+      "name": "fringe",
+      "pivot": [
+        53,
+        100
+      ],
+      "ops": [
+        "grid 48 96 ...ZZZ...../..ZYYYZ..../.ZYYYYYY.../.YYYYYXYZZ./YYYYXXXYYYY/YXXXXXXYYYX/.XXWXXXXX../...WWWX...."
+      ]
+    },
+    {
+      "name": "fringeR",
+      "pivot": [
+        71,
+        100
+      ],
+      "ops": [
+        "grid 66 96 ...ZZZ...../..ZYYYZ..../.ZYYYYYY.../.YYYYYXYZZ./YYYYXXXYYYY/YXXXXXXYYYX/.XXWXXXXX../...WWWX...."
+      ]
+    },
+    {
+      "name": "leftDust",
+      "pivot": [
+        22,
+        81
+      ],
+      "ops": [
+        "grid 18 78 ...ZY.Y../..ZY.Y.../.Y.Y..Y.Y/Y.Y.Y.XY./.X.X.X.../..X...X.."
+      ]
+    },
+    {
+      "name": "rightDust",
+      "pivot": [
+        105,
+        81
+      ],
+      "ops": [
+        "grid 101 78 ...ZY.Y../..ZY.Y.../.Y.Y..Y.Y/Y.Y.Y.XY./.X.X.X.../..X...X.."
+      ]
+    },
+    {
+      "name": "airL",
+      "pivot": [
+        34,
+        79
+      ],
+      "ops": [
+        "grid 30 76 ...ZY.Y../..ZY.Y.../.Y.Y..Y.Y/Y.Y.Y.XY./.X.X.X.../..X...X.."
+      ]
+    },
+    {
+      "name": "airR",
+      "pivot": [
+        93,
+        82
+      ],
+      "ops": [
+        "grid 89 79 ...ZY.Y../..ZY.Y.../.Y.Y..Y.Y/Y.Y.Y.XY./.X.X.X.../..X...X.."
+      ]
+    },
+    {
+      "name": "air",
+      "pivot": [
+        69,
+        75
+      ],
+      "ops": [
+        "grid 65 72 ...ZY.Y../..ZY.Y.../.Y.Y..Y.Y/Y.Y.Y.XY./.X.X.X.../..X...X.."
+      ]
+    },
+    {
+      "name": "fleck",
+      "pivot": [
+        45,
+        91
+      ],
+      "ops": [
+        "grid 41 89 ..ZZ..../.ZYY..../.YYX.YZ./..X..YX."
+      ]
+    },
+    {
+      "name": "last",
+      "pivot": [
+        78,
+        92
+      ],
+      "ops": [
+        "grid 74 90 ..ZZ..../.ZYY..../.YYX.YZ./..X..YX."
+      ]
+    },
+    {
+      "name": "batten",
+      "pivot": [
+        57,
+        69
+      ],
+      "ops": [
+        "grid 53 67 .QQQQQQQ./QMTVVUTUQ/QUTUTTSQ./.QSSSSQ../..QQQQ..."
+      ]
+    },
+    {
+      "name": "smoke",
+      "pivot": [
+        88,
+        37
+      ],
+      "ops": [
+        "grid 75 33 .........................../.........................../.........................../.............jjjjj........./............jjjjjjj......../...........kjjjjjjjk......./..........kkkjjjjjkk......./..........kkkkkkkkkk......."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "fall": {
+      "effects": [
+        {
+          "id": "strike",
+          "kind": "sparks",
+          "start": 1,
+          "end": 6,
+          "at": [
+            63,
+            68
+          ],
+          "colors": "TUV",
+          "count": 15,
+          "radius": 22,
+          "seed": 41
+        },
+        {
+          "id": "first",
+          "kind": "dust",
+          "start": 3,
+          "end": 10,
+          "at": [
+            60,
+            93
+          ],
+          "colors": "WXYZ",
+          "count": 11,
+          "radius": 20,
+          "seed": 17
+        },
+        {
+          "id": "burst",
+          "kind": "dust",
+          "start": 6,
+          "end": 12,
+          "at": [
+            65,
+            99
+          ],
+          "colors": "WXYZ",
+          "count": 13,
+          "radius": 26,
+          "seed": 12
+        },
+        {
+          "id": "east",
+          "kind": "dust",
+          "start": 7,
+          "end": 12,
+          "at": [
+            84,
+            94
+          ],
+          "colors": "WXYZ",
+          "count": 6,
+          "radius": 16,
+          "wind": 4,
+          "seed": 4
+        },
+        {
+          "id": "west",
+          "kind": "dust",
+          "start": 6,
+          "end": 11,
+          "at": [
+            39,
+            94
+          ],
+          "colors": "WXYZ",
+          "count": 5,
+          "radius": 16,
+          "wind": -4,
+          "seed": 6
+        }
+      ],
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {
+        "yard": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "doorL": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            2,
+            -6
+          ],
+          [
+            -4,
+            6,
+            -10
+          ],
+          [
+            -5,
+            12,
+            -18
+          ],
+          [
+            -7,
+            18,
+            -23
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "gate": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            5,
+            -2
+          ],
+          [
+            0,
+            10,
+            -6
+          ],
+          [
+            0,
+            17,
+            -12
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "forge": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            3,
+            2,
+            7
+          ],
+          [
+            5,
+            6,
+            13
+          ],
+          [
+            7,
+            13,
+            22
+          ],
+          [
+            10,
+            23,
+            33
+          ],
+          [
+            14,
+            32,
+            49
+          ],
+          [
+            15,
+            39,
+            66
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "rafters": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            1,
+            -7
+          ],
+          [
+            -3,
+            5,
+            -15
+          ],
+          [
+            -5,
+            12,
+            -25
+          ],
+          [
+            -6,
+            23,
+            -38
+          ],
+          [
+            -6,
+            33,
+            -55
+          ],
+          [
+            -6,
+            38,
+            -69
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "roof": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            -1,
+            1,
+            1
+          ],
+          [
+            -1,
+            4,
+            6
+          ],
+          [
+            0,
+            10,
+            14
+          ],
+          [
+            2,
+            19,
+            24
+          ],
+          [
+            4,
+            31,
+            32
+          ],
+          [
+            5,
+            38,
+            47
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "smoke": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            5,
+            -7
+          ],
+          [
+            7,
+            -9
+          ],
+          [
+            10,
+            -10
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "pileL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          false,
+          false,
+          false
+        ],
+        "pileR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          false,
+          false,
+          false
+        ],
+        "pile": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          false,
+          false
+        ],
+        "spall": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -4,
+            -3,
+            -22
+          ],
+          [
+            -7,
+            -4,
+            -57
+          ],
+          [
+            -10,
+            -2,
+            -91
+          ],
+          [
+            -12,
+            3,
+            -128
+          ],
+          [
+            -14,
+            11,
+            -164
+          ],
+          [
+            -15,
+            22,
+            -207
+          ],
+          [
+            -16,
+            29,
+            -230
+          ],
+          [
+            -17,
+            27,
+            -231
+          ],
+          [
+            -17,
+            29,
+            -231
+          ],
+          false
+        ],
+        "lintel": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            -3,
+            25
+          ],
+          [
+            8,
+            -3,
+            51
+          ],
+          [
+            11,
+            1,
+            86
+          ],
+          [
+            15,
+            9,
+            119
+          ],
+          [
+            18,
+            21,
+            153
+          ],
+          [
+            20,
+            27,
+            178
+          ],
+          [
+            21,
+            25,
+            196
+          ],
+          [
+            22,
+            27,
+            190
+          ],
+          false,
+          false
+        ],
+        "rollLeft": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -3,
+            -2
+          ],
+          [
+            -5,
+            -4
+          ],
+          [
+            -6,
+            -5
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "rollRight": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            -3
+          ],
+          [
+            6,
+            -4
+          ],
+          [
+            7,
+            -5
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "mistLeft": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -3,
+            -2
+          ],
+          false
+        ],
+        "mistRight": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          false
+        ],
+        "sediment": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          false,
+          false
+        ],
+        "ash": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        "mound": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          false,
+          false,
+          false
+        ],
+        "shale": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            1,
+            -2
+          ],
+          [
+            -3,
+            2,
+            -2
+          ],
+          [
+            -3,
+            2,
+            -2
+          ],
+          [
+            -4,
+            3
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "masonry": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -1,
+            6
+          ],
+          [
+            4,
+            1,
+            7
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          false,
+          false,
+          false
+        ],
+        "break": [
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -4,
+            -3,
+            -18
+          ],
+          [
+            -8,
+            -5,
+            -40
+          ],
+          [
+            -13,
+            -4,
+            -70
+          ],
+          [
+            -17,
+            0,
+            -103
+          ],
+          [
+            -21,
+            7,
+            -131
+          ],
+          [
+            -23,
+            16,
+            -163
+          ],
+          [
+            -25,
+            23,
+            -181
+          ],
+          [
+            -26,
+            21,
+            -191
+          ],
+          [
+            -27,
+            24,
+            -189
+          ],
+          [
+            -27,
+            25,
+            -184
+          ],
+          false,
+          false
+        ],
+        "block": [
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            -3,
+            25
+          ],
+          [
+            11,
+            -4,
+            46
+          ],
+          [
+            16,
+            -2,
+            74
+          ],
+          [
+            20,
+            3,
+            121
+          ],
+          [
+            23,
+            11,
+            166
+          ],
+          [
+            25,
+            22,
+            199
+          ],
+          [
+            27,
+            19,
+            218
+          ],
+          [
+            28,
+            22,
+            237
+          ],
+          [
+            29,
+            23,
+            250
+          ],
+          false,
+          false
+        ],
+        "slat": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            3,
+            -4,
+            30
+          ],
+          [
+            7,
+            -5,
+            52
+          ],
+          [
+            10,
+            -3,
+            69
+          ],
+          [
+            12,
+            3,
+            99
+          ],
+          [
+            14,
+            12,
+            128
+          ],
+          [
+            16,
+            21,
+            160
+          ],
+          [
+            17,
+            19,
+            175
+          ],
+          [
+            18,
+            23,
+            185
+          ],
+          false,
+          false
+        ],
+        "brick": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -4,
+            -4,
+            -48
+          ],
+          [
+            -8,
+            -6,
+            -75
+          ],
+          [
+            -11,
+            -4,
+            -109
+          ],
+          [
+            -13,
+            0,
+            -160
+          ],
+          [
+            -14,
+            7,
+            -196
+          ],
+          [
+            -15,
+            15,
+            -237
+          ],
+          [
+            -16,
+            13,
+            -267
+          ],
+          [
+            -17,
+            16,
+            -286
+          ],
+          false
+        ],
+        "grit": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -5,
+            -6
+          ],
+          [
+            -10,
+            -9
+          ],
+          [
+            -14,
+            -9
+          ],
+          [
+            -17,
+            -5
+          ],
+          [
+            -20,
+            1
+          ],
+          [
+            -22,
+            11
+          ],
+          [
+            -23,
+            17
+          ],
+          false,
+          false,
+          false
+        ],
+        "flake": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            -7
+          ],
+          [
+            10,
+            -10
+          ],
+          [
+            14,
+            -10
+          ],
+          [
+            18,
+            -6
+          ],
+          [
+            22,
+            2
+          ],
+          [
+            25,
+            12
+          ],
+          [
+            26,
+            22
+          ],
+          false,
+          false
+        ],
+        "left": [
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -3,
+            -2
+          ],
+          [
+            -6,
+            -4
+          ],
+          [
+            -8,
+            -6
+          ],
+          [
+            -10,
+            -8
+          ],
+          [
+            -12,
+            -10
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "right": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            -1
+          ],
+          [
+            9,
+            -4
+          ],
+          [
+            14,
+            -7
+          ],
+          [
+            18,
+            -9
+          ],
+          [
+            21,
+            -10
+          ],
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "burstL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -4,
+            -2
+          ],
+          [
+            -7,
+            -4
+          ],
+          [
+            -10,
+            -6
+          ],
+          [
+            -12,
+            -8
+          ],
+          [
+            -14,
+            -10
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "burstR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            7,
+            -5
+          ],
+          [
+            11,
+            -7
+          ],
+          [
+            14,
+            -9
+          ],
+          [
+            16,
+            -11
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "center": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            2,
+            -6
+          ],
+          [
+            3,
+            -9
+          ],
+          [
+            5,
+            -11
+          ],
+          [
+            7,
+            -13
+          ],
+          false,
+          false,
+          false
+        ],
+        "fringe": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -6,
+            -3
+          ],
+          [
+            -8,
+            -5
+          ],
+          [
+            -9,
+            -7
+          ],
+          false,
+          false,
+          false
+        ],
+        "fringeR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            6,
+            -4
+          ],
+          [
+            8,
+            -6
+          ],
+          [
+            10,
+            -8
+          ],
+          false,
+          false,
+          false
+        ],
+        "leftDust": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          false,
+          false,
+          false
+        ],
+        "rightDust": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          false,
+          false
+        ],
+        "airL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -3,
+            -3
+          ],
+          false
+        ],
+        "airR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          false
+        ],
+        "air": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -2
+          ],
+          false
+        ],
+        "fleck": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -4
+          ],
+          false
+        ],
+        "last": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -4
+          ]
+        ],
+        "batten": [
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -3,
+            -5,
+            -24
+          ],
+          [
+            -6,
+            -7,
+            -45
+          ],
+          [
+            -9,
+            -5,
+            -79
+          ],
+          [
+            -11,
+            1,
+            -116
+          ],
+          [
+            -14,
+            11,
+            -145
+          ],
+          [
+            -17,
+            25,
+            -175
+          ],
+          [
+            -18,
+            32,
+            -185
+          ],
+          [
+            -19,
+            29,
+            -191
+          ],
+          [
+            -20,
+            33,
+            -189
+          ],
+          false,
+          false
+        ]
+      },
+      "cels": {
+        "6": [
+          "box - 0 106 128 14",
+          "line - 1 105 27 105 37 104",
+          "line - 88 104 126 104",
+          "line - 94 105 127 105"
+        ],
+        "7": [
+          "box - 0 106 128 14",
+          "line - 1 105 27 105 37 104",
+          "line - 88 104 126 104",
+          "line - 94 105 127 105"
+        ],
+        "8": [
+          "box - 0 106 128 14",
+          "line - 1 105 27 105 37 104",
+          "line - 88 104 126 104",
+          "line - 94 105 127 105"
+        ],
+        "9": [
+          "box - 0 106 128 14",
+          "line - 1 105 27 105 37 104",
+          "line - 88 104 126 104",
+          "line - 94 105 127 105"
+        ],
+        "10": [
+          "box - 0 106 128 14",
+          "line - 1 105 27 105 37 104",
+          "line - 88 104 126 104",
+          "line - 94 105 127 105"
+        ]
+      },
+      "layerCels": {
+        "smoke": {
+          "3": [
+            "box - 75 33 27 3",
+            "box - 75 46 27 4"
+          ],
+          "4": [
+            "box - 75 33 27 5",
+            "box - 75 45 27 5",
+            "box - 75 39 5 5"
+          ],
+          "5": [
+            "box - 75 33 27 6",
+            "box - 75 42 27 7",
+            "box - 75 39 6 5"
+          ],
+          "6": [
+            "box - 75 33 27 6",
+            "box - 75 41 27 8",
+            "box - 75 39 9 5",
+            "box - 88 39 3 3"
+          ]
+        }
+      }
+    }
+  }
+}

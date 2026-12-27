@@ -269,6 +269,20 @@ def check_trees():
                     raise ValueError(f"Wind moves the trunk of tree {i}")
 
 
+def check_collapse(name, levels, pivot_y=None):
+    for rank, original in enumerate(levels):
+        if rank % 5 == 0:
+            page = atlas(f"collapse_{name}_{rank//5+1}", (1024, 1200))
+        y = rank % 5 * 240
+        frames = [extract(page, i%8*128, y+i//8*120, 128, 120) for i in range(16)]
+        check_distinct(f"{name} collapse level {rank+1}", frames)
+        w, h = len(original[0])//4, len(original)
+        if extract(page, 64-w//2, y+96-(pivot_y or h), w, h) != original:
+            raise ValueError(f"{name} collapse changes the original sprite at level {rank+1}")
+        if b"".join(frames[-1])[3::4].count(255) > 64:
+            raise ValueError(f"{name} collapse ends before the dust settles")
+
+
 def village():
     check_trees()
     plants = atlas("village_plants", (108, 64))
@@ -280,10 +294,12 @@ def village():
     blocks = [extract(walls, i % 7 * 64, i // 7 * 84, 64, 84) for i in range(21)]
     check_distinct("wall levels and ruin", blocks)
     check_upgrade_steps("wall", blocks[:20])
+    check_collapse("wall", blocks[:20], 64)
     hut = atlas("village_builder_hut", (576, 1200))
     huts = [extract(hut, frame*72, rank*60, 72, 60) for rank in range(20) for frame in range(8)]
     check_distinct("builder hut", huts)
     check_upgrade_steps("builder hut", huts[::8])
+    check_collapse("hut", huts[::8])
     pins = atlas("tactical_pins", (84, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
     for story in ("escape", "awakening", "pardon"):
@@ -317,11 +333,14 @@ def village():
                     views.append(extract(buildings, x, y, w, h))
             check_distinct(f"building {kind} side {enemy}", views)
             check_upgrade_steps(f"building {kind} side {enemy}", views[::8])
+            name = ("hall", "barracks", "mine", "tower")[kind]
+            check_collapse(("rival_" if enemy else "")+name, views[::8])
     depot = atlas("village_depot", (1296, 1360))
     doors = [extract(depot, col*81, rank*68, 81, 68) for rank in range(20) for col in range(16)]
     check_distinct("ore depot", doors)
     for side in range(2):
         check_upgrade_steps(f"ore depot side {side}", doors[8*side::16])
+        check_collapse("rival_depot" if side else "depot", doors[8*side::16])
     if any(door[-1][x*4:x*4+4] != bytes((170, 174, 175, 255)) for door in doors for x in (37, 43)):
         raise ValueError("Depot rails do not meet the track")
     posts = atlas("village_posts", (1024, 1920))
@@ -329,6 +348,7 @@ def village():
     check_distinct("trade buildings", shops)
     for kind in range(3):
         check_upgrade_steps(f"trade building {kind}", shops[8*kind::24])
+        check_collapse(f"post{kind+1}", shops[8*kind::24], 60)
     for name, size, columns, count in (("village_trade", (600, 169), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
         cell = size[0]//columns
