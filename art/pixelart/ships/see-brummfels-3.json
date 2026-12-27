@@ -1,0 +1,583 @@
+{
+  "version": 1,
+  "id": "see-brummfels-3",
+  "width": 64,
+  "height": 48,
+  "palette": {
+    "q": "201934",
+    "d": "302b44",
+    "s": "423d59",
+    "l": "555369",
+    "m": "727789",
+    "a": "989b9c",
+    "i": "bdbdae",
+    "h": "e3dfbf",
+    "w": "fff9df",
+    "g": "365545",
+    "v": "5a8b48",
+    "t": "91bb4c",
+    "u": "dfe678",
+    "p": "754041",
+    "b": "b25a3d",
+    "o": "e88742",
+    "y": "ffc751",
+    "f": "ffed93",
+    "z": "61173a",
+    "r": "aa223f",
+    "R": "ec3844",
+    "K": "ff8254",
+    "n": "145864",
+    "c": "128e87",
+    "e": "35cda4",
+    "j": "93efc1",
+    "T": "4289ac",
+    "U": "7acade",
+    "W": "dbfff5"
+  },
+  "layers": [
+    {
+      "name": "kran",
+      "ops": [
+        "poly q 24 29 24 20 41 6 46 6 46 10 29 23 29 29",
+        "line b 25 21 42 7 45 7 45 9 28 22",
+        "line o 26 20 42 7 44 7",
+        "line y 26 20 33 14",
+        "line f 36 12 41 8",
+        "line p 25 22 42 9",
+        "rep 4 4 -3 line q 29 19 29 17",
+        "line q 25 17 26 10 39 8",
+        "line q 23 24 26 10 28 19",
+        "grid 23 9 .qqqq./qmiaq/qymmq/.qppq/.qqq.",
+        "grid 41 5 .qqqq./qyyobq/qyqbpq/qobppq/.qqqq."
+      ]
+    },
+    {
+      "name": "seil",
+      "ops": [
+        "line q 44 10 44 17",
+        "line i 45 10 45 16",
+        "grid 42 16 .qqqq./qyaobq/.qbppq/..qq../.oq.../.qqq.."
+      ]
+    },
+    {
+      "name": "deck",
+      "ops": [
+        "poly q 6 27 14 25 49 25 59 23 61 24 60 31 54 38 51 39 12 39 8 36 6 31",
+        "poly m 7 28 14 26 49 26 59 24 60 25 54 30 13 30",
+        "poly p 10 29 17 27 46 27 50 30 28 31",
+        "poly d 8 31 50 31 58 27 58 31 52 37 12 37 9 35",
+        "line o 8 31 51 31 58 27",
+        "line y 10 31 19 31",
+        "line y 39 31 49 31",
+        "line b 12 36 51 36 57 31",
+        "rep 6 6 0 grid 13 32 qmals/qssls/qssls/qddds",
+        "dot h 57 28 56 29 13 32 19 32 31 32"
+      ]
+    },
+    {
+      "name": "maschine",
+      "ops": [
+        "grid 10 15 qqqqq/qalq/qmlq/qalq/qmlq/qooq/qpbq/qmlq/qmlq/qmlq/qmlq/qmlq/qmlq/qqqq",
+        "grid 8 14 .qqqqq./qyyobpq/qqbbbqq/.qqqqq.",
+        "box q 9 20 17 10",
+        "box g 10 21 14 7",
+        "rep 2 5 0 grid 12 21 qqqqq/qjjeq/qecen/qcnnq/qqqqq",
+        "grid 21 21 qqqq/qjeq/qecq/qcnq/qqqq",
+        "line t 10 26 19 26",
+        "rep 4 3 0 dot m 12 28",
+        "poly q 8 19 13 17 21 17 26 19 26 21 8 21",
+        "poly v 9 19 14 18 21 18 25 19 21 20 9 20",
+        "line t 9 19 21 19",
+        "line u 12 19 15 18",
+        "box q 24 25 7 5",
+        "box p 25 26 5 3",
+        "dot y 26 26 29 26"
+      ]
+    },
+    {
+      "name": "erz",
+      "ops": [
+        "poly q 28 29 30 25 34 22 37 22 39 24 42 22 48 22 51 25 53 24 56 27 52 30 29 31",
+        "grid 30 24 ...qyyb../..qyhobq./.qyyoobp./qyoobbbpq/qbbpppppq",
+        "grid 38 24 ..qqq./.qifbq/qiyoop/qybppq/qbppqq",
+        "grid 43 23 ..qqq.../.qiihq../qhyoonq./qybobbnq/qobobbbq/qpppppqq",
+        "grid 49 25 .qqq../qjiq../qeeeq./qcccnq",
+        "grid 27 28 qqqqqqqqqqqqqqqqqqqqqqqqqq/qmbbbobbbybbbbobbbobbbobmq/qspqqpqqqpqqqqpqqqpqqqpqsq",
+        "line q 28 31 51 31",
+        "rep 3 8 0 line s 29 29 29 34",
+        "rep 3 8 0 dot h 29 29",
+        "line y 35 36 46 36",
+        "line o 51 30 59 26",
+        "line f 55 27 58 26"
+      ]
+    },
+    {
+      "name": "luke",
+      "ops": [
+        "grid 10 31 .qqqq./qioobq/qoqqpq/qbqqpq/qpoobq/.qqqq.",
+        "grid 48 32 qqqqq/qytyq/qvggq/qqqqq"
+      ]
+    },
+    {
+      "name": "dampf",
+      "ops": [
+        "grid 10 11 .ml../limml/.ams./..s.."
+      ]
+    },
+    {
+      "name": "hauch",
+      "ops": [
+        "grid 10 11 .ml../lamms/.lsl."
+      ]
+    },
+    {
+      "name": "heckwasser",
+      "ops": [
+        "line T 6 39 15 39 17 40 38 40 40 39 50 39",
+        "line U 7 38 14 38 16 39 21 39",
+        "dot W 10 38 18 39 7 38",
+        "line T 5 40 10 40",
+        "dot U 12 41 22 41"
+      ]
+    },
+    {
+      "name": "bugwasser",
+      "ops": [
+        "line T 45 40 53 40 57 37 59 37",
+        "line U 48 39 53 39 56 36 59 36",
+        "line W 50 38 53 38 55 36 56 36",
+        "dot U 58 35 60 37"
+      ]
+    },
+    {
+      "name": "wellen",
+      "ops": [
+        "line U 24 40 28 40",
+        "line U 40 41 47 41",
+        "line W 31 39 34 39",
+        "dot W 48 39 20 40"
+      ]
+    },
+    {
+      "name": "spray",
+      "ops": [
+        "dot W 56 36 59 37",
+        "dot U 58 38"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "fahrt": {
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "kran": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "seil": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "maschine": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "erz": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "luke": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "dampf": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -4,
+            -4
+          ],
+          [
+            -6,
+            -4
+          ],
+          [
+            -8,
+            -5
+          ],
+          false
+        ],
+        "hauch": [
+          [
+            -4,
+            -4
+          ],
+          [
+            -6,
+            -5
+          ],
+          [
+            -8,
+            -5
+          ],
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ]
+        ],
+        "heckwasser": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "bugwasser": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "wellen": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -6,
+            1
+          ],
+          [
+            -7,
+            1
+          ],
+          [
+            -8,
+            1
+          ]
+        ],
+        "spray": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -4,
+            -2
+          ],
+          [
+            -6,
+            0
+          ],
+          false
+        ]
+      },
+      "cels": {}
+    }
+  }
+}
