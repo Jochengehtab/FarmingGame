@@ -76,6 +76,13 @@ void checkAllyAttacks() {
     AllyAttack bee;
     requireAllyAttack(!bee.engage(0,C::Blade,ally,0,foes,water) && bee.engage(0,C::Bee,ally,0,foes,water),
                       "Only fliers can attack from water");
+    TileModel shore({},+[](int x,int){return x==31 ? Biome::SHALLOW_WATER : Biome::GRASS;});
+    SkeletonEncounter guard;
+    guard.addFighter(foot,C::Guard);
+    const auto wetFlank=TileModel::tileToWorld(31.25f,32);
+    requireAllyAttack(shore.isWaterAt(wetFlank) && !guard.canStrike(0,wetFlank,shore) &&
+                      guard.canStrike(0,wetFlank,shore,AllyAttack::reach(C::Bee),true),
+                      "A melee flank must be dry even if the ray immediately leaves the water");
     foes.strike(0,4,water);
     bee.engage(0.2f,C::Bee,ally,1,foes,water);
     requireAllyAttack(!bee.victim && bee.targetSlot==0 && bee.target.x==foot.x+33,
@@ -96,6 +103,8 @@ void checkAllyAttacks() {
                       "Melee attacks use the building edge for range and contact");
     const auto clickY=building.y-terrain.getElevationAtWorld(building.x,building.y)-22;
     tower.addFighter(building,C::Guard);
+    requireAllyAttack(tower.targetAt(building.x,clickY,terrain)==1,
+                      "A normal attack picks the fighter in front of a building");
     requireAllyAttack(tower.targetAt(building.x,clickY,terrain,nullptr,true)==0,
                       "An explicit order reaches a tower through an overlapping guard");
     requireAllyAttack(!tower.canStrike(0,{foot.x+40,foot.y},terrain,AllyAttack::reach(C::Bee),true),

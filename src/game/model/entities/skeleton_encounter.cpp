@@ -60,7 +60,7 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
                                                        const StrategySprites::Atlas* atlas, bool preferTower) const {
     std::optional<std::size_t> hit;
     float best = std::numeric_limits<float>::infinity();
-    bool towerHit=false;
+    int priority=-1;
     const SDL_FPoint click{x,y};
     for (std::size_t i = 0; i < enemies.size(); ++i) {
         const auto& enemy = enemies[i];
@@ -76,12 +76,12 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
         }
         if (!SDL_PointInRectFloat(&click,&box)) continue;
         const float gap = distance(click,{p.x,base-box.h*0.4f});
-        // An explicit attack order can pick a tower even with a guard in front of it.
-        const bool tower=preferTower && enemy.kind==StrategyCampaign::Tower;
-        if ((tower && !towerHit) || (tower==towerHit && gap<best)) {
+        // Pick a fighter through a roof. Right-click still prioritizes a tower.
+        const int rank=preferTower && enemy.kind==StrategyCampaign::Tower ? 2 : enemy.isBuilding() ? 0 : 1;
+        if (rank>priority || (rank==priority && gap<best)) {
             best=gap;
             hit=i;
-            towerHit=tower;
+            priority=rank;
         }
     }
     return hit;
@@ -679,7 +679,9 @@ SDL_FPoint SkeletonEncounter::attackPoint(const Fighter& enemy, SDL_FPoint foot)
 
 bool SkeletonEncounter::inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach, bool allowWater) {
     const auto p = attackPoint(enemy,foot);
-    return enemy.health > 0 && distance(foot,p) <= reach && terrain.clearRay(foot,p,allowWater)
+    // clearRay checks the path out of the starting tile, not the attacker's footing.
+    return enemy.health > 0 && distance(foot,p) <= reach && (allowWater || !terrain.isWaterAt(foot))
+        && terrain.clearRay(foot,p,allowWater)
         && (reach>spinRange || !terrain.crossesLedge(foot,p));
 }
 
