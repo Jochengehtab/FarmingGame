@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "morgenhain-lautstaerke-27",
+  "width": 120,
+  "height": 22,
+  "palette": {
+    "I": "10162b",
+    "D": "172435",
+    "S": "27374a",
+    "L": "486379",
+    "F": "226061",
+    "T": "34827a",
+    "M": "69d6ac",
+    "H": "fff2b1",
+    "G": "ffca63",
+    "C": "a1ffe3"
+  },
+  "layers": [
+    {
+      "name": "schiene",
+      "ops": [
+        "rep 2 0 11 box I 0 1 120 7",
+        "box S 0 2 120 5",
+        "line L 0 6 119 6",
+        "line D 0 2 119 2",
+        "box T 0 13 120 5",
+        "line F 0 13 119 13",
+        "line C 0 14 119 14",
+        "box M 0 15 120 2"
+      ]
+    },
+    {
+      "name": "prozent",
+      "ops": [
+        "rep 2 0 11 dot L 0 8 12 8 24 8 36 8 48 8 72 8 84 8 96 8 108 8 119 8",
+        "rep 2 0 11 line M 30 8 30 9",
+        "rep 2 0 11 line M 90 8 90 9",
+        "rep 2 0 11 line G 60 8 60 10",
+        "rep 2 0 11 dot H 60 8"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}
