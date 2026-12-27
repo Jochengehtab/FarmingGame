@@ -212,15 +212,17 @@ void TileScene::renderFall(int w,int h) {
 }
 
 void TileScene::handleEnding(SDL_Event& event,int w,int h) {
-    if (endingTime>=storyDuration) {
+    if (endingTime>=DefeatShot::choices) {
         if (!endingUI.handleEvent(event,w,h) && event.type==SDL_EVENT_KEY_DOWN &&
-            event.key.scancode==SDL_SCANCODE_ESCAPE) returnToWorld();
+            !event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) returnToWorld();
         return;
     }
+    // Skipping lands on the final shot. Ignore input while it goes out of focus.
+    if (endingTime>=DefeatShot::duration) return;
     if ((event.type==SDL_EVENT_KEY_DOWN && (event.key.scancode==SDL_SCANCODE_SPACE ||
          event.key.scancode==SDL_SCANCODE_ESCAPE)) || event.type==SDL_EVENT_FINGER_UP ||
         (event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.button==SDL_BUTTON_LEFT))
-        endingTime=storyDuration;
+        endingTime=DefeatShot::duration;
 }
 
 void TileScene::prepareFilm(bool grove) {
@@ -263,22 +265,8 @@ void TileScene::prepareFilm(bool grove) {
 }
 
 void TileScene::renderEnding(int w,int h) {
-    struct Story {
-        const char* title;
-        std::array<const char*,5> lines;
-    };
-    static constexpr Story films[]{
-        {"DIE LETZTE FLUCHT",
-            {"Im Turm verstummt die Glocke.", "Ein einziger Samen bleibt.",
-             "Die Wachen kommen.", "Du folgst seinem Licht.", "Hier wird wieder etwas wachsen."}},
-        {"ERWACHEN IM MONDHAIN",
-            {"Brummfels holt zum letzten Schritt aus.", "Der Boden gibt nach.", "Ein Licht zwischen den Zweigen.",
-             "Ein Tropfen weckt dich.", "Wie bist du hierhergekommen?"}},
-        {"DIE GNADE DES MARSCHALLS",
-            {"Die Halle schweigt.", "Der Marschall sammelt seine Kraft.",
-             "Er erkennt das Licht in dir.", "Er laesst dich gehen.", "Geh. Lass wieder etwas wachsen."}}
-    };
-    const auto& scene=films[static_cast<int>(skeleton.ending())-1];
+    using DefeatShot::shotSeconds;
+    static constexpr std::array titles{"DIE LETZTE FLUCHT","ERWACHEN IM MONDHAIN","DIE GNADE DES MARSCHALLS"};
     SDL_SetRenderDrawColor(renderer,10,10,26,255);
     SDL_RenderClear(renderer);
     const bool awakening=skeleton.ending()==SkeletonEncounter::Ending::Awakening;
@@ -288,27 +276,24 @@ void TileScene::renderEnding(int w,int h) {
     const float scale=std::min(w/480.f,h/270.f);
     const float top=std::round((h-240*scale)*.5f);
 
-    const auto label=[&](const char* line,float y,SDL_Color color,int font) {
-        Text text(font,color,1,renderer);
+    const auto label=[&](const char* line) {
+        const int font=std::clamp(int(scale*1.8f),1,4);
+        Text text(font,gold,1,renderer);
         text.fitLabel(line,w-16,top-2,font);
         text.drawText(std::round((w-text.measureTextWidth(line))*.5f),
-                      std::round(y-text.labelHeight(line)*.5f),line,false);
+                      std::round((top-text.labelHeight(line))*.5f),line,false);
     };
-    const int font=std::clamp(int(scale*1.8f),1,4);
-    if (endingTime<storyDuration) {
-        const int shot=std::min(4,int(endingTime/shotSeconds));
-        if (shot==0) label(i18n::tr(scene.title),top*.5f,gold,font);
-        const auto line=i18n::tr(scene.lines[shot]);
-        if (*line) label(line,h-top*.5f,paper,font);
-        if (shot==0 && w>=520) {
+    if (endingTime<shotSeconds) {
+        label(i18n::tr(titles[static_cast<int>(skeleton.ending())-1]));
+        if (w>=520) {
             Text hint(w>=740?2:1,{176,173,190,255},1,renderer);
             const char* skip=i18n::tr("KLICK / LEERTASTE");
             hint.drawText(float(w-12-hint.measureTextWidth(skip)),std::round((top-hint.lineHeight())*.5f),skip,false);
         }
-    } else {
+    } else if (endingTime>=DefeatShot::choices) {
         label(backupFailed ? i18n::tr("SICHERUNG FEHLGESCHLAGEN. KEIN NEUSTART.") :
               sceneManager.singleMap() ? i18n::tr("NEUSTART SICHERT DIESE WELT UND SETZT SIE ZURUECK.") :
-              i18n::tr("NEUSTART SICHERT NUR DIESES GEBIET UND SETZT ES ZURUECK."),top*.5f,gold,font);
+              i18n::tr("NEUSTART SICHERT NUR DIESES GEBIET UND SETZT ES ZURUECK."));
         endingUI.render(0,w+10);
     }
     fadeToBlack(renderer,DefeatShot::film+endingTime*DefeatShot::fps);

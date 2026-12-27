@@ -130,7 +130,6 @@ private:
     void updateFall(double dt);
     void renderFall(int w,int h);
     decltype(actionIcons) hallImpact{nullptr,SDL_DestroyTexture};
-    static constexpr double shotSeconds=3.2, storyDuration=5*shotSeconds;
     bool finished() const { return skeleton.ending()!=SkeletonEncounter::Ending::None; }
     void returnToWorld();
     void leaveOverview();

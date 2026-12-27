@@ -8,6 +8,10 @@
 // Interpolate in real time so 25 Hz keyframes also work at high refresh rates.
 namespace DefeatShot {
 inline constexpr double fps=25, contact=30, film=67;
+inline constexpr double shotSeconds=3.2, duration=5*shotSeconds, blurSeconds=3, choices=duration+blurSeconds;
+// Pixelart MCP, morgenhain-schlussblende-26 / fokus. The focus marker
+// moves across the full range in three seconds, easing into both ends.
+inline constexpr unsigned char focus[]{0,2,6,12,19,27,36,45,54,63,72,81,91,101,111,122,133,144,156,168,180,192,204,215,225,234,242,248,253,255};
 inline constexpr unsigned char pan[]{0,1,6,13,22,34,48,64,81,98,116,134,151,167,182,196,209,220,229,237,244,249,252,254,255};
 inline constexpr unsigned char zoom[]{0,0,0,0,0,0,2,4,8,13,19,26,35,45,56,69,83,97,112,128,143,158,172,186,199,210,220,229,236,242,247,251,253,255,255};
 inline constexpr unsigned char strike[]{0,21,39,56,71,85,98,110,121,132,142,151,160,168,176,183,190,196,202,208,214,219,224,229,233,237,241,245,249,252,255};

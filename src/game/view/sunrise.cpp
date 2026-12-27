@@ -1,6 +1,7 @@
 #include "sunrise.h"
 #include "sunrise_water.h"
 #include "village_shots.h"
+#include "defeat_shot.h"
 #include <deque>
 #include "engine/view/roster_timing.h"
 #include "engine/view/sprite_sequence.h"
@@ -1056,6 +1057,43 @@ struct Sunrise::Film {
         return true;
     }
 
+    // The final panorama is stationary. Filter each radius once and blend
+    // adjacent levels at display refresh rate, keeping only two in memory.
+    static constexpr int radii[]{1,2,4,8,14};
+    struct FocusLayer {
+        int radius=0;
+        std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+    } focusLayers[2];
+
+    SDL_Texture* blurred(SDL_Renderer* renderer,const std::vector<Uint32>& pixels,int level) {
+        auto& layer=focusLayers[level%2];
+        const int radius=radii[level-1];
+        if (layer.radius==radius) return layer.texture.get();
+        if (!layer.texture) {
+            layer.texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,width,height));
+            if (!layer.texture) return nullptr;
+            SDL_SetTextureScaleMode(layer.texture.get(),SDL_SCALEMODE_LINEAR);
+            SDL_SetTextureBlendMode(layer.texture.get(),SDL_BLENDMODE_BLEND);
+        }
+        std::vector<Light> frame(pixels.size()),tmp(pixels.size());
+        for (size_t i=0;i<pixels.size();++i) {
+            const auto c=pixels[i];
+            frame[i]={float(c>>24),float((c>>16)&255),float((c>>8)&255)};
+        }
+        soften(frame,radius,tmp);
+        soften(frame,radius,tmp);
+        void* data=nullptr;
+        int pitch=0;
+        if (!SDL_LockTexture(layer.texture.get(),nullptr,&data,&pitch)) return nullptr;
+        for (int y=0;y<height;++y) {
+            auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(data)+y*pitch);
+            for (int x=0;x<width;++x) row[x]=frame[y*width+x].rgba();
+        }
+        SDL_UnlockTexture(layer.texture.get());
+        layer.radius=radius;
+        return layer.texture.get();
+    }
+
     SDL_FRect camera(double seconds) const {
         const auto shot=VillageShots::at(ending,seconds);
         const float w=width/shot.zoom,h=w*.5f;
@@ -1130,6 +1168,8 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
 
 void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings::Quality quality,int minuteOfDay) {
     if (!texture || w<=0 || h<=0) return;
+    const double focusTime=film ? std::max(0.,time-DefeatShot::duration) : 0.;
+    if (film) time=std::min(time,DefeatShot::duration);
     const bool still=quality==GameSettings::Economy;
     // The surface follows the flags while the underlying river keeps flowing.
     const int tick=still ? 0 : int(std::fmod(time,VillageWind::period)*24);
@@ -1162,7 +1202,20 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
         const auto src=film->camera(time);
         const float scale=std::min(w/480.f,h/270.f);
         const SDL_FRect dst{std::round((w-480*scale)*.5f),std::round((h-240*scale)*.5f),480*scale,240*scale};
-        SDL_RenderTexture(renderer,texture.get(),&src,&dst);
+        const float amount=DefeatShot::sample(DefeatShot::focus,
+            focusTime*(std::size(DefeatShot::focus)-1)/DefeatShot::blurSeconds)*std::size(Film::radii);
+        const int level=int(amount);
+        auto* base=level ? film->blurred(renderer,pixels,level) : texture.get();
+        if (!base) base=texture.get();
+        SDL_SetTextureAlphaMod(base,255);
+        SDL_RenderTexture(renderer,base,&src,&dst);
+        const auto alpha=Uint8(std::lround((amount-level)*255));
+        if (alpha) {
+            if (auto* next=film->blurred(renderer,pixels,level+1)) {
+                SDL_SetTextureAlphaMod(next,alpha);
+                SDL_RenderTexture(renderer,next,&src,&dst);
+            }
+        }
         return;
     }
     // When the sunrise and the path cannot fit together, use the eased

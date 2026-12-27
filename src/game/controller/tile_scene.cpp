@@ -830,7 +830,7 @@ void TileScene::update(double dt) {
     }
     if (finished()) {
         if (fallFrame>0) return updateFall(dt);
-        endingTime=std::min(storyDuration,endingTime+dt);
+        endingTime=std::min(DefeatShot::choices,endingTime+dt);
         return;
     }
     if (region.active) dt=approachFall(dt);
