@@ -50,7 +50,7 @@ public:
                   SDL_Color tint={255,255,255,255}) const;
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                             StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1,
-                            Daylight sky={}) const;
+                            Daylight sky={},const SpriteSequence::Cell* collapse=nullptr) const;
 
     void drawShadow(SDL_Renderer* renderer,const VillageLight& light,const StrategyCampaign::Entity& entity,
                     SDL_FPoint ground,float zoom,const UnitMotion& motion,float lift=0) const;

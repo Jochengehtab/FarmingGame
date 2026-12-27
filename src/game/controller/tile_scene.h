@@ -14,6 +14,7 @@
 #include "game/model/village_builders.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/building_collapses.h"
 #include "game/view/village_panel.h"
 #include "game/view/mine_rail.h"
 #include "game/view/friendly_gestures.h"
@@ -132,6 +133,7 @@ private:
     double approachFall(double dt);
     void updateFall(double dt);
     void renderFall(int w,int h);
+    BuildingCollapses collapses;
     decltype(actionIcons) hallImpact{nullptr,SDL_DestroyTexture};
     bool finished() const { return skeleton.ending()!=SkeletonEncounter::Ending::None; }
     void returnToWorld();

@@ -215,6 +215,24 @@ static void checkVillageRaster() {
         check("assets/village_motion.png",{0,0,102,91},51,91,[&](SDL_FPoint foot,float zoom) {
             atlas.draw(renderer,StrategyCampaign::Entity{},foot,2*zoom);
         });
+        BuildingCollapses falls;
+        const int mine=BuildingCollapses::site(StrategyCampaign::Mine,true);
+        const float duration=SkeletonEncounter::collapseDuration;
+        check("assets/village_motion.png",{1392+78,19*156+92,69,54},34,54,[&](SDL_FPoint foot,float zoom) {
+            falls.beginFrame();
+            const auto pose=falls.frame(renderer,mine,20,duration,foot,zoom);
+            require(pose.texture,"Load the rival mine's highest collapse page");
+            BuildingCollapses::draw(renderer,pose);
+        });
+        check("assets/collapse_wall_2.png",{128,1080,128,120},64,96,[&](SDL_FPoint foot,float zoom) {
+            const auto wall=BuildingCollapses::site(StrategyCampaign::Wall,false);
+            const auto pose=falls.frame(renderer,wall,10,duration*7/16,foot,zoom);
+            require(pose.texture,"Load the second row of a wall collapse");
+            BuildingCollapses::draw(renderer,pose);
+        });
+        for (int i=0;i<3;++i)
+            require(falls.frame(renderer,BuildingCollapses::post(i),1,duration,{},1).texture,"Load trade post collapse");
+        require(!falls.frame(renderer,mine,20,0,{},1).texture,"A completed collapse has no sprite");
         check("assets/roster_hero_1.png",{0,0,73,76},22,76,[&](SDL_FPoint foot,float zoom) {
             require(gestures.drawIdle(renderer,0,{0,SDL_FLIP_NONE},foot,zoom,{0,0}),"Draw flower hero");
         });

@@ -460,15 +460,23 @@ void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foo
 }
 
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
-                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank, Daylight sky) const {
+                               StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank, Daylight sky,
+                               const SpriteSequence::Cell* collapse) const {
     if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall && kind!=StrategyCampaign::BuilderHut) || (onlyKind>=0 && onlyKind!=kind)) return;
     SDL_FRect source{};
-    auto* texture=buildingArt(kind,enemy,rank,source);
+    auto* texture=collapse ? collapse->texture : buildingArt(kind,enemy,rank,source);
     if (!texture) return;
 
     const float s=camera.zoom, base=terrain.getElevationAtWorld(ground.x,ground.y);
     const SDL_FPoint foot{std::round(ground.x*s+camera.offsetX),std::round((ground.y-base)*s+camera.offsetY)};
-    const auto box=spriteBounds(kind,enemy,{},2);
+    auto box=spriteBounds(kind,enemy,{},2);
+    if (collapse) {
+        // Only project the part above the footing. Keep the original contact patch.
+        source=collapse->source;
+        source.x+=std::ceil((source.w-box.w)*.5f);
+        source.w=box.w;
+        source.h=box.h=96;
+    }
     // The roof moves with the sun, the near edge stays pinned to the plinth.
     const auto cast=sky.cast;
     constexpr int cols=4, rows=2;

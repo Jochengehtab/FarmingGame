@@ -1024,6 +1024,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         std::size_t ally = 0;
         const MineRail::CartPose* cart = nullptr;
         int trade=-1, builder=-1;
+        SpriteSequence::Cell collapse{};
     };
     std::vector<Drawable> drawables;
     drawables.reserve(builders.size() + bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
@@ -1052,27 +1053,40 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
         MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
     }
+    collapses.beginFrame();
+    const auto falling=[&](const SkeletonEncounter::Fighter& site,bool enemy) {
+        const auto foot=workerFoot(site.position);
+        const auto id=BuildingCollapses::site(site.kind,enemy);
+        auto& cell=drawables.back().collapse;
+        cell=collapses.frame(renderer,id,site.level,site.collapseLeft,foot,camera.zoom);
+        if (!warmIndex && cell.texture && site.collapseLeft>SkeletonEncounter::collapseDuration*.375f)
+            campArt.drawBuildingShadow(renderer,tileModel,camera,site.kind,enemy,site.position,site.level,light.sky,&cell);
+    };
     for (const auto& building : bases.buildings) {
         if (building.enemy) continue;
-        const auto rank=upgrades.level({VillageUpgrades::Village,buildingSlot(building)});
-        if (!warmIndex && ((fallFrame>0 && building.kind==StrategyCampaign::Hall) ||
-            upgrades.health({VillageUpgrades::Village,buildingSlot(building)}).first>0)) {
+        drawables.push_back({building.foot.y,&building,nullptr});
+        const auto slot=buildingSlot(building);
+        const auto* defence=upgrades.defence(slot);
+        if (defence && !defence->health) {
+            if (defence->collapseLeft>0) falling(*defence,false);
+        } else if (!warmIndex) {
+            const auto rank=upgrades.level({VillageUpgrades::Village,slot});
             campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank,light.sky);
             light.lamp(workerFoot(building.foot),camera.zoom,building.kind);
         }
-        drawables.push_back({building.foot.y,&building,nullptr});
     }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
         if (defenders[i].health > 0)
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
     for (const auto& fighter : skeleton.fighters()) {
-        if (fighter.health<=0) continue;
-        if (!warmIndex && fighter.isBuilding()) {
+        if (fighter.health<=0 && !fighter.collapseLeft) continue;
+        drawables.push_back({fighter.position.y,nullptr,&fighter});
+        if (!fighter.health) falling(fighter,true);
+        else if (!warmIndex && fighter.isBuilding()) {
             campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position,fighter.level,light.sky);
             light.lamp(workerFoot(fighter.position),camera.zoom,fighter.kind);
         }
-        drawables.push_back({fighter.position.y,nullptr,&fighter});
     }
     for (std::size_t i=0;i<builders.size();++i)
         drawables.push_back({builders[i].position.y,nullptr,nullptr,0,nullptr,-1,static_cast<int>(i)});
@@ -1209,21 +1223,21 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 sprite.id=buildingSlot(placement);
                 appearance.level=upgrades.level({VillageUpgrades::Village,sprite.id});
                 const auto* defence=upgrades.defence(sprite.id);
-                if (fallFrame>0 && finished() && placement.kind==StrategyCampaign::Hall) {
-                    // Keep the actual roof and flag of this level. The foundation
-                    // occludes the sinking facade as debris crosses its edge.
-                    const auto after=fallFrame-DefeatShot::contact;
-                    const float fall=DefeatShot::sample(DefeatShot::follow,after);
-                    const SDL_Rect clip{0,0,winW,int(std::round(foot.y))};
-                    SDL_SetRenderClipRect(renderer,&clip);
-                    const SDL_FPoint roof{foot.x,foot.y+fall*fall*42*camera.zoom};
-                    campArt.draw(renderer,sprite,roof,2*camera.zoom,{255,Uint8(177+fall*42),Uint8(144+fall*38),255},appearance);
-                    SDL_SetRenderClipRect(renderer,nullptr);
-                    if (hallImpact) FigureAnimations::drawCell(renderer,hallImpact.get(),std::clamp(int(after/2),0,17),
-                        5,160,128,{80,100},foot,camera.zoom,SDL_FLIP_NONE);
+                if (defence && !defence->health) {
+                    // Reveal the repairable ruin beneath the dust as the last pieces settle.
+                    if (placement.kind!=StrategyCampaign::Hall &&
+                        defence->collapseLeft<=SkeletonEncounter::collapseDuration*.5f) {
+                        appearance.level=0;
+                        campArt.draw(renderer,sprite,foot,2*camera.zoom,{255,255,255,255},appearance);
+                    }
+                    if (drawable.collapse.texture) BuildingCollapses::draw(renderer,drawable.collapse);
+                    if (placement.kind==StrategyCampaign::Hall && hallImpact && fallFrame>0) {
+                        const auto after=fallFrame-DefeatShot::contact;
+                        FigureAnimations::drawCell(renderer,hallImpact.get(),std::clamp(int(after/2),0,17),
+                            5,160,128,{80,100},foot,camera.zoom,SDL_FLIP_NONE);
+                    }
                     continue;
                 }
-                if (defence && !defence->health) appearance.level=0;
                 const auto tint=defence && defence->hitFlash>0 ? SDL_Color{255,142,127,255} : SDL_Color{255,255,255,255};
                 campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,appearance);
                 if (defence && defence->health>0 && defence->health<defence->maxHealth()) {
@@ -1233,6 +1247,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 }
             }
         } else if (drawable.fighter) {
+            if (drawable.collapse.texture) {
+                BuildingCollapses::draw(renderer,drawable.collapse);
+                continue;
+            }
             bool marked=false;
             for (std::size_t i=0;i<allyOrders.size();++i) {
                 const auto& target=allyOrders[i].enemy;

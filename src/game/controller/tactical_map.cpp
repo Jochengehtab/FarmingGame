@@ -173,6 +173,8 @@ void TileScene::updateFall(double dt) {
     using namespace DefeatShot;
     const double next=fallFrame+std::clamp(dt,0.,.25)*fps;
     const float elapsed=.23f*(sample(follow,next-contact)-sample(follow,fallFrame-contact));
+    // The final blow plays in slow motion. Debris follows the camera clock.
+    skeleton.advanceCollapses(static_cast<float>((next-fallFrame)/fps));
     skeleton.finishHallStrike(elapsed);
     tileRenderer.update(elapsed);
     campArt.update(elapsed);
