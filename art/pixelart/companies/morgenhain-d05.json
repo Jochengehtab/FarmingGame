@@ -69,6 +69,87 @@
         "line e 13 28 16 25 16 29 20 26",
         "dot i 23 23 25 22"
       ]
+    },
+    {
+      "name": "ferne",
+      "ops": [
+        "grid 18 28 qqqqqqqq.....qqqqqq.../.qdddppq.....qppsdq.../..qpppq......qddpdq.../..qsppq.......qppdq.../..qpddq.......qvbbq.../..qvbqq.......qppdq.../..qbpdq.......qdsppqq./..qppssqq.....qppsslsq/..qqqqqqq.....qqqqqqqq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "nachtfahne",
+      "pivot": [
+        16,
+        28
+      ],
+      "ops": [
+        "grid 3 14 ....qq.........../...qeq.........../..qmiq.........../.qqemq.........../.qmeq.q........../.qmlqqmq........./qqalqmq........../qslpsq..qq......./qlssqqqqlqq....../qpsspllsqpqq...../.qpppssppplqq..../.qdpsppplslppqq../..qdplslpsppppqqq/...qdpplpppddpppq/....qqppdddddddqq/......qqqqqqqqq.."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "laeufe",
+      "ops": [
+        "grid 11 26 ....qqqqqq..........qqqqq..../..qqpppspq.........qppppq..../.qpllspppq.........qpsspq..../.qslssppq..........qpslpq..../.qpsspdq...........qpslpq..../..qpppdq...........qppspq..../..qddppq...........qddpdq..../.qvrrvvq...........qvrfvq..../.qbvvbgq...........qbvvgq..../.qppspdqq..........qpsspqq.../qpsllpslsq........qpslasslsq./qdppplpsplq.......qdppplpplsq/qqqqqqqqqqq.......qqqqqqqqqq."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "fell",
+      "ops": [
+        "grid 11 20 ...........qqqqqqqqqqqqq./........qqqpslspppppslpqq/.....qqqpsssppppppsllssq./...qqslllspppddppssppspqq/..qslsspppppsllssppppppsq/.qslppppsllsppppddppppspq/.qsppplssppppdddddpppspdq/qpsspsppppppddddddppspddq/qpppppppdddpdpddppppddpq./.qpppppddddddppppppddpq../..qpppdqqddppdqqppddpq.../...qqqq..qqddq..qqpdq..../...........qq.....qq....."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "maske",
+      "ops": [
+        "grid 22 9 ..qq............qq......./..qlq..........qlq......./..qslq........qlpq......./..qplsq......qspvq......./..qsrpsqqqqqqpvrbq......./..qpfvsplallssvbq......../..qshbpplilsspppq......../.qpspllsalsplllspq......./qplllssslsspppslsq......./..qpsspplppdqqqqppq....../.qspplssppqqvrfhqqqq...../qlspqpssqqvrfywwrqryq..../.qqpsplsqddvvrrbqdbpqqqq./.qspppplsppdddddpslllspqq/qppqpddplssppppplllspqqqq/qq.qpppdpsllpsslsppppqqq./..qppdqqdpssppqqqqqqqqq../..qdqq.qddpsppdiqddwqq.../..qq..qdpdppsslssppqq..../......qddpdppppppqq....../.....qdqqddqqqqqq......../.....qq..qq.............."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "panzer",
+      "ops": [
+        "grid 16 18 .......qqqq...../.....qqvrrvqq.../...qqvrhhfrrvqq./..qvffrrvvvrffrq/.qvrrvvbbvvbvrvq/.qbvbqqqqqqbvbbq/qbbqqslaalsqqbqq/qqqslippsslspqq./.qslaspppppspqgq/.qslpppsssdppqyq/.qspppslmspddqgq/.qppdplmempdqvbq/..qqppslmspqbfvq/....qqppppqbrvbq/......qqqq.qvbq./...........qbq../...........qq..."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "glut",
+      "ops": [
+        "dot i 24 29",
+        "dot y 37 20",
+        "dot e 23 30 25 28"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "blinzeln",
+      "ops": [
+        "line p 34 19 39 19 39 21 34 21",
+        "line q 33 20 39 20",
+        "line r 35 20 38 20",
+        "line q 41 20 42 20"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
     }
   ],
   "animations": {
@@ -92,54 +173,50 @@
       ],
       "tracks": {
         "pfoten": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
         ],
         "schweif": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "wolf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "riss": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "nachtfahne": [
           [
             0,
             0,
             0
-          ],
-          [
-            0,
-            0,
-            -6
-          ],
-          [
-            0,
-            0,
-            -9
           ],
           [
             0,
@@ -149,7 +226,17 @@
           [
             0,
             0,
-            0
+            -9
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -2
           ],
           [
             0,
@@ -164,10 +251,10 @@
           [
             0,
             0,
-            4
+            5
           ]
         ],
-        "wolf": [
+        "fell": [
           [
             0,
             0
@@ -190,7 +277,7 @@
           ],
           [
             0,
-            0
+            -1
           ],
           [
             0,
@@ -201,20 +288,104 @@
             0
           ]
         ],
-        "riss": [
+        "maske": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glut": [
+          false,
+          false,
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
           false,
           [
             0,
             0
           ],
+          false
+        ],
+        "blinzeln": [
           [
             0,
             0
           ],
-          [
-            0,
-            0
-          ],
+          false,
+          false,
+          false,
           false,
           false,
           false,
