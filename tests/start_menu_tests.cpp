@@ -58,7 +58,7 @@ void typeText(Scene& menu,const char* text) {
     menu.handleEvent(e);
 }
 
-void click(Scene& menu,float x,float y,bool touch=false) {
+void click(Scene& menu,float x,float y,bool touch=false,Uint8 clicks=1) {
     SDL_Event e{};
     if (touch) {
         e.type=SDL_EVENT_FINGER_DOWN;
@@ -67,6 +67,7 @@ void click(Scene& menu,float x,float y,bool touch=false) {
         e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
         e.button.button=SDL_BUTTON_LEFT;
         e.button.down=true;
+        e.button.clicks=clicks;
         e.button.x=x; e.button.y=y;
     }
     menu.handleEvent(e);
@@ -128,6 +129,74 @@ void checkSliders(StartMenu& menu,GameSettings& settings) {
     require(settings.volume[1]==75,"Cancelling a touch releases its grip");
     click(menu,352,466);
     require(settings.volume==GameSettings{}.volume,"Reset restores the three volume sliders");
+
+    mouse(SDL_EVENT_MOUSE_BUTTON_DOWN,460,134);
+    mouse(SDL_EVENT_MOUSE_MOTION,310,206);
+    require(settings.fps==30,"Dragging left stops at 30, even over an audio slider");
+    mouse(SDL_EVENT_MOUSE_BUTTON_UP,668,134);
+    require(!settings.fps && settings.volume==GameSettings{}.volume,"Dragging past the right edge selects MAX");
+    click(menu,352,466);
+    require(settings.fps==60,"Reset restores the original frame limit");
+}
+
+void checkFrameLimit(StartMenu& menu,GameSettings& settings,const std::filesystem::path& dir) {
+    const auto mix=settings.volume;
+    click(menu,350,134);
+    key(menu,SDL_SCANCODE_LEFT);
+    require(settings.fps==30,"The left stop is 30 FPS");
+    click(menu,460,134,true);
+    require(settings.fps==265,"Touch selects a value on the linear scale");
+    click(menu,570,134);
+    require(settings.fps==500,"500 remains a distinct capped setting");
+    click(menu,590,134);
+    GameSettings saved;
+    require(!settings.fps && settings.save(dir) && saved.load(dir) && !saved.fps,
+            "The far right stop persists as unlimited");
+    key(menu,SDL_SCANCODE_LEFT);
+    require(settings.fps==500,"One step down from MAX selects 500");
+    key(menu,SDL_SCANCODE_HOME);
+    key(menu,SDL_SCANCODE_RIGHT);
+    require(settings.fps==31,"Arrow keys fine-tune by one FPS");
+    key(menu,SDL_SCANCODE_END);
+    require(!settings.fps,"End selects MAX");
+
+    const auto number=[&] { click(menu,668,134,false,2); };
+    number();
+    typeText(menu,"29");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(!settings.fps,"Reject caps below 30");
+    typeText(menu,"501");
+    key(menu,SDL_SCANCODE_KP_ENTER);
+    require(!settings.fps,"Reject caps above 500");
+    typeText(menu,"500");
+    key(menu,SDL_SCANCODE_KP_ENTER);
+    require(settings.fps==500,"Fixing an invalid entry keeps the editor open");
+    number();
+    typeText(menu,"165");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(settings.fps==500 && menu.handlesEscape(),"Escape cancels editing without leaving settings");
+    click(menu,668,134,true);
+    click(menu,668,134,true);
+    typeText(menu,"237");
+    key(menu,SDL_SCANCODE_BACKSPACE);
+    typeText(menu,"9");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.fps==239,"Double-tap enables numeric input");
+    key(menu,SDL_SCANCODE_RETURN);
+    typeText(menu,"12a");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.fps==239,"Non-digits are rejected as a whole");
+    typeText(menu,"100");
+    typeText(menu,"0");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.fps==239,"Overlong input never commits a truncated frame rate");
+    typeText(menu,"165");
+    click(menu,310,135);
+    require(settings.fps==165,"Clicking outside applies a valid entry");
+    number();
+    typeText(menu,"144");
+    key(menu,SDL_SCANCODE_RETURN);
+    require(settings.fps==144 && settings.volume==mix,"An exact limit leaves the audio sliders untouched");
 }
 
 void checkMenuVisitors() {
@@ -301,7 +370,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,352,466);
     require(sm.settings.shortcuts==GameSettings{}.shortcuts && sm.settings.camera==GameSettings{}.camera,
             "Standard restores both rows of keys");
-    click(menu,480,112,true);
+    click(menu,658,82,true);
     require(sm.settings.language=="en" && std::string_view(i18n::tr("SPRACHE"))=="LANGUAGE",
             "Touch changes language immediately");
     require(i18n::format("{1} {0}",{"B","A"})=="A B" &&
@@ -326,9 +395,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     checkSliders(menu,sm.settings);
     require(sm.settings.language=="de" && std::string_view(i18n::tr("SPRACHE"))=="SPRACHE",
             "Defaults restore German on screen");
-    click(menu,480,112);
-    click(menu,352,112);
-    click(menu,608,112);
+    click(menu,658,82);
+    click(menu,404,82);
+    checkFrameLimit(menu,sm.settings,dir);
     click(menu,312,210);
     click(menu,446,210,true);
     click(menu,716,210);
@@ -352,7 +421,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,608,456);
     require(!menu.handlesEscape(),"Done returns home");
     GameSettings saved;
-    require(saved.load(dir) && saved.language=="en" && saved.fps==120 && saved.quality==GameSettings::Economy &&
+    require(saved.load(dir) && saved.language=="en" && saved.fps==144 && saved.quality==GameSettings::Economy &&
         saved.volume==std::array{50,25,100} && saved.camera[0]==SDL_SCANCODE_I && saved.shortcuts==keys,
         "Restore graphics, volume and custom keys");
     const auto economy=draw(),quietWater=water();
@@ -370,6 +439,10 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     pan.handleEvent(e,saved.camera);
     require(pan.update(camera,.05) && camera.offsetY>0,"Remapped camera scrolls");
     require(saved.bind(1,SDL_SCANCODE_I) && saved.camera[0]==SDL_SCANCODE_A,"Duplicate keys are swapped");
+    for (int cap:{-1,1,29,501}) {
+        std::ofstream(dir/"settings.txt")<<"SETTINGS1 1 "<<cap<<" 70 50 30 12 4 22 7";
+        require(!saved.load(dir) && saved.fps==144,"Invalid saved limits leave settings intact");
+    }
     std::ofstream(dir/"settings.txt")<<"SETTINGS1 1 60 70 50 30 4 4 7 8";
     require(!saved.load(dir) && saved.camera[1]==SDL_SCANCODE_I,"Corrupt key bindings leave settings untouched");
     std::ofstream(dir/"settings.txt")<<"SETTINGS2 1 60 70 50 30 26 4 22 7 5 14 10 13 26";
