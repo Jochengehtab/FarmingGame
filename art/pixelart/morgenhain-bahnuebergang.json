@@ -1,0 +1,773 @@
+{
+  "version": 1,
+  "id": "morgenhain-bahnuebergang",
+  "width": 40,
+  "height": 48,
+  "palette": {
+    "Q": "211b36",
+    "K": "352735",
+    "S": "51363a",
+    "A": "80503d",
+    "B": "aa6a43",
+    "C": "d59353",
+    "D": "f4bf72",
+    "E": "ffe5a0",
+    "I": "43455a",
+    "M": "6b7182",
+    "F": "acaeb2",
+    "W": "fff2cd",
+    "H": "ffffff",
+    "R": "d43738",
+    "V": "83243a",
+    "O": "ff7945",
+    "G": "47cc99",
+    "J": "1f6855",
+    "Y": "ffd056"
+  },
+  "layers": [
+    {
+      "name": "bohlen",
+      "pivot": [
+        20,
+        20
+      ],
+      "ops": [
+        "grid 9 9 .KKKKKKKKKKKKKKKKKKKKK./KDDDDDDDDDDDDDDDDDDDDDK/KCAACCCCBCCCCCCCBCCAACK/KBBBBBBBBBBBBBBBBBBBBBK/KASSSSSSSSSSSSSSSSSSSAK/KDCBCCCCCCCCCCBBCCCCCDK/KCAACCCCBCCCCCCCCCCAACK/KBBBBBBBBBBABBBBBBBBBBK/KSSSSSSSSSSSSSSSSSSSSSK/KCDDDDDDDDDDDDDDDDCDDCK/KCCBCCCCCCBCCCCCBCCCCCK/KCBCCCCCBCCCCCCCCBCCCCK/KBBBBBBBBBBBBBBBBBBBBBK/KSSSSSSSSSSSSSSSSSSSSSK/KCDDDDDDDDDDDDDDDDDDDCK/KCAACCCBCCCCCCBCCCCAACK/KBBBBBBBBBBBBBBBBBBBBBK/KASSSSSSSSSSSSSSSSSSSAK/KDCCCCCBBBCCCCCCCCCCCDK/KCAACCCCBCCCCBCCBCCAACK/KBBBBBBBBBBBBBBBBBBBBBK/.KKKKKKKKKKKKKKKKKKKKK.",
+        "grid 11 10 EEESS.DDDSS.DDDSS.EEE/WWVVS.WWVVS.WWVVS.WWV",
+        "grid 11 28 EEESS.DDDSS.DDDSS.EEE/WWVVS.WWVVS.WWVVS.WWV",
+        "dot K 11 16 29 16 11 24 29 24 11 20 29 20",
+        "dot F 11 15 29 15 11 23 29 23 11 19 29 19"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "deck"
+      ]
+    },
+    {
+      "name": "sockel",
+      "ops": [
+        "grid 2 3 .QQQ.....QQQ./.QORQ...QORQ./..QVWQ.QWVQ../...QWHQHWQ.../....QWEWQ..../...QWHQHWQ.../..QVWQ.QWVQ../.QORQ...QORQ./.QQQ.QFQ.QQQ./.....QIQ...../..QQQQQQQQQ../.QFMMMMMMMFQ./.QIQVVQVVQIQ./.QIQVVQVVQIQ./.QIIQQIQQIIQ./..QQQQQQQQQ../.....QFQ...../.....QWQ...../.....QRQ...../.....QVQ...../.....QWQ...../....QQQQQ..../...QDYYCDQ.../...QBAAABQ.../...QAIKIAQ.../...QQQQQQQ.../..QFMMMMMFQ../..QIIIIIIIQ../.QQQQQQQQQQQ.",
+        "dot E 8 8",
+        "dot O 4 5 12 5 4 9 12 9"
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep"
+      ]
+    },
+    {
+      "name": "arm",
+      "pivot": [
+        12,
+        26
+      ],
+      "ops": [
+        "grid 12 24 QQQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWWOORRWWQ/QCBWWRRVVWWWWRRVVWWQ/QQQQQQQQQQQQQQQQQQQQ"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep"
+      ]
+    },
+    {
+      "name": "achse",
+      "ops": [
+        "grid 7 28 QSIIMMIQ/QFMMMMMFQ/QIIIIIIIQ/QQQQQQQQQ",
+        "grid 10 24 .QQQ./QDYBQ/QYQKQ/QBAAQ/.QQQ."
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep"
+      ]
+    },
+    {
+      "name": "lichtL",
+      "ops": [
+        "grid 5 15 YW/OY"
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep"
+      ]
+    },
+    {
+      "name": "lichtR",
+      "ops": [
+        "grid 9 15 WY/YO"
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "deck": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {
+        "bohlen": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            30
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            60
+          ],
+          [
+            0,
+            0,
+            75
+          ],
+          [
+            0,
+            0,
+            90
+          ],
+          [
+            0,
+            0,
+            105
+          ],
+          [
+            0,
+            0,
+            120
+          ],
+          [
+            0,
+            0,
+            135
+          ],
+          [
+            0,
+            0,
+            150
+          ],
+          [
+            0,
+            0,
+            165
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "level": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -61
+          ],
+          [
+            0,
+            0,
+            -45
+          ],
+          [
+            0,
+            0,
+            -27
+          ],
+          [
+            0,
+            0,
+            -12
+          ],
+          [
+            0,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "rise": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -85
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -67
+          ],
+          [
+            0,
+            0,
+            -59
+          ],
+          [
+            0,
+            0,
+            -52
+          ],
+          [
+            0,
+            0,
+            -47
+          ],
+          [
+            0,
+            0,
+            -45
+          ],
+          [
+            0,
+            0,
+            -45
+          ],
+          [
+            0,
+            0,
+            -45
+          ],
+          [
+            0,
+            0,
+            -45
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "drop": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -33
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            36
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            45
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "deep": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -65
+          ],
+          [
+            0,
+            0,
+            -41
+          ],
+          [
+            0,
+            0,
+            -13
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            66
+          ],
+          [
+            0,
+            0,
+            79
+          ],
+          [
+            0,
+            0,
+            79
+          ],
+          [
+            0,
+            0,
+            79
+          ],
+          [
+            0,
+            0,
+            79
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}
