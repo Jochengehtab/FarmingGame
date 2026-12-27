@@ -77,6 +77,37 @@ namespace Morgenhain {
                 Console.WriteLine("OK automatic file discovery, metadata, atlas resizing, partial writes, deletion and recovery");
             } finally {app.UI<TextBox>("Draft").Clear();window.Close();}
         }
+        static void CheckCompany(Catalog game,string tmp) {
+            string root=Directory.CreateDirectory(Path.Combine(tmp,"company")).FullName;
+            string assets=Directory.CreateDirectory(Path.Combine(root,"assets")).FullName;
+            string art=Directory.CreateDirectory(Path.Combine(root,"art/pixelart/companies")).FullName;
+            string roster=Path.Combine(Directory.CreateDirectory(Path.Combine(root,"src/game/model")).FullName,"village_roster.h");
+            string header="enum class TroopLook {Standard,Brummfels,Alba,Falke,}; static constexpr int companySize=2; ";
+            File.WriteAllText(roster,header+"static constexpr Company marshal{{ L::Standard, L::Alba, L::Falke, }};");
+            string draw=Path.Combine(Directory.CreateDirectory(Path.Combine(root,"src/game/view")).FullName,"strategy_atlas.cpp");
+            File.WriteAllText(draw,"drawCell(renderer,sheet,slot*8+clip*4+frame,8,48,48,{24,42},foot);");
+            string spec=@"{""width"":48,""height"":48,""animations"":{""base"":{""durations"":[100]},""idle"":{""durations"":[80,90]},""tauchen"":{""durations"":[90,80,70,60,50,40]}}}";
+            foreach(int l in new[]{1,3}) {
+                File.Copy(game.PathFor("village_axes"),Path.Combine(assets,"company_void_"+l+".png"));
+                foreach(string id in new[]{"d01","d02"})
+                    File.WriteAllText(Path.Combine(art,"morgenhain-"+id+(l==1?"":"-3")+".json"),spec);
+            }
+            var group=new Catalog(root).All;
+            Check(group.Count==2&&group[0].Ranks.SequenceEqual(new[]{1,3}),"variable roster and nonconsecutive ranks");
+            var frames=group[1].Get(2,0)["Tauchen"];
+            Check(frames.Length==6&&frames[5].Ms==40&&frames[0].Rect.Y==48,"custom movement and duration");
+            File.WriteAllText(roster,header+"static constexpr Company marshal{{ L::Standard, L::Falke, }};");
+            File.Copy(game.PathFor("village_builders"),Path.Combine(assets,"company_void_1.png"),true);
+            var after=new Catalog(root).All.Single();
+            Check(after.Id=="Falke"&&after.Get(1,0)["Tauchen"][0].Rect.Y==144,"resized atlas with remaining slot intact");
+            File.Delete(Path.Combine(art,"morgenhain-d02.json"));
+            Check(new Catalog(root).All.Single().Ranks.SequenceEqual(new[]{3}),"deleted rank");
+            string characters=Directory.CreateDirectory(Path.Combine(assets,"characters")).FullName;
+            File.Copy(game.PathFor("village_axes"),Path.Combine(characters,"fuchs.png"));
+            File.WriteAllText(Path.Combine(root,"art/pixelart/fuchs.json"),spec);
+            var guest=new Catalog(root).All.Single(f=>f.Id=="fuchs");
+            Check(guest.Get(1,0)["Tauchen"][0].Rect.X==96,"discover matching project and packed PNG");
+        }
         static void CheckImages(Catalog c) {
             int clips=0,frames=0;
             var pictures=new Pictures(c);
@@ -333,6 +364,7 @@ namespace Morgenhain {
                 Click(ui,"NoticeOpen");Act(ui);
                 Check(ui.Capture("").Context==book.Notes[0].Context,"notice jump");
                 CheckSync(c,tmp);
+                CheckCompany(c,tmp);
                 w.Close();
                 Scenarios(tmp,chat);
                 Console.WriteLine("OK UI, filtering, queue, fork isolation, notifications, cleanup, failure handling and history");

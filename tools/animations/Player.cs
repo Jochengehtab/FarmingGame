@@ -105,7 +105,7 @@ namespace Morgenhain {
             View.MinWidth*=scale;View.MinHeight*=scale;
             UI<Grid>("Root").LayoutTransform=new ScaleTransform(scale,scale);
             View.Width=Math.Min(View.Width,work.Width);View.Height=Math.Min(View.Height,work.Height);
-            if(File.Exists(data.PathFor("morgenhain_icon")))UI<Image>("Logo").Source=View.Icon=pics.Sheet("morgenhain_icon");
+            if(data.Stamp!=null&&File.Exists(data.PathFor("morgenhain_icon")))UI<Image>("Logo").Source=View.Icon=pics.Sheet("morgenhain_icon");
             filter=Pick("Filter"); level=Pick("Level"); angle=Pick("Angle"); clip=Pick("Clip"); next=Pick("Next");
             speed=Pick("Speed");scope=Pick("Scope");library=UI<ListBox>("Library");draft=UI<TextBox>("Draft");
             search=UI<TextBox>("Search");surface=UI<Canvas>("Surface");sprite=UI<Image>("Sprite");
@@ -196,8 +196,9 @@ namespace Morgenhain {
             return img;
         }
         readonly DispatcherTimer monitor=new DispatcherTimer();
-        bool checking,closed;
+        bool checking,closed,applying;
         string pendingStamp;
+        DateTime retryAfter;
         int revision;
         void Groups() {
             int index=filter.SelectedIndex;
@@ -234,12 +235,16 @@ namespace Morgenhain {
                 if(closed||request!=revision)return;
                 if(stamp==catalog.Stamp) {pendingStamp=null;return;}
                 // Require two identical observations so a burst of file saves is one refresh.
-                if(stamp!=pendingStamp) {pendingStamp=stamp;return;}
+                if(stamp!=pendingStamp) {pendingStamp=stamp;retryAfter=DateTime.MinValue;return;}
+                if(DateTime.UtcNow<retryAfter)return;
                 Text("Sync").Text="Aktualisiere …";
                 var fresh=await Task.Run(()=>new Snapshot(root));
                 if(!closed&&request==revision&&fresh.Data.Stamp==pendingStamp)Apply(fresh);
             } catch(Exception ex) {
-                if(!closed&&request==revision)SyncError(ex);
+                if(!closed&&request==revision) {
+                    retryAfter=DateTime.UtcNow.AddSeconds(5);
+                    SyncError(ex);
+                }
             } finally {checking=false;}
         }
         void RefreshView() {
@@ -260,10 +265,13 @@ namespace Morgenhain {
                 foreach(var p in options.Where(p=>p.Key==mark.Clip||p.Key==mark.Next))
                     foreach(var sheet in p.Value.Select(f=>f.Sheet).Distinct())fresh.Pictures.Sheet(sheet);
             }
+            if(File.Exists(fresh.Data.PathFor("morgenhain_icon")))
+                UI<Image>("Logo").Source=View.Icon=fresh.Pictures.Sheet("morgenhain_icon");
             catalog=fresh.Data;pics=fresh.Pictures;current=found;
             thumbs.Clear();
             foreach(var pair in fresh.Thumbs)thumbs.Add(pair.Key,pair.Value);
             anchored=null;
+            applying=true;
             try {
                 Groups();
                 Filter();
@@ -273,7 +281,7 @@ namespace Morgenhain {
                     zoom=savedZoom;
                 }
                 scope.SelectedIndex=savedScope;
-            } finally {anchored=savedAnchor;}
+            } finally {anchored=savedAnchor;applying=false;}
             Layout();UpdateTarget();
             if(library.SelectedItem!=null)library.ScrollIntoView(library.SelectedItem);
             pendingStamp=null;
@@ -333,7 +341,7 @@ namespace Morgenhain {
             Set(angle,f.Angles,saved==null?0:saved.Direction);
             level.IsEnabled=f.Levels>1;angle.IsEnabled=f.Directions>1;
             Options(saved==null?null:saved.Clip,saved==null?null:saved.Next);
-            if(saved!=null){
+            if(saved!=null&&current!=null){
                 bool after=saved.Next!=null&&saved.Position>=saved.Cut;
                 int local=saved.Position-(after?saved.Cut:0);
                 bool same=after?saved.Next==second:saved.Clip==first;
@@ -355,7 +363,10 @@ namespace Morgenhain {
         }
         void LoadClips() {
             try {ReadClips();}
-            catch(Exception ex) {Empty();SyncError(ex);}
+            catch(Exception ex) {
+                Empty();SyncError(ex);
+                if(applying)throw;
+            }
         }
         void ReadClips() {
             var source=current.Get(level.SelectedIndex+1,angle.SelectedIndex);

@@ -181,6 +181,21 @@ namespace Morgenhain {
             {"rush","Angriff 3 · Vorstoß"},{"swim","Schwimmen"}
         };
         static string Label(string key) {return labels.ContainsKey(key)?labels[key]:Title(key);}
+        // Effects may precede durations in a pixelart project. Ignore property order.
+        static Project ProjectData(string text,string project) {
+            var data=new JavaScriptSerializer {MaxJsonLength=32*1024*1024}.Deserialize<Project>(text);
+            if(data==null||data.animations==null)throw new InvalidDataException(project);
+            foreach(var pair in data.animations) {
+                var clip=pair.Value;
+                if(clip==null||clip.durations==null||clip.durations.Length==0||clip.durations.Any(t=>t<=0))
+                    throw new InvalidDataException(project+" · "+pair.Key);
+            }
+            return data;
+        }
+        internal static int[][] CompanyTiming(string text,string project,string[] keys) {
+            var data=ProjectData(text,project);
+            return keys.Select(k=>data.animations[k].durations).ToArray();
+        }
         void ReadCompanies() {
             string roster=ReadSource("src/game/model/village_roster.h");
             string drawing=ReadSource("src/game/view/strategy_atlas.cpp");
@@ -221,14 +236,14 @@ namespace Morgenhain {
                         string id=pair.Value;
                         string project="morgenhain-"+(g<0?bank:"dmes"[g].ToString())+(slot+1).ToString("00")+(l==1?"":"-"+l);
                         projectIds[project]=id;
-                        string text=ReadSource("art/pixelart/companies/"+project+".json");
-                        if(text.Length==0){start+=grid[0];continue;}
-                        var data=json.Deserialize<Project>(text);
-                        if(data==null||data.animations==null)throw new InvalidDataException(project);
+                        string path=Path.Combine(Root,"art/pixelart/companies",project+".json");
+                        if(!File.Exists(path)){start+=grid[0];continue;}
+                        var data=ProjectData(File.ReadAllText(path),project);
                         int w=data.width,h=data.height;
                         if(w<=0||h<=0)throw new InvalidDataException(project);
-                        if(size.Width%w!=0||size.Height%h!=0) {
-                            int rows=(Math.Max(capacity,slots.Keys.Max()+1)*grid[0]+grid[1]-1)/grid[1];
+                        int rows=(Math.Max(capacity,slots.Keys.Max()+1)*grid[0]+grid[1]-1)/grid[1];
+                        if(size.Width%w!=0||size.Height%h!=0||
+                            (w==grid[2]&&h==grid[3]&&size.Width%grid[1]==0&&size.Height%rows==0&&capacity>0)) {
                             if(size.Width%grid[1]!=0||size.Height%rows!=0)throw new InvalidDataException(sheet+" · Raster");
                             w=size.Width/grid[1];h=size.Height/rows;
                         }
@@ -236,7 +251,6 @@ namespace Morgenhain {
                         int offset=0;
                         foreach(var p in data.animations.Where(p=>p.Key!="base")) {
                             int[] times=p.Value.durations;
-                            if(times==null||times.Length==0)throw new InvalidDataException(project);
                             var frames=Cells(sheet,size.Width/w,w,h,start+offset,times,w*grid[4]/grid[2],h*grid[5]/grid[3]);
                             clips[Label(p.Key)]=frames;
                             offset+=times.Length;
@@ -273,6 +287,20 @@ namespace Morgenhain {
             public int columns {get;set;} public int[] cell {get;set;} public int[] pivot {get;set;}
             public Take[] clips {get;set;} public Cell[] frames {get;set;}
             public Manifest laser {get;set;} public int[] durations {get;set;}
+            public Dictionary<string,Animation> animations {get;set;}
+            public int width {get;set;} public int height {get;set;}
+        }
+        void ProjectClips(Manifest m,string sheet,Dictionary<string,Frame[]> clips) {
+            var size=Size(sheet);
+            if(m.width<1||m.height<1||size.Width%m.width!=0||size.Height%m.height!=0)
+                throw new InvalidDataException(sheet+" · Ungültige Zellgröße");
+            int columns=size.Width/m.width,offset=0;
+            foreach(var pair in m.animations) {
+                if(pair.Key=="base"&&m.animations.Count>1)continue;
+                int[] times=pair.Value.durations;
+                clips[Label(pair.Key)]=Cells(sheet,columns,m.width,m.height,offset,times,m.width/2,m.height);
+                offset+=times.Length;
+            }
         }
         string KeyFor(string path) {
             var full=Path.GetFullPath(path);
@@ -285,12 +313,14 @@ namespace Morgenhain {
         }
         void ReadExports() {
             var used=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var manifests=Files(Root,"assets","*.json").Concat(Files(Root,"art/pixelart/exports","sheet.json"));
+            var manifests=Files(Root,"assets","*.json").Concat(Files(Root,"art/pixelart/exports","sheet.json"))
+                .Concat(Files(Root,"art/pixelart","*.json",false).Where(f=>File.Exists(Path.Combine(Root,"assets/characters",Path.ChangeExtension(f.Name,".png")))));
             foreach(var file in manifests.OrderBy(f=>f.LastWriteTimeUtc).ThenBy(f=>f.FullName,StringComparer.Ordinal)) {
                 string stem=Path.GetFileNameWithoutExtension(file.Name);
                 bool named=stem.EndsWith("_clips");
                 if(named)stem=stem.Substring(0,stem.Length-6);
-                if(!named&&stem!="sheet"&&!File.Exists(Path.ChangeExtension(file.FullName,".png")))continue;
+                bool project=file.Directory.FullName.Equals(Path.GetFullPath(Path.Combine(Root,"art/pixelart")),StringComparison.OrdinalIgnoreCase);
+                if(!project&&!named&&stem!="sheet"&&!File.Exists(Path.ChangeExtension(file.FullName,".png")))continue;
                 var m=json.Deserialize<Manifest>(File.ReadAllText(file.FullName));
                 if(m==null)throw new InvalidDataException(file.Name);
                 string id=m.id??m.project??stem;
@@ -301,22 +331,39 @@ namespace Morgenhain {
                     id=projectIds[id];
                 }
                 string texture=m.sheet??m.texture??(named&&File.Exists(Path.Combine(file.DirectoryName,stem+"_sprites.png"))?stem+"_sprites.png":stem+".png");
-                string sheet=KeyFor(Path.Combine(file.DirectoryName,texture));
+                string sheet=KeyFor(Path.Combine(project?Path.Combine(Root,"assets/characters"):file.DirectoryName,texture));
                 used.Add(sheet);
                 if(!Exists(sheet))continue;
                 var clips=Import(id,m.name??Title(id),m.group??"Exporte",level);
+                if(m.animations!=null)ProjectClips(m,sheet,clips);
                 if(m.frames!=null&&m.frames.Length>0&&!String.IsNullOrWhiteSpace(m.animation)) {
                     var cells=m.frames.Select(c=>new Frame(sheet,c.x,c.y,c.w,c.h,c.w/2,c.h,c.ms)).ToArray();
+                    // A pixelart export uses a complete regular grid. A custom
+                    // partial sheet can instead contain arbitrary explicit cuts.
+                    var first=m.frames[0];
+                    if(m.columns>0&&m.columns<=cells.Length&&first.w>0&&first.h>0&&
+                        m.frames.Select((c,i)=>c.w==first.w&&c.h==first.h&&c.x==i%m.columns*c.w&&c.y==i/m.columns*c.h).All(ok=>ok)) {
+                        var size=Size(sheet);
+                        int rows=(cells.Length+m.columns-1)/m.columns;
+                        if(size.Width%m.columns==0&&size.Height%rows==0) {
+                            int w=size.Width/m.columns,h=size.Height/rows;
+                            cells=Cells(sheet,m.columns,w,h,0,m.frames.Select(c=>c.ms).ToArray(),w/2,h);
+                        }
+                    }
                     foreach(var f in cells)Validate(f);
                     clips[Label(m.animation)]=cells;
                 }
                 if(m.clips!=null) {
                     var s=Size(sheet);
-                    int w=m.cell!=null?m.cell[0]:s.Width/Math.Max(1,m.columns);
+                    int w=m.columns>0?s.Width/m.columns:m.cell!=null?m.cell[0]:s.Width;
                     int cols=m.columns>0?m.columns:s.Width/Math.Max(1,w);
                     int rows=(m.clips.Max(t=>t.start+t.durations.Length)+cols-1)/Math.Max(1,cols);
-                    int h=m.cell!=null?m.cell[1]:s.Height/Math.Max(1,rows);
-                    int[] pivot=m.pivot??new[]{w/2,h};
+                    int h=m.cell!=null&&w==m.cell[0]?m.cell[1]:s.Height/Math.Max(1,rows);
+                    int[] pivot={w/2,h};
+                    if(m.pivot!=null) {
+                        pivot[0]=m.cell==null?m.pivot[0]:m.pivot[0]*w/m.cell[0];
+                        pivot[1]=m.cell==null?m.pivot[1]:m.pivot[1]*h/m.cell[1];
+                    }
                     foreach(var t in m.clips)clips[t.name]=Cells(sheet,cols,w,h,t.start,t.durations,pivot[0],pivot[1]);
                     if(m.laser!=null) {
                         var a=m.laser;

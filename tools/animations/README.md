@@ -8,7 +8,18 @@ Die Windows-App liest die Sprites und Zeitangaben direkt aus dem Spielprojekt. D
 .\Morgenhain-Animationen.exe
 ```
 
-**F5** lädt die Grafiken neu. **Leertaste** pausiert, **←** und **→** blättern. Mit einem Folgeclip und **Schnitt** springst du zum letzten Bild vor dem Wechsel. Die Vorschau zeigt die einzelnen Spritefolgen. Fahrt, Treffer, Tiefenbewegung und andere zur Laufzeit berechnete Effekte hängen im Spiel von der Szene ab. Streckenabhängige Bewegungen haben hier eine feste Geschwindigkeit.
+Die Bibliothek aktualisiert sich automatisch, sobald die Dateien stabil sind. Bei einem unvollständigen Export bleibt die letzte lesbare Vorschau sichtbar. **F5** lädt sofort neu. Gelöschte Figuren bleiben mit ihren Kommentaren unter **Verlauf → Alle anzeigen** auffindbar.
+
+**Leertaste** pausiert, **←** und **→** blättern. Mit einem Folgeclip und **Schnitt** springst du zum letzten Bild vor dem Wechsel. Fahrt, Treffer, Tiefenbewegung und andere im Spiel berechnete Effekte hängen von der Szene ab.
+
+## Neue Figuren und Animationen
+
+- Das Studio liest die Spieltabellen, die Truppenliste und die zugehörigen Projektdateien bei Änderungen neu ein.
+- Für Pixelart-MCP-Exporte genügt der Exportordner mit `sheet.json` und `sheet.png` unter `art/pixelart/exports/` oder `assets/`. Pro Projekt und Clip gilt der neueste Export. Gleiche Figuren-IDs ergänzen den bestehenden Eintrag.
+- Für ein gepacktes Raster verwende `assets/<id>_sprites.png` und `assets/<id>_clips.json` wie bei der Dampflibelle. `id`, `name`, `group` und `level` sind optional. Bei einer neuen Anordnung müssen die Metadaten die neuen Ausschnitte beschreiben.
+- Eine einzelne PNG in `assets/characters/` oder `assets/figures/` erscheint als Grundpose. Zu `assets/characters/<id>.png` kann das Studio auch `art/pixelart/<id>.json` lesen, wenn die Clips in Projektreihenfolge ohne die Hilfspose `base` lückenlos gepackt sind.
+
+## Kommentieren
 
 Ein Klick ins Bild markiert die Stelle, ein Rechtsklick entfernt die Markierung. Beim Schreiben bleibt der Kommentar am gewählten Bild. Die Auswahl rechts ändert den Bezug auf die ganze Animation oder Figur.
 

@@ -99,7 +99,10 @@ namespace Morgenhain {
         }
         void Person(string key,string name,string group,int role) {
             if(!sheets.ContainsKey(key))return;
-            All.Add(new Figure(key,name,group,3,8,(l,d)=>{
+            var ranks=Levels("roster_"+key);
+            if(ranks.Length==0)return;
+            All.Add(new Figure(key,name,group,ranks.Length,8,(l,d)=>{
+                l=ranks[l-1];
                 var clips=new Dictionary<string,Frame[]>();
                 if(!Exists("roster_"+key+"_"+l))return clips;
                 bool hero=role==0, marshal=role==8;
@@ -160,7 +163,7 @@ namespace Morgenhain {
                     clips["Effekt · Regen"]=Timed("volley",1,1);
                 }
                 return clips;
-            }));
+            },ranks));
         }
         readonly Dictionary<string,List<int[]>> interactions=new Dictionary<string,List<int[]>>();
         void ReadGestures() {
@@ -185,7 +188,10 @@ namespace Morgenhain {
 
         void Boss(string id,string name,string group) {
             if(!sheets.ContainsKey(id))return;
-            All.Add(new Figure(id,name,group,3,2,(l,d)=>{
+            var ranks=Levels("roster_"+id);
+            if(ranks.Length==0)return;
+            All.Add(new Figure(id,name,group,ranks.Length,2,(l,d)=>{
+                l=ranks[l-1];
                 var clips=new Dictionary<string,Frame[]>();
                 if(!Exists("roster_"+id+"_"+l))return clips;
                 bool golem=id=="brummfels";
@@ -200,7 +206,7 @@ namespace Morgenhain {
                 }
                 for(int i=8;i<sheets[id].Count;i++)clips["Animation "+(i+1)]=Timed(id,l,i);
                 return clips;
-            }));
+            },ranks));
         }
         sealed class Project {
             public int width {get;set;}
@@ -210,19 +216,9 @@ namespace Morgenhain {
         sealed class Animation {
             public int[] durations {get;set;}
         }
-        // MCP can serialize effects before durations. Only the clip name matters.
-        internal static int[][] CompanyTiming(string json,string project,string[] keys) {
-            var data=new JavaScriptSerializer {MaxJsonLength=int.MaxValue}.Deserialize<Project>(json);
-            return keys.Select(key=>{
-                Animation clip;
-                if(data==null||data.animations==null||!data.animations.TryGetValue(key,out clip)||
-                    clip==null||clip.durations==null||clip.durations.Length==0||clip.durations.Any(t=>t<=0))
-                    throw new InvalidDataException(project+" · "+key);
-                return clip.durations;
-            }).ToArray();
-        }
-        public Catalog(string root) {
+        public Catalog(string root,bool empty=false) {
             Root=Path.GetFullPath(root);
+            if(empty)return;
             Stamp=SourceStamp(Root);
             ParseSheets();ReadGestures();
             var players=new[]{"Blumenheld","Arbeiter","Klingenritter","Schildritter","Funkenmagier"};

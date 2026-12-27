@@ -91,10 +91,11 @@ namespace Morgenhain {
             if(actor==null||n.Direction<0||n.Direction>=actor.Directions)return false;
             int rank=Array.IndexOf(actor.Ranks,n.Level);
             if(rank<0)return false;
-            var clips=actor.Get(rank+1,n.Direction);
+            int raw=actor.Directions==8?Math.Min(n.Direction,8-n.Direction):0;
+            var clips=actor.Get(rank+1,raw);
             bool after=n.Next!=null&&n.Position>=n.Cut;
             Frame[] take;
-            return clips.TryGetValue(after?n.Next:n.Clip,out take)&&n.Position-(after?n.Cut:0)<take.Length;
+            return n.Clip!=null&&clips.TryGetValue(after?n.Next:n.Clip,out take)&&n.Position-(after?n.Cut:0)<take.Length;
         }
         void UpdateTarget() {
             string target=Description();
@@ -272,7 +273,13 @@ namespace Morgenhain {
                 var chat=Chat.Open(dir,root,args);
                 if(args.Length==3&&args[0]=="--bind")return;
                 var notes=new Notebook(Path.Combine(dir,chat.Thread??"offline"));
-                var studio=new Studio(new Catalog(root),chat,notes);
+                Studio studio;
+                try {studio=new Studio(new Catalog(root),chat,notes);}
+                catch(Exception ex) {
+                    // An export can be in flight at startup as well as during playback.
+                    studio=new Studio(new Catalog(root,true),chat,notes);
+                    studio.SyncError(ex);
+                }
                 app.Run(studio.View);
             } catch(Exception ex){MessageBox.Show(ex.Message,"Animationsstudio",MessageBoxButton.OK,MessageBoxImage.Error);}
         }
