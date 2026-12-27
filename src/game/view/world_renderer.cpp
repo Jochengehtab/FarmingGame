@@ -1,6 +1,109 @@
 #include "world_renderer.h"
+#include "sunrise_water.h"
 #include <SDL3_image/SDL_image.h>
 #include <memory>
+
+const WorldRenderer::WaterArt& WorldRenderer::waterArt() {
+    // morgenhain-kartenspiegel: deep, shallow, daylight, sunrise, moon and river.
+    // Eight hand-drawn glints below the palette use its four sunrise tones.
+    static const auto water=[] {
+        WaterArt art;
+        std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet{
+            IMG_Load(getAssetPath("assets/map_reflection.png").c_str()),SDL_DestroySurface};
+        if (!sheet || sheet->w!=24 || sheet->h!=63) {
+            SDL_Log("Could not load map water reflections: %s",SDL_GetError());
+            return art;
+        }
+        const auto read=[&](int x,int y) {
+            SDL_Color c{};
+            SDL_ReadSurfacePixel(sheet.get(),x,y,&c.r,&c.g,&c.b,&c.a);
+            return c;
+        };
+        for (int i=0;i<6;++i) for (int j=0;j<4;++j)
+            art.ramp[i][j]=read(i%2*12+j*3,i/2*2);
+        for (int f=0;f<8;++f) for (int i=0;i<24*7;++i) {
+            const auto c=read(i%24,(f+1)*7+i/24);
+            if (c.a) for (int j=0;j<4;++j)
+                if (art.ramp[3][j].r==c.r) art.glints[f][i]=Uint8(j+1);
+        }
+        return art;
+    }();
+    return water;
+}
+
+void WorldRenderer::reflectSky() {
+    waterSky=light.sky;
+    const auto& ramp=waterArt().ramp;
+    for (int i=0;i<4;++i) {
+        const auto channel=[&](Uint8 SDL_Color::* c) {
+            const float gold=std::lerp(float(ramp[3][i].*c),float(ramp[3][2].*c),i==3 ? .65f : 0.f);
+            const float day=std::lerp(float(ramp[2][i].*c),gold,waterSky.warmth);
+            return Uint8(std::lerp(day,float(ramp[4][i].*c),waterSky.night*waterSky.night));
+        };
+        skyColors[i]={channel(&SDL_Color::r),channel(&SDL_Color::g),channel(&SDL_Color::b),255};
+    }
+    // Match the solar and lunar bearings of WorldLight. Keep the reflection
+    // anchored to the map when panning beyond its edges.
+    for (int x=0;x<oceanSize;++x) {
+        const auto band=[&](float side) {
+            const float u=(x+.5f-waterWidth*(.5f+.30f*side))/oceanSize;
+            const float d=(u-std::round(u))/(.086f+.038f*(1-waterSky.warmth));
+            return 1/(1+d*d);
+        };
+        glare[x]=std::lerp(band(waterSky.west)*(.53f+.44f*waterSky.warmth),
+                           band(-waterSky.west)*.60f,waterSky.night);
+    }
+}
+
+Uint32 WorldRenderer::reflectBank(int x,int y,int step) const {
+    // Mirror the actual north bank. A high ridge reaches farther across the water.
+    using Kind=WorldModel::WaterKind;
+    for (int d=1;d<=12 && y>=d*step;++d) {
+        const int edge=y-d*step;
+        if (worldModel.getWaterKindAt(float(x),float(edge))!=Kind::None) continue;
+        const int sample=std::max(0,edge-(d-1)*step);
+        if (worldModel.getWaterKindAt(float(x),float(sample))!=Kind::None) break;
+        const int stride=worldModel.reliefStep();
+        const int height=worldModel.getRelief()[sample/stride*(MAP_WIDTH/stride)+x/stride];
+        const int reach=std::min(13,4+height/(step*4));
+        if (d>=reach) break;
+        // Absorption in the water keeps reflected sand dimmer than shore foam.
+        const auto bank=WorldModel::unpackColor(worldModel.getPixels()[idx(x,sample)]);
+        return WorldModel::packColor(bank.r*2/3,bank.g*3/4,bank.b*7/8,132*(reach-d)/reach);
+    }
+    return 0;
+}
+
+Uint32 WorldRenderer::surfaceColor(int column,int x,int y,int phase,bool deep,Uint32 mirror,float specular) const {
+    const auto& ramp=waterArt().ramp;
+    if (!ramp[0][0].a) return WaterSurface::sampleSeaBase(deep,x,y);
+    const float wave=SunriseWater::ripple(x,y,-phase,2*phase);
+    const float shine=SunriseWater::shine(wave);
+    const auto texel=WaterSurface::sample(WaterSurface::Style::River,x,y+int(wave*2));
+    const auto blue=ramp[deep ? 0 : 1][std::min(3u,((texel>>24)-17)/4)];
+    const SDL_Color bank{Uint8(mirror>>24),Uint8(mirror>>16),Uint8(mirror>>8),Uint8(mirror)};
+    const float cover=bank.a*(1-.50f*wave)/255;
+    const float beam=glare[column];
+    const float glint=specular*(.045f+beam)*shine*shine;
+    const float tint=beam*(.12f+.20f*waterSky.warmth);
+    const auto channel=[&](Uint8 SDL_Color::* c) {
+        const float water=blue.*c+(bank.*c-blue.*c)*cover;
+        const float sky=skyColors[1].*c*tint;
+        return Uint32(std::clamp(water+sky+skyColors[3].*c*(glint+.018f*wave),0.f,255.f));
+    };
+    return (channel(&SDL_Color::r)<<24)|(channel(&SDL_Color::g)<<16)|(channel(&SDL_Color::b)<<8)|255u;
+}
+
+void WorldRenderer::drawInlets(void* pixels,int pitch,int phase) const {
+    for (auto [i,bank]:inlets) {
+        const int x=i%MAP_WIDTH,y=i/MAP_WIDTH;
+        auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+y*pitch);
+        const bool sea=worldModel.getWaterKindAt(float(x),float(y))==WorldModel::WaterKind::Sea;
+        const bool deep=sea || (worldModel.getPixels()[i]>>24)<32;
+        row[x]=sea ? surfaceColor(x/PIXEL_SIZE,2*(x/PIXEL_SIZE),2*(y/PIXEL_SIZE),phase,true,bank,1)
+                   : surfaceColor(x/PIXEL_SIZE,x*2,y,phase,deep,bank,.72f);
+    }
+}
 
 void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
     // Six 9x9 source frames above the 32-pixel current from the MCP atlas.
@@ -34,7 +137,15 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
         const int phase=(stream.distance+time)/10%32;
         const int x=stream.pixel%MAP_WIDTH,y=stream.pixel/MAP_WIDTH;
         const auto color=atlas[18*32+phase];
-        if (color) put(x,y,worldModel.singleMap ? (color&0xffffff00u)|170u : color);
+        if (!color) continue;
+        // Keep the crest tied to the downstream phase, even against the wind.
+        const float shine=glare[x/PIXEL_SIZE]*SunriseWater::shine(float(color>>24)/130);
+        const auto channel=[&](int shift,Uint8 light) {
+            return Uint32(std::lerp(float((color>>shift)&255),float(light),shine));
+        };
+        const auto beam=skyColors[3];
+        put(x,y,(channel(24,beam.r)<<24)|(channel(16,beam.g)<<16)|(channel(8,beam.b)<<8)|
+                (worldModel.singleMap ? 170u : 255u));
     }
     const int cel=int(std::fmod(frame,6.));
     for (int i:worldModel.getSprings()) {

@@ -136,6 +136,24 @@ static void checkWind(SDL_Renderer* renderer,SDL_Surface* surface) {
     }
     check(initial==lakes(end),"Reversing wind returns lake reflections to their original phase");
 
+    // Hold wave time still as in economy mode. Only the sky should move the light.
+    DayCycle clock;
+    clock.advance(19*30); // 07:00
+    for (bool evening : {false,true}) {
+        map.light.sky=clock.light();
+        map.render(.5f,1024,0); // Open sea with the same horizontal origin as the map.
+        SDL_RenderPresent(renderer);
+        const auto water=copyFrame(surface);
+        int gold[2]{};
+        for (int y=0;y<surface->h;++y) for (int x=0;x<surface->w;x+=2) {
+            const auto* c=reinterpret_cast<const Uint8*>(&water[y*surface->w+x]);
+            if (c[0]>150 && c[0]>c[2]+20) ++gold[x>=surface->w/2];
+        }
+        check(gold[evening]>500 && gold[evening]>4*gold[!evening],
+              "Sharp golden reflections follow the sun from morning to evening");
+        clock.advance(10*30);
+    }
+
     TileModel sea(Selection{},+[](int,int){return Biome::DEEP_WATER;});
     TileRenderer village(renderer,sea);
     const auto sample=[&](double time) {
@@ -677,12 +695,16 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         const auto before=sample(ox,oy);
         view.update(.2);
         const auto after=sample(ox,oy);
-        int downstream=0,upstream=0;
+        int downstream=0,upstream=0,lakeMotion=0;
         for (int y=1;y<surface->h-1;++y) for (int x=1;x<surface->w-1;++x) {
             const int i=idx(ox+x,oy+y),p=y*surface->w+x;
+            if (kind(i)==Kind::Lake) {
+                lakeMotion+=before[p]!=after[p];
+                continue;
+            }
             if (kind(i)!=Kind::River) {
                 if (WorldModel::tileAt({float(ox+x)+.5f,float(oy+y)+.5f}))
-                    check(before[p]==after[p],"Narrow currents never repaint terrain or still water");
+                    check(before[p]==after[p],"Ripples never repaint dry terrain between narrow channels");
                 continue;
             }
             const int n=next(i);
@@ -691,6 +713,7 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
             downstream+=before[p]==after[q];
             upstream+=before[q]==after[p];
         }
+        check(lakeMotion>100,"Projected lakes catch the moving sky at native map resolution");
         check(downstream>upstream+100,"Rendered highlights follow the actual current through turns");
         const int s=map.getSprings().front(),sx=s%MAP_WIDTH,sy=s/MAP_WIDTH;
         const auto first=sample(sx-4,sy-4);
