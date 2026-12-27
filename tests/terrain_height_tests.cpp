@@ -32,10 +32,26 @@ static void checkStairs(SDL_Renderer* renderer) {
             checkHeight(area.size()>=40,"No small isolated crater remains at a former hollow");
         }
     }
+    // A cached crossing must respect new and demolished buildings, including
+    // when the building and the approaching unit occupy different chunks.
+    TileModel road({},[](int,int){return Biome::GRASS;});
+    const auto step=[&]{return road.openStep(31,30,32,30,true);};
+    const auto foundation=TileModel::tileToWorld(32,30);
+    road.levelVillages(std::span(&foundation,1));
+    checkHeight(step(),"Open crossing before construction");
+    road.addStructureFootprint(foundation,20);
+    checkHeight(!step(),"Construction immediately blocks cached routes");
+    road.removeStructureFootprint(foundation);
+    checkHeight(step(),"Demolition immediately reopens cached routes");
     int open=0, closed=0, detours=0;
     bool walked=false, jumped=false;
     for (int y=8;y<=103;++y) for (int x=8;x<=103;++x) {
         const auto mask=terrain.stairsAt(x,y);
+        for (bool water : {false,true}) {
+            const auto a=TileModel::tileToWorld(x,y), b=TileModel::tileToWorld(x+1,y);
+            checkHeight(terrain.openStep(x,y,x+1,y,water)==SkeletonEncounter::clearPath(terrain,a,b,water),
+                        "Cached edges preserve water, rock and terrace collisions");
+        }
         checkHeight(mask==other.stairsAt(x,y) && terrain.terrace(x,y)==other.terrace(x,y),
                     "The same region always has the same cliffs and stairs");
         for (int bit : {1,2}) {

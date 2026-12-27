@@ -663,8 +663,8 @@ SDL_FPoint SkeletonEncounter::nextDryWaypoint(TileModel& terrain, SDL_FPoint fro
             if (j<0 || j>=width*height || std::abs(j%width-i%width)>1) continue;
             const int cost=path[i].cost+1;
             if (path[j].parent>=0 && path[j].cost<=cost) continue;
-            const auto next=center(j);
-            if (!clear(p,next) && !(i==start && clear(from,next))) continue;
+            if (!terrain.openStep(left+i%width,top+i/width,left+j%width,top+j/width,allowWater) &&
+                !(i==start && clear(from,center(j)))) continue;
             path[j]={i,cost};
             open.emplace(cost+estimate(j),j);
         }
