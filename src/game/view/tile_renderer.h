@@ -136,12 +136,13 @@ private:
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
     struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; bool reflective=true; };
-    std::vector<TreeStamp> visibleTrees;
+    std::vector<TreeStamp> nearbyTrees, visibleTrees;
+    std::array<int,4> treeWindow{};
     struct Slope { SDL_FPoint position[4]; float east[4]; };
     std::vector<Slope> visibleSlopes;
-    void projectSlopes(const std::vector<Point>& slopes,float zoom,float ox,float oy);
+    void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
     void drawRelief();
-    void drawTrees(float zoom,float ox,float oy,bool sort);
+    void drawTrees(float zoom,float ox,float oy,bool sort,int margin);
     struct GroundPatch {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
         WaterMesh water;
@@ -149,7 +150,7 @@ private:
         std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
         std::vector<TreeStamp> canopy;
-        std::vector<Point> slopes;
+        std::vector<Slope> slopes;
         double tick = -1;
         unsigned lightRevision=0;
         Uint64 used = 0;

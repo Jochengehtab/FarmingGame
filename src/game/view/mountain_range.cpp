@@ -1,4 +1,5 @@
 #include "mountain_range.h"
+#include "patch_prefetch.h"
 #include "render_bands.h"
 #include "game/model/wind.h"
 #include "game/model/tile_model.h"
@@ -390,6 +391,11 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         return std::max({border(x,y,extent),border(x+w,y,extent),
                          border(x,y+h,extent),border(x+w,y+h,extent)})>-edgePadding;
     };
+    const float dx=lastX-ox,dy=lastY-oy;
+    const bool panning=zoom==lastZoom && zoom<=.625f && (dx || dy);
+    lastX=ox;
+    lastY=oy;
+    lastZoom=zoom;
     if (!outside(-ox/zoom,-oy/zoom,width/zoom,height/zoom)) return;
     if (zoom<=.5f) { ox=std::round(ox); oy=std::round(oy); }
     const int step=zoom>.55f ? 2 : zoom>.27f ? 4 : zoom>.14f ? 8 : 16;
@@ -428,13 +434,28 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const float margin=zoom>.35f ? zoom : 0;
     const int left=static_cast<int>(std::floor((-ox-110*margin)/(span*zoom)));
     const int top=static_cast<int>(std::floor((-oy-16*margin)/(span*zoom)));
-    for (int y=top;y*span*zoom+oy<height+60*margin;++y) {
-        for (int x=left;x*span*zoom+ox<width+16*margin;++x) {
+    const int right=int(std::ceil((width+16*margin-ox)/(span*zoom)));
+    const int bottom=int(std::ceil((height+60*margin-oy)/(span*zoom)));
+    for (int y=top;y<bottom;++y) {
+        for (int x=left;x<right;++x) {
             if (!outside(float(x*span),float(y*span),float(span),float(span))) continue;
             auto& patch=patches[{x,y,step}];
             patch.used=frame;
             if (!patch.relief) batch.jobs.push_back({&patch,x*span,y*span,{}});
         }
+    }
+    constexpr std::size_t budget=128;
+    if (panning && batch.jobs.empty() && (right-left+1)*(bottom-top+1)<=int(budget)) {
+        const float gapX=dx<0 ? -110*margin-ox-left*span*zoom : right*span*zoom+ox-width-16*margin;
+        const float gapY=dy<0 ? -16*margin-oy-top*span*zoom : bottom*span*zoom+oy-height-60*margin;
+        prefetchAhead(left,top,right,bottom,dx,dy,span*zoom,gapX,gapY,[&](int x,int y) {
+            if (!outside(float(x*span),float(y*span),float(span),float(span))) return false;
+            auto& patch=patches[{x,y,step}];
+            patch.used=frame-1; // keep warm without drawing off-screen peaks or snow
+            if (patch.relief) return false;
+            batch.jobs.push_back({&patch,x*span,y*span,{}});
+            return true;
+        });
     }
     if (!batch.jobs.empty()) {
         std::array<SDL_Thread*,3> workers{};
@@ -459,7 +480,8 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int scale=std::max(3,static_cast<int>(zoom*3));
     // The slow wind advances less than one noise sample per tick. Reuse an
     // overscanned patch between ticks even when the camera is in motion.
-    constexpr int pad=8;
+    // At 480 px/s the camera travels 32 pixels between 15 Hz updates.
+    constexpr int pad=12;
     const int w=width/scale+2+2*pad, h=height/scale+2+2*pad;
     if (!clouds || clouds->w!=w || clouds->h!=h) {
         cloudZoom=0;
@@ -494,7 +516,6 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
             if (patch.used==frame) view.spindrift(renderer,patch.peaks,seconds);
         SDL_SetRenderDrawBlendMode(renderer,previous);
     }
-    constexpr std::size_t budget=128;
     if (patches.size()>budget) {
         std::vector<Uint64> ages;
         for (const auto& [coords,patch] : patches) ages.push_back(patch.used);

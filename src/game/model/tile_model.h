@@ -26,6 +26,10 @@ public:
         return chunk.biomes[(y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + x % TILE_CHUNK_SIZE];
     }
 
+    bool nearWater(int x,int y) {
+        return shoreDistanceSquared(x,y)<shoreRadius*shoreRadius;
+    }
+
     bool isRiverTile(int x, int y) {
         if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return false;
         const auto& chunk = getChunk(x / TILE_CHUNK_SIZE, y / TILE_CHUNK_SIZE);

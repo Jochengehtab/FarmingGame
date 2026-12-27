@@ -6,6 +6,7 @@
 #include <vector>
 #include "game/model/world_model.h"
 #include "game/view/tile_renderer.h"
+#include "game/view/patch_prefetch.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
 #include "game/view/village_levels_art.h"
@@ -590,6 +591,27 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
         render(scene, TileModel::tileToWorld(135,166), zoom);
 }
 
+static void checkPanPrefetch() {
+    std::vector<std::array<int,2>> ready;
+    const auto pan=[&](float dx,float dy) {
+        prefetchAhead(-1,0,1,2,dx,dy,100,30,10,[&](int x,int y) {
+            const std::array patch{x,y};
+            if (std::find(ready.begin(),ready.end(),patch)!=ready.end()) return false;
+            ready.push_back(patch);
+            return true;
+        });
+    };
+    pan(0,0);
+    pan(70,0);
+    check(ready.empty(),"No speculation on a still camera or teleport");
+    pan(5,-5);
+    check(ready.size()==1 && ready.front()==std::array{-1,-1},"One patch on the nearest incoming edge");
+    for (int i=0;i<5;++i) pan(5,-5);
+    check(ready.size()==5 && ready.back()==std::array{1,-1},"A diagonal pan completes both edges and their corner");
+    pan(-5,0);
+    check(ready.size()==6 && ready.back()==std::array{-2,0},"Reversal immediately follows the new direction");
+}
+
 static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
@@ -621,6 +643,15 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileRenderer fresh(renderer, world);
     fresh.update(0.7);
     check(returned == draw(fresh, 0.1f, 0), "Revisited patches match a fresh animated overview");
+
+    DayCycle clock;
+    clock.advance(110);
+    view.light.sky=fresh.light.sky=clock.light();
+    constexpr float wide=.5625f;
+    const auto start=draw(view,wide,0);
+    for (int pan:{8,16,24,80,168,160}) draw(view,wide,pan);
+    check(draw(view,wide,152)==draw(fresh,wide,152),"A moving wide camera matches a fresh projection after reversing");
+    check(draw(view,wide,0)==start,"A round trip preserves trees, reflections and angled slope lighting");
 }
 
 static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1014,6 +1045,7 @@ int main() {
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
+    checkPanPrefetch();
     checkDistantPatches(renderer, surface);
     checkTileTransitions(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
