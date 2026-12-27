@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include "game/view/mine_rail.h"
+#include "game/model/trade_road.h"
 
 namespace {
 void requireRail(bool condition, const char* message) {
@@ -48,6 +49,74 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const auto south=rail({{140,0},{140,280}});
     const auto diagonal=rail({{20,20},{260,260}});
     const auto bypass=rail({{0,380},{280,380}});
+    {
+        // A crossing follows the ground path, not a visual overlap on a hillside.
+        TradeRoad road;
+        road.path.points={{140,92},{140,140},{140,268}};
+        road.measure();
+        std::vector<RailCrossing> gates;
+        east.crossings(gates,0,road,0);
+        requireRail(gates.size()==1 && gates[0].distance==48 && gates[0].point.x==140 &&
+                    gates[0].point.y==140 && gates[0].passages.size()==1,
+                    "A crossing at two segment ends produces exactly one gate");
+        east.crossings(gates,0,road,1);
+        requireRail(gates.size()==1 && gates[0].passages.size()==2,"Shared trunk uses one signal for both lines");
+        gates[0].passages.pop_back();
+        TradeRoad tangent;
+        tangent.path.points={{100,120},{140,140},{180,120}};
+        tangent.measure();
+        east.crossings(gates,1,tangent,0);
+        tangent.path.points={{40,140},{200,140}};
+        tangent.measure();
+        east.crossings(gates,2,tangent,0);
+        requireRail(gates.size()==1,"Touching and parallel paths do not add gates");
+        std::vector<RailCrossing::Sample> high;
+        for (int x=0;x<=560;++x) high.push_back({{x*.5f,140},310});
+        RailCrossing::survey(gates,1,road,0,high,40);
+        requireRail(gates.size()==1,"Separate elevations cannot create a phantom crossing");
+        Economy crossing;
+        crossing.appendRail(east.trafficPath());
+        crossing.appendRail(bypass.trafficPath());
+        crossing.appendRail(rail({{140,300},{140,460}}).trafficPath());
+        requireRail(crossing.traffic().shared(),"A separate junction forces end-of-step signal checks");
+        crossing.connectTrader(0,176);
+        crossing.setCrossings(gates);
+        crossing.update(14.4f,villages);
+        int paused=0, held=0;
+        const auto& trader=crossing.trade().merchant(0);
+        for (int tick=0;tick<60*90;++tick) {
+            const auto old=trader.distance();
+            const auto cart=crossing.cart(0).position;
+            crossing.update(1.f/60,villages);
+            if (crossing.traderWaiting(0)) {
+                ++paused;
+                requireRail(old==trader.distance() && crossing.railCrossings()[0].warning,
+                            "Signal stops a trader before the deck without losing the load");
+            }
+            const float now=crossing.cart(0).position;
+            if (now==cart && now>.1f && now<.9f) ++held;
+            requireRail(std::abs(now-.5f)*240>13 || std::abs(trader.distance()-48)>16,
+                        "No simultaneous cart and merchant on the crossing");
+        }
+        requireRail(paused && held && trader.deliveries==6 && crossing.trade().goods(0)==24,
+                    "Both sides can yield and every paid delivery arrives once");
+        requireRail(crossing.ore(0)+6*6==crossing.ore(1),"Gate delays do not change mine production");
+        const auto parallel=rail({{0,174},{280,174}});
+        parallel.crossings(gates,0,road,1);
+        Economy pair;
+        pair.connectTrader(0,176);
+        pair.setCrossings(gates);
+        requireRail(pair.railCrossings().size()==2 &&
+                    pair.railCrossings()[0].exit==pair.railCrossings()[1].exit &&
+                    pair.railCrossings()[0].entry==pair.railCrossings()[1].entry,
+                    "No waiting area between closely spaced tracks");
+        pair.update(100,villages);
+        requireRail(pair.trade().merchant(0).deliveries==6 && pair.ore(0)+36==pair.ore(2),
+                    "Batched time clears both gates and preserves ore production");
+        crossing.resetRails();
+        requireRail(crossing.railCrossings().empty() && !crossing.traderWaiting(0),
+                    "Removing a line releases its crossing");
+    }
     Economy convoy;
     for (auto line : {&east,&south,&diagonal}) convoy.appendRail(line->trafficPath());
     requireRail(convoy.traffic().conflicts()==3,"Reserve every pair on a raw three-line crossing");

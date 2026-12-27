@@ -59,6 +59,7 @@ public:
     void resetRails() { stocks.resetRails(); }
     void appendRail(RailTraffic::Path path) { stocks.appendRail(std::move(path)); }
     void syncRails() { stocks.update(0,sites); }
+    void setCrossings(std::vector<RailCrossing> crossings) { stocks.setCrossings(std::move(crossings)); }
 
     void connectTrader(int i, double length, double position=-1) { stocks.connectTrader(i,length,position); }
     bool storeWood() { return stocks.storeWood(); }

@@ -15,10 +15,7 @@
 // Both the sleepers and the cart follow the same projected centerline.
 // Sample every half pixel, revealing one sleeper at a time during construction.
 class MineRail {
-    struct Sample {
-        SDL_FPoint point;
-        float depth;
-    };
+    using Sample=RailCrossing::Sample;
     static constexpr float gauge=6.f;
     static constexpr int tunnel=12; // Projected pixels inside both doorways.
     MineRoute route;
@@ -131,7 +128,8 @@ class MineRail {
     }
 
 public:
-    bool build(SDL_Renderer* renderer, TileModel& terrain, MineRoute planned) {
+    // A placement preview needs the same eased bends without allocating any textures.
+    bool survey(TileModel& terrain, MineRoute planned) {
         if (planned.points.size()<2) return false;
         route=std::move(planned);
         baked=-1;
@@ -154,6 +152,11 @@ public:
         easeBends(line,straight);
         easeBends(line,straight);
         path=spaced(line);
+        return true;
+    }
+
+    bool build(SDL_Renderer* renderer, TileModel& terrain, MineRoute planned) {
+        if (!survey(terrain,std::move(planned))) return false;
         turnout=-1;
         if (route.turnout>=0) {
             auto joint=route.nodes[route.turnout];
@@ -185,6 +188,10 @@ public:
     }
 
     const MineRoute& alignment() const { return route; }
+
+    void crossings(std::vector<RailCrossing>& result,int road,const TradeRoad& trader,std::size_t line) const {
+        RailCrossing::survey(result,road,trader,line,path,stopSamples());
+    }
 
     // Keep line numbers stable for upgrades and saved delivery clocks. Each
     // branch already contains the full path from its mine to the depot.

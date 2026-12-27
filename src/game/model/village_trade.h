@@ -148,7 +148,7 @@ public:
         return true;
     }
 
-    void update(double dt, int& ore) {
+    void update(double dt, int& ore, std::array<bool,3> waiting={}) {
         if (!(dt>0) || !std::isfinite(dt)) return;
         // Settle all arrivals at a common time before another trader consumes their goods.
         while (dt>0) {
@@ -156,7 +156,7 @@ public:
             double step=dt;
             for (int i=0;unlocked(i);++i) {
                 auto& m=traders[i];
-                if (m.length==0) continue;
+                if (waiting[i] || m.length==0) continue;
                 if (!m.time) {
                     const auto& c=contracts[i];
                     int& input=i ? stock[i-1] : ore;

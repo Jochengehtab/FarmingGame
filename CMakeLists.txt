@@ -128,6 +128,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/entities/village_defence.cpp
         src/game/model/village_upgrades.cpp
         src/game/model/rail_traffic.cpp
+        src/game/model/rail_crossing.cpp
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/model/solo_world.cpp
@@ -236,6 +237,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_hits.png"
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
+        "${ASSETS_DIR}/mine_crossing.png"
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"
