@@ -74,6 +74,7 @@ set(SOURCES
         # Engine
         src/engine/input/mouse.h
         src/engine/ui/button.h
+        src/engine/ui/button_skin.h
         src/engine/ui/text.h
         src/engine/utils/helper.h
         src/engine/utils/PerlinNoise.hpp
@@ -122,6 +123,7 @@ target_include_directories(FarmingGame PRIVATE
 )
 # Build the shared gameplay sources once for the game and tests.
 add_library(FarmingGameScenes STATIC
+        src/engine/ui/button_skin.cpp
         src/game/audio/game_music.cpp
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
@@ -243,6 +245,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"
         "${ASSETS_DIR}/menu.png"
+        "${ASSETS_DIR}/buttons.png"
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/map_light.png"

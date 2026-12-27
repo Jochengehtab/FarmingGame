@@ -162,6 +162,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         return;
     }
     if (finished()) return handleEnding(event,winW,winH);
+    panel.buttons.update(event,winW,winH);
     if (!overview && storyFrame && storyEvent(event,winW,winH)) return;
     if (!bases.buildings.empty() && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat &&
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
@@ -1367,14 +1368,14 @@ void TileScene::render(const double fps) {
         ui.render(fps,std::max(550,winW-115));
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
-            panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,pointer,
+            panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
                          sceneManager.singleMap(),airship.get());
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {
             const auto t=*panel.upgrading;
             UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy(),
-                campArt,friendArt,traders,mineCart);
+                campArt,friendArt,traders,mineCart,panel.buttons);
         }
     }
 }
