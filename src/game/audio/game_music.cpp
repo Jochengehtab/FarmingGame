@@ -145,13 +145,78 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
 }
 
 bool GameMusic::start(const GameSettings& settings) {
-    if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) return false;
-    mix.load(SDL_GetPerformanceCounter()%MusicMix::songs);
-    if (!mix.playable()) return SDL_SetError("No playable audio assets found");
     update(false,settings);
+    return refreshOutputs(settings);
+}
+
+int GameMusic::activeOutput() const {
+    for (int i=0;i<int(choices.size());++i) if (choices[i].id==active) return i;
+    return -1;
+}
+
+bool GameMusic::refreshOutputs(const GameSettings& settings) {
+    if (!SDL_WasInit(SDL_INIT_AUDIO) && !SDL_InitSubSystem(SDL_INIT_AUDIO)) return false;
+    choices.clear();
+    const auto* name=SDL_GetAudioDeviceName(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK);
+    choices.push_back({SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,name ? name : ""});
+    int count=0;
+    auto* ids=SDL_GetAudioPlaybackDevices(&count);
+    for (int i=0;ids && i<count;++i) {
+        const auto* label=SDL_GetAudioDeviceName(ids[i]);
+        if (label && *label) choices.push_back({ids[i],label});
+    }
+    SDL_free(ids);
+    std::sort(choices.begin()+1,choices.end(),[](const Output& a,const Output& b) {
+        return a.name==b.name ? a.id<b.id : a.name<b.name;
+    });
+    auto wanted=SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK;
+    for (int i=1;i<int(choices.size());++i) {
+        auto& option=choices[i];
+        if (i>1 && option.name==choices[i-1].name) option.occurrence=choices[i-1].occurrence+1;
+        if (option.name==settings.audioDevice && option.occurrence==settings.audioOccurrence)
+            wanted=option.id;
+    }
+    if (!mix.playable()) mix.load(SDL_GetPerformanceCounter()%MusicMix::songs);
+    if (!mix.playable()) return SDL_SetError("No playable audio assets found");
+    // Keep the preference while unplugged, and return to it on reconnect.
+    if (activeOutput()<0 || (active==SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK && !name)) {
+        device.reset();
+        active=0;
+    }
+    if (openOutput(wanted)) return true;
+    if (wanted!=SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK && openOutput(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK)) return true;
+    return device!=nullptr;
+}
+
+bool GameMusic::openOutput(SDL_AudioDeviceID id) {
+    if (device && active==id) return true;
     const SDL_AudioSpec format{SDL_AUDIO_S16,2,MusicMix::rate};
-    device.reset(SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&format,supply,this));
-    return device && SDL_ResumeAudioStreamDevice(device.get());
+    // SDL opens the replacement paused. Never let two callbacks advance the same mix.
+    decltype(device) next(SDL_OpenAudioDeviceStream(id,&format,supply,this),SDL_DestroyAudioStream);
+    if (!next) return false;
+    if (device && !SDL_PauseAudioStreamDevice(device.get())) {
+        device.reset();
+        active=0;
+    }
+    if (!SDL_ResumeAudioStreamDevice(next.get())) {
+        if (device && !SDL_ResumeAudioStreamDevice(device.get())) {
+            device.reset();
+            active=0;
+        }
+        return false;
+    }
+    device.swap(next);
+    active=id;
+    return true;
+}
+
+bool GameMusic::selectOutput(int index,GameSettings& settings) {
+    if (index<0 || index>=int(choices.size()) || !mix.playable()) return false;
+    const auto& choice=choices[index];
+    if (!openOutput(choice.id)) return false;
+    settings.audioDevice=index ? choice.name : "";
+    settings.audioOccurrence=choice.occurrence;
+    return true;
 }
 
 void GameMusic::update(bool fighting,const GameSettings& settings,SoundMask sounds,float nightLevel) {

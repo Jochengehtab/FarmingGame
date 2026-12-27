@@ -82,6 +82,20 @@ int main(int argc,char** argv) {
         settings.volume[1]=100;
         device.update(true,settings,cue(Sound::Hit),.4f);
         SDL_Delay(80);
+        check(device.outputs().size()>=2 && device.activeOutput()==0,"Start on the system default");
+        const auto speaker=device.outputs()[1];
+        check(device.selectOutput(1,settings) && device.activeOutput()==1 &&
+              settings.audioDevice==speaker.name && !speaker.name.empty(),"Switch the running stream to the speaker");
+        SDL_Delay(40);
+        check(!device.selectOutput(-1,settings) && !device.selectOutput(int(device.outputs().size()),settings) &&
+              device.activeOutput()==1 && settings.audioDevice==speaker.name,"Invalid selections keep the previous stream");
+        settings.audioDevice="Disconnected speaker";
+        check(device.refreshOutputs(settings) && device.activeOutput()==0 && settings.audioDevice=="Disconnected speaker",
+              "Use the default temporarily without discarding the missing preference");
+        settings.audioDevice=speaker.name;
+        check(device.refreshOutputs(settings) && device.activeOutput()==1,"Restore the reconnected speaker");
+        check(device.selectOutput(0,settings) && settings.audioDevice.empty() && device.activeOutput()==0,
+              "Switch back to following the system");
     }
 
     {

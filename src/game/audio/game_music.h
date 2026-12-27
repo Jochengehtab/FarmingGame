@@ -5,6 +5,7 @@
 #include <atomic>
 #include <memory>
 #include <span>
+#include <vector>
 #include "sound_events.h"
 #include "game/core/consts.h"
 #include "game/model/game_settings.h"
@@ -48,10 +49,22 @@ private:
 
 class GameMusic {
 public:
+    struct Output {
+        SDL_AudioDeviceID id;
+        std::string name;
+        int occurrence=0;
+    };
     bool start(const GameSettings& settings);
+    bool refreshOutputs(const GameSettings& settings);
+    bool selectOutput(int index,GameSettings& settings);
+    const std::vector<Output>& outputs() const { return choices; }
+    int activeOutput() const;
     void update(bool fighting,const GameSettings& settings,SoundMask sounds=0,float night=-1);
 
 private:
+    std::vector<Output> choices;
+    SDL_AudioDeviceID active=0;
+    bool openOutput(SDL_AudioDeviceID id);
     // Only the audio thread touches the mixer after playback starts.
     MusicMix mix;
     std::atomic<bool> combat{false};
