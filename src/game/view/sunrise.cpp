@@ -1,5 +1,7 @@
 #include "sunrise.h"
+#include "sunrise_water.h"
 #include "village_shots.h"
+#include "defeat_shot.h"
 #include <deque>
 #include "engine/view/roster_timing.h"
 #include "engine/view/sprite_sequence.h"
@@ -60,11 +62,7 @@ struct Sun {
     }
 };
 
-float noise(int x,int y) {
-    Uint32 h=Uint32(x)*0xd8163841u+Uint32(y)*0xcb1ab31fu;
-    h=(h^(h>>16))*0x7feb352du;
-    return float((h^(h>>15))&65535)/65535;
-}
+using SunriseWater::noise;
 
 // Read the same native cells used by the village renderer. Keep just the
 // selected texels, not the full building and character animation sheets.
@@ -88,13 +86,6 @@ struct Sprite {
             SDL_ReadSurfacePixel(sheet,src.x+x,src.y+y,&c.r,&c.g,&c.b,&c.a);
         }
     }
-    template<std::size_t N>
-    void read(const std::array<std::string_view,N>& shape) {
-        w=int(shape.front().size());
-        h=int(N);
-        for (const auto& row:shape) for (char p:row)
-            pixels.push_back(p=='.' ? SDL_Color{} : TerrainArt::paint(p,false));
-    }
 };
 
 auto load(const char* path) {
@@ -102,13 +93,15 @@ auto load(const char* path) {
         IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface};
 }
 
+constexpr int treeSide=TileModel::Tree::Medium;
 constexpr int hallLevel=10;
 constexpr int flagHeight=VillageLevelsArt::hallFlag(hallLevel,false,0).h;
 constexpr int hallHeight=int(VillageLevelsArt::cells[StrategyCampaign::Hall].h);
 constexpr float hallZ=20.25f, towerZ=22.f, pathZ=13.5f;
 
 struct Scenery {
-    Sprite peaks,hall,tower,barracks,flowers,stone;
+    Sprite peaks,hall,tower,barracks;
+    std::array<Sprite,TerrainArt::GroundCover::count> plants;
     std::array<Sprite,12> trees;
 
     Scenery() {
@@ -125,9 +118,10 @@ struct Scenery {
             building(barracks,C::Workshop,8);
         }
         auto forest=load("assets/village_trees.png");
-        for (int i=0;i<12;++i) trees[i].read(forest.get(),{i%6*24,i/6*24,24,24});
-        flowers.read(TerrainArt::flowers);
-        stone.read(TerrainArt::stone);
+        for (int i=0;i<12;++i) trees[i].read(forest.get(),{i%6*treeSide,i/6*treeSide,treeSide,treeSide});
+        auto cover=load(TerrainArt::GroundCover::path);
+        for (int i=0;i<TerrainArt::GroundCover::count;++i)
+            plants[i].read(cover.get(),TerrainArt::GroundCover::source(i));
     }
 };
 
@@ -197,8 +191,10 @@ struct Valley {
                     if (p.y>pathZ+.4f)
                         objects.push_back({p.x,p.y,2.1f+noise(x,y)*1.6f,&art.trees[tree->art]});
                 } else if (p.y<38 && noise(x,y)<.22f && at(p.x,p.y).altitude>0) {
-                    const bool rock=region.terrain.getBiome(x,y)==Biome::ROCK;
-                    objects.push_back({p.x,p.y,.22f,rock ? &art.stone : &art.flowers});
+                    const auto biome=region.terrain.getBiome(x,y);
+                    if (TileModel::isWaterBiome(biome)) continue;
+                    const auto plant=TerrainArt::GroundCover::variant(biome,WaterSprites::hashCell(x,y));
+                    objects.push_back({p.x,p.y,.32f,&art.plants[plant]});
                 }
             }
 
@@ -278,7 +274,7 @@ struct Valley {
                  {-9.55f,15.7f,3.45f,&tree[0]},{-9.15f,17.75f,2.7f,&tree[3]},
                  {6.6f,10.f,3.7f,&tree[0]},{6.7f,12.3f,2.4f,&tree[5]},{4.2f,20.2f,2.4f,&tree[0]},
                  {11.f,19.5f,2.7f,&tree[3]},{11.7f,20.5f,2.f,&tree[0]},{2.5f,25.f,3.2f,&tree[1]},
-                 {lane(12)+1.f,12,.44f,&art.flowers},{lane(13)-1.12f,13,.29f,&art.flowers}};
+                 {lane(12)+1.f,12,.54f,&art.plants[10]},{lane(13)-1.12f,13,.44f,&art.plants[0]}};
         for (int z=9;z<farZ;++z) for (int x=-64;x<=64;++x) {
             const float u=x+noise(x,z),v=z+noise(z,x);
             if (std::abs(u)>.66f*v || !at(u,v).altitude) continue;
@@ -289,8 +285,9 @@ struct Valley {
             if (grove && v>13 && a<(biome==Biome::FOREST?.38f:.17f) && at(u,v).altitude>.18f) {
                 const int species=a<.06f ? 5 : b<.18f ? 2 : b<.4f ? 4 : b<.55f ? 3 : 0;
                 objects.push_back({u,v,1.3f+b*2.7f,&tree[species]});
-            } else if (z<32 && a<.35f && at(u,v).altitude>.1f) {
-                objects.push_back({u,v,.13f+.21f*b,a<.14f ? &art.stone : &art.flowers});
+            } else if (z<32 && a<.35f && at(u,v).altitude>.1f && !TileModel::isWaterBiome(biome)) {
+                const auto plant=TerrainArt::GroundCover::variant(biome,WaterSprites::hashCell(x,z));
+                objects.push_back({u,v,.22f+.25f*b,&art.plants[plant]});
             }
         }
         std::erase_if(objects,[&](const Object& obj) { return !at(obj.x,obj.z).altitude; });
@@ -498,7 +495,7 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
     auto ground=wind ? view : std::vector<Pixel>{};
     for (const auto& obj:valley.objects) place(obj,view);
     if (wind) for (int side=0;side<2;++side) {
-        for (int i=0;i<6;++i) art.trees[i].read(wind.get(),{144+i*24,side*24,24,24});
+        for (int i=0;i<6;++i) art.trees[i].read(wind.get(),{i*treeSide,side*treeSide,treeSide,treeSide});
         auto pose=side==0 ? ground : std::move(ground);
         for (const auto& obj:valley.objects) place(obj,pose);
         for (int i=0;i<width*height;++i) {
@@ -1060,6 +1057,43 @@ struct Sunrise::Film {
         return true;
     }
 
+    // The final panorama is stationary. Filter each radius once and blend
+    // adjacent levels at display refresh rate, keeping only two in memory.
+    static constexpr int radii[]{1,2,4,8,14};
+    struct FocusLayer {
+        int radius=0;
+        std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+    } focusLayers[2];
+
+    SDL_Texture* blurred(SDL_Renderer* renderer,const std::vector<Uint32>& pixels,int level) {
+        auto& layer=focusLayers[level%2];
+        const int radius=radii[level-1];
+        if (layer.radius==radius) return layer.texture.get();
+        if (!layer.texture) {
+            layer.texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,width,height));
+            if (!layer.texture) return nullptr;
+            SDL_SetTextureScaleMode(layer.texture.get(),SDL_SCALEMODE_LINEAR);
+            SDL_SetTextureBlendMode(layer.texture.get(),SDL_BLENDMODE_BLEND);
+        }
+        std::vector<Light> frame(pixels.size()),tmp(pixels.size());
+        for (size_t i=0;i<pixels.size();++i) {
+            const auto c=pixels[i];
+            frame[i]={float(c>>24),float((c>>16)&255),float((c>>8)&255)};
+        }
+        soften(frame,radius,tmp);
+        soften(frame,radius,tmp);
+        void* data=nullptr;
+        int pitch=0;
+        if (!SDL_LockTexture(layer.texture.get(),nullptr,&data,&pitch)) return nullptr;
+        for (int y=0;y<height;++y) {
+            auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(data)+y*pitch);
+            for (int x=0;x<width;++x) row[x]=frame[y*width+x].rgba();
+        }
+        SDL_UnlockTexture(layer.texture.get());
+        layer.radius=radius;
+        return layer.texture.get();
+    }
+
     SDL_FRect camera(double seconds) const {
         const auto shot=VillageShots::at(ending,seconds);
         const float w=width/shot.zoom,h=w*.5f;
@@ -1134,27 +1168,21 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
 
 void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings::Quality quality,int minuteOfDay) {
     if (!texture || w<=0 || h<=0) return;
+    const double focusTime=film ? std::max(0.,time-DefeatShot::duration) : 0.;
+    if (film) time=std::min(time,DefeatShot::duration);
     const bool still=quality==GameSettings::Economy;
     // The surface follows the flags while the underlying river keeps flowing.
     const int tick=still ? 0 : int(std::fmod(time,VillageWind::period)*24);
     const int frame=quality==GameSettings::Balanced ? tick-tick%2 : tick;
     bool animated=!film && animation->draw(pixels,time,quality,minuteOfDay);
     if (frame!=lastFrame) {
-        static const auto waves=[] {
-            std::array<float,1024> table{};
-            for (int i=0;i<1024;++i) table[i]=std::sin(i*std::numbers::pi_v<float>/512);
-            return table;
-        }();
+        using SunriseWater::shine;
         const int a=film ? frame*1024/96 : -int(std::round(VillageWind::travel(frame/24.)*256));
         const int b=frame*1024/72;
         for (const auto& p:river) {
             const int i=p.y*width+p.x;
-            const auto ripple=[&](int y) {
-                const int phase=int(noise(0,y)*1024);
-                return waves[(p.x*5+phase+a)&1023]+.52f*waves[(y*148+p.x*13-b)&1023];
-            };
+            const auto ripple=[&](int y) { return SunriseWater::ripple(p.x,y,a,b); };
             const float wave=ripple(p.y);
-            const auto shine=[](float v) { return unit((v-.71f)*1.8f); };
             const int row=std::clamp(p.y+int(wave*(p.y-horizon)*.029f),horizon,height-1);
             const auto mirror=reflection[row*width+p.x];
             const auto c=mirror ? mirror : reflection[i];
@@ -1174,7 +1202,20 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
         const auto src=film->camera(time);
         const float scale=std::min(w/480.f,h/270.f);
         const SDL_FRect dst{std::round((w-480*scale)*.5f),std::round((h-240*scale)*.5f),480*scale,240*scale};
-        SDL_RenderTexture(renderer,texture.get(),&src,&dst);
+        const float amount=DefeatShot::sample(DefeatShot::focus,
+            focusTime*(std::size(DefeatShot::focus)-1)/DefeatShot::blurSeconds)*std::size(Film::radii);
+        const int level=int(amount);
+        auto* base=level ? film->blurred(renderer,pixels,level) : texture.get();
+        if (!base) base=texture.get();
+        SDL_SetTextureAlphaMod(base,255);
+        SDL_RenderTexture(renderer,base,&src,&dst);
+        const auto alpha=Uint8(std::lround((amount-level)*255));
+        if (alpha) {
+            if (auto* next=film->blurred(renderer,pixels,level+1)) {
+                SDL_SetTextureAlphaMod(next,alpha);
+                SDL_RenderTexture(renderer,next,&src,&dst);
+            }
+        }
         return;
     }
     // When the sunrise and the path cannot fit together, use the eased

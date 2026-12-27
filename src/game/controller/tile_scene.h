@@ -14,6 +14,7 @@
 #include "game/model/village_builders.h"
 #include "game/model/entities/player.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/building_collapses.h"
 #include "game/view/village_panel.h"
 #include "game/view/mine_rail.h"
 #include "game/view/friendly_gestures.h"
@@ -39,7 +40,7 @@ public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection,
               StrategySprites::Atlas::Preparation* prepared=nullptr);
     ~TileScene() override;
-    bool handlesEscape() const override { return reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
+    bool handlesEscape() const override { return flight || reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
 
     float villageNight() const override { return dayCycle.light().night; }
     bool combatMusic() const override;
@@ -74,8 +75,22 @@ private:
     VillagePanel panel;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
+    struct Flight {
+        SDL_FPoint from{},to{},ground{},anchor{};
+        float duration=0,elapsed=0,zoom=1,lift=0;
+        std::vector<SDL_FPoint> landing;
+    };
+    std::optional<Flight> flight;
+    decltype(actionIcons) airship{nullptr,SDL_DestroyTexture};
+    bool aboard(std::size_t id) const { return flight && selected.contains(id); }
+    void launchAirship(SDL_FPoint target,int base=-1);
+    void fly(double dt);
+    void drawAirships(VillageLight* shadows);
     std::array<SDL_FPoint,3> houses{}, barracks{}, depots{};
     std::vector<MineRail> rails;
+    // Number of completed building placements and the line retired at that point.
+    std::vector<std::pair<std::size_t,std::size_t>> railRemovals;
+    void removeBrokenRails();
     MineRail::CartSheets mineCart{"assets/mine_cart.png"};
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> switchArt{
         FigureAnimations::load(renderer,"assets/mine_switch.png"),SDL_DestroyTexture};
@@ -83,6 +98,9 @@ private:
     FigureAnimations::LevelSheets traders{"assets/village_trade.png"};
     double tradeClock=0;
     void startTrade();
+    decltype(switchArt) crossingArt{FigureAnimations::load(renderer,"assets/mine_crossing.png"),SDL_DestroyTexture};
+    void planCrossings();
+    void drawCrossings(bool signals,bool preview=false);
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
     std::vector<std::size_t> rivalSites; // Global building indices skipped by the home upgrade menu.
@@ -129,14 +147,14 @@ private:
     double approachFall(double dt);
     void updateFall(double dt);
     void renderFall(int w,int h);
+    BuildingCollapses collapses;
     decltype(actionIcons) hallImpact{nullptr,SDL_DestroyTexture};
-    static constexpr double shotSeconds=3.2, storyDuration=5*shotSeconds;
     bool finished() const { return skeleton.ending()!=SkeletonEncounter::Ending::None; }
     void returnToWorld();
     void leaveOverview();
     void handleOverview(SDL_Event& event,int w,int h);
     void renderOverview(int w,int h,double fps);
-    void drawOverviewPins(int w,int h);
+    void drawOverviewPins(int w,int h,const Camera* map=nullptr);
     void renderWarning(int w,int h);
     void handleEnding(SDL_Event& event,int w,int h);
     void renderEnding(int w,int h);
@@ -163,6 +181,8 @@ private:
     struct Proposal {
         IsoBases::Placement site;
         MineRoute route;
+        std::array<TradeRoad,3> detours;
+        std::vector<RailCrossing> crossings;
         std::string problem;
         std::optional<TileModel::Tree> blocker;
         std::optional<SDL_FPoint> obstruction;
@@ -170,7 +190,8 @@ private:
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
     bool survey(SDL_FPoint screen);
-    std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks);
+    std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks,
+                         std::span<const TradeRoad> routes);
     void checkGround(Proposal& plan, std::span<const MineRoute* const> tracks);
     std::string occupancy(Proposal& plan) const;
     bool construct(Proposal& plan);
@@ -187,6 +208,10 @@ private:
     std::string repairNotice;
     float noticeTime=0;
     std::size_t firstBuilder() const { return defenders.size()+1; }
+    bool fighterSelected() const {
+        const auto first=skeleton.remainingPlayerHealth() ? selected.begin() : selected.upper_bound(0);
+        return first!=selected.end() && *first<firstBuilder();
+    }
     bool builderSelected() const { return !selected.empty() && *selected.rbegin()>=firstBuilder(); }
     std::optional<std::size_t> builderAt(SDL_FPoint screen);
     bool handleRepairClick(SDL_FPoint screen);
@@ -242,6 +267,7 @@ private:
     // Hero, fixed defender posts, then the builders from each hut in construction order.
     std::set<std::size_t> selected{0};
     std::optional<SDL_FPoint> dragStart, panStart;
+    std::optional<std::size_t> pressedFighter;
     SDL_FPoint pointer{-1,-1};
     bool draggingSelection = false;
     bool freeCam = false;

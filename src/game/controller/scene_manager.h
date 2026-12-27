@@ -14,7 +14,10 @@ public:
     enum Chronicle { Disabled, Hidden, Following };
     Chronicle chronicle=Disabled;
 
-    static constexpr std::string_view villageFormat="VILLAGE8";
+    static constexpr std::string_view villageFormat="VILLAGE9", compactFormat="VILLAGE8";
+    static bool supportsVillage(std::string_view format) {
+        return format==villageFormat || format==compactFormat;
+    }
     std::filesystem::path villagePath(std::uint64_t id) const {
         return villageDirectory/("village-"+std::to_string(id)+".sav");
     }

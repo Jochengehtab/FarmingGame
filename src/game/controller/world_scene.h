@@ -18,7 +18,7 @@ public:
     WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager);
     ~WorldScene() override;
     bool loading() const override { return journey!=nullptr; }
-    bool handlesEscape() const override { return tutorial || journey; }
+    bool handlesEscape() const override;
 
     void handleEvent(SDL_Event& event) override;
     void update(double dt) override;

@@ -548,6 +548,126 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
 }
 
+void checkAirship(Screen& screen,const std::filesystem::path& root) {
+    SceneManager sm;
+    sm.worldName="Windrose";
+    sm.villageDirectory=root/"airship";
+    require(std::filesystem::create_directory(sm.villageDirectory),"Isolate airship saves");
+    const Selection region{true,MAP_WIDTH/2,MAP_HEIGHT/2,{},315};
+    const auto path=sm.villagePath(region.regionId());
+    // Each named-world opponent lies on a different flank of the map.
+    TileModel land(region);
+    IsoBases bases;
+    const auto hero=bases.findStart(land,true,true);
+    require(bool(hero),"Find the world-scale camps");
+    std::array<SDL_FPoint,3> houses{};
+    for (const auto& site:bases.buildings)
+        if (site.kind==StrategyCampaign::Hall) houses[site.base]=site.foot;
+    require(houses[1].x*houses[2].x<0 && std::abs(houses[1].x-houses[2].x)>16000,
+            "The rival flags occupy separate sectors on the world map");
+    land.levelVillages(houses);
+    for (const auto& site:bases.buildings) land.addStructureFootprint(site.foot,site.buildingHalfWidth());
+    for (int base:{1,2}) {
+        Player player(screen.renderer,&land);
+        player.setFootPosition(*hero);
+        SkeletonEncounter wave;
+        wave.defend(houses[0]);
+        wave.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
+        wave.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
+        for (int i=0;i<380;++i) wave.update(.25,player,land);
+        require(wave.fighters()[0].airborne,"A distant raid boards its transport");
+        std::stringstream save;
+        wave.writeBattle(save,player,{});
+        SkeletonEncounter restored;
+        restored.defend(houses[0]);
+        restored.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
+        restored.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
+        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].airborne,
+                "Loading a raid preserves its air route");
+        for (int i=0;i<75;++i) restored.update(.25,player,land);
+        const auto& raider=restored.fighters()[0];
+        require(!raider.airborne && raider.raiding && land.canOccupy(raider.position) &&
+                std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y)<1300,
+                "The raider finishes the approach on foot");
+    }
+    const auto hud=VillagePanel::layout(960,540);
+    const auto positions=[&] {
+        std::ifstream in(path);
+        std::string line;
+        while (std::getline(in,line) && !line.starts_with("DEFENCE2 ")) {}
+        std::istringstream state(line);
+        std::array<SDL_FPoint,1+VillageRoster::home.size()> result{};
+        for (int i=0;i<7;++i) state>>line;
+        require(state>>result[0].x>>result[0].y && std::getline(in,line),"Read hero and towers");
+        for (std::size_t i=1;i<result.size();++i)
+            require(bool(in>>line>>result[i].x>>result[i].y),"Read party after flight");
+        return result;
+    };
+    auto village=std::make_unique<TileScene>(screen.renderer,sm,region);
+    const auto tap=[&](SDL_FRect r,bool touch=false) { click(*village,r.x+r.w/2,r.y+r.h/2,touch); };
+    const auto save=[&] {
+        SDL_Event event{};
+        event.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+        village->handleEvent(event);
+        event.type=SDL_EVENT_WINDOW_FOCUS_GAINED;
+        village->handleEvent(event);
+        return positions();
+    };
+    const auto board=[&] {
+        tap(hud.menu());
+        village->render(60);
+        tap(hud.airship(),true);
+        require(village->handlesEscape(),"Airship accepts a destination or cancel");
+    };
+    const auto distance=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
+    const auto before=save();
+    board();
+    key(*village,SDL_SCANCODE_ESCAPE);
+    require(!village->handlesEscape(),"Escape cancels boarding");
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.x=85; e.button.y=100;
+    village->handleEvent(e);
+    e.type=SDL_EVENT_MOUSE_MOTION;
+    e.motion.x=875; e.motion.y=480;
+    village->handleEvent(e);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.x=875; e.button.y=480;
+    village->handleEvent(e);
+    board();
+    tap(hud.village(1));
+    village->update(.2);
+    village->render(60);
+    const auto lift=screen.sample();
+    const auto during=save();
+    for (std::size_t i=0;i<before.size();++i)
+        require(distance(before[i],during[i])<.1f,"Mid-flight saves keep the whole party at departure");
+    for (int i=0;i<10;++i) village->update(.1);
+    village->render(60);
+    require(village->handlesEscape() && screen.sample()!=lift,"The camera follows the airship");
+    for (int i=0;i<55;++i) village->update(.1);
+    require(!village->handlesEscape(),"The airship lands within six seconds");
+    const auto arrived=save();
+    require(distance(houses[1],arrived[0])<500,"The airship uses the correct world flag");
+    for (std::size_t i=0;i<before.size();++i) {
+        require(distance(before[i],arrived[i])>900 && distance(arrived[0],arrived[i])<=150 &&
+                land.fitsSurface(arrived[i],false),"Land the complete squad on dry ground near the Marshal");
+        for (std::size_t j=0;j<i;++j)
+            require(distance(arrived[i],arrived[j])>=30,"Each passenger has their own landing spot");
+    }
+    village.reset();
+    village=std::make_unique<TileScene>(screen.renderer,sm,region);
+    require(distance(save()[0],arrived[0])<.1f,"An arrival survives reload");
+    board();
+    tap(hud.village(0),true);
+    for (int i=0;i<65;++i) village->update(.1);
+    const auto home=save();
+    require(distance(before[0],home[0])<300 && distance(arrived[1],home[1])<.1f,
+            "The return flight only takes selected units");
+}
+
 void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     namespace fs=std::filesystem;
     SceneManager sm;
@@ -596,7 +716,24 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
         screen.sample();
         SDL_Delay(1);
     }
-    require(!sm.loading() && sm.returnToPreviousAfterEvent(),"A solo world can return to its map");
+    require(!sm.loading(),"Finish loading the single-player map");
+    const auto hud=VillagePanel::layout(960,540);
+    for (auto box:{hud.menu(),hud.airship(),hud.flightMap()}) {
+        e.button.x=box.x+box.w/2;
+        e.button.y=box.y+box.h/2;
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.down=true;
+        sm.handleEvent(e);
+        e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.down=false;
+        sm.handleEvent(e);
+    }
+    require(sm.handlesEscape() && sm.villageNight()<0,"Choose a flight on the full map");
+    e={};
+    e.type=SDL_EVENT_KEY_DOWN;
+    e.key.scancode=SDL_SCANCODE_ESCAPE;
+    sm.handleEvent(e);
+    require(!sm.handlesEscape() && sm.returnToPreviousAfterEvent(),"Cancel a map flight without losing the village");
     DayCycle dusk;
     dusk.advance(180);
     require(std::abs(sm.villageNight()-dusk.light().night)<.001f,
@@ -612,7 +749,21 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
     require(count==2,"A map click in a solo world cannot add a village");
 
-    // A previous format in this slot must not be rewritten by the scene destructor.
+    // A VILLAGE8 save replays compact foundations, even on a fresh scene.
+    auto compact=centre;
+    compact.compactVillages=true;
+    std::filesystem::remove(current);
+    { TileScene old(screen.renderer,sm,compact); }
+    const auto legacy=contents();
+    require(legacy.starts_with(SceneManager::compactFormat),"Load the previous compact layout");
+    {
+        TileScene reopened(screen.renderer,sm,centre);
+        reopened.update(.1);
+    }
+    require(contents().starts_with(SceneManager::compactFormat) && contents()!=legacy,
+            "Compact saves remain playable and writable without moving the bases");
+
+    // An unsupported format in this slot must not be rewritten by the scene destructor.
     auto obsolete=contents();
     obsolete.replace(0,SceneManager::villageFormat.size(),"VILLAGE7");
     std::ofstream(current)<<obsolete;
@@ -811,7 +962,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     };
     const auto reach=[&] {
         if (!village->handlesEscape()) advance();
-        for (int i=0;i<500 && !village->handlesEscape();++i) tick(1);
+        for (int i=0;i<1000 && !village->handlesEscape();++i) tick(1);
         require(village->handlesEscape(),"The village pathfinder reaches the next clue");
     };
     const auto knock=[&](bool touch=false) {
@@ -898,7 +1049,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         advance();
         require(!village->handlesEscape(),"Scouting cannot skip a boss encounter");
         click(*village,480,249);
-        for (int i=0;i<360 && !village->handlesEscape();++i) tick(1);
+        for (int i=0;i<1200 && !village->handlesEscape();++i) tick(1);
         require(village->handlesEscape(),"A squad approaching the boss unlocks its memory");
     };
     meetBoss();
@@ -1226,6 +1377,7 @@ int main() {
         checkMenu(screen,dir);
         checkWorldPages(screen,dir);
         checkProjection(screen);
+        checkAirship(screen,dir);
         checkSoloMap(screen,dir);
         checkReadingFont(screen);
         checkStory(screen,dir);

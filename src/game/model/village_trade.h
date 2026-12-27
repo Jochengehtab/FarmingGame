@@ -44,6 +44,19 @@ public:
         double distance() const {
             return std::clamp(std::min(time,arrival()-time)*speed(),0.0,length);
         }
+
+        // Preserve the paid leg or the elapsed service time at either end.
+        void resume(const Merchant& previous, double position) {
+            if (!length || !previous.time) time=0;
+            else if (previous.delivered()) time=arrival()+(previous.time-previous.arrival());
+            else if (previous.atMarket()) time=travel()+(previous.time-previous.travel());
+            else {
+                // Zero means "charge for a new trip". Keep a paid load in transit
+                // until update() settles it, even when projected onto the door.
+                const double elapsed=std::clamp(position,1e-6,length)/speed();
+                time=previous.returning() ? arrival()-elapsed : elapsed;
+            }
+        }
     };
 
     int level() const { return tier; }
@@ -55,8 +68,11 @@ public:
     bool unlocked(int i) const { return i>=0 && i<tier && i<static_cast<int>(contracts.size()); }
     bool complete() const { return tier==static_cast<int>(names.size()); }
 
-    void connect(int i, double length) {
-        traders.at(i).length=std::isfinite(length) && length>=1 ? length : 0;
+    void connect(int i, double length, double position=-1) {
+        auto& m=traders.at(i);
+        const auto previous=m;
+        m.length=std::isfinite(length) && length>=1 ? length : 0;
+        m.resume(previous,position<0 ? previous.distance() : position);
     }
 
     void setPostLevel(int i, int level) {
@@ -67,13 +83,9 @@ public:
         if (i<0 || i>=static_cast<int>(traders.size()) || level<1 || level>3) return;
         auto& m=traders[i];
         if (level==m.level) return;
-        // Keep the distance on either leg, or the elapsed time at either stop.
         const auto previous=m;
         m.level=level;
-        if (previous.delivered()) m.time=m.arrival()+(previous.time-previous.arrival());
-        else if (previous.atMarket()) m.time=m.travel()+(previous.time-previous.travel());
-        else if (previous.returning()) m.time=m.arrival()-previous.distance()/m.speed();
-        else m.time=previous.distance()/m.speed();
+        m.resume(previous,previous.distance());
     }
 
     bool toggle(int i) {
@@ -136,7 +148,7 @@ public:
         return true;
     }
 
-    void update(double dt, int& ore) {
+    void update(double dt, int& ore, std::array<bool,3> waiting={}) {
         if (!(dt>0) || !std::isfinite(dt)) return;
         // Settle all arrivals at a common time before another trader consumes their goods.
         while (dt>0) {
@@ -144,7 +156,7 @@ public:
             double step=dt;
             for (int i=0;unlocked(i);++i) {
                 auto& m=traders[i];
-                if (m.length==0) continue;
+                if (waiting[i] || m.length==0) continue;
                 if (!m.time) {
                     const auto& c=contracts[i];
                     int& input=i ? stock[i-1] : ore;

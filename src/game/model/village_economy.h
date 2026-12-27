@@ -11,6 +11,7 @@
 #include "game/model/strategy_campaign.h"
 #include "game/model/village_trade.h"
 #include "game/model/rail_traffic.h"
+#include "game/model/rail_crossing.h"
 
 class VillageEconomy {
 public:
@@ -30,10 +31,14 @@ public:
     static constexpr double deliverySeconds = orePerDelivery / 2.5;
 
     const RailTraffic& traffic() const { return signals; }
+    void resetRails() { signals={}; setCrossings({}); }
+    const auto& railCrossings() const { return crossings; }
+    bool traderWaiting(int i) const { return waitingAtRail.at(i); }
+    void setCrossings(std::vector<RailCrossing> next);
     void appendRail(RailTraffic::Path path) { signals.append(std::move(path)); }
 
     const VillageTrade& trade() const { return market; }
-    void connectTrader(int i, double length) { market.connect(i,length); }
+    void connectTrader(int i, double length, double position=-1) { market.connect(i,length,position); }
     bool storeWood() { return market.storeWood(); }
     bool toggleTrader(int i) { return market.toggle(i); }
     bool upgradeMarket() { return stocks[0].canHire && market.upgrade(stocks[0].amount); }
@@ -81,8 +86,10 @@ public:
     }
 
     void update(float elapsed, const std::array<Buildings,3>& buildings) {
-        for (std::size_t i=0; i<stocks.size(); ++i)
+        for (std::size_t i=0; i<stocks.size(); ++i) {
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
+            stocks[i].hasTerminals = buildings[i].mine && buildings[i].depot;
+        }
         const bool trading=stocks[0].canHire && market.merchant(0).length>0;
         double remaining=std::isfinite(elapsed) ? std::max(0.f,elapsed) : 0;
         for (;;) {
@@ -104,8 +111,14 @@ public:
                 if (enabled && route.seconds<0) step=std::min(step,-route.seconds);
                 if (trading && route.active && route.base==0) step=std::min(step,route.period-route.production);
             }
+            // Sample both approaches together, including during long frames.
             if (step>0) {
-                if (trading) market.update(step,stocks[0].amount);
+                // A zero-time switch refresh must preserve the trader's stop.
+                if (!crossings.empty()) {
+                    step=std::min(step,.02);
+                    updateCrossings(step);
+                }
+                if (trading) market.update(step,stocks[0].amount,waitingAtRail);
                 for (std::size_t i=0;i<routes.size();++i) {
                     auto& route=routes[i];
                     if (route.seconds<0 && route.connected && buildings[route.base].canDeliver()) route.seconds+=step;
@@ -151,7 +164,7 @@ private:
             if (step<=0 || remaining-step==remaining) break;
             for (std::size_t i=0;i<routes.size();++i) {
                 auto& route=routes[i];
-                if (route.active && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0)
+                if (route.active && !route.stoppedAtCrossing && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0)
                     route.firstTrip=false;
             }
             remaining-=step;
@@ -256,9 +269,14 @@ public:
     std::size_t routeCount() const { return routes.size(); }
     int village(std::size_t line) const { return routes.at(line).base; }
 
+    bool hasTrack(std::size_t line) const {
+        const auto& route=routes.at(line);
+        return route.connected && route.intact && stocks[route.base].hasTerminals;
+    }
+
     float trackProgress(std::size_t line) const {
+        if (!hasTrack(line)) return 0;
         const auto& route = routes.at(line);
-        if (!route.connected) return 0;
         return route.seconds >= 0 ? 1.0f : static_cast<float>(1 + route.seconds / route.laying);
     }
 
@@ -317,7 +335,7 @@ public:
 private:
     struct Stock {
         int amount = 0;
-        bool canHire = false;
+        bool canHire = false, hasTerminals = true;
         int hallLevel = 1, workshopLevel = 1;
     };
     struct Route {
@@ -329,12 +347,16 @@ private:
         int mineLevel = 1;
         bool active = false, open = false, intact = true;
         double production = 0;
+        bool stoppedAtCrossing = false;
     };
     // The first three lines are always the founding mines, one per village.
     std::vector<Route> routes{{0},{1},{2}};
     std::array<Stock,3> stocks{};
     VillageTrade market;
     RailTraffic signals;
+    std::vector<RailCrossing> crossings;
+    std::array<bool,3> waitingAtRail{};
+    void updateCrossings(double dt);
 
     void addMine(float length, int base) {
         const double laying=std::max(1.0,length/96.0);

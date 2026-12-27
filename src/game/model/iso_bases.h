@@ -49,32 +49,58 @@ struct IsoBases {
     std::array<std::vector<SDL_FPoint>,2> enemyPosts;
 
     // A narrow island may have room for the founding buildings only.
-    std::optional<SDL_FPoint> findStart(TileModel& terrain) {
+    std::optional<SDL_FPoint> findStart(TileModel& terrain, bool spread=true, bool world=false) {
         for (bool preferRoom : {true,false}) {
             const int end=preferRoom ? 128 : TILE_SIZE-64;
             for (int tile=64;tile<end;tile+=16) {
                 for (auto p : {Point{tile,tile},Point{tile,tile-16},Point{tile-16,tile}}) {
                     const auto foot=TileModel::tileToWorld(p.x,p.y);
-                    if (place(terrain,foot,preferRoom)) return foot;
+                    if (place(terrain,foot,preferRoom,spread)) {
+                        if (world && spread) placeRemoteVillages(terrain);
+                        return foot;
+                    }
                 }
             }
         }
         return {};
     }
 
-    bool place(TileModel& terrain, SDL_FPoint initial, bool preferRoom=false) {
+    // A named world covers the entire diamond. Reuse the same local foundation
+    // and post checks at two distant sites, keeping every building's save slot.
+    void placeRemoteVillages(TileModel& terrain) {
+        const auto seed=terrain.terrainSeed();
+        std::uint32_t roll=std::uint32_t(seed^(seed>>32));
+        const auto offset=[&]() { roll=roll*1664525u+1013904223u; return int(roll>>24); };
+        const bool flip=offset()>=128;
+        for (int base=1;base<3;++base) {
+            for (int attempt=0;attempt<24;++attempt) {
+                int x=210+offset(),y=735+offset();
+                if (flip==(base==1)) std::swap(x,y);
+                IsoBases local;
+                if (!local.place(terrain,TileModel::tileToWorld(x,y))) continue;
+                for (auto& site:buildings) if (site.base==base) {
+                    for (const auto& candidate:local.buildings)
+                        if (candidate.base==base && candidate.kind==site.kind) site.foot=candidate.foot;
+                }
+                enemyPosts[base-1]=std::move(local.enemyPosts[base-1]);
+                break;
+            }
+        }
+    }
+
+    bool place(TileModel& terrain, SDL_FPoint initial, bool preferRoom=false, bool spread=false) {
         if (!terrain.fitsSurface(initial,false) || !terrain.canOccupy(initial)) return false;
         const auto center = TileModel::worldToTile(initial.x, initial.y);
         const Point start{static_cast<int>(std::round(center.x)),static_cast<int>(std::round(center.y))};
-        constexpr int radius = 32, size = radius * 2 + 1;
+        // Leave room for detours within the 72-tile marching horizon.
+        const int radius = spread ? 54 : 32, size = radius * 2 + 1;
         const int left = start.x - radius, top = start.y - radius;
         const auto key = [&](Point p) { return (p.y - top) * size + p.x - left; };
         const auto inRange = [&](Point p) {
             return p.x >= left && p.x < left + size && p.y >= top && p.y < top + size;
         };
-        std::array<int,size * size> distance;
-        distance.fill(-1);
-        std::array<Point,size * size> queue;
+        std::vector<int> distance(size*size,-1);
+        std::vector<Point> queue(size*size);
         constexpr std::array<Point,4> directions{{{1,0},{0,1},{-1,0},{0,-1}}};
         queue[0] = start;
         distance[key(start)] = 0;
@@ -131,9 +157,19 @@ struct IsoBases {
         constexpr std::array sizes{VillageRoster::home.size(),VillageRoster::marshal.size(),VillageRoster::golem.size()};
         std::array<SDL_FPoint,3> barracks{};
         IsoBases result;
+        // Separate sectors, with integer bearings shared by the map and the simulation.
+        constexpr std::array<Point,8> bearings{{{48,12},{36,26},{-22,34},{-49,10},
+                                                {-46,-16},{-30,-30},{21,-35},{46,-18}}};
+        const auto seed=terrain.terrainSeed();
+        const auto roll=std::uint32_t(seed^(seed>>32))*2654435761u;
         for (int base=0;base<3;++base) {
-            const SDL_FPoint ideal=base==0 ? SDL_FPoint{initial.x+96,initial.y-64}
+            SDL_FPoint ideal=base==0 ? SDL_FPoint{initial.x+96,initial.y-64}
                 : SDL_FPoint{centers[0].x+(base==1 ? separation : -separation),centers[0].y};
+            if (base && spread) {
+                const auto bearing=bearings[((roll>>29)+(base==1?0:3+(roll%3)))%bearings.size()];
+                const int scale=base==1 ? 34 : 43;
+                ideal={centers[0].x+scale*bearing.x,centers[0].y+scale*bearing.y};
+            }
             struct Candidate { Point hall; float score; };
             std::vector<Candidate> options;
             for (Point hall : sites) {
@@ -141,7 +177,11 @@ struct IsoBases {
                 if (base==0 && gap(point,initial)>extent) continue;
                 if (std::any_of(centers.begin(),centers.begin()+base,
                         [&](SDL_FPoint other){ return gap(point,other)<separation; })) continue;
-                options.push_back({hall,gap(point,ideal)+2*distance[key(hall)]});
+                float score=gap(point,ideal)+2*distance[key(hall)];
+                // On peninsulas prefer another bearing to a nearby neighbour.
+                if (spread) for (int other=0;other<base;++other)
+                    score+=3*std::max(0.f,1400-gap(point,centers[other]));
+                options.push_back({hall,score});
             }
             std::stable_sort(options.begin(),options.end(),[](const auto& a,const auto& b){return a.score<b.score;});
             bool placed=false;
@@ -153,7 +193,8 @@ struct IsoBases {
                 const auto visible = [&](SDL_FPoint point) {
                     for (auto building : buildingsOnScreen) {
                         const float dy=point.y-building.y;
-                        if (std::abs(point.x-building.x)<72 && dy>-90 && dy<52) return false;
+                        // Leave an extra terrace behind roofs before foundations are levelled.
+                        if (std::abs(point.x-building.x)<72 && dy>(spread?-90-TileModel::terraceRise:-90) && dy<52) return false;
                     }
                     return true;
                 };

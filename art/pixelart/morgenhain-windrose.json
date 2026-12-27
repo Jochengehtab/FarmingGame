@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "id": "morgenhain-windrose",
+  "width": 72,
+  "height": 48,
+  "palette": {
+    "Q": "211b36",
+    "R": "49334b",
+    "S": "805253",
+    "T": "b47958",
+    "U": "dd9f69",
+    "V": "ffdc93",
+    "J": "51455c",
+    "K": "817689",
+    "L": "bbb0a0",
+    "M": "fff3b7",
+    "a": "ffeab0",
+    "b": "ffc668",
+    "c": "11a699",
+    "d": "17587e",
+    "e": "50283b",
+    "g": "e5ac5c",
+    "h": "ffb737",
+    "i": "fff5ad",
+    "j": "f28a3c",
+    "k": "884138",
+    "l": "a65b4b",
+    "m": "14344e",
+    "n": "bc5933",
+    "p": "fffff1",
+    "q": "39344f",
+    "r": "a893bc",
+    "s": "e53d63",
+    "t": "ff8292",
+    "v": "82edc4",
+    "u": "41ceb0",
+    "x": "256077",
+    "y": "1b887d",
+    "z": "6d3049"
+  },
+  "layers": [
+    {
+      "name": "rigging",
+      "ops": [
+        "line Q 19 24 30 39 34 22 43 39 55 21",
+        "line Q 23 25 31 39 37 25 42 39 53 21",
+        "line U 21 25 30 38",
+        "line T 54 22 43 38",
+        "box Q 18 30 7 4",
+        "box k 19 31 5 2",
+        "box h 19 31 5 1",
+        "grid 18 28 .QQQQQ./QVVVbbQ/QTSTSkQ",
+        "box Q 14 35 14 4",
+        "box K 15 36 9 2",
+        "line L 17 36 23 36"
+      ]
+    },
+    {
+      "name": "tail",
+      "ops": [
+        "poly Q 8 6 16 6 27 17 17 18 10 14",
+        "poly y 10 7 15 7 24 16 16 15 12 13",
+        "line U 10 7 16 7 23 14",
+        "line b 11 8 12 12 18 14",
+        "poly Q 8 29 16 29 26 18 15 19 10 22",
+        "poly x 10 28 15 28 23 20 14 21",
+        "line j 10 28 12 23 19 21",
+        "box Q 6 15 16 6",
+        "box T 7 16 11 4",
+        "box V 8 16 9 1",
+        "box k 8 19 9 1",
+        "box Q 9 15 1 6"
+      ]
+    },
+    {
+      "name": "hull",
+      "ops": [
+        "oval Q 12 3 55 29",
+        "oval m 13 4 53 27",
+        "oval x 13 4 53 25",
+        "oval y 14 4 51 22",
+        "oval c 16 4 47 17",
+        "oval u 20 5 40 11",
+        "oval v 25 5 30 6",
+        "line M 31 5 47 5",
+        "line a 24 7 29 6",
+        "line y 15 15 25 12 41 11 55 12 63 15",
+        "line v 19 15 27 13 48 13",
+        "line x 14 19 26 20 52 20 64 18",
+        "line c 17 20 26 21 51 21 62 19",
+        "line m 16 23 25 26 35 27 49 27 60 24 64 21",
+        "line Q 31 4 25 9 23 14 23 21 25 26 29 29",
+        "line k 32 4 26 9 24 14 24 21 26 26 30 29",
+        "line V 33 4 27 9 25 14 25 21",
+        "line j 25 21 27 26 31 29",
+        "line b 34 4 28 9 26 14 26 20",
+        "line Q 34 5 29 9 27 14 27 21 29 26 33 30",
+        "line Q 45 4 50 9 52 14 52 21 50 26 46 30",
+        "line V 46 4 51 9 53 14 53 21",
+        "line j 53 21 51 26 47 30",
+        "line T 47 4 52 9 54 14 54 21 52 26 48 30",
+        "line S 48 4 53 9 55 14 55 21 53 26 49 30",
+        "line Q 49 4 54 9 56 14 56 21 54 26 50 30",
+        "line Q 60 9 63 13 63 21 60 25",
+        "line j 61 10 64 14 64 21 61 24",
+        "line M 62 11 65 15 65 18",
+        "line Q 19 10 16 15 16 20 19 25",
+        "line b 20 10 17 15 17 20 20 25",
+        "box Q 64 15 5 6",
+        "box j 65 16 3 4",
+        "box b 65 16 3 2",
+        "dot p 66 16 26 12 52 11",
+        "oval Q 32 10 15 15",
+        "oval T 33 11 13 13",
+        "oval V 33 11 13 11",
+        "oval m 34 12 11 11",
+        "grid 35 13 ...zzzz../..ztptsz./.ztppstsz/.zstsstsz/..zssszz./.uvzzzyu./..yuvuy../....y..../....x...."
+      ]
+    },
+    {
+      "name": "cab",
+      "ops": [
+        "box Q 22 33 33 7",
+        "poly Q 23 38 29 44 48 44 54 38",
+        "poly k 24 38 29 43 48 43 52 38",
+        "box S 24 34 29 5",
+        "box U 24 34 29 1",
+        "rep 5 5 0 grid 27 34 QQQQQ/QabaQ/QbhjQ/QhjnQ/QQQQQ",
+        "box T 24 39 28 2",
+        "box b 24 39 29 1",
+        "line S 28 42 48 42",
+        "rep 5 5 0 dot V 30 41",
+        "grid 48 30 ..QQQQ./.QbVbaQ/QkTTTTQ/QkaaaQ./QkbhjQ./QkhnnQ./QQQQQ../",
+        "grid 21 32 .QQQQ./QVVbbQ/QSkjkQ/QkggnQ/QSSSkQ/QkjjnQ/.QQQQ.",
+        "box Q 32 43 4 2",
+        "box Q 44 43 4 2",
+        "dot i 23 33 51 31 30 35 43 35"
+      ]
+    },
+    {
+      "name": "rotor",
+      "ops": [
+        "grid 11 29 ..QQ./.QbaQ/.QbjQ/.QTQ./.QkQ./.QRQ./.QQQ./QbgkQ/QbkRQ/.QQQ./.QRQ./.QTQ./QgVQ./QgjQ./.QQ.."
+      ]
+    },
+    {
+      "name": "flag",
+      "ops": [
+        "grid 2 4 .QQQQQQQ/QtsstssQ/.zszzzsQ/..Q..Q.Q"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "fahrt": {
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "dot M 58 13 67 16"
+        ],
+        "1": [
+          "dot M 59 13 67 16"
+        ],
+        "2": [
+          "dot a 60 13 67 16"
+        ],
+        "3": [
+          "dot b 61 13"
+        ],
+        "4": [
+          "dot j 67 16"
+        ],
+        "5": [
+          "dot j 67 16"
+        ],
+        "6": [
+          "dot b 67 16"
+        ],
+        "7": [
+          "dot V 67 16"
+        ]
+      },
+      "layerCels": {
+        "rotor": {
+          "1": [
+            "box - 10 29 6 16",
+            "grid 11 31 ..QQ./.QbaQ/.QbjQ/.QTQ./.QQQ./QbgkQ/QbkRQ/.QQQ./.QTQ./QgjQ./.QQ.."
+          ],
+          "2": [
+            "box - 10 29 6 16",
+            "grid 10 34 ...QQQ/..QbjQ/.QbgkQ/.QbkRQ/QgTQQ./.QQ..."
+          ],
+          "3": [
+            "box - 10 29 6 16",
+            "grid 11 31 .QQ../QabQ./QjjQ./.QTQ./.QQQ./QbgkQ/QbkRQ/.QQQ./.QTQ./.QjgQ/..QQ."
+          ],
+          "4": [
+            "box - 10 29 6 16",
+            "grid 11 29 .QQ../QbaQ./QbjQ./.QTQ./.QkQ./.QRQ./.QQQ./QbgkQ/QbkRQ/.QQQ./.QRQ./.QTQ./.QVgQ/.QjgQ/..QQ."
+          ],
+          "5": [
+            "box - 10 29 6 16",
+            "grid 11 31 .QQ../QabQ./QjjQ./.QTQ./.QQQ./QbgkQ/QbkRQ/.QQQ./.QTQ./.QjgQ/..QQ."
+          ],
+          "6": [
+            "box - 10 29 6 16",
+            "grid 10 34 ...QQQ/..QbjQ/.QbgkQ/.QbkRQ/QgTQQ./.QQ..."
+          ],
+          "7": [
+            "box - 10 29 6 16",
+            "grid 11 31 ..QQ./.QbaQ/.QbjQ/.QTQ./.QQQ./QbgkQ/QbkRQ/.QQQ./.QTQ./QgjQ./.QQ.."
+          ]
+        },
+        "flag": {
+          "2": [
+            "box - 1 2 9 6",
+            "grid 1 4 ....QQQQQ/.QQQsstsQ/QttszzzsQ/.zzzQ..QQ"
+          ],
+          "3": [
+            "box - 1 2 9 6",
+            "grid 1 4 .....QQQQ/..QQQttsQ/.QttsszzQ/Qssszz..Q/.zQQ....Q"
+          ],
+          "4": [
+            "box - 1 2 9 6",
+            "grid 1 4 ...QQQQQQ/..QtsstsQ/.QtszzzzQ/QssQ....Q/.zz......"
+          ],
+          "5": [
+            "box - 1 2 9 6",
+            "grid 1 4 ..QQQQQQQ/.QtstsszQ/QsszzzzsQ/.zzQ....Q"
+          ],
+          "6": [
+            "box - 1 2 9 6",
+            "grid 2 3 ..QQQQ../.QttsQQQ/QssstssQ/.zzzQQsQ/......QQ"
+          ],
+          "7": [
+            "box - 1 2 9 6",
+            "grid 2 3 .QQQQ.../QtsttQQQ/.sstsssQ/..zQQzsQ/......QQ"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2554 @@
+{
+  "version": 1,
+  "id": "morgenhain-bahnuebergang",
+  "width": 40,
+  "height": 48,
+  "palette": {
+    "Q": "211b36",
+    "K": "352735",
+    "S": "51363a",
+    "A": "80503d",
+    "B": "aa6a43",
+    "C": "d59353",
+    "D": "f4bf72",
+    "E": "ffe5a0",
+    "I": "43455a",
+    "M": "6b7182",
+    "F": "acaeb2",
+    "W": "fff2cd",
+    "H": "ffffff",
+    "R": "d43738",
+    "V": "83243a",
+    "O": "ff7945",
+    "G": "47cc99",
+    "J": "1f6855",
+    "Y": "ffd056"
+  },
+  "layers": [
+    {
+      "name": "bohlen",
+      "pivot": [
+        20,
+        20
+      ],
+      "ops": [
+        "grid 9 9 .KKKKKKKKKKKKKKKKKKKKK./KDDDDDDDDDDDDDDDDDDDDDK/KCAACCCCBCCCCCCCBCCAACK/KBBBBBBBBBBBBBBBBBBBBBK/KASSSSSSSSSSSSSSSSSSSAK/KDCBCCCCCCCCCCBBCCCCCDK/KCAACCCCBCCCCCCCCCCAACK/KBBBBBBBBBBABBBBBBBBBBK/KSSSSSSSSSSSSSSSSSSSSSK/KCDDDDDDDDDDDDDDDDCDDCK/KCCBCCCCCCBCCCCCBCCCCCK/KCBCCCCCBCCCCCCCCBCCCCK/KBBBBBBBBBBBBBBBBBBBBBK/KSSSSSSSSSSSSSSSSSSSSSK/KCDDDDDDDDDDDDDDDDDDDCK/KCAACCCBCCCCCCBCCCCAACK/KBBBBBBBBBBBBBBBBBBBBBK/KASSSSSSSSSSSSSSSSSSSAK/KDCCCCCBBBCCCCCCCCCCCDK/KCAACCCCBCCCCBCCBCCAACK/KBBBBBBBBBBBBBBBBBBBBBK/.KKKKKKKKKKKKKKKKKKKKK.",
+        "grid 11 10 EEESS.DDDSS.DDDSS.EEE/WWVVS.WWVVS.WWVVS.WWV",
+        "grid 11 28 EEESS.DDDSS.DDDSS.EEE/WWVVS.WWVVS.WWVVS.WWV",
+        "dot K 11 16 29 16 11 24 29 24 11 20 29 20",
+        "dot F 11 15 29 15 11 23 29 23 11 19 29 19"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "deck"
+      ]
+    },
+    {
+      "name": "sockel",
+      "ops": [
+        "grid 2 3 .QQQ.....QQQ./.QORQ...QORQ./..QVWQ.QWVQ../...QWHQHWQ.../....QWEWQ..../...QWHQHWQ.../..QVWQ.QWVQ../.QORQ...QORQ./.QQQ.QFQ.QQQ./.....QIQ...../..QQQQQQQQQ../.QFMMMMMMMFQ./.QIQVVQVVQIQ./.QIQVVQVVQIQ./.QIIQQIQQIIQ./..QQQQQQQQQ../.....QFQ...../.....QWQ...../.....QRQ...../.....QVQ...../.....QWQ...../....QQQQQ..../...QDYYCDQ.../...QBAAABQ.../...QAIKIAQ.../...QQQQQQQ.../..QFMMMMMFQ../..QIIIIIIIQ../.QQQQQQQQQQQ.",
+        "dot E 8 8",
+        "dot O 4 5 12 5 4 9 12 9",
+        "grid 7 28 QSIIMMIQ/QFMMMMMFQ/QIIIIIIIQ/QQQQQQQQQ"
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep",
+        "levelR",
+        "riseR",
+        "dropR",
+        "deepR"
+      ]
+    },
+    {
+      "name": "ballast",
+      "pivot": [
+        12,
+        26
+      ],
+      "ops": [
+        "grid 6 24 .QQQQQQ/QFMMIII/QMIIIII/.QQQQQQ"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep",
+        "levelR",
+        "riseR",
+        "dropR",
+        "deepR"
+      ]
+    },
+    {
+      "name": "arm",
+      "pivot": [
+        12,
+        26
+      ],
+      "ops": [
+        "grid 12 24 QQQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWWOORRWEQ/QCBWWRRVVWWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQQ"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep",
+        "levelR",
+        "riseR",
+        "dropR",
+        "deepR"
+      ]
+    },
+    {
+      "name": "achse",
+      "ops": [
+        "grid 10 24 .QQQ./QDYBQ/QFWKQ/QBAAQ/.QQQ."
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep",
+        "levelR",
+        "riseR",
+        "dropR",
+        "deepR"
+      ]
+    },
+    {
+      "name": "lichtL",
+      "ops": [
+        "grid 4 14 .RR./RWYO/RYOR/.VV.",
+        "dot R 5 18 2 15",
+        "dot O 5 12"
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep",
+        "levelR",
+        "riseR",
+        "dropR",
+        "deepR"
+      ]
+    },
+    {
+      "name": "lichtR",
+      "ops": [
+        "grid 8 14 .RR./OYWR/ROYR/.VV.",
+        "dot R 10 18 13 15",
+        "dot O 10 12"
+      ],
+      "onlyIn": [
+        "level",
+        "rise",
+        "drop",
+        "deep",
+        "levelR",
+        "riseR",
+        "dropR",
+        "deepR"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "deck": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "tracks": {
+        "bohlen": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            30
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            60
+          ],
+          [
+            0,
+            0,
+            75
+          ],
+          [
+            0,
+            0,
+            90
+          ],
+          [
+            0,
+            0,
+            105
+          ],
+          [
+            0,
+            0,
+            120
+          ],
+          [
+            0,
+            0,
+            135
+          ],
+          [
+            0,
+            0,
+            150
+          ],
+          [
+            0,
+            0,
+            165
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "level": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -76
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -62
+          ],
+          [
+            0,
+            0,
+            -52
+          ],
+          [
+            0,
+            0,
+            -41
+          ],
+          [
+            0,
+            0,
+            -30
+          ],
+          [
+            0,
+            0,
+            -20
+          ],
+          [
+            0,
+            0,
+            -11
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            -2
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -76
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -62
+          ],
+          [
+            0,
+            0,
+            -52
+          ],
+          [
+            0,
+            0,
+            -41
+          ],
+          [
+            0,
+            0,
+            -30
+          ],
+          [
+            0,
+            0,
+            -20
+          ],
+          [
+            0,
+            0,
+            -11
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            -2
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "lichtL": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "lichtR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "cels": {}
+    },
+    "rise": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -65
+          ],
+          [
+            0,
+            0,
+            -60
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -51
+          ],
+          [
+            0,
+            0,
+            -48
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -43
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -45
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -65
+          ],
+          [
+            0,
+            0,
+            -60
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -51
+          ],
+          [
+            0,
+            0,
+            -48
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -43
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -45
+          ]
+        ],
+        "lichtL": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "lichtR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "cels": {}
+    },
+    "drop": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -75
+          ],
+          [
+            0,
+            0,
+            -66
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -39
+          ],
+          [
+            0,
+            0,
+            -18
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            32
+          ],
+          [
+            0,
+            0,
+            40
+          ],
+          [
+            0,
+            0,
+            44
+          ],
+          [
+            0,
+            0,
+            47
+          ],
+          [
+            0,
+            0,
+            43
+          ],
+          [
+            0,
+            0,
+            45
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -75
+          ],
+          [
+            0,
+            0,
+            -66
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -39
+          ],
+          [
+            0,
+            0,
+            -18
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            32
+          ],
+          [
+            0,
+            0,
+            40
+          ],
+          [
+            0,
+            0,
+            44
+          ],
+          [
+            0,
+            0,
+            47
+          ],
+          [
+            0,
+            0,
+            43
+          ],
+          [
+            0,
+            0,
+            45
+          ]
+        ],
+        "lichtL": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "lichtR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "arm": {
+          "4": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ],
+          "5": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "6": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "7": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "8": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "9": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "10": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ]
+        }
+      }
+    },
+    "deep": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -68
+          ],
+          [
+            0,
+            0,
+            -56
+          ],
+          [
+            0,
+            0,
+            -35
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            63
+          ],
+          [
+            0,
+            0,
+            73
+          ],
+          [
+            0,
+            0,
+            78
+          ],
+          [
+            0,
+            0,
+            82
+          ],
+          [
+            0,
+            0,
+            77
+          ],
+          [
+            0,
+            0,
+            79
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -68
+          ],
+          [
+            0,
+            0,
+            -56
+          ],
+          [
+            0,
+            0,
+            -35
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            63
+          ],
+          [
+            0,
+            0,
+            73
+          ],
+          [
+            0,
+            0,
+            78
+          ],
+          [
+            0,
+            0,
+            82
+          ],
+          [
+            0,
+            0,
+            77
+          ],
+          [
+            0,
+            0,
+            79
+          ]
+        ],
+        "lichtL": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "lichtR": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "arm": {
+          "3": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ],
+          "4": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "5": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "6": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQ/QDEWORWWREQ/QCBWRVWWVRQ/QQQQQQQQQQQ"
+          ],
+          "7": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQ/QDWORWEQ/QCWRVWRQ/QQQQQQQQ"
+          ],
+          "8": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQ/QDWOREQ/QCWRVRQ/QQQQQQQ"
+          ],
+          "9": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQ/QDWORWEQ/QCWRVWRQ/QQQQQQQQ"
+          ],
+          "10": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQ/QDEWORWWREQ/QCBWRVWWVRQ/QQQQQQQQQQQ"
+          ],
+          "11": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "12": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "14": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ]
+        }
+      }
+    },
+    "levelR": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -76
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -62
+          ],
+          [
+            0,
+            0,
+            -52
+          ],
+          [
+            0,
+            0,
+            -41
+          ],
+          [
+            0,
+            0,
+            -30
+          ],
+          [
+            0,
+            0,
+            -20
+          ],
+          [
+            0,
+            0,
+            -11
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            -2
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -76
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -62
+          ],
+          [
+            0,
+            0,
+            -52
+          ],
+          [
+            0,
+            0,
+            -41
+          ],
+          [
+            0,
+            0,
+            -30
+          ],
+          [
+            0,
+            0,
+            -20
+          ],
+          [
+            0,
+            0,
+            -11
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            -2
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "riseR": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -65
+          ],
+          [
+            0,
+            0,
+            -60
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -51
+          ],
+          [
+            0,
+            0,
+            -48
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -43
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -45
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -84
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -70
+          ],
+          [
+            0,
+            0,
+            -65
+          ],
+          [
+            0,
+            0,
+            -60
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -51
+          ],
+          [
+            0,
+            0,
+            -48
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -43
+          ],
+          [
+            0,
+            0,
+            -46
+          ],
+          [
+            0,
+            0,
+            -45
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "dropR": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -75
+          ],
+          [
+            0,
+            0,
+            -66
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -39
+          ],
+          [
+            0,
+            0,
+            -18
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            32
+          ],
+          [
+            0,
+            0,
+            40
+          ],
+          [
+            0,
+            0,
+            44
+          ],
+          [
+            0,
+            0,
+            47
+          ],
+          [
+            0,
+            0,
+            43
+          ],
+          [
+            0,
+            0,
+            45
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -82
+          ],
+          [
+            0,
+            0,
+            -80
+          ],
+          [
+            0,
+            0,
+            -75
+          ],
+          [
+            0,
+            0,
+            -66
+          ],
+          [
+            0,
+            0,
+            -55
+          ],
+          [
+            0,
+            0,
+            -39
+          ],
+          [
+            0,
+            0,
+            -18
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            32
+          ],
+          [
+            0,
+            0,
+            40
+          ],
+          [
+            0,
+            0,
+            44
+          ],
+          [
+            0,
+            0,
+            47
+          ],
+          [
+            0,
+            0,
+            43
+          ],
+          [
+            0,
+            0,
+            45
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "arm": {
+          "4": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ],
+          "5": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "6": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "7": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "8": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "9": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "10": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ]
+        }
+      }
+    },
+    "deepR": {
+      "durations": [
+        200,
+        210,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        60,
+        60,
+        240
+      ],
+      "tracks": {
+        "arm": [
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -68
+          ],
+          [
+            0,
+            0,
+            -56
+          ],
+          [
+            0,
+            0,
+            -35
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            63
+          ],
+          [
+            0,
+            0,
+            73
+          ],
+          [
+            0,
+            0,
+            78
+          ],
+          [
+            0,
+            0,
+            82
+          ],
+          [
+            0,
+            0,
+            77
+          ],
+          [
+            0,
+            0,
+            79
+          ]
+        ],
+        "ballast": [
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -83
+          ],
+          [
+            0,
+            0,
+            -81
+          ],
+          [
+            0,
+            0,
+            -78
+          ],
+          [
+            0,
+            0,
+            -74
+          ],
+          [
+            0,
+            0,
+            -68
+          ],
+          [
+            0,
+            0,
+            -56
+          ],
+          [
+            0,
+            0,
+            -35
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            63
+          ],
+          [
+            0,
+            0,
+            73
+          ],
+          [
+            0,
+            0,
+            78
+          ],
+          [
+            0,
+            0,
+            82
+          ],
+          [
+            0,
+            0,
+            77
+          ],
+          [
+            0,
+            0,
+            79
+          ]
+        ],
+        "lichtL": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "lichtR": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "arm": {
+          "3": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ],
+          "4": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "5": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "6": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQ/QDEWORWWREQ/QCBWRVWWVRQ/QQQQQQQQQQQ"
+          ],
+          "7": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQ/QDWORWEQ/QCWRVWRQ/QQQQQQQQ"
+          ],
+          "8": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQ/QDWOREQ/QCWRVRQ/QQQQQQQ"
+          ],
+          "9": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQ/QDWORWEQ/QCWRVWRQ/QQQQQQQQ"
+          ],
+          "10": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQ/QDEWORWWREQ/QCBWRVWWVRQ/QQQQQQQQQQQ"
+          ],
+          "11": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQ/QDEWORRWWORWEQ/QCBWRVVWWRVWRQ/QQQQQQQQQQQQQQ"
+          ],
+          "12": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQ/QDEWWORRWWWORRWEQ/QCBWWRVVWWWRVVWRQ/QQQQQQQQQQQQQQQQQ"
+          ],
+          "14": [
+            "box - 12 24 20 4",
+            "grid 12 24 QQQQQQQQQQQQQQQQQQQ/QDEWWOORRWWWOORRWEQ/QCBWWRRVVWWWRRVVWRQ/QQQQQQQQQQQQQQQQQQQ"
+          ]
+        }
+      }
+    }
+  }
+}

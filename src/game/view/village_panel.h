@@ -13,13 +13,13 @@ class VillagePanel {
 public:
     using C=StrategyCampaign;
     static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut};
-    bool menuOpen=false, building=false, touchPreview=false, trading=false;
+    bool menuOpen=false, boarding=false, building=false, touchPreview=false, trading=false;
     int following=-1;
     std::optional<C::Kind> placement;
     std::optional<VillageUpgrades::Target> upgrading;
 
     void close() {
-        menuOpen=building=touchPreview=trading=false;
+        menuOpen=boarding=building=touchPreview=trading=false;
         following=-1;
         placement.reset();
         upgrading.reset();
@@ -27,7 +27,7 @@ public:
 
     bool buildingActive() const { return building || placement.has_value(); }
 
-    bool active() const { return menuOpen || buildingActive() || trading || upgrading.has_value(); }
+    bool active() const { return menuOpen || boarding || buildingActive() || trading || upgrading.has_value(); }
 
     static const char* constructionName(C::Kind kind) {
         switch (kind) {
@@ -82,12 +82,9 @@ public:
         SDL_FRect trade() const { return entry(3); }
         SDL_FRect overview() const { return entry(4); }
         SDL_FRect world() const { return entry(5); }
-        SDL_FRect chronicle() const {
-            auto box=entry(4);
-            box.y+=box.h+4;
-            box.w=world().x+world().w-box.x;
-            return box;
-        }
+        SDL_FRect airship() const { return entry(6); }
+        SDL_FRect chronicle() const { return entry(7); }
+        SDL_FRect flightMap() const { return ledger(30,26); }
 
         BuildingActions actions(SDL_FRect building, int width, int height, float zoom) const {
             const float floor=menu().y+menu().h+3;
@@ -140,7 +137,7 @@ public:
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, SDL_Texture* icons,
                 std::size_t selected, int width, int height, const std::string& notice = {},
-                const FigureAnimations::LevelSheets* traders = nullptr, SDL_FPoint pointer={-1,-1}) const {
+                const FigureAnimations::LevelSheets* traders = nullptr, SDL_FPoint pointer={-1,-1}, bool singleMap=false, SDL_Texture* airship=nullptr) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -186,6 +183,11 @@ public:
             entry(ui.trade(),3,i18n::tr("HANDEL"),economy.trade().canUpgrade(economy.ore(0))?amber:muted);
             entry(ui.overview(),10,i18n::tr("UEBERSICHT"),amber);
             entry(ui.world(),11,i18n::tr("KARTE"),{92,209,161,255});
+            const auto flight=ui.airship();
+            box(flight,SDL_PointInRectFloat(&pointer,&flight)?moss:navy,flags[0]);
+            if (airship) FigureAnimations::drawCell(renderer,airship,0,3,72,48,{36,24},
+                {flight.x+20*s,flight.y+20*s},s*.5f,SDL_FLIP_NONE);
+            label({flight.x+38*s,flight.y,flight.w-40*s,flight.h},i18n::tr("LUFTSCHIFF"),paper);
         }
         constexpr const char* tips[]{"HEIMAT","MARSCHALL","BRUMMFELS"};
         for (int i=0;i<3;++i) {
@@ -280,6 +282,15 @@ public:
                 label({card.x+card.h,card.y,w,card.h/2},constructionName(kind),paper);
                 label({card.x+card.h,card.y+card.h/2,w,card.h/2},std::to_string(price)+i18n::tr(" ERZ"),
                       ready?amber:SDL_Color{255,163,126,255});
+            }
+        }
+        if (boarding) {
+            box(ui.message(),navy,flags[0]);
+            label(ui.message(),i18n::tr("LAND ODER FLAGGE WAEHLEN"),paper);
+            if (singleMap) {
+                const auto map=ui.flightMap();
+                box(map,SDL_PointInRectFloat(&pointer,&map)?moss:navy,amber);
+                label(map,i18n::tr("FLUGZIEL AUF DER KARTE"),amber);
             }
         }
         if (placement) {

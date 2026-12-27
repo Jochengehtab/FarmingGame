@@ -382,6 +382,15 @@ static void checkReplacements() {
     }
     supplies.update(30,bases,battle);
     require(supplies.economy().ore(1)==90,"Destroying the depot stops deliveries without erasing stored ore");
+    require(!supplies.economy().trackProgress(1) && supplies.economy().trackProgress(2)==1,
+            "The defeated depot loses its entire rail connection");
+    for (std::size_t i=0;i<guard;++i) {
+        const auto& building=battle.fighters()[i];
+        if (building.base==2 && building.kind==Campaign::Mine) battle.strike(i,100,terrain);
+    }
+    supplies.update(0,bases,battle);
+    require(!supplies.economy().trackProgress(2) && supplies.economy().trackProgress(0)==1,
+            "Destroying a mine removes the track in the same update without affecting the player");
 }
 
 static void preview(SDL_Renderer* renderer, const char* path) {
@@ -1303,6 +1312,26 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
         int seed,count;
         require(saved>>version>>seed>>count && count==3,"The new tower and both mines survive a reload");
     }
+    // These three plots intersect the original mill, sawmill and forge roads.
+    // Two of the posts are still locked when the village starts.
+    fundVillage(renderer,scenes);
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    for (int i=0;i<20;++i) scene->update(.05);
+    const auto tower=[&](SDL_FRect site) {
+        click(hud.menu());
+        click(hud.build());
+        click(hud.option(1));
+        click(site);
+    };
+    for (auto site : {SDL_FRect{392,400,0,0},SDL_FRect{776,304,0,0},SDL_FRect{584,210,0,0}}) {
+        tower(site);
+        require(!scene->handlesEscape(),"A merchant road yields to a tower on its path");
+    }
+    scene.reset();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    tower({392,400,0,0});
+    require(view(0).blocked>60,"A restored tower still occupies the original trade corridor");
+    scene.reset();
     require(std::filesystem::remove(folder/"village-0.sav") && std::filesystem::remove(folder),
             "Revisiting the village leaves a single economic save");
 }
@@ -1551,6 +1580,57 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             "The trade controls fit a narrow screen without obscuring construction");
 }
 
+static void checkGroupCombat(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    TileScene scene(renderer,scenes,{});
+    scene.update(1.0/60);
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto drag=[&](float x,float y,float endX,float endY) {
+        SDL_Event e{};
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=x;
+        e.button.y=y;
+        scene.handleEvent(e);
+        e.type=SDL_EVENT_MOUSE_MOTION;
+        e.motion.state=SDL_BUTTON_LMASK;
+        e.motion.x=endX;
+        e.motion.y=endY;
+        scene.handleEvent(e);
+        e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button=SDL_BUTTON_LEFT;
+        e.button.x=endX;
+        e.button.y=endY;
+        scene.handleEvent(e);
+    };
+    drag(260,150,850,715);
+    clickVillage(scene,surface,hud.village(1),false);
+    scene.takeSounds();
+    // The guard at the Marshal's left post starts at (456, 506) on this map.
+    drag(456,506,464,508);
+    require((scene.takeSounds() & cue(Sound::Order)) && scene.combatMusic(),
+            "A slight drag on one enemy orders an attack instead of clearing the squad");
+    for (int i=0;i<110;++i) scene.update(.05);
+    // The advancing blade now overlaps the lower left of that guard.
+    const SDL_FRect overlap{404,520,0,0};
+    for (bool touch : {false,true}) {
+        scene.takeSounds();
+        clickVillage(scene,surface,overlap,touch);
+        require(scene.takeSounds() & cue(Sound::Order),"An allied fighter cannot intercept a focus attack");
+    }
+    scene.render(60);
+    SDL_RenderPresent(renderer);
+    require(commandMarkers(surface).size()==1+VillageRoster::home.size(),
+            "Repeating a focus attack keeps the whole squad selected");
+    SDL_SetModState(SDL_KMOD_SHIFT);
+    clickVillage(scene,surface,overlap,false);
+    SDL_SetModState(SDL_KMOD_NONE);
+    scene.render(60);
+    SDL_RenderPresent(renderer);
+    require(commandMarkers(surface).size()==VillageRoster::home.size(),
+            "Shift-click still removes one friendly in the middle of combat");
+}
+
 static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const char* path) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,Selection{});
@@ -1720,6 +1800,7 @@ int main(int argc, char** argv) {
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);
+    checkGroupCombat(renderer,surface);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "id": "morgenhain-kartenspiegel",
+  "width": 24,
+  "height": 7,
+  "palette": {
+    "a": "102a48",
+    "b": "153657",
+    "c": "1c4361",
+    "d": "265272",
+    "e": "194668",
+    "f": "225c7e",
+    "g": "2b7294",
+    "h": "438ea5",
+    "i": "3a6482",
+    "j": "719bac",
+    "k": "a4cbd3",
+    "l": "ffeebc",
+    "m": "715361",
+    "n": "b77b64",
+    "o": "f4b474",
+    "p": "fff1b1",
+    "q": "28406c",
+    "r": "466393",
+    "s": "779fca",
+    "t": "bce6ff",
+    "u": "123952",
+    "v": "224d68",
+    "w": "457c8b",
+    "x": "77adbc"
+  },
+  "layers": [
+    {
+      "name": "licht",
+      "ops": [
+        "grid 0 0 aaabbbcccdddeeefffggghhh/aaabbbcccdddeeefffggghhh/iiijjjkkklllmmmnnnoooppp/iiijjjkkklllmmmnnnoooppp/qqqrrrssstttuuuvvvwwwxxx/qqqrrrssstttuuuvvvwwwxxx"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "glanz": {
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "licht": [
+          false
+        ]
+      },
+      "cels": {
+        "0": [
+          "grid 3 3 mmnnnnmm...mm",
+          "line m 10 5 12 5",
+          "grid 13 2 mm"
+        ],
+        "1": [
+          "grid 2 3 mmnnooonnnmm..mm",
+          "grid 8 5 mmnnmm",
+          "grid 13 2 mnmm"
+        ],
+        "2": [
+          "grid 2 3 mnnnooppopooonnm.mm",
+          "grid 7 5 mmnoonnm",
+          "grid 12 2 mnoonm",
+          "grid 5 1 mm"
+        ],
+        "3": [
+          "grid 1 3 mmnnooopppppppooonnnmm",
+          "grid 7 5 mnoooonnm..mm",
+          "grid 10 2 mnnoppom",
+          "grid 4 1 mnnm"
+        ],
+        "4": [
+          "grid 2 3 mmmnnoooppppoo..oonnm",
+          "grid 9 5 mnoppom..mmm",
+          "grid 9 2 mnonnooonmm",
+          "grid 5 1 mnnnm"
+        ],
+        "5": [
+          "grid 4 3 mmmnnoooonmm..nnnm",
+          "grid 10 5 mnoonmm",
+          "grid 10 2 mmnoonnmm",
+          "grid 6 1 mmnm",
+          "grid 1 3 mm"
+        ],
+        "6": [
+          "grid 4 3 mmm.nnnnnmm...mm",
+          "grid 11 5 mnnmm",
+          "grid 11 2 mnnnm",
+          "grid 7 1 mm"
+        ],
+        "7": [
+          "grid 4 3 mmnnnmm..mm",
+          "grid 11 5 mmm",
+          "grid 13 2 mm"
+        ]
+      }
+    }
+  }
+}

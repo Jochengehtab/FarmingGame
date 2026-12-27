@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include "game/view/mine_rail.h"
+#include "game/model/trade_road.h"
 
 namespace {
 void requireRail(bool condition, const char* message) {
@@ -48,6 +49,106 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     const auto south=rail({{140,0},{140,280}});
     const auto diagonal=rail({{20,20},{260,260}});
     const auto bypass=rail({{0,380},{280,380}});
+    {
+        // A crossing follows the ground path, not a visual overlap on a hillside.
+        TradeRoad road;
+        road.path.points={{140,92},{140,140},{140,268}};
+        road.measure();
+        std::vector<RailCrossing> gates;
+        east.crossings(gates,0,road,0);
+        requireRail(gates.size()==1 && gates[0].distance==48 && gates[0].point.x==140 &&
+                    gates[0].point.y==140 && gates[0].passages.size()==1,
+                    "A crossing at two segment ends produces exactly one gate");
+        east.crossings(gates,0,road,1);
+        requireRail(gates.size()==1 && gates[0].passages.size()==2,"Shared trunk uses one signal for both lines");
+        gates[0].passages.pop_back();
+        TradeRoad tangent;
+        tangent.path.points={{100,120},{140,140},{180,120}};
+        tangent.measure();
+        east.crossings(gates,1,tangent,0);
+        tangent.path.points={{40,140},{200,140}};
+        tangent.measure();
+        east.crossings(gates,2,tangent,0);
+        requireRail(gates.size()==1,"Touching and parallel paths do not add gates");
+        std::vector<RailCrossing::Sample> high;
+        for (int x=0;x<=560;++x) high.push_back({{x*.5f,140},310});
+        RailCrossing::survey(gates,1,road,0,high,40);
+        requireRail(gates.size()==1,"Separate elevations cannot create a phantom crossing");
+        Economy underway;
+        underway.connectTrader(0,176);
+        underway.update(float(Economy::deliverySeconds*.55),villages);
+        underway.setCrossings(gates);
+        requireRail(underway.railCrossings()[0].barrier.closed(),"Restore a cart mid-crossing with the arm down");
+        Economy crossing;
+        crossing.appendRail(east.trafficPath());
+        crossing.appendRail(bypass.trafficPath());
+        crossing.appendRail(rail({{140,300},{140,460}}).trafficPath());
+        requireRail(crossing.traffic().shared(),"A separate junction forces end-of-step signal checks");
+        crossing.connectTrader(0,176);
+        crossing.setCrossings(gates);
+        int paused=0, held=0;
+        int flashes=0, down=0, up=0, cycles=0;
+        using Barrier=RailCrossing::Barrier;
+        const auto& trader=crossing.trade().merchant(0);
+        for (int tick=0;tick<60*105;++tick) {
+            const auto old=trader.distance();
+            const auto cart=crossing.cart(0).position;
+            const auto prior=crossing.railCrossings()[0].barrier;
+            crossing.update(1.f/60,villages);
+            const auto& arm=crossing.railCrossings()[0].barrier;
+            if (arm.warning() && arm.elapsed<Barrier::preflash) {
+                ++flashes;
+                requireRail(arm.position==0,"Warn with the arm upright before lowering");
+            }
+            if (arm.position>prior.position) ++down;
+            if (arm.position<prior.position) ++up;
+            requireRail(std::abs(arm.position-prior.position)<.03f,"No abrupt jumps when raising or lowering");
+            if (prior.warning() && !arm.warning()) {
+                requireRail(flashes>=13 && down>=40 && up>=35,"Show a complete warning, descent and lift");
+                flashes=down=up=0;
+                ++cycles;
+            }
+            if (crossing.traderWaiting(0)) {
+                ++paused;
+                requireRail(old==trader.distance() && crossing.railCrossings()[0].barrier.warning(),
+                            "Signal stops a trader before the deck without losing the load");
+            }
+            const float now=crossing.cart(0).position;
+            if (std::abs(now-.5f)*240<18) requireRail(arm.closed(),"Arm is down for both cart directions");
+            if (now==cart && now>.1f && now<.9f) ++held;
+            requireRail(std::abs(now-.5f)*240>13 || std::abs(trader.distance()-48)>16,
+                        "No simultaneous cart and merchant on the crossing");
+        }
+        requireRail(cycles>2,"Repeated cart visits reopen the crossing");
+        requireRail(paused && held && trader.deliveries==6 && crossing.trade().goods(0)==24,
+                    "Both sides can yield and every paid delivery arrives once");
+        requireRail(crossing.ore(0)+6*6==crossing.ore(1),"Gate delays do not change mine production");
+        const auto parallel=rail({{0,174},{280,174}});
+        parallel.crossings(gates,0,road,1);
+        Economy pair;
+        pair.connectTrader(0,176);
+        pair.setCrossings(gates);
+        requireRail(pair.railCrossings().size()==2 &&
+                    pair.railCrossings()[0].exit==pair.railCrossings()[1].exit &&
+                    pair.railCrossings()[0].entry==pair.railCrossings()[1].entry,
+                    "No waiting area between closely spaced tracks");
+        for (int tick=0;tick<600;++tick) {
+            pair.update(1.f/60,villages);
+            const auto& a=pair.railCrossings()[0].barrier;
+            const auto& b=pair.railCrossings()[1].barrier;
+            requireRail(a.position==b.position && a.elapsed==b.elapsed,"Adjacent gates move and blink together");
+        }
+        const auto before=pair.railCrossings()[0].barrier;
+        pair.setCrossings(gates);
+        requireRail(pair.railCrossings()[0].barrier.position==before.position &&
+                    pair.railCrossings()[1].barrier.elapsed==before.elapsed,"Resurvey preserves the animation phase");
+        pair.update(90,villages);
+        requireRail(pair.trade().merchant(0).deliveries==6 && pair.ore(0)+36==pair.ore(2),
+                    "Batched time clears both gates and preserves ore production");
+        crossing.resetRails();
+        requireRail(crossing.railCrossings().empty() && !crossing.traderWaiting(0),
+                    "Removing a line releases its crossing");
+    }
     Economy convoy;
     for (auto line : {&east,&south,&diagonal}) convoy.appendRail(line->trafficPath());
     requireRail(convoy.traffic().conflicts()==3,"Reserve every pair on a raw three-line crossing");
@@ -204,6 +305,49 @@ void checkRailTraffic(SDL_Renderer* renderer) {
         forks+=entry.second.size()==3;
     }
     requireRail(forks==7,"Seven separate three-way turnouts for eight mines");
+
+    // Retire the trunk first, then several intermediate branches. No
+    // surviving path may stop at a former turnout or change its travel time.
+    std::array<MineRail,8> network;
+    for (std::size_t i=0;i<district.size();++i)
+        requireRail(network[i].build(renderer,meadow,district[i]),"Build the shared rail fixture");
+    int remaining=8;
+    for (int removed : {0,3,1,6,5,4,2,7}) {
+        MineRail::retire(network,removed,meadow);
+        --remaining;
+        RailTraffic traffic;
+        int roots=0;
+        for (std::size_t i=0;i<network.size();++i) {
+            const auto& line=network[i].alignment();
+            const auto path=network[i].trafficPath();
+            traffic.append(path);
+            if (line.points.empty()) {
+                requireRail(path.track.empty() && line.nodes.empty(),"Retired routes no longer reserve a corridor");
+                continue;
+            }
+            requireRail(line.length==district[i].length && node(line.nodes.back())==node(district[i].nodes.back()),
+                        "Keep the original delivery distance");
+            if (line.turnout<0) ++roots;
+            else requireRail(line.parentLine<i && !network[line.parentLine].alignment().points.empty(),
+                             "Every branch reaches a surviving trunk");
+        }
+        requireRail(roots==(remaining ? 1 : 0) && int(traffic.junctions().size())==remaining-roots,
+                    "Remove obsolete switches but keep one continuous line to the depot");
+        if (remaining==1) {
+            // The final spur needs a larger texture than it had at its old switch.
+            const auto door=network.back().trafficPath().track.back();
+            const Camera camera{1,32-std::round(door.x),32-std::round(door.y)};
+            SDL_SetRenderDrawColor(renderer,0,0,0,255);
+            SDL_RenderClear(renderer);
+            for (auto& line : network) line.drawTrack(renderer,camera,1);
+            const SDL_Rect sample{32,32,1,1};
+            auto* image=SDL_RenderReadPixels(renderer,&sample);
+            Uint8 r,g,b,a;
+            requireRail(image && SDL_ReadSurfacePixel(image,0,0,&r,&g,&b,&a) && (r || g || b),
+                        "The promoted branch draws all the way into the depot");
+            SDL_DestroySurface(image);
+        }
+    }
 
     // A switch reservation must not split merchant updates and change when
     // goods are paid for. Compare an operating district to the same free lines.

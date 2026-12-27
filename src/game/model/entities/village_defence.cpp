@@ -4,9 +4,20 @@
 #include "game/model/building_levels.h"
 #include <cmath>
 #include <istream>
+#include <limits>
 #include <ostream>
 
 using C=StrategyCampaign;
+
+void SkeletonEncounter::advanceCollapses(float seconds) {
+    const auto advance=[seconds](Fighter& f) {
+        if (f.collapseLeft>0) f.collapseLeft=std::max(0.f,f.collapseLeft-seconds);
+    };
+    advance(stronghold);
+    for (auto& site:walls) advance(site);
+    for (auto& site:friendlyTowers) advance(site);
+    for (auto& site:enemies) advance(site);
+}
 
 void SkeletonEncounter::defend(SDL_FPoint hall) {
     stronghold={hall,hall,C::Hall};
@@ -78,7 +89,8 @@ void SkeletonEncounter::setTruces(int count) {
         f.victim.reset();
         f.windup=f.strikeAnimation=f.shotTime=0;
         f.siegeTarget=-1;
-        f.raiding=false;
+        if (f.airborne) f.position=f.home;
+        f.airborne=f.raiding=false;
     }
 }
 
@@ -117,6 +129,7 @@ bool SkeletonEncounter::repair(C::Kind kind, int index, TileModel& terrain, SDL_
     if (!site->health) {
         if (!safeToRebuild(*site,hero,allies)) return false;
         terrain.addStructureFootprint(site->position,site->buildingHalfWidth);
+        site->collapseLeft=0;
         site->cooldown=0;
     }
     ++site->health;
@@ -155,12 +168,49 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
     for (auto& f : enemies) {
         if (f.base!=base || f.isBuilding() || f.health<=0 || f.raiding) continue;
         if (patrol && f.kind==C::DarkMarshal) continue;
+        const bool distant=distance(f.home,stronghold.position)>4000;
+        if (distant && (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0)) continue;
+        f.airborne=distant;
+        if (distant && target && &enemies[*target]==&f) target.reset();
         f.raiding=true;
         f.retreating=false;
         f.marchTime=0;
     }
     ++wave;
     waveClock=std::max(75.f,150.f-10.f*std::min(wave,8));
+}
+
+// A remote garrison flies to the outskirts, then uses ordinary siege AI.
+// The final approach remains outside the entire 640-unit building radius.
+void SkeletonEncounter::flyRaid(Fighter& f,TileModel& terrain,float elapsed) {
+    const auto hall=stronghold.position;
+    const float d=distance(f.position,hall);
+    const float speed=distance(f.home,hall)/18;
+    const float step=std::min(d,speed*elapsed);
+    if (d-step>1200) {
+        f.position={std::lerp(f.position.x,hall.x,step/d),std::lerp(f.position.y,hall.y,step/d)};
+        return;
+    }
+    const auto tile=TileModel::worldToTile(hall.x,hall.y);
+    float best=std::numeric_limits<float>::max();
+    SDL_FPoint landing{};
+    for (int y=-38;y<=38;++y) for (int x=-38;x<=38;++x) {
+        const auto p=TileModel::tileToWorld(tile.x+x,tile.y+y);
+        const float gap=distance(p,hall);
+        if (gap<700 || gap>1200) continue;
+        const float score=distance(p,f.position)+3*std::max(0.f,920-gap);
+        if (score>=best || !dry(terrain,p) || !terrain.fitsSurface(p,false) || terrain.treeIn(p,14,10)) continue;
+        if (std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& other){
+            return other.health>0 && !other.airborne && distance(p,other.position)<48;
+        })) continue;
+        best=score;
+        landing=p;
+    }
+    f.airborne=false;
+    if (best==std::numeric_limits<float>::max()) {
+        f.position=f.home;
+        f.raiding=false;
+    } else f.position=landing;
 }
 
 // A raid spans several village widths. Search the connected region once per
@@ -247,6 +297,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
     building.hitFlash=.22f;
     building.health=std::max(0,building.health-f.siegeDamage());
     if (building.health>0) return false;
+    building.collapseLeft=collapseDuration;
     if (&building!=&stronghold) {
         terrain.removeStructureFootprint(building.position);
         building.shotTime=0;
@@ -302,7 +353,11 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
         if (!(in>>f.health>>f.position.x>>f.position.y>>f.raiding) || f.health<0 ||
             f.health>f.maxHealth() || !valid(f.position)) return false;
         if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
+        // The airborne leg ends at 1200, so its saved position is sufficient to resume it.
+        f.airborne=f.raiding && distance(f.home,stronghold.position)>4000 &&
+                   distance(f.position,stronghold.position)>1200;
     }
+    saved.advanceCollapses(collapseDuration);
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());
     for (const auto& t:friendlyTowers) if (!t.health) terrain.removeStructureFootprint(t.position);

@@ -56,10 +56,12 @@ public:
     }
 
     void disconnect(std::size_t line) { stocks.disconnect(line); }
+    void resetRails() { stocks.resetRails(); }
     void appendRail(RailTraffic::Path path) { stocks.appendRail(std::move(path)); }
     void syncRails() { stocks.update(0,sites); }
+    void setCrossings(std::vector<RailCrossing> crossings) { stocks.setCrossings(std::move(crossings)); }
 
-    void connectTrader(int i, double length) { stocks.connectTrader(i,length); }
+    void connectTrader(int i, double length, double position=-1) { stocks.connectTrader(i,length,position); }
     bool storeWood() { return stocks.storeWood(); }
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
     bool upgradeMarket() { return stocks.upgradeMarket(); }

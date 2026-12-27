@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "id": "morgenhain-unterholz",
+  "width": 108,
+  "height": 64,
+  "palette": {
+    "o": "102e3a",
+    "n": "173f42",
+    "d": "175745",
+    "g": "287648",
+    "s": "20835f",
+    "b": "389568",
+    "m": "55a34d",
+    "l": "94c853",
+    "h": "cce776",
+    "a": "f6ed99",
+    "w": "fff6d5",
+    "q": "f4aa43",
+    "e": "cd632a",
+    "u": "933d30",
+    "c": "663039",
+    "p": "f76166",
+    "r": "c72f51",
+    "k": "812141",
+    "t": "ffaf94",
+    "V": "613f7b",
+    "v": "8e62aa",
+    "j": "c197e3",
+    "i": "f4ceff",
+    "y": "665579",
+    "x": "433758",
+    "f": "9680b3",
+    "B": "4264a1",
+    "L": "6ba7d9",
+    "D": "31526a",
+    "G": "477586",
+    "F": "73afbc",
+    "C": "a1d9e2",
+    "H": "cae6ef",
+    "W": "faffff",
+    "O": "2c4354",
+    "N": "46606a",
+    "S": "647b7a",
+    "M": "8f9a89",
+    "P": "c4c6a2",
+    "R": "715353",
+    "T": "ab7550",
+    "A": "e0aa63",
+    "Y": "ffd955"
+  },
+  "layers": [
+    {
+      "name": "oxeye",
+      "ops": [
+        "grid 1 4 ....ww........./...wYqw......../...wwew....w.../....gn....wqw../.l..g...l.wew../.hmgd..hmg.d.../.nlmglmgndsd.lm/..nggdgdmlgsmdn/..mlmbdsmlgdno./..ndngbggdno.../...ondddno....."
+      ]
+    },
+    {
+      "name": "poppies",
+      "ops": [
+        "grid 19 2 ........pt...../......ptppk..../......prprk..../.......rkk...../...tp..gd...lm./..tprp.d...hmg./..prkk.g..mgd../...gn..gnmgdn../.l.dg.mggdn.llm/.mlgdmldgnlmgdn/.ngmdggdmbgdno./.ndsgddggdno.../..oondndno....."
+      ]
+    },
+    {
+      "name": "honeywort",
+      "ops": [
+        "grid 38 5 .....Yq....../....Yaqe...q./...eqee..Yaqe/....g...eYqe./.Yq.d....gd../.aqeghm.lg..l/..gngmglgndmn/..sgdgnbdmgd./.gmggdmggdno./..ondddnno..."
+      ]
+    },
+    {
+      "name": "rye",
+      "ops": [
+        "grid 55 5 .......hl......./...ah..lm....l../...ll..lm...hl../....mg..gn.lmg../.l..gm.bgn.gn..l/..lm.gdgdmg...mg/..nmgdsdggn.lmgd/..lgddmgdnlmgdn./...nnddgnggdn.../....onnddno....."
+      ]
+    },
+    {
+      "name": "harebell",
+      "ops": [
+        "grid 74 4 ....jjv......./...ijvv......./...jvV.g...jv./...VV..g..ijvv/.......d.g.vV./..lm..dgsgn.../..hlg.gdsn.lm./..nmgdgbslmgn./.gmlmbdsggdn../.ndggnggdso.../...ondndno...."
+      ]
+    },
+    {
+      "name": "sorrel",
+      "ops": [
+        "grid 92 5 ......llm...../..hlm.lmgd.ml./..lmg.mgd.lhgd/..ngmggdndlgdn/.lmndgddgmdn../.hlmgngds.mlm./.ngmggdslhlgmd/.ngsddmgmdgdn./..ondgddnndo../....onnno....."
+      ]
+    },
+    {
+      "name": "blackthorn",
+      "ops": [
+        "grid 1 19 .......mlmm...../.....glhlmgdm.../...lmlllmgdmlmg./..ghlmgmbggmlgd./.mlmggdnglhmgnd./.ggdmlgmglmgdgm./ndggllmgmgdglmgd/ngmlmggsdndgmgdn/.ndgsdnsbggddgo./..onggdgddndno../...ondndddno..../.....onnno......"
+      ]
+    },
+    {
+      "name": "raspberry",
+      "ops": [
+        "grid 19 19 ......lm......./.....hlmg...g../...mglmgdgmlgm./..hlmptrsglmmgd/..mggprkglmgpkn/.gmggdsgmgggrkn/.lmhmgdnlgmggdn/.gllgptrggngmgn/.ngmgprknggdndn/..ngndggggdnoo./...ondndddno.../.....onnno....."
+      ]
+    },
+    {
+      "name": "bracken",
+      "ops": [
+        "grid 37 19 .........ml...../....hl..hlmg..../...hmg..lgd..lm./.lmmmg.lgg..hmgg/..ggdnglgdnlmddn/.hlmgb.gn.gmlggn/.ngmgdgdsggdn.../...nsddsgmgdhlm./.lmglmbgdngmmgdn/.ndgmdgmbggddno./..ondndgnddo..../....onnnno......"
+      ]
+    },
+    {
+      "name": "sloe",
+      "ops": [
+        "grid 56 20 ......lbm...../....gmlmsbgg../..gmlsbgdgmlg./..lgdbgLbsmmg./.gmgLsgBBgbgd./.ldgBBlmmdssgn/.nglmbggdLggdn/..dggbdsdBBgd./..ndbgdngddno./...ondngdno.../.....onno....."
+      ]
+    },
+    {
+      "name": "wildrose",
+      "ops": [
+        "grid 73 20 ......mmg....../....glhlm.gm.../...lmgtwgllmg../..glgtqptgmgg../.gmdmgprgddglmg/.lmgdlmggsgmmgg/.gghmgmdnggtwgn/.nmlggdsgmtqptn/..ndgsbggmgprkn/..ondndgsgddno./....onnddno...."
+      ]
+    },
+    {
+      "name": "fern",
+      "ops": [
+        "grid 91 19 .........l....../........hlm...../...lm..mlg...l../..hlmg.bgg..hmg./..mggdnlgdnmlggn/.dmllm.gdngmgdn./.ndgmlgg.ngbgn../..lmggdggmgd..m./..ngmsdgdsgmlmgn/.ndlmgdgbmgsdgn./..ogdndggddno.../....onnnno......"
+      ]
+    },
+    {
+      "name": "rosehips",
+      "ops": [
+        "grid 1 35 .........WW..../.....WW.WWHC.../...WWHHC.CFF.../..HCCGpr.Dtr.../...prDrkDGrk.W./...rkGD.DG..WHC/.WWD.GDDGG.CCF./.WWHCGOGDGGDF../..CFDDGODGCFF../..GWWHHGCWWHC../...FFGDDGFGGD../.....DDODOO...."
+      ]
+    },
+    {
+      "name": "frostfern",
+      "ops": [
+        "grid 21 38 ......WH..../..WW.WHC..WW/.WHCFHFC.WHC/..CFDGCGHHG./.WHCGFGOGFHC/..FGGDCGFGG./..DHWHGGCFCG/...CGGDFGGD./.....DOODO.."
+      ]
+    },
+    {
+      "name": "juniper",
+      "ops": [
+        "grid 39 36 .......H..../......WWC.../.....WHHCF../.....FCGGD../..H.WWGFD.W./.WWHHCDGGWHC/.CFGDGGGFCFG/..GFWWHCDGGF/..DGHCFGFGDD/..FFDGGDGGD./....DOODDD.."
+      ]
+    },
+    {
+      "name": "silvergrass",
+      "ops": [
+        "grid 56 38 .....WW....C./.....CH...WH./..W..GF..HC../..HC.GD.CG..W/..CF.DGGF.HHC/...GGDGDCFF../..WHFGDCFDD../...FCGGGGD.../.....DOOD...."
+      ]
+    },
+    {
+      "name": "crocus",
+      "ops": [
+        "grid 74 38 .......i...../....ij.jv..../....vj.vV.C../..W.vV.g.HC../.CHC.GDGCF..C/..FGGDGGF.WHC/..HWHCGDCCFG./...FCFDDGD.../....DDOOD...."
+      ]
+    },
+    {
+      "name": "snowbank",
+      "ops": [
+        "grid 92 40 ......WWWW..../....WWWWWWHH../..WWWHHWHHHCF./.WWHHCCCHCFGGD/.HCCFGGFDGHWHG/..DDGGDDDFFGD./....OOODDDDO.."
+      ]
+    },
+    {
+      "name": "mossrock",
+      "ops": [
+        "grid 1 55 ...........lm../.....hllm.lgd../...hllmmggdg.../..lmgmgdNSNG..l/..mggSNMMSNN.lg/.gdSSSSSNNNDmg./.ddNSNNOODggdn./..nngdddnddn..."
+      ]
+    },
+    {
+      "name": "bolete",
+      "ops": [
+        "grid 20 52 .....qq....../....wtpe...../...ppprru..../..cuuAcuc..../....wT......./..l.wA...qq../..mgAT..tpre./.hlgTTm.uAcu./.ngmngsmgTggn/.ndbgndsggdno/..ondndno...."
+      ]
+    },
+    {
+      "name": "bluebells",
+      "ops": [
+        "grid 38 53 ....L......../...iLLB....../...BLBy...L../....y.g..LLj./......dg.ByB./..hlm.sg..y../..nlmgdsnm.../.gmnggbdglmgn/.ndsgddmgdno./...onddno...."
+      ]
+    },
+    {
+      "name": "pebbles",
+      "ops": [
+        "grid 56 58 ....PPM......./...PMMSSN...../..MSSSSNSN..MM/.NSSSNNNO.MSSN/..ONNNOO.NNNO."
+      ]
+    },
+    {
+      "name": "drygrass",
+      "ops": [
+        "grid 74 56 .......a...../...A..YA..A../...qA.AT.A..q/.l..T.T.AT.m./..lgTTRTggm../...dgTRgmdg../...ngdddn...."
+      ]
+    },
+    {
+      "name": "shale",
+      "ops": [
+        "grid 91 57 ......MMMP...../.....PMMMSN..../....MMSNSSNO.../..PSMSSNNNNO.MS/.MSNNONNNONSNNN/..NOOOONO..OO.."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

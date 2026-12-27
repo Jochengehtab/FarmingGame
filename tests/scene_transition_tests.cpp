@@ -215,6 +215,24 @@ static void checkVillageRaster() {
         check("assets/village_motion.png",{0,0,102,91},51,91,[&](SDL_FPoint foot,float zoom) {
             atlas.draw(renderer,StrategyCampaign::Entity{},foot,2*zoom);
         });
+        BuildingCollapses falls;
+        const int mine=BuildingCollapses::site(StrategyCampaign::Mine,true);
+        const float duration=SkeletonEncounter::collapseDuration;
+        check("assets/village_motion.png",{1392+78,19*156+92,69,54},34,54,[&](SDL_FPoint foot,float zoom) {
+            falls.beginFrame();
+            const auto pose=falls.frame(renderer,mine,20,duration,foot,zoom);
+            require(pose.texture,"Load the rival mine's highest collapse page");
+            BuildingCollapses::draw(renderer,pose);
+        });
+        check("assets/collapse_wall_2.png",{128,1080,128,120},64,96,[&](SDL_FPoint foot,float zoom) {
+            const auto wall=BuildingCollapses::site(StrategyCampaign::Wall,false);
+            const auto pose=falls.frame(renderer,wall,10,duration*7/16,foot,zoom);
+            require(pose.texture,"Load the second row of a wall collapse");
+            BuildingCollapses::draw(renderer,pose);
+        });
+        for (int i=0;i<3;++i)
+            require(falls.frame(renderer,BuildingCollapses::post(i),1,duration,{},1).texture,"Load trade post collapse");
+        require(!falls.frame(renderer,mine,20,0,{},1).texture,"A completed collapse has no sprite");
         check("assets/roster_hero_1.png",{0,0,73,76},22,76,[&](SDL_FPoint foot,float zoom) {
             require(gestures.drawIdle(renderer,0,{0,SDL_FLIP_NONE},foot,zoom,{0,0}),"Draw flower hero");
         });
@@ -396,6 +414,16 @@ static void checkFilmLighting(SDL_Renderer* renderer) {
     require(reflected>100,"The film reflects the actual marshal on the river");
 }
 
+static void checkEmptyCaption(SDL_Surface* screen) {
+    // At 640x480 the 2:1 film ends at y=400. Its lower bar stays empty
+    // even when a fade darkens the picture.
+    for (int y=408;y<472;y+=2) for (int x=4;x<636;x+=2) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(screen,x,y,&r,&g,&b,&a) && r<=10 && g<=10 && b<=26,
+                "No captions or early choices below the film");
+    }
+}
+
 static void checkRegionalRestart(SDL_Renderer* renderer) {
     namespace fs=std::filesystem;
     const auto folder=fs::temp_directory_path()/("defeat-test-"+std::to_string(SDL_GetPerformanceCounter()));
@@ -466,6 +494,7 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
                 require(IMG_SavePNG(screen,name.c_str()),"Save the optional film preview");
             }
             if (frame%20==9) {
+                checkEmptyCaption(screen);
                 unsigned signature=0,lit=0;
                 for (int y=80;y<400;y+=7) for (int x=0;x<640;x+=7) {
                     Uint8 r,g,b,a;
@@ -479,10 +508,57 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
             SDL_DestroySurface(screen);
         }
         require(views.size()==10,"The camera and cast move through all five shots");
-        if (outcome==1) scenes.update(.05);
-        else click(scenes,590,440);
-        require(scenes.handlesEscape() && read(save)==ended,"Finishing or skipping cannot restart the region");
-        scenes.render(60);
+        if (outcome==1) scenes.update(.041);
+        else click(scenes,590,440,outcome==2);
+        const auto detail=[&](int ms) {
+            scenes.render(60);
+            auto* screen=SDL_RenderReadPixels(renderer,nullptr);
+            require(screen,"Read the last shot");
+            if (ms<3000) checkEmptyCaption(screen);
+            else for (int top:{370,420}) {
+                int white=0;
+                for (int y=top;y<top+45;++y) for (int x=440;x<620;++x) {
+                    Uint8 r,g,b,a;
+                    if (SDL_ReadSurfacePixel(screen,x,y,&r,&g,&b,&a) && r>240 && g>240 && b>240) ++white;
+                }
+                require(white>100,"Both options appear in sharp lettering at three seconds");
+            }
+            if (capture) {
+                const auto name=std::string(capture)+"/focus-"+std::to_string(outcome)+"-"+std::to_string(ms)+".png";
+                require(IMG_SavePNG(screen,name.c_str()),"Save the optional closing shot");
+            }
+            // Measure local contrast over the film, away from the buttons.
+            long long edges=0;
+            for (int y=88;y<340;y+=3) {
+                int previous=0;
+                for (int x=10;x<630;++x) {
+                    Uint8 r,g,b,a;
+                    require(SDL_ReadSurfacePixel(screen,x,y,&r,&g,&b,&a),"Read film detail");
+                    const int value=r+g+b;
+                    if (x>10) edges+=(value-previous)*(value-previous);
+                    previous=value;
+                }
+            }
+            SDL_DestroySurface(screen);
+            return edges;
+        };
+        const auto sharp=detail(0);
+        scenes.update(1.5);
+        const auto halfway=detail(1500);
+        click(scenes,590,440,true);
+        SDL_Event escape{};
+        escape.type=SDL_EVENT_KEY_DOWN;
+        escape.key.scancode=SDL_SCANCODE_ESCAPE;
+        scenes.handleEvent(escape);
+        scenes.update(1.49);
+        click(scenes,590,440);
+        const auto soft=detail(2990);
+        require(sharp>2*halfway && halfway>2*soft && soft>0,"The frozen shot gradually loses focus over three seconds");
+        require(scenes.handlesEscape() && read(save)==ended,"Ignore clicks, touches and escape until choices appear");
+        scenes.update(.01);
+        const auto settled=detail(3000);
+        scenes.update(.5);
+        require(settled>0 && detail(3500)==settled,"Keep the blurred backdrop still while choosing");
         if (outcome==1) {
             auto block=save;
             block+=".tmp";
@@ -565,6 +641,12 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
             brightness[57]>0 && brightness[64]==0,"Darken the village all the way to black");
     require(brightness[71]>0 && brightness[71]<brightness[76] && brightness[76]<brightness[85],
             "Reveal the first shot gradually after black, ignoring touches during the fall");
+    click(scenes,590,440);
+    scenes.update(3);
+    scenes.render(60);
+    const auto fallen=read(save);
+    click(scenes,590,389,true);
+    require(!scenes.handlesEscape() && read(save)==fallen,"The map choice leaves the defeated village intact");
     scenes.setScene(nullptr);
 
     // From the tactical map, the same shot must converge on the same hall.

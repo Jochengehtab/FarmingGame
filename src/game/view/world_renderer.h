@@ -51,7 +51,9 @@ public:
         // The scene sets the sky just before drawing. Balanced quality samples
         // the water less often, but the wind still turns with the village flags.
         const double frame=std::floor(waterTime*10);
-        if (waterTexture && frame!=waterFrame) refreshWater(frame);
+        if (waterTexture && (frame!=waterFrame || std::abs(light.sky.west-waterSky.west)>.01f ||
+            std::abs(light.sky.warmth-waterSky.warmth)>.01f || std::abs(light.sky.night-waterSky.night)>.01f))
+            refreshWater(frame);
         // Sync texture if model changed
         if (worldModel.isDirty()) {
             SDL_UpdateTexture(texture, nullptr, worldModel.getPixels().data(), MAP_WIDTH * sizeof(uint32_t));
@@ -92,12 +94,27 @@ private:
         WorldModel::WaterKind kind;
         bool foam;
         int lakeId = -1;
+        Uint32 mirror = 0;
     };
     std::vector<WaterCell> waterCells;
+    struct Inlet { int pixel; Uint32 mirror; };
+    std::vector<Inlet> inlets;
+    Daylight waterSky;
+    std::array<float,oceanSize> glare{};
+    std::array<SDL_Color,4> skyColors{};
+    struct WaterArt {
+        std::array<std::array<SDL_Color,4>,6> ramp{};
+        std::array<std::array<Uint8,24*7>,8> glints{};
+    };
+    static const WaterArt& waterArt();
+    void reflectSky();
+    Uint32 reflectBank(int x,int y,int step) const;
+    Uint32 surfaceColor(int column,int x,int y,int phase,bool deep,Uint32 mirror,float specular) const;
+    void drawInlets(void* pixels,int pitch,int phase) const;
 
     struct LakeMotion {
         double speed;
-        int windSlope, patternX, patternY;
+        int patternX, patternY;
         int phase = 0;
     };
     std::vector<LakeMotion> lakes;
@@ -115,16 +132,24 @@ private:
                     bool offshore=true;
                     for (int j=0;j<PIXEL_SIZE && offshore;++j) for (int i=0;i<PIXEL_SIZE;++i)
                         if (worldModel.getWaterKindAt(float(x+i),float(y+j))!=Kind::Sea) { offshore=false; break; }
-                    if (!offshore) continue;
+                    if (!offshore) {
+                        // A single projected lake or rock face can be narrower than a map cell.
+                        for (int j=y;j<y+PIXEL_SIZE;++j) for (int i=x;i<x+PIXEL_SIZE;++i) {
+                            const auto kind=worldModel.getWaterKindAt(float(i),float(j));
+                            if (kind==Kind::Lake || kind==Kind::Sea)
+                                inlets.push_back({idx(i,j),reflectBank(i,j,1)});
+                        }
+                        continue;
+                    }
                 }
                 cell.kind = worldModel.getWaterKindAt(static_cast<float>(x), static_cast<float>(y));
-                if (cell.kind == Kind::None) continue;
+                if (cell.kind == Kind::None || cell.kind == Kind::River) continue;
+                cell.mirror=reflectBank(x,y,PIXEL_SIZE);
                 if (cell.kind == Kind::Lake) {
                     cell.lakeId = worldModel.getLakeIdAt(x, y);
                     if (cell.lakeId == static_cast<int>(lakes.size())) {
                         const auto hash = WaterSprites::hashCell(cell.lakeId, 71);
                         lakes.push_back({1.8 + ((hash >> 16) & 255u) * (2.0 / 255),
-                                         1 + static_cast<int>((hash >> 24) % 3),
                                          static_cast<int>(hash & 255u), static_cast<int>((hash >> 8) & 255u)});
                     }
                 }
@@ -141,7 +166,6 @@ private:
     void drawSeaCrests(void* pixels, int pitch, double frame, bool offshore = false) const {
         const int width = offshore ? oceanSize : waterWidth, height = offshore ? oceanSize : waterHeight;
         const int block = offshore ? 1 : PIXEL_SIZE;
-        constexpr WaterSprites::Palette colors{{{45, 101, 144, 255}, {63, 129, 165, 255}, {89, 157, 184, 255}}};
         constexpr int spacing = 20;
         for (int gy = 0; gy < height; gy += spacing) {
             for (int gx = 0; gx < width; gx += spacing) {
@@ -154,8 +178,8 @@ private:
                 const double speed=1.1+((hash>>24)&7u)*.17;
                 const int left=gx+int((hash>>8)&15u)+int(std::round(windTravel*speed));
                 const int top=gy+int((hash>>12)&15u);
-                const auto& crest=WaterSurface::windCrest[size_t(life*WaterSurface::windCrest.size())];
-                WaterSprites::forEachPixel(crest, (hash & 256u) != 0, [&](int x, int y, int tone) {
+                const bool flash=(hash&3u)!=0;
+                const auto paint=[&](int x, int y, int tone) {
                     x += left;
                     y += top;
                     if (offshore) {
@@ -166,43 +190,30 @@ private:
                         const auto& cell = waterCells[y * waterWidth + x];
                         if (cell.kind != WorldModel::WaterKind::Sea || cell.foam) return;
                     }
-                    const auto color = colors[tone];
+                    const auto color=flash ? skyColors[tone] : waterArt().ramp[5][tone+1];
+                    const int opacity=flash ? int(strength*(.25f+glare[x])) : strength/2;
                     for (int line = 0; line < block; ++line) {
                         auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + (y * block + line) * pitch);
                         const auto base = row[x * block];
                         const auto blend = [&](int shift, int channel) {
                             const int original = static_cast<int>((base >> shift) & 255u);
-                            return static_cast<std::uint32_t>(original + (channel - original) * strength / 100);
+                            return static_cast<std::uint32_t>(original + (channel - original) * opacity / 100);
                         };
                         std::fill_n(row + x * block, block,
                                     (blend(24, color.r) << 24) | (blend(16, color.g) << 16) |
                                     (blend(8, color.b) << 8) | (base & 255u));
                     }
-                });
+                };
+                const bool flip=(hash&256u)!=0;
+                if (flash) {
+                    const auto& cel=waterArt().glints[size_t(life*8)];
+                    for (int i=0;i<24*7;++i) if (cel[i]) paint(flip ? 23-i%24 : i%24,i/24,cel[i]-1);
+                } else {
+                    const auto& crest=WaterSurface::windCrest[size_t(life*WaterSurface::windCrest.size())];
+                    WaterSprites::forEachPixel(crest,flip,paint);
+                }
             }
         }
-    }
-
-    static const auto& waveLights() {
-        static const auto waveLight = [] {
-            std::array<int, WaterSurface::size> light{};
-            for (size_t i = 0; i < light.size(); ++i)
-                light[i] = static_cast<int>(std::round(7.0 * std::sin(i * 6.283185307179586 / light.size())));
-            return light;
-        }();
-        return waveLight;
-    }
-
-    static int seaLight(int x, int y, int phase) {
-        const auto& light = waveLights();
-        return light[static_cast<unsigned>(x * 6 + y * 3 - phase) % light.size()] / 2;
-    }
-
-    static std::uint32_t litWater(std::uint32_t pixel, int light) {
-        const auto lit = [&](int shift) {
-            return static_cast<std::uint32_t>(std::clamp(static_cast<int>((pixel >> shift) & 255u) + light, 0, 255));
-        };
-        return (lit(24) << 24) | (lit(16) << 16) | (lit(8) << 8) | 190u;
     }
 
     // Continue the map's elevation briefly into a narrow tidal shelf. Force
@@ -250,25 +261,13 @@ private:
         void* pixels = nullptr;
         int pitch = 0;
         if (!SDL_LockTexture(ocean, nullptr, &pixels, &pitch)) return;
-        const int phase=int(std::round(windTravel*10));
+        const int phase=int(std::round(windTravel*24));
         for (int y = 0; y < oceanSize; ++y) {
             auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + y * pitch);
             for (int x = 0; x < oceanSize; ++x)
-                row[x] = litWater(WaterSurface::sampleSeaBase(true, x, y), seaLight(x, y, phase));
+                row[x] = surfaceColor(x,2*x,2*y,phase,true,0,1);
         }
         drawSeaCrests(pixels, pitch, waterFrame, true);
-        // Composite over the same deep blue as the terrain without clearing
-        // the caller's render target or changing its drawing state.
-        for (int y = 0; y < oceanSize; ++y) {
-            auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + y * pitch);
-            for (int x = 0; x < oceanSize; ++x) {
-                const auto blend = [&](int shift, int base) {
-                    return (((row[x] >> shift) & 255u) * 190 + base * 65) / 255;
-                };
-                row[x] = (blend(24, DEEP_WATER.r) << 24) | (blend(16, DEEP_WATER.g) << 16)
-                       | (blend(8, DEEP_WATER.b) << 8) | 255u;
-            }
-        }
         SDL_UnlockTexture(ocean);
         oceanFrame = waterFrame;
     }
@@ -302,17 +301,17 @@ private:
     void drawStreams(void* pixels,int pitch,double frame) const;
 
     void refreshWater(double frame) {
+        if (frame!=waterFrame)
+            windTravel=VillageWind::travel(light.sky.windSeconds>=0 ? light.sky.windSeconds : frame/10.);
         waterFrame = frame;
-        windTravel=VillageWind::travel(light.sky.windSeconds>=0 ? light.sky.windSeconds : frame/10.);
+        oceanFrame = -1;
+        reflectSky();
         using Kind = WorldModel::WaterKind;
-        using WaterSurface::Style;
         constexpr int tidePeriod = WaterSurface::size * 6;
-        const int tide = static_cast<int>(std::fmod(frame * 0.5, tidePeriod));
         // Keep the lake texture fixed and animate the light on its surface.
         for (auto& lake : lakes)
             lake.phase = int(std::round(windTravel * lake.speed * 5));
-        const auto& waveLight = waveLights();
-        const int seaPhase=int(std::round(windTravel*10));
+        const int seaPhase=int(std::round(windTravel*24));
         constexpr auto deepWater = WaterSurface::rgba(DEEP_WATER);
         // Use the full coordinate range to preserve the exact authored foam pattern.
         static const auto foamColors = [] {
@@ -342,34 +341,22 @@ private:
                 }
 
                 const bool deep = worldModel.getPixels()[idx(x, y)] == deepWater;
-                const auto style = deep ? Style::Deep : Style::Shallow;
                 int sx = gx, sy = gy;
-                int foamTide = tide;
-                int surfaceLight = 0;
-                if (kind == Kind::Sea) {
-                    foamTide = 0;
-                    surfaceLight = seaLight(gx, gy, seaPhase);
-                } else if (kind == Kind::Lake) {
+                int foamTide = 0;
+                int phase=seaPhase;
+                if (kind == Kind::Lake) {
                     const auto& lake = lakes[cell.lakeId];
                     sx = gx + lake.patternX;
                     sy = gy + lake.patternY;
                     foamTide = lake.patternX;
-                    const auto lightAt = [&](int phase) {
-                        return waveLight[static_cast<unsigned>(phase) % waveLight.size()];
-                    };
-                    // The wind moves the highlights, not the lake bed or shore foam.
-                    const int wind = lightAt(6 * sx - lake.windSlope * sy - lake.phase);
-                    const int ripple = lightAt(8 * sx + 11 * sy) * lightAt(lake.phase + lake.patternY) / 7;
-                    surfaceLight = wind / 2 + ripple;
+                    phase=2*lake.phase;
                 }
-                const auto surface = kind == Kind::Sea ? WaterSurface::sampleSeaBase(deep, gx, gy)
-                                                       : WaterSurface::sample(style, sx, sy);
-                auto pixel = litWater(surface, surfaceLight);
+                auto pixel=surfaceColor(gx,2*sx,2*sy,phase,deep,cell.mirror,kind==Kind::Lake ? .42f : 1.f);
 
                 if (cell.foam) {
                     const auto foam = foamColors[gx + 2 * gy - foamTide + tidePeriod];
                     if (foam) {
-                        int alpha = std::clamp(static_cast<int>(foam & 255u) + surfaceLight * 4, 0, 255);
+                        int alpha = std::clamp(int(foam & 255u) + int((pixel>>16)&255u)/3-24, 0, 255);
                         // Keep the larger offshore foam pixels subtle beside the fine rock faces.
                         if (worldModel.singleMap) alpha=alpha*2/5;
                         pixel = (foam & 0xffffff00u) | static_cast<std::uint32_t>(alpha);
@@ -381,6 +368,7 @@ private:
                 std::memcpy(row + line * pitch, row, MAP_WIDTH * sizeof(std::uint32_t));
         }
         drawSeaCrests(pixels, pitch, frame);
+        drawInlets(pixels,pitch,seaPhase);
         drawStreams(pixels,pitch,frame);
         SDL_UnlockTexture(waterTexture);
     }

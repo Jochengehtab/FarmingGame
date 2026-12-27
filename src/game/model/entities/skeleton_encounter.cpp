@@ -60,11 +60,11 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
                                                        const StrategySprites::Atlas* atlas, bool preferTower) const {
     std::optional<std::size_t> hit;
     float best = std::numeric_limits<float>::infinity();
-    bool towerHit=false;
+    int priority=-1;
     const SDL_FPoint click{x,y};
     for (std::size_t i = 0; i < enemies.size(); ++i) {
         const auto& enemy = enemies[i];
-        if (enemy.health <= 0 || allied(enemy.base)) continue;
+        if (enemy.health <= 0 || enemy.airborne || allied(enemy.base)) continue;
         const auto p = enemy.position;
         const float base = p.y - terrain.getElevationAtWorld(p.x,p.y);
         auto box = atlas ? atlas->spriteBounds(enemy.kind, true, {p.x,base}, 2.0f,enemy.look)
@@ -76,12 +76,12 @@ std::optional<std::size_t> SkeletonEncounter::targetAt(float x, float y, TileMod
         }
         if (!SDL_PointInRectFloat(&click,&box)) continue;
         const float gap = distance(click,{p.x,base-box.h*0.4f});
-        // An explicit attack order can pick a tower even with a guard in front of it.
-        const bool tower=preferTower && enemy.kind==StrategyCampaign::Tower;
-        if ((tower && !towerHit) || (tower==towerHit && gap<best)) {
+        // Pick a fighter through a roof. Right-click still prioritizes a tower.
+        const int rank=preferTower && enemy.kind==StrategyCampaign::Tower ? 2 : enemy.isBuilding() ? 0 : 1;
+        if (rank>priority || (rank==priority && gap<best)) {
             best=gap;
             hit=i;
-            towerHit=tower;
+            priority=rank;
         }
     }
     return hit;
@@ -103,7 +103,7 @@ SDL_FPoint SkeletonEncounter::approach(std::size_t index, SDL_FPoint foot, TileM
 void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain) {
     if (index >= enemies.size() || enemies[index].health <= 0) return;
     auto& enemy = enemies[index];
-    if (allied(enemy.base)) return;
+    if (enemy.airborne || allied(enemy.base)) return;
     sounds|=cue(Sound::Hit);
     enemy.health = std::max(0,enemy.health-damage);
     enemy.hitFlash = 0.2f;
@@ -111,7 +111,10 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     if (target == index) target.reset();
     for (auto& tower : friendlyTowers)
         if (tower.victim == index) tower.victim.reset();
-    if (enemy.isBuilding()) terrain.removeStructureFootprint(enemy.position);
+    if (enemy.isBuilding()) {
+        enemy.collapseLeft=collapseDuration;
+        terrain.removeStructureFootprint(enemy.position);
+    }
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.
@@ -202,7 +205,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
     const bool friendly = tower.base == 0;
     const auto available = [&](std::size_t index) {
         if (friendly) return index < enemies.size() && !allied(enemies[index].base) &&
-            enemies[index].health > 0 && !enemies[index].isBuilding();
+            enemies[index].health > 0 && !enemies[index].airborne && !enemies[index].isBuilding();
         return index == 0 ? heroAvailable : index <= allies.size() && allies[index-1].health > 0;
     };
     const auto position = [&](std::size_t index) {
@@ -245,6 +248,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
 void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, std::span<Defender> allies) {
     const float elapsed = static_cast<float>(std::clamp(dt, 0.0, 0.25));
     if (outcome!=Ending::None) return;
+    advanceCollapses(elapsed);
     updateDefence(elapsed,terrain,player,allies);
     const auto foot = player.getFootPosition();
     const bool grounded = playerHealth>0 && !player.isSwimming() && !player.isJumping() && dry(terrain, foot);
@@ -267,6 +271,10 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     }
     for (auto& enemy : enemies) {
         if (enemy.health <= 0) continue;
+        if (enemy.airborne) {
+            flyRaid(enemy,terrain,elapsed);
+            continue;
+        }
         if (allied(enemy.base)) {
             // Use the ordinary retreat path, even if a truce interrupted a siege.
             if (!enemy.isBuilding()) updateEnemy(enemy,terrain,foot,false,false,elapsed);
@@ -347,7 +355,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
 
 void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                  float zoom, float ox, float oy, bool marked,const VillageLight* shadows) const {
-    if (enemy.health <= 0 || (shadows && enemy.isBuilding())) return;
+    if (enemy.health <= 0 || enemy.airborne || (shadows && enemy.isBuilding())) return;
     const float x = enemy.position.x * zoom + ox;
     const float y = (enemy.position.y - terrain.getElevationAtWorld(enemy.position.x, enemy.position.y)) * zoom + oy;
     const float scale = 2.0f * zoom;
@@ -679,7 +687,9 @@ SDL_FPoint SkeletonEncounter::attackPoint(const Fighter& enemy, SDL_FPoint foot)
 
 bool SkeletonEncounter::inReach(TileModel& terrain, SDL_FPoint foot, const Fighter& enemy, float reach, bool allowWater) {
     const auto p = attackPoint(enemy,foot);
-    return enemy.health > 0 && distance(foot,p) <= reach && terrain.clearRay(foot,p,allowWater)
+    // clearRay checks the path out of the starting tile, not the attacker's footing.
+    return !enemy.airborne && enemy.health > 0 && distance(foot,p) <= reach && (allowWater || !terrain.isWaterAt(foot))
+        && terrain.clearRay(foot,p,allowWater)
         && (reach>spinRange || !terrain.crossesLedge(foot,p));
 }
 

@@ -136,6 +136,24 @@ static void checkWind(SDL_Renderer* renderer,SDL_Surface* surface) {
     }
     check(initial==lakes(end),"Reversing wind returns lake reflections to their original phase");
 
+    // Hold wave time still as in economy mode. Only the sky should move the light.
+    DayCycle clock;
+    clock.advance(19*30); // 07:00
+    for (bool evening : {false,true}) {
+        map.light.sky=clock.light();
+        map.render(.5f,1024,0); // Open sea with the same horizontal origin as the map.
+        SDL_RenderPresent(renderer);
+        const auto water=copyFrame(surface);
+        int gold[2]{};
+        for (int y=0;y<surface->h;++y) for (int x=0;x<surface->w;x+=2) {
+            const auto* c=reinterpret_cast<const Uint8*>(&water[y*surface->w+x]);
+            if (c[0]>150 && c[0]>c[2]+20) ++gold[x>=surface->w/2];
+        }
+        check(gold[evening]>500 && gold[evening]>4*gold[!evening],
+              "Sharp golden reflections follow the sun from morning to evening");
+        clock.advance(10*30);
+    }
+
     TileModel sea(Selection{},+[](int,int){return Biome::DEEP_WATER;});
     TileRenderer village(renderer,sea);
     const auto sample=[&](double time) {
@@ -194,8 +212,14 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
             for (int x = 0; x + 2 < surface->w; x += 3) {
                 const int index = y * surface->w + x;
                 if (before[index] == after[index]) continue;
-                check(after[index] == after[index + 2] && after[index] == after[index + 2 * surface->w],
-                      "Playable water scales as square pixel blocks");
+                // One water texel covers 3x3 pixels here. A branch in front uses
+                // the finer tree grid and must remain still while the water moves.
+                for (int v = 0; v < 3; ++v) for (int u = 0; u < 3; ++u) {
+                    const int sample = index + v * surface->w + u;
+                    if (before[sample] == before[index] && after[sample] == after[index]) continue;
+                    check(before[sample] == after[sample] && view.treeAt({(x + u - ox) / zoom, (y + v - oy) / zoom}),
+                          "Playable water scales as square pixel blocks up to the tree silhouette");
+                }
                 const auto position = TileModel::worldToTile((x + 0.5f - ox) / zoom, (y + 0.5f - oy) / zoom);
                 const auto tx = static_cast<int>(std::round(position.x));
                 const auto ty = static_cast<int>(std::round(position.y));
@@ -659,6 +683,24 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                   "Every source reaches another stream or an inland basin without a gap");
         }
         check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
+        // Negative distances now mark the centreline. Every other moving
+        // pixel must reach it without crossing a bank or reversing course.
+        for (auto [i,d,band]:map.getStreamMargins()) {
+            check(kind(i)==Kind::River && !distance[i] && d>0 && band>=1 && band<=3,
+                  "Each lateral pixel belongs to one current band");
+            distance[i]=d;
+        }
+        for (auto [i,d,band]:map.getStreamMargins()) {
+            const int n=next(i);
+            check(distance[n] && std::abs(distance[n])<d && height(n)<=height(i),
+                  "The sides of a channel drain downhill without loops");
+        }
+        for (int spring:map.getSprings()) {
+            int wet=0;
+            for (int dy=-1;dy<=1;++dy) for (int dx=-1;dx<=1;++dx)
+                wet+=kind(spring+dy*MAP_WIDTH+dx)==Kind::River;
+            check(wet>=5,"The stream emerges from rock wider than a single pixel");
+        }
         if (seed!=315) continue;
 
         WorldRenderer view(renderer,map);
@@ -671,20 +713,40 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         const auto before=sample(ox,oy);
         view.update(.2);
         const auto after=sample(ox,oy);
-        int downstream=0,upstream=0;
+        int downstream=0,upstream=0,lakeMotion=0;
+        TileModel terrain(site);
+        int outer=0,moving=0,sideDown=0,sideUp=0;
         for (int y=1;y<surface->h-1;++y) for (int x=1;x<surface->w-1;++x) {
             const int i=idx(ox+x,oy+y),p=y*surface->w+x;
+            if (kind(i)==Kind::Lake) {
+                lakeMotion+=before[p]!=after[p];
+                continue;
+            }
             if (kind(i)!=Kind::River) {
                 if (WorldModel::tileAt({float(ox+x)+.5f,float(oy+y)+.5f}))
-                    check(before[p]==after[p],"Narrow currents never repaint terrain or still water");
+                    check(before[p]==after[p],"Ripples never repaint dry terrain between narrow channels");
                 continue;
+            }
+            if (distance[i]>0) {
+                ++outer;
+                moving+=before[p]!=after[p];
+                if (auto t=WorldModel::tileAt({ox+x+.5f,oy+y+.5f}))
+                    check(terrain.isRiverTile(int(t->x+.5f),int(t->y+.5f)),
+                          "Flow stays within the actual river tiles");
             }
             const int n=next(i);
             if (kind(n)!=Kind::River) continue;
             const int q=(n/MAP_WIDTH-oy)*surface->w+n%MAP_WIDTH-ox;
             downstream+=before[p]==after[q];
             upstream+=before[q]==after[p];
+            if (distance[i]>0 && distance[n]>0) {
+                sideDown+=before[p]==after[q];
+                sideUp+=before[q]==after[p];
+            }
         }
+        check(outer>10000 && moving>outer/4 && sideDown>sideUp+100,
+              "Visible currents also move downstream across the banks and side arms");
+        check(lakeMotion>100,"Projected lakes catch the moving sky at native map resolution");
         check(downstream>upstream+100,"Rendered highlights follow the actual current through turns");
         const int s=map.getSprings().front(),sx=s%MAP_WIDTH,sy=s/MAP_WIDTH;
         const auto first=sample(sx-4,sy-4);
@@ -773,8 +835,10 @@ int main() {
         }
     }
     check(sea > 100 && rivers > 100, "The main map contains distinct ocean and river networks");
-    check(world.getStreams().size()==size_t(rivers) && !world.getSourceRocks().empty(),
+    check(world.getStreams().size()+world.getStreamMargins().size()==size_t(rivers) && !world.getSourceRocks().empty(),
           "Every regional channel is animated and its sources have rock relief");
+    check(world.getStreamMargins().size()>world.getStreams().size()/2,
+          "The regional map carries the same flow across wider channels");
     int springs=0;
     for (auto [i,d]:world.getStreams()) {
         const int cell=i/MAP_WIDTH/PIXEL_SIZE*stride+i%MAP_WIDTH/PIXEL_SIZE;

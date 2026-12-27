@@ -33,12 +33,12 @@ public:
 
     // A tile supplies a stable identity even when its tree is outside every cached view.
     struct Tree {
-        // World units. Each tree pixel spans two units.
+        // The size matches both the atlas cell and the world footprint.
         enum Size { Small=32, Medium=48, Large=64 };
         int id, art;
         SDL_FPoint foot;
         Size size=Medium;
-        // The original spreading oak has two clear rows below its roots.
+        // The medium oak leaves four clear rows below its roots, all others two.
         int height() const { return size-(size==Medium && art%6==4 ? 4 : 2); }
     };
     static constexpr int treeHits=3;

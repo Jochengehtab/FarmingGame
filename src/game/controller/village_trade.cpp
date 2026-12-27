@@ -1,5 +1,6 @@
 #include "tile_scene.h"
 #include "game/i18n/language.h"
+#include <numbers>
 
 void TileScene::startTrade() {
     std::vector<const MineRoute*> tracks;
@@ -22,6 +23,53 @@ void TileScene::startTrade() {
             tileRenderer.reserveGround({p.x-14,p.y-14,28,28});
         }
     }
+}
+
+void TileScene::planCrossings() {
+    std::vector<RailCrossing> planned;
+    for (int i=0;i<int(roads.size());++i)
+        for (std::size_t line=0;line<rails.size();++line)
+            rails[line].crossings(planned,i,roads[i],line);
+    supplies.setCrossings(std::move(planned));
+}
+
+void TileScene::drawCrossings(bool signals,bool preview) {
+    if (!crossingArt) return;
+    const auto& economy=supplies.economy();
+    if (preview) SDL_SetTextureAlphaMod(crossingArt.get(),180);
+    for (const auto& c:preview ? proposal->crossings : economy.railCrossings()) {
+        // A shared exit needs just one deck, even if a branch is unfinished.
+        if (!preview && std::none_of(c.passages.begin(),c.passages.end(),[&](const auto& p){
+            return economy.trackProgress(p.line)>=p.laid;
+        })) continue;
+        const float angle=std::atan2(c.direction.y,c.direction.x);
+        const int deck=(int(std::round(angle*12/std::numbers::pi_v<float>))+12)%12;
+        SDL_FPoint anchor=c.point, pivot{20,20};
+        int frame=deck;
+        if (signals) {
+            // The mast sits off both paths. Select the authored perspective
+            // closest to the track, keeping the hinge on the same pixel.
+            const int axis=((deck+1)/3)%4;
+            constexpr int row[]{1,3,4,2};
+            constexpr SDL_FPoint along[]{{1,0},{.707f,.707f},{0,1},{.707f,-.707f}};
+            const auto dir=along[axis];
+            anchor.x-=dir.x*10+dir.y*15;
+            anchor.y+=dir.x*15-dir.y*10;
+            pivot={12,31};
+            const auto& gate=c.barrier;
+            // Lowering ends with a small recoil. Skip those poses when lifting.
+            const int pose=!gate.warning() ? 0 : gate.opening ? 1+int(gate.position*11)
+                                                             : 1+int(gate.position*14);
+            const int lamp=int(gate.elapsed*5)%2;
+            frame=16*(row[axis]+4*lamp)+pose;
+        }
+        const float z=camera.zoom;
+        const SDL_FRect src{40.f*(frame%16),48.f*(frame/16),40,48};
+        const SDL_FRect dst{std::round((anchor.x-pivot.x)*z+camera.offsetX),
+                            std::round((anchor.y-pivot.y)*z+camera.offsetY),40*z,48*z};
+        SDL_RenderTexture(renderer,crossingArt.get(),&src,&dst);
+    }
+    if (preview) SDL_SetTextureAlphaMod(crossingArt.get(),255);
 }
 
 void TileScene::followTrader(int index) {
@@ -63,7 +111,7 @@ void TileScene::drawTrade(int index, bool stall,SpriteSequence::Cell* body) {
     const auto p=projectFoot(stall?road.stall:road.at(m.distance()));
     const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
     const float scale=camera.zoom*(stall?2.f:1.55f);
-    const bool walking=m.away() && !m.atMarket();
+    const bool walking=m.away() && !m.atMarket() && !supplies.economy().traderWaiting(index);
     // Mirroring already turns the merchant around. Advance the stride on both legs.
     const double walked=m.returning() ? m.length-m.distance() : m.distance();
     const int frame=walking ? static_cast<int>(walked/3.5)%8 :

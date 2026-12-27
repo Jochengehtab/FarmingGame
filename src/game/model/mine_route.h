@@ -36,7 +36,9 @@ struct MineRoute {
     // All building feet are snapped to tile centers. Search a finer grid so
     // tracks can curve around the foundations between two isometric tiles.
     static MineRoute plan(TileModel& terrain, const IsoBases& village, SDL_FPoint mine, SDL_FPoint station,
-                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true) {
+                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true,
+                          std::span<const SDL_FPoint> previousRoad = {},
+                          std::span<const MineRoute* const> tradeRoads = {}) {
         const float gap=std::hypot(station.x-mine.x,station.y-mine.y);
         if (!std::isfinite(gap) || gap<64 || gap>reach) return {};
         constexpr int step=8, margin=24;
@@ -68,10 +70,29 @@ struct MineRoute {
             float cost=std::numeric_limits<float>::infinity();
             int parent=-1;
             int open=-1;
-            bool shared=false, blocked=false;
+            bool shared=false, blocked=false, onRoad=false;
+            unsigned char roadAxes=0;
             int join=-1;
         };
         std::vector<Cell> cells(width*height);
+        // Prefer rejoining the old road near the works instead of moving a
+        // merchant who is already far beyond the new foundation.
+        for (auto p : previousRoad) {
+            const int x=sx+static_cast<int>(std::round((p.x-mine.x)/step));
+            const int y=sy+static_cast<int>(std::round((p.y-mine.y-16)/step));
+            if (x>=0 && x<width && y>=0 && y<height) cells[y*width+x].onRoad=true;
+        }
+        // Cross a road in a short span instead of laying rails along it.
+        // This is a soft cost: a narrow pass must not prevent construction.
+        const auto axis=[](float x,float y){return x==0 ? 1 : y==0 ? 2 : x*y>0 ? 4 : 8;};
+        for (const auto* road:tradeRoads) for (std::size_t n=1;n<road->points.size();++n) {
+            const auto a=road->points[n-1], b=road->points[n];
+            const int cx=sx+int(std::round((b.x-mine.x)/step));
+            const int cy=sy+int(std::round((b.y-mine.y-16)/step));
+            for (int y=std::max(0,cy-1);y<=std::min(cy+1,height-1);++y)
+                for (int x=std::max(0,cx-1);x<=std::min(cx+1,width-1);++x)
+                    cells[y*width+x].roadAxes|=axis(b.x-a.x,b.y-a.y);
+        }
         // A new mine joins the existing tree at one free three-way turnout.
         // Roads still use the original soft preference for clear ground.
         const auto sameStation=[&](const MineRoute* rail) {
@@ -185,7 +206,9 @@ struct MineRoute {
                 const float rise=std::abs(terrain.getElevationAtWorld(b.x,b.y)-altitude);
                 const bool turn=cell.parent>=0 && next-i!=i-cell.parent;
                 const float cost=cell.cost+step*(d.x && d.y ? 1.414214f : 1.f)+rise*1.5f+
-                                 (turn ? 3.f : 0.f)+(cells[next].shared ? 7.f : 0.f);
+                                 (turn ? 3.f : 0.f)+(cells[next].shared ? 7.f : 0.f)+
+                                 ((cells[next].roadAxes & axis(d.x,d.y)) ? 26.f : 0.f)+
+                                 (!previousRoad.empty() && !cells[next].onRoad ? 3.f : 0.f);
                 if (cost>=cells[next].cost) continue;
                 cells[next].cost=cost;
                 cells[next].parent=i;

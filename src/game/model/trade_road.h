@@ -19,6 +19,34 @@ struct TradeRoad {
         return {std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)};
     }
 
+    // A trader already on the road rejoins the closest segment, even when
+    // the detour changed the distance from the hall behind them.
+    double closestDistance(SDL_FPoint foot) const {
+        double best=std::numeric_limits<double>::infinity(), distance=0;
+        for (std::size_t j=1;j<path.points.size();++j) {
+            const auto a=path.points[j-1], b=path.points[j];
+            const double dx=b.x-a.x, dy=b.y-a.y;
+            if (!dx && !dy) continue;
+            const double t=std::clamp(((foot.x-a.x)*dx+(foot.y-a.y)*dy)/(dx*dx+dy*dy),0.0,1.0);
+            const double gap=std::hypot(foot.x-a.x-t*dx,foot.y-a.y-t*dy);
+            if (gap<best) {
+                best=gap;
+                distance=std::lerp(distances[j-1],distances[j],t);
+            }
+        }
+        return distance;
+    }
+
+    void measure() {
+        distances.clear();
+        if (path.points.empty()) return;
+        distances.push_back(0);
+        for (std::size_t j=1;j<path.points.size();++j) {
+            const auto a=path.points[j-1], b=path.points[j];
+            distances.push_back(distances.back()+std::hypot(b.x-a.x,b.y-a.y));
+        }
+    }
+
     std::optional<SDL_FPoint> obstruction(const IsoBases::Placement& building) const {
         if (path.points.empty()) return {};
         if (building.overlaps(StrategyCampaign::Mine,stall)) return stall;
@@ -29,6 +57,27 @@ struct TradeRoad {
 
     bool blocks(const IsoBases::Placement& building) const {
         return obstruction(building).has_value();
+    }
+
+    // Reuse the two established doors. Only the path between them may move.
+    TradeRoad detour(TileModel& terrain, IsoBases village, const IsoBases::Placement& site,
+                     std::span<const TradeRoad> roads, std::span<const MineRoute* const> rails,
+                     const MineRoute& newRail) const {
+        if (path.points.empty() || site.overlaps(StrategyCampaign::Mine,stall)) return {};
+        village.buildings.push_back(site);
+        std::vector<const MineRoute*> existing(rails.begin(),rails.end());
+        if (!newRail.points.empty()) existing.push_back(&newRail);
+        for (const auto& road:roads) {
+            if (road.path.points.empty()) continue;
+            village.buildings.push_back({StrategyCampaign::Mine,road.stall,false});
+            if (&road!=this) existing.push_back(&road.path);
+        }
+        const auto start=path.points.front();
+        TradeRoad replacement;
+        replacement.stall=stall;
+        replacement.path=MineRoute::plan(terrain,village,{start.x,start.y-16},stall,existing,false,path.points);
+        replacement.measure();
+        return replacement;
     }
 
     static std::array<TradeRoad,3> plan(TileModel& terrain, IsoBases village, SDL_FPoint hall,
@@ -71,9 +120,7 @@ struct TradeRoad {
             }
             if (road.path.points.empty()) continue;
             village.buildings.push_back({StrategyCampaign::Mine,road.stall,false});
-            road.distances.push_back(0);
-            for (std::size_t j=1;j<road.path.points.size();++j)
-                road.distances.push_back(road.distances.back()+gap(road.path.points[j-1],road.path.points[j]));
+            road.measure();
             existing.push_back(&road.path);
         }
         return roads;

@@ -128,6 +128,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/entities/village_defence.cpp
         src/game/model/village_upgrades.cpp
         src/game/model/rail_traffic.cpp
+        src/game/model/rail_crossing.cpp
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
         src/game/model/solo_world.cpp
@@ -147,6 +148,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/village_construction.cpp
         src/game/controller/village_repairs.cpp
         src/game/controller/village_trade.cpp
+        src/game/controller/village_airship.cpp
         src/game/controller/village_levels.cpp
         src/game/view/friendly_gestures.cpp
         src/game/view/upgrade_menu.cpp
@@ -236,6 +238,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_hits.png"
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
+        "${ASSETS_DIR}/mine_crossing.png"
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"
@@ -243,6 +246,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/map_light.png"
+        "${ASSETS_DIR}/map_reflection.png"
         "${ASSETS_DIR}/map_mountains.png"
         "${ASSETS_DIR}/map_springs.png"
         "${ASSETS_DIR}/journey.png"
@@ -259,6 +263,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_hut_smoke.png"
         "${ASSETS_DIR}/village_builders.png"
         "${ASSETS_DIR}/village_trees.png"
+        "${ASSETS_DIR}/village_plants.png"
         "${ASSETS_DIR}/village_light.png"
         "${ASSETS_DIR}/water_light.png"
         "${ASSETS_DIR}/water_reflection.png"
@@ -274,6 +279,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/terrain_ledge_side.png"
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"
+        "${ASSETS_DIR}/airship.png"
         "${ASSETS_DIR}/village_embers.png"
         "${ASSETS_DIR}/village_wake_1.png"
         "${ASSETS_DIR}/village_wake_2.png"
@@ -305,6 +311,12 @@ set(GAME_ASSETS
 
 foreach(level RANGE 1 20)
     list(APPEND GAME_ASSETS "${ASSETS_DIR}/mine_cart_${level}.png")
+endforeach()
+
+foreach(site hall barracks mine tower depot rival_hall rival_barracks rival_mine rival_tower rival_depot wall hut post1 post2 post3)
+    foreach(page RANGE 1 4)
+        list(APPEND GAME_ASSETS "${ASSETS_DIR}/collapse_${site}_${page}.png")
+    endforeach()
 endforeach()
 
 if(APPLE)

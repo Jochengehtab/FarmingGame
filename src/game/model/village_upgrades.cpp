@@ -207,7 +207,9 @@ void VillageUpgrades::write(std::ostream& out) const {
     out<<'\n';
 }
 
-bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra) {
+bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra,
+                           std::span<const float> tradeLengths) {
+    if (!tradeLengths.empty() && tradeLengths.size()!=VillageTrade::contracts.size()) return false;
     std::size_t rivals=0;
     std::vector<int> owners;
     for (const auto& site:extra) {
@@ -235,6 +237,7 @@ bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std
     // the whole ledger on a copy before touching the live battle or treasury.
     auto saved=stocks;
     for (int i=0;i<count(Trade)/2;++i) {
+        if (!tradeLengths.empty()) saved.connectTrader(i,tradeLengths[i]);
         saved.setPostLevel(i,ranks[Trade][i*2]);
         saved.setMerchantLevel(i,ranks[Trade][i*2+1]);
     }

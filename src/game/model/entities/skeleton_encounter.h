@@ -27,6 +27,10 @@ public:
     // The leading sole first touches the ground at frame 24 of the authored clip.
     static constexpr float stompContact = RosterSprites::brummfels.clips[5].ends[23]/(1000*stompDuration);
 
+    static constexpr int collapseFrames = 16;
+    static constexpr float collapseDuration = collapseFrames * .08f;
+    void advanceCollapses(float seconds);
+
     struct Fighter {
         SDL_FPoint home{}, position{};
         StrategyCampaign::Kind kind = StrategyCampaign::Guard;
@@ -46,7 +50,8 @@ public:
         double idleSeconds = -1;
         int level = 1;
 
-        bool raiding = false;
+        float collapseLeft = 0; // Transient, never persisted with the ruin.
+        bool raiding = false, airborne = false;
         int siegeTarget = -1; // -1 idle, 0 hall, 1+i wall, -2-i tower
         SDL_FPoint marchPoint{};
         float marchTime = 0;
@@ -143,7 +148,7 @@ public:
     }
     [[nodiscard]] bool threatened(SDL_FPoint foot) const {
         return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& enemy) {
-            if (allied(enemy.base) || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
+            if (allied(enemy.base) || enemy.airborne || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
             const float range=enemy.isBuilding() ? towerRange : detectionRange(enemy.kind);
             return distance(enemy.position,foot)<=range;
         });
@@ -198,6 +203,7 @@ private:
     float waveClock=90, knockedOut=0;
     int wave=0;
     Ending outcome=Ending::None;
+    void flyRaid(Fighter& f,TileModel& terrain,float elapsed);
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
     bool safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const;
     bool siege(Fighter& enemy,TileModel& terrain,float elapsed);
