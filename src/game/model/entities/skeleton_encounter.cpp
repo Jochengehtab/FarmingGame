@@ -111,7 +111,10 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     if (target == index) target.reset();
     for (auto& tower : friendlyTowers)
         if (tower.victim == index) tower.victim.reset();
-    if (enemy.isBuilding()) terrain.removeStructureFootprint(enemy.position);
+    if (enemy.isBuilding()) {
+        enemy.collapseLeft=collapseDuration;
+        terrain.removeStructureFootprint(enemy.position);
+    }
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.
@@ -245,6 +248,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
 void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, std::span<Defender> allies) {
     const float elapsed = static_cast<float>(std::clamp(dt, 0.0, 0.25));
     if (outcome!=Ending::None) return;
+    advanceCollapses(elapsed);
     updateDefence(elapsed,terrain,player,allies);
     const auto foot = player.getFootPosition();
     const bool grounded = playerHealth>0 && !player.isSwimming() && !player.isJumping() && dry(terrain, foot);

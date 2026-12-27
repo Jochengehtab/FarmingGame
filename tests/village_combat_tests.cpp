@@ -65,6 +65,7 @@ void checkRaids(SDL_Renderer* renderer) {
         check(raid.hall().health==10,"A blocking segment takes hits before the hall");
     }
     check(!raid.wall(0).health && land.canOccupy(wall),"Breaking a wall opens its collision footprint");
+    check(raid.wall(0).collapseLeft==Battle::collapseDuration,"A breach starts the wall collapse at impact");
     std::ostringstream state;
     raid.writeBattle(state,hero,{});
     auto restored=raid;
@@ -76,6 +77,8 @@ void checkRaids(SDL_Renderer* renderer) {
           "The attack and breach survive a round trip");
     for (int i=0;i<150 && raid.ending()==End::None;++i) raid.update(.25,hero,land);
     check(raid.ending()==End::Escape,"A standing hero escapes a fallen hall");
+    check(raid.hall().collapseLeft>0 && !restored.wall(0).collapseLeft,
+          "The last hit drops the hall, but loading an old breach never replays it");
     check(!raid.repair(C::Hall,0,land,hero.getFootPosition(),{}),"A lost village cannot be repaired");
     auto breach=restored;
     check(!breach.repair(C::Wall,0,land,hero.getFootPosition(),{}),"Do not entomb a raider in the breach");
@@ -228,6 +231,12 @@ void checkBuilders(SDL_Renderer* renderer) {
     for (int i=0;i<100 && raid.friendlyTower(0).health;++i) raid.update(.1,hero,land);
     check(raid.friendlyTower(0).health==0 && !raid.friendlyTower(0).shotTime && land.canOccupy(tower),
           "Raider attacks silence the tower, cancel projectiles and open the foundation");
+    check(raid.friendlyTower(0).collapseLeft>0,"A tower plays its collapse after its collision is gone");
+    auto immediate=raid;
+    for (int i=0;i<3;++i) immediate.strike(i,100,land);
+    check(immediate.repair(C::Tower,0,land,hero.getFootPosition(),{}) && !immediate.friendlyTower(0).collapseLeft,
+          "Repairing a fresh ruin interrupts the collapse");
+    land.removeStructureFootprint(tower);
     std::ostringstream save;
     raid.writeBattle(save,hero,{});
     land.addStructureFootprint(tower,25);
@@ -502,4 +511,23 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     const auto step=siege.approach(0,home,arena,true);
     check((step.x!=home.x || step.y!=home.y) && arena.canOccupy(step),
           "A blocked approach continues towards a hall beyond the local pathfinding window");
+
+    Battle falls;
+    for (auto kind : {C::Mine,C::Depot,C::Hall,C::Workshop,C::Tower,C::BuilderHut,C::Wall}) {
+        const auto i=falls.fighters().size();
+        falls.addBuilding(TileModel::tileToWorld(30+int(i),30),kind,18,i%2 ? 1 : 2);
+        falls.setFighterLevel(i,20);
+        falls.strike(i,1,arena);
+        check(!falls.fighters()[i].collapseLeft,"Damage alone does not collapse a building");
+        falls.strike(i,1000,arena);
+        check(falls.fighters()[i].collapseLeft==Battle::collapseDuration,"Every fatal hit starts a full clip");
+        falls.update(.1,hero,arena);
+    }
+    const auto first=falls.fighters().front().collapseLeft;
+    falls.strike(0,1000,arena);
+    check(first>0 && first<falls.fighters().back().collapseLeft && falls.fighters().front().collapseLeft==first,
+          "Overlapping collapses advance independently and cannot restart on another hit");
+    for (int i=0;i<6;++i) falls.update(.25,hero,arena);
+    for (const auto& building:falls.fighters())
+        check(!building.health && !building.collapseLeft,"A finished collapse leaves the building disabled");
 }

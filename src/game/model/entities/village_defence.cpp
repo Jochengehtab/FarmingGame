@@ -8,6 +8,16 @@
 
 using C=StrategyCampaign;
 
+void SkeletonEncounter::advanceCollapses(float seconds) {
+    const auto advance=[seconds](Fighter& f) {
+        if (f.collapseLeft>0) f.collapseLeft=std::max(0.f,f.collapseLeft-seconds);
+    };
+    advance(stronghold);
+    for (auto& site:walls) advance(site);
+    for (auto& site:friendlyTowers) advance(site);
+    for (auto& site:enemies) advance(site);
+}
+
 void SkeletonEncounter::defend(SDL_FPoint hall) {
     stronghold={hall,hall,C::Hall};
     stronghold.base=0;
@@ -117,6 +127,7 @@ bool SkeletonEncounter::repair(C::Kind kind, int index, TileModel& terrain, SDL_
     if (!site->health) {
         if (!safeToRebuild(*site,hero,allies)) return false;
         terrain.addStructureFootprint(site->position,site->buildingHalfWidth);
+        site->collapseLeft=0;
         site->cooldown=0;
     }
     ++site->health;
@@ -247,6 +258,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
     building.hitFlash=.22f;
     building.health=std::max(0,building.health-f.siegeDamage());
     if (building.health>0) return false;
+    building.collapseLeft=collapseDuration;
     if (&building!=&stronghold) {
         terrain.removeStructureFootprint(building.position);
         building.shotTime=0;
@@ -303,6 +315,7 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
             f.health>f.maxHealth() || !valid(f.position)) return false;
         if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
     }
+    saved.advanceCollapses(collapseDuration);
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());
     for (const auto& t:friendlyTowers) if (!t.health) terrain.removeStructureFootprint(t.position);

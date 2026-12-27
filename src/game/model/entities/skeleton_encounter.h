@@ -27,6 +27,10 @@ public:
     // The leading sole first touches the ground at frame 24 of the authored clip.
     static constexpr float stompContact = RosterSprites::brummfels.clips[5].ends[23]/(1000*stompDuration);
 
+    static constexpr int collapseFrames = 16;
+    static constexpr float collapseDuration = collapseFrames * .08f;
+    void advanceCollapses(float seconds);
+
     struct Fighter {
         SDL_FPoint home{}, position{};
         StrategyCampaign::Kind kind = StrategyCampaign::Guard;
@@ -46,6 +50,7 @@ public:
         double idleSeconds = -1;
         int level = 1;
 
+        float collapseLeft = 0; // Transient, never persisted with the ruin.
         bool raiding = false;
         int siegeTarget = -1; // -1 idle, 0 hall, 1+i wall, -2-i tower
         SDL_FPoint marchPoint{};
