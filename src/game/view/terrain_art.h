@@ -2,6 +2,7 @@
 
 #include <array>
 #include <string_view>
+#include "game/core/consts.h"
 #include "game/view/water_surface.h"
 
 class TileModel;
@@ -70,11 +71,30 @@ inline SDL_Texture* ground(SDL_Renderer* renderer) {
     return WaterSurface::makeTexture(renderer, pixels.data(), WaterSurface::size, SDL_BLENDMODE_NONE);
 }
 
-struct Prop {
-    SDL_Texture* texture = nullptr;
-    int width = 0;
-    int height = 0;
-};
+// Shared by the isometric ground, the title valley and village cinematics.
+namespace GroundCover {
+inline constexpr char path[]="assets/village_plants.png";
+inline constexpr int columns=6, count=24;
+inline constexpr SDL_Rect source(int i) {
+    return {i%columns*18,i/columns*16,18,16};
+}
+
+inline int variant(Biome biome, std::uint32_t hash) {
+    // The four rows are meadow flowers, shrubs, winter plants and ground details.
+    // Use different bits from the placement roll to vary neighbouring plants.
+    const auto pick=hash>>20;
+    constexpr std::array meadow{0,1,2,3,4,5,6,7,8,9,10,11,18,20,3,5};
+    constexpr std::array woodland{5,6,7,8,9,10,11,18,19,20,8,11};
+    switch (biome) {
+        case Biome::GRASS: return meadow[pick%meadow.size()];
+        case Biome::FOREST: return woodland[pick%woodland.size()];
+        case Biome::SNOW: return 12+pick%columns;
+        case Biome::SAND:
+        case Biome::DIRT: return 21+pick%3;
+        default: return pick%2 ? 21 : 23;
+    }
+}
+} // namespace GroundCover
 
 inline SDL_Color paint(char texel, bool snow) {
     switch (texel) {
@@ -82,30 +102,8 @@ inline SDL_Color paint(char texel, bool snow) {
         case 'g': return snow ? SDL_Color{155,203,209,255} : SDL_Color{32,131,95,255};
         case 'd': return {21,88,65,255};
         case 't': return {168,81,53,255};
-        case 'p': return {255,173,54,255};
-        case 'w': return {255,243,213,255};
         default: return {16,46,58,255};
     }
-}
-
-template <std::size_t Height>
-Prop makeProp(SDL_Renderer* renderer, const std::array<std::string_view, Height>& shape, bool snow = false) {
-    const int width = static_cast<int>(shape.front().size());
-    auto* surface = SDL_CreateSurface(width, Height, SDL_PIXELFORMAT_RGBA32);
-    if (!surface) return {};
-    SDL_ClearSurface(surface,0,0,0,0);
-    for (std::size_t y = 0; y < Height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            if (shape[y][x] == '.') continue;
-            const auto color = paint(shape[y][x],snow);
-            const SDL_Rect pixel{x,static_cast<int>(y),1,1};
-            SDL_FillSurfaceRect(surface,&pixel,SDL_MapSurfaceRGBA(surface,color.r,color.g,color.b,255));
-        }
-    }
-    auto* texture = SDL_CreateTextureFromSurface(renderer,surface);
-    SDL_DestroySurface(surface);
-    if (texture) SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
-    return {texture,width,Height};
 }
 
 inline constexpr std::array<std::string_view,17> pine{{
@@ -114,13 +112,6 @@ inline constexpr std::array<std::string_view,17> pine{{
     "...olglggddo...","..olggddgdodo..",".ooggolgdoodo..","...ollgggdo....",
     "..ollglggddo...",".olgggdggdddo..","oogdoogddoddoo.","...oootttoo....",
     "......ttt......"
-}};
-inline constexpr std::array<std::string_view,7> flowers{{
-    "...w......","..wpw..ww.","...w..wpw.","l..g...wg.",
-    ".lgd.l.gl.","..dgdlggd.","..odgddo.."
-}};
-inline constexpr std::array<std::string_view,5> stone{{
-    "...wwwo...","..wllgwwo.",".wlggggdo.","owgdddoddo",".oooodooo."
 }};
 
 } // namespace TerrainArt

@@ -252,6 +252,8 @@ def check_upgrade_steps(label, levels):
 
 
 def village():
+    plants = atlas("village_plants", (108, 64))
+    check_distinct("ground cover", [extract(plants, i % 6 * 18, i // 6 * 16, 18, 16) for i in range(24)])
     builders = atlas("village_builders", (384, 288))
     for row in (1, 4):
         check_walk(f"builder row {row}", [extract(builders, i*48, row*48, 48, 48) for i in range(8)], 42)

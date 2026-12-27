@@ -43,8 +43,8 @@ public:
             trees=SDL_CreateTextureFromSurface(renderer,treePixels.get());
             if (trees) SDL_SetTextureScaleMode(trees,SDL_SCALEMODE_NEAREST);
         }
-        props = {TerrainArt::makeProp(renderer, TerrainArt::flowers),
-                 TerrainArt::makeProp(renderer, TerrainArt::stone)};
+        groundCover=IMG_LoadTexture(renderer,getAssetPath(TerrainArt::GroundCover::path).c_str());
+        if (groundCover) SDL_SetTextureScaleMode(groundCover,SDL_SCALEMODE_NEAREST);
     }
 
     TileRenderer(const TileRenderer&) = delete;
@@ -57,7 +57,7 @@ public:
         if (stairArt) SDL_DestroyTexture(stairArt);
         if (trees) SDL_DestroyTexture(trees);
         for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
-        for (const auto& prop : props) if (prop.texture) SDL_DestroyTexture(prop.texture);
+        if (groundCover) SDL_DestroyTexture(groundCover);
     }
 
     void setQuality(GameSettings::Quality value) { quality=value; }
@@ -107,7 +107,7 @@ private:
     std::array<SDL_Texture*,CliffCount> cliffsArt{};
     SDL_Texture* trees=nullptr;
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> treePixels{nullptr,SDL_DestroySurface};
-    std::array<TerrainArt::Prop,2> props{};
+    SDL_Texture* groundCover=nullptr;
     std::vector<SDL_FRect> clearings;
     // Adjacent water tiles share both their projected corners and currents.
     // Only UVs and layer opacity change between animation ticks.
@@ -198,27 +198,26 @@ private:
 
     void placeDecoration(GroundPatch& patch, int tx, int ty, Biome biome, float zoom, float ox, float oy) {
         const auto hash = WaterSprites::hashCell(tx, ty);
-        const bool forest = biome == Biome::FOREST || biome == Biome::SNOW;
-        const bool grass = biome == Biome::GRASS || forest;
-        const TerrainArt::Prop* prop = nullptr;
-        if (grass && hash % 11 == 0) prop = &props[0];
-        else if (hash % 29 == 0) prop = &props[1];
-        if (!prop || !prop->texture) return;
+        const bool grass = biome == Biome::GRASS || biome == Biome::FOREST || biome == Biome::SNOW;
+        const bool decorated = (grass && hash%11==0) || hash%29==0;
+        if (!groundCover || !decorated || TileModel::isWaterBiome(biome)) return;
+        const auto cell=TerrainArt::GroundCover::source(TerrainArt::GroundCover::variant(biome,hash));
+        const SDL_FRect src{float(cell.x),float(cell.y),float(cell.w),float(cell.h)};
         const float dx = ((hash >> 8) % 5) * 0.09f - 0.18f;
         const float dy = ((hash >> 16) % 5) * 0.09f - 0.18f;
         const auto foot = TileModel::tileToWorld(tx + dx, ty + dy);
         const float height = model.getElevationAtWorld(foot.x, foot.y);
-        const float scale = 1.7f + ((hash >> 22) % 4) * 0.17f;
-        const SDL_FRect bounds{foot.x-prop->width*scale/2,foot.y-height-prop->height*scale,
-                               prop->width*scale,prop->height*scale};
+        // Each drawn pixel uses the same world grid as the forest canopy.
+        const float scale = WaterSurface::worldPixelSize;
+        const SDL_FRect bounds{foot.x-src.w*scale/2,foot.y-height-src.h*scale,src.w*scale,src.h*scale};
         for (const auto& area : clearings)
             if (SDL_HasRectIntersectionFloat(&area,&bounds)) return;
         const float size = scale * zoom;
-        const float w = std::round(prop->width * size), h = std::round(prop->height * size);
+        const float w = std::round(src.w * size), h = std::round(src.h * size);
         // Use the same tie break on either side of a patch boundary.
         const SDL_FRect dst{std::floor(foot.x * zoom + ox - w * 0.5f + 0.5f),
                             std::floor((foot.y - height) * zoom + oy - h + 0.5f),w,h};
-        patch.decorations.push_back({prop->texture, dst});
+        patch.decorations.push_back({groundCover, dst, src});
     }
 
     void placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy);

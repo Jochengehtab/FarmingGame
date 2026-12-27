@@ -259,6 +259,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_hut_smoke.png"
         "${ASSETS_DIR}/village_builders.png"
         "${ASSETS_DIR}/village_trees.png"
+        "${ASSETS_DIR}/village_plants.png"
         "${ASSETS_DIR}/village_light.png"
         "${ASSETS_DIR}/water_light.png"
         "${ASSETS_DIR}/water_reflection.png"

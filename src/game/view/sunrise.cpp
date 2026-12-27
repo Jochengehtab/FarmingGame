@@ -88,13 +88,6 @@ struct Sprite {
             SDL_ReadSurfacePixel(sheet,src.x+x,src.y+y,&c.r,&c.g,&c.b,&c.a);
         }
     }
-    template<std::size_t N>
-    void read(const std::array<std::string_view,N>& shape) {
-        w=int(shape.front().size());
-        h=int(N);
-        for (const auto& row:shape) for (char p:row)
-            pixels.push_back(p=='.' ? SDL_Color{} : TerrainArt::paint(p,false));
-    }
 };
 
 auto load(const char* path) {
@@ -108,7 +101,8 @@ constexpr int hallHeight=int(VillageLevelsArt::cells[StrategyCampaign::Hall].h);
 constexpr float hallZ=20.25f, towerZ=22.f, pathZ=13.5f;
 
 struct Scenery {
-    Sprite peaks,hall,tower,barracks,flowers,stone;
+    Sprite peaks,hall,tower,barracks;
+    std::array<Sprite,TerrainArt::GroundCover::count> plants;
     std::array<Sprite,12> trees;
 
     Scenery() {
@@ -126,8 +120,9 @@ struct Scenery {
         }
         auto forest=load("assets/village_trees.png");
         for (int i=0;i<12;++i) trees[i].read(forest.get(),{i%6*24,i/6*24,24,24});
-        flowers.read(TerrainArt::flowers);
-        stone.read(TerrainArt::stone);
+        auto cover=load(TerrainArt::GroundCover::path);
+        for (int i=0;i<TerrainArt::GroundCover::count;++i)
+            plants[i].read(cover.get(),TerrainArt::GroundCover::source(i));
     }
 };
 
@@ -197,8 +192,10 @@ struct Valley {
                     if (p.y>pathZ+.4f)
                         objects.push_back({p.x,p.y,2.1f+noise(x,y)*1.6f,&art.trees[tree->art]});
                 } else if (p.y<38 && noise(x,y)<.22f && at(p.x,p.y).altitude>0) {
-                    const bool rock=region.terrain.getBiome(x,y)==Biome::ROCK;
-                    objects.push_back({p.x,p.y,.22f,rock ? &art.stone : &art.flowers});
+                    const auto biome=region.terrain.getBiome(x,y);
+                    if (TileModel::isWaterBiome(biome)) continue;
+                    const auto plant=TerrainArt::GroundCover::variant(biome,WaterSprites::hashCell(x,y));
+                    objects.push_back({p.x,p.y,.32f,&art.plants[plant]});
                 }
             }
 
@@ -278,7 +275,7 @@ struct Valley {
                  {-9.55f,15.7f,3.45f,&tree[0]},{-9.15f,17.75f,2.7f,&tree[3]},
                  {6.6f,10.f,3.7f,&tree[0]},{6.7f,12.3f,2.4f,&tree[5]},{4.2f,20.2f,2.4f,&tree[0]},
                  {11.f,19.5f,2.7f,&tree[3]},{11.7f,20.5f,2.f,&tree[0]},{2.5f,25.f,3.2f,&tree[1]},
-                 {lane(12)+1.f,12,.44f,&art.flowers},{lane(13)-1.12f,13,.29f,&art.flowers}};
+                 {lane(12)+1.f,12,.54f,&art.plants[10]},{lane(13)-1.12f,13,.44f,&art.plants[0]}};
         for (int z=9;z<farZ;++z) for (int x=-64;x<=64;++x) {
             const float u=x+noise(x,z),v=z+noise(z,x);
             if (std::abs(u)>.66f*v || !at(u,v).altitude) continue;
@@ -289,8 +286,9 @@ struct Valley {
             if (grove && v>13 && a<(biome==Biome::FOREST?.38f:.17f) && at(u,v).altitude>.18f) {
                 const int species=a<.06f ? 5 : b<.18f ? 2 : b<.4f ? 4 : b<.55f ? 3 : 0;
                 objects.push_back({u,v,1.3f+b*2.7f,&tree[species]});
-            } else if (z<32 && a<.35f && at(u,v).altitude>.1f) {
-                objects.push_back({u,v,.13f+.21f*b,a<.14f ? &art.stone : &art.flowers});
+            } else if (z<32 && a<.35f && at(u,v).altitude>.1f && !TileModel::isWaterBiome(biome)) {
+                const auto plant=TerrainArt::GroundCover::variant(biome,WaterSprites::hashCell(x,z));
+                objects.push_back({u,v,.22f+.25f*b,&art.plants[plant]});
             }
         }
         std::erase_if(objects,[&](const Object& obj) { return !at(obj.x,obj.z).altitude; });
