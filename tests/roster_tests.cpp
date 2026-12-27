@@ -1303,6 +1303,26 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
         int seed,count;
         require(saved>>version>>seed>>count && count==3,"The new tower and both mines survive a reload");
     }
+    // These three plots intersect the original mill, sawmill and forge roads.
+    // Two of the posts are still locked when the village starts.
+    fundVillage(renderer,scenes);
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    for (int i=0;i<20;++i) scene->update(.05);
+    const auto tower=[&](SDL_FRect site) {
+        click(hud.menu());
+        click(hud.build());
+        click(hud.option(1));
+        click(site);
+    };
+    for (auto site : {SDL_FRect{392,400,0,0},SDL_FRect{776,304,0,0},SDL_FRect{584,210,0,0}}) {
+        tower(site);
+        require(!scene->handlesEscape(),"A merchant road yields to a tower on its path");
+    }
+    scene.reset();
+    scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
+    tower({392,400,0,0});
+    require(view(0).blocked>60,"A restored tower still occupies the original trade corridor");
+    scene.reset();
     require(std::filesystem::remove(folder/"village-0.sav") && std::filesystem::remove(folder),
             "Revisiting the village leaves a single economic save");
 }
