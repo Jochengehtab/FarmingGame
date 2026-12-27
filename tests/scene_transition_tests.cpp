@@ -1358,14 +1358,14 @@ int main() {
                 for (int x = 0; x < frame->w && !marshalRendered; ++x) {
                     Uint8 r, g, b, a;
                     if (!SDL_ReadSurfacePixel(frame, x, y, &r, &g, &b, &a)
-                            || r != 196 || g != 32 || b != 72) continue;
-                    // The new dark marshal combines his red blossom with a violet hood.
+                            || r != 199 || g != 30 || b != 70) continue;
+                    // Identify the marshal by the crimson rose and its teal thorn crown.
                     for (int dy = -24; dy <= 24 && !marshalRendered; ++dy) {
                         if (y+dy < 0 || y+dy >= frame->h) continue;
                         for (int dx = -16; dx <= 16 && !marshalRendered; ++dx) {
                             if (x+dx < 0 || x+dx >= frame->w) continue;
                             if (SDL_ReadSurfacePixel(frame, x+dx, y+dy, &r, &g, &b, &a))
-                                marshalRendered = r == 90 && g == 44 && b == 131;
+                                marshalRendered = r == 32 && g == 98 && b == 106;
                         }
                     }
                 }

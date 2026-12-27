@@ -26,6 +26,7 @@ class Cell:
     h: int
     px: int
     py: int
+    head: tuple[int, int] = (0, 0)
 
 
 def cells(sheet):
@@ -47,6 +48,8 @@ def cells(sheet):
         return
     header = (ROOT / 'src/engine/view/roster_timing.h').read_text(encoding='utf-8')
     counts = {name: 1 + ends.count(',') for name, ends in re.findall(r'int (timing\d+)\[\]\{([^}]+)', header)}
+    offsets = {name: re.findall(r"{(-?\d+), (-?\d+)}", pairs)
+               for name, pairs in re.findall(r" (offsets\d+)\[\]\{(.*)\};", header)}
     section = header.split(' '+sheet+'{"assets/roster_', 1)[1].split('}}};', 1)[0]
     role = {'rose': 'hero', 'eclipse': 'marshal'}.get(sheet, sheet)
     for i, line in enumerate(section.splitlines()[1:]):
@@ -54,7 +57,8 @@ def cells(sheet):
         top, cols, w, h, px, py = map(int, fields[:6])
         d = 0 if role in MACHINES else i//(2 if sheet in ('rose', 'eclipse') else 8)
         for f in range(counts[fields[6]]):
-            yield Cell(role, d, i, f, (f%cols)*w, top+(f//cols)*h, w, h, px, py)
+            head = tuple(map(int, offsets[fields[7]][f])) if role == 'marshal' else (0, 0)
+            yield Cell(role, d, i, f, (f%cols)*w, top+(f//cols)*h, w, h, px, py, head)
 
 
 def atlas(name, size=None):
@@ -70,6 +74,20 @@ def check_distinct(label, views):
         raise ValueError(f"Missing art for {label}")
     if len(set(sprites)) != len(sprites):
         raise ValueError(f"Repeated level for {label}")
+
+
+def check_cracks(cell, poses, mask, px, py):
+    # The pulse must stay on the sprite at every level, including the swimming poses.
+    dx, dy = cell.head
+    size = len(mask)
+    for y, row in enumerate(mask):
+        for x, alpha in enumerate(row[3::4]):
+            if not alpha:
+                continue
+            u, v = px + dx + x - size//2, py + dy + y - round(size*7/8)
+            for level, pose in enumerate(poses, 1):
+                if not (0 <= v < len(pose) and 0 <= u < len(pose[v])//4 and pose[v][4*u+3]):
+                    raise ValueError(f"Floating rose crack in {cell} level {level} at {u},{v}")
 
 
 def fixed_region(sheet, cell):
@@ -148,6 +166,7 @@ def fixed_roster(sheet):
             mask = extract(cracks, cell.frame*stride, cell.direction*stride, stride, stride)
             if any(b"".join(mask)[3::4]) != occupied:
                 raise ValueError(f"Missing or stray crack art for {sheet} {cell}")
+            check_cracks(cell, variants, mask, stride//2, round(stride*7/8))
     for (role, direction, rank), poses in walks.items():
         ground = {'hero': 79, 'marshal': 93}.get(role, 64)
         check_walk(f"{role} direction {direction} level {rank}", poses, ground)
@@ -174,6 +193,7 @@ def roster(sheet):
             height += h
         width = max(width, (c.x//c.w+1)*w)
     levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in (1, 2, 3)]
+    cracks = atlas("marshal_cracks_native") if sheet in ('marshal', 'eclipse') else None
     for c in layout:
         original = extract(base, c.x, c.y, c.w, c.h)
         w, h = pixels(c.w+2*side), pixels(c.h+above)
@@ -182,6 +202,9 @@ def roster(sheet):
             if any(any(b"".join(rows)[3::4]) for rows in variants):
                 raise ValueError(f"Unexpected art in unused slot {sheet} {c}")
             continue
+        if cracks:
+            mask = extract(cracks, 0, c.direction*106, 106, 106)
+            check_cracks(c, variants, mask, pixels(c.px+side), pixels(c.py+above))
         # Smoke rises above the golem, so only check contact on its walk.
         if sheet == 'brummfels' and c.clip == 6:
             for rank, pose in enumerate(variants, 1):
