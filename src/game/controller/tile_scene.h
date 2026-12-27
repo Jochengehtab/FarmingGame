@@ -75,6 +75,7 @@ private:
     VillagePanel panel;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
+    decltype(actionIcons) raidAlertArt{FigureAnimations::load(renderer,"assets/village_raid_alert.png"),SDL_DestroyTexture};
     struct Flight {
         SDL_FPoint from{},to{},ground{},anchor{};
         float duration=0,elapsed=0,zoom=1,lift=0;
