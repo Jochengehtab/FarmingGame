@@ -1055,6 +1055,13 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
         campArt.deferHealth();
     }
+    // Even at sunset a tall roof, its projected shadow and its reflection
+    // fit inside this margin. Keep the loading pass and live attacks intact.
+    const auto visible=[&](SDL_FPoint p) {
+        const float pad=384*camera.zoom+16;
+        const float x=p.x*camera.zoom+camera.offsetX,y=p.y*camera.zoom+camera.offsetY;
+        return warmIndex || (x>=-pad && x<=winW+pad && y>=-pad && y<=winH+pad);
+    };
     struct Drawable {
         float depth;
         const IsoBases::Placement* placement;
@@ -1103,7 +1110,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             campArt.drawBuildingShadow(renderer,tileModel,camera,site.kind,enemy,site.position,site.level,light.sky,&cell);
     };
     for (const auto& building : bases.buildings) {
-        if (building.enemy) continue;
+        if (building.enemy || !visible(building.foot)) continue;
         drawables.push_back({building.foot.y,&building,nullptr});
         const auto slot=buildingSlot(building);
         const auto* defence=upgrades.defence(slot);
@@ -1121,6 +1128,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     }
     for (const auto& fighter : skeleton.fighters()) {
         if (fighter.airborne || (fighter.health<=0 && !fighter.collapseLeft)) continue;
+        if (!visible(fighter.position) && !fighter.windup && !fighter.strikeAnimation) continue;
         drawables.push_back({fighter.position.y,nullptr,&fighter});
         if (!fighter.health) falling(fighter,true);
         else if (!warmIndex && fighter.isBuilding()) {
@@ -1192,7 +1200,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             }
         }
         for (const auto& f:skeleton.fighters()) {
-            if (f.health<=0 || f.isBuilding() || (!StrategyCampaign::flying(f.kind) && tileModel.isWaterAt(f.position))) continue;
+            if (f.health<=0 || f.isBuilding() || !visible(f.position) ||
+                (!StrategyCampaign::flying(f.kind) && tileModel.isWaterAt(f.position))) continue;
             skeleton.renderEnemy(f,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,false,&light);
         }
         for (int i=0;i<3;++i) {

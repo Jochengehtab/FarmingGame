@@ -1,5 +1,6 @@
 #include "sunrise.h"
 #include "sunrise_water.h"
+#include "render_bands.h"
 #include "village_shots.h"
 #include "defeat_shot.h"
 #include <deque>
@@ -511,16 +512,28 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
 // Separable running box kernel. A short diffusion pass on highlights adds
 // bloom to sunlit ridges and windows while leaving the menu itself crisp.
 void soften(std::vector<Light>& input,int radius,std::vector<Light>& tmp,int w=width,int h=height) {
+    // Keep both passes of the live three-tap filter contiguous in memory.
+    // The local sum and repeated edge samples match the full panorama.
+    if (radius==1) {
+        for (int y=0;y<h;++y) {
+            const auto* row=input.data()+y*w;
+            auto* out=tmp.data()+y*w;
+            out[0]=(row[0]+row[0]+row[std::min(1,w-1)])*(1.f/3);
+            for (int x=1;x<w-1;++x) out[x]=(row[x-1]+row[x]+row[x+1])*(1.f/3);
+            if (w>1) out[w-1]=(row[w-2]+row[w-1]+row[w-1])*(1.f/3);
+        }
+        for (int y=0;y<h;++y) {
+            const auto* above=tmp.data()+std::max(0,y-1)*w;
+            const auto* row=tmp.data()+y*w;
+            const auto* below=tmp.data()+std::min(h-1,y+1)*w;
+            auto* out=input.data()+y*w;
+            for (int x=0;x<w;++x) out[x]=(above[x]+row[x]+below[x])*(1.f/3);
+        }
+        return;
+    }
     const auto pass=[&](int count,int lines,int stride,int step) {
         for (int line=0;line<lines;++line) {
             const auto sample=[&](int i){return input[line*step+std::clamp(i,0,count-1)*stride];};
-            // Animated patches use three taps. Sum them locally so a moving sprite
-            // cannot change a distant background pixel through accumulated roundoff.
-            if (radius==1) {
-                for (int i=0;i<count;++i)
-                    tmp[line*step+i*stride]=(sample(i-1)+sample(i)+sample(i+1))*(1.f/3);
-                continue;
-            }
             Light sum{};
             for (int i=-radius;i<=radius;++i) sum=sum+sample(i);
             for (int i=0;i<count;++i) {
@@ -1167,7 +1180,8 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
         using SunriseWater::shine;
         const int a=film ? frame*1024/96 : -int(std::round(VillageWind::travel(frame/24.)*256));
         const int b=frame*1024/72;
-        for (const auto& p:river) {
+        renderBands(int(river.size()),[&](int index) {
+            const auto& p=river[index];
             const int i=p.y*width+p.x;
             const auto ripple=[&](int y) { return SunriseWater::ripple(p.x,y,a,b); };
             const float wave=ripple(p.y);
@@ -1181,7 +1195,7 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
             // Put live water behind the cast, even when the path skirts a lake.
             if (film) film->stage.base[i-film->stage.box.y*width]=reflected;
             else pixels[i]=reflected.rgba();
-        }
+        });
     }
     if (film) animated=film->draw(pixels,time,quality);
     if ((animated || frame!=lastFrame) && SDL_UpdateTexture(texture.get(),nullptr,pixels.data(),width*sizeof(Uint32)))

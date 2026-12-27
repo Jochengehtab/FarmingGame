@@ -123,6 +123,8 @@ bool TileModel::crossesStructure(SDL_FPoint from, SDL_FPoint to) const {
     // blocks the very next movement step. Test the entire open footprint.
     for (const auto& base : structures) {
         const float dx=base.halfWidth-.01f, dy=structureHalfHeight-.01f;
+        if (std::max(from.x,to.x)<base.foot.x-dx || std::min(from.x,to.x)>base.foot.x+dx ||
+            std::max(from.y,to.y)<base.foot.y-dy || std::min(from.y,to.y)>base.foot.y+dy) continue;
         const SDL_FRect bounds{base.foot.x-dx,base.foot.y-dy,2*dx,2*dy};
         auto a=from,b=to;
         if (SDL_GetRectAndLineIntersectionFloat(&bounds,&a.x,&a.y,&b.x,&b.y)) return true;
@@ -166,6 +168,7 @@ void TileModel::levelVillages(std::span<const SDL_FPoint> halls) {
         sites.push_back({x,y,terrace(x,y),sites.empty()});
     }
     villages=std::move(sites);
+    ++routeRevision;
     elevationSlots.fill(0);
     elevationCache.clear();
     for (auto& chunk:chunkCache) {
@@ -343,6 +346,28 @@ bool TileModel::crossesLedge(SDL_FPoint from,SDL_FPoint to) {
         // Only the middle of the edge is inside the two stone cheeks.
         return std::abs(offset)<=.4f && (stairsAt(std::min(x,u),std::min(y,v)) & (x==u ? 2 : 1));
     });
+}
+
+// A* revisits the same directed edges for each member of a marching squad.
+// Keep the full collision test for arbitrary endpoints and route smoothing.
+bool TileModel::openStep(int x,int y,int u,int v,bool allowWater) {
+    if (x<0 || y<0 || u<0 || v<0 || x>=TILE_SIZE || y>=TILE_SIZE || u>=TILE_SIZE || v>=TILE_SIZE ||
+        std::abs(u-x)+std::abs(v-y)!=1) return false;
+    auto& chunk=getChunk(x/TILE_CHUNK_SIZE,y/TILE_CHUNK_SIZE);
+    if (chunk.routeRevision!=routeRevision) {
+        chunk.steps.fill(0);
+        chunk.routeRevision=routeRevision;
+    }
+    // One known bit and one passable bit per direction and travel mode.
+    auto& bits=chunk.steps[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
+    const int direction=u>x ? 0 : u<x ? 1 : v>y ? 2 : 3;
+    const int mask=1<<(direction+(allowWater ? 4 : 0));
+    if (!(bits&mask)) {
+        const auto a=tileToWorld(x,y),b=tileToWorld(u,v);
+        bits|=mask;
+        if (!crossesLedge(a,b) && clearRay(a,b,allowWater)) bits|=mask<<8;
+    }
+    return bits&(mask<<8);
 }
 
 bool TileModel::clearRay(SDL_FPoint from,SDL_FPoint to,bool allowWater) {

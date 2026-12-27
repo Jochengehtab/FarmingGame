@@ -60,7 +60,10 @@ public:
         if (groundCover) SDL_DestroyTexture(groundCover);
     }
 
-    void setQuality(GameSettings::Quality value) { quality=value; }
+    void setQuality(GameSettings::Quality value) {
+        if (value!=quality) cachedView={};
+        quality=value;
+    }
     void update(double dt) { if (quality!=GameSettings::Economy) waterTime += std::max(0.0, dt); }
 
     void reserveGround(SDL_FRect area) {
@@ -75,6 +78,7 @@ public:
         invalidateFoliage({root.x-span/2-6,root.y-span-6,span+12,span+14});
     }
     void invalidateFoliage(SDL_FRect area) {
+        cachedView={};
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
             if (entry.second.decorations.empty() && entry.second.canopy.empty()) return false;
@@ -85,7 +89,7 @@ public:
 
     void render(float zoom, float ox, float oy, int width, int height);
     float prepareGround(float zoom,float ox,float oy,int width,int height);
-    void reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip);
+    bool reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip);
 
 private:
     GameSettings::Quality quality=GameSettings::High;
@@ -95,7 +99,12 @@ private:
         return quality==GameSettings::Economy || light.sky.windSeconds<0 ? waterTime : light.sky.windSeconds;
     }
     WaterSurface::Lighting waterLight;
-    struct MirrorView { float zoom=0,ox=0,oy=0; int width=0,height=0; } mirror;
+    SDL_FPoint waveOffset{};
+    struct MirrorView {
+        float zoom=0,ox=0,oy=0;
+        int width=0,height=0;
+        bool operator==(const MirrorView&) const = default;
+    } mirror,cachedView;
     struct Span { int row; float left,right; };
     std::vector<Span> wetSpans;
     std::array<SDL_Texture*, 3> waterTextures{};
@@ -127,19 +136,35 @@ private:
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
-    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; };
-    std::vector<TreeStamp> visibleTrees;
-    std::vector<Point> visibleSlopes;
-    void drawRelief(float zoom,float ox,float oy);
-    void drawTrees(float zoom,float ox,float oy);
-    struct GroundPatch {
+    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; bool reflective=true; };
+    std::vector<TreeStamp> nearbyTrees, visibleTrees;
+    std::array<int,4> treeWindow{};
+    struct Slope { SDL_FPoint position[4]; float east[4]; };
+    std::vector<Slope> visibleSlopes;
+    void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
+    void drawRelief();
+    void drawTrees(float zoom,float ox,float oy,bool sort,int margin);
+    // A hardware page packs 4 x 4 independent patches. Occupancy is tied
+    // to the cache entries so invalidation and eviction free their slots.
+    struct GroundPage {
         std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+        unsigned occupied=0;
+    };
+    struct GroundPatch {
+        std::shared_ptr<GroundPage> page;
+        unsigned slot=0;
+        SDL_Rect area{};
+        bool edge=false;
+        GroundPatch()=default;
+        GroundPatch(const GroundPatch&)=delete;
+        ~GroundPatch() { if (page) page->occupied&=~slot; }
         WaterMesh water;
         struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; };
         std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
         std::vector<TreeStamp> canopy;
-        std::vector<Point> slopes;
+        std::vector<Slope> slopes;
+        SDL_FPoint waveOffset{};
         double tick = -1;
         unsigned lightRevision=0;
         Uint64 used = 0;

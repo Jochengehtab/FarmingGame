@@ -89,6 +89,19 @@ int main() {
         check(snapshot(fresh, ridge, 0.1f, 19) == moved, "Reusing the wind texture keeps it aligned with distant ridges");
         view.update(0.1);
         check(snapshot(view, ridge, 0.1f, 19) != moved, "Distant clouds continue moving on the next tick");
+
+        // Reversing, leaving the overscan and skipping a weather tick must
+        // all select the same world samples as a first visit.
+        double elapsed=1.355;
+        for (const int pan : {48,-16,180,-72}) {
+            const double step=pan==180 ? .27 : 1./15;
+            elapsed+=step;
+            view.update(step);
+            TileRenderer reset(renderer,world);
+            reset.update(elapsed);
+            check(snapshot(view,corner,.5625f,pan)==snapshot(reset,corner,.5625f,pan),
+                  "A moving cloud layer matches a fresh projection after a pan or time jump");
+        }
     }
     {
         // A wide river leaves the snowy valley between two distant banks.

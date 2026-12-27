@@ -2,7 +2,9 @@
 
 #include <SDL3/SDL.h>
 #include <array>
+#include <future>
 #include <map>
+#include <vector>
 #include <memory>
 
 class TileModel;
@@ -23,6 +25,16 @@ private:
     };
     std::map<std::array<int,3>,Patch> patches;
     Texture clouds{nullptr,SDL_DestroyTexture};
+    std::vector<SDL_Rect> cloudStrips;
+    struct Forecast {
+        float zoom,x,y;
+        double tick;
+        int w,h;
+        std::vector<Uint32> pixels;
+        std::vector<SDL_Rect> strips;
+    };
+    std::future<Forecast> forecast;
+    float lastZoom=0,lastX=0,lastY=0;
     float cloudZoom = 0, cloudX = 0, cloudY = 0;
     double cloudTick = -1;
     Uint64 frame = 0;

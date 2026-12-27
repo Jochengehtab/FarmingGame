@@ -1,4 +1,5 @@
 #include "world_light.h"
+#include "game/view/render_bands.h"
 #include "game/model/world_model.h"
 #include "game/view/village_light.h"
 #include "game/view/visible_texture.h"
@@ -78,22 +79,28 @@ void WorldLight::refresh() {
         const float a=std::max(0.f,1-26*d*d);
         return a*a;
     };
+    // Only the horizon depends on the preceding scanline.
     for (int y=0;y<height;++y) {
-        auto* row=reinterpret_cast<SDL_Color*>(static_cast<Uint8*>(buffer)+y*pitch);
-        const float v=(y+.5f)/height;
-        const float band=std::max(0.f,1-std::abs(v-.43f)*2.3f);
-        const float haze=sky.warmth*day*(1-v);
         for (int n=0;n<width;++n) {
             const int x=sx>0?n:width-1-n;
             const int i=y*width+x;
-            const auto& p=samples[i];
             float above=0;
             if (n && y) {
                 const float upstream=horizon[i-(across?sx:width)];
                 above=std::lerp(upstream,horizon[i-width-sx],blend)-drop;
             }
-            horizon[i]=std::max(above,p.elevation);
-            const float shadow=std::clamp((above-p.elevation)*.8f,0.f,1.f);
+            horizon[i]=std::max(above,samples[i].elevation);
+        }
+    }
+    renderBands(height,[&](int y) {
+        auto* row=reinterpret_cast<SDL_Color*>(static_cast<Uint8*>(buffer)+y*pitch);
+        const float v=(y+.5f)/height;
+        const float band=std::max(0.f,1-std::abs(v-.43f)*2.3f);
+        const float haze=sky.warmth*day*(1-v);
+        for (int x=0;x<width;++x) {
+            const int i=y*width+x;
+            const auto& p=samples[i];
+            const float shadow=std::min((horizon[i]-p.elevation)*.8f,1.f);
             const float u=(x+.5f)/width-.5f;
             float light;
             if (p.water) {
@@ -113,7 +120,7 @@ void WorldLight::refresh() {
             row[x]=light<0 ? shade : p.water ? glint : lit;
             row[x].a=Uint8(255*edge*std::min(std::abs(light),light<0?.58f:.40f));
         }
-    }
+    });
     SDL_UnlockTexture(lightmap.get());
     cached=sky;
     ready=true;

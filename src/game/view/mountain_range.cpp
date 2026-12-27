@@ -1,4 +1,6 @@
 #include "mountain_range.h"
+#include "patch_prefetch.h"
+#include "render_bands.h"
 #include "game/model/wind.h"
 #include "game/model/tile_model.h"
 #include "game/view/terrain_art.h"
@@ -309,10 +311,14 @@ float moisture(float x, float y) {
         }
         return pixels;
     }();
-    const auto* row=vapor.data()+(static_cast<int>(std::floor(y))&(h-1))*w;
-    const auto u=static_cast<int>(std::floor(x));
+    const auto cell=[](float p) {
+        const int i=int(p);
+        return i-(p<i);
+    };
+    const auto* row=vapor.data()+(cell(y)&(h-1))*w;
+    const int u=cell(x);
     const float a=row[u&(w-1)], b=row[(u+1)&(w-1)];
-    return a+(b-a)*(x-std::floor(x));
+    return a+(b-a)*(x-u);
 }
 
 struct View {
@@ -331,26 +337,36 @@ struct View {
         return (pack(color)&0xffffff00u) | static_cast<Uint32>((shade+vapor)*strength);
     }
 
-    bool drift(SDL_Texture* texture, int scale, float x0, float y0, double seconds) const {
-        int pitch=0;
-        void* pixels=nullptr;
-        if (!SDL_LockTexture(texture,nullptr,&pixels,&pitch)) return false;
+    // Only the two ends of a row can contain clouds. Enclose the occupied
+    // texels in narrow strips so the GPU never blends a screen-sized layer
+    // of transparent pixels over the valley.
+    void drift(Uint32* pixels,int columns,int rows,int scale,float x0,float y0,double seconds,
+               std::vector<SDL_Rect>& strips) const {
         const auto travel=VillageWind::travel(seconds);
         const float wind=float(travel*4.5);
         const float mist=float(travel*11.3);
-        for (int j=0;j<texture->h;++j) {
-            auto* row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(pixels)+j*pitch);
-            const float y=(y0+j)*scale/zoom;
-            // The valley has no cloud cover. Skip the entire interior span.
-            const float half=std::max(0.f,2*(60-border(0,y,extent)))*zoom/scale;
-            const int left=std::clamp(int(std::ceil(-half-x0)),0,texture->w);
-            const int right=std::clamp(int(std::ceil(half-x0)),left,texture->w);
-            for (int i=0;i<left;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
-            std::fill(row+left,row+right,0);
-            for (int i=right;i<texture->w;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
-        }
-        SDL_UnlockTexture(texture);
-        return true;
+        constexpr int band=32;
+        const int count=(rows+band-1)/band;
+        strips.resize(count*2);
+        renderBands(count,[&](int k) {
+            const int start=k*band,end=std::min(start+band,rows);
+            int leftEnd=0,rightStart=columns;
+            for (int j=start;j<end;++j) {
+                auto* row=pixels+j*columns;
+                const float y=(y0+j)*scale/zoom;
+                const float half=std::max(0.f,2*(60-border(0,y,extent)))*zoom/scale;
+                const int left=std::clamp(int(std::ceil(-half-x0)),0,columns);
+                const int right=std::clamp(int(std::ceil(half-x0)),left,columns);
+                for (int i=0;i<left;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
+                std::fill(row+left,row+right,0);
+                for (int i=right;i<columns;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
+                leftEnd=std::max(leftEnd,left);
+                rightStart=std::min(rightStart,right);
+            }
+            strips[2*k]={0,start,leftEnd,end-start};
+            strips[2*k+1]={rightStart,start,columns-rightStart,end-start};
+        });
+        std::erase_if(strips,[](SDL_Rect r){return !r.w;});
     }
 
     void spindrift(SDL_Renderer* renderer, const std::array<SDL_FPoint,4>& peaks, double seconds) const {
@@ -388,6 +404,11 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         return std::max({border(x,y,extent),border(x+w,y,extent),
                          border(x,y+h,extent),border(x+w,y+h,extent)})>-edgePadding;
     };
+    const float dx=lastX-ox,dy=lastY-oy;
+    const bool panning=zoom==lastZoom && zoom<=.625f && (dx || dy);
+    lastX=ox;
+    lastY=oy;
+    lastZoom=zoom;
     if (!outside(-ox/zoom,-oy/zoom,width/zoom,height/zoom)) return;
     if (zoom<=.5f) { ox=std::round(ox); oy=std::round(oy); }
     const int step=zoom>.55f ? 2 : zoom>.27f ? 4 : zoom>.14f ? 8 : 16;
@@ -426,13 +447,30 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const float margin=zoom>.35f ? zoom : 0;
     const int left=static_cast<int>(std::floor((-ox-110*margin)/(span*zoom)));
     const int top=static_cast<int>(std::floor((-oy-16*margin)/(span*zoom)));
-    for (int y=top;y*span*zoom+oy<height+60*margin;++y) {
-        for (int x=left;x*span*zoom+ox<width+16*margin;++x) {
+    const int right=int(std::ceil((width+16*margin-ox)/(span*zoom)));
+    const int bottom=int(std::ceil((height+60*margin-oy)/(span*zoom)));
+    int visible=0;
+    for (int y=top;y<bottom;++y) {
+        for (int x=left;x<right;++x) {
             if (!outside(float(x*span),float(y*span),float(span),float(span))) continue;
             auto& patch=patches[{x,y,step}];
+            ++visible;
             patch.used=frame;
             if (!patch.relief) batch.jobs.push_back({&patch,x*span,y*span,{}});
         }
+    }
+    constexpr std::size_t budget=128;
+    if (panning && batch.jobs.empty() && visible+(right-left)+(bottom-top)+1<=int(budget)) {
+        const float gapX=dx<0 ? -110*margin-ox-left*span*zoom : right*span*zoom+ox-width-16*margin;
+        const float gapY=dy<0 ? -16*margin-oy-top*span*zoom : bottom*span*zoom+oy-height-60*margin;
+        prefetchAhead(left,top,right,bottom,dx,dy,span*zoom,gapX,gapY,[&](int x,int y) {
+            if (!outside(float(x*span),float(y*span),float(span),float(span))) return false;
+            auto& patch=patches[{x,y,step}];
+            patch.used=frame-1; // keep warm without drawing off-screen peaks or snow
+            if (patch.relief) return false;
+            batch.jobs.push_back({&patch,x*span,y*span,{}});
+            return true;
+        });
     }
     if (!batch.jobs.empty()) {
         std::array<SDL_Thread*,3> workers{};
@@ -455,10 +493,10 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         else SDL_RenderTexture(renderer,patch.relief.get(),nullptr,&dst);
     }
     const int scale=std::max(3,static_cast<int>(zoom*3));
-    // The slow wind advances less than one noise sample per tick. Reuse an
-    // overscanned patch between ticks even when the camera is in motion.
-    constexpr int pad=8;
-    const int w=width/scale+2+2*pad, h=height/scale+2+2*pad;
+    // Leave room for two 15 Hz ticks of camera travel. The next frame is
+    // sampled in world coordinates, so a pan changes only the destination.
+    constexpr int pad=24;
+    const int w=width/scale+2+2*pad,h=height/scale+2+2*pad;
     if (!clouds || clouds->w!=w || clouds->h!=h) {
         cloudZoom=0;
         clouds.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,w,h));
@@ -469,19 +507,42 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     }
     if (clouds) {
         const double tick=std::floor(seconds*15);
-        const float x=std::floor(-ox/scale)-pad, y=std::floor(-oy/scale)-pad;
-        if (cloudZoom!=zoom || tick!=cloudTick || std::abs(x-cloudX)>pad || std::abs(y-cloudY)>pad) {
-            if (view.drift(clouds.get(),scale,x,y,tick/15)) {
-                cloudX=x;
-                cloudY=y;
+        const float x=std::floor(-ox/scale)-pad,y=std::floor(-oy/scale)-pad;
+        const auto covers=[&](float a,float b) { return std::abs(x-a)<=pad && std::abs(y-b)<=pad; };
+        if (cloudZoom!=zoom || tick!=cloudTick || !covers(cloudX,cloudY)) {
+            // The worker owns just a camera snapshot and a reusable CPU buffer.
+            // Neither the renderer nor the terrain is accessed off-thread.
+            const auto sample=[view,w,h,scale,x,y](Forecast data,double at) {
+                data.pixels.resize(w*h);
+                view.drift(data.pixels.data(),w,h,scale,x,y,at/15,data.strips);
+                data.zoom=view.zoom;
+                data.x=x;
+                data.y=y;
+                data.tick=at;
+                data.w=w;
+                data.h=h;
+                return data;
+            };
+            Forecast data=forecast.valid() ? forecast.get() : Forecast{};
+            if (data.tick!=tick || data.zoom!=zoom || data.w!=w || data.h!=h || !covers(data.x,data.y))
+                data=sample(std::move(data),tick);
+            if (data.strips.empty() || SDL_UpdateTexture(clouds.get(),nullptr,data.pixels.data(),w*sizeof(Uint32))) {
+                cloudX=data.x;
+                cloudY=data.y;
                 cloudZoom=zoom;
                 cloudTick=tick;
+                cloudStrips.swap(data.strips);
             } else cloudZoom=0;
+            if (w*h>=32768 && SDL_GetNumLogicalCPUCores()>1)
+                forecast=std::async(std::launch::async|std::launch::deferred,sample,std::move(data),tick+1);
         }
         if (cloudZoom==zoom) {
-            const SDL_FRect dst{std::round(cloudX*scale+ox),std::round(cloudY*scale+oy),
-                                float(w*scale),float(h*scale)};
-            SDL_RenderTexture(renderer,clouds.get(),nullptr,&dst);
+            const float dx=std::round(cloudX*scale+ox),dy=std::round(cloudY*scale+oy);
+            for (const auto& strip:cloudStrips) {
+                const SDL_FRect src{float(strip.x),float(strip.y),float(strip.w),float(strip.h)};
+                const SDL_FRect dst{dx+src.x*scale,dy+src.y*scale,src.w*scale,src.h*scale};
+                SDL_RenderTexture(renderer,clouds.get(),&src,&dst);
+            }
         }
     }
     if (zoom>.35f) {
@@ -492,7 +553,6 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
             if (patch.used==frame) view.spindrift(renderer,patch.peaks,seconds);
         SDL_SetRenderDrawBlendMode(renderer,previous);
     }
-    constexpr std::size_t budget=128;
     if (patches.size()>budget) {
         std::vector<Uint64> ages;
         for (const auto& [coords,patch] : patches) ages.push_back(patch.used);

@@ -6,6 +6,7 @@
 #include <vector>
 #include "game/model/world_model.h"
 #include "game/view/tile_renderer.h"
+#include "game/view/patch_prefetch.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
 #include "game/view/village_levels_art.h"
@@ -26,7 +27,7 @@ static std::vector<uint32_t> copyFrame(const SDL_Surface* surface) {
     return result;
 }
 
-static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Surface* surface) {
+static void checkOuterOcean(WorldModel& world, WorldRenderer& view, SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
     const auto snapshot = [&](float zoom, float x, float y) {
         SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
@@ -38,6 +39,17 @@ static void checkOuterOcean(WorldRenderer& view, SDL_Renderer* renderer, SDL_Sur
               "The ocean covers the entire output without gaps between tiles");
         return pixels;
     };
+
+    // An off-screen transparency forces the entire repeating ocean to be drawn.
+    // Compare it to the culled version, including a pan within the same tick.
+    const auto corner=WorldModel::unpackColor(world.getPixels().back());
+    for (float zoom : {.43f,.75f,1.3f}) {
+        snapshot(zoom,12,10);
+        const auto exposed=snapshot(zoom,173.25f,88.5f);
+        world.setPixel(MAP_WIDTH-1,MAP_HEIGHT-1,corner.r,corner.g,corner.b,0);
+        check(snapshot(zoom,173.25f,88.5f)==exposed,"Culling leaves every visible ocean texel intact");
+        world.setPixel(MAP_WIDTH-1,MAP_HEIGHT-1,corner.r,corner.g,corner.b,corner.a);
+    }
 
     // The map occupies the middle half of the viewport, with sea on all sides.
     const auto before = snapshot(0.25f, 240, 135);
@@ -252,6 +264,13 @@ static void checkWaterGlints(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto first=sample(0);
     check(sample(1)==first && sample(2)!=first,"Reflections animate once per two water ticks");
     check(sample(16)==first,"The 1.6 second reflection loop closes");
+    // Visiting a river first must not consume the ocean's pending lighting.
+    auto* river=makeTexture(renderer,pattern(Style::River).data(),size,SDL_BLENDMODE_NONE);
+    lighting.set(Daylight{},18,true);
+    lighting.apply({nullptr,nullptr,river},nullptr);
+    const auto delayed=sample(18);
+    check(delayed!=first && sample(34)==delayed,"An ocean first seen later in the same tick gets the current glints");
+    SDL_DestroyTexture(river);
     SDL_DestroyTexture(texture);
 }
 
@@ -353,6 +372,23 @@ static void checkWaterLighting(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
 }
 
+static void checkWaveCache(SDL_Renderer* renderer,SDL_Surface* surface) {
+    TileModel sea(Selection{},+[](int,int){return Biome::DEEP_WATER;});
+    TileRenderer view(renderer,sea);
+    view.light.sky.windSeconds=5;
+    const auto frame=[&] {
+        g_tilesRendered=0;
+        view.render(.5625f,480,-2100,surface->w,surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto initial=frame();
+    view.update(.11);
+    check(frame()==initial && !g_tilesRendered,"Still waves reuse the previous water pass");
+    view.update(.1);
+    check(frame()!=initial && g_tilesRendered,"A new glint frame updates water even without wind");
+}
+
 static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     // Sample both sides of a bend, where the horizontal current changes direction.
@@ -430,6 +466,18 @@ static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float
     fresh.render(zoom, ox, oy, surface->w, surface->h);
     SDL_RenderPresent(renderer);
     check(copyFrame(surface) == updated, "In-place water refresh matches a full redraw");
+    DayCycle clock;
+    clock.advance(4*30);
+    view.light.sky=fresh.light.sky=clock.light();
+    const auto afternoon=snapshot(0);
+    check(snapshot(0)==afternoon,"A stationary view reuses projected slopes and tree order");
+    fresh.setQuality(GameSettings::Economy);
+    fresh.render(zoom,ox,oy,surface->w,surface->h);
+    fresh.setQuality(GameSettings::High);
+    SDL_RenderClear(renderer);
+    fresh.render(zoom,ox,oy,surface->w,surface->h);
+    SDL_RenderPresent(renderer);
+    check(copyFrame(surface)==afternoon,"Changing quality restores the same angled light and reflections");
 }
 
 static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -567,6 +615,27 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
         render(scene, TileModel::tileToWorld(135,166), zoom);
 }
 
+static void checkPanPrefetch() {
+    std::vector<std::array<int,2>> ready;
+    const auto pan=[&](float dx,float dy) {
+        prefetchAhead(-1,0,1,2,dx,dy,100,30,10,[&](int x,int y) {
+            const std::array patch{x,y};
+            if (std::find(ready.begin(),ready.end(),patch)!=ready.end()) return false;
+            ready.push_back(patch);
+            return true;
+        });
+    };
+    pan(0,0);
+    pan(70,0);
+    check(ready.empty(),"No speculation on a still camera or teleport");
+    pan(5,-5);
+    check(ready.size()==1 && ready.front()==std::array{-1,-1},"One patch on the nearest incoming edge");
+    for (int i=0;i<5;++i) pan(5,-5);
+    check(ready.size()==5 && ready.back()==std::array{1,-1},"A diagonal pan completes both edges and their corner");
+    pan(-5,0);
+    check(ready.size()==6 && ready.back()==std::array{-2,0},"Reversal immediately follows the new direction");
+}
+
 static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
@@ -598,6 +667,15 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileRenderer fresh(renderer, world);
     fresh.update(0.7);
     check(returned == draw(fresh, 0.1f, 0), "Revisited patches match a fresh animated overview");
+
+    DayCycle clock;
+    clock.advance(110);
+    view.light.sky=fresh.light.sky=clock.light();
+    constexpr float wide=.5625f;
+    const auto start=draw(view,wide,0);
+    for (int pan:{8,16,24,80,168,160}) draw(view,wide,pan);
+    check(draw(view,wide,152)==draw(fresh,wide,152),"A moving wide camera matches a fresh projection after reversing");
+    check(draw(view,wide,0)==start,"A round trip preserves trees, reflections and angled slope lighting");
 }
 
 static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -940,7 +1018,7 @@ int main() {
             return ticks != 0 && ticks != *active;
         }), "Separate lakes animate on different ticks");
 
-        checkOuterOcean(view, renderer, surface);
+        checkOuterOcean(world, view, renderer, surface);
         DayCycle sun;
         sun.advance(20*30); // 08:00
         view.light.sky=sun.light();
@@ -987,10 +1065,12 @@ int main() {
     checkWaterGlints(renderer, surface);
     checkSpriteReflections(renderer, surface);
     checkWaterLighting(renderer, surface);
+    checkWaveCache(renderer,surface);
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
+    checkPanPrefetch();
     checkDistantPatches(renderer, surface);
     checkTileTransitions(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();

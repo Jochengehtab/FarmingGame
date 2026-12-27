@@ -188,19 +188,26 @@ void VillageLight::headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPo
 void VillageLight::grade(SDL_Renderer* renderer,const Daylight& sky) {
     const float warm=sky.warmth, night=sky.night;
     if (warm>0 || night>0) {
+        const auto channel=[](float v) { return Uint8(std::clamp(std::round(v),0.f,255.f)); };
+        const SDL_Color gain{channel(255-141*night),channel(255-122*night-49*warm),channel(255-65*night-76*warm),255};
+        const SDL_Color bias{channel(7*night+31*warm),channel(11*night+11*warm),channel(32*night+3*warm),255};
+        const bool modulate=gain.r!=255 || gain.g!=255 || gain.b!=255;
+        const bool brighten=bias.r || bias.g || bias.b;
+        if (!modulate && !brighten) return;
         SDL_BlendMode blend;
         SDL_Color color;
         SDL_GetRenderDrawBlendMode(renderer,&blend);
         SDL_GetRenderDrawColor(renderer,&color.r,&color.g,&color.b,&color.a);
-        const auto channel=[](float v) { return Uint8(std::clamp(std::round(v),0.f,255.f)); };
-        SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_MOD);
-        SDL_SetRenderDrawColor(renderer,channel(255-141*night),channel(255-122*night-49*warm),
-                               channel(255-65*night-76*warm),255);
-        SDL_RenderFillRect(renderer,nullptr);
-        SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_ADD);
-        SDL_SetRenderDrawColor(renderer,channel(7*night+31*warm),channel(11*night+11*warm),
-                               channel(32*night+3*warm),255);
-        SDL_RenderFillRect(renderer,nullptr);
+        if (modulate) {
+            SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_MOD);
+            SDL_SetRenderDrawColor(renderer,gain.r,gain.g,gain.b,255);
+            SDL_RenderFillRect(renderer,nullptr);
+        }
+        if (brighten) {
+            SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_ADD);
+            SDL_SetRenderDrawColor(renderer,bias.r,bias.g,bias.b,255);
+            SDL_RenderFillRect(renderer,nullptr);
+        }
         SDL_SetRenderDrawColor(renderer,color.r,color.g,color.b,color.a);
         SDL_SetRenderDrawBlendMode(renderer,blend);
     }

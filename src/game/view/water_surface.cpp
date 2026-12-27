@@ -143,18 +143,20 @@ void Lighting::set(const Daylight& sky, double tick, bool reflections) {
     const int nextNight=int(std::round(128*sky.night));
     const int nextTwilight=int(std::round(128*sky.warmth))*(sky.west>0 ? 1 : -1);
     if (frame==nextFrame && night==nextNight && twilight==nextTwilight) return;
+    if (!version || night!=nextNight || twilight!=nextTwilight) foamPending=true;
     frame=nextFrame;
     night=nextNight;
     twilight=nextTwilight;
-    pending=true;
+    pending.fill(true);
     ++version;
 }
 
 void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam) {
-    // Lazy update: a dry viewport never uploads water textures. The same
-    // 256-pixel patterns drive both the river advection and the sea drift.
-    if (!pending) return;
-    pending=false;
+    // A river patch needs no ocean uploads. Keep the remaining materials
+    // pending until a later patch actually uses them, even on the same tick.
+    bool needed=foam && foamPending;
+    for (size_t i=0;i<water.size();++i) needed|=water[i] && pending[i];
+    if (!needed) return;
     const float dark=night/128.f, gold=std::abs(twilight)/128.f;
     Ramp colors;
     for (size_t i=0;i<colors.size();++i) {
@@ -170,7 +172,7 @@ void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam)
     const float power=(.27f+.24f*dark+.34f*gold)/255.f;
     Surface pixels;
     for (size_t style=0;style<water.size();++style) {
-        if (!water[style]) continue;
+        if (!water[style] || !pending[style]) continue;
         const auto& tones=markedTones(static_cast<Style>(style));
         std::array<uint32_t,7> ramp;
         for (size_t i=0;i<ramp.size();++i) ramp[i]=rgba(colors[style*7+i]);
@@ -183,9 +185,9 @@ void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam)
             base.b=Uint8(std::min(255.f,base.b+amount*sparkle.b));
             pixels[glint.offset]=rgba(base);
         }
-        SDL_UpdateTexture(water[style],nullptr,pixels.data(),size*sizeof(uint32_t));
+        pending[style]=!SDL_UpdateTexture(water[style],nullptr,pixels.data(),size*sizeof(uint32_t));
     }
-    if (foam) {
+    if (foam && foamPending) {
         static const auto bank=[] {
             std::array<int,size*foamDepth> result;
             for (int i=0;i<int(result.size());++i) result[i]=bankTone(i%size,i/size);
@@ -197,7 +199,7 @@ void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam)
             c.a=foamColors[tone].a;
             pixels[i]=rgba(c);
         }
-        SDL_UpdateTexture(foam,nullptr,pixels.data(),size*sizeof(uint32_t));
+        foamPending=!SDL_UpdateTexture(foam,nullptr,pixels.data(),size*sizeof(uint32_t));
     }
 }
 

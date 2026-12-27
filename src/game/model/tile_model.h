@@ -26,6 +26,10 @@ public:
         return chunk.biomes[(y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + x % TILE_CHUNK_SIZE];
     }
 
+    bool nearWater(int x,int y) {
+        return shoreDistanceSquared(x,y)<shoreRadius*shoreRadius;
+    }
+
     bool isRiverTile(int x, int y) {
         if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return false;
         const auto& chunk = getChunk(x / TILE_CHUNK_SIZE, y / TILE_CHUNK_SIZE);
@@ -190,12 +194,13 @@ public:
 
     void addStructureFootprint(SDL_FPoint foot, float halfWidth) {
         structures.push_back({foot, halfWidth});
+        ++routeRevision;
     }
 
     void removeStructureFootprint(SDL_FPoint foot) {
-        std::erase_if(structures, [foot](const auto& base) {
+        if (std::erase_if(structures, [foot](const auto& base) {
             return base.foot.x == foot.x && base.foot.y == foot.y;
-        });
+        })) ++routeRevision;
     }
 
     bool crossesStructure(SDL_FPoint from, SDL_FPoint to) const;
@@ -206,6 +211,7 @@ public:
     bool coversStairs(SDL_FPoint foot,float halfWidth);
     bool crossesLedge(SDL_FPoint from,SDL_FPoint to);
     bool clearRay(SDL_FPoint from,SDL_FPoint to,bool allowWater);
+    bool openStep(int x,int y,int u,int v,bool allowWater);
 
     bool canOccupy(SDL_FPoint foot) {
         for (const auto& base : structures) {
@@ -225,6 +231,7 @@ private:
     std::unordered_map<int,int> cuts;
     struct StructureFootprint { SDL_FPoint foot; float halfWidth; };
     std::vector<StructureFootprint> structures;
+    std::uint64_t routeRevision=0;
     struct VillageSite { int x,y,level; bool spacious; };
     std::vector<VillageSite> villages;
     Biome (*terrainOverride)(int, int);
@@ -238,6 +245,8 @@ private:
     struct Chunk {
         std::array<Uint8,chunkArea> levels{},stairs{};
         bool levelsReady=false;
+        std::uint64_t routeRevision=0;
+        std::array<Uint16,chunkArea> steps{};
         std::array<bool,chunkArea/(stairBlock*stairBlock)> stairBlocks{};
         std::array<Biome, chunkArea> biomes;
         std::array<std::uint32_t, TILE_CHUNK_SIZE> waterRows{};
