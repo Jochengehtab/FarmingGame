@@ -37,6 +37,16 @@
       ]
     },
     {
+      "name": "messinggelenke",
+      "ops": [
+        "grid 16 25 ...qqqq/...qpbq/...qbbq/..qpbq/..qbsq/.qqbq/qpbpq/qobpq/.qdpq/..qsq/..qsq/.qbpqq/qpbobbq/qqqqqqq",
+        "grid 24 24 .qqqq/.qobq/..qobq/..qybq/...qobq/....qybq/....qqqq/...qoyybq/...qyhbpq/....qbpq/....qsq/...qudq/..qqsbq/.qboyybqq/qbpqqboyybq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
       "name": "dampf",
       "ops": [
         "grid 10 7 .qqqq/.quiq/qizuqq../.quizuq/..qqiq/...quq"
@@ -77,6 +87,54 @@
         "grid 8 21 ......qqqqqqqq/...qqqaitttttvq/.qqaaagggttttvq/qagggttttvvvqq/.qqqttvvvqqq/....qqqqq"
       ],
       "rotation": "stable"
+    },
+    {
+      "name": "schwingenblech",
+      "pivot": [
+        22,
+        23
+      ],
+      "ops": [
+        "grid 9 22 .....qoyyyyo/..qaagiiattt/.qgtttvvttv/qagvtgttvv/.qqqvvqqq",
+        "dot h 17 23 14 24"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "druckwerk",
+      "ops": [
+        "grid 10 11 .qqqqqqq./qyhhhhyoq/qobpqpbbq/.qyobpbq/.qhsdsbq/.qysdsbq/qoyyyyobq/qbpbbbppq/.qvtatvq/.qqqqqqq",
+        "grid 16 15 ..qqqqqq./.qoyhhyobq/qobhbbbpbq/qhyttgvtpq/qoytgtvvbq/qpbvvvvppq/.qbooyobq",
+        "grid 21 18 ...qqq../..qyhyq./..qobpq./..qssbq./.qqsbqq.",
+        "grid 19 20 ..qqqqq../.qyhhhyoq/qohwwwhrq/qywwwwwhb/qowwwqwhp/qbhwwwyop/.qpoyobq./..qqqqq..",
+        "grid 12 26 ..qbbbppq/.qoyyyyobq/..qppqbpq",
+        "grid 11 19 qotatvq/qbyoybp/.qqqqq",
+        "grid 12 13 yhyo/qddp/ypsb/qddp",
+        "grid 17 16 .qyyoq/qhbbbp/qgtvtp/.qbpq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "optik",
+      "pivot": [
+        26,
+        25
+      ],
+      "ops": [
+        "grid 27 9 ..qyhhyo/qyobbbboq/qbqrrmpbq/qpqwkfrqoq/qbqffrmqbq/.qobppbq",
+        "grid 27 15 qybq/.qobq/..qybq/...qobq",
+        "dot h 36 12 37 12 32 9",
+        "grid 28 19 .qybq/qobq"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "idle"
+      ]
     }
   ],
   "animations": {
@@ -100,99 +158,12 @@
       ],
       "tracks": {
         "fuss": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+          false
         ],
         "dampf": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            1,
-            -3
-          ],
-          [
-            2,
-            -4
-          ],
-          false,
-          [
-            -1,
-            2
-          ],
-          [
-            -1,
-            1
-          ]
+          false
         ],
         "kessel": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
           [
             0,
             0
@@ -201,89 +172,214 @@
         "hals": [
           [
             0,
+            0
+          ],
+          [
             0,
             0
           ],
           [
             0,
-            0,
-            2
+            -1
           ],
           [
             0,
-            -1,
-            5
+            -1
           ],
           [
             0,
-            -1,
-            3
+            -1
           ],
           [
             0,
-            -1,
             0
           ],
           [
             0,
-            0,
-            -4
+            0
           ],
           [
             0,
-            0,
-            -6
-          ],
-          [
-            0,
-            0,
-            -3
+            0
           ]
         ],
         "fluegel": [
           [
             0,
+            0
+          ],
+          [
             0,
             0
           ],
           [
             0,
-            0,
-            -6
+            0
           ],
           [
             0,
-            0,
-            -9
+            -1
           ],
           [
             0,
-            0,
-            -5
+            -1
           ],
           [
             0,
+            -1
+          ],
+          [
             0,
             0
           ],
           [
             0,
+            0
+          ]
+        ],
+        "druckwerk": [
+          [
             0,
-            4
+            0
+          ]
+        ],
+        "schwingenblech": [
+          [
+            0,
+            0
           ],
           [
             0,
-            0,
-            8
+            0
           ],
           [
             0,
+            0
+          ],
+          [
             0,
-            4
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "optik": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
           ]
         ]
       },
-      "cels": {}
+      "cels": {
+        "0": [
+          "grid 7 5 .zzzu/uzwwzu/.uuu.u",
+          "grid 13 9 .z/.u"
+        ],
+        "1": [
+          "grid 11 7 .uzz/.zwwu/..uzu/...u",
+          "grid 6 4 .uz.z/u..u"
+        ],
+        "2": [
+          "grid 10 5 ..zz./.zwwzu/uzzwwu/..uzu/...u",
+          "dot u 6 3 9 4"
+        ],
+        "3": [
+          "grid 8 3 ...zz../.zzwwzu/.zwwwzzu/uzzzuzzu/.uuu.zu/....uz/.....u"
+        ],
+        "4": [
+          "grid 6 2 ...zzz../..zwwwzu/.zwwwwzzzu/uzzzzuuzzu/.uuu..uzz/......uu/.......z"
+        ],
+        "5": [
+          "grid 5 2 ..zz..z/.zwwuzzu/uzzzu.zwzu/.uu...uzzu/.......uu",
+          "grid 13 9 .z/..u"
+        ],
+        "6": [
+          "grid 5 2 .zu..u/uuz...zzu/.....uzu/.......u",
+          "grid 12 8 .zu/.wz/..u"
+        ],
+        "7": [
+          "grid 5 2 .u....z/.....u.u",
+          "grid 9 6 .zz/uzzzu/.u.uz/....u"
+        ]
+      },
+      "layerCels": {
+        "druckwerk": {
+          "0": [
+            "line m 24 24 23 22",
+            "dot q 24 24"
+          ],
+          "1": [
+            "line m 24 24 24 22",
+            "dot q 24 24"
+          ],
+          "2": [
+            "line m 24 24 25 22",
+            "dot q 24 24"
+          ],
+          "3": [
+            "line m 24 24 26 23",
+            "dot q 24 24"
+          ],
+          "4": [
+            "line m 24 24 25 22",
+            "dot q 24 24"
+          ],
+          "5": [
+            "line m 24 24 24 22",
+            "dot q 24 24"
+          ],
+          "6": [
+            "line m 24 24 23 22",
+            "dot q 24 24"
+          ],
+          "7": [
+            "line m 24 24 22 23",
+            "dot q 24 24"
+          ]
+        }
+      }
     },
     "walk": {
       "durations": [

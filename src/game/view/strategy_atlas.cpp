@@ -146,6 +146,18 @@ static void drawImpact(SDL_Renderer* renderer, const UnitMotion& motion, float s
     }
 }
 
+// The eye leaves the raised palm on frame 2, strikes at combat phase .5,
+// then follows a lower arc back into the combined sprite on frame 7.
+static SDL_FPoint priestEye(SDL_FPoint foot, SDL_FPoint target, float scale, float phase, bool left, bool sweep) {
+    const bool returning=phase>0.5f;
+    const float t=returning ? std::clamp((phase-0.56f)/0.315f,0.f,1.f) : (phase-0.25f)*4;
+    const float reach=returning ? 1-t*t*(3-2*t) : t*t;
+    const float x=foot.x+(left?-scale:scale)*(returning?12:sweep?10:11);
+    const float y=foot.y-scale*(returning?21:sweep?24:29);
+    return {std::lerp(x,target.x,reach),
+            std::lerp(y,target.y,reach)+(returning?4.f:sweep?-3.f:-8.f)*scale*4*t*(1-t)};
+}
+
 static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPoint foot, float scale, int variant) {
     if (!motion.attackTarget || motion.phase<0.3f || motion.phase>0.5f) return;
     const auto target=*motion.attackTarget;
@@ -612,10 +624,47 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             ? int(std::fmod(elapsed*1000/idleMs[sprite]+sprite*3,8.0))
             : std::clamp(int(8*motion.phase),0,7);
         const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        const bool rush=motion.look==TroopLook::Leerenpriester && clip==4 && motion.level==1;
+        if (rush && motion.attackTarget && frame>=3 && frame<=5) {
+            if (auto* parts=priestRush.get(renderer)) {
+                const float scale=pixelSize*SpriteSequence::unitSpriteScale;
+                FigureAnimations::drawCell(renderer,parts,frame,8,52,52,{26,39},foot,scale,flip,tint,0,body);
+                if (body) return;
+                // Row two supplies the authored beam. Rotate its core about the moving orb.
+                const float x=frame==4 ? 34.5f : 36.5f, y=frame==5 ? 20.5f : 19.5f;
+                const SDL_FPoint orb{std::round(foot.x-26*scale)+(motion.heading.x<0 ? 52-x : x)*scale,
+                                     std::round(foot.y-39*scale)+y*scale};
+                const float dx=motion.attackTarget->x-orb.x, dy=motion.attackTarget->y-orb.y;
+                const float reach=frame==3 ? std::lerp(0.1f,1.f,(motion.phase-0.375f)*8) : 1.f;
+                const SDL_FRect src{frame*52.f+41,52+y-3.5f,6,7};
+                const SDL_FRect dst{orb.x,orb.y-3.5f*scale,std::hypot(dx,dy)*reach,7*scale};
+                const SDL_FPoint pivot{0,3.5f*scale};
+                if (dst.w>0) SDL_RenderTextureRotated(renderer,parts,&src,&dst,
+                    std::atan2(dy,dx)*180/SDL_PI_F,&pivot,SDL_FLIP_NONE);
+                drawImpact(renderer,motion,pixelSize/2,impact);
+                return;
+            }
+        }
+        const bool sweep=clip==3 && motion.level==1;
+        const bool portal=motion.look==TroopLook::Leerenpriester && attacking && (clip==2 || sweep);
+        // Separate MCP rows keep the airborne eye out of the caster's shadow.
+        if (portal && motion.attackTarget && frame>=2 && frame<=6) {
+            if (auto* parts=sweep?priestSweep.get(renderer):priestStrike.get(renderer,motion.level)) {
+                const float scale=pixelSize*SpriteSequence::unitSpriteScale;
+                FigureAnimations::drawCell(renderer,parts,frame,8,52,52,{26,39},foot,scale,flip,tint,0,body);
+                if (!body) {
+                    const auto eye=priestEye(foot,*motion.attackTarget,scale,motion.phase,motion.heading.x<0,sweep);
+                    FigureAnimations::drawCell(renderer,parts,8+frame,8,52,52,{26,26},eye,scale,flip,tint);
+                    drawImpact(renderer,motion,pixelSize/2,impact);
+                }
+                return;
+            }
+        }
         FigureAnimations::drawCell(renderer,sheet,slot*48+clip*8+frame,24,52,52,{26,39},
                                    foot,pixelSize*SpriteSequence::unitSpriteScale,flip,tint,0,body);
         if (!body && attacking) {
-            if (entity.kind==StrategyCampaign::Archer) drawArrows(renderer,motion,foot,pixelSize/2,attackArtwork(motion));
+            if (entity.kind==StrategyCampaign::Archer && !portal && !rush)
+                drawArrows(renderer,motion,foot,pixelSize/2,attackArtwork(motion));
             drawImpact(renderer,motion,pixelSize/2,impact);
         }
         return;
@@ -755,6 +804,12 @@ static RosterSprites::Pose flightPose(bool bee, double elapsed, const UnitMotion
     const auto& clip=sheet.clips[5+variant];
     const auto phase=std::clamp(motion.phase,0.f,1.f);
     const RosterSprites::Pose pose{5+variant,hitPhase(phase,clip,contacts[bee?0:1][variant])};
+    // Both ends of the first-rank bee's attacks share its new hover cel.
+    // Resolve it here so the shadow follows the same wing position.
+    if (bee && motion.level==1) {
+        const int frame=clip.frame(pose.phase);
+        if (frame==0 || frame+1==int(clip.ends.size())) return {0,0};
+    }
     const bool left=motion.heading.x<0;
     if (variant==0 && bee && motion.attackTarget) {
         // Hold the authored flash (140,92) on target for frames 19 through 23.

@@ -57,12 +57,15 @@ namespace Morgenhain {
         public string PathFor(string sheet) {return Path.Combine(Root,Relative(sheet));}
         readonly Dictionary<string,List<int[]>> sheets=new Dictionary<string,List<int[]>>();
         readonly Dictionary<int,int[]> lengths=new Dictionary<int,int[]>();
+        int[] shieldIdle;
         static int[] Numbers(string text) {return Regex.Matches(text,@"-?\d+").Cast<Match>().Select(m=>int.Parse(m.Value)).ToArray();}
 
         // Mirror levelSheet() from roster_sheet.h. Read frame durations from the same
         // generated tables as the game, including nonuniform holds in idle clips.
         void ParseSheets() {
             string text=ReadSource("src/engine/view/roster_timing.h");
+            var endsFront=Numbers(Regex.Match(ReadSource("src/engine/view/shield_idle.h"),@"shieldIdleEnds\[\]\{([^}]+)").Groups[1].Value);
+            shieldIdle=endsFront.Select((end,i)=>end-(i==0?0:endsFront[i-1])).ToArray();
             foreach(Match t in Regex.Matches(text,@"int timing(\d+)\[\]\s*\{([^}]+)\}")) {
                 int[] ends=Numbers(t.Groups[2].Value);
                 lengths[int.Parse(t.Groups[1].Value)]=ends.Select((end,i)=>end-(i==0 ? 0 : ends[i-1])).ToArray();
@@ -90,6 +93,8 @@ namespace Morgenhain {
             if(!sheets.ContainsKey(role)||index>=sheets[role].Count)return new Frame[0];
             int[] a=sheets[role][index];
             string sheet="roster_"+role+(level==0||role=="volley"?"":"_"+level);
+            if(role=="shield"&&index==0&&shieldIdle.Length>0)
+                return shieldIdle.Select((ms,i)=>new Frame(sheet,i*a[2],a[0],a[2],a[3],a[4],a[5],ms)).ToArray();
             return lengths[a[6]].Select((ms,i)=>new Frame(sheet,i%a[1]*a[2],a[0]+i/a[1]*a[3],
                 a[2],a[3],a[4],a[5],ms)).ToArray();
         }

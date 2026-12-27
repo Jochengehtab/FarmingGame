@@ -2,6 +2,7 @@
 #include "game/i18n/language.h"
 #include <algorithm>
 #include <fstream>
+#include <iomanip>
 
 GameSettings::Shortcut GameSettings::shortcut(SDL_Scancode code) const {
     return Shortcut(std::find(shortcuts.begin(),shortcuts.end(),code)-shortcuts.begin());
@@ -25,7 +26,7 @@ bool GameSettings::load(const std::filesystem::path& directory) {
     GameSettings loaded;
     int qualityIndex;
     if (!(in>>version>>qualityIndex>>loaded.fps) ||
-        (version!="SETTINGS1" && version!="SETTINGS2" && version!="SETTINGS3") ||
+        (version!="SETTINGS1" && version!="SETTINGS2" && version!="SETTINGS3" && version!="SETTINGS4") ||
         qualityIndex<Economy || qualityIndex>High ||
         (loaded.fps!=0 && (loaded.fps<minFps || loaded.fps>maxFps))) return false;
     loaded.quality=static_cast<Quality>(qualityIndex);
@@ -42,10 +43,15 @@ bool GameSettings::load(const std::filesystem::path& directory) {
     };
     for (auto& key:loaded.camera) if (!readKey(key,true)) return false;
     for (auto& key:loaded.shortcuts) if (!readKey(key,version!="SETTINGS1")) return false;
-    if (version=="SETTINGS3") {
+    if (version=="SETTINGS3" || version=="SETTINGS4") {
         std::string code;
         if (!(in>>code)) return false;
         loaded.language=i18n::supported(code);
+    }
+    if (version=="SETTINGS4") {
+        if (!(in>>loaded.audioOccurrence>>std::ws) || loaded.audioOccurrence<0 || in.peek()!='"' ||
+            !(in>>std::quoted(loaded.audioDevice)) || (loaded.audioDevice.empty() && loaded.audioOccurrence))
+            return false;
     }
     if (!(in>>std::ws).eof()) return false;
     *this=loaded;
@@ -56,11 +62,11 @@ bool GameSettings::save(const std::filesystem::path& directory) const {
     if (directory.empty()) return false;
     const auto temp=directory/"settings.tmp";
     std::ofstream out(temp);
-    out<<"SETTINGS3 "<<quality<<' '<<fps;
+    out<<"SETTINGS4 "<<quality<<' '<<fps;
     for (auto level:volume) out<<' '<<level;
     for (auto code:camera) out<<' '<<int(code);
     for (auto code:shortcuts) out<<' '<<int(code);
-    out<<' '<<i18n::supported(language)<<'\n';
+    out<<' '<<i18n::supported(language)<<' '<<audioOccurrence<<' '<<std::quoted(audioDevice)<<'\n';
     out.close();
     if (!out) return false;
     std::error_code error;

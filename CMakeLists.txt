@@ -249,6 +249,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/buttons.png"
         "${ASSETS_DIR}/fps_slider.png"
+        "${ASSETS_DIR}/volume_slider.png"
+        "${ASSETS_DIR}/audio_output.png"
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/map_light.png"

@@ -7,9 +7,11 @@
 #include <optional>
 #include <vector>
 
+class GameMusic;
+
 class StartMenu final : public Scene {
 public:
-    StartMenu(SDL_Renderer*,SceneManager&);
+    StartMenu(SDL_Renderer*,SceneManager&,GameMusic* audio=nullptr);
     ~StartMenu() override;
     float villageNight() const override { return game ? game->villageNight() : lan ? lan->villageNight() : -1; }
     bool combatMusic() const override { return game ? game->combatMusic() : lan && lan->combatMusic(); }
@@ -19,33 +21,42 @@ public:
     void update(double dt) override;
     void render(double fps) override;
 private:
-    enum Page { Home, Multiplayer, Settings, Direct, Lobby, Worlds, WorldForm };
+    enum Page { Home, Multiplayer, Settings, Direct, Lobby, Worlds, WorldForm, Outputs };
     enum Action { Solo, Multi, Story, Options, Demo1, Demo2, Demo3, Host, Join, Address, Connect,
                   Accept, Back, Graphics, Language, Rate, Master, Music, Effects, Up, Left, Down, Right,
                   Build, Barracks, Village, Trade, Map, Reset,
                   OpenWorld, CopySeed, EditWorld, NewWorld, Previous, Next,
-                  WorldName, Seed, Roll, Paste, Confirm };
+                  WorldName, Seed, Roll, Paste, Confirm,
+                  AudioMenu, Output, PrevOutputs, NextOutputs, TestOutput };
     struct Item {
         Action action;
         SDL_FRect bounds;
         std::string label;
         int world=-1;
+        SDL_FRect valueBox{};
         bool isSlider() const { return action>=Rate && action<=Effects; }
     };
     SDL_Renderer* renderer;
     SceneManager& owner;
+    GameMusic* audio;
+    static constexpr int outputsPerPage=5;
+    int firstOutput=0;
+    void refreshOutputs();
+    int outputCount() const;
     std::unique_ptr<SceneManager> game;
     std::unique_ptr<LanSession> lan;
     using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
-    Texture art,logo,crest,worldArt,rateArt;
+    Texture art,logo,crest,worldArt,rateArt,volumeArt,speaker;
     Sunrise landscape;
     ButtonSkin::Pointer buttons;
     Page page=Home;
     int focus=0, binding=-1;
     struct Drag { int index; bool touch; SDL_FingerID finger; };
     std::optional<Drag> slider;
-    std::optional<std::string> rateInput;
-    std::optional<Uint64> rateTap;
+    struct ValueInput { Action action; std::string text; };
+    struct Tap { Action action; Uint64 time; };
+    std::optional<ValueInput> valueInput;
+    std::optional<Tap> valueTap;
     double clock=0;
     std::string status, address;
     static constexpr int pageSize=4;
@@ -57,10 +68,10 @@ private:
     void openWorld(const SoloWorld& world);
     void worldAction(Action action);
     void selectInput(int index);
-    void beginRate(SDL_FRect box);
-    void typeRate(const char* digits);
-    enum class RateExit { Confirm, Cancel, Blur };
-    void finishRate(RateExit how);
+    void beginValue(const Item& item);
+    void typeValue(const char* digits);
+    enum class ValueExit { Confirm, Cancel, Blur };
+    void finishValue(ValueExit how);
     void input(const char* text);
     void pasteSeed();
     void copySeed(const std::string& value);

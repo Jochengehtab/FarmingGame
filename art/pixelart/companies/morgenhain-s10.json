@@ -85,6 +85,86 @@
         "box u 17 31 15 1",
         "dot y 17 31 31 31"
       ]
+    },
+    {
+      "name": "fahrwerk",
+      "ops": [
+        "rep 2 14 0 grid 11 26 ....qqqqq..../..qqbbybbqq../.qbyppqppybq./.qbqodqdobpq./qbpdoqqqodpbq/qyqdqbbbqdqyq/qyqqboyobqqyq/qbqdqbbbqdqbq/qbpdoqqqodpbq/.qpqodqdoppq./.qpbppqppbpq./..qqpobopqq../....qqqqq....",
+        "box q 8 24 31 7",
+        "box p 9 25 29 5",
+        "line b 9 28 37 28",
+        "line o 9 25 36 25",
+        "dot y 10 28 14 28 19 28 25 28 29 28 36 28",
+        "grid 36 24 qq/qbq/qybq/qybq/qoybq/qboobq/qpboobq/qpbpobq/qbbpoboq/qyoooyobq/qqqqqqqqq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "kessel",
+      "ops": [
+        "grid 9 16 ...qqqqqqqq../..qyhyyyyyoq./.qobbbbbbbboq/qyqgiiigtvbopq/qoqttggtvvbopq/qbqvvttvvdbbpq/qbqvvvvvddbppq/qbpbbbbbbbbppq/.qqqqqqqqqqqq",
+        "grid 18 18 ...qqqqqqqqq../..qyhhyyyyboq./.qybboobbbbooq/qbotggggtvvbobq/qyoaiaagtvvbybq/qyotggtttvvbopq/qobttttvvvdbopq/qbbvvvvddddbppq/.qppbbbbbbbppq/..qqqqqqqqqqq",
+        "grid 26 11 .qqqqqqqq./qyhyyyyyobq/qobbbbbbbpq/.qqddddqq../..qagutvq/..qgtvvvq/..qyyyobq/..qbbbppq/..qgtvvvq/..qtvvvdq/..qqqqqqq",
+        "grid 28 20 ..qqqqqq../.qyhhhyoq./qyobbbbboq/qybqrrmqoq/qoqrkfrqbq/qbqffrrqbq/qbqmrrlqpq/.qobbbbpq/..qqqqqq",
+        "grid 16 13 ..qqq../.qyhyq./qywzwoq/qywqdbq/qouuubq/.qbbbq./..qpq..",
+        "grid 7 22 .qqqqqq/qyyhyyoq/qbpbpbpq/qyhyhyoq/qpbbbppq/.qqqqqq",
+        "line q 21 21 21 25 23 27 27 27 27 24",
+        "line y 22 21 22 25 23 26 26 26 26 24",
+        "dot h 22 22 24 26",
+        "dot b 11 18 13 18 15 18 23 19 25 19 27 19",
+        "grid 10 12 ..qq../.qrrq./qqffqq/.qboq./.qppq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "kolben",
+      "ops": [
+        "grid 12 20 .qqq./.qudq/.qudq/.qudq/.qudq/.qudq/qyhybq/qbbbpq/qqqqqq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "zylinder",
+      "ops": [
+        "grid 10 18 .qqqqqqq./qyhyyyyoq/qbbbbbbpq/.qiggtvq/.qgtvvvq/qyyyyyobq/qbbbbbppq/.qqqqqqq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "steg",
+      "ops": [
+        "grid 14 30 ..qqq...........qqq/.qbybqqqqqqqqqqqbybq/qyoqouuuuuuuuuuuoqobq/.qbpbdddddddddddbpbq/..qqqqqqqqqqqqqqqqq"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "feuer",
+      "ops": [
+        "dot h 32 24",
+        "dot o 31 25 32 25 33 25"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "dunst",
+      "ops": [
+        "dot z 30 10"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
     }
   ],
   "animations": {
@@ -108,124 +188,40 @@
       ],
       "tracks": {
         "rad": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            12
-          ],
-          [
-            0,
-            0,
-            23
-          ],
-          [
-            0,
-            0,
-            34
-          ],
-          [
-            0,
-            0,
-            45
-          ],
-          [
-            0,
-            0,
-            56
-          ],
-          [
-            0,
-            0,
-            67
-          ],
-          [
-            0,
-            0,
-            79
-          ]
+          false
         ],
         "rolle": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            12
-          ],
-          [
-            0,
-            0,
-            23
-          ],
-          [
-            0,
-            0,
-            34
-          ],
-          [
-            0,
-            0,
-            45
-          ],
-          [
-            0,
-            0,
-            56
-          ],
-          [
-            0,
-            0,
-            67
-          ],
-          [
-            0,
-            0,
-            79
-          ]
+          false
         ],
         "dampf": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            1,
-            -3
-          ],
-          [
-            2,
-            -4
-          ],
-          false,
-          [
-            -1,
-            2
-          ],
-          [
-            -1,
-            1
-          ]
+          false
         ],
         "zug": [
+          false
+        ],
+        "stange": [
+          false
+        ],
+        "kolben": [
           [
             0,
             0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
           ],
           [
             0,
@@ -238,60 +234,93 @@
           [
             0,
             -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
+          ]
+        ],
+        "kessel": [
           [
             0,
             0
           ]
         ],
-        "stange": [
+        "feuer": [
           [
             0,
             0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            0,
-            1
-          ],
+          ]
+        ],
+        "dunst": [
           [
             0,
             0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0,
-            2
           ]
         ]
       },
-      "cels": {}
+      "cels": {
+        "0": [
+          "grid 28 8 .uzu./uzzzu/.uuu",
+          "grid 19 3 .uu...u/uzz..uz/..u",
+          "dot q 19 16",
+          "dot r 20 15"
+        ],
+        "1": [
+          "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
+          "dot y 33 24",
+          "grid 18 2 .u...u/uz...u",
+          "dot q 19 16",
+          "dot r 20 15"
+        ],
+        "2": [
+          "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
+          "dot y 33 24 32 23",
+          "dot w 32 24",
+          "grid 7 25 uz",
+          "grid 29 10 uzu",
+          "dot q 19 16",
+          "dot r 19 15"
+        ],
+        "3": [
+          "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
+          "dot w 32 24 33 24",
+          "dot y 31 24",
+          "grid 6 25 .uz/uzz/.u",
+          "grid 29 10 uzu",
+          "dot q 19 16",
+          "dot r 18 15"
+        ],
+        "4": [
+          "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
+          "dot y 31 24",
+          "grid 4 25 .uz./uzzuu/.uu",
+          "dot u 30 9",
+          "dot q 19 16",
+          "dot r 18 15",
+          "grid 29 10 uzu"
+        ],
+        "5": [
+          "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
+          "grid 3 24 .u/uzu/.uu",
+          "grid 29 10 uzu",
+          "dot q 19 16",
+          "dot r 19 15"
+        ],
+        "6": [
+          "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
+          "grid 3 24 uu./..uu",
+          "grid 29 10 uzu",
+          "dot m 33 25",
+          "grid 29 9 .uz",
+          "dot q 19 16",
+          "dot r 19 15"
+        ],
+        "7": [
+          "grid 20 2 .u...uu/uz...uzu",
+          "grid 29 9 .uu/uzzu",
+          "dot f 31 25",
+          "grid 29 8 .uz",
+          "dot q 19 16",
+          "dot r 20 15"
+        ]
+      }
     },
     "walk": {
       "durations": [

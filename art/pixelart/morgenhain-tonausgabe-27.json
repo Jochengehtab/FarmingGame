@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "morgenhain-tonausgabe-27",
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "a": "11182D",
+    "b": "372941",
+    "s": "8B4736",
+    "c": "D5783B",
+    "g": "FFBF52",
+    "w": "FFF1AC",
+    "v": "247C78",
+    "t": "60E8B4",
+    "m": "CAF9D2"
+  },
+  "layers": [
+    {
+      "name": "horn",
+      "ops": [
+        "grid 0 0 ................/.......aaa....../......awga....../.....awgga....../....awggga....../.aaawgggca....../awwwggggca....../agggggccca....../agccccccsa....../accccssssa....../asasssssba....../.aaaacssba....../.....acsba....../......acba....../.......aaa....../................",
+        "line s 1 10 4 10",
+        "line c 4 7 4 9",
+        "dot g 4 6",
+        "line w 8 3 8 5",
+        "line g 8 6 8 7",
+        "line c 8 8 8 11",
+        "line b 4 10 5 11"
+      ]
+    },
+    {
+      "name": "waves",
+      "ops": [
+        "line v 12 3 14 5 14 10 12 12",
+        "line t 12 3 14 5 14 9 12 11",
+        "line m 12 3 13 4",
+        "line v 11 6 12 7 12 9 11 10",
+        "line t 11 5 12 6 12 8 11 9",
+        "dot m 11 5"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

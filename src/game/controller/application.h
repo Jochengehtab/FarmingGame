@@ -2,6 +2,8 @@
 #include <SDL3/SDL.h>
 #include "scene_manager.h"
 
+class GameMusic;
+
 class Application {
 public:
     Application();
@@ -16,6 +18,7 @@ private:
     bool running;
 
     SceneManager sceneManager;
+    std::unique_ptr<GameMusic> music;
 
     // High-resolution timing
     const Uint64 perfFreq;

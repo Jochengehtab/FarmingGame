@@ -15,7 +15,7 @@ namespace Morgenhain {
         readonly Dictionary<string,int[]> ranksByName=new Dictionary<string,int[]>();
         readonly JavaScriptSerializer json=new JavaScriptSerializer {MaxJsonLength=32*1024*1024};
         static readonly string[] sources={"src/game/model/village_roster.h","src/engine/view/roster_timing.h",
-            "src/game/view/friendly_gestures.cpp","src/game/view/strategy_atlas.cpp"};
+            "src/game/view/friendly_gestures.cpp","src/game/view/strategy_atlas.cpp","src/engine/view/shield_idle.h"};
 
         static IEnumerable<FileInfo> Files(string root,string folder,string pattern,bool recursive=true) {
             var dir=new DirectoryInfo(Path.Combine(root,folder));
