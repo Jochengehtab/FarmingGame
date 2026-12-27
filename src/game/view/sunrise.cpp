@@ -1,4 +1,5 @@
 #include "sunrise.h"
+#include "sunrise_water.h"
 #include "village_shots.h"
 #include <deque>
 #include "engine/view/roster_timing.h"
@@ -60,11 +61,7 @@ struct Sun {
     }
 };
 
-float noise(int x,int y) {
-    Uint32 h=Uint32(x)*0xd8163841u+Uint32(y)*0xcb1ab31fu;
-    h=(h^(h>>16))*0x7feb352du;
-    return float((h^(h>>15))&65535)/65535;
-}
+using SunriseWater::noise;
 
 // Read the same native cells used by the village renderer. Keep just the
 // selected texels, not the full building and character animation sheets.
@@ -1139,21 +1136,13 @@ void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings
     const int frame=quality==GameSettings::Balanced ? tick-tick%2 : tick;
     bool animated=!film && animation->draw(pixels,time,quality,minuteOfDay);
     if (frame!=lastFrame) {
-        static const auto waves=[] {
-            std::array<float,1024> table{};
-            for (int i=0;i<1024;++i) table[i]=std::sin(i*std::numbers::pi_v<float>/512);
-            return table;
-        }();
+        using SunriseWater::shine;
         const int a=film ? frame*1024/96 : -int(std::round(VillageWind::travel(frame/24.)*256));
         const int b=frame*1024/72;
         for (const auto& p:river) {
             const int i=p.y*width+p.x;
-            const auto ripple=[&](int y) {
-                const int phase=int(noise(0,y)*1024);
-                return waves[(p.x*5+phase+a)&1023]+.52f*waves[(y*148+p.x*13-b)&1023];
-            };
+            const auto ripple=[&](int y) { return SunriseWater::ripple(p.x,y,a,b); };
             const float wave=ripple(p.y);
-            const auto shine=[](float v) { return unit((v-.71f)*1.8f); };
             const int row=std::clamp(p.y+int(wave*(p.y-horizon)*.029f),horizon,height-1);
             const auto mirror=reflection[row*width+p.x];
             const auto c=mirror ? mirror : reflection[i];
