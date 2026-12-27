@@ -31,15 +31,16 @@ private:
     };
     struct Pair { Buffer village,battle; };
     std::array<Pair,songs> score;
-    Buffer bank,daytime,nighttime;
+    Buffer bank,actions,daytime,nighttime;
     int song=0,cursor=0,hold=0,blend=0;
     bool attack=false;
     float gain=0,fxGain=0,dayGain=0,nightGain=0;
     int outside=0;
     static constexpr int ambientFrames=16*rate;
     static constexpr int variants=3;
+    static constexpr int firstAction=static_cast<int>(Sound::Wall);
     struct CueState { int cooldown=0,take=0; };
-    struct Voice { int start=0,position=rate; float level=0; };
+    struct Voice { int start=0,position=rate; float level=0; bool action=false; };
     std::array<CueState,static_cast<int>(Sound::Count)> cues{};
     std::array<Voice,16> voices{};
     void trigger(SoundMask sounds,int elapsed);

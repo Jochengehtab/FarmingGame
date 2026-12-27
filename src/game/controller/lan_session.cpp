@@ -79,8 +79,10 @@ using Bytes=std::vector<unsigned char>;
 constexpr int maxWidth=960,maxHeight=540;
 constexpr size_t limit=maxWidth*maxHeight*2+16;
 static_assert(GameSettings::ShortcutCount==5);
-constexpr unsigned char hello[]={'H','A','I','N',4};
-static_assert(int(Sound::Count)<=16);
+constexpr unsigned char hello[]={'H','A','I','N',5};
+constexpr size_t soundBytes=6;
+static_assert(int(Sound::Count)<=soundBytes*8);
+static_assert(8+soundBytes+1<=16); // Header, event mask and daylight fit the frame limit.
 // Opcodes 0..2 are frame acknowledgement and clicks, 3..7 are the village shortcuts.
 constexpr Uint8 hover=8,leave=9,zoomIn=10,zoomOut=11,pan=16;
 void append(Bytes& b, unsigned value) {
@@ -313,7 +315,8 @@ void LanSession::publish(SDL_Renderer* renderer,bool combat,float night) {
     if (combat) data[4]|=2;
     const auto size=data.size()-8;
     data[5]=Uint8(size>>16); data[6]=Uint8(size>>8); data[7]=Uint8(size);
-    append(data,takeSounds());
+    const auto sounds=takeSounds();
+    for (size_t byte=0;byte<soundBytes;++byte) data.push_back(Uint8(sounds>>(8*byte)));
     data.push_back(night<0 ? 255 : Uint8(std::round(std::clamp(night,0.f,1.f)*254)));
     l.inFlight=true;
     l.flush();
@@ -332,7 +335,8 @@ void LanSession::display(SDL_Renderer* renderer,int w,int h) {
         if (!x || !y || x>maxWidth || y>maxHeight || data[4]>3 || size>size_t(x*y*2) || size%2 ||
             (raw && size!=size_t(x*y*2))) { l.stop(); return; }
         const auto audio=8+size;
-        if (data.size()>=audio+3) {
+        const auto daylight=audio+soundBytes;
+        if (data.size()>daylight) {
             if (l.width!=x || l.height!=y) {
                 l.texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGB565,SDL_TEXTUREACCESS_STREAMING,x,y));
                 if (!l.texture) { l.stop(); return; }
@@ -355,9 +359,9 @@ void LanSession::display(SDL_Renderer* renderer,int w,int h) {
             if (i!=l.pixels.size()) { l.stop(); return; }
             SDL_UpdateTexture(l.texture.get(),nullptr,l.pixels.data(),2*x);
             l.combat=(data[4]&2)!=0;
-            l.sounds|=word(data.data()+audio);
-            l.night=data[audio+2]==255 ? -1.f : data[audio+2]/254.f;
-            data.erase(data.begin(),data.begin()+audio+3);
+            for (size_t byte=0;byte<soundBytes;++byte) l.sounds|=SoundMask(data[audio+byte])<<(8*byte);
+            l.night=data[daylight]==255 ? -1.f : data[daylight]/254.f;
+            data.erase(data.begin(),data.begin()+daylight+1);
             l.output.push_back(0);
             l.last=SDL_GetTicks();
             l.flush();

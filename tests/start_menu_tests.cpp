@@ -1371,10 +1371,11 @@ void checkLan() {
     wait([&]{return red()>220;},"First frame reaches a differently sized guest");
     require(!peer->combatMusic(),"The guest starts with village music");
     combat=true;
-    server.queueSounds(cue(Sound::Magic));
-    server.queueSounds(cue(Sound::Order));
+    server.queueSounds(cue(Sound::Magic)|cue(Sound::Rail));
+    server.queueSounds(cue(Sound::Order)|cue(Sound::Boulder));
     wait([&]{return peer->combatMusic();},"The guest receives the attack cue even on an unchanged screen");
-    require(peer->villageNight()==.5f && peer->takeSounds()==(cue(Sound::Magic)|cue(Sound::Order)),
+    require(peer->villageNight()==.5f && peer->takeSounds()==
+            (cue(Sound::Magic)|cue(Sound::Order)|cue(Sound::Rail)|cue(Sound::Boulder)),
             "A slower LAN frame retains both local sound cues and twilight");
     combat=false;
     wait([&]{return !peer->combatMusic();},"The host can return the guest to village music");
