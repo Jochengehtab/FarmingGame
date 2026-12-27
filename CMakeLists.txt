@@ -151,6 +151,8 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/village_repairs.cpp
         src/game/controller/village_trade.cpp
         src/game/controller/village_airship.cpp
+        src/game/model/water_route.cpp
+        src/game/view/ship_menu.cpp
         src/game/controller/village_levels.cpp
         src/game/view/friendly_gestures.cpp
         src/game/view/upgrade_menu.cpp
@@ -289,6 +291,12 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/terrain_frost_side.png"
         "${ASSETS_DIR}/tactical_pins.png"
         "${ASSETS_DIR}/airship.png"
+        "${ASSETS_DIR}/ship_button.png"
+        "${ASSETS_DIR}/ships_heimat.png"
+        "${ASSETS_DIR}/ships_marschall.png"
+        "${ASSETS_DIR}/ships_brummfels.png"
+        "${ASSETS_DIR}/ships_biene.png"
+        "${ASSETS_DIR}/ships_libelle.png"
         "${ASSETS_DIR}/village_embers.png"
         "${ASSETS_DIR}/village_wake_1.png"
         "${ASSETS_DIR}/village_wake_2.png"

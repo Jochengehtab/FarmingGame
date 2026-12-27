@@ -88,7 +88,7 @@ void checkRaids(SDL_Renderer* renderer) {
         };
         clear(ui.dock());
         panel.menuOpen=true;
-        for (int i=0;i<7;++i) clear(ui.entry(i));
+        for (int i=0;i<9;++i) clear(ui.entry(i));
         panel.close();
         panel.building=true;
         for (int i=0;i<4;++i) clear(ui.option(i));

@@ -79,7 +79,7 @@ struct RaidAlert {
         else y=ui.dock().y+ui.dock().h+6;
         // Keep the entire dropdown usable, including its first row.
         if (panel->menuOpen && ui.workshop().x<14+148*s)
-            y=ui.airship().y+ui.airship().h+5;
+            y=ui.chronicle().y+ui.chronicle().h+5;
         if (panel->building || panel->trading || panel->placement || panel->boarding) {
             const auto last=panel->building ? ui.option(2) : panel->trading ? ui.ledger(0,225) :
                             panel->boarding ? ui.flightMap() : ui.message();

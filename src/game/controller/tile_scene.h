@@ -16,6 +16,8 @@
 #include "game/view/strategy_atlas.h"
 #include "game/view/building_collapses.h"
 #include "game/view/village_panel.h"
+#include "game/view/ship_menu.h"
+#include "game/model/water_route.h"
 #include "game/view/mine_rail.h"
 #include "game/view/friendly_gestures.h"
 #include "engine/view/camera.h"
@@ -77,15 +79,19 @@ private:
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> actionIcons{
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
     decltype(actionIcons) raidAlertArt{FigureAnimations::load(renderer,"assets/village_raid_alert.png"),SDL_DestroyTexture};
+    decltype(actionIcons) shipIcon{FigureAnimations::load(renderer,"assets/ship_button.png"),SDL_DestroyTexture};
+    ShipMenu ships;
     struct Flight {
         SDL_FPoint from{},to{},ground{},anchor{};
         float duration=0,elapsed=0,zoom=1,lift=0;
         std::vector<SDL_FPoint> landing;
+        WaterRoute voyage;
+        bool left=false;
     };
     std::optional<Flight> flight;
     decltype(actionIcons) airship{nullptr,SDL_DestroyTexture};
     bool aboard(std::size_t id) const { return flight && selected.contains(id); }
-    void launchAirship(SDL_FPoint target,int base=-1);
+    void startTransport(SDL_FPoint target,int base=-1);
     void fly(double dt);
     void drawAirships(VillageLight* shadows);
     std::array<SDL_FPoint,VillageRoster::villageCount> houses{}, barracks{}, depots{};

@@ -1,0 +1,88 @@
+#include "ship_menu.h"
+#include "engine/ui/text.h"
+#include "engine/view/figure_animations.h"
+#include "game/i18n/language.h"
+#include "game/model/village_roster.h"
+
+namespace {
+struct Fleet {
+    const char* path;
+    std::array<const char*,ShipMenu::models> names;
+};
+constexpr Fleet fleets[]{
+    {"assets/ships_heimat.png",{"BLATTKAHN","KNOSPENSEGLER","MUEHLENRAD","ROSENFAEHRE","BLUETENKRONE"}},
+    {"assets/ships_marschall.png",{"SCHATTENKIEL","RABENSEGEL","NACHTKLAUE","DORNENBARKE","KRONENBRECHER"}},
+    {"assets/ships_brummfels.png",{"KIESEL","STAMPFER","ERZKURIER","BASALTBRECHER","DONNERFELS"}},
+    {"assets/ships_biene.png",{"BLITZSTACHEL","WABENLAEUFER","STROMFLUEGEL","HONIGBARKE","DONNERKOENIGIN"}},
+    {"assets/ships_libelle.png",{"KUPFERFLITZ","KESSELFLOSSE","GLUTSEGLER","ROTORKAN","MORGENROT"}}
+};
+static_assert(std::size(fleets)==VillageRoster::villageCount);
+int frame(double seconds) { return int(std::fmod(seconds,.8)*10)%8; }
+}
+
+ShipMenu::Layout::Layout(int w,int h) {
+    compact=w<560 && h>w;
+    const float width=compact ? 282 : 482,height=compact ? 376 : 192;
+    s=std::min({(w-12)/width,(h-12)/height,2.5f});
+    x=std::round((w-width*s)*.5f);
+    y=std::round((h-height*s)*.5f);
+}
+
+SDL_FRect ShipMenu::Layout::bounds() const { return {x,y,(compact?282:482)*s,(compact?376:192)*s}; }
+SDL_FRect ShipMenu::Layout::previous() const { return {x+8*s,y+8*s,42*s,32*s}; }
+SDL_FRect ShipMenu::Layout::next() const { return {x+bounds().w-50*s,y+8*s,42*s,32*s}; }
+SDL_FRect ShipMenu::Layout::card(int index) const {
+    if (compact) return {x+8*s,y+(46+56*index)*s,266*s,53*s};
+    return {x+(8+94*index)*s,y+48*s,90*s,92*s};
+}
+SDL_FRect ShipMenu::Layout::back() const { return {x+8*s,y+bounds().h-43*s,(compact?100:156)*s,35*s}; }
+SDL_FRect ShipMenu::Layout::plan() const { return {x+(compact?113:170)*s,y+bounds().h-43*s,(compact?161:304)*s,35*s}; }
+
+SDL_Texture* ShipMenu::atlas(SDL_Renderer* renderer) {
+    if (loaded!=village) {
+        texture.reset(FigureAnimations::load(renderer,fleets[village].path));
+        loaded=village;
+    }
+    return texture.get();
+}
+
+void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Pointer& pointer,double seconds) {
+    const Layout ui(width,height);
+    const auto box=ui.bounds();
+    SDL_SetRenderDrawColor(r,17,28,47,255);
+    SDL_RenderFillRect(r,&box);
+    SDL_SetRenderDrawColor(r,246,200,99,255);
+    SDL_RenderRect(r,&box);
+    const int font=std::max(1,int(2*ui.s));
+    const auto button=[&](SDL_FRect b,const std::string& value) {
+        const auto state=pointer.state(b);
+        ButtonSkin::draw(r,b,state,ui.s);
+        ButtonSkin::label(r,b,value,state,font);
+    };
+    button(ui.previous(),"<");
+    button(ui.next(),">");
+    const auto title=std::string(i18n::tr("FLOTTE"))+"   /   "+i18n::tr(VillageRoster::names[village]);
+    ButtonSkin::label(r,{ui.x+52*ui.s,ui.y+8*ui.s,box.w-104*ui.s,32*ui.s},title,ButtonSkin::Selected,font);
+    const int caption=ui.compact ? font : std::max(1,int(ui.s+.1f));
+    for (int i=0;i<models;++i) {
+        const auto b=ui.card(i);
+        const auto state=pointer.state(b,i==model);
+        ButtonSkin::draw(r,b,state,ui.s);
+        const float s=ui.s;
+        const SDL_FPoint anchor{b.x+(ui.compact?42:45)*s,b.y+(ui.compact?25:34)*s};
+        if (auto* sheet=atlas(r))
+            FigureAnimations::drawCell(r,sheet,i*8+frame(seconds),8,64,48,{32,24},anchor,
+                                       s*(ui.compact?1.f:1.24f),SDL_FLIP_NONE);
+        const SDL_FRect label=ui.compact ? SDL_FRect{b.x+82*s,b.y,178*s,b.h} :
+                                           SDL_FRect{b.x+2*s,b.y+60*s,b.w-4*s,24*s};
+        ButtonSkin::label(r,label,fleets[village].names[i],state,caption);
+    }
+    button(ui.back(),i18n::tr("ZURUECK"));
+    button(ui.plan(),i18n::tr("ZIEL WAEHLEN"));
+}
+
+void ShipMenu::sail(SDL_Renderer* r,SDL_FPoint anchor,float scale,bool left,double seconds) {
+    if (auto* sheet=atlas(r))
+        FigureAnimations::drawCell(r,sheet,model*8+frame(seconds),8,64,48,{32,39},anchor,
+                                   scale,left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+}

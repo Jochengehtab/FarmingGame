@@ -373,8 +373,30 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto layout=VillagePanel::layout(w,h);
-    if (storyFrame && storyClick(screen,w,h)) return true;
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
+    if (panel.choosingShip) {
+        const ShipMenu::Layout fleet(w,h);
+        if (hit(fleet.previous()) || hit(fleet.next())) {
+            const int count=VillageRoster::villageCount;
+            ships.village=(ships.village+count+(hit(fleet.next()) ? 1 : -1))%count;
+        } else if (hit(fleet.back()) || !hit(fleet.bounds())) {
+            panel.close();
+            panel.menuOpen=hit(fleet.back());
+        } else if (hit(fleet.plan())) {
+            panel.close();
+            if (selected.empty()) {
+                playSound(Sound::Denied);
+                showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
+                return true;
+            }
+            panel.boarding=panel.sailing=true;
+        } else {
+            for (int i=0;i<ShipMenu::models;++i) if (hit(fleet.card(i))) ships.model=i;
+        }
+        playSound(Sound::Click);
+        return true;
+    }
+    if (storyFrame && storyClick(screen,w,h)) return true;
     if (hit(layout.menu())) {
         playSound(Sound::Click);
         const bool open=!panel.menuOpen;
@@ -388,7 +410,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     for (int base=0;base<VillageRoster::villageCount;++base) {
         if (hit(layout.village(base))) {
             playSound(Sound::Click);
-            if (panel.boarding) launchAirship({},base);
+            if (panel.boarding) startTransport({},base);
             else focusVillage(base);
             return true;
         }
@@ -397,7 +419,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         if (sceneManager.singleMap() && hit(layout.flightMap())) returnToWorld();
         else if (!hit(layout.message())) {
             const SDL_FPoint point{(screen.x-camera.offsetX)/camera.zoom,(screen.y-camera.offsetY)/camera.zoom};
-            launchAirship(tileModel.groundAtProjection(point));
+            startTransport(tileModel.groundAtProjection(point));
         }
         return true;
     }
@@ -410,7 +432,12 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             showOverview();
             if (sceneManager.singleMap()) sceneManager.returnToPreviousAfterEvent();
         } else if (hit(layout.world())) returnToWorld();
-        else if (hit(layout.airship())) {
+        else if (hit(layout.ships())) {
+            playSound(Sound::Click);
+            panel.close();
+            noticeTime=0;
+            panel.choosingShip=true;
+        } else if (hit(layout.airship())) {
             playSound(selected.empty() ? Sound::Denied : Sound::Click);
             panel.close();
             noticeTime=0;
@@ -1415,7 +1442,8 @@ void TileScene::render(const double fps) {
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
-                         sceneManager.singleMap(),airship.get());
+                         sceneManager.singleMap(),airship.get(),shipIcon.get());
+        if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {

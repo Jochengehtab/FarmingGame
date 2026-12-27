@@ -116,7 +116,7 @@ void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
             int base=tile?-1:0;
             if (tile) for (int i=0;i<int(worldModel.rivals.size());++i)
                 if (worldModel.rivals[i].x==tile->x && worldModel.rivals[i].y==tile->y) base=i+1;
-            parked->launchAirship(tile?TileModel::tileToWorld(tile->x,tile->y):SDL_FPoint{},base);
+            parked->startTransport(tile?TileModel::tileToWorld(tile->x,tile->y):SDL_FPoint{},base);
         } else parked->focusMap(tile);
         sceneManager.enterScene(std::move(parked));
         return;
@@ -222,7 +222,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
             const bool cancel=event.key.scancode==SDL_SCANCODE_ESCAPE &&
                               (parked->panel.boarding || parked->overview);
             if (cancel || sceneManager.settings.shortcut(event.key.scancode)==GameSettings::Map) {
-                parked->panel.boarding=false;
+                parked->panel.close();
                 return visitSolo(focus);
             }
         }
@@ -400,7 +400,9 @@ void WorldScene::renderSolo(int w,int h,double fps) {
         text.drawText(20,y,value,true,{22,28,47,238},7);
     };
     label(20,i18n::tr("KARTE")+std::string("   /   ")+sceneManager.worldName,{255,226,154,255});
-    label(50,parked && parked->panel.boarding?i18n::tr("FLUGZIEL AUF DER KARTE"):i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),{238,246,221,255});
+    label(50,parked && parked->panel.sailing ? i18n::tr("UFER AUF DER KARTE") :
+             parked && parked->panel.boarding ? i18n::tr("FLUGZIEL AUF DER KARTE") :
+             i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),{238,246,221,255});
     if (cursor && !mouse.isDragging()) {
         const auto tile=WorldModel::tileAt({(cursor->x-camera.offsetX)/camera.zoom,(cursor->y-camera.offsetY)/camera.zoom});
         if (tile) label(h-31,std::to_string(std::lround(tile->x))+" / "+

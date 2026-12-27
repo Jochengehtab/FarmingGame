@@ -61,7 +61,7 @@ bool TileScene::handleRaidAlert(const SDL_Event& event,int w,int h) {
     if (!down) raidPress.reset();
     // Consume a captured release even when the last raider fell during the click.
     if (event.type==SDL_EVENT_FINGER_CANCELED) return true;
-    if (!overview && (!region.active || panel.upgrading || reading || !captureScene.empty())) return !down;
+    if (!overview && (!region.active || panel.upgrading || panel.choosingShip || reading || !captureScene.empty())) return !down;
     const auto box=RaidAlert::bounds(w,h,overview ? nullptr : &panel);
     const SDL_FPoint point=touch ? SDL_FPoint{event.tfinger.x*w,event.tfinger.y*h}
                                  : SDL_FPoint{event.button.x,event.button.y};
