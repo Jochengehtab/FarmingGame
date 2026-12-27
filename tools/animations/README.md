@@ -23,7 +23,9 @@ Die Bibliothek aktualisiert sich automatisch, sobald die Dateien stabil sind. Be
 
 Ein Klick ins Bild markiert die Stelle, ein Rechtsklick entfernt die Markierung. Beim Schreiben bleibt der Kommentar am gewählten Bild. Die Auswahl rechts ändert den Bezug auf die ganze Animation oder Figur.
 
-**Strg+Enter** speichert den Kommentar lokal. Für jeden Auftrag erstellt die App einen eigenen Fork des verbundenen Chats mit GPT-6.3 Astra und mittlerem Denkaufwand. Die Aufträge laufen nacheinander, damit sich Änderungen an gemeinsamen Bilddateien nicht überschreiben. Beim Schließen während einer Bearbeitung wird das Fenster minimiert.
+**Strg+Enter** speichert den Kommentar lokal. Für jeden Auftrag erstellt die App einen eigenen Fork des verbundenen Chats mit GPT-6.3 Astra und mittlerem Denkaufwand. Bis zu drei unterschiedliche Figuren werden gleichzeitig bearbeitet. Weitere Kommentare zur selben Figur warten auf ihren Vorgänger. Bei mehreren laufenden Aufträgen kannst du im Live-Bereich zwischen ihnen wechseln. Beim Schließen während einer Bearbeitung wird das Fenster minimiert.
+
+Jeder Fork arbeitet mit einer eigenen Kopie der Spieldateien und einem eigenen Pixelart-Projektordner. Die App übernimmt Ergebnisse einzeln. Bei gemeinsam genutzten Spritesheets können getrennt bearbeitete Einzelbilder zusammengeführt werden. Bei widersprüchlichen Änderungen an einem Bild oder einer anderen Datei bleibt die Spielversion erhalten. Den Pfad zur Arbeitskopie findest du dann im Verlauf. Erfolgreich abgeschlossene Arbeitskopien werden automatisch entfernt.
 
 Bei einer bestätigten Dateiänderung lädt die App die Vorschau neu. Ein Klick auf die Meldung oder den Verlauf öffnet die kommentierte Stelle. Die Zusammenfassung bleibt lokal. Nach erfolgreicher Bearbeitung löscht die App nur den zugehörigen Fork. Bei Fehlern oder offenen Fragen bleibt er mit seiner ID im Verlauf. Prüfe vor einem erneuten Versand, ob schon Änderungen vorliegen.
 

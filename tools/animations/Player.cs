@@ -80,7 +80,7 @@ namespace Morgenhain {
         double elapsed,zoom,pinX=-1,pinY=-1;
         Rect bounds;
         Note anchored;
-        bool loading,playing,updating,sending;
+        bool loading,playing,updating;
         static readonly double[] rates={.1,.25,.5,.75,1,1.5,2};
         static readonly string[] backgrounds={"#1B2F3D","#F2EBDB","#212025","#536E49"};
         static readonly Brush AccentText=BrushFor("#79DFBD"), Plain=BrushFor("#20323E"), Accent=BrushFor("#256759"), Gold=BrushFor("#FFCF7D"), Subtle=BrushFor("#A2BDCB");
@@ -118,6 +118,7 @@ namespace Morgenhain {
             if(chat.Thread==null){send.Content="Lokal speichern";Text("Status").Text="Kein Chat eingerichtet. Kommentare bleiben lokal.";}
             Btn("NoticeOpen").Click+=(s,e)=>{if(lastResult!=null)OpenNote(lastResult);};
             Btn("NoticeClose").Click+=(s,e)=>UI<Border>("Notice").Visibility=Visibility.Collapsed;
+            Pick("ForkPicker").SelectionChanged+=(s,e)=>DisplayJob();
             Btn("Refresh").Click+=(s,e)=>RefreshView();
             Btn("Folder").Click+=(s,e)=>Process.Start("explorer.exe","\""+book.DirectoryPath+"\"");
             filter.SelectionChanged+=(s,e)=>{if(!loading)Filter();};
@@ -157,7 +158,7 @@ namespace Morgenhain {
             UI<CheckBox>("ShowAll").Click+=(s,e)=>History();
             View.PreviewKeyDown+=OnKey;
             View.Closing+=(s,e)=>{
-                if(sending){e.Cancel=true;View.WindowState=WindowState.Minimized;return;}
+                if(Busy){e.Cancel=true;View.WindowState=WindowState.Minimized;return;}
                 if(!DiscardDraft())e.Cancel=true;
             };
             View.Closed+=(s,e)=>{closed=true;timer.Stop();monitor.Stop();};

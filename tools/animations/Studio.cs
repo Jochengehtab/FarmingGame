@@ -127,12 +127,23 @@ namespace Morgenhain {
             comment.Created=DateTime.UtcNow.ToString("O");
             Dispatch(comment,true);
         }
-        readonly Queue<Note> pending=new Queue<Note>();
+        const int Capacity=3;
+        sealed class Job {
+            public readonly Note Note;
+            public readonly Stopwatch LastWrite=new Stopwatch();
+            public string Progress="Arbeitskopie wird vorbereitet …";
+            public Job(Note note){Note=note;}
+            public string Title {
+                get {return Note.Name+" · "+(Note.Next!=null && Note.Position>=Note.Cut?Note.Next:Note.Clip)+" · Stufe "+Note.Level;}
+            }
+        }
+        readonly List<Job> running=new List<Job>();
+        readonly List<Note> pending=new List<Note>();
         readonly HashSet<string> expanded=new HashSet<string>();
-        readonly Stopwatch lastWrite=new Stopwatch();
         Note lastResult;
-        internal bool Busy { get {return sending;} }
+        internal bool Busy { get {return running.Count>0||pending.Count>0;} }
         void Dispatch(Note note,bool fresh) {
+            if(pending.Contains(note)||running.Any(j=>j.Note==note))return;
             try {
                 note.Status=chat.Thread==null?"Lokal":Note.Queued;
                 note.Detail=null;note.Fork=null;
@@ -140,14 +151,53 @@ namespace Morgenhain {
                 if(fresh)draft.Clear();
                 Text("Status").Text=note.Status;
                 if(chat.Thread!=null) {
-                    pending.Enqueue(note);
-                    if(!sending)ProcessQueue();
-                    else Text("Status").Text="In Bearbeitung · "+pending.Count+" weitere in der Warteschlange";
+                    pending.Add(note);
+                    Schedule();
                 }
                 History();
             } catch(Exception ex) {
                 Text("Status").Text="Fehler beim Speichern. "+ex.Message;
             }
+        }
+        void Schedule(Job selected=null) {
+            var picker=Pick("ForkPicker");
+            if(selected==null&&picker.SelectedIndex>=0&&picker.SelectedIndex<running.Count)selected=running[picker.SelectedIndex];
+            while(running.Count<Capacity) {
+                // Older notes for this figure have priority. Skip over them to
+                // keep independent work moving even when the queue starts with duplicates.
+                var nextNote=pending.FirstOrDefault(n=>!running.Any(j=>j.Note.Figure==n.Figure));
+                if(nextNote==null)break;
+                pending.Remove(nextNote);
+                if(!Available(nextNote)) {
+                    SaveProgress(nextNote,Note.Failed,null,"Die kommentierte Stelle ist nicht mehr verfügbar.");
+                    Notify(nextNote);
+                    continue;
+                }
+                var job=new Job(nextNote);
+                running.Add(job);
+                ProcessJob(job);
+            }
+            if(running.Count==0) {
+                UI<Border>("Live").Visibility=Visibility.Collapsed;
+                Text("LiveText").Text="";
+                picker.ItemsSource=null;
+                return;
+            }
+            Text("Status").Text=running.Count+" von "+Capacity+" aktiv"+(pending.Count==0?"":" · "+pending.Count+" warten");
+            Set(picker,running.Select(j=>j.Title),running.IndexOf(selected));
+            picker.Visibility=Show(running.Count>1);
+            Text("LiveTitle").Visibility=Show(running.Count==1);
+            UI<Border>("Live").Visibility=Visibility.Visible;
+            DisplayJob();
+        }
+        void DisplayJob() {
+            int index=Pick("ForkPicker").SelectedIndex;
+            if(index<0||index>=running.Count)return;
+            var job=running[index];
+            Text("LiveTitle").Text="Live · "+job.Title;
+            Text("LiveTitle").ToolTip=job.Note.Context+"\n"+job.Note.Message;
+            Text("LiveText").Text=job.Progress;
+            UI<ScrollViewer>("LiveScroll").ScrollToHome();
         }
         void SaveProgress(Note n,string status,string fork,string detail) {
             // The first successful result is saved before the fork is deleted.
@@ -157,49 +207,40 @@ namespace Morgenhain {
             book.Store(n);
             History();
         }
-        void ShowProgress(Note n,string text,bool keep) {
+        void ShowProgress(Job job,string text,bool keep) {
+            var n=job.Note;
             if(keep) {
                 n.AddUpdate(text);
-                // Save complete messages only. The final status always flushes the log.
-                if(!lastWrite.IsRunning||lastWrite.ElapsedMilliseconds>=1000) {
+                if(!job.LastWrite.IsRunning||job.LastWrite.ElapsedMilliseconds>=1000) {
                     book.Store(n);
-                    lastWrite.Restart();
+                    job.LastWrite.Restart();
                 }
             }
             var log=n.Updates.AsEnumerable().Reverse().Take(8);
             if(!keep)log=new[]{text}.Concat(log);
-            Text("LiveText").Text=String.Join("\n\n",log);
-            UI<Border>("Live").Visibility=Visibility.Visible;
+            job.Progress=String.Join("\n\n",log);
+            if(running.IndexOf(job)==Pick("ForkPicker").SelectedIndex)Text("LiveText").Text=job.Progress;
         }
-        async void ProcessQueue() {
-            sending=true;
+        async void ProcessJob(Job job) {
+            var n=job.Note;
             try {
-                while(pending.Count>0) {
-                    var n=pending.Dequeue();
-                    lastWrite.Reset();
-                    string activeClip=n.Next!=null && n.Position>=n.Cut?n.Next:n.Clip;
-                    Text("LiveTitle").Text="Live · "+n.Name+" · "+activeClip;
-                    Text("LiveTitle").ToolTip=n.Context+"\n"+n.Message;
-                    UI<ScrollViewer>("LiveScroll").ScrollToHome();
-                    Text("Status").Text=n.Name+" · Astra arbeitet"+(pending.Count==0?"":" · "+pending.Count+" warten");
-                    SaveProgress(n,Note.Working,null,null);
-                    try {
-                        await Task.Run(()=>chat.Process(n,(status,fork,detail)=>
-                            View.Dispatcher.Invoke(()=>SaveProgress(n,status,fork,detail)),
-                            question=>View.Dispatcher.Invoke(()=>MessageBox.Show(View,question+"\n\nDiesen Befehl einmal erlauben?",
-                                n.Name+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes),
-                            (text,keep)=>View.Dispatcher.Invoke(()=>ShowProgress(n,text,keep))));
-                    } catch(Exception ex) {
-                        SaveProgress(n,ex is TimeoutException?Note.Unknown:Note.Failed,n.Fork,ex.GetBaseException().Message);
-                    } finally {
-                        UI<Border>("Live").Visibility=Visibility.Collapsed;
-                        Text("LiveText").Text="";
-                    }
-                    Notify(n);
-                }
+                SaveProgress(n,Note.Working,null,null);
+                var regions=ForkWorkspace.Regions(catalog,n);
+                await Task.Run(()=>chat.Process(n,(status,fork,detail)=>
+                    View.Dispatcher.Invoke(()=>SaveProgress(n,status,fork,detail)),
+                    question=>View.Dispatcher.Invoke(()=>MessageBox.Show(View,question+"\n\nDiesen Befehl einmal erlauben?",
+                        job.Title+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes),
+                    (text,keep)=>View.Dispatcher.Invoke(()=>ShowProgress(job,text,keep)),regions));
             } catch(Exception ex) {
-                Text("Status").Text="Lokaler Fehler. "+ex.Message;
-            } finally {sending=false;}
+                try {SaveProgress(n,ex is TimeoutException?Note.Unknown:Note.Failed,n.Fork,ex.Message);}
+                catch(Exception local){n.Detail="Lokaler Fehler. "+local.Message;}
+            } finally {
+                int index=Pick("ForkPicker").SelectedIndex;
+                var selected=index>=0&&index<running.Count?running[index]:null;
+                running.Remove(job);
+                Notify(n);
+                Schedule(selected);
+            }
         }
         void Notify(Note n) {
             lastResult=n;

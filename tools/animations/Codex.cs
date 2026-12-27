@@ -188,12 +188,6 @@ namespace Morgenhain {
                 summary=new {type="string"},file=new {type="string"}
             }
         };
-        static bool Changed(string root,string file,DateTime since) {
-            if(String.IsNullOrWhiteSpace(file))return false;
-            var path=Path.GetFullPath(Path.Combine(root,file));
-            return path.StartsWith(root.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase)
-                && File.Exists(path) && File.GetLastWriteTimeUtc(path)>=since;
-        }
         bool Matches(Json thread,string parent) {
             return Str(thread,"id")==child && Str(thread,"forkedFromId")==parent
                 && child!=parent && Guid.Parse(child)!=Guid.Empty;
@@ -210,7 +204,7 @@ namespace Morgenhain {
             Call("thread/delete",request);
         }
 
-        public void Run(Chat chat,Note note,Action<string,string,string> save) {
+        public void Run(Chat chat,Note note,Action<string,string,string> save,ForkWorkspace work) {
             string parent=Guid.Parse(chat.Thread).ToString();
             if(note.Thread!=parent)throw new InvalidOperationException("Kein passender Chat verbunden.");
             Call("initialize",new {clientInfo=new {name="morgenhain_studio",title="Morgenhain",version="2.0"}});
@@ -218,11 +212,14 @@ namespace Morgenhain {
             // The bound chat can supply project-local tools such as pixelart.
             var source=Map(Call("thread/read",new {threadId=parent,includeTurns=false}),"thread");
             if(Str(source,"id")!=parent)throw new InvalidDataException("Der verbundene Hauptchat fehlt.");
-            string cwd=Str(source,"cwd");
-            if(String.IsNullOrEmpty(cwd)||!File.Exists(Path.Combine(cwd,".codex","config.toml")))cwd=chat.Root;
+            string cwd=work.Root;
             var config=new Json {{"model_reasoning_effort",Effort}};
-            if(!String.Equals(cwd,chat.Root,StringComparison.OrdinalIgnoreCase))
-                config["sandbox_workspace_write"]=new {writable_roots=new[]{chat.Root}};
+            string mcp=Path.Combine(Str(source,"cwd")??"", "dist","src","server.js");
+            if(Path.IsPathRooted(mcp)&&File.Exists(mcp)) {
+                string store=Path.Combine(cwd,"art","pixelart");
+                if(work.Company)store=Path.Combine(store,"companies");
+                config["mcp_servers"]=new {pixelart=new {command="node",args=new[]{mcp,store},cwd,startup_timeout_sec=20,tool_timeout_sec=60}};
+            }
             var fork=Call("thread/fork",new {
                 threadId=parent,cwd,model=Model,excludeTurns=true,sandbox="workspace-write",config
             });
@@ -230,14 +227,16 @@ namespace Morgenhain {
             child=Guid.Parse(Str(thread,"id")).ToString();
             if(!Matches(thread,parent))throw new InvalidDataException("Ungültiger Fork. Hauptchat bleibt unberührt.");
             save(Note.Working,child,null);
+            if(!String.Equals(Str(thread,"cwd"),cwd,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Arbeitskopie wurde vom Fork nicht übernommen.");
             if(Str(fork,"model")!=Model || Str(fork,"reasoningEffort")!=Effort)
                 throw new InvalidOperationException("GPT-6.3 Astra Medium ist nicht verfügbar.");
-            var started=DateTime.UtcNow;
             // Some notifications arrive before the server confirms the turn ID.
             var early=new List<Json>();
+            work.Keep=true;
             var start=Call("turn/start",new {
                 threadId=child,model=Model,effort=Effort,outputSchema=Output,
-                input=new[]{new {type="text",text=note.Prompt(chat.Root)}}
+                input=new[]{new {type="text",text=note.Prompt(cwd)}}
             },early);
             turnId=Str(Map(start,"turn"),"id");
             if(String.IsNullOrEmpty(turnId))throw new InvalidDataException("Auftrags-ID fehlt.");
@@ -246,16 +245,21 @@ namespace Morgenhain {
             string status=Str(result,"status"),summary=Str(result,"summary");
             if(String.IsNullOrWhiteSpace(summary))throw new InvalidDataException("Zusammenfassung fehlt.");
             if(status!="updated" && status!="unchanged")throw new InvalidOperationException(summary);
-            if(status=="updated" && !Changed(chat.Root,Str(result,"file"),started))
-                throw new InvalidDataException("Dateiänderung nicht bestätigt. "+summary);
             var label=status=="updated"?Note.Updated:Note.Unchanged;
             // Keep the result locally before destroying the only copy of the fork.
-            save(label,child,summary);
+            if(status=="updated") {
+                Report("Übernehme und prüfe die Änderungen …",false);
+                work.Publish(Str(result,"file"),()=>save(label,child,summary));
+            } else {
+                if(work.HasChanges())throw new InvalidDataException("Der Fork meldet keine Änderung, hat aber Dateien geändert.");
+                save(label,child,summary);
+            }
             try {Delete(parent);}
             catch(Exception e) {
-                save(label,child,summary+"\nFork behalten. "+e.Message);
+                save(label,child,summary+"\nFork behalten. "+e.Message+"\nArbeitskopie · "+work.Root);
                 return;
             }
+            work.Keep=false;
             save(label,null,summary);
         }
     }

@@ -19,6 +19,8 @@ namespace Morgenhain {
         public double PinX=-1,PinY=-1;
         public string Prompt(string root) {
             return "Bearbeite nur den folgenden neuen Kommentar im Spielprojekt \""+root+"\". Beachte dort AGENTS.md. "+
+                "Dies ist eine private Arbeitskopie. Arbeite nur darin, ohne Git. Ändere in gemeinsamen Spritesheets ausschließlich die Bilder der genannten Figur. "+
+                "Lege Hilfsskripte, temporäre Exporte und Prüfdateien in scratch ab. "+
                 "Bei Grafiken und Animationen ist pixelart Pflicht. Gib bei längeren Arbeiten kurze deutsche Zwischenmeldungen zu Fortschritt und Prüfungen. "+
                 "Nur die Schlussantwort folgt dem vorgegebenen Format mit einer kurzen deutschen Zusammenfassung. "+
                 "updated nur nach erfolgreich geprüfter Änderung, file ist der relative Pfad einer aktualisierten Datei. "+
@@ -29,6 +31,7 @@ namespace Morgenhain {
 
     sealed class Chat {
         public string Root, Thread, Exe;
+        internal string Scratch {get;set;}
         public static Chat Open(string directory,string root,string[] args) {
             var path=Path.Combine(directory,"chat.json");
             var json=new JavaScriptSerializer();
@@ -43,9 +46,21 @@ namespace Morgenhain {
             var old=json.Deserialize<Chat>(File.ReadAllText(path));
             return String.Equals(old.Root,root,StringComparison.OrdinalIgnoreCase)?old:new Chat();
         }
-        public void Process(Note n,Action<string,string,string> save,Func<string,bool> confirm=null,Action<string,bool> progress=null) {
+        public void Process(Note n,Action<string,string,string> save,Func<string,bool> confirm=null,Action<string,bool> progress=null,
+            Dictionary<string,HashSet<System.Windows.Int32Rect>> regions=null) {
             if(!File.Exists(Exe))throw new FileNotFoundException("Codex ist nicht installiert oder wurde verschoben.");
-            using(var codex=new Codex(this,confirm,progress))codex.Run(this,n,save);
+            using(var work=new ForkWorkspace(Root,regions,Scratch))
+            using(var codex=new Codex(this,confirm,progress)) {
+                try {codex.Run(this,n,save,work);}
+                catch(Exception ex) {
+                    if(work.Keep) {
+                        string detail=ex.Message+"\nArbeitskopie behalten · "+work.Root;
+                        if(ex is TimeoutException)throw new TimeoutException(detail,ex);
+                        throw new IOException(detail,ex);
+                    }
+                    throw;
+                }
+            }
         }
 
     }

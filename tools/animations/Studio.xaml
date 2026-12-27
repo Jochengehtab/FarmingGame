@@ -201,6 +201,7 @@
             <Border Name="Live" Background="#19323D" CornerRadius="6" Padding="10,8" Visibility="Collapsed">
               <StackPanel>
                 <TextBlock Name="LiveTitle" Foreground="#79DFBD" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+                <ComboBox Name="ForkPicker" FontSize="12" Margin="0,0,0,5" Visibility="Collapsed" ToolTip="Laufenden Auftrag auswählen"/>
                 <ScrollViewer Name="LiveScroll" Height="78" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <TextBlock Name="LiveText" TextWrapping="Wrap" Foreground="#EDF6FA" FontSize="13" Padding="0,0,5,0"/>
                 </ScrollViewer>
