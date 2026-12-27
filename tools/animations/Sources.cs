@@ -32,6 +32,7 @@ namespace Morgenhain {
             var files=Files(root,"assets","*").Concat(Files(root,"art/pixelart","*.json"))
                 .Concat(Files(root,"art/pixelart/exports","*.png"))
                 .Where(f=>f.Extension.Equals(".png",StringComparison.OrdinalIgnoreCase)||f.Extension.Equals(".json",StringComparison.OrdinalIgnoreCase))
+                .Concat(Files(root,"tools/animations","ArtReference.tsv",false))
                 .Concat(sources.Select(s=>new FileInfo(Path.Combine(root,s))).Where(f=>f.Exists));
             var stamp=new StringBuilder();
             foreach(var f in files.OrderBy(f=>f.FullName,StringComparer.Ordinal))

@@ -291,6 +291,7 @@ namespace Morgenhain {
             Text("Sync").ToolTip=null;
         }
         void Empty() {
+            CheckArt(null);
             Play(false);
             current=null;at=-1;first=second=null;pinX=pinY=-1;
             frames.Clear();images.Clear();cells.Clear();sprite.Source=null;
@@ -334,6 +335,7 @@ namespace Morgenhain {
         void Select(Figure f,Note saved=null) {
             loading=true;
             current=f;
+            CheckArt(f);
             Text("Title").Text=f.Name;
             Text("Group").Text=f.Group.ToUpperInvariant();
             foreach(var b in new[]{"Prev","Forward","Plus","Minus"})Btn(b).IsEnabled=true;

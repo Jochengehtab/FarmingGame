@@ -146,6 +146,8 @@
               <TextBlock Name="Title" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
           </DockPanel>
+          <TextBlock Name="ArtWarning" Foreground="#FFCA6A" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,10"
+                     ToolTip="Vergleich mit der letzten geprüften Fassung. Einzelne Änderungen können beabsichtigt sein."/>
           <Grid Margin="0,0,0,14">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <ComboBox Name="Clip" ToolTip="Animation"/>
