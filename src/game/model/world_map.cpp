@@ -56,8 +56,10 @@ std::vector<Summit> peaks(unsigned seed) {
         const float radius=span+2*distance;
         const int cx=int((center+sx*t*radius)*.5f);
         const int cy=int((MAP_HEIGHT*.5f+sy*(1-t)*radius*.5f)*.5f);
-        const int w=34+int(random()%(i==groups ? 17 : 32));
-        const int h=w*(54+int(random()%16))/100;
+        const int w=42+int(random()%(i==groups ? 15 : 34));
+        // Broader shoulders, with a little open water beyond the outer tips.
+        const int h=std::min(w*(59+int(random()%16))/100,
+                             2*std::min(cy,MAP_HEIGHT/2-cy)-4);
         const int variant=int(random()%3);
         const bool flip=random()%2;
         for (int v=0;v<h;++v) for (int u=0;u<w;++u) {
@@ -66,7 +68,7 @@ std::vector<Summit> peaks(unsigned seed) {
             const int px=(flip?w-1-u:u)*64/w;
             const auto c=art[(v*40/h)*192+variant*64+px];
             if (!c.a) continue;
-            const float altitude=(5+(c.r+c.g+c.b-180)*.055f)*(.62f+.008f*w);
+            const float altitude=(5+(c.r+c.g+c.b-180)*.055f)*(.71f+.008f*w);
             auto& cell=result[y*reliefWidth+x];
             if (altitude>cell.height) cell={c,altitude};
         }
@@ -106,7 +108,7 @@ void WorldModel::feedHeadwaters(const std::vector<int>& order) {
     std::vector<Uint32> rocks(relief.size());
     for (int i:heads) {
         const int source=high[i];
-        const int w=12+int(random()%8),h=w*2/3,variant=int(random()%3);
+        const int w=16+int(random()%9),h=w*2/3,variant=int(random()%3);
         for (int v=0;v<h;++v) for (int u=0;u<w;++u) {
             const int x=source%gridWidth+u-w/2,y=source/gridWidth+v-h/2;
             if (x<0 || y<0 || x>=gridWidth || y>=gridHeight) continue;
@@ -114,7 +116,7 @@ void WorldModel::feedHeadwaters(const std::vector<int>& order) {
             if (waterKinds[k]!=WaterKind::None) continue;
             const auto c=art[(v*40/h)*192+variant*64+u*64/w];
             if (!c.a) continue;
-            const auto altitude=Uint8((c.r+c.g+c.b)/5);
+            const auto altitude=Uint8((c.r+c.g+c.b)/4);
             if (rocks[k] && altitude<=relief[k]) continue;
             relief[k]=std::max(relief[k],altitude);
             rocks[k]=packColor(c.r,c.g,c.b,c.a);
@@ -130,9 +132,34 @@ void WorldModel::feedHeadwaters(const std::vector<int>& order) {
         const int n=downstream[i];
         if (n>=0) {
             relief[i]=std::max(relief[i],relief[n]);
+            fed[n]=true;
             distance[i]=distance[n]+(i%gridWidth!=n%gridWidth && i/gridWidth!=n/gridWidth ? 14 : 10);
         }
         streams.push_back({origin(i),distance[i]});
+    }
+
+    // One coarse cell is the entire regional channel. Give it shallow
+    // shoulders below the rock face, without touching saved selection colours.
+    for (int i:order) if (distance[i] && fed[i]) {
+        const int n=downstream[i];
+        const int x=i%gridWidth,y=i/gridWidth,dx=n%gridWidth-x,dy=n/gridWidth-y;
+        const auto margin=[&](int u,int v,int phase) {
+            if (u<0 || v<0 || u>=gridWidth || v>=gridHeight) return;
+            const int k=v*gridWidth+u;
+            if (waterKinds[k]!=WaterKind::None || rocks[k]) return;
+            waterKinds[k]=WaterKind::River;
+            relief[k]=std::clamp(relief[k],relief[n],relief[i]);
+            downstream[k]=n;
+            streamMargins.push_back({origin(k),phase,2});
+        };
+        if (dx && dy) {
+            // Bridge both corners halfway through a diagonal step.
+            margin(x+dx,y,distance[i]-7);
+            margin(x,y+dy,distance[i]-7);
+        } else {
+            margin(x+dy,y+dx,distance[i]);
+            margin(x-dy,y-dx,distance[i]);
+        }
     }
 }
 
@@ -207,12 +234,12 @@ void WorldModel::projectVillage(const Selection& site) {
     for (int y=0;y<MAP_HEIGHT;y+=2) for (int x=0;x<MAP_WIDTH;x+=2) {
         const float dx=x+1-center,dy=y+1-MAP_HEIGHT*.5f;
         const float d=std::abs(dx)*.5f+std::abs(dy)-span*.5f;
-        if (d<-.75f || d>98) continue;
+        if (d<-.75f || d>116) continue;
         const int index=y/2*reliefWidth+x/2;
         const auto& peak=summits[index];
         const float crag=float(perlin.octave2D(dx/64,dy/39,4));
         // The visible south faces need a broader run down to the shore.
-        const float coast=std::min((dy>0?69.f:55.f)+crag*20,60.f+(span-std::abs(dx))*.18f);
+        const float coast=std::min((dy>0?73.f:61.f)+crag*20,60.f+(span-std::abs(dx))*.18f);
         if (d>coast && !peak.height) continue;
         const float scale=(span-3)/(span+2*d);
         const int bx=int(center+dx*scale),by=int(MAP_HEIGHT*.5f+dy*scale);
@@ -376,7 +403,7 @@ void WorldModel::routeMountainStreams() {
         // room for the 9x9 source art and keep the next brook off its rocks.
         for (int y=-12;y<=12;++y) for (int x=-12;x<=12;++x) {
             const int n=source+y*W+x;
-            width[n]=std::max<Uint8>(width[n],std::max(std::abs(x),std::abs(y))<=5 ? 2 : 1);
+            if (edge(n)>=0) width[n]=std::max<Uint8>(width[n],std::max(std::abs(x),std::abs(y))<=5 ? 2 : 1);
         }
         queue.clear();
         int end=source;
@@ -403,15 +430,75 @@ void WorldModel::routeMountainStreams() {
             }
         }
     }
+    // Spread each routed cross-section through the original wet bed. Dry
+    // islands, real lakes and the receiving pool stop the front. Reuse the
+    // routing buffers for the nearest station and its lateral distance.
+    auto& station=queue;
+    station.assign(pixels.size(),-1);
+    std::fill(cost.begin(),cost.end(),infinity);
+    std::priority_queue<Node,std::vector<Node>,std::greater<>> bank;
+    for (int j=0;j<int(streams.size());++j) {
+        const int i=streams[j].pixel;
+        station[i]=j;
+        cost[i]=0;
+        bank.emplace(0,i);
+    }
+    while (!bank.empty()) {
+        const auto [lateral,i]=bank.top();
+        bank.pop();
+        if (lateral!=cost[i]) continue;
+        const int axis=streams[station[i]].pixel;
+        const bool mountain=edge(axis)>=0;
+        // A narrow seam in the rock opens into the existing channel at the valley.
+        const int reach=mountain ? (edge(axis)>10 ? 14 : 24) : infinity;
+        for (int d:offsets) {
+            const int n=i+d,step=lateral+length(d);
+            if (step>reach || step>=cost[n]) continue;
+            if (edge(n)>=0) {
+                if (!mountain || waterKinds[n]!=WaterKind::None) continue;
+            } else if (waterKinds[n]!=WaterKind::Lake || !width[n] || downstream[n]<0) continue;
+            station[n]=station[i];
+            cost[n]=step;
+            downstream[n]=i;
+            bank.emplace(step,n);
+        }
+    }
+
+    // Within a cross-section the same crest spans the channel. Longer
+    // side arms advance at river speed until they meet the main current.
+    const auto phase=[&](int i) {
+        const auto& axis=streams[station[i]];
+        return axis.distance+std::max(cost[i]/10,cost[i]-10*width[axis.pixel]);
+    };
+    for (int i=0;i<int(station.size());++i) if (station[i]>=0 && cost[i]) {
+        const int axis=streams[station[i]].pixel;
+        const bool mountain=edge(i)>=0;
+        // Continue parallel to the middle where possible. At a tight turn
+        // the nearer strip always leads back to the same downstream route.
+        const int next=i+(downstream[axis]-axis);
+        if (station[next]>=0 && phase(next)<phase(i)) downstream[i]=next;
+        const int band=mountain ? 2 : width[i]==1 ? 3 : width[i]==2 ? 2 : 1;
+        streamMargins.push_back({i,phase(i),band});
+        waterKinds[i]=WaterKind::River;
+        if (mountain) pixels[i]=colors[int(Biome::SHALLOW_WATER)][0];
+        // Keep the original bed elevation where a 2x2 relief cell also
+        // contains the centreline. A lower bank must not flatten its spring.
+        const int corner=i-(i%2)-(i/W%2)*W;
+        if (cost[corner] && cost[corner+1] && cost[corner+W] && cost[corner+W+1])
+            height(i)=std::min(height(i),height(axis));
+    }
+
     // Several pixels share one lighting sample. Grade upstream until even
     // adjacent branches sharing a sample have no uphill step towards a lake.
     bool changed;
     do {
         changed=false;
-        for (const auto& stream:streams) {
-            auto& h=height(stream.pixel);
-            const auto below=height(downstream[stream.pixel]);
+        const auto grade=[&](int i) {
+            auto& h=height(i);
+            const auto below=height(downstream[i]);
             if (h<below) { h=below; changed=true; }
-        }
+        };
+        for (const auto& stream:streams) grade(stream.pixel);
+        for (const auto& margin:streamMargins) grade(margin.pixel);
     } while (changed);
 }

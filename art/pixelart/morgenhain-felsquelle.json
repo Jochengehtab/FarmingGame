@@ -20,13 +20,17 @@
     "x": "327db1",
     "v": "48a2c6",
     "i": "8ad1ce",
-    "h": "b5e5e6"
+    "h": "b5e5e6",
+    "k": "347794",
+    "m": "408dab",
+    "n": "569fb5",
+    "z": "295f80"
   },
   "layers": [
     {
       "name": "fels",
       "ops": [
-        "grid 0 0 ...cwl.../..brltr../.blsddsts/.tduuuudt/rsuaxxaub/ts.axva.s/.p.xvx.p./...xx..../........."
+        "grid 1 1 .ts..../.sdst../..duas./.daxad./.saxxd./..axa../......."
       ]
     }
   ],
@@ -50,25 +54,22 @@
       "tracks": {},
       "cels": {
         "0": [
-          "grid 3 3 .a./.v./xvi/axv/.x."
+          "grid 3 3 ua./azz/zkk/akk"
         ],
         "1": [
-          "grid 3 3 .a./.x./xhv/viv/axv"
+          "grid 3 3 uz./akz/zkk/zkz"
         ],
         "2": [
-          "grid 3 3 .x./.x./viv/vwh/.vv",
-          "dot i 2 5"
+          "grid 3 3 uz./zmz/kkz/zkz"
         ],
         "3": [
-          "grid 3 3 .v./.i./vvx/ihv/.vi",
-          "dot h 6 5"
+          "grid 3 3 uz./zmz/kmz/kkz"
         ],
         "4": [
-          "grid 3 3 .a./.h./xix/vvv/.hx",
-          "dot v 2 6"
+          "grid 3 3 ua./zkz/znk/kmk"
         ],
         "5": [
-          "grid 3 3 .a./.v./xhi/axv/.vi"
+          "grid 3 3 ua./azz/zmk/ank"
         ]
       }
     }

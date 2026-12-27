@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "morgenhain-bergstrom-26",
+  "width": 32,
+  "height": 4,
+  "palette": {
+    "d": "1b456b",
+    "a": "205377",
+    "b": "28658b",
+    "c": "2d759a",
+    "k": "3283a9",
+    "m": "3f92b0",
+    "v": "50a5bd",
+    "i": "79c1ce",
+    "h": "aadada"
+  },
+  "layers": [
+    {
+      "name": "lauf",
+      "ops": [
+        "grid 0 0 bbcckkmmvihivmmkccbckmvmmkccbbbc/bbcckkmvviiimmkkcbbckmmvmkkcbbbc/abbbckmmvvvmkkccbbbckkmkmkkccbbb/aabbcckkmmkkccbbabbcckkkccbbbaaa"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

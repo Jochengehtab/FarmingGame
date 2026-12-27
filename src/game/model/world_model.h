@@ -42,7 +42,11 @@ public:
     // Both maps store the top-left pixel and distance upstream from the
     // outlet in tenths of a water cell (one pixel on the village projection).
     struct StreamPixel { int pixel, distance; };
+    // The spine carries the drainage graph. Lateral samples share its phase
+    // and fade into successively calmer bands at the banks.
+    struct StreamMargin { int pixel, distance, band; };
     const auto& getStreams() const { return streams; }
+    const auto& getStreamMargins() const { return streamMargins; }
     const auto& getSprings() const { return springs; }
     const auto& getSourceRocks() const { return sourceRocks; }
 
@@ -139,6 +143,7 @@ private:
     std::vector<int> lakeIds;
     std::vector<int> downstream;
     std::vector<StreamPixel> streams;
+    std::vector<StreamMargin> streamMargins;
     std::vector<int> springs;
     std::vector<std::pair<int,Uint32>> sourceRocks;
     Player* player = nullptr;

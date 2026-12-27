@@ -683,6 +683,24 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                   "Every source reaches another stream or an inland basin without a gap");
         }
         check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
+        // Negative distances now mark the centreline. Every other moving
+        // pixel must reach it without crossing a bank or reversing course.
+        for (auto [i,d,band]:map.getStreamMargins()) {
+            check(kind(i)==Kind::River && !distance[i] && d>0 && band>=1 && band<=3,
+                  "Each lateral pixel belongs to one current band");
+            distance[i]=d;
+        }
+        for (auto [i,d,band]:map.getStreamMargins()) {
+            const int n=next(i);
+            check(distance[n] && std::abs(distance[n])<d && height(n)<=height(i),
+                  "The sides of a channel drain downhill without loops");
+        }
+        for (int spring:map.getSprings()) {
+            int wet=0;
+            for (int dy=-1;dy<=1;++dy) for (int dx=-1;dx<=1;++dx)
+                wet+=kind(spring+dy*MAP_WIDTH+dx)==Kind::River;
+            check(wet>=5,"The stream emerges from rock wider than a single pixel");
+        }
         if (seed!=315) continue;
 
         WorldRenderer view(renderer,map);
@@ -696,6 +714,8 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         view.update(.2);
         const auto after=sample(ox,oy);
         int downstream=0,upstream=0,lakeMotion=0;
+        TileModel terrain(site);
+        int outer=0,moving=0,sideDown=0,sideUp=0;
         for (int y=1;y<surface->h-1;++y) for (int x=1;x<surface->w-1;++x) {
             const int i=idx(ox+x,oy+y),p=y*surface->w+x;
             if (kind(i)==Kind::Lake) {
@@ -707,12 +727,25 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                     check(before[p]==after[p],"Ripples never repaint dry terrain between narrow channels");
                 continue;
             }
+            if (distance[i]>0) {
+                ++outer;
+                moving+=before[p]!=after[p];
+                if (auto t=WorldModel::tileAt({ox+x+.5f,oy+y+.5f}))
+                    check(terrain.isRiverTile(int(t->x+.5f),int(t->y+.5f)),
+                          "Flow stays within the actual river tiles");
+            }
             const int n=next(i);
             if (kind(n)!=Kind::River) continue;
             const int q=(n/MAP_WIDTH-oy)*surface->w+n%MAP_WIDTH-ox;
             downstream+=before[p]==after[q];
             upstream+=before[q]==after[p];
+            if (distance[i]>0 && distance[n]>0) {
+                sideDown+=before[p]==after[q];
+                sideUp+=before[q]==after[p];
+            }
         }
+        check(outer>10000 && moving>outer/4 && sideDown>sideUp+100,
+              "Visible currents also move downstream across the banks and side arms");
         check(lakeMotion>100,"Projected lakes catch the moving sky at native map resolution");
         check(downstream>upstream+100,"Rendered highlights follow the actual current through turns");
         const int s=map.getSprings().front(),sx=s%MAP_WIDTH,sy=s/MAP_WIDTH;
@@ -802,8 +835,10 @@ int main() {
         }
     }
     check(sea > 100 && rivers > 100, "The main map contains distinct ocean and river networks");
-    check(world.getStreams().size()==size_t(rivers) && !world.getSourceRocks().empty(),
+    check(world.getStreams().size()+world.getStreamMargins().size()==size_t(rivers) && !world.getSourceRocks().empty(),
           "Every regional channel is animated and its sources have rock relief");
+    check(world.getStreamMargins().size()>world.getStreams().size()/2,
+          "The regional map carries the same flow across wider channels");
     int springs=0;
     for (auto [i,d]:world.getStreams()) {
         const int cell=i/MAP_WIDTH/PIXEL_SIZE*stride+i%MAP_WIDTH/PIXEL_SIZE;

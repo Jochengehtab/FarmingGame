@@ -106,16 +106,16 @@ void WorldRenderer::drawInlets(void* pixels,int pitch,int phase) const {
 }
 
 void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
-    // Six 9x9 source frames above the 32-pixel current from the MCP atlas.
+    // Six 9x9 spring frames above four current bands from the MCP atlas.
     static const auto atlas=[] {
-        std::array<Uint32,32*19> art{};
+        std::array<Uint32,32*22> art{};
         std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> sheet{
             IMG_Load(getAssetPath("assets/map_springs.png").c_str()),SDL_DestroySurface};
-        if (!sheet || sheet->w!=32 || sheet->h!=19) {
+        if (!sheet || sheet->w!=32 || sheet->h!=22) {
             SDL_Log("Could not load map springs: %s",SDL_GetError());
             return art;
         }
-        for (int y=0;y<19;++y) for (int x=0;x<32;++x) {
+        for (int y=0;y<22;++y) for (int x=0;x<32;++x) {
             Uint8 r,g,b,a;
             SDL_ReadSurfacePixel(sheet.get(),x,y,&r,&g,&b,&a);
             art[y*32+x]=WorldModel::packColor(r,g,b,a);
@@ -133,11 +133,11 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
     // Distance decreases towards the mouth. The moving highlight therefore
     // follows the bed around bends and keeps the same phase at confluences.
     const int time=int(std::fmod(frame,64.)*5);
-    for (const auto& stream:worldModel.getStreams()) {
-        const int phase=(stream.distance+time)/10%32;
-        const int x=stream.pixel%MAP_WIDTH,y=stream.pixel/MAP_WIDTH;
-        const auto color=atlas[18*32+phase];
-        if (!color) continue;
+    const auto flowPixel=[&](int pixel,int distance,int band) {
+        const int phase=(distance+time)/10%32;
+        const int x=pixel%MAP_WIDTH,y=pixel/MAP_WIDTH;
+        const auto color=atlas[(18+band)*32+phase];
+        if (!color) return;
         // Keep the crest tied to the downstream phase, even against the wind.
         const float shine=glare[x/PIXEL_SIZE]*SunriseWater::shine(float(color>>24)/130);
         const auto channel=[&](int shift,Uint8 light) {
@@ -145,11 +145,13 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
         };
         const auto beam=skyColors[3];
         put(x,y,(channel(24,beam.r)<<24)|(channel(16,beam.g)<<16)|(channel(8,beam.b)<<8)|
-                (worldModel.singleMap ? 170u : 255u));
-    }
-    const int cel=int(std::fmod(frame,6.));
+                (worldModel.singleMap ? 212u : 255u));
+    };
+    for (auto [i,d]:worldModel.getStreams()) flowPixel(i,d,0);
+    for (auto [i,d,band]:worldModel.getStreamMargins()) flowPixel(i,d,band);
     for (int i:worldModel.getSprings()) {
         const int x=i%MAP_WIDTH,y=i/MAP_WIDTH;
+        const int cel=(int(std::fmod(frame,6.))+x+3*y)%6;
         if (!worldModel.singleMap) {
             // The rock face is already part of the coarse relief. Only its
             // central spout moves, so neighbouring terrain cells stay still.
