@@ -361,11 +361,15 @@ if(APPLE)
 
 elseif(WIN32 OR LINUX)
     set(asset_stamp "${CMAKE_CURRENT_BINARY_DIR}/assets-$<CONFIG>.stamp")
+    # Keep the asset list out of NMake's command line.
+    set(asset_script "${CMAKE_CURRENT_BINARY_DIR}/deploy-assets-$<CONFIG>.cmake")
+    file(GENERATE OUTPUT "${asset_script}" CONTENT
+            "set(assets \"${GAME_ASSETS}\")
+file(COPY \${assets} DESTINATION \"$<TARGET_FILE_DIR:FarmingGame>/assets\")
+")
     add_custom_command(OUTPUT "${asset_stamp}"
             COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:FarmingGame>/assets"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:FarmingGame>/assets"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${GAME_ASSETS} "$<TARGET_FILE_DIR:FarmingGame>/assets"
+            COMMAND ${CMAKE_COMMAND} -P "${asset_script}"
             COMMAND ${CMAKE_COMMAND} -E touch "${asset_stamp}"
             DEPENDS ${GAME_ASSETS} "${CMAKE_CURRENT_LIST_FILE}"
             COMMENT "Deploying assets to build output directory..."
