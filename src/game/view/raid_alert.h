@@ -26,6 +26,45 @@ struct RaidAlert {
 
     bool visible() const { return seconds || attackers; }
 
+    // Keep the focus on a real unit. The midpoint of two distant raids can
+    // be empty terrain. Repeated clicks visit the other groups instead.
+    std::optional<std::size_t> target(const SkeletonEncounter& battle,
+                                      std::optional<std::size_t> previous={}) const {
+        if (!visible()) return {};
+        const auto& fighters=battle.fighters();
+        std::vector<std::size_t> groups;
+        const auto include=[&](std::size_t i) {
+            const auto& f=fighters[i];
+            for (auto j:groups) {
+                const auto& other=fighters[j];
+                if (f.base!=other.base || f.airborne!=other.airborne) continue;
+                // Airborne units share one visible transport per village.
+                if (f.airborne || std::hypot(f.position.x-other.position.x,f.position.y-other.position.y)<160) return;
+            }
+            groups.push_back(i);
+        };
+        if (seconds) {
+            for (auto i:battle.raidParty(base)) include(i);
+            // A distant patrol may still be fighting at home and unable to board.
+            if (groups.empty()) {
+                for (std::size_t i=0;i<fighters.size();++i) {
+                    const auto& f=fighters[i];
+                    if (f.base==base && !f.raiding && !f.isBuilding() && f.health>0) include(i);
+                }
+            }
+        }
+        for (std::size_t i=0;i<fighters.size();++i) {
+            const auto& f=fighters[i];
+            if (f.raiding && f.health>0 && !battle.allied(f.base)) include(i);
+        }
+        if (groups.empty()) return {};
+        if (previous) {
+            const auto it=std::find(groups.begin(),groups.end(),*previous);
+            if (it!=groups.end() && it+1!=groups.end()) return *(it+1);
+        }
+        return groups.front();
+    }
+
     static SDL_FRect bounds(int w,int h,const VillagePanel* panel) {
         // The tactical map uses smaller labels and pins than the village HUD.
         if (!panel) {

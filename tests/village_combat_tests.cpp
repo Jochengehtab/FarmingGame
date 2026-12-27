@@ -51,6 +51,9 @@ void checkRaids(SDL_Renderer* renderer) {
         check((fronts.takeSounds() & cue(Sound::Raid)) && !fronts.takeSounds(),"Signal a raid once per wave");
         const auto alert=RaidAlert::current(fronts);
         check(alert.base==base && alert.attackers==3 && !alert.seconds,"One active alert identifies the attacking faction");
+        const auto focus=alert.target(fronts);
+        check(focus && fronts.fighters()[*focus].raiding && fronts.fighters()[*focus].base==base,
+              "Jump to a live attacker from the announced faction");
         for (const auto& foe:fronts.fighters()) if (foe.raiding)
             check(foe.base==base && !foe.isBuilding(),"Only the active army marches");
     }
@@ -65,6 +68,15 @@ void checkRaids(SDL_Renderer* renderer) {
     raid.update(.25,hero,land);
     const auto incoming=RaidAlert::current(raid);
     check(incoming.seconds==25 && incoming.base==1 && !incoming.attackers,"Warn 25 seconds before departure");
+    check(incoming.target(raid)==0,"The countdown points to the departing guard, not the hall or the leader");
+    auto split=raid;
+    split.addFighter({home.x+860,home.y},C::Guard);
+    for (int i=0;i<100;++i) split.update(.25,hero,land);
+    const auto scattered=RaidAlert::current(split);
+    check(scattered.attackers==2 && scattered.target(split)==0 && scattered.target(split,0)==3 &&
+          scattered.target(split,3)==0,"Cycle between separated attackers without jumping to empty terrain");
+    split.strike(0,100,land);
+    check(RaidAlert::current(split).target(split,0)==3,"A fallen attacker cannot retain the camera");
     VillagePanel panel;
     for (auto size:std::array<SDL_Point,5>{{{360,640},{640,360},{960,540},{1280,720},{1920,1080}}}) {
         const auto ui=VillagePanel::layout(size.x,size.y);
@@ -109,6 +121,7 @@ void checkRaids(SDL_Renderer* renderer) {
     peace.setTarget(0);
     peace.setTruces(1);
     check(!RaidAlert::current(peace).visible(),"Call off the warning when the attacking faction becomes allied");
+    check(!RaidAlert::current(peace).target(peace,0),"A dismissed warning has no camera target");
     check(!peace.hasTarget() && !peace.raiders() && peace.approaching()==2,
           "The Marshal withdraws his patrol but Brummfels is still hostile");
     peace.strike(0,100,land);

@@ -163,6 +163,7 @@ void TileScene::handleEvent(SDL_Event& event) {
     if (finished()) return handleEnding(event,winW,winH);
     panel.buttons.update(event,winW,winH);
     if (!overview && storyFrame && storyEvent(event,winW,winH)) return;
+    if (handleRaidAlert(event,winW,winH)) return;
     if (!bases.buildings.empty() && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat &&
         !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI))) {
         const auto action=sceneManager.settings.shortcut(event.key.scancode);
@@ -307,8 +308,7 @@ SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
     return foot;
 }
 
-void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
-    if (finished()) return;
+void TileScene::prepareMapFocus() {
     if (overview) leaveOverview();
     panel.close();
     panel.following=-1;
@@ -316,8 +316,14 @@ void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
     proposal.reset();
     dragStart.reset();
     panStart.reset();
+    pressedFighter.reset();
     draggingSelection=false;
     freeCam=true;
+}
+
+void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
+    if (finished()) return;
+    prepareMapFocus();
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     if (!tile && !bases.buildings.empty()) {

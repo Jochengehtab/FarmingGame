@@ -124,6 +124,7 @@ public:
     void setTruces(int count);
     bool allied(int base) const { return base>0 && base<=truces; }
     int approaching() const;
+    std::vector<std::size_t> raidParty(int base) const;
     float nextRaid() const { return waveClock; }
     int raiders() const;
     float lethalHallHitIn(float horizon) const;

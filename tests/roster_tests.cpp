@@ -10,6 +10,7 @@
 #include "game/controller/tile_scene.h"
 #include "game/model/village_supplies.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/raid_alert.h"
 #include "game/view/upgrade_menu.h"
 
 uint32_t g_tilesRendered=0;
@@ -1535,6 +1536,20 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             region.handleEvent(e);
             require(region.handlesEscape()==(code==SDL_SCANCODE_P ? !before : before),
                     "Only the assigned map key toggles the regional overview");
+        }
+        for (int i=0;i<262;++i) region.update(.25);
+        VillagePanel hud;
+        const auto warning=RaidAlert::bounds(surface->w,surface->h,&hud);
+        const auto mapWarning=RaidAlert::bounds(surface->w,surface->h,nullptr);
+        for (bool touch:{false,true}) {
+            region.takeSounds();
+            clickVillage(region,surface,warning,touch);
+            require(region.takeSounds()==cue(Sound::Click),"A village raid alert consumes the click before ground orders");
+            region.showOverview();
+            clickVillage(region,surface,mapWarning,touch);
+            require(!region.handlesEscape() && region.takeSounds()==cue(Sound::Click),
+                    "The tactical alert opens the attackers in village view");
+            for (int i=0;i<100;++i) region.update(.25);
         }
     }
     for (auto size : {Point{375,640},Point{640,360},Point{960,540}}) {

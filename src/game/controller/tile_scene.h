@@ -57,6 +57,7 @@ private:
     friend class RegionLoad;
     friend class WorldScene;
     void focusMap(std::optional<SDL_FPoint> tile);
+    void prepareMapFocus();
     void fitOverview(int w,int h);
     void updateVillage(double dt);
     void populateVillage();
@@ -157,6 +158,9 @@ private:
     void renderOverview(int w,int h,double fps);
     void drawOverviewPins(int w,int h,const Camera* map=nullptr);
     void renderWarning(int w,int h);
+    bool handleRaidAlert(const SDL_Event& event,int w,int h);
+    std::optional<SDL_FingerID> raidPress;
+    std::optional<std::size_t> lastRaidFocus;
     void handleEnding(SDL_Event& event,int w,int h);
     void renderEnding(int w,int h);
     void restartRegion();

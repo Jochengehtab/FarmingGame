@@ -48,6 +48,44 @@ void TileScene::leaveOverview() {
     overview=false;
 }
 
+bool TileScene::handleRaidAlert(const SDL_Event& event,int w,int h) {
+    if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) raidPress.reset();
+    const bool touch=event.type==SDL_EVENT_FINGER_DOWN || event.type==SDL_EVENT_FINGER_UP ||
+                     event.type==SDL_EVENT_FINGER_MOTION || event.type==SDL_EVENT_FINGER_CANCELED;
+    const bool mouseButton=event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_UP;
+    if (!touch && !(mouseButton && event.button.button==SDL_BUTTON_LEFT)) return false;
+    const auto id=touch ? event.tfinger.fingerID : SDL_MOUSE_TOUCHID;
+    if (event.type==SDL_EVENT_FINGER_MOTION) return raidPress==id;
+    const bool down=event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_FINGER_DOWN;
+    if (!down && raidPress!=id) return false;
+    if (!down) raidPress.reset();
+    // Consume a captured release even when the last raider fell during the click.
+    if (event.type==SDL_EVENT_FINGER_CANCELED) return true;
+    if (!overview && (!region.active || panel.upgrading || reading || !captureScene.empty())) return !down;
+    const auto box=RaidAlert::bounds(w,h,overview ? nullptr : &panel);
+    const SDL_FPoint point=touch ? SDL_FPoint{event.tfinger.x*w,event.tfinger.y*h}
+                                 : SDL_FPoint{event.button.x,event.button.y};
+    if (!SDL_PointInRectFloat(&point,&box)) return !down;
+    const auto alert=RaidAlert::current(skeleton);
+    if (!alert.visible()) return !down;
+    if (down) {
+        raidPress=id;
+        return true;
+    }
+    lastRaidFocus=alert.target(skeleton,lastRaidFocus);
+    if (!lastRaidFocus) return true;
+    const auto& enemy=skeleton.fighters()[*lastRaidFocus];
+    prepareMapFocus();
+    auto aim=projectFoot(enemy.position);
+    aim.y-=enemy.airborne ? 136.f : 22.f;
+    camera.zoom=std::clamp(camera.zoom,1.f,2.f);
+    camera.offsetX=w*.5f-aim.x*camera.zoom;
+    camera.offsetY=h*.5f-aim.y*camera.zoom;
+    MapViewport{w,h}.limitVillage(camera,tileModel);
+    playSound(Sound::Click);
+    return true;
+}
+
 void TileScene::handleOverview(SDL_Event& event,int w,int h) {
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) saveVillage();
     if (mapUI.handleEvent(event,w,h)) return;
