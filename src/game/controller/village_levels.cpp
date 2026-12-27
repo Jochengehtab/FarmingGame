@@ -137,7 +137,9 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
     }
     if (hit(menu.buy())) {
         if (focus.tab==U::Squad && focus.slot && upgrades.health(focus).first<=0) {
-            if (supplies.replace(focus.slot-1,bases,defenders)) {
+            const auto spawn=troopSpot(bases.allies[focus.slot-1].foot);
+            if (spawn && supplies.replace(focus.slot-1,bases,defenders)) {
+                defenders[focus.slot-1].position=*spawn;
                 allyOrders[focus.slot-1]={};
                 playSound(Sound::Recruit);
             } else playSound(Sound::Denied);

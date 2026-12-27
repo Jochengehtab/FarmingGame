@@ -134,6 +134,10 @@ public:
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
     bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
     void revive(std::size_t fighterIndex);
+    void setGuardPost(std::size_t index,SDL_FPoint foot) {
+        auto& guard=enemies.at(index);
+        if (!guard.isBuilding()) guard.home=foot;
+    }
     void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
     void setFighterLevel(std::size_t index, int next);
     void setFriendlyTowerLevel(std::size_t index, int next);

@@ -197,6 +197,7 @@ private:
         std::string problem;
         std::optional<TileModel::Tree> blocker;
         std::optional<SDL_FPoint> obstruction;
+        std::vector<std::pair<std::size_t,SDL_FPoint>> sidesteps;
     };
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
@@ -204,7 +205,8 @@ private:
     std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks,
                          std::span<const TradeRoad> routes);
     void checkGround(Proposal& plan, std::span<const MineRoute* const> tracks);
-    std::string occupancy(Proposal& plan) const;
+    std::optional<SDL_FPoint> troopSpot(SDL_FPoint origin,const Proposal* plan=nullptr);
+    std::string occupancy(Proposal& plan);
     bool construct(Proposal& plan);
     std::string buildNotice();
     void buildAtSurvey();

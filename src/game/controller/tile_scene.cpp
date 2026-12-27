@@ -129,6 +129,14 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto [kind,foot,enemy,base]=building;
     tileModel.addStructureFootprint(foot,building.buildingHalfWidth());
     tileModel.reserveTrees(foot,building.buildingHalfWidth()+8,24);
+    // Rebuild fallback posts in construction order on load, too. A guard
+    // out on patrol keeps its current position and returns to the new post.
+    if (initialBuildings) for (std::size_t i=0;i<skeleton.fighters().size();++i) {
+        const auto& guard=skeleton.fighters()[i];
+        if (guard.isBuilding() || std::abs(guard.home.x-foot.x)>=building.buildingHalfWidth() ||
+            std::abs(guard.home.y-foot.y)>=TileModel::structureHalfHeight) continue;
+        if (auto spot=troopSpot(guard.home)) skeleton.setGuardPost(i,*spot);
+    }
     // Keep tree crowns out of the foundation and its patch of shaded ground.
     const auto anchor=projectFoot(foot);
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
