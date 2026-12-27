@@ -624,9 +624,9 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             ? int(std::fmod(elapsed*1000/idleMs[sprite]+sprite*3,8.0))
             : std::clamp(int(8*motion.phase),0,7);
         const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-        const bool rush=motion.look==TroopLook::Leerenpriester && clip==4 && motion.level==1;
+        const bool rush=motion.look==TroopLook::Leerenpriester && clip==4;
         if (rush && motion.attackTarget && frame>=3 && frame<=5) {
-            if (auto* parts=priestRush.get(renderer)) {
+            if (auto* parts=priestRush.get(renderer,motion.level)) {
                 const float scale=pixelSize*SpriteSequence::unitSpriteScale;
                 FigureAnimations::drawCell(renderer,parts,frame,8,52,52,{26,39},foot,scale,flip,tint,0,body);
                 if (body) return;
@@ -645,11 +645,11 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
                 return;
             }
         }
-        const bool sweep=clip==3 && motion.level==1;
+        const bool sweep=clip==3;
         const bool portal=motion.look==TroopLook::Leerenpriester && attacking && (clip==2 || sweep);
         // Separate MCP rows keep the airborne eye out of the caster's shadow.
         if (portal && motion.attackTarget && frame>=2 && frame<=6) {
-            if (auto* parts=sweep?priestSweep.get(renderer):priestStrike.get(renderer,motion.level)) {
+            if (auto* parts=(sweep?priestSweep:priestStrike).get(renderer,motion.level)) {
                 const float scale=pixelSize*SpriteSequence::unitSpriteScale;
                 FigureAnimations::drawCell(renderer,parts,frame,8,52,52,{26,39},foot,scale,flip,tint,0,body);
                 if (!body) {
@@ -723,9 +723,11 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         if (motion.clip==UnitClip::Idle) {
             const double elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock+column*0.37f+entity.id*0.11f;
             auto pose=gestures.idlePose(column+1,direction,elapsed);
-            // The knight returns to the first guard cel between gestures. Its
-            // pivot matches the attacks even when the odd-width walk sheet flips.
-            if (entity.kind==StrategyCampaign::Blade && pose.index<0) pose={direction.row*8,0};
+            // Hold the opening cel with the same pivot during the pause. Even
+            // identical art shifts when switching to the odd-width walk sheet.
+            if (pose.index<0 && (entity.kind==StrategyCampaign::Blade || entity.kind==StrategyCampaign::Shield ||
+                entity.kind==StrategyCampaign::Spark || entity.kind==StrategyCampaign::Archer ||
+                (entity.kind==StrategyCampaign::Worker && !entity.enemy))) pose={direction.row*8,0};
             if (gestures.drawIdle(renderer,column+1,direction,foot,pixelSize/2,pose,tint,motion.level,body)) {
                 if (body) return;
                 if (corrupted) drawCracks(0,FigureAnimations::headAnchor(RosterSprites::marshal.clips[pose.index],
@@ -804,9 +806,9 @@ static RosterSprites::Pose flightPose(bool bee, double elapsed, const UnitMotion
     const auto& clip=sheet.clips[5+variant];
     const auto phase=std::clamp(motion.phase,0.f,1.f);
     const RosterSprites::Pose pose{5+variant,hitPhase(phase,clip,contacts[bee?0:1][variant])};
-    // Both ends of the first-rank bee's attacks share its new hover cel.
+    // Both ends of every bee attack share the current rank's hover cel.
     // Resolve it here so the shadow follows the same wing position.
-    if (bee && motion.level==1) {
+    if (bee) {
         const int frame=clip.frame(pose.phase);
         if (frame==0 || frame+1==int(clip.ends.size())) return {0,0};
     }

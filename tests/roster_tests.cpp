@@ -185,6 +185,45 @@ static void checkLevelArtwork(SDL_Renderer* renderer) {
     }
 }
 
+static void checkIdleTransitions(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer);
+    constexpr SDL_FPoint headings[]={{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1},{1,0},{1,1}};
+    for (auto kind:{Campaign::Worker,Campaign::Blade,Campaign::Shield,Campaign::Spark,Campaign::Archer}) {
+        Campaign::Entity unit{};
+        unit.kind=kind;
+        unit.enemy=kind==Campaign::Archer;
+        for (int level=1;level<=3;++level) for (auto heading:headings) {
+            UnitMotion pose{heading};
+            pose.level=level;
+            pose.idleSeconds=0;
+            const auto still=draw(renderer,atlas,unit,pose);
+            pose.idleSeconds=3.001;
+            require(draw(renderer,atlas,unit,pose)==still,"Opening idle cel matches the resting sprite and pivot");
+        }
+    }
+}
+
+static void checkPriestAttacks(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer);
+    Campaign::Entity priest{};
+    priest.kind=Campaign::Archer;
+    priest.enemy=true;
+    UnitMotion pose;
+    pose.look=TroopLook::Leerenpriester;
+    pose.clip=UnitClip::Attack;
+    pose.phase=.5f;
+    for (int variant=0;variant<3;variant++) {
+        std::set<Image> ranks;
+        pose.attackVariant=variant;
+        for (int level=1;level<=3;level++) {
+            pose.level=level;
+            pose.attackTarget=SDL_FPoint{anchor.x+42,anchor.y-21};
+            ranks.insert(draw(renderer,atlas,priest,pose));
+        }
+        require(ranks.size()==3,"Aimed priest attacks retain all three rank designs");
+    }
+}
+
 static void checkBladeTransitions(SDL_Renderer* renderer) {
     StrategySprites::Atlas atlas(renderer);
     Campaign::Entity knight;
@@ -223,8 +262,9 @@ static void checkArtwork(SDL_Renderer* renderer) {
             distinct.insert(draw(renderer,atlas,unit,motion));
             const bool golem=role.look==TroopLook::Brummfels;
             if (Campaign::flying(role.kind)) {
-                for (float sign : {-1.0f,1.0f}) {
+                for (int level=1;level<=3;level++) for (float sign : {-1.0f,1.0f}) {
                     UnitMotion flight{{sign,0}};
+                    flight.level=level;
                     flight.idleSeconds=0;
                     const auto hover=draw(renderer,atlas,unit,flight);
                     flight.clip=UnitClip::Walk;
@@ -1877,6 +1917,8 @@ int main(int argc, char** argv) {
     checkAttackArt(renderer);
     checkVillageCombat(renderer);
     checkReplacements();
+    checkIdleTransitions(renderer);
+    checkPriestAttacks(renderer);
     checkBladeTransitions(renderer);
     checkArtwork(renderer);
     checkLevelArtwork(renderer);
