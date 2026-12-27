@@ -49,7 +49,7 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
         requireLayout(road.path.length>150 && road.at(0).y==hall.y+16 && road.at(road.path.length).y==road.stall.y+16,
                       "Trade connects the home hall to three reachable market stalls");
         requireLayout(road.blocks({StrategyCampaign::Mine,road.at(road.path.length/2),false}),
-                      "Construction must keep the trade route open");
+                      "Detect a foundation that requires a trader detour");
         for (std::size_t j=1;j<road.path.points.size();++j)
             requireLayout(!terrain.crossesLedge(road.path.points[j-1],road.path.points[j]),
                           "A trader never cuts across an unmarked ledge");
@@ -132,7 +132,7 @@ void checkBaseLayout() {
         for (int x=192;x<=320;x+=8) east.path.points.push_back({float(x),-80});
         requireLayout(!east.blocks(tower),"A market and its passing merchant leave the tower plot free");
         requireLayout(east.blocks({C::Tower,{224,-80},false}) && east.blocks({C::Tower,east.stall,false}),
-                      "The stall and the centre of its road stay protected");
+                      "Distinguish a free plot from one on a stall or a trade path");
         requireLayout(east.path.crosses(tower),"A rail line still reserves space for the cart");
     }
     {
@@ -213,6 +213,39 @@ void checkBaseLayout() {
     requireLayout(MineRoute::plan(cut,{},mine,station).points.empty(),"No railway across an impassable river");
     TileModel meadow({},+[](int,int){return Biome::GRASS;});
     const auto east=TileModel::tileToWorld(68,60);
+    {
+        using C=StrategyCampaign;
+        const std::array roads{TradeRoad{east,MineRoute::plan(meadow,{},mine,east,{},false)}};
+        const auto& road=roads.front();
+        const auto p=TileModel::tileToWorld(67,62);
+        const auto start=road.path.points.front(), end=road.path.points.back();
+        for (auto kind : {C::Tower,C::Wall,C::Mine,C::BuilderHut}) {
+            const IsoBases::Placement site{kind,p,false};
+            const auto bypass=road.detour(meadow,{},site,roads,{},{});
+            requireLayout(road.blocks(site) && bypass.path.length>road.path.length && !bypass.blocks(site),
+                          "A new foundation diverts the merchant without modifying the surveyed road");
+            const auto first=bypass.at(0), last=bypass.at(bypass.path.length);
+            requireLayout(first.x==start.x && first.y==start.y && last.x==end.x && last.y==end.y,
+                          "The stall and both entrances stay fixed");
+            const SDL_FPoint foot{end.x-5,end.y};
+            const auto same=bypass.at(bypass.closestDistance(foot));
+            requireLayout(std::hypot(foot.x-same.x,foot.y-same.y)<.001,
+                          "A trader past the detour stays on the same spot between nodes");
+            for (float d=0;d<bypass.path.length;d+=1) {
+                const auto q=bypass.at(d);
+                requireLayout(meadow.fitsSurfaceRect(q,5,3) && !site.blocksTrader(q) &&
+                              !meadow.crossesLedge(q,bypass.at(d+1)),
+                              "A trading detour clears the site and uses walkable ground");
+            }
+        }
+        requireLayout(road.detour(meadow,{},{C::Wall,east,false},roads,{},{}).path.points.empty(),
+                      "A stall cannot be displaced by moving its road");
+        IsoBases barrier;
+        for (int j=-10;j<=10;++j)
+            if (j) barrier.buildings.push_back({C::Wall,{p.x,p.y+j*24.f},false});
+        requireLayout(road.detour(meadow,barrier,{C::Wall,p,false},roads,{},{}).path.points.empty(),
+                      "Refuse a foundation that seals the only trade passage");
+    }
     const auto first=MineRoute::plan(meadow,{},mine,east);
     IsoBases defended;
     const IsoBases::Placement tower{StrategyCampaign::Tower,TileModel::tileToWorld(67,63),false};

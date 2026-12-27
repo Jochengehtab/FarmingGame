@@ -36,7 +36,7 @@ bool TileScene::survey(SDL_FPoint screen) {
 void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tracks) {
     const auto foot=plan.site.foot;
     plan.problem=tileModel.coversStairs(foot,plan.site.buildingHalfWidth())
-        ? i18n::tr("TREPPE FREIHALTEN") : planSite(plan,bases,tracks);
+        ? i18n::tr("TREPPE FREIHALTEN") : planSite(plan,bases,tracks,roads);
     // New construction needs a cleared site. Saved foundations and pre-existing
     // tracks instead reserve their original corridors during world generation.
     if (plan.problem.empty()) {
@@ -51,7 +51,8 @@ void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tr
     }
 }
 
-std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks) {
+std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks,
+                                std::span<const TradeRoad> routes) {
     const auto foot=plan.site.foot;
     const auto kind=plan.site.kind;
     const int base=plan.site.base;
@@ -69,13 +70,21 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
         if (building.base!=base && gap(building.foot,foot)<170) return blocked(building.foot,"ZU NAH AM FEIND");
         if (building.overlaps(kind,foot)) return blocked(building.foot,"GEBAEUDE IM WEG");
     }
-    for (const auto& road : roads)
-        if (auto p=road.obstruction(plan.site)) return blocked(*p,"HANDELSWEG FREIHALTEN");
+    for (const auto& road : routes)
+        if (!road.path.points.empty() && plan.site.overlaps(C::Mine,road.stall))
+            return blocked(road.stall,"HANDELSPOSTEN IM WEG");
     for (const auto* track : tracks)
         if (auto p=track->crossing(plan.site)) return blocked(*p,"GLEIS FREIHALTEN");
     if (kind==C::Mine) {
         plan.route=MineRoute::plan(tileModel,village,foot,depots[base],tracks);
         if (plan.route.points.empty()) return i18n::tr("KEIN WEG ZUM ERZLAGER");
+    }
+    // A survey is tentative. Cache only the affected paths until construction succeeds.
+    for (std::size_t i=0;i<routes.size();++i) {
+        const auto p=routes[i].obstruction(plan.site);
+        if (!p) continue;
+        plan.detours[i]=routes[i].detour(tileModel,village,plan.site,routes,tracks,plan.route);
+        if (plan.detours[i].path.points.empty()) return blocked(*p,"KEIN UMWEG FUER HAENDLER");
     }
     return {};
 }
@@ -236,6 +245,7 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
 bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Placement> sites) {
     // Validate the entire expansion before registering collisions, towers or income.
     auto village=bases;
+    auto restoredRoads=roads;
     std::vector<const MineRoute*> tracks;
     for (const auto& track : rails) tracks.push_back(&track.alignment());
     std::vector<MineRail> extra;
@@ -245,7 +255,9 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         const auto kind=site.kind;
         Proposal plan{};
         plan.site=site;
-        if (!planSite(plan,village,tracks).empty()) return false;
+        if (!planSite(plan,village,tracks,restoredRoads).empty()) return false;
+        for (std::size_t i=0;i<restoredRoads.size();++i)
+            if (!plan.detours[i].path.points.empty()) restoredRoads[i]=std::move(plan.detours[i]);
         village.buildings.push_back(plan.site);
         if (kind==C::Mine) {
             lengths.push_back(plan.route.length);
@@ -255,8 +267,12 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         }
     }
     const auto added=std::span(village.buildings).subspan(initialBuildings);
-    if (!upgrades.read(in,lengths,added)) return false;
+    // Replay the foundations in build order before validating the saved travel times.
+    std::array<float,3> tradeLengths;
+    for (std::size_t i=0;i<restoredRoads.size();++i) tradeLengths[i]=restoredRoads[i].path.length;
+    if (!upgrades.read(in,lengths,added,tradeLengths)) return false;
     if (region.active && !supplies.readRivals(in)) return false;
+    roads=std::move(restoredRoads);
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     for (auto& line : extra) {
@@ -335,6 +351,14 @@ bool TileScene::construct(Proposal& plan) {
     bases.buildings.push_back(plan.site);
     registerBuilding(bases.buildings.back());
     upgrades.addSite(plan.site);
+    for (int i=0;i<static_cast<int>(roads.size());++i) {
+        auto& next=plan.detours[i];
+        if (next.path.points.empty()) continue;
+        const auto& trader=supplies.economy().trade().merchant(i);
+        const auto foot=roads[i].at(trader.distance());
+        supplies.connectTrader(i,next.path.length,next.closestDistance(foot));
+        roads[i]=std::move(next);
+    }
     if (mine) {
         line.clearGround(tileRenderer,tileModel);
         supplies.appendRail(line.trafficPath());

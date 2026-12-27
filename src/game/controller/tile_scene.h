@@ -163,6 +163,7 @@ private:
     struct Proposal {
         IsoBases::Placement site;
         MineRoute route;
+        std::array<TradeRoad,3> detours;
         std::string problem;
         std::optional<TileModel::Tree> blocker;
         std::optional<SDL_FPoint> obstruction;
@@ -170,7 +171,8 @@ private:
     std::optional<Proposal> proposal;
     SDL_FPoint heroSpawn{};
     bool survey(SDL_FPoint screen);
-    std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks);
+    std::string planSite(Proposal& plan, const IsoBases& village, std::span<const MineRoute* const> tracks,
+                         std::span<const TradeRoad> routes);
     void checkGround(Proposal& plan, std::span<const MineRoute* const> tracks);
     std::string occupancy(Proposal& plan) const;
     bool construct(Proposal& plan);

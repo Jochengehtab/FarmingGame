@@ -65,7 +65,8 @@ public:
     bool buy(Target t);
     void updateRivals(float elapsed);
     void write(std::ostream& out) const;
-    bool read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra);
+    bool read(std::istream& in, std::span<const float> lengths, std::span<const IsoBases::Placement> extra,
+              std::span<const float> tradeLengths={});
 
 private:
     void apply(Target t, int next);

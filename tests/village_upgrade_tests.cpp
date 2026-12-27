@@ -48,6 +48,18 @@ struct Village {
 
 void checkVillageUpgrades() {
     {
+        Village town, restored;
+        town.supplies.connectTrader(0,440);
+        town.supplies.update(21,town.bases,town.battle);
+        const auto& trader=town.supplies.economy().trade().merchant(0);
+        check(trader.away() && trader.time>5,"The loaded trip exceeds the old route duration");
+        std::stringstream save(town.save());
+        const std::array<float,3> routes{440,44,44};
+        check(restored.levels.read(save,{},{},routes) && restored.save()==town.save() &&
+              restored.supplies.economy().trade().merchant(0).distance()==trader.distance(),
+              "Restore detours before validating travel times and loading paid goods");
+    }
+    {
         Village prior;
         std::stringstream saved;
         saved<<"7 1 1 1 1 1 1 1\n5 2 3 4 5 6\n6 1 1 1 1 1 1\n10 1 1 2 2 3 3 4 4 5 5\n";

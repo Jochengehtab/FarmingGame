@@ -89,6 +89,34 @@ void levelEconomyTests() {
     require(loaded.deliveryYield(0)==14 && loaded.deliveryYield(1)==6,
             "The trading town bonus stacks with both upgrades at home only");
 
+    {
+        VillageTrade shop;
+        shop.connect(0,88);
+        int purse=100;
+        shop.update(1,purse);
+        const auto& courier=shop.merchant(0);
+        shop.connect(0,132,55);
+        require(courier.away() && !courier.returning() && courier.distance()==55,
+                "A paid outbound trip resumes at the nearest point of the new route");
+        shop.update(courier.travel()-courier.time+.25,purse);
+        shop.connect(0,176,176);
+        require(courier.atMarket() && std::abs(courier.time-courier.travel()-.25)<1e-6,
+                "A detour preserves bartering progress");
+        shop.update(VillageTrade::exchange,purse);
+        shop.connect(0,88,22);
+        require(courier.returning() && std::abs(courier.distance()-22)<1e-6,
+                "A shorter trip keeps the returning load on its way home");
+        shop.update(.75,purse);
+        shop.connect(0,220,0);
+        require(courier.delivered() && std::abs(courier.time-courier.arrival()-.25)<1e-6 &&
+                courier.deliveries==1 && shop.goods(0)==4 && purse==94,
+                "Moving the road while unloading neither charges nor delivers twice");
+        shop.update(1.2,purse);
+        shop.connect(0,88,0);
+        shop.update(.1,purse);
+        require(courier.away() && purse==88,"Rejoining at the home door cannot trigger another purchase");
+    }
+
     VillageTrade mill;
     mill.connect(0,44);
     int ore=100;

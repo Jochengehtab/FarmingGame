@@ -33,7 +33,7 @@ public:
     void appendRail(RailTraffic::Path path) { signals.append(std::move(path)); }
 
     const VillageTrade& trade() const { return market; }
-    void connectTrader(int i, double length) { market.connect(i,length); }
+    void connectTrader(int i, double length, double position=-1) { market.connect(i,length,position); }
     bool storeWood() { return market.storeWood(); }
     bool toggleTrader(int i) { return market.toggle(i); }
     bool upgradeMarket() { return stocks[0].canHire && market.upgrade(stocks[0].amount); }

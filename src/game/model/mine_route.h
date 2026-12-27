@@ -36,7 +36,8 @@ struct MineRoute {
     // All building feet are snapped to tile centers. Search a finer grid so
     // tracks can curve around the foundations between two isometric tiles.
     static MineRoute plan(TileModel& terrain, const IsoBases& village, SDL_FPoint mine, SDL_FPoint station,
-                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true) {
+                          std::span<const MineRoute* const> existing = {}, bool doorSpurs = true,
+                          std::span<const SDL_FPoint> previousRoad = {}) {
         const float gap=std::hypot(station.x-mine.x,station.y-mine.y);
         if (!std::isfinite(gap) || gap<64 || gap>reach) return {};
         constexpr int step=8, margin=24;
@@ -68,10 +69,17 @@ struct MineRoute {
             float cost=std::numeric_limits<float>::infinity();
             int parent=-1;
             int open=-1;
-            bool shared=false, blocked=false;
+            bool shared=false, blocked=false, onRoad=false;
             int join=-1;
         };
         std::vector<Cell> cells(width*height);
+        // Prefer rejoining the old road near the works instead of moving a
+        // merchant who is already far beyond the new foundation.
+        for (auto p : previousRoad) {
+            const int x=sx+static_cast<int>(std::round((p.x-mine.x)/step));
+            const int y=sy+static_cast<int>(std::round((p.y-mine.y-16)/step));
+            if (x>=0 && x<width && y>=0 && y<height) cells[y*width+x].onRoad=true;
+        }
         // A new mine joins the existing tree at one free three-way turnout.
         // Roads still use the original soft preference for clear ground.
         const auto sameStation=[&](const MineRoute* rail) {
@@ -185,7 +193,8 @@ struct MineRoute {
                 const float rise=std::abs(terrain.getElevationAtWorld(b.x,b.y)-altitude);
                 const bool turn=cell.parent>=0 && next-i!=i-cell.parent;
                 const float cost=cell.cost+step*(d.x && d.y ? 1.414214f : 1.f)+rise*1.5f+
-                                 (turn ? 3.f : 0.f)+(cells[next].shared ? 7.f : 0.f);
+                                 (turn ? 3.f : 0.f)+(cells[next].shared ? 7.f : 0.f)+
+                                 (!previousRoad.empty() && !cells[next].onRoad ? 3.f : 0.f);
                 if (cost>=cells[next].cost) continue;
                 cells[next].cost=cost;
                 cells[next].parent=i;
