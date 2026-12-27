@@ -140,7 +140,7 @@ static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,S
     const auto cloth=[&](C::Kind kind,bool enemy,int level,double elapsed) {
         DayCycle day;
         day.advance(elapsed);
-        atlas.syncWind(day);
+        atlas.syncDay(day);
         C::Entity building;
         building.kind=kind;
         building.enemy=enemy;
@@ -170,6 +170,50 @@ static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,S
                     "Each flag crosses its mast and returns without leaving cloth behind");
         }
     }
+}
+
+static void checkHallClocks(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,SDL_Surface* frame) {
+    auto* faces=IMG_Load(getAssetPath("assets/village_clock.png").c_str());
+    require(faces && faces->w==60*17 && faces->h==48*17,"Load both sizes and colours of the village clock");
+    DayCycle day;
+    require(day.minuteOfDay()==720,"Start at noon");
+    day.advance(.499);
+    require(day.minuteOfDay()==720,"Do not round forward before the minute boundary");
+    day.advance(.001);
+    require(day.minuteOfDay()==721,"A village minute lasts half a second");
+    const auto rgb=[](SDL_Surface* sheet,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(sheet,x,y,&r,&g,&b,&a),"Read clock pixel");
+        return SDL_Color{r,g,b,a};
+    };
+    for (bool enemy : {false,true}) for (int level=1;level<=BuildingLevels::maximum;++level) {
+        StrategyCampaign::Entity hall;
+        hall.kind=StrategyCampaign::Hall;
+        hall.enemy=enemy;
+        StrategySprites::UnitMotion pose;
+        pose.level=level;
+        const int x=level<5?44:42, y=level<5?26:level<10?19:30;
+        const int border=level<10, bank=(level<10?0:2)+enemy;
+        // Revisit old animation pages, change the wind during a minute and cross midnight.
+        for (int minute : {720,721,735,930,1175,1439,0,180,359,540,719,720}) {
+            DayCycle clock;
+            clock.advance(((minute+720)%1440)*.5);
+            for (int i=0;i<2;++i) {
+                atlas.syncDay(clock);
+                atlas.draw(renderer,hall,{51,91},2,{255,255,255,255},pose);
+                SDL_RenderPresent(renderer);
+                for (int v=border;v<17-border;++v) for (int u=border;u<17-border;++u) {
+                    const auto src=rgb(faces,17*(minute%60)+u,17*(bank*12+minute/60%12)+v);
+                    const auto dst=rgb(frame,x+u-border,y+v-border);
+                    require(src.a==255 && src.r==dst.r && src.g==dst.g && src.b==dst.b,
+                            "The exact game minute survives wind changes at every hall level");
+                }
+                clock.advance(.24);
+            }
+            atlas.update(.16f);
+        }
+    }
+    SDL_DestroySurface(faces);
 }
 
 static void checkVillageRaster() {
@@ -282,6 +326,7 @@ static void checkVillageRaster() {
             }
         }
         checkFlagWind(atlas,renderer,frame);
+        checkHallClocks(atlas,renderer,frame);
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(frame);

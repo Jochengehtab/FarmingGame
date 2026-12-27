@@ -21,6 +21,7 @@ public:
     static constexpr double period=12*60;
     double secondsOfDay() const { return seconds; }
     double hour() const { return seconds*24/period; }
+    int minuteOfDay() const { return int(seconds*(24*60/period)); }
 
     void advance(double dt) {
         if (dt>0 && std::isfinite(dt)) seconds=std::fmod(seconds+dt,period);

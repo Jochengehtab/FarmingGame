@@ -1047,9 +1047,9 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     // the same sheets, levels and poses as the first playable frame.
     const auto deadline=warmIndex ? SDL_GetTicksNS()+5500000 : 0;
     auto& light=tileRenderer.light;
+    campArt.syncDay(dayCycle);
     if (!warmIndex) {
         light.sky=dayCycle.light();
-        campArt.syncWind(dayCycle);
         tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
         campArt.deferHealth();
     }

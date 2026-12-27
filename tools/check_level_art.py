@@ -285,6 +285,13 @@ def check_collapse(name, levels, pivot_y=None):
 
 def village():
     check_trees()
+    clocks = atlas("village_clock", (60*17, 48*17))
+    for bank in range(4):
+        border = 1 if bank < 2 else 0
+        size = 17 - 2*border
+        faces = [extract(clocks, minute*17+border, (bank*12+hour)*17+border, size, size)
+                 for hour in range(12) for minute in range(60)]
+        check_distinct(f"town hall clock minutes in bank {bank}", faces)
     plants = atlas("village_plants", (108, 64))
     check_distinct("ground cover", [extract(plants, i % 6 * 18, i // 6 * 16, 18, 16) for i in range(24)])
     builders = atlas("village_builders", (384, 288))
