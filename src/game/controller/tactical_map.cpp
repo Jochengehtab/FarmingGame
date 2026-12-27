@@ -4,6 +4,7 @@
 #include "game/model/world_model.h"
 #include "scene_factory.h"
 #include "game/view/defeat_shot.h"
+#include "game/view/raid_alert.h"
 #include "game/view/sunrise.h"
 #include <chrono>
 
@@ -45,6 +46,44 @@ void TileScene::showOverview() {
 void TileScene::leaveOverview() {
     camera=villageCamera;
     overview=false;
+}
+
+bool TileScene::handleRaidAlert(const SDL_Event& event,int w,int h) {
+    if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) raidPress.reset();
+    const bool touch=event.type==SDL_EVENT_FINGER_DOWN || event.type==SDL_EVENT_FINGER_UP ||
+                     event.type==SDL_EVENT_FINGER_MOTION || event.type==SDL_EVENT_FINGER_CANCELED;
+    const bool mouseButton=event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_UP;
+    if (!touch && !(mouseButton && event.button.button==SDL_BUTTON_LEFT)) return false;
+    const auto id=touch ? event.tfinger.fingerID : SDL_MOUSE_TOUCHID;
+    if (event.type==SDL_EVENT_FINGER_MOTION) return raidPress==id;
+    const bool down=event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_FINGER_DOWN;
+    if (!down && raidPress!=id) return false;
+    if (!down) raidPress.reset();
+    // Consume a captured release even when the last raider fell during the click.
+    if (event.type==SDL_EVENT_FINGER_CANCELED) return true;
+    if (!overview && (!region.active || panel.upgrading || panel.choosingShip || reading || !captureScene.empty())) return !down;
+    const auto box=RaidAlert::bounds(w,h,overview ? nullptr : &panel);
+    const SDL_FPoint point=touch ? SDL_FPoint{event.tfinger.x*w,event.tfinger.y*h}
+                                 : SDL_FPoint{event.button.x,event.button.y};
+    if (!SDL_PointInRectFloat(&point,&box)) return !down;
+    const auto alert=RaidAlert::current(skeleton);
+    if (!alert.visible()) return !down;
+    if (down) {
+        raidPress=id;
+        return true;
+    }
+    lastRaidFocus=alert.target(skeleton,lastRaidFocus);
+    if (!lastRaidFocus) return true;
+    const auto& enemy=skeleton.fighters()[*lastRaidFocus];
+    prepareMapFocus();
+    auto aim=projectFoot(enemy.position);
+    aim.y-=enemy.airborne ? 136.f : 22.f;
+    camera.zoom=std::clamp(camera.zoom,1.f,2.f);
+    camera.offsetX=w*.5f-aim.x*camera.zoom;
+    camera.offsetY=h*.5f-aim.y*camera.zoom;
+    MapViewport{w,h}.limitVillage(camera,tileModel);
+    playSound(Sound::Click);
+    return true;
 }
 
 void TileScene::handleOverview(SDL_Event& event,int w,int h) {
@@ -114,23 +153,35 @@ void TileScene::renderOverview(int w,int h,double fps) {
     renderVillage(w,h);
     drawOverviewPins(w,h);
 
-    const auto row=[&](float y,const std::string& value,SDL_Color color,float width) {
+    const auto alert=RaidAlert::current(skeleton);
+    const auto box=RaidAlert::bounds(w,h,nullptr);
+    const bool stacked=alert.visible() && box.w<200;
+    const float left=alert.visible() && !stacked ? box.x+box.w+18 : 18;
+    const float top=stacked ? box.y+box.h+9 : 16;
+    const float width=stacked ? std::min(w-36,202) : w-left-18;
+    if (alert.visible()) alert.draw(renderer,raidAlertArt.get(),box);
+    const auto row=[&](float x,float y,const std::string& value,SDL_Color color,float width) {
         Text title(2,color,1,renderer);
         title.fitLabel(value,width,15,2);
-        title.drawText(18,y,value,true,ink,6);
+        title.drawText(x,y,value,true,ink,6);
     };
     const auto title=sceneManager.singleMap() ? sceneManager.worldName :
         i18n::tr("GEBIET ")+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE);
-    row(16,title+"    "+status(skeleton),gold,std::min(w-36,std::max(510,w-150)));
-    row(43,i18n::tr("GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER"),paper,w-36);
-    row(h-29,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),paper,w-140);
+    row(left,top,alert.visible() && !skeleton.downTime()?title:title+"    "+status(skeleton),gold,
+        std::min(width,std::max(510,w-150)-(left-18)));
+    row(left,top+27,i18n::tr("GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER"),paper,width);
+    row(18,h-29,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),paper,w-140);
     mapUI.render(fps,std::max(550,w-115));
 }
 
 void TileScene::renderWarning(int w,int h) {
-    if (!skeleton.raiders() && !skeleton.downTime() && (!skeleton.approaching() || skeleton.nextRaid()>25)) return;
+    const auto alert=RaidAlert::current(skeleton);
+    if (alert.visible()) alert.draw(renderer,raidAlertArt.get(),RaidAlert::bounds(w,h,&panel));
+    if (!skeleton.downTime() && !alert.attackers) return;
     Text text(2,gold,1,renderer);
-    const auto warning=status(skeleton)+i18n::tr("   /   RATHAUS ")+std::to_string(skeleton.hall().health)+i18n::tr(" LP");
+    const auto prefix=skeleton.downTime() || alert.seconds ? status(skeleton)+i18n::tr("   /   RATHAUS ") :
+                                                            std::string(i18n::tr("RATHAUS"))+" ";
+    const auto warning=prefix+std::to_string(skeleton.hall().health)+i18n::tr(" LP");
     text.fitLabel(warning,w-38,16,2);
     text.drawText(19,h-32,warning,true,ink,9);
 }

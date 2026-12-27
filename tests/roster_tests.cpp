@@ -10,6 +10,7 @@
 #include "game/controller/tile_scene.h"
 #include "game/model/village_supplies.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/raid_alert.h"
 #include "game/view/upgrade_menu.h"
 
 uint32_t g_tilesRendered=0;
@@ -1071,10 +1072,10 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
 }
 
 // Start with an actual current-format village, then fund construction and upgrades.
-static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes, int ore=600) {
+static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes, int ore=600, Selection region={}) {
     const auto path=scenes.villagePath(0);
     std::filesystem::remove(path);
-    { TileScene fresh(renderer,scenes,{}); }
+    { TileScene fresh(renderer,scenes,region); }
     std::ifstream input(path);
     std::vector<std::string> lines;
     for (std::string line;std::getline(input,line);) lines.push_back(line);
@@ -1083,6 +1084,65 @@ static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes, int ore=60
     lines[5]=std::to_string(ore); // Header and four upgrade rows precede the stock.
     std::ofstream out(path);
     for (const auto& line:lines) out<<line<<'\n';
+}
+
+static void checkBuildingOnTroops(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    scenes.villageDirectory=std::filesystem::temp_directory_path()/("posts-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate building on troop posts");
+    const Selection region{true};
+    fundVillage(renderer,scenes,600,region);
+    const auto path=scenes.villagePath(0);
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto soldier=[&](bool fell=false) {
+        std::ifstream in(path);
+        std::vector<std::string> rows;
+        for (std::string line;std::getline(in,line);) rows.push_back(line);
+        in.close();
+        auto battle=std::find_if(rows.begin(),rows.end(),[](const auto& line){return line.starts_with("DEFENCE2 ");});
+        require(rows.end()-battle>=3,"Find battle and first soldier");
+        auto& row=battle[2]; // one row for tower health, no walls
+        int hp;
+        SDL_FPoint foot;
+        require(std::istringstream(row)>>hp>>foot.x>>foot.y && hp>0,"Read the living soldier");
+        if (fell) {
+            row.replace(0,row.find(' '),"0");
+            std::ofstream out(path);
+            for (const auto& line:rows) out<<line<<'\n';
+        }
+        return foot;
+    };
+    const auto post=soldier();
+    const auto clear=[&](SDL_FPoint p){return std::abs(post.x-p.x)>=25 || std::abs(post.y-p.y)>=TileModel::structureHalfHeight;};
+    auto scene=std::make_unique<TileScene>(renderer,scenes,region);
+    const auto tap=[&](SDL_FRect box){clickVillage(*scene,surface,box,true);};
+    tap(hud.menu());
+    tap(hud.build());
+    tap(hud.option(1));
+    const SDL_FRect site{552,544,0,0}; // first soldier's starting post
+    tap(site);
+    scene->render(60);
+    SDL_Event save{};
+    save.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+    scene->handleEvent(save);
+    const auto preview=soldier();
+    require(preview.x==post.x && preview.y==post.y,"A building preview never moves a soldier");
+    save.type=SDL_EVENT_WINDOW_FOCUS_GAINED;
+    scene->handleEvent(save);
+    tap(site);
+    require(scene->takeSounds() & cue(Sound::Tower),"A soldier yields to a confirmed tower");
+    scene.reset();
+    require(clear(soldier(true)),"Move the soldier outside the foundation");
+    scene=std::make_unique<TileScene>(renderer,scenes,region);
+    const UpgradeMenu team(surface->w,surface->h,1+VillageRoster::home.size());
+    tap(hud.menu());
+    tap(hud.workshop());
+    tap(team.item(1));
+    tap(team.buy());
+    require(scene->takeSounds() & cue(Sound::Recruit),"Replace the soldier after reloading");
+    scene.reset();
+    require(clear(soldier()),"A replacement does not spawn inside the new tower");
+    require(std::filesystem::remove(path) && std::filesystem::remove(scenes.villageDirectory),"Clean up troop post save");
 }
 
 static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1536,6 +1596,20 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             require(region.handlesEscape()==(code==SDL_SCANCODE_P ? !before : before),
                     "Only the assigned map key toggles the regional overview");
         }
+        for (int i=0;i<262;++i) region.update(.25);
+        VillagePanel hud;
+        const auto warning=RaidAlert::bounds(surface->w,surface->h,&hud);
+        const auto mapWarning=RaidAlert::bounds(surface->w,surface->h,nullptr);
+        for (bool touch:{false,true}) {
+            region.takeSounds();
+            clickVillage(region,surface,warning,touch);
+            require(region.takeSounds()==cue(Sound::Click),"A village raid alert consumes the click before ground orders");
+            region.showOverview();
+            clickVillage(region,surface,mapWarning,touch);
+            require(!region.handlesEscape() && region.takeSounds()==cue(Sound::Click),
+                    "The tactical alert opens the attackers in village view");
+            for (int i=0;i<100;++i) region.update(.25);
+        }
     }
     for (auto size : {Point{375,640},Point{640,360},Point{960,540}}) {
         const auto bar=VillagePanel::layout(size.x,size.y);
@@ -1818,6 +1892,7 @@ int main(int argc, char** argv) {
     checkMinecarts(renderer,surface);
     checkCameraPan(renderer,surface);
     checkBuilderControls(renderer,surface);
+    checkBuildingOnTroops(renderer,surface);
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);

@@ -341,6 +341,12 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
+    // Layout-only villages have no saved unit positions.
+    if (!region.active) for (auto& unit:defenders) {
+        auto spot=troopSpot(unit.position);
+        if (!spot) return false;
+        unit.position=*spot;
+    }
     if (!removals.empty()) {
         supplies.update(0,bases,skeleton);
         for (const auto& entry : removals)
@@ -377,9 +383,46 @@ std::string TileScene::buildNotice() {
     return occupancy(*proposal);
 }
 
-std::string TileScene::occupancy(Proposal& plan) const {
+// A recruit can use a nearby post. A standing soldier must also be able to
+// reach the spot on foot before the new foundation is registered.
+std::optional<SDL_FPoint> TileScene::troopSpot(SDL_FPoint origin,const Proposal* plan) {
+    if (!plan && tileModel.canOccupy(origin)) return origin;
+    const auto free=[&](SDL_FPoint p) {
+        const auto close=[&](SDL_FPoint q){return std::abs(p.x-q.x)<22 && std::abs(p.y-q.y)<16;};
+        if (plan) {
+            const auto& site=plan->site;
+            if (std::abs(p.x-site.foot.x)<site.buildingHalfWidth()+8 &&
+                std::abs(p.y-site.foot.y)<TileModel::structureHalfHeight+8) return false;
+            if (close(player->getFootPosition())) return false;
+            for (const auto& worker:builders) if (close(worker.position)) return false;
+            for (const auto& ally:defenders) if (ally.health>0 && close(ally.position)) return false;
+            for (const auto& move:plan->sidesteps) if (close(move.second)) return false;
+            for (const auto& foe:skeleton.fighters()) if (foe.health>0 && close(foe.position)) return false;
+            if (!SkeletonEncounter::clearPath(tileModel,origin,p)) return false;
+        } else {
+            // Use only permanent posts here so reloading gives the same result
+            // regardless of where a patrol was when the building went up.
+            for (const auto& foe:skeleton.fighters()) if (!foe.isBuilding() && close(foe.home)) return false;
+            for (const auto& ally:bases.allies) if (close(ally.foot)) return false;
+        }
+        return tileModel.canOccupy(p) && tileModel.fitsSurface(p,false) && !tileModel.treeIn(p,10,6);
+    };
+    for (int r=1;r<=(plan?6:20);++r) {
+        for (int d=0;d<=r;++d) for (int sign:{1,-1}) {
+            const float a=12.f*r*sign,b=12.f*d;
+            for (auto offset:{SDL_FPoint{b,a},{-b,a},{a,b},{a,-b}}) {
+                SDL_FPoint p{origin.x+offset.x,origin.y+offset.y};
+                if (free(p)) return p;
+            }
+        }
+    }
+    return {};
+}
+
+std::string TileScene::occupancy(Proposal& plan) {
     // Units may move while the pointer stays on the same plot.
     plan.obstruction.reset();
+    plan.sidesteps.clear();
     const auto p=plan.site.foot;
     const auto occupied=[&](SDL_FPoint f) {
         const bool wall=plan.site.kind==C::Wall;
@@ -388,14 +431,20 @@ std::string TileScene::occupancy(Proposal& plan) const {
         return true;
     };
     if (occupied(player->getFootPosition()) || occupied(heroSpawn)) return i18n::tr("HELDENPLATZ FREIHALTEN");
-    for (std::size_t i=0;i<defenders.size();++i)
-        if (occupied(bases.allies[i].foot) || (defenders[i].health>0 && occupied(defenders[i].position)))
-            return i18n::tr("TRUPPENPLATZ FREIHALTEN");
     for (const auto& worker : builders)
         if (occupied(worker.position)) return i18n::tr("BAUARBEITER IM WEG");
-    for (const auto& foe : skeleton.fighters()) {
+    for (const auto& foe : skeleton.fighters())
         if (foe.health>0 && occupied(foe.position)) return i18n::tr("FEIND IM WEG");
-        if (!foe.isBuilding() && occupied(foe.home)) return i18n::tr("TRUPPENPLATZ FREIHALTEN");
+    for (std::size_t i=0;i<defenders.size();++i) {
+        const auto& unit=defenders[i];
+        if (unit.health<=0 || std::abs(unit.position.x-p.x)>=plan.site.buildingHalfWidth() ||
+            std::abs(unit.position.y-p.y)>=TileModel::structureHalfHeight) continue;
+        auto spot=troopSpot(unit.position,&plan);
+        if (!spot) {
+            plan.obstruction=unit.position;
+            return i18n::tr("KEIN FREIER LANDWEG");
+        }
+        plan.sidesteps.emplace_back(i,*spot);
     }
     return {};
 }
@@ -419,6 +468,11 @@ bool TileScene::construct(Proposal& plan) {
         return false;
     }
     if (!supplies.construct(plan.site.kind,length,plan.site.base)) return false;
+    for (auto [i,spot]:plan.sidesteps) {
+        defenders[i].position=spot;
+        interaction.interrupt(i+1);
+        allyOrders[i]={};
+    }
     if (!plan.site.base) {
         switch (plan.site.kind) {
             case C::Mine: playSound(Sound::Rail); break;

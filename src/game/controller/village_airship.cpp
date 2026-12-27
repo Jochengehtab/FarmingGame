@@ -7,7 +7,8 @@ namespace {
 float gap(SDL_FPoint a,SDL_FPoint b) { return std::hypot(a.x-b.x,a.y-b.y); }
 }
 
-void TileScene::launchAirship(SDL_FPoint target,int base) {
+void TileScene::startTransport(SDL_FPoint target,int base) {
+    const bool sailing=panel.sailing;
     panel.close();
     noticeTime=0;
     const auto deny=[&](const std::string& reason) {
@@ -38,7 +39,7 @@ void TileScene::launchAirship(SDL_FPoint target,int base) {
 
     // Flags land on the near side of a village. Never auto-deploy in tower
     // range, even if a new tower was built since the map was opened.
-    if (base>=0) {
+    if (base>=0 && !sailing) {
         target=houses[base];
         const float distance=gap(target,trip.from);
         if (!base) target.y+=190;
@@ -60,9 +61,20 @@ void TileScene::launchAirship(SDL_FPoint target,int base) {
             if (!selected.contains(firstBuilder()+i) && gap(p,builders[i].position)<30) return false;
         return true;
     };
+    if (sailing) {
+        const auto result=trip.voyage.plan(tileModel,position(*selected.begin()),base>=0 ? houses[base] : target,
+                                           selected.size(),safe);
+        if (result==WaterRoute::NoLaunch) return deny(i18n::tr("TRUPPEN ANS UFER BEWEGEN"));
+        if (result!=WaterRoute::Ready) {
+            panel.boarding=panel.sailing=true;
+            return deny(result==WaterRoute::NoShore ? i18n::tr("KEIN SICHERES ZIELUFER") :
+                        result==WaterRoute::TooClose ? i18n::tr("ZIEL ZU NAH") : i18n::tr("KEIN WASSERWEG ZUM ZIEL"));
+        }
+        trip.landing=std::move(trip.voyage.landing);
+    }
     // Place the complete selection on one connected landing patch. Never
     // split a squad across a cliff or drop half of it when space runs out.
-    if (base>=0 || safe(target)) {
+    if (!sailing && (base>=0 || safe(target))) {
         struct Spot { SDL_FPoint foot; float distance; };
         std::vector<Spot> spots;
         if (base>=0) {
@@ -116,15 +128,18 @@ void TileScene::launchAirship(SDL_FPoint target,int base) {
     }
     trip.to=trip.landing.front();
     const float distance=gap(trip.from,trip.to);
-    if (distance<180) return deny(i18n::tr("ZIEL ZU NAH"));
-    trip.duration=std::clamp(1.4f+distance/890,2.f,6.f);
+    if (sailing) trip.duration=std::clamp(1.2f+.064f*(trip.voyage.channel.size()-1),2.f,14.f);
+    else {
+        if (distance<180) return deny(i18n::tr("ZIEL ZU NAH"));
+        trip.duration=std::clamp(1.4f+distance/890,2.f,6.f);
+    }
     trip.zoom=camera.zoom;
     flight=std::move(trip);
     for (auto id:selected) if (id<firstBuilder()) interaction.interrupt(id);
     gestures={};
     freeCam=true;
     cameraPan={};
-    playSound(Sound::Lift);
+    playSound(sailing ? Sound::Splash : Sound::Lift);
     fly(0);
 }
 
@@ -140,15 +155,28 @@ void TileScene::fly(double dt) {
     const float along=u*u*(3-2*u);
     const float lift=std::min(1.f,std::min(t,1-t)*5);
     const float height=lift*lift*(3-2*lift);
-    trip.ground={std::lerp(trip.from.x,trip.to.x,along),std::lerp(trip.from.y,trip.to.y,along)};
-    trip.lift=94*height;
-    const auto a=projectFoot(trip.from),b=projectFoot(trip.to);
-    trip.anchor={trip.ground.x,std::lerp(a.y,b.y,along)-trip.lift};
+    const bool sailing=!trip.voyage.channel.empty();
+    if (sailing) {
+        trip.ground=trip.voyage.sample(along);
+        trip.anchor=projectFoot(trip.ground);
+        const auto ahead=trip.voyage.sample(along+2.f/trip.voyage.channel.size());
+        if (std::abs(ahead.x-trip.ground.x)>4) trip.left=ahead.x<trip.ground.x;
+    } else {
+        trip.ground={std::lerp(trip.from.x,trip.to.x,along),std::lerp(trip.from.y,trip.to.y,along)};
+        trip.lift=94*height;
+        const auto a=projectFoot(trip.from),b=projectFoot(trip.to);
+        trip.anchor={trip.ground.x,std::lerp(a.y,b.y,along)-trip.lift};
+    }
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     camera.zoom=std::lerp(trip.zoom,1.f,height);
-    camera.offsetX=w*.5f-trip.anchor.x*camera.zoom;
-    camera.offsetY=h*.55f-(trip.anchor.y-34*height)*camera.zoom;
+    auto focus=trip.anchor;
+    if (sailing) {
+        const auto bank=projectFoot(t<.5f ? trip.from : trip.to);
+        focus={std::lerp(bank.x,focus.x,height),std::lerp(bank.y,focus.y,height)};
+    }
+    camera.offsetX=w*.5f-focus.x*camera.zoom;
+    camera.offsetY=h*.55f-(focus.y-34*height)*camera.zoom;
     MapViewport{w,h}.limitVillage(camera,tileModel);
     if (t<1) return;
     std::size_t seat=0;
@@ -194,6 +222,12 @@ void TileScene::drawAirships(VillageLight* shadows) {
     }
     if (flight) {
         const auto p=flight->anchor;
+        if (!flight->voyage.channel.empty()) {
+            if (!shadows)
+                ships.sail(renderer,{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY},
+                           camera.zoom*1.6f,flight->left,flight->elapsed);
+            return;
+        }
         draw(flight->ground,{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY},
              flight->to.x<flight->from.x,false);
     }

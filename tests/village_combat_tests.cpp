@@ -10,6 +10,7 @@
 #include "game/model/tile_model.h"
 #include "game/model/village_builders.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/raid_alert.h"
 #include "game/view/tile_renderer.h"
 
 namespace {
@@ -21,6 +22,51 @@ void check(bool condition, const char* message) {
         std::fprintf(stderr,"Village combat: %s\n",message);
         std::exit(1);
     }
+}
+
+void checkFollowUp(SDL_Renderer* renderer) {
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto p=TileModel::tileToWorld(30,30);
+    Player hero(renderer,&land);
+    check(hero.setFootPosition(p),"Place hero for consecutive attacks");
+    Battle fight;
+    fight.setPlayerLevel(3);
+    fight.addFighter({p.x+30,p.y},C::Guard);
+    fight.addFighter({p.x-21,p.y},C::Guard);
+    fight.strike(0,4,land);
+    fight.setTarget(0);
+    const auto tick=[&] {
+        fight.assist(hero,&land);
+        hero.update(.04);
+        fight.update(.04,hero,land);
+    };
+    for (int i=0;i<60 && fight.health();++i) tick();
+    check(!fight.health() && fight.fighters()[1].health==Battle::enemyMaxHealth && fight.hasTarget(),
+          "Finish the ordered target first without transferring the same hit");
+    for (int i=0;i<75 && fight.fighters()[1].health==Battle::enemyMaxHealth;++i) tick();
+    check(fight.fighters()[1].health<Battle::enemyMaxHealth,"Strike the nearby guard on the next swing");
+
+    Battle squad;
+    squad.addFighter({p.x-15,p.y},C::Guard);
+    squad.addFighter({p.x+Battle::strikeRange,p.y},C::Guard);
+    squad.addFighter({p.x+Battle::strikeRange+1,p.y},C::Guard);
+    squad.update(0,hero,land);
+    check(!squad.hasTarget(),"Standing next to a guard alone is not an attack order");
+    squad.setTarget(0);
+    squad.strike(0,100,land);
+    squad.update(0,hero,land);
+    check(squad.hasTarget(),"A teammate's finishing blow also allows a follow-up at melee range");
+    squad.strike(1,100,land);
+    squad.update(0,hero,land);
+    check(!squad.hasTarget() && !squad.nearbyOpponent(p,land,true),
+          "One step outside melee range is too far, even for fliers");
+    squad.revive(0);
+    squad.revive(1);
+    squad.setTarget(0);
+    squad.strike(0,100,land);
+    squad.cancelTarget();
+    squad.update(0,hero,land);
+    check(!squad.hasTarget(),"A move order cancels a pending follow-up");
 }
 
 void checkRaids(SDL_Renderer* renderer) {
@@ -36,6 +82,7 @@ void checkRaids(SDL_Renderer* renderer) {
     // A treaty with the two story leaders leaves the other two armies active.
     Battle fronts;
     fronts.defend(home);
+    check(!RaidAlert::current(fronts).visible(),"No raid alert without a hostile army");
     for (int base : VillageRoster::rivals) {
         const SDL_FPoint camp{home.x+1000*base,home.y};
         fronts.addBuilding(camp,C::Hall,35,base);
@@ -47,6 +94,11 @@ void checkRaids(SDL_Renderer* renderer) {
         for (int i=0;i<600 && !fronts.raiders();++i) fronts.update(.25,hero,land);
         check(fronts.raiders()==3,"Launch three attackers and retain a home garrison");
         check((fronts.takeSounds() & cue(Sound::Raid)) && !fronts.takeSounds(),"Signal a raid once per wave");
+        const auto alert=RaidAlert::current(fronts);
+        check(alert.base==base && alert.attackers==3 && !alert.seconds,"One active alert identifies the attacking faction");
+        const auto focus=alert.target(fronts);
+        check(focus && fronts.fighters()[*focus].raiding && fronts.fighters()[*focus].base==base,
+              "Jump to a live attacker from the announced faction");
         for (const auto& foe:fronts.fighters()) if (foe.raiding)
             check(foe.base==base && !foe.isBuilding(),"Only the active army marches");
     }
@@ -56,7 +108,53 @@ void checkRaids(SDL_Renderer* renderer) {
     raid.addFighter(post,C::Guard);
     raid.addBuilding({home.x+320,home.y},C::Hall,35,1);
     raid.addFighter({home.x+350,home.y},C::DarkMarshal);
-    for (int i=0;i<359;++i) raid.update(.25,hero,land);
+    for (int i=0;i<259;++i) raid.update(.25,hero,land);
+    check(!RaidAlert::current(raid).visible(),"No early countdown");
+    raid.update(.25,hero,land);
+    const auto incoming=RaidAlert::current(raid);
+    check(incoming.seconds==25 && incoming.base==1 && !incoming.attackers,"Warn 25 seconds before departure");
+    check(incoming.target(raid)==0,"The countdown points to the departing guard, not the hall or the leader");
+    auto split=raid;
+    split.addFighter({home.x+860,home.y},C::Guard);
+    for (int i=0;i<100;++i) split.update(.25,hero,land);
+    const auto scattered=RaidAlert::current(split);
+    check(scattered.attackers==2 && scattered.target(split)==0 && scattered.target(split,0)==3 &&
+          scattered.target(split,3)==0,"Cycle between separated attackers without jumping to empty terrain");
+    split.strike(0,100,land);
+    check(RaidAlert::current(split).target(split,0)==3,"A fallen attacker cannot retain the camera");
+    VillagePanel panel;
+    for (auto size:std::array<SDL_Point,5>{{{360,640},{640,360},{960,540},{1280,720},{1920,1080}}}) {
+        const auto ui=VillagePanel::layout(size.x,size.y);
+        const auto clear=[&](SDL_FRect control) {
+            const auto bar=ui.dock(), box=RaidAlert::bounds(size.x,size.y,&panel);
+            check(box.x==10 && box.y+box.h<=size.y-45 && box.x+box.w<=size.x &&
+                  !SDL_HasRectIntersectionFloat(&box,&bar) && !SDL_HasRectIntersectionFloat(&box,&control),
+                  "The upper left warning clears village controls and the hall status");
+        };
+        clear(ui.dock());
+        panel.menuOpen=true;
+        for (int i=0;i<9;++i) clear(ui.entry(i));
+        panel.close();
+        panel.building=true;
+        for (int i=0;i<4;++i) clear(ui.option(i));
+        panel.close();
+        panel.trading=true;
+        clear(ui.ledger(0,225));
+        panel.close();
+        panel.boarding=true;
+        clear(ui.message());
+        clear(ui.flightMap());
+        panel.close();
+        panel.placement=C::Wall;
+        clear(ui.message());
+        panel.close();
+    }
+    auto* art=FigureAnimations::load(renderer,"assets/village_raid_alert.png");
+    check(art && art->w==148 && art->h==34,"The red warning panel ships with the game");
+    incoming.draw(renderer,art,RaidAlert::bounds(1104,855,&panel));
+    SDL_DestroyTexture(art);
+    for (int i=260;i<359;++i) raid.update(.25,hero,land);
+    check(RaidAlert::current(raid).seconds==1,"Round the final warning second up");
     check(!raid.raiders() && raid.approaching()==1,"The player gets a warning before departure");
     raid.update(.25,hero,land);
     check(raid.raiders()==1 && !raid.fighters()[2].raiding,"The first patrol leaves the Marshal at home");
@@ -67,6 +165,8 @@ void checkRaids(SDL_Renderer* renderer) {
     peace.addFriendlyTower(post);
     peace.setTarget(0);
     peace.setTruces(1);
+    check(!RaidAlert::current(peace).visible(),"Call off the warning when the attacking faction becomes allied");
+    check(!RaidAlert::current(peace).target(peace,0),"A dismissed warning has no camera target");
     check(!peace.hasTarget() && !peace.raiders() && peace.approaching()==2,
           "The Marshal withdraws his patrol but Brummfels is still hostile");
     peace.strike(0,100,land);
@@ -94,12 +194,14 @@ void checkRaids(SDL_Renderer* renderer) {
           "The attack and breach survive a round trip");
     for (int i=0;i<150 && raid.ending()==End::None;++i) raid.update(.25,hero,land);
     check(raid.ending()==End::Escape,"A standing hero escapes a fallen hall");
+    check(!RaidAlert::current(raid).visible(),"No alert over the ending");
     check(raid.hall().collapseLeft>0 && !restored.wall(0).collapseLeft,
           "The last hit drops the hall, but loading an old breach never replays it");
     check(!raid.repair(C::Hall,0,land,hero.getFootPosition(),{}),"A lost village cannot be repaired");
     auto breach=restored;
     check(!breach.repair(C::Wall,0,land,hero.getFootPosition(),{}),"Do not entomb a raider in the breach");
     breach.strike(0,100,land);
+    check(!RaidAlert::current(breach).visible(),"The last raider falling dismisses the notice");
     check(breach.repair(C::Wall,0,land,hero.getFootPosition(),{}) && breach.wall(0).health==1 && !land.canOccupy(wall),
           "A safe breach can be rebuilt with one hammer hit before the original cooldown");
     land.removeStructureFootprint(wall);
@@ -513,6 +615,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
     checkWoodland(renderer);
+    checkFollowUp(renderer);
     checkRaids(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);

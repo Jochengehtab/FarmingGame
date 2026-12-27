@@ -114,6 +114,23 @@ bool SkeletonEncounter::canStrike(std::size_t index, SDL_FPoint foot, TileModel&
     return index < enemies.size() && !allied(enemies[index].base) && inReach(terrain,foot,enemies[index],reach,allowWater);
 }
 
+// A finished attack order only carries over to another fighter in melee
+// range, even if the attacker normally fires from farther away.
+std::optional<std::size_t> SkeletonEncounter::nearbyOpponent(SDL_FPoint foot,TileModel& terrain,bool flying) const {
+    std::optional<std::size_t> next;
+    float nearest=strikeRange;
+    for (std::size_t i=0;i<enemies.size();++i) {
+        const auto& foe=enemies[i];
+        if (foe.isBuilding()) continue;
+        const float gap=distance(foot,foe.position);
+        if (gap<=nearest && canStrike(i,foot,terrain,strikeRange,flying)) {
+            next=i;
+            nearest=gap;
+        }
+    }
+    return next;
+}
+
 SDL_FPoint SkeletonEncounter::approach(std::size_t index, SDL_FPoint foot, TileModel& terrain, bool allowWater) const {
     if (index >= enemies.size() || enemies[index].health <= 0) return foot;
     const auto& enemy = enemies[index];
@@ -130,7 +147,10 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
     enemy.health = std::max(0,enemy.health-damage);
     enemy.hitFlash = 0.2f;
     if (enemy.health != 0) return;
-    if (target == index) target.reset();
+    if (target == index) {
+        target.reset();
+        followUp=true;
+    }
     for (auto& tower : friendlyTowers)
         if (tower.victim == index) tower.victim.reset();
     if (enemy.isBuilding()) {
@@ -184,7 +204,7 @@ SDL_FPoint SkeletonEncounter::movementWaypoint(TileModel& terrain, SDL_FPoint fr
 }
 
 void SkeletonEncounter::assist(Player& player, TileModel* terrain) const {
-    if (!target || player.isJumping() || attackTime>0) return;
+    if (!target || followUp || player.isJumping() || attackTime>0) return;
     const auto foot = player.getFootPosition();
     const auto edge = attackPoint(enemies[*target],foot);
     if (terrain ? !player.isSwimming() && canStrike(*target,foot,*terrain) : distance(foot,edge) <= strikeRange) return;
@@ -279,6 +299,10 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     for (auto& ally : allies) ally.hitCooldown = std::max(0.0f,ally.hitCooldown-elapsed);
     if (!grounded) pendingStrike.reset();
     if (contactAt>=0) updateStrike(terrain,foot,grounded);
+    if (followUp && (!target || !canStrike(*target,foot,terrain))) {
+        target=grounded ? nearbyOpponent(foot,terrain) : std::nullopt;
+        followUp=target.has_value();
+    }
     const bool autoAttack = target && inReach(terrain,foot,enemies[*target],strikeRange);
     if (grounded && attackTime == 0.0f && (pendingStrike || autoAttack)) performStrike(terrain,player,foot);
     // Give raiders the same protection from overlapping tower volleys as the home squad.
@@ -351,7 +375,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             if (stronghold.isBuilding()) {
                 playerHealth=0;
                 knockedOut=25;
-                target.reset();
+                cancelTarget();
                 pendingStrike.reset();
                 strikeVictim.reset();
                 attackTime=0;
@@ -371,7 +395,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             attackTime = 0.0f;
             contactAt = -1;
             strikeVictim.reset();
-            target.reset();
+            cancelTarget();
             return;
         }
     }

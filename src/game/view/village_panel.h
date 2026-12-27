@@ -15,6 +15,7 @@ public:
     using C=StrategyCampaign;
     static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut};
     bool menuOpen=false, boarding=false, building=false, touchPreview=false, trading=false;
+    bool choosingShip=false, sailing=false;
     ButtonSkin::Pointer buttons;
     int following=-1;
     std::optional<C::Kind> placement;
@@ -22,6 +23,7 @@ public:
 
     void close() {
         menuOpen=boarding=building=touchPreview=trading=false;
+        choosingShip=sailing=false;
         following=-1;
         placement.reset();
         upgrading.reset();
@@ -29,7 +31,7 @@ public:
 
     bool buildingActive() const { return building || placement.has_value(); }
 
-    bool active() const { return menuOpen || boarding || buildingActive() || trading || upgrading.has_value(); }
+    bool active() const { return menuOpen || boarding || choosingShip || buildingActive() || trading || upgrading.has_value(); }
 
     static const char* constructionName(C::Kind kind) {
         switch (kind) {
@@ -80,7 +82,8 @@ public:
         SDL_FRect overview() const { return entry(4); }
         SDL_FRect world() const { return entry(5); }
         SDL_FRect airship() const { return entry(6); }
-        SDL_FRect chronicle() const { return entry(7); }
+        SDL_FRect ships() const { return entry(7); }
+        SDL_FRect chronicle() const { return entry(8); }
         SDL_FRect flightMap() const { return ledger(30,26); }
 
         BuildingActions actions(SDL_FRect building, int width, int height, float zoom) const {
@@ -134,7 +137,8 @@ public:
     void render(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
                 const VillageSupplies& supplies, SDL_Texture* icons,
                 std::size_t selected, int width, int height, const std::string& notice = {},
-                const FigureAnimations::LevelSheets* traders = nullptr, bool singleMap=false, SDL_Texture* airship=nullptr) const {
+                const FigureAnimations::LevelSheets* traders = nullptr, bool singleMap=false, SDL_Texture* airship=nullptr,
+                SDL_Texture* shipIcon=nullptr) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -188,6 +192,12 @@ public:
             if (airship) FigureAnimations::drawCell(renderer,airship,0,3,72,48,{36,24},
                 {flight.x+21*s,flight.y+20*s},s*.45f,SDL_FLIP_NONE);
             ButtonSkin::label(renderer,{flight.x+38*s,flight.y,flight.w-42*s,flight.h},i18n::tr("LUFTSCHIFF"),state,font);
+            const auto ships=ui.ships();
+            const auto shipState=buttons.state(ships);
+            ButtonSkin::draw(renderer,ships,shipState,s);
+            const SDL_FRect dst{ships.x+6*s,ships.y+6*s,26*s,26*s};
+            if (shipIcon) SDL_RenderTexture(renderer,shipIcon,nullptr,&dst);
+            ButtonSkin::label(renderer,{ships.x+33*s,ships.y,ships.w-37*s,ships.h},i18n::tr("SCHIFFE"),shipState,font);
         }
         constexpr auto tips=VillageRoster::names;
         for (int i=0;i<VillageRoster::villageCount;++i) {
@@ -291,12 +301,12 @@ public:
         }
         if (boarding) {
             box(ui.message(),navy,green);
-            label(ui.message(),i18n::tr("LAND ODER FLAGGE WAEHLEN"),paper);
+            label(ui.message(),sailing ? i18n::tr("ZIELUFER WAEHLEN") : i18n::tr("LAND ODER FLAGGE WAEHLEN"),paper);
             if (singleMap) {
                 const auto map=ui.flightMap();
                 const auto state=buttons.state(map);
                 ButtonSkin::draw(renderer,map,state,ui.tradeScale);
-                ButtonSkin::label(renderer,map,i18n::tr("FLUGZIEL AUF DER KARTE"),state,font);
+                ButtonSkin::label(renderer,map,sailing ? i18n::tr("UFER AUF DER KARTE") : i18n::tr("FLUGZIEL AUF DER KARTE"),state,font);
             }
         }
         if (placement) {

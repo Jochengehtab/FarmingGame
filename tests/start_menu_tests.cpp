@@ -706,6 +706,41 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
 }
 
+void checkWaterRoutes() {
+    // Two bays around an island, and a second lake beyond the bank.
+    TileModel land({},+[](int x,int y) {
+        if (x>=20 && x<=65 && y>=30 && y<=45 && !(x>=36 && x<=44 && y>=30 && y<=40))
+            return Biome::SHALLOW_WATER;
+        if (x>=73 && x<=83 && y>=30 && y<=45) return Biome::DEEP_WATER;
+        return Biome::GRASS;
+    });
+    const auto at=TileModel::tileToWorld;
+    const auto safe=[&](SDL_FPoint foot) { return land.canOccupy(foot) && land.fitsSurface(foot,false); };
+    WaterRoute route;
+    require(route.plan(land,at(18,34),at(66,34),5,safe)==WaterRoute::Ready,
+            "Reach the far bank via the channel around the island");
+    require(route.landing.size()==5 && route.channel.size()>45,"Keep the whole squad aboard around bends");
+    for (auto foot:route.landing)
+        require(safe(foot) && TileModel::worldToTile(foot.x,foot.y).x<73,"Land together on the requested bank");
+    for (int i=0;i<=2000;++i)
+        require(land.isWaterAt(route.sample(i/2000.f)),"Rounded turns and endpoints always stay in water");
+    require(route.plan(land,at(64,34),at(74,34),1,safe)==WaterRoute::Disconnected &&
+            route.landing.empty() && route.channel.empty(),"Do not cross dry land between lakes");
+    require(route.plan(land,at(3,3),at(65,35),1,safe)==WaterRoute::NoLaunch,"Troops need a reachable shore");
+    require(route.plan(land,at(22,35),at(62,34),1,[](SDL_FPoint){return false;})==WaterRoute::NoShore,
+            "No disembarkation onto an unsafe coast");
+    TileModel river({},+[](int x,int y) {
+        return x>=20 && x<=25 && y>=32 && y<=72 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    const auto shore=[&](SDL_FPoint p){return river.canOccupy(p) && river.fitsSurface(p,false);};
+    require(route.plan(river,at(18,50),at(24,50),3,shore)==WaterRoute::Ready,
+            "A water tap near the opposite bank must not select the starting shore");
+    for (auto foot:route.landing)
+        require(shore(foot) && TileModel::worldToTile(foot.x,foot.y).x>25,"Disembark across the narrow river");
+    require(route.plan(river,at(18,50),at(19,50),1,shore)==WaterRoute::TooClose,
+            "Do not board to sail back to the same bank");
+}
+
 void checkAirship(Screen& screen,const std::filesystem::path& root) {
     SceneManager sm;
     sm.worldName="Windrose";
@@ -779,6 +814,21 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     };
     const auto distance=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
     const auto before=save();
+    const ShipMenu::Layout fleet(960,540);
+    tap(hud.menu());
+    tap(hud.ships(),true);
+    std::set<unsigned> fleets;
+    for (int i=0;i<VillageRoster::villageCount;++i) {
+        village->render(60);
+        fleets.insert(screen.sample());
+        tap(fleet.next(),i%2==0);
+    }
+    require(fleets.size()==VillageRoster::villageCount,"Each village has a distinct navigable ship menu");
+    tap(fleet.card(3),true);
+    tap(fleet.plan());
+    require(village->handlesEscape(),"The selected ship accepts a destination or cancel");
+    key(*village,SDL_SCANCODE_ESCAPE);
+    require(!village->handlesEscape() && distance(save()[0],before[0])<.1f,"Cancel a crossing without moving troops");
     board();
     key(*village,SDL_SCANCODE_ESCAPE);
     require(!village->handlesEscape(),"Escape cancels boarding");
@@ -1547,6 +1597,7 @@ int main() {
         checkOutputs(screen,dir/"audio");
         checkWorldPages(screen,dir);
         checkProjection(screen);
+        checkWaterRoutes();
         checkAirship(screen,dir);
         checkSoloMap(screen,dir);
         checkReadingFont(screen);
