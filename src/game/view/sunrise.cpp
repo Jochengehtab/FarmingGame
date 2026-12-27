@@ -95,6 +95,7 @@ auto load(const char* path) {
         IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface};
 }
 
+constexpr int treeSide=TileModel::Tree::Medium;
 constexpr int hallLevel=10;
 constexpr int flagHeight=VillageLevelsArt::hallFlag(hallLevel,false,0).h;
 constexpr int hallHeight=int(VillageLevelsArt::cells[StrategyCampaign::Hall].h);
@@ -119,7 +120,7 @@ struct Scenery {
             building(barracks,C::Workshop,8);
         }
         auto forest=load("assets/village_trees.png");
-        for (int i=0;i<12;++i) trees[i].read(forest.get(),{i%6*24,i/6*24,24,24});
+        for (int i=0;i<12;++i) trees[i].read(forest.get(),{i%6*treeSide,i/6*treeSide,treeSide,treeSide});
         auto cover=load(TerrainArt::GroundCover::path);
         for (int i=0;i<TerrainArt::GroundCover::count;++i)
             plants[i].read(cover.get(),TerrainArt::GroundCover::source(i));
@@ -496,7 +497,7 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
     auto ground=wind ? view : std::vector<Pixel>{};
     for (const auto& obj:valley.objects) place(obj,view);
     if (wind) for (int side=0;side<2;++side) {
-        for (int i=0;i<6;++i) art.trees[i].read(wind.get(),{144+i*24,side*24,24,24});
+        for (int i=0;i<6;++i) art.trees[i].read(wind.get(),{i*treeSide,side*treeSide,treeSide,treeSide});
         auto pose=side==0 ? ground : std::move(ground);
         for (const auto& obj:valley.objects) place(obj,pose);
         for (int i=0;i<width*height;++i) {

@@ -207,7 +207,7 @@ private:
         const float dy = ((hash >> 16) % 5) * 0.09f - 0.18f;
         const auto foot = TileModel::tileToWorld(tx + dx, ty + dy);
         const float height = model.getElevationAtWorld(foot.x, foot.y);
-        // Each drawn pixel uses the same world grid as the forest canopy.
+        // Ground cover follows the coarser terrain grid.
         const float scale = WaterSurface::worldPixelSize;
         const SDL_FRect bounds{foot.x-src.w*scale/2,foot.y-height-src.h*scale,src.w*scale,src.h*scale};
         for (const auto& area : clearings)

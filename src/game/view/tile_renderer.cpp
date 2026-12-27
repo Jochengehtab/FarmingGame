@@ -270,16 +270,17 @@ static SDL_FPoint treeRoot(TileModel& model,SDL_FPoint p) {
     return {snap(p.x),snap(p.y-model.getElevationAtWorld(p.x,p.y))};
 }
 
-// Six species in each summer/winter pair. The original 24px pair stays
-// at the top for the menu, followed by the 16px and 32px MCP drawings.
+// Six species per season. The menu shares the medium pair at the top,
+// followed by the small and large drawings at one texel per world unit.
 static SDL_FRect treeSource(const TileModel::Tree& tree) {
-    const float side=float(tree.size)/2;
-    const float top=tree.size==TileModel::Tree::Medium ? 0.f : tree.size==TileModel::Tree::Small ? 48.f : 80.f;
-    return {(tree.art%6)*side,top+(tree.art/6)*side,side,float(tree.height())/2};
+    using Tree=TileModel::Tree;
+    const float side=float(tree.size);
+    const float top=tree.size==Tree::Medium ? 0.f : 2.f*(Tree::Medium+(tree.size==Tree::Large ? Tree::Small : 0));
+    return {(tree.art%6)*side,top+(tree.art/6)*side,side,float(tree.height())};
 }
 
 static SDL_FRect treeBounds(SDL_FPoint root,SDL_FRect source,float zoom) {
-    const float w=std::round(2*source.w*zoom),h=std::round(2*source.h*zoom);
+    const float w=std::round(source.w*zoom),h=std::round(source.h*zoom);
     return {std::floor(root.x-w/2+.5f),root.y-h,w,h};
 }
 
@@ -375,7 +376,7 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy) {
         for (const auto& tree:visibleTrees) {
             const auto src=tree.source;
             const SDL_FRect uv{src.x/trees->w,src.y/trees->h,src.w/trees->w,src.h/trees->h};
-            VillageLight::projection(quad,uv,anchor(tree),src.w*2*zoom,src.h*2*zoom,light.sky,.36f);
+            VillageLight::projection(quad,uv,anchor(tree),src.w*zoom,src.h*zoom,light.sky,.36f);
             // Pixel edges must move by the same amount on both sides of the viewport.
             for (auto& vertex:quad) {
                 vertex.position.x=std::floor(vertex.position.x+.5f);
@@ -404,8 +405,8 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
             const auto p=treeRoot(model,t->foot);
             if (hit && (p.y<front.y || (p.y==front.y && p.x<front.x))) continue;
             const auto src=treeSource(*t);
-            const int u=int(std::floor((projected.x-p.x)/2+src.w/2));
-            const int v=int(std::floor((projected.y-p.y)/2+src.h));
+            const int u=int(std::floor(projected.x-p.x+src.w/2));
+            const int v=int(std::floor(projected.y-p.y+src.h));
             if (u<0 || v<0 || u>=src.w || v>=src.h) continue;
             Uint8 r,g,b,a;
             if (SDL_ReadSurfacePixel(treePixels.get(),int(src.x)+u,int(src.y)+v,&r,&g,&b,&a) && a) {
