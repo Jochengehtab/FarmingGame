@@ -33,6 +33,22 @@ void checkRaids(SDL_Renderer* renderer) {
     check(hero.setFootPosition({home.x-230,home.y}),"Move the hero clear of the siege");
     land.addStructureFootprint(home,35);
     land.addStructureFootprint(wall,18);
+    // A treaty with the two story leaders leaves the other two armies active.
+    Battle fronts;
+    fronts.defend(home);
+    for (int base : VillageRoster::rivals) {
+        const SDL_FPoint camp{home.x+1000*base,home.y};
+        fronts.addBuilding(camp,C::Hall,35,base);
+        for (auto unit:*VillageRoster::companies[base-1]) fronts.addFighter(camp,unit.kind,unit.look,base);
+    }
+    for (int base : VillageRoster::rivals) {
+        fronts.setTruces(base-1);
+        check(fronts.approaching()==base,"The next hostile village is eligible for a raid");
+        for (int i=0;i<600 && !fronts.raiders();++i) fronts.update(.25,hero,land);
+        check(fronts.raiders()==3,"Launch three attackers and retain a home garrison");
+        for (const auto& foe:fronts.fighters()) if (foe.raiding)
+            check(foe.base==base && !foe.isBuilding(),"Only the active army marches");
+    }
     Battle raid;
     raid.defend(home);
     raid.addWall(wall);

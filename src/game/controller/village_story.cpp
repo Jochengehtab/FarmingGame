@@ -291,6 +291,9 @@ void TileScene::followStory(int w,int h) {
         if (!goal.enemy()) {
             selected={0};
             orderGroup(std::nullopt,{goal.foot.x,goal.foot.y+22});
+            // Prefer a continuous bank on the way home. A narrow inlet may
+            // admit a point on the navigation grid but not a swimming body.
+            followLandRoute=!player->isSwimming();
         }
         const auto look=projectFoot(goal.foot);
         freeCam=true;

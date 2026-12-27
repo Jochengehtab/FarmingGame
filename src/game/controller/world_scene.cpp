@@ -114,7 +114,7 @@ void WorldScene::visitSolo(std::optional<SDL_FPoint> tile) {
     if (parked) {
         if (parked->panel.boarding) {
             int base=tile?-1:0;
-            if (tile) for (int i=0;i<2;++i)
+            if (tile) for (int i=0;i<int(worldModel.rivals.size());++i)
                 if (worldModel.rivals[i].x==tile->x && worldModel.rivals[i].y==tile->y) base=i+1;
             parked->launchAirship(tile?TileModel::tileToWorld(tile->x,tile->y):SDL_FPoint{},base);
         } else parked->focusMap(tile);
@@ -140,7 +140,7 @@ void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
     if (!parked->bases.buildings.empty()) {
         const auto hall=parked->houses[0];
         worldModel.home=TileModel::worldToTile(hall.x,hall.y);
-        for (int base=1;base<3;++base) {
+        for (int base=1;base<VillageRoster::villageCount;++base) {
             const auto rival=parked->houses[base];
             worldModel.rivals[base-1]=TileModel::worldToTile(rival.x,rival.y);
         }
@@ -336,10 +336,10 @@ void WorldScene::renderMap(double fps) {
     for (const auto& [site,path,alert]:regions) {
         const SDL_FPoint p{site.x*camera.zoom+camera.offsetX,site.y*camera.zoom+camera.offsetY};
         if (alert!=2) worldView.light.village(p,camera.zoom);
-        FigureAnimations::drawCell(renderer,pins.get(),0,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
+        FigureAnimations::drawCell(renderer,pins.get(),0,9,12,12,{6,6},p,2,SDL_FLIP_NONE);
         if (alert) {
             ++alerts;
-            FigureAnimations::drawCell(renderer,pins.get(),alert==1?5:6,7,12,12,{6,6},
+            FigureAnimations::drawCell(renderer,pins.get(),alert==1?5:6,9,12,12,{6,6},
                                        {p.x+12,p.y-10},2,SDL_FLIP_NONE);
         }
     }
@@ -371,25 +371,25 @@ void WorldScene::renderSolo(int w,int h,double fps) {
     if (parked && parked->overview) parked->drawOverviewPins(w,h,&camera);
     else if (worldModel.home) {
         if (focus && (!parked || !parked->panel.boarding)) pin(project(*focus));
-        for (int i=0;i<2;++i) {
+        for (int i=0;i<int(worldModel.rivals.size());++i) {
             const auto p=project(worldModel.rivals[i]);
-            int icon=i+1;
+            int icon=i<2 ? i+1 : i+5;
             if (parked) {
                 if (parked->skeleton.allied(i+1)) icon=0;
                 for (const auto& f:parked->skeleton.fighters())
                     if (f.base==i+1 && f.kind==StrategyCampaign::Hall && !f.health) icon=6;
             }
-            FigureAnimations::drawCell(renderer,pins.get(),icon,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
+            FigureAnimations::drawCell(renderer,pins.get(),icon,9,12,12,{6,6},p,2,SDL_FLIP_NONE);
             if (regions[*last].site.compactVillages && camera.zoom<3) continue;
             Text name(w>=850?2:1,{255,242,208,255},1,renderer);
-            const auto label=i?i18n::tr("BRUMMFELS"):i18n::tr("MARSCHALL");
+            const auto label=i18n::tr(VillageRoster::names[i+1]);
             name.drawText(p.x-name.measureTextWidth(label)*.5f,p.y+14,label,true,{22,28,47,238},3);
         }
         const auto p=project(*worldModel.home);
         const int alert=regions[*last].alert;
         if (alert!=2) worldView.light.village(p,camera.zoom);
-        FigureAnimations::drawCell(renderer,pins.get(),alert==2?6:0,7,12,12,{6,6},p,2,SDL_FLIP_NONE);
-        if (alert==1) FigureAnimations::drawCell(renderer,pins.get(),5,7,12,12,{6,6},
+        FigureAnimations::drawCell(renderer,pins.get(),alert==2?6:0,9,12,12,{6,6},p,2,SDL_FLIP_NONE);
+        if (alert==1) FigureAnimations::drawCell(renderer,pins.get(),5,9,12,12,{6,6},
             {p.x+14,p.y-10},2,SDL_FLIP_NONE);
     }
     const auto label=[&](float y,const std::string& value,SDL_Color color) {

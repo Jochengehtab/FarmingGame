@@ -125,7 +125,7 @@ void TileScene::removeBrokenRails() {
 }
 
 void TileScene::updateRivalConstruction(float elapsed) {
-    for (int base : {1,2}) {
+    for (int base : VillageRoster::rivals) {
         auto& plan=rivalPlans[base-1];
         plan.delay=std::max(0.f,plan.delay-elapsed);
         if (plan.delay>0) continue;
@@ -256,7 +256,7 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
     std::size_t count;
     int alert;
     if (!(in>>version>>seed>>count>>alert) || !SceneManager::supportsVillage(version) ||
-        seed!=tileModel.terrainSeed() || count>512+4*rivalLimit ||
+        seed!=tileModel.terrainSeed() || count>512+2*VillageRoster::rivals.size()*rivalLimit ||
         (region.active ? alert<0 || alert>2 : alert!=-1)) return false;
     region.compactVillages=version==SceneManager::compactFormat;
     auto plans=rivalPlans;
@@ -267,13 +267,13 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
                 !(plan.delay>=0 && plan.delay<=constructionInterval) || plan.probe>width*width) return false;
     }
     int home=0;
-    std::array<std::array<int,2>,3> projects{};
+    std::array<std::array<int,2>,VillageRoster::villageCount> projects{};
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
         if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
             x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
         int base;
-        if (!(in>>base) || base<0 || base>(region.active ? 2 : 0)) return false;
+        if (!(in>>base) || base<0 || base>(region.active ? VillageRoster::villageCount-1 : 0)) return false;
         if (base) {
             if ((kind!=C::Tower && kind!=C::Mine) || ++projects[base][kind==C::Mine]>rivalLimit) return false;
         } else if (++home>512) return false;

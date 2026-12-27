@@ -1,0 +1,219 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Morgenhain · Animationsstudio" Width="1400" Height="870" MinWidth="1040" MinHeight="660"
+        Background="#0C141C" Foreground="#EFF6F3" FontFamily="Segoe UI" FontSize="14"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#253846"/><Setter Property="Foreground" Value="#F1F6F5"/>
+      <Setter Property="Padding" Value="11,7"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value=".78"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".6"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".4"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0F1B25"/><Setter Property="Padding" Value="10,8"/>
+      <Setter Property="BorderBrush" Value="#364C5D"/><Setter Property="Foreground" Value="#EFF6F3"/>
+      <Setter Property="CaretBrush" Value="#69DFC9"/><Setter Property="SelectionBrush" Value="#259D94"/>
+      <Style.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#65D9BE"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#99B0BF"/><Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#F4F7FA"/><Setter Property="Padding" Value="9"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+        <Border x:Name="row" Background="#233442" Padding="10,7"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="row" Property="Background" Value="#235453"/></Trigger>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="row" Property="Background" Value="#365069"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="#EAF3F6"/><Setter Property="MaxDropDownHeight" Value="370"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+        <Grid>
+          <ToggleButton IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" Focusable="False" ClickMode="Press" Cursor="Hand">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="control" CornerRadius="5" Background="#223442"/><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="control" Property="Background" Value="#2F4858"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+          <TextBlock Text="{Binding SelectedItem,RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,7,28,7" IsHitTestVisible="False"/>
+          <TextBlock Foreground="#87ADBF" Text="▾" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,1" IsHitTestVisible="False"/>
+          <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+            <Border MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" Background="#233442" BorderBrush="#3F5E71" BorderThickness="1" CornerRadius="4">
+              <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+            </Border>
+          </Popup>
+        </Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="9"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="ScrollBar">
+          <Grid Background="#14232E">
+            <Track Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton><RepeatButton x:Name="PageBack" Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+              <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#466073" CornerRadius="3" Margin="1"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+              <Track.IncreaseRepeatButton><RepeatButton x:Name="PageAhead" Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+              <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+              <Setter TargetName="PART_Track" Property="Orientation" Value="Horizontal"/>
+              <Setter TargetName="PageBack" Property="Command" Value="ScrollBar.PageLeftCommand"/>
+              <Setter TargetName="PageAhead" Property="Command" Value="ScrollBar.PageRightCommand"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+      <Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Height" Value="9"/><Setter Property="Width" Value="Auto"/></Trigger></Style.Triggers>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border Name="item" Background="Transparent" Padding="6,4" Margin="0,1" CornerRadius="7">
+          <ContentPresenter/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="item" Property="Background" Value="#223442"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#20524F"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Name="Root">
+    <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Border BorderBrush="#2F404C" BorderThickness="0,0,0,1" Background="#111E28" Padding="20,0">
+      <DockPanel>
+        <Image Name="Logo" Width="36" Height="36" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+        <TextBlock Text="Morgenhain" FontSize="20" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+        <TextBlock Foreground="#738D9D" Text="  /  " FontSize="18" VerticalAlignment="Center"/>
+        <TextBlock Text="Animationsstudio" FontSize="16" Foreground="#BCCFD5" VerticalAlignment="Center"/>
+        <Button Name="Folder" DockPanel.Dock="Right" Content="Ablage öffnen" VerticalAlignment="Center" Margin="18,0,0,0" ToolTip="Lokale Kommentare im Explorer anzeigen"/>
+        <Button Name="Refresh" DockPanel.Dock="Right" Content="Neu laden" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Sprites und Animationen erneut einlesen · F5"/>
+        <TextBlock Name="Link" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#79DFBD"/>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition Width="*"/><ColumnDefinition Width="299"/></Grid.ColumnDefinitions>
+      <Border Background="#12212B" BorderBrush="#283945" BorderThickness="0,0,1,0" Padding="13,18,10,8">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <DockPanel Margin="4,0,5,12"><TextBlock Text="Bibliothek" Style="{StaticResource Heading}"/><TextBlock Name="Count" Style="{StaticResource Hint}" VerticalAlignment="Center" HorizontalAlignment="Right"/></DockPanel>
+            <Grid Margin="0,0,0,8">
+              <TextBox Name="Search" ToolTip="Figur oder Gruppe suchen · Strg+F"/>
+              <TextBlock Name="Placeholder" Text="Suchen …" Margin="11,0" VerticalAlignment="Center" Foreground="#8BA1AF" IsHitTestVisible="False"/>
+            </Grid>
+            <ComboBox Name="Filter" Margin="0,0,0,12"/>
+          </StackPanel>
+          <ListBox Name="Library" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="1" Margin="19,17,19,14">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+          <Border Name="Notice" Background="#18333E" CornerRadius="7" Margin="0,0,0,10" Padding="3" Visibility="Collapsed">
+            <DockPanel>
+              <Button Name="NoticeClose" Content="×" DockPanel.Dock="Right" FontSize="18" Background="Transparent" ToolTip="Schließen"/>
+              <Button Name="NoticeOpen" Background="Transparent" HorizontalContentAlignment="Stretch" Padding="9,4">
+                <StackPanel>
+                  <TextBlock Name="NoticeTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Name="NoticeDetail" Foreground="#C5DDE5" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Button>
+            </DockPanel>
+          </Border>
+          <DockPanel Margin="0,0,0,13">
+            <ComboBox Name="Level" DockPanel.Dock="Right" VerticalAlignment="Center" Width="107" Margin="10,0,0,0"/>
+            <ComboBox Name="Angle" DockPanel.Dock="Right" VerticalAlignment="Center" Width="146"/>
+            <StackPanel>
+              <TextBlock Name="Group" Foreground="#6CDDC2" FontSize="12" FontWeight="SemiBold"/>
+              <TextBlock Name="Title" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </DockPanel>
+          <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <ComboBox Name="Clip" ToolTip="Animation"/>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Text="→" Foreground="#91ADBA"/>
+            <ComboBox Name="Next" Grid.Column="2" ToolTip="Zweiten Clip direkt anschließen. Es werden keine Zwischenbilder ergänzt."/>
+          </Grid>
+        </StackPanel>
+        <Border Grid.Row="1" Name="Stage" CornerRadius="9" BorderBrush="#324957" BorderThickness="1" Background="#1B2F3D">
+          <Grid ClipToBounds="True">
+            <Canvas Name="Surface" ClipToBounds="True" Background="Transparent" Cursor="Cross">
+              <Image Name="Sprite" IsHitTestVisible="False" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True"/>
+              <Border Name="Pin" Visibility="Collapsed" IsHitTestVisible="False" CornerRadius="10" Width="18" Height="18" BorderThickness="3" BorderBrush="#FFCA6A" Background="#34131C26"/>
+            </Canvas>
+            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Background="#CE101B24" CornerRadius="5" Padding="9,5" IsHitTestVisible="False">
+              <TextBlock Name="Active" Foreground="#E4F0F6" FontSize="12"/>
+            </Border>
+            <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Orientation="Horizontal" Margin="12">
+              <Button Name="Background" Content="Hintergrund" ToolTip="Hintergrund wechseln" Margin="0,0,6,0"/>
+              <Button Name="Minus" Content="−" FontSize="15"/>
+              <Button Name="Fit" Content="Auto" Margin="3,0" ToolTip="Zoom anpassen"/>
+              <Button Name="Plus" Content="+" FontSize="15"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <StackPanel Grid.Row="2" Margin="0,13,0,0">
+          <DockPanel>
+            <ComboBox Name="Speed" Width="89" DockPanel.Dock="Right" ToolTip="Wiedergabetempo"/>
+            <Button Name="Prev" Content="◀" Padding="10,5" ToolTip="Vorheriges Bild · ←"/>
+            <Button Name="Play" Background="#77DEC0" Foreground="#0E2927" FontWeight="SemiBold" Content="Pause" Width="76" Margin="5,0" ToolTip="Leertaste"/>
+            <Button Name="Forward" Content="▶" Padding="10,5" ToolTip="Nächstes Bild · →"/>
+            <Button Name="Cut" Content="Schnitt" Margin="8,0,0,0" Visibility="Collapsed" ToolTip="Letztes Bild vor dem Wechsel zeigen"/>
+            <TextBlock Name="Time" Foreground="#A5BFCA" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="Consolas" FontSize="13"/>
+          </DockPanel>
+          <Slider Name="Seek" Minimum="0" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="1,11,1,8"/>
+          <ScrollViewer Name="Film" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Height="95">
+            <StackPanel Name="Frames" Orientation="Horizontal" VerticalAlignment="Top"/>
+          </ScrollViewer>
+          <TextBlock Style="{StaticResource Hint}" Text="Leertaste   Start / Pause      ← →   Einzelbild      Klick ins Bild   Stelle markieren" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+        </StackPanel>
+      </Grid>
+      <Border Grid.Column="2" Background="#12212B" BorderBrush="#283945" BorderThickness="1,0,0,0" Padding="16,18,16,12">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <TextBlock Style="{StaticResource Heading}" Text="Kommentar"/>
+            <ComboBox Name="Scope" Margin="0,13,0,8"/>
+            <TextBlock Name="Target" TextWrapping="Wrap" Foreground="#FFCD79" Margin="0,2,0,9" FontSize="13"/>
+            <Grid>
+              <TextBox Name="Draft" AcceptsReturn="True" MaxLength="3600" Height="112" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+              <TextBlock Name="Prompt" Text="Was fällt dir auf?" Foreground="#849EAC" Margin="11,10" IsHitTestVisible="False"/>
+            </Grid>
+            <Button Name="Send" Content="In eigenem Fork bearbeiten" FontWeight="SemiBold" Margin="0,9,0,0" Padding="10,10" Background="#76DDBF" Foreground="#0B2723" ToolTip="Strg+Enter"/>
+            <TextBlock Style="{StaticResource Hint}" Name="Status" TextWrapping="Wrap" Margin="1,8,1,10" Text="Strg+Enter · Nach Erfolg wird der Fork gelöscht."/>
+            <Border Name="Live" Background="#19323D" CornerRadius="6" Padding="10,8" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Name="LiveTitle" Foreground="#79DFBD" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+                <ScrollViewer Name="LiveScroll" Height="78" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <TextBlock Name="LiveText" TextWrapping="Wrap" Foreground="#EDF6FA" FontSize="13" Padding="0,0,5,0"/>
+                </ScrollViewer>
+              </StackPanel>
+            </Border>
+            <Border Background="#2C424F" Height="1" Margin="0,7,0,13"/>
+            <DockPanel Margin="0,0,0,11">
+              <TextBlock Text="Verlauf" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <CheckBox Name="ShowAll" Content="Alle anzeigen" Foreground="#B6CDD6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="History"/></ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

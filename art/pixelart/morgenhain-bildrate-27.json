@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "morgenhain-bildrate-27",
+  "width": 120,
+  "height": 22,
+  "palette": {
+    "I": "10162b",
+    "D": "172435",
+    "S": "27374a",
+    "L": "486379",
+    "F": "226061",
+    "T": "34827a",
+    "M": "69d6ac",
+    "H": "fff2b1",
+    "W": "ab572d",
+    "A": "e69243",
+    "G": "ffca63",
+    "K": "319577",
+    "U": "18534d",
+    "C": "a1ffe3"
+  },
+  "layers": [
+    {
+      "name": "schiene",
+      "ops": [
+        "rep 2 0 11 box I 0 1 120 7",
+        "box S 0 2 110 5",
+        "line L 0 6 109 6",
+        "line D 0 2 109 2",
+        "box T 0 13 110 5",
+        "line F 0 13 109 13",
+        "line C 0 14 109 14",
+        "box M 0 15 110 2"
+      ]
+    },
+    {
+      "name": "skala",
+      "ops": [
+        "rep 2 0 11 dot L 0 8 7 8 21 8 35 8 49 8 77 8 105 8",
+        "rep 2 0 11 dot T 7 9 21 9 49 9 105 9",
+        "rep 2 0 11 line G 110 0 110 1",
+        "rep 2 0 11 line G 110 7 110 9",
+        "rep 2 0 11 line W 110 2 110 6"
+      ]
+    },
+    {
+      "name": "maximum",
+      "ops": [
+        "box U 111 2 9 5",
+        "line F 111 6 119 6",
+        "grid 113 2 G..G.../.G..G../..H..H./.G..G../G..G...",
+        "box G 111 13 9 5",
+        "line A 111 17 119 17",
+        "grid 113 13 U..U.../.U..U../..D..D./.U..U../U..U..."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

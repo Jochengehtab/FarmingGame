@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <span>
 #include <bit>
 #include <cmath>
 #include <cstdint>
@@ -198,7 +199,7 @@ public:
     }
 
     bool crossesStructure(SDL_FPoint from, SDL_FPoint to) const;
-    void levelVillages(const std::array<SDL_FPoint,3>& halls);
+    void levelVillages(std::span<const SDL_FPoint> halls);
     int terrace(int x,int y);
     // Each tile owns its two forward edges. Bits 1 and 2 lead to +x and +y.
     Uint8 stairsAt(int x,int y);

@@ -86,7 +86,7 @@ private:
     void launchAirship(SDL_FPoint target,int base=-1);
     void fly(double dt);
     void drawAirships(VillageLight* shadows);
-    std::array<SDL_FPoint,3> houses{}, barracks{}, depots{};
+    std::array<SDL_FPoint,VillageRoster::villageCount> houses{}, barracks{}, depots{};
     std::vector<MineRail> rails;
     // Number of completed building placements and the line retired at that point.
     std::vector<std::pair<std::size_t,std::size_t>> railRemovals;
@@ -112,7 +112,7 @@ private:
         std::size_t probe=0;
         bool alternate=false;
     };
-    std::array<RivalPlan,2> rivalPlans{{{32},{42}}};
+    std::array<RivalPlan,VillageRoster::rivals.size()> rivalPlans{{{32},{42},{37},{47}}};
     void updateRivalConstruction(float elapsed);
     bool expandVillage(int base, StrategyCampaign::Kind kind, RivalPlan& plan);
     bool readLayout(std::istream& in, std::vector<IsoBases::Placement>& sites);
@@ -256,6 +256,7 @@ private:
     void drawUnitMarkers();
 
     std::optional<SDL_FPoint> heroDestination;
+    bool followLandRoute=false;
     std::vector<UnitOrder> allyOrders;
     std::vector<SkeletonEncounter::Defender> defenders;
     VillageUpgrades upgrades{supplies,skeleton,defenders};

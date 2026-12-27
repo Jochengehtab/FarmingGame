@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
+using Json = System.Collections.Generic.Dictionary<string,object>;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace Morgenhain {
+    static class Tests {
+        static void Check(bool success,string text){if(!success)throw new Exception(text);}
+        static void Click(Studio app,string id){app.UI<Button>(id).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));}
+        static void Act(Studio app) {
+            app.View.Dispatcher.Invoke(DispatcherPriority.Background,new Action(()=>{}));
+            app.View.UpdateLayout();
+        }
+        static void CheckImages(Catalog c) {
+            int clips=0,frames=0;
+            var pictures=new Pictures(c);
+            var positions=new Dictionary<string,HashSet<Int32Rect>>();
+            foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
+                var takes=figure.Get(l,d);
+                Check(takes.Keys.SequenceEqual(figure.Clips),figure.Id);
+                foreach(var pair in takes){
+                    clips++;
+                    Check(pair.Value.Length>0,figure.Name);
+                    foreach(var f in pair.Value) {
+                        Check(f.Ms>0,figure.Id);
+                        if(!positions.ContainsKey(f.Sheet))positions[f.Sheet]=new HashSet<Int32Rect>();
+                        positions[f.Sheet].Add(f.Rect); frames++;
+                    }
+                }
+            }
+            int transparent=0;
+            foreach(var pair in positions) {
+                var img=pictures.Sheet(pair.Key);int empty=0;
+                foreach(var r in pair.Value){
+                    Check(r.X>=0&&r.Y>=0&&r.X+r.Width<=img.PixelWidth&&r.Y+r.Height<=img.PixelHeight,pair.Key+" "+r);
+                    byte[] pixels=new byte[r.Width*r.Height*4];img.CopyPixels(r,pixels,r.Width*4,0);
+                    bool visible=false;
+                    for(int i=3;i<pixels.Length;i+=4)if(pixels[i]!=0){visible=true;break;}
+                    if(!visible){empty++;transparent++;}
+                }
+                if(empty>0) Console.WriteLine("{0}: {1} transparent cells",pair.Key,empty);
+                Check(empty==0||pair.Key=="roster_volley"||pair.Key.StartsWith("collapse_")||
+                    pair.Key=="village_hall_impact"||pair.Key=="village_hut_smoke",pair.Key);
+            }
+            Console.WriteLine("{0} entries, {1} variants, {2} frames, {3} sheets, {4} transparent effect cells",c.All.Count,clips,frames,positions.Count,transparent);
+        }
+        static void Screen(Window w,string file) {
+            var path=Environment.GetEnvironmentVariable("MORGENHAIN_STUDIO_TEST");
+            if(path==null)return;
+            var img=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);
+            img.Render(w);
+            var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(img));
+            using(var output=File.Create(Path.Combine(path,file)))enc.Save(output);
+        }
+
+        static int Simulate() {
+            Console.InputEncoding=new UTF8Encoding(false);
+            Console.OutputEncoding=new UTF8Encoding(false);
+            var json=new JavaScriptSerializer();
+            string line,parent=null,child=Guid.NewGuid().ToString(),turn=Guid.NewGuid().ToString();
+            string test=File.Exists("case.txt")?File.ReadAllText("case.txt"):"ok";
+            Action<object> emit=msg=>Console.WriteLine(json.Serialize(msg));
+            while((line=Console.ReadLine())!=null) {
+                var packet=json.Deserialize<Json>(line);
+                var method=(string)packet["method"];
+                if(method=="initialized")continue;
+                object id=packet["id"],result=new {};
+                var p=(Json)packet["params"];
+                if(method=="thread/read"&&parent==null) {
+                    result=new {thread=new {id=File.ReadAllText("parent.txt"),cwd=Directory.GetCurrentDirectory()}};
+                } else if(method=="thread/fork") {
+                    parent=File.ReadAllText("parent.txt");
+                    Check((string)p["threadId"]==parent && (bool)p["excludeTurns"] && (string)p["sandbox"]=="workspace-write","parent");
+                    Check((string)p["model"]=="gpt-6.3-astra" && (string)((Json)p["config"])["model_reasoning_effort"]=="medium","fork model");
+                    if(test=="parent")child=parent;
+                    result=new {thread=new {id=child,forkedFromId=parent},model=p["model"],reasoningEffort=test=="effort"?"high":"medium"};
+                    File.AppendAllText("created.txt",child+"\n");
+                } else if(method=="turn/start") {
+                    Check((string)p["threadId"]==child && child!=parent,"new child");
+                    Check((string)p["model"]=="gpt-6.3-astra"&&(string)p["effort"]=="medium"&&p.ContainsKey("outputSchema"),"turn model");
+                    var item=(Json)((System.Collections.IList)p["input"])[0];
+                    File.WriteAllText("received.txt",(string)item["text"]);
+                    var update=new {type="agentMessage",id="a",phase="commentary",text="Ich prüfe die Schritte."};
+                    if(test=="live") {
+                        emit(new {method="turn/plan/updated",@params=new {threadId=child,turnId=turn,plan=new[]{
+                            new {status="inProgress",step="Schritte prüfen"},new {status="pending",step="Später"}}}});
+                    }
+                    emit(new {id,result=new {turn=new {id=turn}}});
+                    emit(new {method="turn/completed",@params=new {threadId=parent,turn=new {id=turn,status="failed"}}});
+                    emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id="other",status="failed"}}});
+                    if(test=="interrupt"){
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="info",delivery="async",text="Prüfung läuft."}}});
+                        emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="interrupted"}}});
+                        continue;
+                    }
+                    if(test=="serverRequest"){
+                        emit(new {method="item/commandExecution/requestApproval",id=47,@params=new {threadId=child}});
+                        return 0;
+                    }
+                    if(test=="live") {
+                        emit(new {method="item/mcpToolCall/progress",@params=new {threadId=parent,turnId=turn,itemId="x",message="Fremder Chat"}});
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId="other",item=update}});
+                        emit(new {method="item/reasoning/textDelta",@params=new {threadId=child,turnId=turn,itemId="x",delta="Intern"}});
+                        emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="mcpToolCall",server="pixelart",tool="preview",arguments="Intern"}}});
+                        emit(new {method="item/mcpToolCall/progress",@params=new {threadId=child,turnId=turn,itemId="x",message="Vorschau bereit"}});
+                        emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="a",phase="commentary"}}});
+                        emit(new {method="item/agentMessage/delta",@params=new {threadId=child,turnId=turn,itemId="a",delta="Ich prüfe"}});
+                        emit(new {method="item/agentMessage/delta",@params=new {threadId=parent,turnId=turn,itemId="a",delta="Fremder Chat"}});
+                        var end=DateTime.UtcNow.AddSeconds(12);
+                        while(!File.Exists("resume") && DateTime.UtcNow<end)System.Threading.Thread.Sleep(10);
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=update}});
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="b",phase="partial_answer",text="Die Schritte stimmen."}}});
+                        emit(new {method="turn/plan/updated",@params=new {threadId=child,turnId=turn,plan=new[]{new {status="completed",step="Schritte prüfen"}}}});
+                        emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="c",phase="final_answer"}}});
+                        emit(new {method="item/agentMessage/delta",@params=new {threadId=child,turnId=turn,itemId="c",delta="Intern"}});
+                    }
+                    string path=child+".txt";
+                    if(test!="missing")File.WriteAllText(path,"updated");
+                    string status=test=="blocked"||test=="unchanged"?test:"updated";
+                    var msg=new {type="agentMessage",phase="final_answer",text=json.Serialize(new {status,summary="Änderung geprüft.",file=path})};
+                    emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=msg}});
+                    emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="completed",items=test=="live"?new object[]{update,msg}:new object[0]}}});
+                    continue;
+                } else if(method=="thread/read") {
+                    Check((string)p["threadId"]==child,"only inspect fork");
+                    result=new {thread=new {id=child,forkedFromId=test=="mismatch"?child:parent,status=new {type="idle"}}};
+                } else if(method=="thread/turns/list") {
+                    result=new {data=new[]{new {id=test=="later"?"unexpected":turn}}};
+                } else if(method=="thread/delete") {
+                    File.AppendAllText("deletes.txt",(string)p["threadId"]+"\n");
+                    Check((string)p["threadId"]==child && child!=parent,"only delete fork");
+                    if(test=="cleanup"){emit(new {id,error=new {code=-1,message="locked"}});continue;}
+                } else if(method!="initialize")return 2;
+                emit(new {id,result});
+            }
+            return 0;
+        }
+        static void Finish(Studio ui,Notebook book) {
+            var start=DateTime.UtcNow;
+            while(ui.Busy && (DateTime.UtcNow-start).TotalSeconds<15) {
+                Act(ui);System.Threading.Thread.Sleep(10);
+            }
+            Act(ui);
+        }
+        static void Scenarios(string tmp,Chat chat) {
+            foreach(var test in new[]{"parent","effort","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest","reloadError"}) {
+                File.WriteAllText(Path.Combine(tmp,"case.txt"),test);
+                var deletes=Path.Combine(tmp,"deletes.txt");int before=File.ReadAllLines(deletes).Length;
+                string status=null,fork=null,progress=null;
+                bool success=test=="unchanged"||test=="cleanup"||test=="later"||test=="mismatch";
+                try {chat.Process(new Note{Thread=chat.Thread},(state,child,detail)=>{
+                    if(test=="reloadError"&&state==Note.Updated)throw new InvalidDataException("catalog");
+                    status=state;fork=child;
+                },null,(text,keep)=>{if(keep)progress=text;});}
+                catch(Exception){if(success)throw;status=Note.Failed;}
+                Check(progress==(test=="interrupt"?"Prüfung läuft.":null),test+" public updates");
+                Check(status==(success?(test=="unchanged"?Note.Unchanged:Note.Updated):Note.Failed),test+" status");
+                Check(File.ReadAllLines(deletes).Length==before+(test=="cleanup"||test=="unchanged"?1:0),test+" delete");
+                Check((fork==null)==(test=="parent"||test=="unchanged"),test+" preserved");
+            }
+        }
+
+        [STAThread]
+        public static int Main(string[] args) {
+            if(args.Length==2&&args[0]=="app-server"&&args[1]=="--stdio")return Simulate();
+            string tmp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
+            Directory.CreateDirectory(tmp);
+            try {
+                const string effect="{\"animations\":{\"strike\":{\"effects\":[{\"id\":\"Licht\"}],\"durations\":[110,90,90,100,95,85,100,125]}}}";
+                var ms=Catalog.CompanyTiming(effect,"test",new[]{"strike"})[0];
+                Check(ms[0]==110&&ms[7]==125,"timing after effects");
+                try {
+                    Catalog.CompanyTiming(effect.Replace("125","0"),"test",new[]{"strike"});
+                    throw new Exception("zero frame duration accepted");
+                } catch(InvalidDataException) {}
+                var c=new Catalog(args[0]);
+                var application=new Application();
+                System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+                string exe=Path.Combine(tmp,"codex.exe");
+                File.Copy(typeof(Tests).Assembly.Location,exe);
+                string id=Guid.NewGuid().ToString();
+                var chat=Chat.Open(tmp,c.Root,new[]{"--bind",id,exe});
+                var book=new Notebook(Path.Combine(tmp,"notes"));
+                Check(Chat.Open(tmp,c.Root,new string[0]).Thread==id,"binding");
+                File.WriteAllText(Path.Combine(tmp,"parent.txt"),id);
+                chat.Root=tmp;
+                var ui=new Studio(c,chat,book);
+                var w=ui.View;
+                w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-9000;w.ShowActivated=false;
+                w.Show();Act(ui);Screen(w,"start.png");
+                var list=ui.UI<ListBox>("Library");
+                Check(list.Items.Count==c.All.Count,"library");
+                ui.UI<ComboBox>("Filter").SelectedIndex=1;
+                Check(list.Items.Count==40,"companies");
+                ui.UI<TextBox>("Search").Text="spulenhirsch";
+                Check(list.Items.Count==1,"search");
+                ui.UI<ComboBox>("Level").SelectedIndex=2;
+                ui.UI<ComboBox>("Angle").SelectedIndex=1;
+                ui.UI<ComboBox>("Next").SelectedIndex=2;
+                Click(ui,"Cut");Click(ui,"Forward");Act(ui);
+                var note=ui.Capture("Test");
+                Check(note.Position==8&&note.Direction==1&&note.Level==3&&note.Name=="Spulenhirsch"&&note.Next=="Laufen","clip switch");
+                Click(ui,"Refresh");
+                Check(ui.Capture("Test").Context==note.Context,"asset reload");
+                string message="Äpfel & Tee \"Zweig\" \\Test\\\nZweite Zeile & <alles> 💐\\";
+                ui.UI<TextBox>("Draft").Text=message;
+                File.WriteAllText(Path.Combine(tmp,"case.txt"),"live");
+                var displayed=new List<string>();
+                System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty,typeof(TextBlock))
+                    .AddValueChanged(ui.UI<TextBlock>("LiveText"),(s,e)=>displayed.Add(ui.UI<TextBlock>("LiveText").Text));
+                Act(ui);Screen(w,"detail.png");Click(ui,"Forward");
+                Click(ui,"Send");Click(ui,"Send");
+                var stop=DateTime.UtcNow.AddSeconds(10);
+                while(ui.Busy && !ui.UI<TextBlock>("LiveText").Text.Contains("Ich prüfe") && DateTime.UtcNow<stop) {
+                    Act(ui);System.Threading.Thread.Sleep(10);
+                }
+                Act(ui);
+                Check(ui.Busy&&ui.UI<Border>("Live").IsVisible&&ui.UI<TextBlock>("LiveTitle").Text.Contains("Spulenhirsch · Laufen"),"live while running");
+                Check(ui.UI<TextBlock>("LiveText").Text.StartsWith("Ich prüfe")&&ui.UI<TextBlock>("LiveText").Text.Contains("Vorschau bereit"),"streamed commentary");
+                Screen(w,"live.png");
+                File.WriteAllText(Path.Combine(tmp,"resume"),"");
+                Finish(ui,book);
+                File.Delete(Path.Combine(tmp,"case.txt"));
+                Check(!ui.UI<Border>("Live").IsVisible&&displayed.Any(x=>x.Contains("pixelart · preview")),"live tool and cleanup");
+                Check(!displayed.Any(x=>x.Contains("Intern")||x.Contains("Fremder Chat")||x.Contains("Später")||x.Contains("Änderung geprüft")),"public messages only");
+                var updates=new Notebook(book.DirectoryPath).Notes.Single().Updates;
+                Check(updates.Select(x=>x.Substring(11)).SequenceEqual(new[]{"Schritte prüfen","Vorschau bereit","Ich prüfe die Schritte.","Die Schritte stimmen.","Alle Planschritte abgeschlossen."}),"progress order, isolation, replay and storage");
+                var details=ui.UI<StackPanel>("History").Children.OfType<Expander>().Single();
+                details.IsExpanded=true;Act(ui);
+                Check(((TextBlock)details.Content).Text.Contains("Die Schritte stimmen."),"expanded log");
+                Screen(w,"progress.png");
+                Check(book.Notes.Count==1&&book.Notes[0].Status==Note.Updated&&book.Notes[0].Fork==null,"fork "+book.Notes.First().Detail);
+                Check(File.ReadAllText(Path.Combine(tmp,"received.txt"))==book.Notes.First().Prompt(tmp) && book.Notes.First().Context==note.Context && book.Notes.First().Message==message,"literal message");
+                Check(new Notebook(book.DirectoryPath).Notes.Single().Message==message,"saved");
+                Check(ui.UI<Border>("Notice").IsVisible&&ui.UI<TextBlock>("NoticeTitle").Text.Contains("Spulenhirsch"),"notice");
+                Screen(w,"updated.png");
+                Click(ui,"NoticeClose");Check(!ui.UI<Border>("Notice").IsVisible,"dismiss");
+                ui.UI<TextBox>("Search").Clear();
+                ui.UI<ComboBox>("Filter").SelectedIndex=0;
+                list.SelectedIndex=0;Act(ui);
+                ui.UI<CheckBox>("ShowAll").IsChecked=true;
+                ui.UI<CheckBox>("ShowAll").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var card=(Button)ui.UI<StackPanel>("History").Children[0];
+                card.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Act(ui);
+                Check(ui.Capture(message).Context==note.Context,"jump back");
+                w.Width=w.MinWidth;w.Height=w.MinHeight;Act(ui);Screen(w,"history.png");
+                var failed=new Note{Id=Guid.NewGuid().ToString(),Thread=id,Context="Test",Created=DateTime.UtcNow.ToString("O"),Status="Versand läuft"};
+                book.Store(failed);
+                Check(new Notebook(book.DirectoryPath).Notes.Any(n=>n.Status=="Status unklar"),"retry safety");
+                chat.Exe=Path.Combine(tmp,"missing.exe");
+                ui.UI<TextBox>("Draft").Text="Fehlerfall";
+                Click(ui,"Send");
+                Finish(ui,book);
+                Check(book.Notes[0].Status==Note.Failed,"failed send");
+                chat.Exe=exe;
+                var retry=(Button)ui.UI<StackPanel>("History").Children[1];
+                retry.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ui.UI<TextBox>("Draft").Text="Zweiter Auftrag";Click(ui,"Send");
+                ui.UI<TextBox>("Draft").Text="Entwurf";
+                Check(book.Notes[0].Status==Note.Queued,"queue during work");
+                Finish(ui,book);
+                Check(book.Notes[0].Status==Note.Updated&&book.Notes[1].Status==Note.Updated&&book.Notes.Count==4,"retry and queue");
+                Check(book.Notes[0].Updates.Count==0&&book.Notes[1].Updates.Count==0,"no progress leakage");
+                Check(ui.UI<TextBox>("Draft").Text=="Entwurf","draft preserved");ui.UI<TextBox>("Draft").Clear();
+                var created=File.ReadAllLines(Path.Combine(tmp,"created.txt"));
+                Check(created.Length==3&&created.Distinct().Count()==3&&!created.Contains(id)&&created.SequenceEqual(File.ReadAllLines(Path.Combine(tmp,"deletes.txt"))),"one child per request");
+                Click(ui,"NoticeOpen");Act(ui);
+                Check(ui.Capture("").Context==book.Notes[0].Context,"notice jump");
+                w.Close();
+                Scenarios(tmp,chat);
+                Console.WriteLine("OK UI, filtering, queue, fork isolation, notifications, cleanup, failure handling and history");
+                CheckImages(c);
+                return 0;
+            }catch(Exception e){Console.Error.WriteLine(e);return 1;}
+            finally {
+                if(Path.GetDirectoryName(Path.GetFullPath(tmp))==Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar))
+                    Directory.Delete(tmp,true);
+            }
+        }
+    }
+}

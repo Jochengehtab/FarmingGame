@@ -152,8 +152,7 @@ void SkeletonEncounter::returnToPost(Fighter& fighter) {
 void SkeletonEncounter::revive(std::size_t fighterIndex) {
     if (fighterIndex >= enemies.size()) return;
     auto& fighter = enemies[fighterIndex];
-    if (fighter.health <= 0 && !fighter.isBuilding() && !fighter.isGolem()
-        && fighter.kind != StrategyCampaign::DarkMarshal) returnToPost(fighter);
+    if (fighter.health <= 0 && !fighter.isBuilding() && !fighter.isLeader()) returnToPost(fighter);
 }
 
 SDL_FPoint SkeletonEncounter::movementWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint goal, bool allowWater) {
@@ -413,7 +412,7 @@ void SkeletonEncounter::renderEnemy(const Fighter& enemy, SDL_Renderer* renderer
     const auto bounds = atlas.spriteBounds(enemy.kind, true, {x, y}, scale,enemy.look);
     // Attack bounds include empty space. Anchor the gauge just above the head.
     const float height=enemy.isGolem() ? 58.f : enemy.kind==StrategyCampaign::DarkMarshal ? 52.f :
-                       swimming ? 28.f : 38.f;
+                       StrategyCampaign::flying(enemy.kind) ? 58.f : swimming ? 28.f : 38.f;
     // Leave the raised visor, horns and the engine stacks visible under the bar.
     const float clearance=enemy.level==1 || swimming ? 0.f :
         enemy.kind==StrategyCampaign::DarkMarshal ? 10.f : 7.f;

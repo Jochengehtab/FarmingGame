@@ -11,13 +11,13 @@ void requireLayout(bool condition, const char* message) {
 }
 
 void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bases) {
-    std::array<SDL_FPoint,3> houses{};
+    std::array<SDL_FPoint,VillageRoster::villageCount> houses{};
     for (const auto& building:bases.buildings)
         if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
     terrain.levelVillages(houses);
-    std::array<std::array<int,5>,3> structures{};
+    std::array<std::array<int,5>,VillageRoster::villageCount> structures{};
     for (const auto& building : bases.buildings) {
-        requireLayout(building.base>=0 && building.base<3 && building.enemy==(building.base!=0),
+        requireLayout(building.base>=0 && building.base<VillageRoster::villageCount && building.enemy==(building.base!=0),
                       "Each structure belongs to its own village");
         requireLayout(terrain.fitsSurface(building.foot,false) && terrain.canOccupy(building.foot),
                       "Buildings stand on separate dry foundations");
@@ -27,9 +27,9 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
     for (const auto& counts : structures)
         requireLayout(counts==std::array{1,1,1,1,1},"Each village has a hall, workshop, mine, tower and depot");
 
-    std::array<MineRoute,3> lines;
+    std::array<MineRoute,VillageRoster::villageCount> lines;
     SDL_FPoint hall{};
-    for (int base=0;base<3;++base) {
+    for (int base=0;base<VillageRoster::villageCount;++base) {
         SDL_FPoint mine{}, station{};
         for (const auto& building : bases.buildings) {
             if (building.base!=base) continue;
@@ -43,7 +43,7 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
         lines[base]=route;
     }
 
-    const std::array rails{&lines[0],&lines[1],&lines[2]};
+    const std::array rails{&lines[0],&lines[1],&lines[2],&lines[3],&lines[4]};
     const auto roads=TradeRoad::plan(terrain,bases,hall,rails);
     for (const auto& road : roads) {
         requireLayout(road.path.length>150 && road.at(0).y==hall.y+16 && road.at(road.path.length).y==road.stall.y+16,
@@ -92,10 +92,12 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
         }),"All buildings can be approached by land");
     }
     requireLayout(bases.allies.size()==VillageRoster::home.size() &&
-                  bases.enemyPosts[0].size()==VillageRoster::marshal.size() &&
-                  bases.enemyPosts[1].size()==VillageRoster::golem.size(),
-                  "All three village rosters fit, including both rival heroes");
-    std::array<std::vector<SDL_FPoint>,3> troops{{{start},bases.enemyPosts[0],bases.enemyPosts[1]}};
+                  bases.enemyPosts.size()==4, "Four rival camps alongside the home roster");
+    std::array<std::vector<SDL_FPoint>,VillageRoster::villageCount> troops{{{start}}};
+    for (int base : VillageRoster::rivals) {
+        troops[base]=bases.enemyPosts[base-1];
+        requireLayout(troops[base].size()==11,"One hero and ten troops at each enemy camp");
+    }
     for (const auto& ally : bases.allies) troops[0].push_back(ally.foot);
     const auto projectedY=[&](SDL_FPoint p){return p.y-terrain.getElevationAtWorld(p.x,p.y);};
     for (std::size_t i=0;i<troops.size();++i) {
@@ -141,8 +143,8 @@ void checkBaseLayout() {
         IsoBases bases,copy;
         const auto start=bases.findStart(land);
         requireLayout(start && copy.findStart(reload) && bases.buildings.size()==copy.buildings.size(),
-                      "Generate all three villages twice from the same world seed");
-        std::array<SDL_FPoint,3> halls{};
+                      "Generate all five villages twice from the same world seed");
+        std::array<SDL_FPoint,VillageRoster::villageCount> halls{};
         for (std::size_t i=0;i<bases.buildings.size();++i) {
             const auto& a=bases.buildings[i];
             const auto& b=copy.buildings[i];
@@ -150,9 +152,9 @@ void checkBaseLayout() {
                           "Save replay uses identical founding positions and order");
             if (a.kind==StrategyCampaign::Hall) halls[a.base]=a.foot;
         }
-        for (int i=1;i<3;++i) for (int j=0;j<i;++j)
+        for (int i=1;i<VillageRoster::villageCount;++i) for (int j=0;j<i;++j)
             requireLayout(std::hypot(halls[i].x-halls[j].x,halls[i].y-halls[j].y)>1250,
-                          "Spread both rivals away from the player and one another");
+                          "Spread all four rivals away from the player and one another");
         checkVillagePaths(land,*start,bases);
     }
     {
@@ -176,7 +178,7 @@ void checkBaseLayout() {
         TileModel land({});
         IsoBases bases;
         requireLayout(bases.findStart(land).has_value(),"Found a village on the default terrain");
-        std::array<SDL_FPoint,3> halls{};
+        std::array<SDL_FPoint,VillageRoster::villageCount> halls{};
         for (const auto& b:bases.buildings) if (b.kind==StrategyCampaign::Hall) halls[b.base]=b.foot;
         land.levelVillages(halls);
         const auto center=TileModel::worldToTile(halls[0].x,halls[0].y);
@@ -219,7 +221,7 @@ void checkBaseLayout() {
             start=TileModel::tileToWorld(tile,tile);
             placed=bases.place(terrain,start);
         }
-        requireLayout(placed,"A generated world fits three accessible villages");
+        requireLayout(placed,"A generated world fits five accessible villages");
         checkVillagePaths(terrain,start,bases);
     }
     const auto mine=TileModel::tileToWorld(64,64), station=TileModel::tileToWorld(70,64);

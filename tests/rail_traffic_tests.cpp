@@ -15,7 +15,7 @@ void requireRail(bool condition, const char* message) {
     }
 }
 using Economy=VillageEconomy;
-const std::array<Economy::Buildings,3> villages{{{true,true,true,true},{true,true,true,true},{true,true,true,true}}};
+const std::array<Economy::Buildings,VillageRoster::villageCount> villages{{{true,true,true,true},{true,true,true,true},{true,true,true,true}}};
 
 // Credits no longer prove that the carts themselves can clear a junction.
 struct Trips {
@@ -238,6 +238,8 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     live.update(.78f,villages);
     const auto stop=live.cart(0).position;
     requireRail(live.construct(StrategyCampaign::Mine,280),"Build during a crossing");
+    live.appendRail({});
+    live.appendRail({});
     live.appendRail(extension.trafficPath());
     live.update(0,villages);
     requireRail(live.traffic().waiting(0) && !live.traffic().hidden(0) && live.cart(0).position==stop &&
@@ -247,7 +249,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
         liveTrips.advance(live,.01f);
         checkSeparation(live,main,0,earlier,1);
         checkSeparation(live,main,0,later,2);
-        checkSeparation(live,main,0,extension,3);
+        checkSeparation(live,main,0,extension,5);
     }
     requireRail(liveTrips.arrivals[1]>0 && liveTrips.arrivals[2]>0,"Resume through the extended block");
 
@@ -358,19 +360,16 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     districtTrade.update(24,villages);
     for (int i=0;i<3;++i) districtTrade.connectTrader(i,44);
     districtTrade.setHallLevel(0,5);
-    districtTrade.setMineLevel(3,20);
+    districtTrade.setMineLevel(5,20);
     auto independent=districtTrade;
     for (std::size_t i=0;i<district.size();++i) {
         MineRail line;
         requireRail(line.build(renderer,meadow,std::move(district[i])),"Build a district line");
         auto path=line.trafficPath();
-        // Lines 1 and 2 belong to the rival villages.
-        if (path.parentLine) path.parentLine+=2;
+        // The founding mines occupy one line per village.
+        if (path.parentLine) path.parentLine+=VillageRoster::rivals.size();
         districtTrade.appendRail(std::move(path));
-        if (i==0) {
-            districtTrade.appendRail({});
-            districtTrade.appendRail({});
-        }
+        if (i==0) for (int base : VillageRoster::rivals) districtTrade.appendRail({});
     }
     requireRail(districtTrade.traffic().junctions().size()==7,"Simulate all seven switches");
     for (int second=0;second<600;++second) {
@@ -390,21 +389,21 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     works.update(144,villages);
     requireRail(works.construct(StrategyCampaign::Mine,576) && works.construct(StrategyCampaign::Mine,96),
                 "Plan a short branch while the trunk is under construction");
-    for (int i=0;i<3;++i) works.appendRail({});
+    for (int i=0;i<VillageRoster::villageCount;++i) works.appendRail({});
     works.appendRail(east.trafficPath());
     auto shortLine=south.trafficPath();
-    shortLine.parentLine=3;
+    shortLine.parentLine=VillageRoster::villageCount;
     shortLine.turnout=70;
     works.appendRail(std::move(shortLine));
     works.update(4,villages);
-    requireRail(works.trackProgress(4)==1 && works.deliveryProgress(4)==0,"Wait until the trunk is ready");
+    requireRail(works.trackProgress(6)==1 && works.deliveryProgress(6)==0,"Wait until the trunk is ready");
     requireRail(works.orePerSecond(0)==2.5,"An unfinished trunk keeps its branches out of the rate");
     works.update(2.1f,villages);
-    requireRail(works.deliveryProgress(4)>0,"Dispatch when the trunk reaches the depot");
-    const auto trip=works.deliveryProgress(4);
+    requireRail(works.deliveryProgress(6)>0,"Dispatch when the trunk reaches the depot");
+    const auto trip=works.deliveryProgress(6);
     works.destroyMine(0,1);
     works.update(1,villages);
-    requireRail(!works.running(3) && works.running(4) && works.deliveryProgress(4)>trip,
+    requireRail(!works.running(5) && works.running(6) && works.deliveryProgress(6)>trip,
                 "Losing the original mine keeps shared track open to the depot");
 
     const auto station=TileModel::tileToWorld(70,64);
@@ -417,8 +416,7 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     requireRail(extra.build(renderer,meadow,std::move(route)),"Plan a second line to the same depot");
     const auto connect=[&](Economy& e) {
         e.appendRail(first.trafficPath());
-        e.appendRail({});
-        e.appendRail({});
+        for (int base : VillageRoster::rivals) e.appendRail({});
         e.appendRail(extra.trafficPath());
         e.update(0,villages);
     };
@@ -436,9 +434,9 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     for (int tick=0;tick<6000;++tick) {
         town.update(.01f,villages);
         freeLine.update(.01f,villages);
-        checkSeparation(town,first,0,extra,3);
+        checkSeparation(town,first,0,extra,5);
         requireRail(town.ore(0)==freeLine.ore(0),"Two mines keep their own rates before and after reload");
-        if (!restored && tick>1200 && (town.traffic().waiting(0) || town.traffic().waiting(3))) {
+        if (!restored && tick>1200 && (town.traffic().waiting(0) || town.traffic().waiting(5))) {
             requireRail(town.orePerSecond(0)==freeLine.orePerSecond(0) && town.orePerSecond(0)>2.5,
                         "Waiting at a turnout preserves the displayed rate of both mines");
             std::stringstream save;
@@ -446,12 +444,12 @@ void checkRailTraffic(SDL_Renderer* renderer) {
             Economy loaded;
             requireRail(loaded.readHome(save,std::array{length}),"Read a village while waiting");
             connect(loaded);
-            for (int i : {0,3})
+            for (int i : {0,5})
                 requireRail(loaded.deliveryProgress(i)==town.deliveryProgress(i) &&
                             loaded.cart(i).position==town.cart(i).position && loaded.cart(i).load==town.cart(i).load,
                             "Preserve production and cart progress independently");
             requireRail(loaded.traffic().waiting(0)==town.traffic().waiting(0) &&
-                        loaded.traffic().waiting(3)==town.traffic().waiting(3),"Rebuild clearance from saved clocks");
+                        loaded.traffic().waiting(5)==town.traffic().waiting(5),"Rebuild clearance from saved clocks");
             town=std::move(loaded);
             restored=true;
         }

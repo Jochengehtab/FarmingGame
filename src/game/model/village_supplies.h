@@ -28,7 +28,7 @@ public:
         for (const auto& building : bases.buildings)
             if (!building.enemy) mark(0,building.kind);
         const auto& foes = battle.fighters();
-        std::array<int,3> mines{};
+        std::array<int,VillageRoster::villageCount> mines{};
         for (const auto& foe : foes) {
             if (!foe.isBuilding()) continue;
             if (foe.kind==C::Mine) {
@@ -43,7 +43,7 @@ public:
         fallenTime.resize(foes.size());
         for (std::size_t i=0;i<foes.size();++i) {
             const auto& foe=foes[i];
-            if (foe.health>0 || foe.isBuilding() || foe.kind==C::DarkMarshal || foe.isGolem()) {
+            if (foe.health>0 || foe.isBuilding() || foe.isLeader()) {
                 fallenTime[i]=0;
                 continue;
             }
@@ -82,6 +82,6 @@ public:
 
 private:
     VillageEconomy stocks;
-    std::array<VillageEconomy::Buildings,3> sites{};
+    std::array<VillageEconomy::Buildings,VillageRoster::villageCount> sites{};
     std::vector<float> fallenTime;
 };

@@ -27,7 +27,7 @@ bool GameSettings::load(const std::filesystem::path& directory) {
     if (!(in>>version>>qualityIndex>>loaded.fps) ||
         (version!="SETTINGS1" && version!="SETTINGS2" && version!="SETTINGS3") ||
         qualityIndex<Economy || qualityIndex>High ||
-        (loaded.fps!=30 && loaded.fps!=60 && loaded.fps!=120 && loaded.fps!=0)) return false;
+        (loaded.fps!=0 && (loaded.fps<minFps || loaded.fps>maxFps))) return false;
     loaded.quality=static_cast<Quality>(qualityIndex);
     for (auto& level:loaded.volume)
         if (!(in>>level) || level<0 || level>100) return false;

@@ -9,7 +9,7 @@
 
 namespace {
 constexpr SDL_Color ink{22,28,47,235}, paper{255,242,208,255}, gold{255,202,100,255}, mint{132,246,193,255};
-constexpr std::array names{"HEIMAT","MARSCHALL","BRUMMFELS"};
+constexpr auto names=VillageRoster::names;
 
 void centered(Text& text,float x,float y,const std::string& line) {
     text.drawText(std::round(x-text.measureTextWidth(line)*.5f),y,line,true,ink,6);
@@ -89,19 +89,19 @@ void TileScene::drawOverviewPins(int w,int h,const Camera* map) {
         const auto& view=map ? *map : camera;
         auto p=map ? WorldModel::mapPoint(TileModel::worldToTile(foot.x,foot.y)) : projectFoot(foot);
         p={p.x*view.zoom+view.offsetX,p.y*view.zoom+view.offsetY};
-        FigureAnimations::drawCell(renderer,pins.get(),icon,7,12,12,{6,6},p,scale,SDL_FLIP_NONE);
+        FigureAnimations::drawCell(renderer,pins.get(),icon,9,12,12,{6,6},p,scale,SDL_FLIP_NONE);
         return p;
     };
-    std::array<int,3> health{upgrades.health({VillageUpgrades::Village,StrategyCampaign::Hall}).first,0,0};
+    std::array<int,VillageRoster::villageCount> health{upgrades.health({VillageUpgrades::Village,StrategyCampaign::Hall}).first,0,0};
     for (const auto& a:defenders) if (a.health>0) pin(3,a.position,size);
     if (skeleton.remainingPlayerHealth()) pin(3,player->getFootPosition(),size+1);
     for (const auto& f:skeleton.fighters()) {
         if (f.kind==StrategyCampaign::Hall) health[f.base]=f.health;
         if (!f.isBuilding() && f.health>0 && !f.raiding) pin(skeleton.allied(f.base)?3:4,f.position,size);
     }
-    for (int base=0;base<3;++base) {
+    for (int base=0;base<VillageRoster::villageCount;++base) {
         const bool friendly=base==0 || skeleton.allied(base);
-        const auto p=pin(health[base]?(friendly?0:base):6,houses[base],size+1);
+        const auto p=pin(health[base]?(friendly ? 0 : base<3 ? base : base+4):6,houses[base],size+1);
         Text label(int(size),friendly?mint:paper,1,renderer);
         centered(label,p.x,p.y-17-12*size,std::string(i18n::tr(names[base]))+"  "+
             (health[base]?std::to_string(health[base])+i18n::tr(" LP"):i18n::tr("GEFALLEN")));

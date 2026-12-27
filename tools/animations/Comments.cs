@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace Morgenhain {
+    sealed class Note {
+        public string Id, Thread, Created, Figure, Name, Clip, Next, Message, Context, Status, Detail, Fork;
+        public List<string> Updates=new List<string>();
+        public void AddUpdate(string text) {
+            if(Updates.Count>=60)Updates.RemoveAt(0);
+            Updates.Add(DateTime.Now.ToString("HH:mm:ss")+"   "+text);
+        }
+        public const string Queued="Wartet", Working="In Bearbeitung", Updated="Aktualisiert", Unchanged="Keine Änderung";
+        public const string Failed="Fehlgeschlagen", Unknown="Status unklar";
+        public int Level, Direction, Position, Cut;
+        public double PinX=-1,PinY=-1;
+        public string Prompt(string root) {
+            return "Bearbeite nur den folgenden neuen Kommentar im Spielprojekt \""+root+"\". Beachte dort AGENTS.md. "+
+                "Bei Grafiken und Animationen ist pixelart Pflicht. Gib bei längeren Arbeiten kurze deutsche Zwischenmeldungen zu Fortschritt und Prüfungen. "+
+                "Nur die Schlussantwort folgt dem vorgegebenen Format mit einer kurzen deutschen Zusammenfassung. "+
+                "updated nur nach erfolgreich geprüfter Änderung, file ist der relative Pfad einer aktualisierten Datei. "+
+                "Bei erfolgreicher Prüfung ohne Änderung unchanged, bei Fehlern oder Rückfragen blocked, file dann leer.\n\n"+
+                "Kommentar aus Morgenhain · Animationsansicht\n"+Context+"\n\n"+Message;
+        }
+    }
+
+    sealed class Chat {
+        public string Root, Thread, Exe;
+        public static Chat Open(string directory,string root,string[] args) {
+            var path=Path.Combine(directory,"chat.json");
+            var json=new JavaScriptSerializer();
+            if(args.Length==3 && args[0]=="--bind") {
+                var c=new Chat {Root=root,Thread=Guid.Parse(args[1]).ToString(),Exe=Path.GetFullPath(args[2])};
+                if(!File.Exists(c.Exe)||!String.Equals(Path.GetFileName(c.Exe),"codex.exe",StringComparison.OrdinalIgnoreCase))
+                    throw new FileNotFoundException("codex.exe fehlt.");
+                File.WriteAllText(path,json.Serialize(c));
+                return c;
+            }
+            if(!File.Exists(path))return new Chat();
+            var old=json.Deserialize<Chat>(File.ReadAllText(path));
+            return String.Equals(old.Root,root,StringComparison.OrdinalIgnoreCase)?old:new Chat();
+        }
+        public void Process(Note n,Action<string,string,string> save,Func<string,bool> confirm=null,Action<string,bool> progress=null) {
+            if(!File.Exists(Exe))throw new FileNotFoundException("Codex ist nicht installiert oder wurde verschoben.");
+            using(var codex=new Codex(this,confirm,progress))codex.Run(this,n,save);
+        }
+
+    }
+
+    sealed class Notebook {
+        public readonly List<Note> Notes=new List<Note>();
+        public readonly string DirectoryPath;
+        readonly JavaScriptSerializer json=new JavaScriptSerializer();
+        public Notebook(string directory) {
+            DirectoryPath=directory;Directory.CreateDirectory(directory);
+            foreach(string path in Directory.GetFiles(directory,"*.json")) {
+                var note=json.Deserialize<Note>(File.ReadAllText(path));
+                if(Path.GetFileName(path)!=Guid.Parse(note.Id).ToString()+".json")throw new InvalidDataException(path);
+                if(note.Status=="Versand läuft"||note.Status==Note.Working)note.Status=Note.Unknown;
+                if(note.Status==Note.Queued)note.Status="Nicht versandt";
+                Notes.Add(note);
+            }
+            Notes.Sort((a,b)=>String.CompareOrdinal(b.Created,a.Created));
+        }
+        public void Store(Note n) {
+            var dest=Path.Combine(DirectoryPath,Guid.Parse(n.Id).ToString()+".json");
+            var temp=dest+".tmp";
+            File.WriteAllText(temp,json.Serialize(n),new UTF8Encoding(false));
+            if(File.Exists(dest))File.Replace(temp,dest,null);else File.Move(temp,dest);
+            if(!Notes.Contains(n))Notes.Insert(0,n);
+        }
+    }
+}

@@ -190,7 +190,7 @@ void VillageUpgrades::updateRivals(float elapsed) {
     for (int i=0;i<count(Village);++i)
         if (kind(i)<=C::Depot) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
     const auto& foes=battle.fighters();
-    for (int base : {1,2}) {
+    for (int base : VillageRoster::rivals) {
         int lowest=BuildingLevels::maximum;
         std::size_t chosen=foes.size();
         for (std::size_t i=0;i<foes.size();++i) {
@@ -204,7 +204,7 @@ void VillageUpgrades::updateRivals(float elapsed) {
         if (chosen==foes.size()) continue;
         const auto& foe=foes[chosen];
         const int cost=foe.isBuilding() ? buildingCost(buildingPrice[foe.kind],lowest) :
-            trainingCost((foe.isGolem() || foe.kind==C::DarkMarshal) ? heroPrice : guardPrice,lowest);
+            trainingCost(foe.isLeader() ? heroPrice : guardPrice,lowest);
         if (stocks.ore(base)>=cost+guardPrice && stocks.payForUpgrade(base,cost)) applyRival(chosen,lowest+1);
     }
 }

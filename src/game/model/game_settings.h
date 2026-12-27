@@ -11,7 +11,8 @@ struct GameSettings {
     enum Shortcut { Build, Barracks, Village, Trade, Map, ShortcutCount };
     std::string language="de";
     Quality quality=High;
-    int fps=60;
+    static constexpr int minFps=30, maxFps=500;
+    int fps=60; // Zero keeps existing unlimited profiles uncapped.
     std::array<int,3> volume{80,60,80}; // Master, music, effects
     float musicVolume() const { return (volume[0]*volume[1])/10000.f; }
     float effectsVolume() const { return (volume[0]*volume[2])/10000.f; }

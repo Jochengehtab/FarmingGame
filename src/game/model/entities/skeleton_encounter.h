@@ -58,6 +58,10 @@ public:
         bool isBuilding() const { return buildingHalfWidth > 0; }
         int siegeDamage() const { return level+(isGolem()?4:0); }
         bool isGolem() const { return look == TroopLook::Brummfels; }
+        bool isLeader() const {
+            return isGolem() || kind==StrategyCampaign::DarkMarshal ||
+                   kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly;
+        }
         static int structureHealth(StrategyCampaign::Kind kind, int level) {
             if (kind==StrategyCampaign::BuilderHut) return 8+healthBonus(level);
             if (kind==StrategyCampaign::Wall) return 10+4*(level-1);
@@ -67,7 +71,7 @@ public:
         int maxHealth() const {
             if (isBuilding()) return structureHealth(kind,level);
             const int initial = isGolem() ? 10 :
-                                kind == StrategyCampaign::DarkMarshal ? 9 : enemyMaxHealth;
+                                isLeader() ? 9 : enemyMaxHealth;
             return initial + healthBonus(level);
         }
     };

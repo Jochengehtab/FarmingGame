@@ -224,7 +224,8 @@ endif()
 
 # Define the source assets directory
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png")
+file(GLOB ROSTER_ASSETS CONFIGURE_DEPENDS "${ASSETS_DIR}/roster_*_[123].png"
+        "${ASSETS_DIR}/company_*_[123].png")
 set(GAME_ASSETS
         "${ASSETS_DIR}/morgentau.wav"
         "${ASSETS_DIR}/glutwacht.wav"
@@ -246,6 +247,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_site.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/buttons.png"
+        "${ASSETS_DIR}/fps_slider.png"
         "${ASSETS_DIR}/world_icons.png"
         "${ASSETS_DIR}/map_focus.png"
         "${ASSETS_DIR}/map_light.png"
@@ -295,6 +297,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/terrain_ledge.png"
         "${ASSETS_DIR}/terrain_frost.png"
         "${ASSETS_DIR}/village_motion.png"
+        "${ASSETS_DIR}/village_clock.png"
         "${ASSETS_DIR}/village_wind.png"
         "${ASSETS_DIR}/village_depot.png"
         "${ASSETS_DIR}/village_posts.png"

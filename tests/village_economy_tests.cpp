@@ -13,7 +13,7 @@ static void require(bool condition, const char* message) {
 void checkVillageEconomy() {
     using C = StrategyCampaign;
     using Economy = VillageEconomy;
-    std::array<Economy::Buildings,3> sites{};
+    std::array<Economy::Buildings,VillageRoster::villageCount> sites{};
     sites.fill({true,true,true,true});
     Economy economy;
     economy.update(1.2f,sites);
@@ -56,7 +56,7 @@ void checkVillageEconomy() {
     economy.update(24.0f,sites);
     for (auto kind : {C::Hall,C::Workshop,C::Mine,C::Tower,C::Depot,C::DarkMarshal})
         require(!economy.recruit(0,kind), "Buildings and the marshal cannot be bought as troops");
-    require(economy.ore(0)==75 && !economy.recruit(-1,C::Blade) && !economy.recruit(3,C::Worker),
+    require(economy.ore(0)==75 && !economy.recruit(-1,C::Blade) && !economy.recruit(5,C::Worker),
             "Reject invalid purchases without charging a village");
     for (auto kind : {C::Blade,C::Shield,C::Spark,C::Guard,C::Archer,C::Scout,C::Bee,C::Dragonfly})
         require(Economy::price(kind)==30 && economy.canRecruit(1,kind), "Ordinary troops share the campaign price");
@@ -94,7 +94,7 @@ void checkVillageEconomy() {
 
     Economy extension;
     extension.update(0,sites);
-    require(!extension.construct(C::Mine,192) && extension.routeCount()==3,"No construction on credit");
+    require(!extension.construct(C::Mine,192) && extension.routeCount()==5,"No construction on credit");
     extension.update(144,sites);
     require(!extension.construct(C::Mine,0) && !extension.construct(C::Blade) && extension.ore(0)==360,
             "An invalid connection or building costs nothing");
@@ -102,38 +102,38 @@ void checkVillageEconomy() {
             extension.constructionPrice(C::Mine)==325 && extension.construct(C::Mine,288) && extension.ore(0)==10,
             "Each new mine pays the quoted price, even with the previous branch still being laid");
     require(extension.constructionPrice(C::Mine)==1225 && !extension.construct(C::Mine,192) &&
-            extension.routeCount()==5 && extension.ore(0)==10 && extension.constructionPrice(C::Mine,1)==25,
+            extension.routeCount()==7 && extension.ore(0)==10 && extension.constructionPrice(C::Mine,1)==25,
             "An unaffordable branch costs nothing and the other villages keep their starting prices");
     extension.update(1,sites);
     require(extension.orePerSecond(0)==2.5,"Unfinished tracks add no production");
     auto damaged=extension;
     damaged.destroyMine(0,1);
     damaged.update(0,sites);
-    require(!damaged.trackProgress(3) && damaged.trackProgress(4)>0 && damaged.running(0),
+    require(!damaged.trackProgress(5) && damaged.trackProgress(6)>0 && damaged.running(0),
             "A destroyed mine loses its unfinished track and leaves other branches alone");
     sites[0].depot=false;
     damaged.update(0,sites);
-    require(!damaged.trackProgress(0) && !damaged.trackProgress(4) && damaged.trackProgress(1)==1,
+    require(!damaged.trackProgress(0) && !damaged.trackProgress(6) && damaged.trackProgress(1)==1,
             "Depot loss removes every local spur, including unfinished construction");
     sites[0].depot=true;
-    require(extension.trackProgress(3)==0.5f && extension.trackProgress(4)<0.5f &&
-            extension.cart(3).load==0 && extension.ore(0)==10,"No cargo during track construction");
+    require(extension.trackProgress(5)==0.5f && extension.trackProgress(6)<0.5f &&
+            extension.cart(5).load==0 && extension.ore(0)==10,"No cargo during track construction");
     extension.update(2,sites);
-    require(extension.trackProgress(4)==1 && extension.cart(3).load==1 && extension.cart(4).position==0 &&
+    require(extension.trackProgress(6)==1 && extension.cart(5).load==1 && extension.cart(6).position==0 &&
             extension.ore(0)==16,"Independent lines use only time left after construction");
     extension.update(1.4f,sites);
     require(std::abs(extension.orePerSecond(0)-(5+6/2.88))<1e-6,
             "Each active home mine contributes its own yield divided by its trip duration");
-    require(extension.ore(0)==22 && extension.cart(3).position==1 && extension.ore(1)==366,
+    require(extension.ore(0)==22 && extension.cart(5).position==1 && extension.ore(1)==366,
             "A new line credits its own arrival without affecting another village");
     extension.update(1.48f,sites);
-    require(extension.ore(0)==34 && extension.cart(4).position==1, "The longer line takes 2.88 seconds after construction");
+    require(extension.ore(0)==34 && extension.cart(6).position==1, "The longer line takes 2.88 seconds after construction");
     extension.update(0.92f,sites);
     require(extension.ore(0)==40 && extension.ore(2)==372,"Both new carts and the original deliver independently");
 
     require(!extension.construct(C::Tower) && extension.ore(0)==40,"A tower needs the full price");
     extension.update(0.4f,sites);
-    require(extension.construct(C::Tower) && extension.ore(0)==1 && extension.routeCount()==5,
+    require(extension.construct(C::Tower) && extension.ore(0)==1 && extension.routeCount()==7,
             "Building a tower costs 45 ore and does not create another cart");
 
     Economy frames;
@@ -171,7 +171,7 @@ void checkVillageEconomy() {
             && market.level()==3,"Sawmill spends grain and supplies wood for the guild");
     before=trade.ore(0);
     require(trade.constructionPrice(C::Tower,1)==45 && trade.constructionPrice(C::Mine,2)==25 &&
-            !trade.construct(C::Tower,0,3) && !trade.construct(C::BuilderHut,0,2),
+            !trade.construct(C::Tower,0,5) && !trade.construct(C::BuilderHut,0,2),
             "Only the home village receives guild discounts and can hire builders");
     require(trade.constructionPrice(C::Tower)==35 && trade.construct(C::Mine,180) && trade.ore(0)==before-15 &&
             trade.constructionPrice(C::Mine)==315,
@@ -240,7 +240,7 @@ void checkVillageEconomy() {
     require(loaded.readHome(save,lengths) && loaded.ore(0)==journey.ore(0) && !loaded.trade().merchant(0).enabled,
             "Reload the local stock and a paid trip with further departures on hold");
     loaded.update(0.5f,sites);
-    require(loaded.trade().goods(0)==4 && loaded.trackProgress(3)==0.25f,
+    require(loaded.trade().goods(0)==4 && loaded.trackProgress(5)==0.25f,
             "An unfinished load and an unfinished line resume from the saved time");
     Economy unloading;
     unloading.connectTrader(0,44);

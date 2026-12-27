@@ -261,6 +261,11 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
             IMG_Load(getAssetPath("assets/village_wind.png").c_str()),SDL_DestroySurface};
         if (frame && sheet && sheet->w==816 && sheet->h==1914)
             flags.reset(SDL_ConvertSurface(sheet.get(),frame->format));
+        if (frame && (onlyKind<0 || onlyKind==StrategyCampaign::Hall)) {
+            sheet.reset(IMG_Load(getAssetPath("assets/village_clock.png").c_str()));
+            if (sheet && sheet->w==60*17 && sheet->h==48*17)
+                clocks.reset(SDL_ConvertSurface(sheet.get(),frame->format));
+        }
     }
     if (builderHut.at(0)) hutSmoke.reset(FigureAnimations::load(renderer,"assets/village_hut_smoke.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
@@ -391,13 +396,13 @@ SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoin
     return {foot.x - size / 2.0f, foot.y - size, size, size};
 }
 
-// Patch only the rows containing cloth. Both the projected shadow and the
+// Patch flags and dials in the native atlas. Both the projected shadow and the
 // building use the same frame and native texel boundaries at every zoom.
-SDL_Texture* Atlas::windFrame(StrategyCampaign::Kind kind,bool enemy,int level) const {
+SDL_Texture* Atlas::villageFrame(StrategyCampaign::Kind kind,bool enemy,int level) const {
     using C=StrategyCampaign;
     const bool hut=kind==C::BuilderHut;
     auto* texture=(hut ? builderHut : buildings).at(idleClock);
-    if (!texture || !flags || !BuildingLevels::valid(level)) return texture;
+    if (!texture || !BuildingLevels::valid(level)) return texture;
 
     // Identical roof strips are shared by consecutive levels. Each of the
     // three banks in the MCP sheet contains 22 halls, 6 towers and 2 huts.
@@ -419,12 +424,31 @@ SDL_Texture* Atlas::windFrame(StrategyCampaign::Kind kind,bool enemy,int level) 
     } else return texture;
 
     const int phase=VillageLevelsArt::frame(idleClock);
-    const int pose=VillageLevelsArt::flagFrame(windSeconds.value_or(idleClock));
+    const int pose=VillageLevelsArt::flagFrame(villageDay ? villageDay->secondsOfDay() : idleClock);
     auto& last=flagPoses[phase][slot];
-    if (last!=pose+1) {
+    if (flags && last!=pose+1) {
         const int y=row+638*(pose/8),x=102*(pose%8);
         const auto* pixels=static_cast<const Uint8*>(flags->pixels)+y*flags->pitch+x*SDL_BYTESPERPIXEL(flags->format);
-        if (SDL_UpdateTexture(texture,&dst,pixels,flags->pitch)) last=static_cast<Uint8>(pose+1);
+        if (SDL_UpdateTexture(texture,&dst,pixels,flags->pitch)) {
+            last=static_cast<Uint8>(pose+1);
+            // The intermediate roof shares its top three clock rows with the flag strip.
+            if (kind==C::Hall && level>=5 && level<10) clockPoses[phase][slot]=0;
+        }
+    }
+    if (kind==C::Hall && villageDay && clocks) {
+        const int minute=villageDay->minuteOfDay()%(12*60);
+        auto& shown=clockPoses[phase][slot];
+        if (shown!=minute+1) {
+            // Each bank contains one complete twelve-hour dial, one row per hour.
+            // Early roofs use the inner 15 pixels to leave the crest visible.
+            const int inset=level<10 ? 1 : 0;
+            const int bank=(level<10 ? 0 : 2)+enemy;
+            const int sx=17*(minute%60)+inset, sy=17*(bank*12+minute/60)+inset;
+            const int size=17-2*inset;
+            const SDL_Rect face{dst.x+(level<5 ? 44 : 42),dst.y+(level<5 ? 26 : level<10 ? 19 : 30),size,size};
+            const auto* pixels=static_cast<const Uint8*>(clocks->pixels)+sy*clocks->pitch+sx*SDL_BYTESPERPIXEL(clocks->format);
+            if (SDL_UpdateTexture(texture,&face,pixels,clocks->pitch)) shown=Uint16(minute+1);
+        }
     }
     return texture;
 }
@@ -432,7 +456,7 @@ SDL_Texture* Atlas::windFrame(StrategyCampaign::Kind kind,bool enemy,int level) 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
     if (kind==StrategyCampaign::BuilderHut) {
         source={0,60.f*(rank-1),72,60};
-        return windFrame(kind,enemy,rank);
+        return villageFrame(kind,enemy,rank);
     }
     if (kind==StrategyCampaign::Wall) {
         const int index=BuildingLevels::valid(rank) ? rank-1 : 20;
@@ -443,7 +467,7 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
         source={enemy?81.f:0.f,68.f*(BuildingLevels::valid(rank)?rank-1:0),81,68};
         return depot.at(idleClock);
     }
-    if (auto* texture=windFrame(kind,enemy,rank); texture && kind <= StrategyCampaign::Tower) {
+    if (auto* texture=villageFrame(kind,enemy,rank); texture && kind <= StrategyCampaign::Tower) {
         source=VillageLevelsArt::source(kind,enemy,rank);
         return texture;
     }
@@ -560,13 +584,40 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
             drawHutSmoke(renderer,hutSmoke.get(),frame,motion.level,foot,pixelSize/2,tint);
         }
-        if (auto* hut=windFrame(entity.kind,false,motion.level)) FigureAnimations::drawCell(renderer,hut,
+        if (auto* hut=villageFrame(entity.kind,false,motion.level)) FigureAnimations::drawCell(renderer,hut,
             motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
         return;
     }
     if (entity.kind==StrategyCampaign::Wall || (entity.kind==StrategyCampaign::Tower && !motion.level)) {
         if (walls) FigureAnimations::drawCell(renderer,walls,motion.level ? motion.level-1 : 20,
             7,64,84,{32,64},foot,pixelSize/2,SDL_FLIP_NONE,tint);
+        return;
+    }
+    if (const int sprite=VillageRoster::sprite(motion.look); sprite>=0) {
+        // Each soldier occupies two rows of three eight-frame clips. Use the same
+        // source cell for the shadow, water reflection, and foreground passes.
+        constexpr int idleMs[]{
+            130,130,140,110,120,140,90,110,150,110, 140,130,100,120,140,150,110,100,100,140,
+            100,130,110,110,130,120,100,120,140,120, 130,120,100,130,120,100,140,110,130,110
+        };
+        static_assert(std::size(idleMs)==VillageRoster::companySize*VillageRoster::rivals.size());
+        const int faction=sprite/VillageRoster::companySize, slot=sprite%VillageRoster::companySize;
+        auto* sheet=companies[faction].get(renderer,motion.level);
+        if (!sheet) return;
+        const bool attacking=motion.clip==UnitClip::Attack || motion.clip==UnitClip::Spin;
+        const bool swimming=motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle;
+        const int clip=attacking ? 2+attackArtwork(motion) : swimming ? 5 : motion.clip==UnitClip::Walk ? 1 : 0;
+        const double elapsed=motion.idleSeconds>=0 ? motion.idleSeconds : idleClock;
+        const int frame=motion.clip==UnitClip::Idle || motion.clip==UnitClip::SwimIdle
+            ? int(std::fmod(elapsed*1000/idleMs[sprite]+sprite*3,8.0))
+            : std::clamp(int(8*motion.phase),0,7);
+        const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        FigureAnimations::drawCell(renderer,sheet,slot*48+clip*8+frame,24,52,52,{26,39},
+                                   foot,pixelSize*SpriteSequence::unitSpriteScale,flip,tint,0,body);
+        if (!body && attacking) {
+            if (entity.kind==StrategyCampaign::Archer) drawArrows(renderer,motion,foot,pixelSize/2,attackArtwork(motion));
+            drawImpact(renderer,motion,pixelSize/2,impact);
+        }
         return;
     }
     if (motion.look==TroopLook::Brummfels) {

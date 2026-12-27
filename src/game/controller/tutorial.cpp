@@ -46,13 +46,13 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
     lessons=std::to_array<Lesson>({
         {i18n::tr("Deine Karte"), world.singleMap ? i18n::tr("Tippe auf einen Ort, um ihn in deiner Welt anzusehen.") : i18n::tr("Klicke auf die Karte, um ein Gebiet zu betreten."),
          i18n::tr("Diese Tour zeigt ein Beispieldorf. Dein Spielstand bleibt unberuehrt.")},
-        {i18n::tr("Drei Doerfer"), i18n::tr("Gruen zeigt deine Leute, Rot die Gegner und Gold anrueckende Angreifer."),
+        {i18n::tr("Fuenf Doerfer"), i18n::tr("Gruen zeigt deine Leute, Rot die Gegner und Gold anrueckende Angreifer."),
          i18n::tr("Klicke in der Uebersicht auf HEIMAT, um ins Dorf zu zoomen.")},
         {i18n::tr("Dein Rathaus"), i18n::format("Bewege die Kamera mit {0} und zoome mit dem Mausrad.",{cameraKeys}),
          i18n::tr("Die gruene Fahne bringt dich jederzeit zurueck zum Rathaus.")},
         {i18n::tr("Das Dorfmenue"), i18n::tr("Hier findest du Kaserne, Bau, Dorf und Handel."),
          world.singleMap ? i18n::format("UEBERSICHT zeigt alle Doerfer. Mit {0} oeffnest du die Karte.",{key(GameSettings::Map)}) :
-         i18n::format("UEBERSICHT oder {0} zeigt alle drei Doerfer. KARTE bringt dich zurueck.",{key(GameSettings::Map)})},
+         i18n::format("UEBERSICHT oder {0} zeigt alle fuenf Doerfer. KARTE bringt dich zurueck.",{key(GameSettings::Map)})},
         {i18n::tr("Der Blumenheld"), i18n::tr("Mit den Pfeiltasten laeufst du, mit der Leertaste springst du."),
          i18n::tr("Im Wasser schwimmst du. Nutze Treppen, um Hoehen zu wechseln.")},
         {i18n::tr("Truppen befehligen"), i18n::tr("Klicke auf eine Figur. Ist sie verdeckt, klicke auf das Auge."),
@@ -83,6 +83,10 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          i18n::tr("Zerstoere sein Erzlager, um den Nachschub zu stoppen.")},
         {i18n::tr("Brummfels"), i18n::tr("Die orange Fahne fuehrt zu Brummfels. Geh auf Abstand, wenn er den Fuss hebt."),
          i18n::tr("Besiegte Anfuehrer kehren nicht zurueck.")},
+        {i18n::tr("Die Elektrobiene"), i18n::tr("Das gelbe Symbol zeigt den Schwarm. Seine zehn Wachen kaempfen mit Strom."),
+         i18n::tr("Die Biene kann aus der Luft angreifen.")},
+        {i18n::tr("Die Dampflibelle"), i18n::tr("Das tuerkise Symbol zeigt das Dorf der Dampflibelle. Ihre Maschinen laufen mit Dampf."),
+         i18n::tr("Auch hier bezahlt die Kaserne neue Wachen mit Erz.")},
         {i18n::tr("Die letzte Schlacht"), i18n::tr("Faellt dein Rathaus, entscheidet die Lage ueber das Schicksal des Helden."),
          world.singleMap ? i18n::tr("NEU BEGINNEN sichert den Spielstand und startet diese Welt neu.") :
          i18n::tr("NEU BEGINNEN sichert den alten Stand und startet nur dieses Gebiet neu.")},
@@ -395,8 +399,10 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
         }
         case Marshal:
         case Golem:
+        case Bee:
+        case Dragonfly:
             for (const auto& foe : village.skeleton.fighters()) {
-                if (stop==Golem ? !foe.isGolem() : foe.kind!=C::DarkMarshal) continue;
+                if (!foe.isLeader() || foe.base!=1+stop-Marshal) continue;
                 const auto foot=village.projectFoot(foe.position);
                 return fixed(village.campArt.spriteBounds(foe.kind,true,foot,2,foe.look),hud.village(foe.base));
             }

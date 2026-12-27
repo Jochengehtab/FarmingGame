@@ -156,7 +156,7 @@ int TileModel::terrace(int x,int y) {
     return chunk.levels[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
 }
 
-void TileModel::levelVillages(const std::array<SDL_FPoint,3>& halls) {
+void TileModel::levelVillages(std::span<const SDL_FPoint> halls) {
     // The village sites are known after the dry-ground search and before
     // the first frame. Keep foundations and the paths between them level.
     std::vector<VillageSite> sites;

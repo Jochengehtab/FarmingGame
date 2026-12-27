@@ -14,9 +14,7 @@ static void checkVillageRotation() {
     using Friends = FriendlyInteraction;
     TileModel land({},+[](int,int){return Biome::GRASS;});
     const auto home=TileModel::tileToWorld(64,64);
-    // The paths between the posts on the starting map. A misplaced cooldown can
-    // make every partner for the mixed ground/air sequence permanently busy.
-    constexpr SDL_FPoint offsets[]{{0,0},{96,48},{192,0},{192,-160},{96,-208},{32,80},{160,80}};
+    constexpr SDL_FPoint offsets[]{{0,0},{96,48},{192,0},{192,-160},{96,-208}};
     Friends::Cast cast{};
     for (std::size_t i=0;i<cast.size();++i)
         cast[i]={{home.x+offsets[i].x,home.y+offsets[i].y},true};
@@ -33,7 +31,9 @@ static void checkVillageRotation() {
             }
         }
         require(participants.all(),"Every friendly post takes part in the village");
-        for (auto n : times) require(n>=3,"All four gestures recur at different frame rates");
+        require(times[int(Friends::Kind::Apple)]>=3 && times[int(Friends::Kind::Greeting)]>=3 &&
+                !times[int(Friends::Kind::Flight)] && !times[int(Friends::Kind::Firefly)],
+                "The ground squad repeats both gestures without summoning enemy fliers");
     }
 }
 
@@ -56,10 +56,10 @@ static void checkSharedPoses() {
                 frame.figures[1].pose==P::Offer && std::abs(to.x-end.x)<18,"The arc reaches the waiting hand");
         frame.animate({1,3,Kind::Greeting,2.25f},from,to);
         require(frame.marks.empty() && frame.figures[3].pose==P::Salute,"A friendly salute answers the wave");
-        frame.animate({5,6,Kind::Flight,1.9f},from,to);
-        require(frame.figures[5].flight.x*sign>0 && frame.figures[6].flight.x*sign<0,
+        frame.animate({3,4,Kind::Flight,1.9f},from,to);
+        require(frame.figures[3].flight.x*sign>0 && frame.figures[4].flight.x*sign<0,
                 "The two hovering partners move towards each other");
-        frame.animate({2,6,Kind::Firefly,2.7f},from,to);
+        frame.animate({2,4,Kind::Firefly,2.7f},from,to);
         require(frame.marks.size()==1 && frame.marks[0].prop==P::Heart,"The flier acknowledges the light");
     }
 }
@@ -141,15 +141,12 @@ void checkFriendlyInteractions(SDL_Renderer* renderer, SDL_Surface* surface) {
     wait(4);
     require(!pair,"A finished interaction returns both partners to regular idle");
     cast={};
-    cast[5]=actor(0);
-    cast[6]=actor(128);
-    wait(4);
-    require(pair && pair->kind==Kind::Flight,"The two fliers share a flight instead of using ground poses");
-    cast[5].idle=false;
     cast[2]=actor(64);
-    wait(12);
-    require(pair && pair->kind==Kind::Firefly && pair->first==2 && pair->second==6,
-            "A ground partner can send a light to a hovering ally");
+    cast[4]=actor(128);
+    friends={};
+    wait(4);
+    require(pair && pair->kind!=Kind::Flight && pair->kind!=Kind::Firefly,
+            "The remaining home squad only exchanges ground gestures");
     land.addStructureFootprint({home.x+96,home.y},12);
     friends.update(0,cast,land);
     require(!pair,"New construction breaks the line between partners");

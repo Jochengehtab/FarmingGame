@@ -13,12 +13,12 @@ static void require(bool condition, const char* message) {
 
 void levelEconomyTests() {
     using C = StrategyCampaign;
-    std::array<VillageEconomy::Buildings,3> sites{};
+    std::array<VillageEconomy::Buildings,VillageRoster::villageCount> sites{};
     sites.fill({true,true,true,true});
     VillageEconomy village;
     village.update(24,sites);
     require(village.payForUpgrade(1,12) && village.ore(1)==48 && village.ore(0)==60 &&
-            !village.payForUpgrade(1,49) && !village.payForUpgrade(1,-1) && !village.payForUpgrade(3,1) &&
+            !village.payForUpgrade(1,49) && !village.payForUpgrade(1,-1) && !village.payForUpgrade(5,1) &&
             village.ore(1)==48,"Upgrades debit only the local stock and reject invalid prices");
     sites[1].workshop=false;
     village.update(0,sites);
@@ -26,12 +26,12 @@ void levelEconomyTests() {
     sites[1].workshop=true;
     require(village.construct(C::Mine,96),"Build a mine with its own upgrade level");
     village.setHallLevel(0,2);
-    village.setMineLevel(3,3);
+    village.setMineLevel(5,3);
     village.setMineLevel(1,2);
     village.setHallLevel(1,3);
     village.setMineLevel(0,21);
     require(village.deliveryYield(0)==7 && village.deliveryYield(1)==10 &&
-            village.deliveryYield(2)==6 && village.deliveryYield(3)==11,
+            village.deliveryYield(2)==6 && village.deliveryYield(5)==11,
             "The hall boosts all local mines and a mine upgrade boosts just one cart");
     village.update(3.4f,sites);
     require(std::abs(village.orePerSecond(0)-7.5)<1e-6,"The rate includes hall and individual mine upgrades");

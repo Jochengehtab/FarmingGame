@@ -285,6 +285,13 @@ def check_collapse(name, levels, pivot_y=None):
 
 def village():
     check_trees()
+    clocks = atlas("village_clock", (60*17, 48*17))
+    for bank in range(4):
+        border = 1 if bank < 2 else 0
+        size = 17 - 2*border
+        faces = [extract(clocks, minute*17+border, (bank*12+hour)*17+border, size, size)
+                 for hour in range(12) for minute in range(60)]
+        check_distinct(f"town hall clock minutes in bank {bank}", faces)
     plants = atlas("village_plants", (108, 64))
     check_distinct("ground cover", [extract(plants, i % 6 * 18, i // 6 * 16, 18, 16) for i in range(24)])
     builders = atlas("village_builders", (384, 288))
@@ -300,8 +307,8 @@ def village():
     check_distinct("builder hut", huts)
     check_upgrade_steps("builder hut", huts[::8])
     check_collapse("hut", huts[::8])
-    pins = atlas("tactical_pins", (84, 12))
-    check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(7)])
+    pins = atlas("tactical_pins", (108, 12))
+    check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(9)])
     for story in ("escape", "awakening", "pardon"):
         previous, openings = None, []
         for page in range(10):

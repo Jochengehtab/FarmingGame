@@ -1,5 +1,7 @@
 #pragma once
 
+#include "game/model/village_roster.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -78,7 +80,7 @@ public:
         if (kind==StrategyCampaign::Mine) {
             // The first extension is cheap. Later branches also benefit from
             // every hall upgrade. Count paid sites, including unfinished tracks.
-            const int extra=static_cast<int>(std::count_if(routes.begin()+3,routes.end(),
+            const int extra=static_cast<int>(std::count_if(routes.begin()+stocks.size(),routes.end(),
                 [base](const auto& route){return route.base==base;}));
             return StrategyCampaign::buildPrice(kind)-discount+300*extra*extra;
         }
@@ -93,7 +95,7 @@ public:
         return std::max(1,price(kind)-BuildingLevels::discount(stocks[base].workshopLevel)-(base==0 && market.level()>=2?5:0));
     }
 
-    void update(float elapsed, const std::array<Buildings,3>& buildings) {
+    void update(float elapsed, const std::array<Buildings,VillageRoster::villageCount>& buildings) {
         for (std::size_t i=0; i<stocks.size(); ++i) {
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
             stocks[i].hasTerminals = buildings[i].mine && buildings[i].depot;
@@ -197,10 +199,10 @@ public:
 
     void disconnect(std::size_t line) { routes.at(line).connected=false; }
 
-    // Rails are appended in construction order across all three villages.
+    // Rails are appended in construction order across all villages.
     std::size_t mineLine(int base, int number) const {
         if (!number) return base;
-        for (std::size_t i=3;i<routes.size();++i)
+        for (std::size_t i=stocks.size();i<routes.size();++i)
             if (routes[i].base==base && --number==0) return i;
         return routes.size();
     }
@@ -214,8 +216,8 @@ public:
     bool running(std::size_t line) const { return routes.at(line).active; }
 
     void writeRivals(std::ostream& out) const {
-        out<<"RIVALS2"<<std::setprecision(std::numeric_limits<double>::max_digits10);
-        for (int base : {1,2}) {
+        out<<"RIVALS4"<<std::setprecision(std::numeric_limits<double>::max_digits10);
+        for (int base : VillageRoster::rivals) {
             out<<' '<<ore(base);
             for (const auto& route:routes)
                 if (route.base==base) out<<' '<<route.seconds<<' '<<route.production<<' '<<route.firstTrip;
@@ -225,9 +227,9 @@ public:
 
     bool readRivals(std::istream& in) {
         std::string tag;
-        if (!(in>>tag) || tag!="RIVALS2") return false;
+        if (!(in>>tag) || tag!="RIVALS4") return false;
         auto saved=*this;
-        for (int base : {1,2}) {
+        for (int base : VillageRoster::rivals) {
             if (!(in>>saved.stocks[base].amount) || saved.ore(base)<0) return false;
             for (auto& route:saved.routes) {
                 if (route.base!=base) continue;
@@ -255,7 +257,7 @@ public:
     bool readHome(std::istream& in, std::span<const float> lengths, std::span<const int> owners={}) {
         if (!owners.empty() && owners.size()!=lengths.size()) return false;
         auto saved=*this;
-        if (routes.size()!=3 || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
+        if (routes.size()!=stocks.size() || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
         for (std::size_t i=0;i<lengths.size();++i) {
             const int base=owners.empty()?0:owners[i];
             if (!valid(base) || !std::isfinite(lengths[i]) || lengths[i]<=0) return false;
@@ -357,9 +359,9 @@ private:
         double production = 0;
         bool stoppedAtCrossing = false;
     };
-    // The first three lines are always the founding mines, one per village.
-    std::vector<Route> routes{{0},{1},{2}};
-    std::array<Stock,3> stocks{};
+    // The first villageCount lines are always the founding mines, one per village.
+    std::vector<Route> routes{{0},{1},{2},{3},{4}};
+    std::array<Stock,VillageRoster::villageCount> stocks{};
     VillageTrade market;
     RailTraffic signals;
     std::vector<RailCrossing> crossings;

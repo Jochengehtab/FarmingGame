@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "company-village_actions",
+  "width": 32,
+  "height": 16,
+  "palette": {
+    "q": "211a36",
+    "d": "30304e",
+    "p": "7d3b39",
+    "o": "f69435",
+    "y": "ffdd55",
+    "w": "fff9df",
+    "v": "145864",
+    "t": "128e87",
+    "g": "35cda4",
+    "i": "adf9f8",
+    "c": "278dcc",
+    "r": "ec3844",
+    "h": "ffbb85"
+  },
+  "layers": [
+    {
+      "name": "symbole",
+      "ops": [
+        "grid 1 1 ....qq..qq/...qiq..qiq/...qiq..qiq/....qq..qq/..qqyyyyyyqq/.qyywwwwyyyoq/qyoddddddddyoq/qyoddddciiiwoq/qyodddddcccyoq/.qooooqqqqooq/..qqqqyyyqqq/....qooyoq/.....qqqq",
+        "grid 17 1 ..qqqqq/.qwhhhoq/.qpppppq/..qiqvq..qqqq/..qiqvqqqyyyoq/.qyoyoyqorrroqq/qoppppoqrwhrrpq/qogggtoqrhrrrpq/qotttvoqrrrrppq/.qpppppqpppppq/..qoyyoqqqqqq/..qqqqq"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

@@ -101,7 +101,7 @@ void checkVillageUpgrades() {
     {
         Village prior;
         std::stringstream saved;
-        saved<<"7 1 1 1 1 1 1 1\n5 2 3 4 5 6\n6 1 1 1 1 1 1\n10 1 1 2 2 3 3 4 4 5 5\n";
+        saved<<"5 1 1 1 1 1\n5 2 3 4 5 6\n6 1 1 1 1 1 1\n10 1 1 2 2 3 3 4 4 5 5\n";
         prior.supplies.economy().writeHome(saved);
         const std::array<IsoBases::Placement,1> added{{{C::Tower,{},false}}};
         const auto initial=prior.save();
@@ -134,27 +134,27 @@ void checkVillageUpgrades() {
         const auto& restored=loaded.supplies.economy();
         check(loaded.levels.count(U::Village)==6 && loaded.levels.kind(5)==C::Mine &&
               loaded.battle.fighters().size()==15 && loaded.battle.fighters()[13].kind==C::Tower &&
-              restored.village(3)==2 && restored.village(4)==0 && restored.village(5)==1 &&
-              restored.trackProgress(3)==.25f && restored.trackProgress(4)==.5f &&
-              restored.trackProgress(5)==stocks.trackProgress(5),
+              restored.village(5)==2 && restored.village(6)==0 && restored.village(7)==1 &&
+              restored.trackProgress(5)==.25f && restored.trackProgress(6)==.5f &&
+              restored.trackProgress(7)==stocks.trackProgress(7),
               "Rival towers stay hostile and each route keeps its owner and progress");
         for (int base : {0,1,2})
             check(restored.constructionPrice(C::Mine,base)==325,"Restore expansion prices per village");
         loaded.supplies.update(30,loaded.bases,loaded.battle);
-        check(loaded.levels.buy({U::Village,5}) && restored.mineLevel(4)==2 && restored.mineLevel(3)==1,
+        check(loaded.levels.buy({U::Village,5}) && restored.mineLevel(6)==2 && restored.mineLevel(5)==1,
               "Home upgrades skip rival mines");
         for (int i=0;i<2;++i) loaded.levels.updateRivals(35);
         check(restored.mineLevel(1)==2 && restored.mineLevel(2)==2 &&
-              restored.mineLevel(3)==2 && restored.mineLevel(5)==2,"Rivals upgrade their own mines individually");
+              restored.mineLevel(5)==2 && restored.mineLevel(7)==2,"Rivals upgrade their own mines individually");
         TileModel land({});
         loaded.battle.strike(12,100,land);
         loaded.supplies.update(0,loaded.bases,loaded.battle);
-        check(!restored.running(3) && restored.running(2) && restored.running(4) && restored.running(5) &&
+        check(!restored.running(5) && restored.running(2) && restored.running(6) && restored.running(7) &&
               restored.orePerSecond(2)==8/VillageEconomy::deliverySeconds,
               "Destroying one rival mine stops exactly one cart and its income");
         loaded.battle.strike(2,100,land);
         loaded.supplies.update(0,loaded.bases,loaded.battle);
-        check(!loaded.supplies.construct(C::Tower,0,1) && !restored.running(1) && !restored.running(5) &&
+        check(!loaded.supplies.construct(C::Tower,0,1) && !restored.running(1) && !restored.running(7) &&
               restored.running(2),"A fallen hall ends local construction and deliveries");
     }
     Village home;
@@ -203,7 +203,7 @@ void checkVillageUpgrades() {
                       "Fighters and merchants stop at level three");
             }
             if (tab==U::Village && i==3)
-                check(home.battle.friendlyTowerLevel(1)==1 && economy.deliveryYield(3)==8,
+                check(home.battle.friendlyTowerLevel(1)==1 && economy.deliveryYield(5)==8,
                       "Founding mine and tower upgrades leave later structures independent");
         }
     }
@@ -254,14 +254,14 @@ void checkVillageUpgrades() {
                     check(foe.level==(foe.kind==C::Hall?4:3),"Advanced rival upgrades follow the same building type");
             }
             if (tab==U::Village && i==3)
-                check(home.battle.friendlyTowerLevel(1)==3 && economy.mineLevel(3)==3,
+                check(home.battle.friendlyTowerLevel(1)==3 && economy.mineLevel(5)==3,
                       "New sites keep their own ranks past the original cap");
         }
     }
     for (int i=0;i<100;++i) levels.updateRivals(35);
     for (const auto& foe : home.battle.fighters())
         check(foe.level==(foe.isBuilding()?20:3),"Only enemy buildings follow advanced village upgrades");
-    check(economy.deliveryYield(0)==63 && economy.deliveryYield(3)==63 &&
+    check(economy.deliveryYield(0)==63 && economy.deliveryYield(5)==63 &&
           economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
     check(levels.level({U::Village,9})==20 && levels.health({U::Village,9})==std::pair{46,46} &&
           levels.effect({U::Village,9})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");

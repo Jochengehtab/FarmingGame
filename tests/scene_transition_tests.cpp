@@ -140,7 +140,7 @@ static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,S
     const auto cloth=[&](C::Kind kind,bool enemy,int level,double elapsed) {
         DayCycle day;
         day.advance(elapsed);
-        atlas.syncWind(day);
+        atlas.syncDay(day);
         C::Entity building;
         building.kind=kind;
         building.enemy=enemy;
@@ -170,6 +170,50 @@ static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,S
                     "Each flag crosses its mast and returns without leaving cloth behind");
         }
     }
+}
+
+static void checkHallClocks(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,SDL_Surface* frame) {
+    auto* faces=IMG_Load(getAssetPath("assets/village_clock.png").c_str());
+    require(faces && faces->w==60*17 && faces->h==48*17,"Load both sizes and colours of the village clock");
+    DayCycle day;
+    require(day.minuteOfDay()==720,"Start at noon");
+    day.advance(.499);
+    require(day.minuteOfDay()==720,"Do not round forward before the minute boundary");
+    day.advance(.001);
+    require(day.minuteOfDay()==721,"A village minute lasts half a second");
+    const auto rgb=[](SDL_Surface* sheet,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(sheet,x,y,&r,&g,&b,&a),"Read clock pixel");
+        return SDL_Color{r,g,b,a};
+    };
+    for (bool enemy : {false,true}) for (int level=1;level<=BuildingLevels::maximum;++level) {
+        StrategyCampaign::Entity hall;
+        hall.kind=StrategyCampaign::Hall;
+        hall.enemy=enemy;
+        StrategySprites::UnitMotion pose;
+        pose.level=level;
+        const int x=level<5?44:42, y=level<5?26:level<10?19:30;
+        const int border=level<10, bank=(level<10?0:2)+enemy;
+        // Revisit old animation pages, change the wind during a minute and cross midnight.
+        for (int minute : {720,721,735,930,1175,1439,0,180,359,540,719,720}) {
+            DayCycle clock;
+            clock.advance(((minute+720)%1440)*.5);
+            for (int i=0;i<2;++i) {
+                atlas.syncDay(clock);
+                atlas.draw(renderer,hall,{51,91},2,{255,255,255,255},pose);
+                SDL_RenderPresent(renderer);
+                for (int v=border;v<17-border;++v) for (int u=border;u<17-border;++u) {
+                    const auto src=rgb(faces,17*(minute%60)+u,17*(bank*12+minute/60%12)+v);
+                    const auto dst=rgb(frame,x+u-border,y+v-border);
+                    require(src.a==255 && src.r==dst.r && src.g==dst.g && src.b==dst.b,
+                            "The exact game minute survives wind changes at every hall level");
+                }
+                clock.advance(.24);
+            }
+            atlas.update(.16f);
+        }
+    }
+    SDL_DestroySurface(faces);
 }
 
 static void checkVillageRaster() {
@@ -282,6 +326,7 @@ static void checkVillageRaster() {
             }
         }
         checkFlagWind(atlas,renderer,frame);
+        checkHallClocks(atlas,renderer,frame);
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroySurface(frame);
@@ -458,10 +503,11 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
         std::uint64_t seed;
         int count;
         std::getline(saved,header);
-        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count==4,
-                "Both rivals expand twice by the first attack");
+        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count==7,
+                "Each rival expands after its own construction delay");
         using C=StrategyCampaign;
-        for (auto [base,kind]:{std::pair{1,C::Tower},{2,C::Mine},{1,C::Mine},{2,C::Tower}}) {
+        for (auto [base,kind]:{std::pair{1,C::Tower},{3,C::Tower},{2,C::Mine},{4,C::Tower},
+                               {1,C::Mine},{3,C::Mine},{2,C::Tower}}) {
             int type,x,y,owner;
             require(saved>>type>>x>>y>>owner && owner==base && type==kind,
                     "The Marshal fortifies first, Brummfels builds a mine first");
@@ -769,6 +815,8 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     visit(hud.village(1),"The tour targets a hostile tower");
     visit(hud.village(1),"The tour visits the marshal");
     visit(hud.village(2),"The tour visits Brummfels");
+    visit(hud.village(3),"The tour visits the electric hive");
+    visit(hud.village(4),"The tour visits the steam village");
     visit(hud.village(0),"The tour explains losing the hall");
     visit(hud.chronicle(),"The story is available inside the village menu");
     visit(hud.world(),"The open menu leads back to the world");
@@ -781,7 +829,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     ticks(65);
     require(village() && highlighted(hud.selection()) && night(),"Skipping ahead can repeat the worksite demonstration");
     key(SDL_SCANCODE_LEFT);
-    for (int i=0;i<10;++i) key(SDL_SCANCODE_RIGHT);
+    for (int i=0;i<12;++i) key(SDL_SCANCODE_RIGHT);
     require(village() && highlighted(hud.world()),"Back and next can still reach the exit");
     key(SDL_SCANCODE_RETURN);
     require(!scenes.handlesEscape() && !village(),"Finish restores the world map");
@@ -1089,10 +1137,10 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(marshalAtlas.spriteBounds(boss.kind, true, boss.position, 2.0f).w > 48.0f,
             "The marshal uses his larger atlas sprite in the playable world");
     IsoBases bases;
-    require(bases.place(terrain,start) && bases.buildings.size()==15
+    require(bases.place(terrain,start) && bases.buildings.size()==25
             && bases.enemyPosts[0].size()==VillageRoster::marshal.size()
             && bases.enemyPosts[1].size()==VillageRoster::golem.size(),
-            "Three camps fit on reachable dry ground with distinct guard posts");
+            "Five camps fit on reachable dry ground with distinct guard posts");
     std::array<int,5> own{}, enemy{};
     for (const auto& building : bases.buildings) {
         require(!TileModel::isWaterBiome(terrain.getBiomeAtWorld(building.foot.x,building.foot.y)),
@@ -1104,8 +1152,8 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
             require(!terrain.canOccupy({building.foot.x - 30, building.foot.y}),
                     "The wider hall foundation blocks units near its side");
     }
-    require(own==std::array<int,5>{1,1,1,1,1} && enemy==std::array<int,5>{2,2,2,2,2},
-            "All three camps have a hall, barracks, mine, tower and depot");
+    require(own==std::array<int,5>{1,1,1,1,1} && enemy==std::array<int,5>{4,4,4,4,4},
+            "All five camps have a hall, barracks, mine, tower and depot");
     for (const auto& posts : bases.enemyPosts)
         for (const auto post : posts)
             require(terrain.canOccupy(post), "The wider foundations leave the guard posts clear");

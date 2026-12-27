@@ -14,12 +14,25 @@ struct Layout {
         return {std::round(x+(cx-width/2)*scale),std::round(y+(cy-135-height/2)*scale),
                 std::round(width*scale),std::round(height*scale)};
     }
+    SDL_FRect rateValue() const { return box(94,67,58,21); }
 };
 // Six pixels of travel margin leave room for the grip at both ends.
-SDL_FRect sliderTrack(SDL_FRect bounds) {
-    const float scale=bounds.w/80;
+SDL_FRect sliderTrack(SDL_FRect bounds,bool rate) {
+    const float scale=bounds.w/(rate?132:80);
     const float inset=std::round(6*scale),height=std::round(7*scale);
     return {bounds.x+inset,std::round(bounds.y+(bounds.h-height)/2),bounds.w-2*inset,height};
+}
+
+// The last ten pixels of the rate track form a separate stop for MAX.
+constexpr float rateEnd=110.f/120;
+constexpr int rateSpan=GameSettings::maxFps-GameSettings::minFps;
+float ratePosition(int fps) {
+    return fps ? (fps-GameSettings::minFps)*rateEnd/rateSpan : 1.f;
+}
+
+int rateAt(float position) {
+    if (position>=(1+rateEnd)*.5f) return 0;
+    return GameSettings::minFps+int(std::round(rateSpan*std::min(position/rateEnd,1.f)));
 }
 
 constexpr const char* qualityNames[]={"SPARSAM","BALANCIERT","HOCH"};
@@ -32,12 +45,13 @@ StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm)
     : renderer(r),owner(sm),art(FigureAnimations::load(r,"assets/menu.png"),SDL_DestroyTexture),
       logo(FigureAnimations::load(r,"assets/morgenhain.png"),SDL_DestroyTexture),
       crest(FigureAnimations::load(r,"assets/morgenhain_crest.png"),SDL_DestroyTexture),
-      worldArt(FigureAnimations::load(r,"assets/world_icons.png"),SDL_DestroyTexture),landscape(r) {
+      worldArt(FigureAnimations::load(r,"assets/world_icons.png"),SDL_DestroyTexture),
+      rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),landscape(r) {
     i18n::select(owner.settings.language);
 }
 
 StartMenu::~StartMenu() {
-    if (page==Direct || page==WorldForm) {
+    if (page==Direct || page==WorldForm || rateInput) {
         if (auto* window=SDL_GetRenderWindow(renderer)) SDL_StopTextInput(window);
     }
 }
@@ -50,6 +64,7 @@ void StartMenu::change(Page next) {
         else if (page==Direct || page==WorldForm) SDL_StopTextInput(window);
     }
     buttons={};
+    rateTap.reset();
     page=next;
     slider.reset();
     status.clear();
@@ -147,9 +162,9 @@ std::vector<StartMenu::Item> StartMenu::items() const {
         add(Back,218,i18n::tr("ABBRECHEN"),0,116);
     } else {
         const auto& s=owner.settings;
-        add(Graphics,56,i18n::tr(qualityNames[s.quality]),-84,78);
-        add(Language,56,i18n::nativeName(s.language),0,78);
-        add(Rate,56,s.fps?std::to_string(s.fps)+" FPS":i18n::tr("OFFEN"),84,78);
+        add(Graphics,41,i18n::tr(qualityNames[s.quality]),-38,68,21);
+        add(Language,41,i18n::nativeName(s.language),89,68,21);
+        add(Rate,67,s.fps?std::to_string(s.fps)+" FPS":i18n::tr("MAX"),-5,132,24);
         for (int i=0;i<3;++i)
             add(Action(Master+i),103,std::to_string(s.volume[i])+" %",(i-1)*84.f,80,26);
         const auto keyLabel=[&](int i, SDL_Scancode key) {
@@ -203,9 +218,10 @@ void StartMenu::activate(Action action,int step) {
         break;
     case Graphics: settings.quality=GameSettings::Quality((settings.quality+3+step)%3); break;
     case Rate: {
-        constexpr std::array rates{30,60,120,0};
-        const auto i=std::find(rates.begin(),rates.end(),settings.fps)-rates.begin();
-        settings.fps=rates[(i+4+step)%4];
+        constexpr int unlimited=GameSettings::maxFps+1;
+        const int current=settings.fps ? settings.fps : unlimited;
+        const int next=std::clamp(current+step,GameSettings::minFps,unlimited);
+        settings.fps=next==unlimited ? 0 : next;
         break;
     }
     case Master: case Music: case Effects: {
@@ -215,6 +231,53 @@ void StartMenu::activate(Action action,int step) {
     }
     default: binding=action-Up; break;
     }
+}
+
+void StartMenu::beginRate(SDL_FRect box) {
+    rateTap.reset();
+    rateInput=owner.settings.fps ? std::to_string(owner.settings.fps) : "";
+    replaceInput=true;
+    status.clear();
+    if (auto* window=SDL_GetRenderWindow(renderer)) {
+        const SDL_Rect area{int(box.x),int(box.y),int(box.w),int(box.h)};
+        SDL_SetTextInputArea(window,&area,0);
+        const auto props=SDL_CreateProperties();
+        SDL_SetNumberProperty(props,SDL_PROP_TEXTINPUT_TYPE_NUMBER,SDL_TEXTINPUT_TYPE_NUMBER);
+        SDL_StartTextInputWithProperties(window,props);
+        SDL_DestroyProperties(props);
+    }
+}
+
+void StartMenu::typeRate(const char* digits) {
+    if (!digits || !*digits) return;
+    std::string value=replaceInput ? "" : *rateInput;
+    for (;*digits;++digits) {
+        if (*digits<'0' || *digits>'9' || value.size()==3) {
+            rateInput->clear();
+            status=i18n::tr("ZAHL VON 30 BIS 500 EINGEBEN");
+            return;
+        }
+        value+=*digits;
+    }
+    *rateInput=value;
+    replaceInput=false;
+    status.clear();
+}
+
+void StartMenu::finishRate(RateExit how) {
+    if (how!=RateExit::Cancel) {
+        const int value=SDL_atoi(rateInput->c_str());
+        if (value>=GameSettings::minFps && value<=GameSettings::maxFps) owner.settings.fps=value;
+        else if (how==RateExit::Confirm) {
+            status=i18n::tr("ZAHL VON 30 BIS 500 EINGEBEN");
+            replaceInput=true;
+            return;
+        }
+    }
+    rateInput.reset();
+    replaceInput=false;
+    status.clear();
+    if (auto* window=SDL_GetRenderWindow(renderer)) SDL_StopTextInput(window);
 }
 
 void StartMenu::handleEvent(SDL_Event& event) {
@@ -231,6 +294,29 @@ void StartMenu::handleEvent(SDL_Event& event) {
         } else game->handleEvent(event);
         if (game->menuRequested) leave();
         return;
+    }
+    if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST || event.type==SDL_EVENT_FINGER_CANCELED) rateTap.reset();
+    if (rateInput) {
+        if (escape || event.type==SDL_EVENT_WINDOW_FOCUS_LOST) return finishRate(RateExit::Cancel);
+        if (event.type==SDL_EVENT_TEXT_INPUT) return typeRate(event.text.text);
+        if (event.type==SDL_EVENT_KEY_DOWN) {
+            const bool ctrl=(event.key.mod & (SDL_KMOD_CTRL|SDL_KMOD_GUI))!=0;
+            if (code==SDL_SCANCODE_RETURN || code==SDL_SCANCODE_KP_ENTER || code==SDL_SCANCODE_TAB)
+                return finishRate(RateExit::Confirm);
+            if (ctrl && code==SDL_SCANCODE_A) replaceInput=true;
+            if (ctrl && code==SDL_SCANCODE_V) {
+                char* paste=SDL_GetClipboardText();
+                typeRate(paste);
+                SDL_free(paste);
+            }
+            if (event.key.scancode==SDL_SCANCODE_BACKSPACE || event.key.scancode==SDL_SCANCODE_DELETE) {
+                if (replaceInput) rateInput->clear();
+                else if (!rateInput->empty()) rateInput->pop_back();
+                replaceInput=false;
+                status.clear();
+            }
+            return;
+        }
     }
     if (escape) {
         if (binding!=-1) { binding=-1; status.clear(); return; }
@@ -307,12 +393,15 @@ void StartMenu::handleEvent(SDL_Event& event) {
     }
     if (event.type==SDL_EVENT_KEY_DOWN && entries[focus].isSlider()) {
         const auto focused=entries[focus].action;
+        const int range=focused==Rate ? GameSettings::maxFps : 100;
         switch (event.key.scancode) {
         case SDL_SCANCODE_LEFT: return activate(focused,-1);
         case SDL_SCANCODE_RIGHT: return activate(focused,1);
-        case SDL_SCANCODE_HOME: return activate(focused,-100);
-        case SDL_SCANCODE_END: return activate(focused,100);
-        case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_SPACE: return;
+        case SDL_SCANCODE_HOME: return activate(focused,-range);
+        case SDL_SCANCODE_END: return activate(focused,range);
+        case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_SPACE:
+            if (focused==Rate && key) beginRate(Layout(w,h).rateValue());
+            return;
         default: break;
         }
     }
@@ -330,7 +419,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
             activate(action==Address ? Connect : action);
         if (code==SDL_SCANCODE_RIGHT || code==SDL_SCANCODE_LEFT) {
             const int step=code==SDL_SCANCODE_LEFT?-1:1;
-            if (action==Graphics || action==Language || action==Rate) activate(action,step);
+            if (action==Graphics || action==Language) activate(action,step);
             else focus=(focus+step+count)%count;
         }
         return;
@@ -351,9 +440,11 @@ void StartMenu::handleEvent(SDL_Event& event) {
     // Keep the initiating pointer on its channel, even outside the track.
     // Releasing over another control must not activate it.
     const auto adjust=[&](const Item& item) {
-        const auto track=sliderTrack(item.bounds);
+        const bool rate=item.action==Rate;
+        const auto track=sliderTrack(item.bounds,rate);
         const float fraction=std::clamp((point.x-track.x)/track.w,0.f,1.f);
-        owner.settings.volume[item.action-Master]=int(std::round(100*fraction));
+        if (rate) owner.settings.fps=rateAt(fraction);
+        else owner.settings.volume[item.action-Master]=int(std::round(100*fraction));
     };
     if (slider) {
         if (touch!=slider->touch || (touch && event.tfinger.fingerID!=slider->finger) ||
@@ -364,6 +455,26 @@ void StartMenu::handleEvent(SDL_Event& event) {
             slider.reset();
         }
         return;
+    }
+    if (page==Settings) {
+        const auto value=Layout(w,h).rateValue();
+        const bool inside=SDL_PointInRectFloat(&point,&value);
+        if (rateInput) {
+            if (!down || inside) return;
+            finishRate(RateExit::Blur);
+        }
+        if (down && !inside) rateTap.reset();
+        if (inside) {
+            focus=Rate-Graphics;
+            if (down && (touch || event.button.button==SDL_BUTTON_LEFT)) {
+                binding=-1;
+                status.clear();
+                const auto now=SDL_GetTicks();
+                if (touch ? (rateTap && now-*rateTap<=400) : event.button.clicks==2) beginRate(value);
+                else if (touch) rateTap=now;
+            }
+            return;
+        }
     }
     if ((touch || page==WorldForm) && !down && !up) return;
     for (int i=0;i<count;++i) {
@@ -382,7 +493,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
             binding=-1;
             const auto action=item.action;
             if (event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.button==SDL_BUTTON_RIGHT) {
-                if (action==Graphics || action==Language || action==Rate) activate(action,-1);
+                if (action==Graphics || action==Language) activate(action,-1);
             } else activate(action);
         }
         return;
@@ -491,10 +602,10 @@ void StartMenu::render(double fps) {
                 if (status.empty()) label(i18n::tr("GLEICHER SEED   GLEICHE KARTE"),0,155,1,gold);
             } else label("SEED   "+seedText,0,120,1,ivory);
         } else if (page==Settings) {
-            label(i18n::tr("EINSTELLUNGEN"),0,23,2,gold);
-            label(i18n::tr("GRAFIK"),-84,38,1,ivory);
-            label(i18n::tr("SPRACHE"),0,38,1,ivory);
-            label(i18n::tr("BILDRATE"),84,38,1,ivory);
+            label(i18n::tr("EINSTELLUNGEN"),0,19,2,gold);
+            label(i18n::tr("GRAFIK"),-98,41,1,ivory,50);
+            label(i18n::tr("SPRACHE"),29,41,1,ivory,48);
+            label(i18n::tr("BILDRATE"),-98,67,1,ivory,50);
             label(i18n::tr("GESAMT"),-84,87,1,ivory);
             label(i18n::tr("MUSIK"),0,87,1,ivory);
             label(i18n::tr("EFFEKTE"),84,87,1,ivory);
@@ -503,7 +614,8 @@ void StartMenu::render(double fps) {
                 label(i18n::tr(commands[i]),(i-2.f)*50,173,1,ivory,48);
             if (status.empty() && binding==-1) {
                 if (focus==0) label(i18n::tr("SPARSAM   RUHIGES WASSER UND WENIGER DETAILS"),0,211,1,gold,248);
-                if (focus==2) label(i18n::tr("PFEILTASTEN WECHSELN DIE BILDRATE"),0,211,1,gold,248);
+                if (entries[focus].action==Rate) label(rateInput ? i18n::tr("30-500 FPS   ENTER OK   ESC ABBRUCH") :
+                    i18n::tr("30-500 FPS   DOPPELKLICK AUF ZAHL"),0,211,1,gold,248);
             }
         } else if (page==Multiplayer) {
             label(i18n::tr("MEHRSPIELER"),0,24,2,gold);
@@ -530,15 +642,32 @@ void StartMenu::render(double fps) {
         const float x=(item.bounds.x+item.bounds.w*.5f-layout.x)/layout.scale;
         const float y=(item.bounds.y+item.bounds.h*.5f-layout.y)/layout.scale+134;
         if (item.isSlider()) {
-            auto track=sliderTrack(item.bounds);
-            paint({65,108,68,7},track);
-            const float fill=std::round(track.w*owner.settings.volume[item.action-Master]/100.f);
-            track.w=fill;
-            if (fill>0) paint({65,116,68,7},track);
-            auto grip=layout.box(x,103,11,15);
+            const bool rate=item.action==Rate;
+            auto track=sliderTrack(item.bounds,rate);
+            const float fraction=rate ? ratePosition(owner.settings.fps) : owner.settings.volume[item.action-Master]/100.f;
+            const float fill=std::round(track.w*fraction);
+            if (rate) {
+                const auto box=layout.rateValue();
+                const auto state=buttons.state(box,rateInput.has_value() || focus==i);
+                ButtonSkin::draw(renderer,box,state,layout.scale);
+                const bool cursor=rateInput && std::fmod(clock,1.)<.6;
+                ButtonSkin::label(renderer,box,rateInput ? *rateInput+(cursor?"|":"") : item.label,
+                                  state,std::max(2,int(std::round(layout.scale))));
+                const SDL_FRect empty{0,0,120,11},full{0,11,std::round(120*fraction),11};
+                track.y-=std::round(layout.scale);
+                track.h=std::round(11*layout.scale);
+                SDL_RenderTexture(renderer,rateArt.get(),&empty,&track);
+                track.w=fill;
+                if (full.w>0 && fill>0) SDL_RenderTexture(renderer,rateArt.get(),&full,&track);
+            } else {
+                paint({65,108,68,7},track);
+                track.w=fill;
+                if (fill>0) paint({65,116,68,7},track);
+                label(item.label,x,118,1,focus==i ? gold : ivory,78);
+            }
+            auto grip=layout.box(x,rate?67.f:103.f,11,15);
             grip.x=std::round(track.x+fill-grip.w*.5f);
             paint({focus==i ? 148.f : 135.f,108,11,15},grip);
-            label(item.label,x,118,1,focus==i ? gold : ivory,78);
             continue;
         }
         const auto state=buttons.state(item.bounds,focus==i);
