@@ -10,10 +10,10 @@
     "s": "82435a",
     "l": "d87848",
     "a": "ffd274",
-    "i": "ffcee0",
+    "i": "ffe3ec",
     "b": "4b1030",
     "v": "bd144b",
-    "r": "f04457",
+    "r": "c71e46",
     "f": "f53a49",
     "h": "ff8167",
     "g": "fe9e4e",
@@ -25,49 +25,76 @@
     "z": "9ed792",
     "m": "cc3d95",
     "e": "ff93e6",
-    "o": "85394d"
+    "o": "85394d",
+    "x": "09071a"
   },
   "layers": [
     {
       "name": "schatten",
       "ops": [
-        "poly q 18 19 11 36 18 33 21 40 26 34 30 38 33 28",
-        "poly s 20 24 15 33 19 31 22 38 24 31",
-        "grid 19 28 ...qqqqqq/..qleemmlq/.qemqqqqmmq/qamqqqqqqpmq/qmqqqqqqqqle/qpqqqqqqqqme/qlmqqqqqqqmq/.qmmqqqqqma/..qseemmla/...qqqqqq"
+        "grid 6 23 ..........qqqqqqqqqqqqqqqq../.......qqqvvrvbddbddpddpppq./......qvvrrvbddppssdpppsspq./....qqvrvvbqdpslsppddppslspq/...qvrrvbqqdplssppddpppppspq/..qrffvbqqdplssppdqqdpsppspq/.qqrrvbqqdpaspdpddqqdppdqplq/qvvvbqqqdpspddqqpq..qdpqqpsq/qbbqq..qpdpdqqqdpq..qddq.qpq/qqq...qdpddqq.qpdq...qdpq.qq/......qddqq...qddq....qdpq../.....qdqq.....qdq......qqq../.....qq.......qdq.........../..............qq............"
       ]
     },
     {
       "name": "glocke",
       "ops": [
-        "poly q 9 27 14 21 15 13 19 11 26 11 29 15 30 21 35 27",
-        "poly p 12 26 16 21 16 15 21 12 27 14 29 23 32 26",
-        "line l 15 23 19 15 23 14",
-        "box v 11 25 22 2",
-        "grid 18 17 ....qqqqqqq/...qvffrrrvq/..qrfrrrvvbq/.qvrvvvbpppq/qpppppdddddqq/qqqqqqqqqqqqq/.qffhyqqqyhfq/.qbrfvqqqvrbq/..qsppqqqppq/...qpdpdpdq/....qqqqqq",
-        "grid 15 7 q.....q.....q/gu....g....ug/.zt...y...tz/.tzt.tgt.tzt/..ttuutuutt/..qnnntnnnq",
-        "grid 13 21 q...q...q/aq.qlq.qa/laqmemqal/.alqwlal./.qlmimlq./..qslpq/..qqqqq"
+        "grid 8 5 ...........qqqqqq.........../..........qgaayggq........../.........qgpqqqqogq........./.........qloq..qplq........./.........qpsqqqqspq........./........qqslaaallspqq......./......qqslaaiiaaaalslq....../.....qsliaallssppsslasq...../....qslialssppppppslalq...../....qgllspppqqqqqqqpslgq..../....qllppqqqvrrffrrrvppq..../....qspqqvrffrrvvvbbblpq..../....qpqvrffrvbbqqqqqqqqq..../...qsqvrrvbqqqqqqqqqqqqq..../...qpqvbqqqqrfhyyqqrfhyq..../..qslqqqdpqqbvrffqqbvrfq..../..qalspqdsppqqqqqqpqqqqpq.../.qslssppqslpspppdpsppslpq.../.qgloospdpslspspdpspslpglq../qpslaaaallllssssssslllaaaspq/qllaaiiaalllllllllaaaiaalllq/qsgggggooogggggggygggggoogsq/qqpppsssssppppppppppssssspqq/..qqqqqqqqqqqqqqqqqqqqqqqq..",
+        "grid 10 9 q.................q./qzq..............quq/.qtq............qtnq/.qtuq..........qtnq./..qnuuq......qutnq../...qnnttqqqqttnnq.../.....qqqgygqqqq...../.......qgygq......../........qoq.........",
+        "grid 11 21 ..qqq../.qialq./qalsppq/qpslspq/.qgggq./.qovvq./..qqq.."
       ]
     },
     {
       "name": "sense",
       "pivot": [
-        33,
-        25
+        34,
+        26
       ],
       "ops": [
-        "line q 29 36 38 13",
-        "line l 30 36 39 13",
-        "poly q 31 13 40 11 44 14 45 21 41 17 32 17",
-        "line m 32 16 42 15 44 19",
-        "box v 32 24 5 3"
+        "line q 29 37 37 13",
+        "line q 31 37 39 13",
+        "line s 30 37 38 13",
+        "line a 35 23 37 17",
+        "grid 31 11 ......qqqqq...../...qqqlaiaalqq../.qqmsllpdslaiaq./qmeemqqqqdpsllq./.qqmq....qqpsllq/...q.......qqpsq/.............qpq/..............qq",
+        "grid 31 23 ...qggq./..qslalq/.qlaislq/qspplssq/.qplspq./..qggq../...qq...",
+        "grid 28 35 qgygq/qlooq/.qpq."
       ],
       "rotation": "stable"
     },
     {
       "name": "klinge",
+      "pivot": [
+        34,
+        26
+      ],
       "ops": [
-        "line i 34 15 41 14 44 19",
-        "dot e 34 20 38 9"
+        "line m 32 15 36 14 40 14 43 16 45 18",
+        "dot e 34 15 37 14 41 15 45 18",
+        "dot i 33 14"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "pendel",
+      "pivot": [
+        23,
+        27
+      ],
+      "ops": [
+        "grid 17 26 ....qggq...../....qloq...../....qgoq...../...qqloqq..../..qsaaaalsq../.qsempppmalq./.qemdqqqdmlq./qledqqeqqdelq/qmmqqmieqdmsq/qsmqdqmqddpmq/.qsmppddpmq../..qsmmeemlq../...qqllsqq.../.....qqq....."
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "funke",
+      "ops": [
+        "dot e 32 10 43 21",
+        "dot m 30 13 40 9"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "grid 13 21 q...q...q/aq.qlq.qa/laqmemqal/.alqwlal./.qlmimlq./..qslpq/..qqqqq"
       ]
     }
   ],
@@ -204,6 +231,82 @@
         "klinge": [
           [
             0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            6
+          ],
+          [
+            0,
+            -2,
+            15
+          ],
+          [
+            0,
+            -2,
+            9
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            1,
+            -13
+          ],
+          [
+            0,
+            1,
+            -6
+          ]
+        ],
+        "pendel": [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "funke": [
+          [
+            0,
             0
           ],
           false,
@@ -219,6 +322,40 @@
           ],
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
         ]
       },
       "cels": {}
@@ -348,6 +485,82 @@
         "klinge": [
           [
             0,
+            0,
+            0
+          ],
+          [
+            1,
+            -2,
+            6
+          ],
+          [
+            2,
+            -3,
+            15
+          ],
+          [
+            1,
+            -2,
+            9
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            -7
+          ],
+          [
+            -1,
+            1,
+            -13
+          ],
+          [
+            0,
+            1,
+            -6
+          ]
+        ],
+        "pendel": [
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "funke": [
+          [
+            0,
             0
           ],
           false,
@@ -363,6 +576,40 @@
           ],
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
         ]
       },
       "cels": {}
@@ -492,6 +739,82 @@
         "klinge": [
           [
             0,
+            0,
+            0
+          ],
+          [
+            -2,
+            -1,
+            6
+          ],
+          [
+            -2,
+            -1,
+            15
+          ],
+          [
+            1,
+            -2,
+            9
+          ],
+          [
+            4,
+            -1,
+            0
+          ],
+          [
+            3,
+            0,
+            -7
+          ],
+          [
+            1,
+            1,
+            -13
+          ],
+          [
+            0,
+            1,
+            -6
+          ]
+        ],
+        "pendel": [
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            5,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "funke": [
+          [
+            0,
             0
           ],
           false,
@@ -507,6 +830,40 @@
           ],
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
         ]
       },
       "cels": {}
@@ -636,6 +993,82 @@
         "klinge": [
           [
             0,
+            0,
+            0
+          ],
+          [
+            -2,
+            -2,
+            0
+          ],
+          [
+            -2,
+            -4,
+            3
+          ],
+          [
+            0,
+            -4,
+            3
+          ],
+          [
+            2,
+            -1,
+            5
+          ],
+          [
+            3,
+            2,
+            5
+          ],
+          [
+            1,
+            1,
+            -7
+          ],
+          [
+            0,
+            1,
+            -6
+          ]
+        ],
+        "pendel": [
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "funke": [
+          [
+            0,
             0
           ],
           false,
@@ -651,6 +1084,40 @@
           ],
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
         ]
       },
       "cels": {}
@@ -780,6 +1247,82 @@
         "klinge": [
           [
             0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            11
+          ],
+          [
+            -1,
+            0,
+            23
+          ],
+          [
+            1,
+            -2,
+            11
+          ],
+          [
+            3,
+            -3,
+            -5
+          ],
+          [
+            2,
+            -2,
+            -14
+          ],
+          [
+            1,
+            1,
+            -16
+          ],
+          [
+            0,
+            1,
+            -6
+          ]
+        ],
+        "pendel": [
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            4,
+            -2
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "funke": [
+          [
+            0,
             0
           ],
           false,
@@ -795,6 +1338,40 @@
           ],
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
         ]
       },
       "cels": {}
@@ -924,6 +1501,82 @@
         "klinge": [
           [
             0,
+            5,
+            0
+          ],
+          [
+            1,
+            5,
+            6
+          ],
+          [
+            1,
+            5,
+            15
+          ],
+          [
+            0,
+            6,
+            9
+          ],
+          [
+            -1,
+            7,
+            0
+          ],
+          [
+            -1,
+            7,
+            -7
+          ],
+          [
+            -1,
+            7,
+            -13
+          ],
+          [
+            0,
+            6,
+            -6
+          ]
+        ],
+        "pendel": [
+          [
+            -1,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ]
+        ],
+        "funke": [
+          [
+            0,
             5
           ],
           false,
@@ -939,6 +1592,40 @@
           ],
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            0,
+            6
+          ]
         ]
       },
       "cels": {}

@@ -11,9 +11,9 @@
     "m": "b37049",
     "a": "d79452",
     "i": "ffcd77",
-    "h": "fff1b1",
+    "h": "e3dfbf",
     "w": "fff9df",
-    "g": "0c514c",
+    "g": "365545",
     "v": "5a8b48",
     "t": "34dfba",
     "u": "dfe678",
@@ -33,36 +33,36 @@
     {
       "name": "fern",
       "ops": [
-        "grid 14 31 .qqqqq/.qamsq/.qosdq/qqmmlq/qhiiiaq/qmllslq/qbbbbpq/qqqqqqq"
+        "grid 12 30 ...qqqqqqq/...qiallsq/..qobpbobq/..qhamslmq/.qqllsdsqq/.qhiiaammq/qiammlslsmq/qmsqslqsssq/qbbpbbpbppq/qqqqqqqqqqq"
       ]
     },
     {
       "name": "nah",
       "ops": [
-        "grid 24 31 qqqqq/qiasq/qbodq/qlmmqq/qaiiihq/qlsllmq/qpbbbbq/qqqqqqq"
+        "grid 24 30 .qqqqqqq/.qhlamsq/.qobpqoq/.qhiammlq/.qmsqslqqq/qqhiihaammq/qiammaalmmlq/qmsqslqlsqsq/qpbboobpbbpq/qqqqqqqqqqqq"
       ]
     },
     {
       "name": "qualm",
       "ops": [
-        "grid 8 9 ..llll/.lmmlsl/llmmlss/llssss/.ssssl/...sssl/....ssl"
+        "grid 7 6 ..mmml/.mialll/mlammlss/lmmllss/.llsssl/..ss.ll/....sls/.....sl/......s"
       ]
     },
     {
       "name": "motor",
       "ops": [
-        "grid 9 15 qqqqqqqqq/qhiiiiiaq/qslllllsq/.qlobsdq/.qlobsdq/.qhfoobq/.qpppppq/.qimlsdq/.qimlsdq/.qimlsdq/.qqqqqqq"
+        "grid 9 12 qqqqqqqqq/qhiiiaamq/qlllsssdq/.qiqbpmq/.qiqyomq/.qiqfymq/.qaqobmq/qqqqqqqqq/qhiiaaamq/qssslsssq/.qiqblmq/.qiqolmq/.qqqqqqq"
       ]
     },
     {
       "name": "rumpf",
       "ops": [
-        "oval q 10 21 27 13",
-        "oval s 11 22 25 11",
-        "grid 11 21 ..qqqqqqq/.qbooyyobq/qbooppppobq/qooppqqqprq/qorppqdqpkq/qorppqqqprq/qkrbpppprkq/.qkrrrrrkq/..qqqqqqq",
-        "grid 23 21 ....gvtg/..gmtutvm/.qaiihaaaq/qhiiiaammqq/qalmlslslsq/qdsqqqqqqqq/.qmqdjeqqej/.qsqcccqqcc/..qslmmllsq/...qqqqqqq",
-        "box o 18 31 16 2",
-        "grid 15 17 ...qqqq/..qjjeeq/.qqnccnqq/qhhiiiihq/qamllslaq/qoobbbyoq/.qpqqqpq"
+        "poly q 9 24 13 20 24 20 29 22 36 23 39 28 36 33 29 34 15 34 9 30",
+        "poly l 10 24 14 21 24 21 28 23 35 24 37 29 33 32 14 32 10 29",
+        "grid 12 30 qqqqqqqqqqqqqqqqqqqqqqq/qlaiiqmlqaaaaaqmiqhhamq/qdsssqlsqlyoylqssqslssq/.qpbbpppppbbbpppppbbpq/..qqqqqqqqqqqqqqqqqqq",
+        "grid 22 17 .....g..vtg/....gvtvutvg/..qqahaigiiqq/.qihiiaammlamq/qhiamaaimllmlmq/qallsmlslqslssq/qbbbbppbbpbpppq/qqqqqqqqqqqqqqq/.qiisqdejwqqejq/.qamlqdcceqqecq/.qlslqqqqqqqqq/..qpobqmslmsq/..qqqqqaqaqaq/....qqqqqqqq",
+        "grid 8 21 ...qqqqqqqqq/..qhiiiaaamlq/.qiammlqlmmsq/qhlqqqqqqqlsq/qlqbyooobpqlq/qmqopqqqpbqaq/qsqoqyoyqpqlq/qmqbqoboqpqsq/qsqpqqqqpbqmq/.qmqbbobpqlq/.qlsqqqqqslq/..qpallmmpq/...qqqqqqq",
+        "grid 35 26 .qqqq/qoiybq/qblspq/.qqqq"
       ]
     },
     {
@@ -72,19 +72,39 @@
         25
       ],
       "ops": [
-        "poly q 19 24 28 9 41 14 29 20 23 28",
-        "line b 21 24 29 12 38 14 27 18",
-        "line y 20 24 28 12 34 14",
-        "grid 27 8 ...gvtg/..qatiiaq/.qhiiiammq/qaammmmmlq/qllsllsssq/qbbpbbpppq/qqqqqqqqqq",
-        "box m 28 14 11 2"
+        "poly q 17 26 26 12 34 13 26 22 23 28 19 29",
+        "line p 20 25 27 14 31 14 22 26",
+        "line y 20 23 27 13 29 13",
+        "line b 21 23 28 13",
+        "line m 23 24 30 15",
+        "line h 25 20 28 16",
+        "grid 17 22 ..qqqqq/.qiaaamq/qhmbbbmlq/qloqyqblq/qsopoqblq/.qlbbbsq/..qllsq/...qqq",
+        "grid 25 5 .......vgt/.....qgvtugqq/....qihiigiamq/...qhiaiammlmlq/..qiaaimlqlmlsq/..qmmalssqlsssq/qqqllsqdssddqqqq/qhaaiiiiiaaaaimq/qmllslmlslmlsllq/.qobpbboobpbbpq/..qqsammlslqqq/....qqqqqqq"
       ],
       "rotation": "stable"
     },
     {
       "name": "zunder",
       "ops": [
-        "box f 12 23 2 3",
-        "dot y 14 25 15 27"
+        "grid 10 25 ...oyy/..ofwo/.oyfyo/.ywooy/.ofyo/..oo",
+        "dot y 9 24 14 23 17 27"
+      ]
+    },
+    {
+      "name": "dieselblock",
+      "ops": [
+        "grid 8 8 .qqqqqqqqq./qhiiiaaaamq/qmlslslsssq/.qqqqqqqqq./.qiqddddmq./.qiqddddmq./.qaqddddmq./.qmqddddmq./.qiqddddmq./.qaqddddmq./.qmqddddmq./.qaqddddmq./.qmqddddmq./qqqqqqqqqqq/qhioooobbmq/qmslsslslsq",
+        "grid 7 11 qqqq/qiqm/qmqm/qaqm/qmqm/qaqm/qmqm/qqqq",
+        "grid 10 24 .qqqqqqq./qbyyoobpq/qoqddddbq/qoqddddpq/qbqddddpq/qpbdddbpq/.qpbobpq./..qqqqq.."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "grid 15 17 ...qqqq/..qjjeeq/.qqnccnqq/qhhiiiihq/qamllslaq/qoobbbyoq/.qpqqqpq"
       ]
     }
   ],
@@ -177,93 +197,12 @@
           ]
         ],
         "qualm": [
-          false,
-          false,
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            -2,
-            -3
-          ],
           false
         ],
         "motor": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0,
-            2
-          ]
+          false
         ],
         "rumpf": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
           [
             0,
             0
@@ -274,64 +213,126 @@
             0,
             0,
             0
-          ],
-          [
-            0,
-            0,
-            2
-          ],
-          [
-            0,
-            -1,
-            5
-          ],
-          [
-            0,
-            -1,
-            3
-          ],
-          [
-            0,
-            -1,
-            0
-          ],
-          [
-            0,
-            0,
-            -4
-          ],
-          [
-            0,
-            0,
-            -6
-          ],
-          [
-            0,
-            0,
-            -3
           ]
         ],
         "zunder": [
-          false,
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          false,
-          false,
-          false,
-          [
-            0,
-            0
-          ],
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ]
         ]
       },
-      "cels": {}
+      "cels": {
+        "0": [
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "grid 11 12 boyyob/pbobbp",
+          "line q 12 16 14 26",
+          "line m 14 16 16 26",
+          "line i 13 16 15 26",
+          "grid 14 25 oyb/yhp/pbp",
+          "grid 11 14 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "1": [
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "grid 11 12 oyffyo/yfwwfy/ofwwyo/byyfor/poorbp",
+          "grid 4 9 ..o..y/.yoofy/oyfwyo/.yfoo/..o",
+          "dot f 3 8 7 6",
+          "dot y 10 14 17 13",
+          "line q 12 19 15 28",
+          "line m 14 19 17 28",
+          "line i 13 19 16 28",
+          "grid 15 27 oyb/yhp/pbp",
+          "grid 11 17 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "2": [
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "grid 11 12 pobbbp/byofyb/oyfyyo/byoyob/poobpp",
+          "grid 4 7 ..o/.yo/oyfo/.ob",
+          "dot y 3 6 8 5 5 12",
+          "line q 12 20 13 29",
+          "line m 14 20 15 29",
+          "line i 13 20 14 29",
+          "grid 13 28 oyb/yhp/pbp",
+          "grid 11 18 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "3": [
+          "grid 4 7 .am./imls/.sls/..s",
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "grid 11 12 pdppbp/dpbopd/dpobpd/dpbbpd/dppdpd",
+          "dot o 4 5 7 7",
+          "line q 12 19 12 29",
+          "line m 14 19 14 29",
+          "line i 13 19 13 29",
+          "grid 12 28 oyb/yhp/pbp",
+          "grid 11 17 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "4": [
+          "grid 3 6 .amm./iaaml/mmlss/.lsls/..ss",
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "dot b 13 13 15 14",
+          "line q 12 18 11 28",
+          "line m 14 18 13 28",
+          "line i 13 18 12 28",
+          "grid 11 27 oyb/yhp/pbp",
+          "grid 11 16 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "5": [
+          "grid 2 5 ..mm./.ialm/lmlssl/.llss/..s.s",
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "line q 12 17 11 27",
+          "line m 14 17 13 27",
+          "line i 13 17 12 27",
+          "grid 11 26 oyb/yhp/pbp",
+          "grid 11 15 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "6": [
+          "grid 2 4 .lm./lsls/.ss.s/...s",
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "line p 12 12 15 12",
+          "line q 12 16 12 26",
+          "line m 14 16 14 26",
+          "line i 13 16 13 26",
+          "grid 12 25 oyb/yhp/pbp",
+          "grid 11 14 whiiam/mlsssl/oyyobb/qllssq"
+        ],
+        "7": [
+          "dot s 3 4 5 5",
+          "line q 18 11 18 21",
+          "line m 17 12 17 20",
+          "dot a 17 12 17 19",
+          "grid 10 24 .qqqqqqq./qbyyooobq/qyqddddoq/qoqddddbq/qbqddddbq/qbpddddpq/.qpbobpq./..qqqqq..",
+          "grid 11 12 pboobp/ppbbpp",
+          "line q 12 15 13 25",
+          "line m 14 15 15 25",
+          "line i 13 15 14 25",
+          "grid 13 24 oyb/yhp/pbp",
+          "grid 11 13 whiiam/mlsssl/oyyobb/qllssq"
+        ]
+      }
     },
     "walk": {
       "durations": [
@@ -566,6 +567,40 @@
             -1
           ],
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -803,6 +838,40 @@
             0
           ],
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -1040,6 +1109,40 @@
             0
           ],
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -1277,6 +1380,40 @@
             0
           ],
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -1514,6 +1651,40 @@
             6
           ],
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
         ]
       },
       "cels": {}

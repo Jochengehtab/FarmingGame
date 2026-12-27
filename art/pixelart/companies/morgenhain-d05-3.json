@@ -13,7 +13,7 @@
     "i": "ffcee0",
     "b": "4b1030",
     "v": "bd144b",
-    "r": "f04457",
+    "r": "c71e46",
     "f": "f53a49",
     "h": "ff8167",
     "g": "fe9e4e",
@@ -60,8 +60,7 @@
         "box y 33 21 2 2",
         "line a 34 26 39 26",
         "grid 19 20 ..qqqqqqq/.qvffrvbbq/qrfhrvbvvbq/qfrvvvrfrvq/qrvrfrfrvbq/qbvrfrvbvbq/.qbvvvvbbq/..qqbbqqq",
-        "line v 21 26 29 32",
-        "grid 12 21 q...q...q/aq.qlq.qa/laqmemqal/.alqwlal./.qlmimlq./..qslpq/..qqqqq"
+        "line v 21 26 29 32"
       ]
     },
     {
@@ -69,6 +68,69 @@
       "ops": [
         "line e 13 28 16 25 16 29 20 26",
         "dot i 23 23 25 22"
+      ]
+    },
+    {
+      "name": "ferne",
+      "ops": [
+        "grid 18 28 qqqqqqqq.....qqqqqq.../.qdddppq.....qppsdq.../..qpppq......qddpdq.../..qsppq.......qppdq.../..qpddq.......qvbbq.../..qvbqq.......qppdq.../..qbpdq.......qdsppqq./..qppssqq.....qppsslsq/..qqqqqqq.....qqqqqqqq"
+      ]
+    },
+    {
+      "name": "nachtfahne",
+      "pivot": [
+        16,
+        28
+      ],
+      "ops": [
+        "grid 3 14 ....qq.........../...qeq.........../..qmiq.........../.qqemq.........../.qmeq.q........../.qmlqqmq........./qqalqmq........../qslpsq..qq......./qlssqqqqlqq....../qpsspllsqpqq...../.qpppssppplqq..../.qdpsppplslppqq../..qdplslpsppppqqq/...qdpplpppddpppq/....qqppdddddddqq/......qqqqqqqqq.."
+      ]
+    },
+    {
+      "name": "laeufe",
+      "ops": [
+        "grid 11 26 ....qqqqqq..........qqqqq..../..qqpppspq.........qppppq..../.qpllspppq.........qpsspq..../.qslssppq..........qpslpq..../.qpsspdq...........qpslpq..../..qpppdq...........qppspq..../..qddppq...........qddpdq..../.qvrrvvq...........qvrfvq..../.qbvvbgq...........qbvvgq..../.qppspdqq..........qpsspqq.../qpsllpslsq........qpslasslsq./qdppplpsplq.......qdppplpplsq/qqqqqqqqqqq.......qqqqqqqqqq."
+      ]
+    },
+    {
+      "name": "fell",
+      "ops": [
+        "grid 11 20 ...........qqqqqqqqqqqqq./........qqqpslspppppslpqq/.....qqqpsssppppppsllssq./...qqslllspppddppssppspqq/..qslsspppppsllssppppppsq/.qslppppsllsppppddppppspq/.qsppplssppppdddddpppspdq/qpsspsppppppddddddppspddq/qpppppppdddpdpddppppddpq./.qpppppddddddppppppddpq../..qpppdqqddppdqqppddpq.../...qqqq..qqddq..qqpdq..../...........qq.....qq....."
+      ]
+    },
+    {
+      "name": "maske",
+      "ops": [
+        "grid 22 9 ..qq............qq......./..qlq..........qlq......./..qslq........qlpq......./..qplsq......qspvq......./..qsrpsqqqqqqpvrbq......./..qpfvsplallssvbq......../..qshbpplilsspppq......../.qpspllsalsplllspq......./qplllssslsspppslsq......./..qpsspplppdqqqqppq....../.qspplssppqqvrfhqqqq...../qlspqpssqqvrfywwrqryq..../.qqpsplsqddvvrrbqdbpqqqq./.qspppplsppdddddpslllspqq/qppqpddplssppppplllspqqqq/qq.qpppdpsllpsslsppppqqq./..qppdqqdpssppqqqqqqqqq../..qdqq.qddpsppdiqddwqq.../..qq..qdpdppsslssppqq..../......qddpdppppppqq....../.....qdqqddqqqqqq......../.....qq..qq.............."
+      ]
+    },
+    {
+      "name": "panzer",
+      "ops": [
+        "grid 16 18 .......qqqq...../.....qqvrrvqq.../...qqvrhhfrrvqq./..qvffrrvvvrffrq/.qvrrvvbbvvbvrvq/.qbvbqqqqqqbvbbq/qbbqqslaalsqqbqq/qqqslippsslspqq./.qslaspppppspqgq/.qslpppsssdppqyq/.qspppslmspddqgq/.qppdplmempdqvbq/..qqppslmspqbfvq/....qqppppqbrvbq/......qqqq.qvbq./...........qbq../...........qq..."
+      ]
+    },
+    {
+      "name": "glut",
+      "ops": [
+        "dot i 24 29",
+        "dot y 37 20",
+        "dot e 23 30 25 28"
+      ]
+    },
+    {
+      "name": "blinzeln",
+      "ops": [
+        "line p 34 19 39 19 39 21 34 21",
+        "line q 33 20 39 20",
+        "line r 35 20 38 20",
+        "line q 41 20 42 20"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "grid 12 21 q...q...q/aq.qlq.qa/laqmemqal/.alqwlal./.qlmimlq./..qslpq/..qqqqq"
       ]
     }
   ],
@@ -93,54 +155,50 @@
       ],
       "tracks": {
         "pfoten": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
         ],
         "schweif": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "wolf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "riss": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "nachtfahne": [
           [
             0,
             0,
             0
-          ],
-          [
-            0,
-            0,
-            -6
-          ],
-          [
-            0,
-            0,
-            -9
           ],
           [
             0,
@@ -150,7 +208,17 @@
           [
             0,
             0,
-            0
+            -9
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -2
           ],
           [
             0,
@@ -165,10 +233,10 @@
           [
             0,
             0,
-            4
+            5
           ]
         ],
-        "wolf": [
+        "fell": [
           [
             0,
             0
@@ -191,7 +259,7 @@
           ],
           [
             0,
-            0
+            -1
           ],
           [
             0,
@@ -202,24 +270,142 @@
             0
           ]
         ],
-        "riss": [
+        "maske": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glut": [
+          false,
+          false,
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
           false,
           [
             0,
             0
           ],
+          false
+        ],
+        "blinzeln": [
           [
             0,
             0
           ],
-          [
-            0,
-            0
-          ],
+          false,
+          false,
+          false,
           false,
           false,
           false,
           false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -237,6 +423,18 @@
       ],
       "tracks": {
         "pfoten": [
+          false
+        ],
+        "schweif": [
+          false
+        ],
+        "wolf": [
+          false
+        ],
+        "riss": [
+          false
+        ],
+        "ferne": [
           [
             0,
             0
@@ -270,7 +468,7 @@
             0
           ]
         ],
-        "schweif": [
+        "nachtfahne": [
           [
             0,
             0,
@@ -312,7 +510,41 @@
             4
           ]
         ],
-        "wolf": [
+        "laeufe": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "fell": [
           [
             0,
             0
@@ -346,7 +578,75 @@
             0
           ]
         ],
-        "riss": [
+        "maske": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glut": [
           false,
           [
             0,
@@ -364,6 +664,43 @@
           false,
           false,
           false
+        ],
+        "blinzeln": [
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -381,6 +718,18 @@
       ],
       "tracks": {
         "pfoten": [
+          false
+        ],
+        "schweif": [
+          false
+        ],
+        "wolf": [
+          false
+        ],
+        "riss": [
+          false
+        ],
+        "ferne": [
           [
             0,
             0
@@ -414,7 +763,7 @@
             0
           ]
         ],
-        "schweif": [
+        "nachtfahne": [
           [
             0,
             0,
@@ -456,7 +805,41 @@
             4
           ]
         ],
-        "wolf": [
+        "laeufe": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "fell": [
           [
             0,
             0
@@ -490,24 +873,129 @@
             0
           ]
         ],
-        "riss": [
-          false,
+        "maske": [
           [
-            -1,
+            0,
             0
           ],
           [
-            -1,
-            1
+            -2,
+            -1
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            0
           ],
           [
             1,
             0
           ],
+          [
+            0,
+            0
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glut": [
           false,
           false,
+          false,
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
           false,
           false
+        ],
+        "blinzeln": [
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -525,6 +1013,18 @@
       ],
       "tracks": {
         "pfoten": [
+          false
+        ],
+        "schweif": [
+          false
+        ],
+        "wolf": [
+          false
+        ],
+        "riss": [
+          false
+        ],
+        "ferne": [
           [
             0,
             0
@@ -558,7 +1058,7 @@
             0
           ]
         ],
-        "schweif": [
+        "nachtfahne": [
           [
             0,
             0,
@@ -600,7 +1100,41 @@
             4
           ]
         ],
-        "wolf": [
+        "laeufe": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "fell": [
           [
             0,
             0
@@ -634,24 +1168,129 @@
             0
           ]
         ],
-        "riss": [
-          false,
+        "maske": [
           [
-            -1,
-            -1
+            0,
+            0
           ],
           [
-            -1,
-            -1
+            -2,
+            -2
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
           ],
           [
             0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
             -1
           ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glut": [
           false,
           false,
+          false,
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
           false,
           false
+        ],
+        "blinzeln": [
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -669,6 +1308,18 @@
       ],
       "tracks": {
         "pfoten": [
+          false
+        ],
+        "schweif": [
+          false
+        ],
+        "wolf": [
+          false
+        ],
+        "riss": [
+          false
+        ],
+        "ferne": [
           [
             0,
             0
@@ -702,7 +1353,7 @@
             0
           ]
         ],
-        "schweif": [
+        "nachtfahne": [
           [
             0,
             0,
@@ -744,7 +1395,41 @@
             4
           ]
         ],
-        "wolf": [
+        "laeufe": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "fell": [
           [
             0,
             0
@@ -778,24 +1463,129 @@
             0
           ]
         ],
-        "riss": [
-          false,
+        "maske": [
           [
-            -1,
-            1
+            0,
+            0
           ],
           [
-            -1,
-            1
+            -2,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            4,
+            -1
+          ],
+          [
+            3,
+            -1
           ],
           [
             1,
             0
           ],
+          [
+            0,
+            0
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glut": [
           false,
           false,
+          false,
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
           false,
           false
+        ],
+        "blinzeln": [
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ]
       },
       "cels": {}
@@ -813,6 +1603,18 @@
       ],
       "tracks": {
         "pfoten": [
+          false
+        ],
+        "schweif": [
+          false
+        ],
+        "wolf": [
+          false
+        ],
+        "riss": [
+          false
+        ],
+        "ferne": [
           [
             0,
             5
@@ -846,7 +1648,7 @@
             5
           ]
         ],
-        "schweif": [
+        "nachtfahne": [
           [
             0,
             0,
@@ -888,7 +1690,41 @@
             4
           ]
         ],
-        "wolf": [
+        "laeufe": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "fell": [
           [
             0,
             5
@@ -922,7 +1758,75 @@
             5
           ]
         ],
-        "riss": [
+        "maske": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "panzer": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "glut": [
           false,
           [
             1,
@@ -940,6 +1844,43 @@
           false,
           false,
           false
+        ],
+        "blinzeln": [
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
         ]
       },
       "cels": {}
