@@ -115,6 +115,9 @@ float TileRenderer::prepareGround(float zoom,float ox,float oy,int width,int hei
 bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width, int height, float* progress) {
     // A village clock can advance while currents are stopped in economy mode.
     waterLight.set(light.sky,std::floor(waterTime*10),quality!=GameSettings::Economy);
+    const double travel=VillageWind::travel(std::floor(windSeconds()*10)/10);
+    waveOffset={float(std::round(travel*5))*WaterSurface::worldPixelSize,
+                -float(std::round(travel*2))*WaterSurface::worldPixelSize};
     const auto deadline=progress ? SDL_GetTicksNS()+6500000 : 0;
     int ready=0,total=0;
     bool generated=false,updated=false;
@@ -195,8 +198,14 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         // hidden water can wait until the patch actually reaches the screen.
         if (patch.tick>=0 && !progress && (x*step+ox>=width || y*step+oy>=height ||
             (x+1)*step+ox<=0 || (y+1)*step+oy<=0)) return true;
-        if (patch.tick >= 0 && (patch.water.tileCount == 0 ||
-            (patch.tick == tick && patch.lightRevision == waterLight.revision()))) return true;
+        if (patch.tick>=0) {
+            if (!patch.water.tileCount) return true;
+            // A lake changes only when the wind moves its sampled texels or
+            // the lighting changes. Rivers also have a continuous current.
+            if (patch.lightRevision==waterLight.revision() &&
+                (patch.tick==tick || (patch.water.river.empty() &&
+                 patch.waveOffset.x==waveOffset.x && patch.waveOffset.y==waveOffset.y))) return true;
+        }
         updated=true;
         if (patch.tick>=0) {
             waterUpdates.push_back(&patch);
@@ -214,6 +223,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             SDL_SetRenderDrawBlendMode(renderer,blend);
         }
         renderGround(patch,raster,float(-x*size),float(-y*size),size,size);
+        patch.waveOffset=waveOffset;
         patch.tick = tick;
         patch.lightRevision=waterLight.revision();
         return true;
@@ -261,6 +271,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     for (auto* patch:waterUpdates) {
         if (!target(*patch)) return fail();
         refreshWater(*patch,raster);
+        patch->waveOffset=waveOffset;
         patch->tick=tick;
         patch->lightRevision=waterLight.revision();
     }
@@ -805,16 +816,17 @@ void TileRenderer::addWater(WaterMesh& mesh, int tx, int ty, bool river, float z
 void TileRenderer::drawWater(const WaterMesh& mesh, float zoom) {
     using WaterSurface::Style;
     if (!mesh.tileCount) return;
-    waterLight.apply(waterTextures,foamTexture);
+    const auto material=[&](Style style,const auto& indices) {
+        return indices.empty() ? nullptr : waterTextures[static_cast<std::size_t>(style)];
+    };
+    waterLight.apply({material(Style::Deep,mesh.deep),material(Style::Shallow,mesh.shallow),
+                      material(Style::River,mesh.river)},mesh.coast.empty() && mesh.banks.empty() ? nullptr : foamTexture);
     constexpr float patternWidth = WaterSurface::size * WaterSurface::worldPixelSize;
     const double tick = std::floor(waterTime * 10.0);
-    const double travel=VillageWind::travel(std::floor(windSeconds()*10)/10);
-    const SDL_FPoint drift{float(std::round(travel*5))*WaterSurface::worldPixelSize,
-                           -float(std::round(travel*2))*WaterSurface::worldPixelSize};
     const auto uv = [&](int id, bool river, float age) {
         const auto& s = mesh.samples[id];
-        const float dx = river ? s.velocity.x*age : drift.x;
-        const float dy = river ? s.velocity.y*age : drift.y;
+        const float dx = river ? s.velocity.x*age : waveOffset.x;
+        const float dy = river ? s.velocity.y*age : waveOffset.y;
         return SDL_FPoint{(s.world.x-dx)/patternWidth, (s.world.y-dy)/patternWidth};
     };
     const auto layer = [&](Style style, const std::vector<int>& indices, float age, float opacity) {

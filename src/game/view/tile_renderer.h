@@ -99,6 +99,7 @@ private:
         return quality==GameSettings::Economy || light.sky.windSeconds<0 ? waterTime : light.sky.windSeconds;
     }
     WaterSurface::Lighting waterLight;
+    SDL_FPoint waveOffset{};
     struct MirrorView {
         float zoom=0,ox=0,oy=0;
         int width=0,height=0;
@@ -163,6 +164,7 @@ private:
         std::vector<Decoration> decorations;
         std::vector<TreeStamp> canopy;
         std::vector<Slope> slopes;
+        SDL_FPoint waveOffset{};
         double tick = -1;
         unsigned lightRevision=0;
         Uint64 used = 0;

@@ -264,6 +264,13 @@ static void checkWaterGlints(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto first=sample(0);
     check(sample(1)==first && sample(2)!=first,"Reflections animate once per two water ticks");
     check(sample(16)==first,"The 1.6 second reflection loop closes");
+    // Visiting a river first must not consume the ocean's pending lighting.
+    auto* river=makeTexture(renderer,pattern(Style::River).data(),size,SDL_BLENDMODE_NONE);
+    lighting.set(Daylight{},18,true);
+    lighting.apply({nullptr,nullptr,river},nullptr);
+    const auto delayed=sample(18);
+    check(delayed!=first && sample(34)==delayed,"An ocean first seen later in the same tick gets the current glints");
+    SDL_DestroyTexture(river);
     SDL_DestroyTexture(texture);
 }
 
@@ -363,6 +370,23 @@ static void checkWaterLighting(SDL_Renderer* renderer, SDL_Surface* surface) {
         draw(12);
         check(copyFrame(surface)==daytime,"A full light cycle restores the same surface and foam");
     }
+}
+
+static void checkWaveCache(SDL_Renderer* renderer,SDL_Surface* surface) {
+    TileModel sea(Selection{},+[](int,int){return Biome::DEEP_WATER;});
+    TileRenderer view(renderer,sea);
+    view.light.sky.windSeconds=5;
+    const auto frame=[&] {
+        g_tilesRendered=0;
+        view.render(.5625f,480,-2100,surface->w,surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto initial=frame();
+    view.update(.11);
+    check(frame()==initial && !g_tilesRendered,"Still waves reuse the previous water pass");
+    view.update(.1);
+    check(frame()!=initial && g_tilesRendered,"A new glint frame updates water even without wind");
 }
 
 static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1041,6 +1065,7 @@ int main() {
     checkWaterGlints(renderer, surface);
     checkSpriteReflections(renderer, surface);
     checkWaterLighting(renderer, surface);
+    checkWaveCache(renderer,surface);
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkDryCameraCache(renderer, surface);

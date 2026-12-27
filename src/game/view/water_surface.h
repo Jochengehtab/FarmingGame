@@ -134,7 +134,8 @@ private:
     std::array<std::vector<Glint>,8> frames;
     int night=0, twilight=0, frame=-1;
     unsigned version=0;
-    bool available=false, pending=false;
+    std::array<bool,3> pending{};
+    bool available=false,foamPending=false;
 };
 
 } // namespace WaterSurface
