@@ -88,10 +88,16 @@ namespace Morgenhain {
                     Check((string)p["model"]=="gpt-6.3-astra"&&(string)p["effort"]=="medium"&&p.ContainsKey("outputSchema"),"turn model");
                     var item=(Json)((System.Collections.IList)p["input"])[0];
                     File.WriteAllText("received.txt",(string)item["text"]);
+                    var update=new {type="agentMessage",id="a",phase="commentary",text="Ich prüfe die Schritte."};
+                    if(test=="live") {
+                        emit(new {method="turn/plan/updated",@params=new {threadId=child,turnId=turn,plan=new[]{
+                            new {status="inProgress",step="Schritte prüfen"},new {status="pending",step="Später"}}}});
+                    }
                     emit(new {id,result=new {turn=new {id=turn}}});
                     emit(new {method="turn/completed",@params=new {threadId=parent,turn=new {id=turn,status="failed"}}});
                     emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id="other",status="failed"}}});
                     if(test=="interrupt"){
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="info",delivery="async",text="Prüfung läuft."}}});
                         emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="interrupted"}}});
                         continue;
                     }
@@ -99,12 +105,29 @@ namespace Morgenhain {
                         emit(new {method="item/commandExecution/requestApproval",id=47,@params=new {threadId=child}});
                         return 0;
                     }
+                    if(test=="live") {
+                        emit(new {method="item/mcpToolCall/progress",@params=new {threadId=parent,turnId=turn,itemId="x",message="Fremder Chat"}});
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId="other",item=update}});
+                        emit(new {method="item/reasoning/textDelta",@params=new {threadId=child,turnId=turn,itemId="x",delta="Intern"}});
+                        emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="mcpToolCall",server="pixelart",tool="preview",arguments="Intern"}}});
+                        emit(new {method="item/mcpToolCall/progress",@params=new {threadId=child,turnId=turn,itemId="x",message="Vorschau bereit"}});
+                        emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="a",phase="commentary"}}});
+                        emit(new {method="item/agentMessage/delta",@params=new {threadId=child,turnId=turn,itemId="a",delta="Ich prüfe"}});
+                        emit(new {method="item/agentMessage/delta",@params=new {threadId=parent,turnId=turn,itemId="a",delta="Fremder Chat"}});
+                        var end=DateTime.UtcNow.AddSeconds(12);
+                        while(!File.Exists("resume") && DateTime.UtcNow<end)System.Threading.Thread.Sleep(10);
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=update}});
+                        emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="b",phase="partial_answer",text="Die Schritte stimmen."}}});
+                        emit(new {method="turn/plan/updated",@params=new {threadId=child,turnId=turn,plan=new[]{new {status="completed",step="Schritte prüfen"}}}});
+                        emit(new {method="item/started",@params=new {threadId=child,turnId=turn,item=new {type="agentMessage",id="c",phase="final_answer"}}});
+                        emit(new {method="item/agentMessage/delta",@params=new {threadId=child,turnId=turn,itemId="c",delta="Intern"}});
+                    }
                     string path=child+".txt";
                     if(test!="missing")File.WriteAllText(path,"updated");
                     string status=test=="blocked"||test=="unchanged"?test:"updated";
                     var msg=new {type="agentMessage",phase="final_answer",text=json.Serialize(new {status,summary="Änderung geprüft.",file=path})};
                     emit(new {method="item/completed",@params=new {threadId=child,turnId=turn,item=msg}});
-                    emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="completed",items=new object[0]}}});
+                    emit(new {method="turn/completed",@params=new {threadId=child,turn=new {id=turn,status="completed",items=test=="live"?new object[]{update,msg}:new object[0]}}});
                     continue;
                 } else if(method=="thread/read") {
                     Check((string)p["threadId"]==child,"only inspect fork");
@@ -131,13 +154,14 @@ namespace Morgenhain {
             foreach(var test in new[]{"parent","effort","interrupt","blocked","missing","mismatch","later","cleanup","unchanged","serverRequest","reloadError"}) {
                 File.WriteAllText(Path.Combine(tmp,"case.txt"),test);
                 var deletes=Path.Combine(tmp,"deletes.txt");int before=File.ReadAllLines(deletes).Length;
-                string status=null,fork=null;
+                string status=null,fork=null,progress=null;
                 bool success=test=="unchanged"||test=="cleanup"||test=="later"||test=="mismatch";
                 try {chat.Process(new Note{Thread=chat.Thread},(state,child,detail)=>{
                     if(test=="reloadError"&&state==Note.Updated)throw new InvalidDataException("catalog");
                     status=state;fork=child;
-                });}
+                },null,(text,keep)=>{if(keep)progress=text;});}
                 catch(Exception){if(success)throw;status=Note.Failed;}
+                Check(progress==(test=="interrupt"?"Prüfung läuft.":null),test+" public updates");
                 Check(status==(success?(test=="unchanged"?Note.Unchanged:Note.Updated):Note.Failed),test+" status");
                 Check(File.ReadAllLines(deletes).Length==before+(test=="cleanup"||test=="unchanged"?1:0),test+" delete");
                 Check((fork==null)==(test=="parent"||test=="unchanged"),test+" preserved");
@@ -188,9 +212,31 @@ namespace Morgenhain {
                 Check(ui.Capture("Test").Context==note.Context,"asset reload");
                 string message="Äpfel & Tee \"Zweig\" \\Test\\\nZweite Zeile & <alles> 💐\\";
                 ui.UI<TextBox>("Draft").Text=message;
+                File.WriteAllText(Path.Combine(tmp,"case.txt"),"live");
+                var displayed=new List<string>();
+                System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty,typeof(TextBlock))
+                    .AddValueChanged(ui.UI<TextBlock>("LiveText"),(s,e)=>displayed.Add(ui.UI<TextBlock>("LiveText").Text));
                 Act(ui);Screen(w,"detail.png");Click(ui,"Forward");
                 Click(ui,"Send");Click(ui,"Send");
+                var stop=DateTime.UtcNow.AddSeconds(10);
+                while(ui.Busy && !ui.UI<TextBlock>("LiveText").Text.Contains("Ich prüfe") && DateTime.UtcNow<stop) {
+                    Act(ui);System.Threading.Thread.Sleep(10);
+                }
+                Act(ui);
+                Check(ui.Busy&&ui.UI<Border>("Live").IsVisible&&ui.UI<TextBlock>("LiveTitle").Text.Contains("Spulenhirsch · Laufen"),"live while running");
+                Check(ui.UI<TextBlock>("LiveText").Text.StartsWith("Ich prüfe")&&ui.UI<TextBlock>("LiveText").Text.Contains("Vorschau bereit"),"streamed commentary");
+                Screen(w,"live.png");
+                File.WriteAllText(Path.Combine(tmp,"resume"),"");
                 Finish(ui,book);
+                File.Delete(Path.Combine(tmp,"case.txt"));
+                Check(!ui.UI<Border>("Live").IsVisible&&displayed.Any(x=>x.Contains("pixelart · preview")),"live tool and cleanup");
+                Check(!displayed.Any(x=>x.Contains("Intern")||x.Contains("Fremder Chat")||x.Contains("Später")||x.Contains("Änderung geprüft")),"public messages only");
+                var updates=new Notebook(book.DirectoryPath).Notes.Single().Updates;
+                Check(updates.Select(x=>x.Substring(11)).SequenceEqual(new[]{"Schritte prüfen","Vorschau bereit","Ich prüfe die Schritte.","Die Schritte stimmen.","Alle Planschritte abgeschlossen."}),"progress order, isolation, replay and storage");
+                var details=ui.UI<StackPanel>("History").Children.OfType<Expander>().Single();
+                details.IsExpanded=true;Act(ui);
+                Check(((TextBlock)details.Content).Text.Contains("Die Schritte stimmen."),"expanded log");
+                Screen(w,"progress.png");
                 Check(book.Notes.Count==1&&book.Notes[0].Status==Note.Updated&&book.Notes[0].Fork==null,"fork "+book.Notes.First().Detail);
                 Check(File.ReadAllText(Path.Combine(tmp,"received.txt"))==book.Notes.First().Prompt(tmp) && book.Notes.First().Context==note.Context && book.Notes.First().Message==message,"literal message");
                 Check(new Notebook(book.DirectoryPath).Notes.Single().Message==message,"saved");
@@ -222,6 +268,7 @@ namespace Morgenhain {
                 Check(book.Notes[0].Status==Note.Queued,"queue during work");
                 Finish(ui,book);
                 Check(book.Notes[0].Status==Note.Updated&&book.Notes[1].Status==Note.Updated&&book.Notes.Count==4,"retry and queue");
+                Check(book.Notes[0].Updates.Count==0&&book.Notes[1].Updates.Count==0,"no progress leakage");
                 Check(ui.UI<TextBox>("Draft").Text=="Entwurf","draft preserved");ui.UI<TextBox>("Draft").Clear();
                 var created=File.ReadAllLines(Path.Combine(tmp,"created.txt"));
                 Check(created.Length==3&&created.Distinct().Count()==3&&!created.Contains(id)&&created.SequenceEqual(File.ReadAllLines(Path.Combine(tmp,"deletes.txt"))),"one child per request");

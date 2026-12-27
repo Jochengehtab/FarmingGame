@@ -197,6 +197,14 @@
             </Grid>
             <Button Name="Send" Content="In eigenem Fork bearbeiten" FontWeight="SemiBold" Margin="0,9,0,0" Padding="10,10" Background="#76DDBF" Foreground="#0B2723" ToolTip="Strg+Enter"/>
             <TextBlock Style="{StaticResource Hint}" Name="Status" TextWrapping="Wrap" Margin="1,8,1,10" Text="Strg+Enter · Nach Erfolg wird der Fork gelöscht."/>
+            <Border Name="Live" Background="#19323D" CornerRadius="6" Padding="10,8" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Name="LiveTitle" Foreground="#79DFBD" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+                <ScrollViewer Name="LiveScroll" Height="78" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <TextBlock Name="LiveText" TextWrapping="Wrap" Foreground="#EDF6FA" FontSize="13" Padding="0,0,5,0"/>
+                </ScrollViewer>
+              </StackPanel>
+            </Border>
             <Border Background="#2C424F" Height="1" Margin="0,7,0,13"/>
             <DockPanel Margin="0,0,0,11">
               <TextBlock Text="Verlauf" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>

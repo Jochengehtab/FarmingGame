@@ -16,6 +16,8 @@ Ein Klick ins Bild markiert die Stelle, ein Rechtsklick entfernt die Markierung.
 
 Bei einer bestätigten Dateiänderung lädt die App die Vorschau neu. Ein Klick auf die Meldung oder den Verlauf öffnet die kommentierte Stelle. Die Zusammenfassung bleibt lokal. Nach erfolgreicher Bearbeitung löscht die App nur den zugehörigen Fork. Bei Fehlern oder offenen Fragen bleibt er mit seiner ID im Verlauf. Prüfe vor einem erneuten Versand, ob schon Änderungen vorliegen.
 
+Unter **Live** erscheinen während der Bearbeitung die öffentlichen Zwischenmeldungen des Forks, aktuelle Planschritte und der Fortschritt von MCP-Werkzeugen. Die neueste Meldung steht oben. Du kannst währenddessen andere Figuren ansehen. Nach dem Auftrag findest du unter **Verlauf → Zwischenmeldungen** die letzten 60 Meldungen mit Uhrzeit. Entwürfe und reine Werkzeugstarts werden nicht gespeichert.
+
 ## Chat verbinden
 
 Ohne lokale Bindung bleiben Kommentare auf dem PC. Im gewünschten Codex-Thread einmal aus dem Programmordner ausführen.

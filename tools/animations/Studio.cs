@@ -112,6 +112,8 @@ namespace Morgenhain {
             Dispatch(comment,true);
         }
         readonly Queue<Note> pending=new Queue<Note>();
+        readonly HashSet<string> expanded=new HashSet<string>();
+        readonly Stopwatch lastWrite=new Stopwatch();
         Note lastResult;
         internal bool Busy { get {return sending;} }
         void Dispatch(Note note,bool fresh) {
@@ -139,20 +141,43 @@ namespace Morgenhain {
             book.Store(n);
             History();
         }
+        void ShowProgress(Note n,string text,bool keep) {
+            if(keep) {
+                n.AddUpdate(text);
+                // Save complete messages only. The final status always flushes the log.
+                if(!lastWrite.IsRunning||lastWrite.ElapsedMilliseconds>=1000) {
+                    book.Store(n);
+                    lastWrite.Restart();
+                }
+            }
+            var log=n.Updates.AsEnumerable().Reverse().Take(8);
+            if(!keep)log=new[]{text}.Concat(log);
+            Text("LiveText").Text=String.Join("\n\n",log);
+            UI<Border>("Live").Visibility=Visibility.Visible;
+        }
         async void ProcessQueue() {
             sending=true;
             try {
                 while(pending.Count>0) {
                     var n=pending.Dequeue();
+                    lastWrite.Reset();
+                    string activeClip=n.Next!=null && n.Position>=n.Cut?n.Next:n.Clip;
+                    Text("LiveTitle").Text="Live · "+n.Name+" · "+activeClip;
+                    Text("LiveTitle").ToolTip=n.Context+"\n"+n.Message;
+                    UI<ScrollViewer>("LiveScroll").ScrollToHome();
                     Text("Status").Text=n.Name+" · Astra arbeitet"+(pending.Count==0?"":" · "+pending.Count+" warten");
                     SaveProgress(n,Note.Working,null,null);
                     try {
                         await Task.Run(()=>chat.Process(n,(status,fork,detail)=>
                             View.Dispatcher.Invoke(()=>SaveProgress(n,status,fork,detail)),
                             question=>View.Dispatcher.Invoke(()=>MessageBox.Show(View,question+"\n\nDiesen Befehl einmal erlauben?",
-                                n.Name+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)));
+                                n.Name+" · Codex-Freigabe",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes),
+                            (text,keep)=>View.Dispatcher.Invoke(()=>ShowProgress(n,text,keep))));
                     } catch(Exception ex) {
                         SaveProgress(n,ex is TimeoutException?Note.Unknown:Note.Failed,n.Fork,ex.GetBaseException().Message);
+                    } finally {
+                        UI<Border>("Live").Visibility=Visibility.Collapsed;
+                        Text("LiveText").Text="";
                     }
                     Notify(n);
                 }
@@ -200,6 +225,17 @@ namespace Morgenhain {
                 var card=new Button{Content=stack,Background=Plain,HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip="Zur Stelle springen",Margin=new Thickness(0,0,4,8)};
                 card.Click+=(s,e)=>OpenNote(note);
                 panel.Children.Add(card);
+                if(n.Updates.Count>0 && n.Status!=Note.Working) {
+                    var details=new Expander {
+                        Header=n.Updates.Count+(n.Updates.Count==1?" Zwischenmeldung":" Zwischenmeldungen"),
+                        Foreground=AccentText,FontSize=12,Margin=new Thickness(4,0,4,10),IsExpanded=expanded.Contains(n.Id),
+                        Content=new TextBlock { Text=String.Join("\n\n",n.Updates),TextWrapping=TextWrapping.Wrap,
+                            Foreground=Brushes.White,Margin=new Thickness(4,6,4,4) }
+                    };
+                    details.Expanded+=(s,e)=>expanded.Add(note.Id);
+                    details.Collapsed+=(s,e)=>expanded.Remove(note.Id);
+                    panel.Children.Add(details);
+                }
                 if((n.Status=="Nicht versandt"||n.Status==Note.Failed||n.Status==Note.Unknown)&&n.Thread==chat.Thread){
                     var retry=new Button{Content="Erneut senden",ToolTip=n.Detail,Margin=new Thickness(0,0,4,12)};
                     retry.Click+=(s,e)=>{

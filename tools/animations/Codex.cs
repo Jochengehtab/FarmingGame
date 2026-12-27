@@ -19,8 +19,15 @@ namespace Morgenhain {
         const string Model="gpt-6.3-astra", Effort="medium";
 
         readonly Func<string,bool> confirm;
-        public Codex(Chat chat,Func<string,bool> confirm) {
+        readonly Action<string,bool> progress;
+        readonly Dictionary<string,StringBuilder> drafts=new Dictionary<string,StringBuilder>();
+        readonly HashSet<string> reported=new HashSet<string>();
+        readonly Stopwatch previewClock=new Stopwatch();
+        string previous;
+        const int MaxText=3000;
+        public Codex(Chat chat,Func<string,bool> confirm,Action<string,bool> progress) {
             this.confirm=confirm;
+            this.progress=progress;
             var info=new ProcessStartInfo {
                 FileName=chat.Exe,Arguments="app-server --stdio",WorkingDirectory=chat.Root,
                 UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
@@ -68,13 +75,17 @@ namespace Morgenhain {
             }
             return packet;
         }
-        Json Call(string method,object args) {
+        Json Call(string method,object args,List<Json> early=null) {
             int id=++serial;
             Send(new {id,method,@params=args});
             var clock=Stopwatch.StartNew();
             while(true) {
                 var response=Read(TimeSpan.FromMinutes(2)-clock.Elapsed);
-                if(!response.ContainsKey("id")||!Equals(response["id"],id))continue;
+                if(!response.ContainsKey("id")) {
+                    if(early!=null && Str(Map(response,"params"),"threadId")==child)early.Add(response);
+                    continue;
+                }
+                if(!Equals(response["id"],id))continue;
                 var error=Map(response,"error");
                 if(error!=null)throw new InvalidOperationException(method+" · "+Str(error,"message"));
                 var result=Map(response,"result");
@@ -82,26 +93,85 @@ namespace Morgenhain {
                 return result;
             }
         }
-        void Message(Json item) {
+        // Only public messages and explicit progress events enter the notebook.
+        // No reasoning, command output, tool payloads or streamed final JSON.
+        void Report(string text,bool keep=true) {
+            if(progress==null||String.IsNullOrWhiteSpace(text))return;
+            text=text.Trim();
+            if(text.Length>MaxText)text=text.Substring(0,Char.IsHighSurrogate(text[MaxText-1])?MaxText-1:MaxText)+"…";
+            if(keep) {
+                if(text==previous)return;
+                previous=text;
+            }
+            progress(text,keep);
+        }
+        static bool Commentary(Json item) {
             string phase=Str(item,"phase");
-            if(Str(item,"type")=="agentMessage" && (phase==null||phase=="final_answer"))
-                answer=Str(item,"text");
+            return phase=="commentary"||phase=="partial_answer"||(phase==null&&Str(item,"delivery")=="async");
+        }
+        void Message(Json item) {
+            if(Str(item,"type")!="agentMessage")return;
+            string key=Str(item,"id"),text=Str(item,"text");
+            if(Commentary(item)||(Str(item,"phase")==null&&key!=null&&drafts.ContainsKey(key))) {
+                // turn/completed can replay items already delivered individually.
+                if(key!=null && !reported.Add(key))return;
+                StringBuilder draft;
+                if(key!=null && drafts.TryGetValue(key,out draft)){
+                    if(String.IsNullOrWhiteSpace(text))text=draft.ToString();
+                    drafts.Remove(key);
+                }
+                Report(text);
+            } else if(Str(item,"phase")==null||Str(item,"phase")=="final_answer")answer=text;
+        }
+        void Event(Json notification) {
+            var p=Map(notification,"params");
+            if(Str(p,"threadId")!=child)return;
+            string method=Str(notification,"method");
+            if(method=="turn/completed") {
+                var turn=Map(p,"turn");
+                if(Str(turn,"id")==turnId)finished=turn;
+                return;
+            }
+            if(Str(p,"turnId")!=turnId)return;
+            var item=Map(p,"item");
+            string key=Str(p,"itemId");
+            switch(method) {
+                case "item/started":
+                    if(Str(item,"type")=="agentMessage"&&Commentary(item)&&Str(item,"id")!=null) {
+                        drafts[Str(item,"id")]=new StringBuilder();
+                        previewClock.Reset();
+                    } else if(Str(item,"type")=="mcpToolCall")
+                        Report(Str(item,"server")+" · "+Str(item,"tool")+" …",false);
+                    break;
+                case "item/agentMessage/delta":
+                    StringBuilder draft;
+                    if(key!=null&&drafts.TryGetValue(key,out draft)&&draft.Length<MaxText) {
+                        draft.Append(Str(p,"delta"));
+                        if(!previewClock.IsRunning||previewClock.ElapsedMilliseconds>=125) {
+                            Report(draft.ToString(),false);
+                            previewClock.Restart();
+                        }
+                    }
+                    break;
+                case "item/completed":Message(item);break;
+                case "item/mcpToolCall/progress":Report(Str(p,"message"));break;
+                case "turn/plan/updated":
+                    Report(Str(p,"explanation"));
+                    object steps;
+                    if(p.TryGetValue("plan",out steps)&&steps is System.Collections.IList) {
+                        var plan=(System.Collections.IList)steps;
+                        int done=0;
+                        foreach(var step in plan) {
+                            if(Str(step as Json,"status")=="completed")done++;
+                            if(Str(step as Json,"status")=="inProgress")Report(Str(step as Json,"step"));
+                        }
+                        if(done>0&&done==plan.Count)Report("Alle Planschritte abgeschlossen.");
+                    }
+                    break;
+            }
         }
         Json Result() {
-            while(finished==null) {
-                var notification=Read(TimeSpan.FromHours(1));
-                var p=Map(notification,"params");
-                if(Str(p,"threadId")!=child)continue;
-                switch(Str(notification,"method")) {
-                    case "item/completed":
-                        if(Str(p,"turnId")==turnId)Message(Map(p,"item"));
-                        break;
-                    case "turn/completed":
-                        var turn=Map(p,"turn");
-                        if(Str(turn,"id")==turnId)finished=turn;
-                        break;
-                }
-            }
+            while(finished==null)Event(Read(TimeSpan.FromHours(1)));
             if(Str(finished,"status")!="completed" || Map(finished,"error")!=null)
                 throw new InvalidOperationException(Str(Map(finished,"error"),"message")??"Bearbeitung abgebrochen.");
             object items;
@@ -163,12 +233,15 @@ namespace Morgenhain {
             if(Str(fork,"model")!=Model || Str(fork,"reasoningEffort")!=Effort)
                 throw new InvalidOperationException("GPT-6.3 Astra Medium ist nicht verfügbar.");
             var started=DateTime.UtcNow;
+            // Some notifications arrive before the server confirms the turn ID.
+            var early=new List<Json>();
             var start=Call("turn/start",new {
                 threadId=child,model=Model,effort=Effort,outputSchema=Output,
                 input=new[]{new {type="text",text=note.Prompt(chat.Root)}}
-            });
+            },early);
             turnId=Str(Map(start,"turn"),"id");
             if(String.IsNullOrEmpty(turnId))throw new InvalidDataException("Auftrags-ID fehlt.");
+            foreach(var notification in early)Event(notification);
             var result=Result();
             string status=Str(result,"status"),summary=Str(result,"summary");
             if(String.IsNullOrWhiteSpace(summary))throw new InvalidDataException("Zusammenfassung fehlt.");
