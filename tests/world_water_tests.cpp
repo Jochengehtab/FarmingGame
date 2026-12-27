@@ -194,8 +194,14 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
             for (int x = 0; x + 2 < surface->w; x += 3) {
                 const int index = y * surface->w + x;
                 if (before[index] == after[index]) continue;
-                check(after[index] == after[index + 2] && after[index] == after[index + 2 * surface->w],
-                      "Playable water scales as square pixel blocks");
+                // One water texel covers 3x3 pixels here. A branch in front uses
+                // the finer tree grid and must remain still while the water moves.
+                for (int v = 0; v < 3; ++v) for (int u = 0; u < 3; ++u) {
+                    const int sample = index + v * surface->w + u;
+                    if (before[sample] == before[index] && after[sample] == after[index]) continue;
+                    check(before[sample] == after[sample] && view.treeAt({(x + u - ox) / zoom, (y + v - oy) / zoom}),
+                          "Playable water scales as square pixel blocks up to the tree silhouette");
+                }
                 const auto position = TileModel::worldToTile((x + 0.5f - ox) / zoom, (y + 0.5f - oy) / zoom);
                 const auto tx = static_cast<int>(std::round(position.x));
                 const auto ty = static_cast<int>(std::round(position.y));
