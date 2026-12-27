@@ -1,4 +1,5 @@
 #include "start_menu.h"
+#include "game/audio/game_music.h"
 #include "game/i18n/language.h"
 #include "scene_factory.h"
 #include "engine/ui/text.h"
@@ -39,15 +40,36 @@ constexpr const char* sliderNames[]={"BILDRATE","GESAMT","MUSIK","EFFEKTE"};
 constexpr const char* direction[]={"OBEN","LINKS","UNTEN","RECHTS"};
 constexpr const char* commands[]={"BAUEN","KASERNE","DORF","HANDEL","KARTE"};
 static_assert(std::size(commands)==GameSettings::ShortcutCount);
+
+std::string outputLabel(const GameMusic::Output& output,bool compact=false) {
+    auto label=SoloWorld::display(output.name);
+    if (label.empty()) {
+        // A missing glyph in a device name must not hide the rest of the name.
+        for (unsigned char c:output.name) {
+            if (c>=32 && c<127) label+=char(c);
+            else if ((c&0xc0)!=0x80) label+='?';
+        }
+    }
+    // Keep the useful part of long driver names on the buttons. The heading
+    // has room for the full device description once it is selected.
+    const auto suffix=label.rfind(" (");
+    if (compact && label.size()>42 && suffix>=12 && suffix<=42 && label.back()==')')
+        label.resize(suffix);
+    const size_t limit=compact ? 42 : 60;
+    if (label.size()>limit) label=label.substr(0,limit-15)+"..."+label.substr(label.size()-12);
+    if (output.occurrence) label+=" ("+std::to_string(output.occurrence+1)+")";
+    return label;
+}
 }
 
-StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm)
-    : renderer(r),owner(sm),art(FigureAnimations::load(r,"assets/menu.png"),SDL_DestroyTexture),
+StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm,GameMusic* player)
+    : renderer(r),owner(sm),audio(player),art(FigureAnimations::load(r,"assets/menu.png"),SDL_DestroyTexture),
       logo(FigureAnimations::load(r,"assets/morgenhain.png"),SDL_DestroyTexture),
       crest(FigureAnimations::load(r,"assets/morgenhain_crest.png"),SDL_DestroyTexture),
       worldArt(FigureAnimations::load(r,"assets/world_icons.png"),SDL_DestroyTexture),
       rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),
-      volumeArt(FigureAnimations::load(r,"assets/volume_slider.png"),SDL_DestroyTexture),landscape(r) {
+      volumeArt(FigureAnimations::load(r,"assets/volume_slider.png"),SDL_DestroyTexture),
+      speaker(FigureAnimations::load(r,"assets/audio_output.png"),SDL_DestroyTexture),landscape(r) {
     i18n::select(owner.settings.language);
 }
 
@@ -58,6 +80,19 @@ StartMenu::~StartMenu() {
 }
 
 bool StartMenu::handlesEscape() const { return page!=Home || game!=nullptr; }
+
+int StartMenu::outputCount() const {
+    return audio ? int(audio->outputs().size()) : 0;
+}
+
+void StartMenu::refreshOutputs() {
+    if (audio) audio->refreshOutputs(owner.settings);
+    if (page!=Outputs) return;
+    const int active=audio ? std::max(0,audio->activeOutput()) : 0;
+    firstOutput=active/outputsPerPage*outputsPerPage;
+    focus=active-firstOutput;
+    status.clear();
+}
 
 void StartMenu::change(Page next) {
     if (auto* window=SDL_GetRenderWindow(renderer)) {
@@ -71,6 +106,7 @@ void StartMenu::change(Page next) {
     status.clear();
     binding=-1;
     focus=0;
+    if (page==Outputs) refreshOutputs();
     if (page==WorldForm) selectInput(0);
 }
 
@@ -79,6 +115,7 @@ void StartMenu::leave() {
     game.reset();
     lan.reset();
     if (online) return change(Multiplayer);
+    if (page==Outputs) return change(Settings);
     if (page==WorldForm) return change(Worlds);
     if (page==Settings && !owner.villageDirectory.empty() && !owner.settings.save(owner.villageDirectory)) {
         change(Home);
@@ -161,6 +198,17 @@ std::vector<StartMenu::Item> StartMenu::items() const {
     } else if (page==Lobby) {
         if (lan->state()==LanSession::Request) add(Accept,158,i18n::tr("GAST ZULASSEN"));
         add(Back,218,i18n::tr("ABBRECHEN"),0,116);
+    } else if (page==Outputs) {
+        for (int i=firstOutput;i<std::min(firstOutput+outputsPerPage,outputCount());++i) {
+            add(Output,61+24.f*(i-firstOutput),i ? outputLabel(audio->outputs()[i],true) :
+                i18n::tr("SYSTEMSTANDARD"),0,252,22);
+        }
+        if (outputCount()>outputsPerPage) {
+            add(PrevOutputs,183,"<",-58,50,20);
+            add(NextOutputs,183,">",58,50,20);
+        }
+        add(TestOutput,233,i18n::tr("TON TESTEN"),-64,118);
+        add(Back,233,i18n::tr("ZURUECK"),64,118);
     } else {
         const auto& s=owner.settings;
         add(Graphics,41,i18n::tr(qualityNames[s.quality]),-38,68,21);
@@ -179,14 +227,15 @@ std::vector<StartMenu::Item> StartMenu::items() const {
             add(Action(Up+i),155,keyLabel(i,s.camera[i]),(i-1.5f)*63,58,20);
         for (int i=0;i<GameSettings::ShortcutCount;++i)
             add(Action(Build+i),190,keyLabel(4+i,s.shortcuts[i]),(i-2.f)*50,46,20);
-        add(Reset,233,i18n::tr("STANDARD"),-64,118);
-        add(Back,233,i18n::tr("FERTIG"),64,118);
+        add(Reset,233,i18n::tr("STANDARD"),-89,74);
+        add(AudioMenu,233,i18n::tr("TONAUSGABE"),0,96);
+        add(Back,233,i18n::tr("FERTIG"),89,74);
     }
     return entries;
 }
 
 void StartMenu::activate(Action action,int step) {
-    playSound(Sound::Click);
+    if (action!=TestOutput) playSound(Sound::Click);
     auto& settings=owner.settings;
     status.clear();
     switch (action) {
@@ -199,7 +248,31 @@ void StartMenu::activate(Action action,int step) {
     case Demo3: start("worlds/demo-noa",91912); break;
     case Multi: change(Multiplayer); break;
     case Options: change(Settings); break;
-    case Reset: settings={}; i18n::select(settings.language); binding=-1; break;
+    case Reset:
+        settings={};
+        i18n::select(settings.language);
+        binding=-1;
+        refreshOutputs();
+        break;
+    case AudioMenu: change(Outputs); break;
+    case PrevOutputs: case NextOutputs: {
+        const int pages=(outputCount()+outputsPerPage-1)/outputsPerPage;
+        firstOutput=(firstOutput/outputsPerPage+pages+(action==NextOutputs?1:-1))%pages*outputsPerPage;
+        focus=0;
+        break;
+    }
+    case Output:
+        if (!audio->selectOutput(firstOutput+focus,settings)) status=i18n::tr("AUSGABE NICHT VERFUEGBAR");
+        else if (!owner.villageDirectory.empty() && !settings.save(owner.villageDirectory))
+            status=i18n::tr("EINSTELLUNGEN KONNTEN NICHT GESPEICHERT WERDEN");
+        break;
+    case TestOutput:
+        if (!audio || audio->activeOutput()<0) refreshOutputs();
+        if (!audio || audio->activeOutput()<0) status=i18n::tr("KEIN AUDIOGERAET");
+        else if (!settings.volume[0]) status=i18n::tr("GESAMTLAUTSTAERKE IST STUMM");
+        else if (!settings.volume[2]) status=i18n::tr("EFFEKTE SIND STUMM");
+        else playSound(Sound::Upgrade);
+        break;
     case Language:
         settings.language=i18n::cycle(settings.language,step);
         i18n::select(settings.language);
@@ -296,6 +369,8 @@ void StartMenu::finishValue(ValueExit how) {
 }
 
 void StartMenu::handleEvent(SDL_Event& event) {
+    if ((event.type==SDL_EVENT_AUDIO_DEVICE_ADDED || event.type==SDL_EVENT_AUDIO_DEVICE_REMOVED) &&
+        !event.adevice.recording) return refreshOutputs();
     const bool key=event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat;
     const auto code=key ? event.key.scancode : SDL_SCANCODE_UNKNOWN;
     const bool escape=code==SDL_SCANCODE_ESCAPE;
@@ -343,6 +418,10 @@ void StartMenu::handleEvent(SDL_Event& event) {
     if (binding!=-1 && key) {
         if (owner.settings.bind(binding,code)) { status.clear(); binding=-1; }
         else status=i18n::tr("NUR A BIS Z ODER 0 BIS 9   ESC BRICHT AB");
+        return;
+    }
+    if (page==Outputs && event.type==SDL_EVENT_MOUSE_WHEEL && outputCount()>outputsPerPage) {
+        if (event.wheel.y) activate(event.wheel.y>0 ? PrevOutputs : NextOutputs);
         return;
     }
     if (page==Worlds && event.type==SDL_EVENT_MOUSE_WHEEL) {
@@ -434,7 +513,8 @@ void StartMenu::handleEvent(SDL_Event& event) {
             activate(action==Address ? Connect : action);
         if (code==SDL_SCANCODE_RIGHT || code==SDL_SCANCODE_LEFT) {
             const int step=code==SDL_SCANCODE_LEFT?-1:1;
-            if (action==Graphics || action==Language) activate(action,step);
+            if (page==Outputs && outputCount()>outputsPerPage) activate(step>0 ? NextOutputs : PrevOutputs);
+            else if (action==Graphics || action==Language) activate(action,step);
             else focus=(focus+step+count)%count;
         }
         return;
@@ -615,6 +695,22 @@ void StartMenu::render(double fps) {
                 label(i18n::tr("ZUFALL"),29,102,1,ivory);
                 if (status.empty()) label(i18n::tr("GLEICHER SEED   GLEICHE KARTE"),0,155,1,gold);
             } else label("SEED   "+seedText,0,120,1,ivory);
+        } else if (page==Outputs) {
+            const int active=audio ? audio->activeOutput() : -1;
+            label(i18n::tr("TONAUSGABE"),0,20,2,gold);
+            if (active>=0) label(outputLabel(audio->outputs()[active]),0,38,1,ivory,250);
+            if (outputCount()>outputsPerPage)
+                label(std::to_string(1+firstOutput/outputsPerPage)+" / "+
+                      std::to_string((outputCount()+outputsPerPage-1)/outputsPerPage),0,183,1,ivory);
+            if (status.empty()) {
+                const auto& s=owner.settings;
+                const char* hint=active<0 ? i18n::tr("KEIN AUDIOGERAET") :
+                    !s.volume[0] ? i18n::tr("GESAMTLAUTSTAERKE IST STUMM") :
+                    !s.volume[1] ? i18n::tr("MUSIK IST STUMM") :
+                    !active && !s.audioDevice.empty() ? i18n::tr("GERAET FEHLT - SYSTEMSTANDARD AKTIV") :
+                    i18n::tr("LAUTSPRECHER ZEIGT AKTIVE AUSGABE");
+                label(hint,0,208,1,gold,250);
+            }
         } else if (page==Settings) {
             label(i18n::tr("EINSTELLUNGEN"),0,19,2,gold);
             label(i18n::tr("GRAFIK"),-98,41,1,ivory,50);
@@ -685,6 +781,16 @@ void StartMenu::render(double fps) {
         const auto state=buttons.state(item.bounds,focus==i);
         ButtonSkin::draw(renderer,item.bounds,state,layout.scale);
         const auto tint=state==ButtonSkin::Normal ? ivory : gold;
+        if (item.action==Output || item.action==AudioMenu) {
+            const bool menu=item.action==AudioMenu;
+            const bool marked=menu || firstOutput+i==audio->activeOutput();
+            if (marked) {
+                const auto dst=layout.box(x-(menu?36:115),y,14,14);
+                SDL_RenderTexture(renderer,speaker.get(),nullptr,&dst);
+            }
+            label(item.label,x+(menu?9:5),y,menu?1.f:1.25f,marked ? gold : tint,menu?65.f:222.f);
+            continue;
+        }
         if (item.action==OpenWorld || item.action==CopySeed) {
             const bool copy=item.action==CopySeed;
             icon(copy?1:0,x-(copy?23:51),y,14);
@@ -705,7 +811,7 @@ void StartMenu::render(double fps) {
         label(item.label,x+(main?7:0),y,main?1.5f:1.25f,tint,item.bounds.w/layout.scale-(main?47:23));
     }
     if (!status.empty()) {
-        const float y=page==Home?248.f:page==Settings?211.f:page==Worlds?208.f:
+        const float y=page==Home?248.f:page==Settings?211.f:page==Worlds || page==Outputs?208.f:
                       page==WorldForm?155.f:page==Multiplayer?206.f:183.f;
         label(status,0,y,1,gold,245);
     }

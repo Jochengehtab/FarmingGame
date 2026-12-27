@@ -28,6 +28,7 @@ Application::Application()
 Application::~Application() {
     // Scene textures must be released before their renderer.
     sceneManager.setScene(nullptr);
+    music.reset();
     if (renderer) SDL_DestroyRenderer(renderer);
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();
@@ -65,7 +66,10 @@ bool Application::init() {
         SDL_free(directory);
     }
     sceneManager.settings.load(sceneManager.villageDirectory);
-    sceneManager.setScene(std::make_unique<StartMenu>(renderer,sceneManager));
+    music=std::make_unique<GameMusic>();
+    if (!music->start(sceneManager.settings))
+        SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Audio unavailable: %s",SDL_GetError());
+    sceneManager.setScene(std::make_unique<StartMenu>(renderer,sceneManager,music.get()));
     if (windowFlags == SDL_WINDOW_RESIZABLE) SDL_RaiseWindow(window);
 
     running = true;
@@ -73,9 +77,6 @@ bool Application::init() {
 }
 
 void Application::run() {
-    GameMusic music;
-    if (!music.start(sceneManager.settings))
-        SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Audio unavailable: %s",SDL_GetError());
     SDL_Event event;
     bool showDiagnostics = false;
 
@@ -167,8 +168,8 @@ void Application::run() {
         // Measure update step performance
         const Uint64 startUpdate = SDL_GetPerformanceCounter();
         sceneManager.update(dt);
-        music.update(sceneManager.combatMusic(),sceneManager.settings,
-                     sceneManager.takeSounds(),sceneManager.villageNight());
+        music->update(sceneManager.combatMusic(),sceneManager.settings,
+                      sceneManager.takeSounds(),sceneManager.villageNight());
         const Uint64 endUpdate = SDL_GetPerformanceCounter();
         updateAccum += static_cast<double>(endUpdate - startUpdate) / static_cast<double>(perfFreq);
 

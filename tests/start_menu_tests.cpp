@@ -1,6 +1,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include "game/core/consts.h"
+#include "game/audio/game_music.h"
 #include "game/controller/start_menu.h"
 #include "game/controller/scene_factory.h"
 #include "game/i18n/language.h"
@@ -74,6 +75,42 @@ void click(Scene& menu,float x,float y,bool touch=false,Uint8 clicks=1) {
     e.type=touch?SDL_EVENT_FINGER_UP:SDL_EVENT_MOUSE_BUTTON_UP;
     if (!touch) e.button.down=false;
     menu.handleEvent(e);
+}
+
+void checkOutputs(Screen& screen,const std::filesystem::path& dir) {
+    std::filesystem::create_directory(dir);
+    SceneManager sm;
+    sm.villageDirectory=dir;
+    GameMusic audio;
+    require(audio.start(sm.settings) && audio.outputs().size()>1,"Open the test speaker");
+    StartMenu menu(screen.renderer,sm,&audio);
+    click(menu,480,418);
+    click(menu,480,466);
+    menu.render(60);
+    click(menu,480,170,true);
+    GameSettings saved;
+    require(audio.activeOutput()==1 && saved.load(dir) && saved.audioDevice==audio.outputs()[1].name,
+            "Touch switches devices and saves the choice immediately");
+    menu.takeSounds();
+    click(menu,352,466);
+    require(menu.takeSounds()==cue(Sound::Upgrade),"Play a distinct test tone");
+    sm.settings.volume[2]=0;
+    click(menu,352,466);
+    require(!menu.takeSounds(),"Test respects muted effects");
+    click(menu,480,122);
+    require(!audio.activeOutput() && saved.load(dir) && saved.audioDevice.empty(),"Choose system default with mouse");
+    key(menu,SDL_SCANCODE_DOWN);
+    key(menu,SDL_SCANCODE_RETURN);
+    require(audio.activeOutput()==1,"Keyboard selects the next device");
+    SDL_Event changed{};
+    changed.type=SDL_EVENT_AUDIO_DEVICE_ADDED;
+    menu.handleEvent(changed);
+    require(audio.activeOutput()==1,"Adding another device preserves the selection");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    click(menu,352,466);
+    require(!audio.activeOutput() && sm.settings.audioDevice.empty(),"Settings reset also restores audio");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape(),"Back returns through settings to the main menu");
 }
 
 void checkSliders(StartMenu& menu,GameSettings& settings) {
@@ -497,6 +534,15 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(saved.load(dir) && saved.language=="de" && saved.volume[0]==70,"Unknown locale preserves the mix");
     std::ofstream(dir/"settings.txt")<<"SETTINGS3"<<values;
     require(!saved.load(dir),"Reject truncated settings");
+    require(saved.audioDevice.empty(),"Older profiles use the system output");
+    const std::string speaker="Kopfh\xc3\xb6rer \"USB\" \\ A";
+    saved.audioDevice=speaker;
+    saved.audioOccurrence=2;
+    require(saved.save(dir),"Save a duplicated output with spaces and quotes");
+    saved={};
+    require(saved.load(dir) && saved.audioDevice==speaker && saved.audioOccurrence==2,"Restore exact speaker identity");
+    std::ofstream(dir/"settings.txt")<<"SETTINGS4"<<values<<" de 0 \"unfinished";
+    require(!saved.load(dir) && saved.audioDevice==speaker,"Reject truncated audio preferences atomically");
     require(sm.settings.save(dir),"Overwrite an old settings file");
     {
         SceneManager reopened;
@@ -1489,6 +1535,7 @@ void checkLan() {
 
 int main() {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
+    SDL_SetHint(SDL_HINT_AUDIO_DRIVER,"dummy");
     require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
     const auto dir=std::filesystem::temp_directory_path()/("morgenhain-menu-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(dir),"Isolate all test profiles");
@@ -1497,6 +1544,7 @@ int main() {
         checkPanorama();
         checkMenuVisitors();
         checkMenu(screen,dir);
+        checkOutputs(screen,dir/"audio");
         checkWorldPages(screen,dir);
         checkProjection(screen);
         checkAirship(screen,dir);
