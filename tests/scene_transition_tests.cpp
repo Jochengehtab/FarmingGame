@@ -1142,7 +1142,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(marshalAtlas.spriteBounds(boss.kind, true, boss.position, 2.0f).w > 48.0f,
             "The marshal uses his larger atlas sprite in the playable world");
     IsoBases bases;
-    require(bases.place(terrain,start) && bases.buildings.size()==25
+    require(bases.place(terrain,start) && bases.buildings.size()==26
             && bases.enemyPosts[0].size()==VillageRoster::marshal.size()
             && bases.enemyPosts[1].size()==VillageRoster::golem.size(),
             "Five camps fit on reachable dry ground with distinct guard posts");
@@ -1150,7 +1150,8 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     for (const auto& building : bases.buildings) {
         require(!TileModel::isWaterBiome(terrain.getBiomeAtWorld(building.foot.x,building.foot.y)),
                 "A starting building is placed on land");
-        ++(building.enemy ? enemy : own)[building.kind];
+        if (building.kind==StrategyCampaign::Infirmary) require(!building.enemy,"Only home starts with an infirmary");
+        else ++(building.enemy ? enemy : own)[building.kind];
         terrain.addStructureFootprint(building.foot, building.buildingHalfWidth());
         require(!terrain.canOccupy(building.foot),"The building footprint blocks units");
         if (building.kind == StrategyCampaign::Hall)

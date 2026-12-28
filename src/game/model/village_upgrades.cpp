@@ -48,6 +48,7 @@ int VillageUpgrades::level(Target t) const {
     if (t.tab==Trade) return i%2 ? stocks.trade().merchant(i/2).level : stocks.trade().postLevel(i/2);
     const auto site=sites[i];
     switch (site.kind) {
+        case C::Infirmary:
         case C::Depot:
         case C::Boathouse:
         case C::BuilderHut: return site.localLevel;
@@ -65,6 +66,7 @@ int VillageUpgrades::price(Target t) const {
     if (t.tab==Squad) return trainingCost(t.slot ? guardPrice : heroPrice,rank);
     if (t.tab==Trade) return t.slot%2 ? trainingCost(25,rank) : buildingCost(40,rank);
     const auto site=kind(t.slot);
+    if (site==C::Infirmary) return buildingCost(35,rank);
     if (site==C::BuilderHut || site==C::Boathouse) return buildingCost(25,rank);
     return buildingCost(site==C::Wall ? 8 : buildingPrice[site],rank);
 }
@@ -78,6 +80,7 @@ std::string VillageUpgrades::name(Target t) const {
     }
     const auto site=sites[i];
     if (site.kind==C::BuilderHut) return i18n::tr("BAUHUETTE ")+std::to_string(site.number+1);
+    if (site.kind==C::Infirmary) return i18n::tr("HEILHUETTE");
     if (site.kind==C::Boathouse) return i18n::tr("BOOTSHUETTE ")+std::to_string(site.number+1);
     if (site.kind==C::Wall) return i18n::tr("MAUER ")+std::to_string(site.number+1);
     std::string label=i18n::tr(buildingNames[site.kind]);
@@ -107,6 +110,7 @@ std::string VillageUpgrades::effect(Target t) const {
     const auto site=sites[i];
     switch (site.kind) {
         case C::BuilderHut: return change(100+10*(rank-1),10)+i18n::tr("% REPARATURTEMPO");
+        case C::Infirmary: return i18n::tr("RADIUS ")+progression(Infirmary::radius)+i18n::tr("   +1 LP / 12 S   ANGRIFF 24 S");
         case C::Boathouse: return progression(sailingSpeed)+i18n::tr("% FAHRTEMPO");
         case C::Hall: return "+"+change(rank-1,1)+i18n::tr(" ERZ FUER ALLE MINEN");
         case C::Depot: return progression([](int v){return SkeletonEncounter::Fighter::structureHealth(C::Depot,v);})+i18n::tr(" LP   ERZANNAHME");
@@ -160,7 +164,8 @@ void VillageUpgrades::apply(Target t, int next) {
     } else {
         const auto site=sites[i];
         if (site.kind==C::Tower) battle.setFriendlyTowerLevel(site.number,next);
-        else if (site.kind==C::BuilderHut || site.kind==C::Boathouse || site.kind==C::Depot) sites[i].localLevel=next;
+        else if (site.kind==C::BuilderHut || site.kind==C::Boathouse || site.kind==C::Depot ||
+                 site.kind==C::Infirmary) sites[i].localLevel=next;
         else if (site.kind==C::Wall) battle.setWallLevel(site.number,next);
         else applyBuilding(0,site.kind,site.number,next);
     }

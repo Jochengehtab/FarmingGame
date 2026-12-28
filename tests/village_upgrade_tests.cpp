@@ -132,7 +132,7 @@ void checkVillageUpgrades() {
         check(loaded.levels.read(save,lengths,projects) && loaded.supplies.readRivals(save),
               "Resume interleaved construction while all three branches are being laid");
         const auto& restored=loaded.supplies.economy();
-        check(loaded.levels.count(U::Village)==6 && loaded.levels.kind(5)==C::Mine &&
+        check(loaded.levels.count(U::Village)==U::foundingSites+1 && loaded.levels.kind(U::foundingSites)==C::Mine &&
               loaded.battle.fighters().size()==15 && loaded.battle.fighters()[13].kind==C::Tower &&
               restored.village(5)==2 && restored.village(6)==0 && restored.village(7)==1 &&
               restored.trackProgress(5)==.25f && restored.trackProgress(6)==.5f &&
@@ -141,7 +141,7 @@ void checkVillageUpgrades() {
         for (int base : {0,1,2})
             check(restored.constructionPrice(C::Mine,base)==325,"Restore expansion prices per village");
         loaded.supplies.update(30,loaded.bases,loaded.battle);
-        check(loaded.levels.buy({U::Village,5}) && restored.mineLevel(6)==2 && restored.mineLevel(5)==1,
+        check(loaded.levels.buy({U::Village,U::foundingSites}) && restored.mineLevel(6)==2 && restored.mineLevel(5)==1,
               "Home upgrades skip rival mines");
         for (int i=0;i<2;++i) loaded.levels.updateRivals(35);
         check(restored.mineLevel(1)==2 && restored.mineLevel(2)==2 &&
@@ -167,7 +167,7 @@ void checkVillageUpgrades() {
     home.supplies.update(2000,home.bases,home.battle);
     levels.updateRivals(1000);
     check(home.battle.fighters()[0].level==1 && !levels.buy({U::Squad,-1}) &&
-          !levels.buy({U::Village,5}) && !levels.buy({U::Trade,2}),"No free rival levels or locked purchases");
+          !levels.buy({U::Village,U::foundingSites}) && !levels.buy({U::Trade,2}),"No free rival levels or locked purchases");
     for (int i=0;i<2;++i) {
         check(home.supplies.upgradeMarket(),"Reach the next trading route");
         home.supplies.update(100,home.bases,home.battle);
@@ -184,12 +184,14 @@ void checkVillageUpgrades() {
     }
     check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
           home.battle.wall(1).health==10,"Trade discount and initial wall strength");
-    check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,9})==std::pair{8,8} &&
+    constexpr int hutSlot=U::foundingSites+4;
+    constexpr int boatSlot=U::foundingSites+5;
+    check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,hutSlot})==std::pair{8,8} &&
           buildings[4].buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
-    check(economy.constructionPrice(C::Boathouse)==40 && levels.health({U::Village,10})==std::pair{8,8} &&
+    check(economy.constructionPrice(C::Boathouse)==40 && levels.health({U::Village,boatSlot})==std::pair{8,8} &&
           buildings.back().buildingHalfWidth()==28 && !home.supplies.construct(C::Boathouse,0,1),
           "Only the player may build a boathouse with the home market discount");
-    check(!levels.buy({U::Village,6}),"Wait until the new line is laid");
+    check(!levels.buy({U::Village,U::foundingSites+1}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {
         for (int i=0;i<levels.count(tab);++i) {
@@ -246,7 +248,7 @@ void checkVillageUpgrades() {
             const int balance=economy.ore(0);
             check(!levels.buy(target) && !levels.price(target) && economy.ore(0)==balance,
                   "No building exceeds twenty or charges again");
-            if (tab==U::Village && i==7)
+            if (tab==U::Village && i==U::foundingSites+2)
                 check(home.battle.wall(0).health==86 && home.battle.wall(1).health==18,
                       "Upgrading one wall to level twenty does not affect its neighbour");
             if (tab==U::Village && i==0) {
@@ -266,9 +268,12 @@ void checkVillageUpgrades() {
         check(foe.level==(foe.isBuilding()?20:3),"Only enemy buildings follow advanced village upgrades");
     check(economy.deliveryYield(0)==63 && economy.deliveryYield(5)==63 &&
           economy.recruitPrice(0,C::Guard)==2,"All mines and the barracks keep their maximum bonuses");
-    check(levels.level({U::Village,9})==20 && levels.health({U::Village,9})==std::pair{46,46} &&
-          levels.effect({U::Village,9})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
-    check(levels.level({U::Village,10})==20 && levels.effect({U::Village,10})=="220% FAHRTEMPO",
+    check(levels.level({U::Village,hutSlot})==20 && levels.health({U::Village,hutSlot})==std::pair{46,46} &&
+          levels.effect({U::Village,hutSlot})=="290% REPARATURTEMPO","A fully developed hut speeds up its crew");
+    check(levels.level({U::Village,U::infirmarySlot})==20 &&
+          levels.effect({U::Village,U::infirmarySlot}).find("256")!=std::string::npos,
+          "A fully developed infirmary extends treatment to 256 pixels");
+    check(levels.level({U::Village,boatSlot})==20 && levels.effect({U::Village,boatSlot})=="220% FAHRTEMPO",
           "The sailing bonus reaches its final value at level twenty");
     check(levels.effect({U::Squad,1}).find("2 TURMSCHUTZ")!=std::string::npos &&
           levels.effect({U::Village,3})=="MAX. 4 SCHADEN   790 MS","Show final protection, damage and firing interval");

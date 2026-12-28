@@ -46,6 +46,13 @@ void SkeletonEncounter::setWallLevel(int index,int next) {
     w.level=next;
 }
 
+void SkeletonEncounter::treatWounded(float elapsed,SDL_FPoint hut,int level,SDL_FPoint hero,std::span<Defender> allies) {
+    const bool raid=raiders()>0;
+    heroTreatment.update(elapsed,hut,level,raid,hero,playerHealth,playerHealthLimit(),playerHitCooldown);
+    for (auto& ally:allies)
+        ally.treatment.update(elapsed,hut,level,raid,ally.position,ally.health,ally.maxHealth,ally.hitCooldown);
+}
+
 int SkeletonEncounter::raiders() const {
     return static_cast<int>(std::count_if(enemies.begin(),enemies.end(),[](const Fighter& f){
         return f.health>0 && f.raiding;

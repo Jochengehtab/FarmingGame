@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "id": "morgenhain-heilimpuls",
+  "width": 24,
+  "height": 24,
+  "palette": {
+    "K": "100f20",
+    "A": "211b36",
+    "B": "50283b",
+    "C": "884138",
+    "D": "bc5933",
+    "E": "f28a3c",
+    "F": "ffc668",
+    "G": "ffeab0",
+    "H": "123756",
+    "I": "17587e",
+    "J": "147077",
+    "L": "11a699",
+    "M": "84f9c2",
+    "N": "4d4a63",
+    "O": "72849b",
+    "P": "a5c5ce",
+    "R": "ff534a",
+    "W": "fffadd",
+    "S": "295543",
+    "T": "549450",
+    "U": "b1e36a",
+    "V": "fa8980",
+    "Y": "dba873",
+    "Z": "20644f",
+    "Q": "d6d4bb"
+  },
+  "layers": [
+    {
+      "name": "licht",
+      "ops": [
+        "grid 6 8 ....AAA..../...AJMJA.../...AMWMA.../.AAAMWMAAA./AJMMWWWMMJA/AMWWWWWWWMA/AJMMWWWMMJA/.AAAMWMAAA./...AMWMA.../...AJMJA.../....AAA...."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "impuls": {
+      "effects": [
+        {
+          "id": "kraeuter",
+          "kind": "magic",
+          "at": [
+            11,
+            12
+          ],
+          "plane": "back",
+          "colors": "LMG",
+          "count": 5,
+          "radius": 7,
+          "cycles": 1,
+          "seed": 1234
+        }
+      ],
+      "durations": [
+        110,
+        110,
+        110,
+        120,
+        110,
+        110,
+        110,
+        120
+      ],
+      "tracks": {
+        "licht": [
+          false,
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -4
+          ],
+          false,
+          false
+        ]
+      },
+      "cels": {
+        "0": [
+          "grid 9 15 ..A../.AMA./AMWMA/.AMA./..A.."
+        ],
+        "6": [
+          "grid 8 4 ..AAA../..AMA../AAMWMAA/LMWWWML/AAMWMAA/..AMA../..AAA.."
+        ],
+        "7": [
+          "grid 10 3 .M./MWM/.M.",
+          "dot M 5 10 17 6"
+        ]
+      }
+    }
+  }
+}

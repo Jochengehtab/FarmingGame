@@ -80,6 +80,7 @@ void TileScene::populateVillage() {
             if (!enemy && kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
+            if (kind==StrategyCampaign::Infirmary) infirmary=foot;
             if (kind==StrategyCampaign::Depot) depots[base]=foot;
         }
         for (int base=0;base<VillageRoster::villageCount;++base) {
@@ -925,6 +926,10 @@ void TileScene::updateVillage(double dt) {
     if (skeleton.remainingPlayerHealth()>0) sounds|=player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
+    if (initialBuildings && !finished()) {
+        const int level=upgrades.level({VillageUpgrades::Village,VillageUpgrades::infirmarySlot});
+        skeleton.treatWounded(float(std::clamp(dt,0.,.25)),infirmary,level,player->getFootPosition(),defenders);
+    }
     sounds|=skeleton.takeSounds();
     if (!finished()) updateBuilders(static_cast<float>(std::clamp(dt,0.0,0.25)));
     updateInteractions(static_cast<float>(std::clamp(dt,0.0,0.25)));
@@ -1156,6 +1161,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     if (!warmIndex) {
         light.sky=dayCycle.light();
         tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+        drawHealingRange();
         campArt.deferHealth();
     }
     // Even at sunset a tall roof, its projected shadow and its reflection
@@ -1459,6 +1465,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             return 1.f;
         }
         campArt.flushHealth(renderer);
+        drawHealing();
         if (panel.upgrading) drawUpgradeMarker();
         if (!panel.upgrading && captureScene.empty()) drawUnitMarkers();
     }

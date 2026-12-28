@@ -130,6 +130,11 @@ private:
     void drawCrossings(bool signals,bool preview=false);
     std::filesystem::path villageSave;
     std::size_t initialBuildings=0;
+    SDL_FPoint infirmary{};
+    decltype(actionIcons) healingArt{nullptr,SDL_DestroyTexture};
+    decltype(actionIcons) healingRange{nullptr,SDL_DestroyTexture};
+    void drawHealing();
+    void drawHealingRange();
     std::vector<std::size_t> rivalSites; // Global building indices skipped by the home upgrade menu.
     static constexpr int rivalLimit=2; // per village and building kind, including destroyed sites
     static constexpr int searchRadius=10;
