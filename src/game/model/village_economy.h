@@ -90,9 +90,12 @@ public:
         return std::max(0,StrategyCampaign::buildPrice(kind)-discount);
     }
 
+    // Derived from the village chronicle on load, never stacked or saved twice.
+    void setVillageLeader(bool elected) { villageLeader=elected; }
     int recruitPrice(int base, StrategyCampaign::Kind kind) const {
         if (!valid(base) || !price(kind)) return 0;
-        return std::max(1,price(kind)-BuildingLevels::discount(stocks[base].workshopLevel)-(base==0 && market.level()>=2?5:0));
+        const int homeDiscount=base==0 ? (market.level()>=2?5:0)+(villageLeader?3:0) : 0;
+        return std::max(1,price(kind)-BuildingLevels::discount(stocks[base].workshopLevel)-homeDiscount);
     }
 
     // Report an actual unloading at the home depot, independent of production credits.
@@ -370,6 +373,7 @@ private:
     std::vector<Route> routes{{0},{1},{2},{3},{4}};
     std::array<Stock,VillageRoster::villageCount> stocks{};
     VillageTrade market;
+    bool villageLeader=false;
     RailTraffic signals;
     std::vector<RailCrossing> crossings;
     std::array<bool,3> waitingAtRail{};

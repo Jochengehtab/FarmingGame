@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "morgenhain-rat-cage",
+  "width": 64,
+  "height": 64,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde",
+    "Q": "f5aa76",
+    "E": "ffd599",
+    "P": "e97c67",
+    "Z": "c63851",
+    "a": "f75866",
+    "b": "ffe0b9"
+  },
+  "layers": [
+    {
+      "name": "schacht",
+      "ops": [
+        "poly K 4 14 14 4 49 4 59 14 59 52 52 59 11 59 4 52",
+        "poly C 6 14 14 6 49 6 57 14 57 51 51 57 12 57 6 51",
+        "poly Y 7 15 15 7 48 7 56 15 56 50 50 56 13 56 7 50",
+        "poly U 8 15 15 8 48 8 55 15 55 49 49 55 14 55 8 49",
+        "poly D 9 15 15 9 48 9 54 15 54 49 49 54 14 54 9 49",
+        "poly J 10 16 16 10 47 10 53 16 53 48 48 53 15 53 10 48",
+        "oval T 11 13 41 39",
+        "oval G 15 18 34 31",
+        "line X 11 33 11 41 19 48",
+        "dot M 12 24 46 20 48 22 49 34 15 28",
+        "line A 14 6 29 6",
+        "line A 6 14 6 29",
+        "line R 11 56 51 56 56 51",
+        "grid 3 28 ..KKK../.KYYYK./KYRCRYK/KYCHCYK/KORCROK/.KOOOK./..KKK..",
+        "grid 54 28 ..KKK../.KYYYK./KYRCRYK/KYCHCYK/KORCROK/.KOOOK./..KKK..",
+        "box K 12 14 40 37",
+        "box D 15 13 34 39",
+        "box B 15 14 4 38",
+        "box B 46 14 3 38",
+        "rep 6 0 6 line S 15 14 18 14",
+        "rep 6 0 6 line S 46 14 48 14",
+        "box K 29 10 5 37",
+        "box F 30 10 2 37",
+        "rep 8 0 4 line B 30 13 32 11",
+        "rep 8 0 4 dot I 30 11",
+        "box V 11 13 42 4",
+        "box C 12 13 40 2",
+        "line O 13 13 28 13",
+        "grid 27 7 ...KKKK.../.KKOYYOKK./KCYYAAYYCK/KOYUKKUYOK/KOYKKKKYOK/KOYUKKUYOK/KRORYYROCK/.KKRRRRKK./...KKKK..."
+      ]
+    },
+    {
+      "name": "korb",
+      "ops": [
+        "poly K 15 22 30 14 34 14 48 22 48 36 15 36",
+        "poly U 16 22 30 15 34 15 47 22",
+        "line O 17 22 30 16 33 16 46 22",
+        "box J 17 22 30 11",
+        "box V 21 22 21 11",
+        "grid 20 21 ...KKKKK.../..KYYYYOK../.KOYHHHROK./KYYYAAYYYOK/.KCCCOCCUK./.KQEQQQQCK./.KQKQEKQCK./..KQPPQCK../..KKCCKKK../.KGXMMGGTK./KTTGXGTTTTK",
+        "grid 32 21 ...KKKKK.../..KOOOOCK../.KORYAYROK./KOOOAYOOORK/.KCCCOCCUK./.KQQEQEQCK./.KQKEQKQCK./..KQPPQCK../..KKCCKKK../.KFSSFSBBK./KBBFSSBBDDK",
+        "box S 15 22 3 12",
+        "box S 45 22 3 12",
+        "box F 15 22 1 11",
+        "box F 45 22 1 11",
+        "box B 16 32 32 4",
+        "line F 16 32 47 32",
+        "rep 6 5 0 line Y 17 35 19 33",
+        "line I 15 21 48 21",
+        "dot A 16 23 46 23",
+        "dot I 16 31 46 31"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "ruhe": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "korb": [
+          [
+            0,
+            16
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "cels": {
+        "6": [
+          "line N 11 24 13 27",
+          "dot M 12 29 51 24"
+        ],
+        "7": [
+          "line N 11 22 13 25",
+          "line N 50 25 52 22",
+          "dot M 12 28 52 28"
+        ]
+      }
+    }
+  }
+}

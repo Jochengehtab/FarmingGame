@@ -20,7 +20,8 @@ struct FourthBeat {
         Shaft, Stomp, Rattle, Brother, Descent, Workshop, Memory, Door, Record,
         Wheel, Slip, Circuit, Short, Signal, Loop, Choice, Beacon, Silence,
         // PULSE1 stores step numbers. Keep the original checkpoints in place.
-        Hands, Revision, Brake, Watch, Flood, Valley, Consent, Refusal, Blank, Latch, Gate, Count
+        Hands, Revision, Brake, Watch, Flood, Valley, Consent, Refusal, Blank, Latch, Gate,
+        Council, HoistFirst, AlarmFirst, HoistLast, AlarmLast, Handover, Oath, Count
     };
     Step step=Wake;
     unsigned memories=0;
@@ -30,7 +31,17 @@ struct FourthBeat {
 
     // Investigation happens at real sites in the current village.
     enum Place { Hall, Marshal, Golem, Mine, Tower, Barracks, Depot };
+    bool council() const { return step>=Council && step<=Oath; }
+    bool hoist() const { return step==HoistFirst || step==HoistLast; }
+    bool alarm() const { return step==AlarmFirst || step==AlarmLast; }
+    int votes() const {
+        if (step==HoistLast || step==AlarmLast) return 1;
+        return step==Handover || step==Oath ? 2 : 0;
+    }
+    // Older campaigns already past the handover retain their current chapter.
+    bool leadsVillage() const { return step==Oath || (step>=Order && step<=Gate); }
     Place destination() const {
+        if (council()) return hoist() ? Mine : alarm() ? Tower : Hall;
         if (step<Order) return Hall;
         if (step<Shaft) return Marshal;
         if (step<Descent) return Golem;
@@ -44,7 +55,7 @@ struct FourthBeat {
     bool ended() const { return step==Beacon || step==Silence; }
     // The Marshal joins first. Derive both truces from the chapter so old
     // saves and replays need no additional campaign state.
-    int allies() const { return step>=Brother ? 2 : step>=Truce ? 1 : 0; }
+    int allies() const { return council() ? 0 : step>=Brother ? 2 : step>=Truce ? 1 : 0; }
     bool visited() const { return (memories & (1u<<station))!=0; }
     int found() const { return std::popcount(memories); }
 
@@ -79,6 +90,21 @@ struct FourthBeat {
         case Needle: return {"ELEKTROBIENE",
             "Meine Fluegel sind falsch herum angenaeht. Wenn ich vorwaerts fliege, sehe ich gestern. Gestern hielt ich noch die Nadel im Fuss.",
             "WER HAT UNS GEMACHT?"};
+        case Council: return {"ALVA   DORFANFUEHRERIN",
+            "Ich fuehre dieses Dorf. Seit dem Beben haengt der Korb im Schacht und die Warnglocke schweigt. Wo hilfst du zuerst?",
+            "ZUR MINE","ZUM WACHTURM"};
+        case HoistFirst: case HoistLast: return {"TAM   SCHICHTMEISTER",
+            "Meine Leute haengen am letzten Seil! Halte die Winde, bis alle vier Lampen leuchten. Dann lass los, damit die Bremse greift.",
+            "WINDE HALTEN"};
+        case AlarmFirst: case AlarmLast: return {"IDA   SCHLEUSENWACHE",
+            "Die Glocke haengt am Draht aus Werk Null. Verbinde die Leitung zum Turm. Die Familien unten im Tal muessen den Alarm hoeren.",
+            "GLOCKE ANSCHLIESSEN"};
+        case Handover: return {"ALVA   DORFANFUEHRERIN",
+            "Die Schicht ist oben. Alle im Tal haben die Glocke gehoert. Grube und Wache haben dich gewaehlt. Nimmst du mein Amt an?",
+            "AMT ANNEHMEN","NOCH NICHT"};
+        case Oath: return {"BLUMENHELD   DORFANFUEHRER",
+            "Ich nehme das Siegel. Mein erster Auftrag gilt dem Draht am Turm. Er fuehrt direkt ins Lager des Marschalls.",
+            "ZUM MARSCHALL"};
         case Order: return {"DUNKLER MARSCHALL",
             "Halte still, Bluete. Die Stimme in meinem Helm verspricht mir eine Erinnerung fuer jedes Herz, das ich ihr bringe. Ich soll mit deinem anfangen.",
             "UEBER DEN STRAHL SPRINGEN","ZUERST ANGREIFEN"};
@@ -203,6 +229,13 @@ struct FourthBeat {
             return;
         }
         switch (step) {
+        case Needle: step=Council; break;
+        case Council: step=option ? AlarmFirst : HoistFirst; break;
+        case HoistFirst: step=AlarmLast; break;
+        case AlarmFirst: step=HoistLast; break;
+        case HoistLast: case AlarmLast: step=Handover; break;
+        case Handover: if (!option) step=Oath; break;
+        case Oath: step=Order; break;
         case Order: step=option ? Clash : Ray; break;
         case Echo: step=option ? Repeat : Truce; break;
         case Repeat: step=Echo; break;
@@ -240,7 +273,8 @@ struct FourthBeat {
             bits>complete || place<0 || place>generator) return false;
         if (next<Workshop && (bits || place)) return false;
         if (next==Memory && !(bits & (1u<<place))) return false;
-        if (next>=Door && (bits!=complete || place!=generator)) return false;
+        if (next>=Door && next<=Gate && (bits!=complete || place!=generator)) return false;
+        if (next>=Council && (bits || place)) return false;
         *this={Step(next),bits,place};
         return true;
     }

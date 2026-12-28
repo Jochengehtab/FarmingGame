@@ -15,6 +15,16 @@ void levelEconomyTests() {
     using C = StrategyCampaign;
     std::array<VillageEconomy::Buildings,VillageRoster::villageCount> sites{};
     sites.fill({true,true,true,true});
+    VillageEconomy council;
+    council.update(24,sites);
+    const int normal=council.recruitPrice(0,C::Blade);
+    council.setVillageLeader(true);
+    council.setVillageLeader(true);
+    require(council.recruitPrice(0,C::Blade)==normal-3 && council.recruitPrice(1,C::Blade)==normal &&
+            council.recruit(0,C::Blade) && council.ore(0)==60-(normal-3),
+            "The elected leader's discount is applied once to home replacements at checkout");
+    council.setVillageLeader(false);
+    require(council.recruitPrice(0,C::Blade)==normal,"Restarting the story restores standard prices");
     VillageEconomy village;
     village.update(24,sites);
     require(village.payForUpgrade(1,12) && village.ore(1)==48 && village.ore(0)==60 &&

@@ -14,6 +14,7 @@ public:
     using Defender = SkeletonEncounter::Defender;
 
     const VillageEconomy& economy() const { return stocks; }
+    void setVillageLeader(bool elected) { stocks.setVillageLeader(elected); }
     const auto& buildings() const { return sites; }
 
     bool update(float elapsed, const IsoBases& bases, SkeletonEncounter& battle) {
