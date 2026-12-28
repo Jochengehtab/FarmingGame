@@ -17,6 +17,15 @@ import clion_capture
 
 
 class StudioTests(unittest.TestCase):
+    def test_game_title_and_desktop_build(self):
+        self.assertEqual(studio.new_project()["brand"], "Das Kraftwerk")
+        with tempfile.TemporaryDirectory() as folder, patch.object(studio, "ROOT", Path(folder)):
+            name = "Das Kraftwerk.exe" if studio.os.name == "nt" else "Das Kraftwerk"
+            build = Path(folder) / "build" / name
+            build.parent.mkdir()
+            build.touch()
+            self.assertEqual(studio.default_build(), str(build))
+
     def test_social_word_wrap_and_timing(self):
         project = studio.new_project()
         project["text_style"] = "static"
@@ -194,7 +203,7 @@ class StudioTests(unittest.TestCase):
             script = (work / "code.ass").read_text(encoding="utf-8")
             self.assertIn("tile_model.h", script)
             self.assertNotIn(excerpt["commit"][:7], script)
-            self.assertIn("FarmingGame", script)
+            self.assertIn("Das Kraftwerk", script)
             self.assertIn("UTF-8", script)
             start, end = code_motion.cutaway(3)
             self.assertGreater(start, 0)
@@ -252,7 +261,7 @@ class StudioTests(unittest.TestCase):
                 self.assertTrue(native)
                 self.assertIn(f"scale={w}:{h}", filters[3])
                 self.assertNotIn("crop", filters[3])
-                self.assertNotIn("FarmingGame", (work / "code.ass").read_text(encoding="utf-8"))
+                self.assertNotIn("Das Kraftwerk", (work / "code.ass").read_text(encoding="utf-8"))
                 with patch.object(clion_capture, "executable", return_value=Path("clion")), \
                      patch.object(clion_capture, "capture", side_effect=RuntimeError("busy")), \
                      self.assertWarns(UserWarning):

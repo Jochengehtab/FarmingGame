@@ -1,4 +1,4 @@
-# FarmingGame Devlog Studio
+# Das Kraftwerk · Devlog Studio
 
 Lokaler Desktop-Editor für Gameplay-Devlogs und Promo-Videos. Ein Projekt erzeugt
 ein Querformat (1920 × 1080) und ein Hochformat (1080 × 1920), jeweils als MP4
@@ -224,7 +224,7 @@ aufgenommen. Für aktuelle Gameplay-Aufnahmen bei Bedarf zuerst das Spiel neu ba
 
 ## Rezept für Shorts, TikTok und Reels
 
-Als Startpunkt für FarmingGame eignen sich 12–20 Sekunden mit einem
+Als Startpunkt für Das Kraftwerk eignen sich 12–20 Sekunden mit einem
 sichtbaren Gameplay-Moment im ersten Bild. Dann folgt ein konkretes Detail
 oder eine Mini-Geschichte, abgeschlossen mit einer kurzen Frage oder einem
 Aufruf. Teste unterschiedliche Einstiege und Längen mit deiner Zielgruppe.
@@ -303,7 +303,7 @@ Das Studio bereinigt seine temporären Dateien nach Export oder Abbruch.
 Eine Aufnahme kann auch direkt über die Spiel-CLI erfolgen:
 
 ```text
-FarmingGame --capture-scene swim 1080 1920 300 clip.rgba 60
+"Das Kraftwerk" --capture-scene swim 1080 1920 300 clip.rgba 60
 ```
 
 Szenenkennungen: `world`, `camp`, `jump`, `swim`. Das Spiel schreibt

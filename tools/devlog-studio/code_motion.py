@@ -237,15 +237,15 @@ def overlay(work, excerpt, width, height, seconds, *, native=False, interval=Non
         # The two MCP frames have a compact tab bar on phones and a project
         # rail on desktop. Only display repository-relative names.
         if portrait:
-            label("FarmingGame", 22, 11, 10)
+            label("Das Kraftwerk", 22, 11, 10)
             label(file, 18, 33, 9.5, "normal", 20)
             label("C++   |   UTF-8", 15, 471, 8, "comment")
         else:
-            label("FarmingGame", 18, 7.5, 8.5)
+            label("Das Kraftwerk", 18, 7.5, 8.5)
             label("CMake  /  Debug", 312, 7.5, 7.5, "comment")
             label("Project", 21, 24, 8)
             folders = Path(excerpt["path"]).parts[:-1] or ("src", "game")
-            for i, folder in enumerate(("FarmingGame", *folders[-2:])):
+            for i, folder in enumerate(("Das Kraftwerk", *folders[-2:])):
                 label(folder, 30+i*4, 40+i*14, 7.5, "normal", 14)
             label(file, 41, 86, 7, "normal", 14)
             label(file, 112, 23, 7.5, "normal", 21)

@@ -45,7 +45,7 @@ RULES = {
 
 VIDEO_STYLES = {"social": "Social Short · Gameplay ab Sekunde 0",
                 "classic": "Klassischer Devlog · mit Titelkarte"}
-DEFAULT_BRAND = "FarmingGame"
+DEFAULT_BRAND = "Das Kraftwerk"
 DEFAULT_HOOK = "Ich baue meine eigene Pixelwelt"
 DEFAULT_CTA = "Würdest du das spielen?"
 HOOKS = {
@@ -58,7 +58,7 @@ HOOKS = {
 
 
 def new_project():
-    return {"title": "FarmingGame – Devlog", "base": "HEAD^", "end": "HEAD",
+    return {"title": f"{DEFAULT_BRAND} – Devlog", "base": "HEAD^", "end": "HEAD",
             "last_export": "", "style": "social", "text_style": "smooth", "brand": DEFAULT_BRAND,
             "hook": DEFAULT_HOOK, "cta": DEFAULT_CTA,
             "voice_enabled": False, "voice_engine": voice.DEFAULT_ENGINE, "voice_seed": 42, "voice_delivery": "natural",
@@ -93,7 +93,7 @@ def post_text(project):
     brand = project.get("brand", DEFAULT_BRAND).strip()
     captions = [scene["text"].strip() for scene in project["scenes"] if scene["text"].strip()]
     parts = [lead, brand, " · ".join(captions), project.get("cta", "").strip(),
-             "#gamedev #indiegame #pixelart #devlog #farminggame"]
+             "#gamedev #indiegame #pixelart #devlog #daskraftwerk"]
     if project.get("voice_enabled") and project.get("voice_engine", voice.DEFAULT_ENGINE) == "drama" and voice.drama_voice(project) == "streamer":
         parts.insert(-1, "AI-generated narration · voice reference: AlephTTS-data")
     return "\n\n".join(part for part in parts if part)
@@ -173,13 +173,11 @@ def suggestions(base, end):
 
 
 def default_build():
-    candidates = [
-        ROOT / "cmake-build-release/windows-native/Release/FarmingGame.exe",
-        ROOT / "cmake-build-release/FarmingGame.exe",
-        ROOT / "cmake-build-release/FarmingGame",
-        ROOT / "build/FarmingGame",
-        ROOT / "cmake-build-debug/FarmingGame",
-    ]
+    filename = DEFAULT_BRAND + (".exe" if os.name == "nt" else "")
+    candidates = [ROOT / folder / filename for folder in (
+        "cmake-build-release/windows-native/Release", "cmake-build-release",
+        "build/Release", "build", "cmake-build-debug",
+    )]
     return str(next((path for path in candidates if path.is_file()), candidates[0]))
 
 
