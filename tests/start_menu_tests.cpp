@@ -732,6 +732,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,480,346);
     draw();
     require(!menu.combatMusic(),"A saved story returns to the world map without replaying the escape");
+    click(menu,910,360,true);
+    require(menu.combatMusic(),"An existing story can replay the prologue on request");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.combatMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
+    click(menu,910,360);
+    click(menu,875,28);
+    menu.update(.05);
+    require(menu.loading(),"A replay can hand off to the existing village");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.loading() && !menu.combatMusic() && contents(*storySaves.begin())==data,
+            "Cancelling the replay handoff neither restarts the escape nor writes the save");
     click(menu,910,490,true);
     require(menu.loading(),"The existing story village is immediately accessible");
     key(menu,SDL_SCANCODE_ESCAPE);

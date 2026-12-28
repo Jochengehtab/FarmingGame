@@ -65,12 +65,16 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
         tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera,sceneManager.settings);
     });
     if (sm.menuEnabled) ui.addButton(i18n::tr("MENUE"),[this] { sceneManager.menuRequested=true; });
+    if (sm.chronicle==SceneManager::Following && !sm.singleMap())
+        ui.addButton(i18n::tr("PROLOG SPIELEN"),[this] {
+            escape=std::make_unique<PowerEscape>(renderer,sceneManager.settings);
+        });
 }
 
 WorldScene::~WorldScene() = default;
 
 bool WorldScene::handlesEscape() const {
-    return tutorial || journey || (parked && (parked->panel.boarding || parked->overview));
+    return tutorial || journey || (escape && last) || (parked && (parked->panel.boarding || parked->overview));
 }
 
 std::optional<Selection> WorldScene::findRegions() {
@@ -208,11 +212,17 @@ void WorldScene::handleEvent(SDL_Event& event) {
         if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) {
             if (journey->added) regions.pop_back();
             journey.reset();
-            if (escape) sceneManager.menuRequested=true;
+            if (escape && !last) sceneManager.menuRequested=true;
+            escape.reset();
         }
         return;
     }
-    if (escape) return escape->handleEvent(event);
+    if (escape) {
+        if (last && event.type==SDL_EVENT_KEY_DOWN && event.key.scancode==SDL_SCANCODE_ESCAPE)
+            escape.reset();
+        else escape->handleEvent(event);
+        return;
+    }
     if (tutorial) {
         if (tutorial->handleEvent(event)) tutorial.reset();
         return;
@@ -292,7 +302,8 @@ void WorldScene::update(double dt) {
     }
     if (escape) {
         if (escape->update(dt,sounds)) {
-            openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
+            if (last) visit(*last);
+            else openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
             journey->homecoming=true;
         }
         return;
