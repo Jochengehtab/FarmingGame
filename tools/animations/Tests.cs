@@ -135,6 +135,15 @@ namespace Morgenhain {
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
                 var takes=figure.Get(l,d);
+                if(figure.Id=="shield"&&l==1&&d==0) {
+                    var floating=takes["Im Wasser"];
+                    Check(floating.Length==12&&floating.All(f=>f.Sheet=="roster_shield_float_1"&&f.Ms==160)
+                        &&floating.Select(f=>f.Rect).Distinct().Count()==12,"Shield knight floating loop");
+                    Check(takes["Schwimmen"].Length==6&&takes["Schwimmen"].All(f=>f.Sheet=="roster_swim_1"),
+                        "Swimming keeps its own frames");
+                    var greeting=takes["Interaktion · Posen"];
+                    Check(greeting.Length==22&&greeting.First().Rect==greeting.Last().Rect,"Greeting returns to rest");
+                }
                 if(d<5&&new[]{"worker","shield","spark","archer"}.Contains(figure.Id))
                     Check(RestPixels(pictures,takes["Grundpose"][0]).SequenceEqual(RestPixels(pictures,takes["Ruhe 1"][0])),
                         figure.Name+" · Grundpose und Ruhe 1 · "+figure.Angles[d]+" · Stufe "+l);

@@ -718,6 +718,14 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         const float size = corrupted ? 1.45f : 1.0f;
         const Uint8 cracksAlpha = corrupted ? corruptionAlpha() : 0;
         if (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle) {
+            if (motion.clip==UnitClip::SwimIdle && entity.kind==StrategyCampaign::Shield &&
+                motion.level==1 && direction.row==0) {
+                if (auto* sheet=shieldFloat.get(renderer)) {
+                    const int frame=static_cast<int>(idleClock/.16)%12;
+                    FigureAnimations::drawCell(renderer,sheet,frame,4,36,36,{18,32},foot,pixelSize/2,direction.flip,tint);
+                    return;
+                }
+            }
             auto* swimTexture=swimSheets.get(renderer,motion.level);
             if (!swimTexture) return;
             const int frame = motion.clip == UnitClip::Swim ? SpriteSequence::walkingFrame(motion.phase) : 0;
