@@ -88,10 +88,16 @@ def capture_build(current_build, commit, scene_id, run, cancel):
             signature.update(file.read_bytes())
     cache_name = f"adapter-{signature.hexdigest()[:10]}" if adapter else "game"
     target = "HistoryCapture" if adapter else "FarmingGame"
-    filename = target + (".exe" if os.name == "nt" else "")
+    # Commits from before the rename still produce a FarmingGame executable.
+    names = (target,) if adapter else ("Das Kraftwerk", target)
+    suffix = ".exe" if os.name == "nt" else ""
+
+    def executables(root):
+        return (directory / (name + suffix) for name in names for directory in (root / "Release", root))
+
     for cached in folder.glob(cache_name + "*"):
         if (cached / "ready").is_file():
-            for candidate in (cached / "Release" / filename, cached / filename):
+            for candidate in executables(cached):
                 if candidate.is_file():
                     return candidate
     cmake = cmake_path()
@@ -110,7 +116,7 @@ def capture_build(current_build, commit, scene_id, run, cancel):
         run([cmake, "-S", ADAPTER if adapter else source, "-B", build,
              "-DCMAKE_BUILD_TYPE=Release", *options], ROOT, cancel)
         run([cmake, "--build", build, "--config", "Release", "--target", target, "--parallel", "4"], ROOT, cancel)
-        for candidate in (build / "Release" / filename, build / filename):
+        for candidate in executables(build):
             if candidate.is_file():
                 (build / "ready").write_text(commit, encoding="ascii")
                 return candidate

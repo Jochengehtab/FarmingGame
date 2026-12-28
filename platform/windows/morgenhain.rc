@@ -1,1 +1,23 @@
 1 ICON "platform/windows/morgenhain.ico"
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040704B0"
+        BEGIN
+            VALUE "FileDescription", "Das Kraftwerk"
+            VALUE "FileVersion", "1.0"
+            VALUE "ProductName", "Das Kraftwerk"
+            VALUE "ProductVersion", "1.0"
+            VALUE "OriginalFilename", "Das Kraftwerk.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0407, 1200
+    END
+END

@@ -112,8 +112,9 @@ if(ANDROID)
 else()
     # Desktop needs an Executable
     # WIN32: Hides the console window on Windows
-    # MACOSX_BUNDLE: Creates a FarmingGame.app folder on macOS
+    # Keep the build target stable for existing presets and development tools.
     add_executable(FarmingGame WIN32 MACOSX_BUNDLE ${SOURCES})
+    set_target_properties(FarmingGame PROPERTIES OUTPUT_NAME "Das Kraftwerk")
 endif()
 
 # Compiler settings
@@ -191,7 +192,6 @@ endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set_target_properties(FarmingGame PROPERTIES
             MACOSX_BUNDLE_GUI_IDENTIFIER "com.farminggame.test"
-            MACOSX_BUNDLE_BUNDLE_NAME "FarmingGame"
             XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
             XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO"
             XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
@@ -268,7 +268,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/map_mountains.png"
         "${ASSETS_DIR}/map_springs.png"
         "${ASSETS_DIR}/journey.png"
-        "${ASSETS_DIR}/morgenhain.png"
+        "${ASSETS_DIR}/das_kraftwerk.png"
         "${ASSETS_DIR}/morgenhain_crest.png"
         "${ASSETS_DIR}/morgenhain_icon.png"
         "${ASSETS_DIR}/sunrise.png"
@@ -382,7 +382,7 @@ endforeach()
 
 if(APPLE)
     # macOS/iOS: Gather all files and register them as Apple Bundle resources.
-    # This automatically packages them inside FarmingGame.app/Contents/Resources/
+    # This automatically packages them inside the app's Resources folder.
     set(APPLE_RESOURCES ${GAME_ASSETS})
     if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Assets.xcassets")
@@ -398,6 +398,7 @@ if(APPLE)
     target_sources(FarmingGame PRIVATE ${APPLE_RESOURCES})
 
     set_target_properties(FarmingGame PROPERTIES
+            MACOSX_BUNDLE_BUNDLE_NAME "Das Kraftwerk"
             RESOURCE "${APPLE_RESOURCES}"
             MACOSX_BUNDLE TRUE
     )

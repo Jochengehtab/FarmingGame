@@ -35,6 +35,8 @@ Application::~Application() {
 }
 
 bool Application::init() {
+    constexpr auto title="Das Kraftwerk";
+    SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING,title);
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return false;
@@ -47,7 +49,7 @@ bool Application::init() {
     constexpr SDL_WindowFlags windowFlags = SDL_WINDOW_RESIZABLE;
     constexpr int width = 960, height = 540;
 #endif
-    if (!SDL_CreateWindowAndRenderer("Farming Game", width, height, windowFlags, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer(title, width, height, windowFlags, &window, &renderer)) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_CreateWindowAndRenderer failed: %s", SDL_GetError());
         return false;
     }
@@ -61,6 +63,7 @@ bool Application::init() {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     // Boot default scene
+    // Keep the existing save and settings directory across the title change.
     if (char* directory=SDL_GetPrefPath("Jochengehtab","FarmingGame")) {
         sceneManager.villageDirectory=std::filesystem::path(reinterpret_cast<const char8_t*>(directory));
         SDL_free(directory);

@@ -39,18 +39,18 @@ jobs:
           New-Item -ItemType Directory -Force -Path release
           
           # Copy the compiled Windows executable
-          Copy-Item -Path build\FarmingGame.exe -Destination release\
+          Copy-Item -LiteralPath 'build\Das Kraftwerk.exe' -Destination release\
           
           # Copy the deployed assets folder recursively
           Copy-Item -Path build\assets -Destination release\assets -Recurse -Force
 
       - name: Render a village from the Windows release
-        run: python tests/capture_camera_test.py release/FarmingGame.exe
+        run: python tests/capture_camera_test.py "release/Das Kraftwerk.exe"
 
       - name: Upload Windows Build
         uses: actions/upload-artifact@v7
         with:
-          name: FarmingGame-Windows
+          name: Das-Kraftwerk-Windows
           path: release/
 
   build-linux:
@@ -89,7 +89,7 @@ jobs:
           mkdir release
           
           # Copy the compiled binary
-          cp build/FarmingGame release/
+          cp "build/Das Kraftwerk" release/
           
           # Copy the deployed assets folder recursively
           cp -r build/assets release/assets
@@ -98,12 +98,12 @@ jobs:
         run: ctest --test-dir build -C Release -R '^(start_menu|scene_transition|music)$' --output-on-failure --no-tests=error
 
       - name: Render a village from the Linux release
-        run: python3 tests/capture_camera_test.py release/FarmingGame
+        run: python3 tests/capture_camera_test.py "release/Das Kraftwerk"
 
       - name: Upload Linux Build
         uses: actions/upload-artifact@v7
         with:
-          name: FarmingGame-Linux
+          name: Das-Kraftwerk-Linux
           path: release/
 
   build-android:
@@ -154,14 +154,17 @@ jobs:
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
           unzip -tqq "$apk" lib/arm64-v8a/{libmain.so,libSDL3.so,libSDL3_image.so,libc++_shared.so} \
-            assets/assets/{menu,tutorial_pointer,story_works,village_depot,mine_cart_20}.png \
+            assets/assets/{menu,das_kraftwerk,tutorial_pointer,story_works,village_depot,mine_cart_20}.png \
             assets/assets/{morgentau,glutwacht,apfelmarkt,feldwacht,gluehmoos,kesselfeuer,dorfklaenge,aktionsklaenge,hainluft,nachtluft}.wav
+
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -Fx "application-label:'Das Kraftwerk'"
+          cp "$apk" "Das Kraftwerk.apk"
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
         with:
-          name: FarmingGame-Android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Das-Kraftwerk-Android
+          path: Das Kraftwerk.apk
 
   # Combined macOS & iOS builds with Compiler Caching
   build-apple:
@@ -192,13 +195,13 @@ jobs:
       - name: Package macOS App
         run: |
           cd build_macos
-          zip -r FarmingGame-Mac.zip FarmingGame.app
+          zip -r Das-Kraftwerk-Mac.zip "Das Kraftwerk.app"
 
       - name: Upload macOS Build
         uses: actions/upload-artifact@v7
         with:
-          name: FarmingGame-Mac
-          path: build_macos/FarmingGame-Mac.zip
+          name: Das-Kraftwerk-Mac
+          path: build_macos/Das-Kraftwerk-Mac.zip
 
       # --- SECTION 2: iOS Build & Upload ---
       - name: Configure iOS Build
@@ -216,10 +219,10 @@ jobs:
       - name: Package iOS App
         run: |
           cd build_ios/Release-iphonesimulator
-          zip -r FarmingGame-iOS-Simulator.zip FarmingGame.app
+          zip -r Das-Kraftwerk-iOS-Simulator.zip "Das Kraftwerk.app"
 
       - name: Upload iOS Simulator Build
         uses: actions/upload-artifact@v7
         with:
-          name: FarmingGame-iOS-Simulator
-          path: build_ios/Release-iphonesimulator/FarmingGame-iOS-Simulator.zip
+          name: Das-Kraftwerk-iOS-Simulator
+          path: build_ios/Release-iphonesimulator/Das-Kraftwerk-iOS-Simulator.zip

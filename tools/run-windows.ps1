@@ -7,7 +7,7 @@ try {
     & cmake --build --preset windows-native
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-    $exe = Join-Path (Get-Location) 'cmake-build-release/windows-native/Release/FarmingGame.exe'
+    $exe = Join-Path (Get-Location) 'cmake-build-release/windows-native/Release/Das Kraftwerk.exe'
     $game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -PassThru
     $game.WaitForExit()
     exit $game.ExitCode

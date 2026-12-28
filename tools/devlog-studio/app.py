@@ -1,4 +1,4 @@
-"""Desktop editor for FarmingGame devlogs."""
+"""Desktop editor for Das Kraftwerk devlogs."""
 import copy
 import json
 import os
@@ -21,7 +21,7 @@ import voice
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("FarmingGame · Devlog Studio")
+        root.title("Das Kraftwerk · Devlog Studio")
         root.geometry("1050x780")
         root.minsize(820, 650)
         self.project = studio.new_project()
@@ -552,7 +552,7 @@ class App:
         return True
 
     def choose_build(self):
-        name = filedialog.askopenfilename(title="FarmingGame-Build auswählen")
+        name = filedialog.askopenfilename(title="Build von Das Kraftwerk auswählen")
         if name:
             self.build.set(name)
 
