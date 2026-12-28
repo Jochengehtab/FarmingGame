@@ -1,6 +1,6 @@
-# FarmingGame
+# Das Kraftwerk
 
-Simple Farming game to learn SDL3
+An isometric village strategy game built with SDL3.
 
 The main map distinguishes ocean, lakes and river channels. Ocean water shimmers with occasional small waves; short moving dashes show river direction.
 
