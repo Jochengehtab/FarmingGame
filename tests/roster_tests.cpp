@@ -1461,7 +1461,7 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     fundVillage(renderer,scenes,1040);
     const int w=surface->w,h=surface->h;
     const auto hud=VillagePanel::layout(w,h);
-    const UpgradeMenu team(w,h,1+VillageRoster::home.size()), village(w,h,6), trade(w,h,6);
+    const UpgradeMenu team(w,h,1+VillageRoster::home.size()), village(w,h,U::foundingSites+1), trade(w,h,6);
     const auto visit=[&](bool first) {
         TileScene scene(renderer,scenes,{});
         const auto press=[&](SDL_FRect box,bool touch=false){clickVillage(scene,surface,box,touch);};
@@ -1489,7 +1489,9 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             press(team.tab(U::Village));
             press(village.item(Campaign::Depot));
             press(village.buy());
-            press(village.item(5));
+            press(village.item(U::infirmarySlot));
+            press(village.buy());
+            press(village.item(U::foundingSites));
             press(village.buy(),true);
             press(village.tab(U::Trade));
             press(trade.item(1));
@@ -1509,9 +1511,9 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         std::string line;
         require(std::getline(in,line) && line==std::string(SceneManager::villageFormat)+" 0 1 -1" && std::getline(in,line) &&
                 std::getline(in,line) && line=="5 3 1 1 1 2" &&
-                std::getline(in,line) && line=="6 1 1 1 1 2 2" &&
+                std::getline(in,line) && line=="7 1 1 1 1 2 2 2" &&
                 std::getline(in,line) && line=="6 1 2 1 1 1 1" &&
-                std::getline(in,line) && std::getline(in,line) && line=="265",
+                std::getline(in,line) && std::getline(in,line) && line=="230",
                 "Taps, depot, added tower, route locks, max-level cap and ore survive reopening");
     }
     {
@@ -1618,8 +1620,8 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
         std::ifstream in(file);
         std::string line;
         require(std::getline(in,line) && std::getline(in,line) && std::getline(in,line) &&
-                std::getline(in,line) && line=="6 3 1 1 1 2 2" && std::getline(in,line) &&
-                std::getline(in,line) && std::getline(in,line) && line=="85",
+                std::getline(in,line) && line=="7 3 1 1 1 2 2 2" && std::getline(in,line) &&
+                std::getline(in,line) && std::getline(in,line) && line=="50",
                 "G and a direct hover upgrade each raise the hall one level and deduct their own price");
     }
     require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Remove isolated upgrade save");

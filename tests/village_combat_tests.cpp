@@ -192,6 +192,15 @@ void checkRaids(SDL_Renderer* renderer) {
     check(!raid.raiders() && raid.approaching()==1,"The player gets a warning before departure");
     raid.update(.25,hero,land);
     check(raid.raiders()==1 && !raid.fighters()[2].raiding,"The first patrol leaves the Marshal at home");
+    const auto patient=hero.getFootPosition();
+    std::array<Battle::Defender,4> wounded{{{patient,1,4},{patient,2,3},{patient,0,3},
+                                           {{patient.x,patient.y+181},1,2}}};
+    for (int i=0;i<95;++i) raid.treatWounded(.25f,patient,1,patient,wounded);
+    check(wounded[0].health==1 && wounded[1].health==2,"An active raid doubles the treatment interval");
+    raid.treatWounded(.25f,patient,1,patient,wounded);
+    check(wounded[0].health==2 && wounded[1].health==3 && wounded[0].treatment.pulse>0 &&
+          !wounded[2].health && wounded[3].health==1,
+          "All nearby living guards recover independently, including the last point");
     auto peace=raid;
     peace.addBuilding({home.x+430,home.y},C::Hall,35,2);
     peace.addFighter({home.x+450,home.y},C::Guard,TroopLook::Brummfels,2);
@@ -408,7 +417,8 @@ void checkBuilders(SDL_Renderer* renderer) {
     std::vector<Battle::Defender> allies;
     VillageUpgrades levels{supplies,restored,allies};
     levels.addSite({C::BuilderHut,hut,false});
-    VillageBuilder builder(5,hut,false),other(5,hut,true);
+    constexpr int hutSlot=VillageUpgrades::foundingSites;
+    VillageBuilder builder(hutSlot,hut,false),other(hutSlot,hut,true);
     check(!builder.assign(1,levels,land) && !builder.assign(27,levels,land) &&
           builder.assign(3,levels,land) && other.assign(0,levels,land),
           "Each builder can take an independent job, only at damaged defences");
@@ -439,7 +449,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     std::ostringstream parked;
     manual.write(parked);
     std::istringstream atRest(parked.str()),old("128 1105 -1 0"),badGoal("128 1105 -1 0 999999 0");
-    VillageBuilder loadedWorker(5,hut,false);
+    VillageBuilder loadedWorker(hutSlot,hut,false);
     check(!loadedWorker.read(badGoal,levels,land) && loadedWorker.read(atRest,levels,land),
           "Saved ground orders must be inside the map");
     tick(loadedWorker);
@@ -452,7 +462,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     for (int i=0;i<18;++i) tick(builder);
     std::ostringstream enRoute;
     builder.write(enRoute);
-    VillageBuilder resumed(5,hut,false);
+    VillageBuilder resumed(hutSlot,hut,false);
     std::istringstream saved(enRoute.str()),corrupt("0 900 999 0");
     check(!resumed.read(corrupt,levels,land) && resumed.read(saved,levels,land) && resumed.target==3 &&
           std::abs(resumed.position.x-builder.position.x)<.01f,"An interrupted walk resumes with the same target");
@@ -482,7 +492,7 @@ void checkBuilders(SDL_Renderer* renderer) {
     for (const auto& foe : restored.fighters())
         wallData<<0<<' '<<foe.position.x<<' '<<foe.position.y<<" 0\n";
     std::istringstream missingStones(wallData.str());
-    check(restored.readBattle(missingStones,hero,land,{}) && other.assign(6,levels,land),
+    check(restored.readBattle(missingStones,hero,land,{}) && other.assign(hutSlot+1,levels,land),
           "A damaged segment remains accessible in a tight diagonal row");
     for (int i=0;i<180;++i) tick(other);
     check(restored.wall(0).health==10 && other.motion==VillageBuilder::Idle,
@@ -665,6 +675,12 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     sky.addFighter(bank,C::Bee,TroopLook::Standard,1);
     for (int i=0;i<20;++i) sky.update(0.05,across,channel);
     check(sky.remainingPlayerHealth()==4 && sky.getPosition().x==bank.x,"Flying enemies can attack across water");
+    sky.strike(0,100,channel);
+    for (int i=0;i<60;++i) {
+        sky.update(.25,across,channel);
+        sky.treatWounded(.25f,bank,1,across.getFootPosition(),{});
+    }
+    check(sky.remainingPlayerHealth()==5,"The flower hero recovers after leaving combat near the hut");
 
     Battle siege;
     const auto distant=TileModel::tileToWorld(34,20);

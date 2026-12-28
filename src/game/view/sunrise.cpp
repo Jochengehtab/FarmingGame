@@ -201,6 +201,7 @@ struct Valley {
 
         auto buildings=load("assets/village_motion.png"), depot=load("assets/village_depot.png");
         auto hut=load("assets/village_builder_hut.png"),walls=load("assets/village_walls.png");
+        auto infirmary=load("assets/village_infirmary.png");
         for (const auto& building:region.sites) {
             const auto [foot,kind,level,enemy]=building;
             const auto p=project(foot,region.hall);
@@ -213,6 +214,7 @@ struct Valley {
                 size=2.2f;
             } else if (kind==C::Depot) src.read(depot.get(),{enemy?81:0,68*index,81,68});
             else if (kind==C::BuilderHut) src.read(hut.get(),{0,60*index,72,60});
+            else if (kind==C::Infirmary) src.read(infirmary.get(),{0,68*index,80,68});
             else {
                 const auto cell=VillageLevelsArt::source(kind,enemy,level);
                 src.read(buildings.get(),{int(cell.x),int(cell.y),int(cell.w),int(cell.h)});

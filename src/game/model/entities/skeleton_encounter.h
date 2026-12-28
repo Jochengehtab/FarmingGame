@@ -8,6 +8,7 @@
 #include <vector>
 #include "engine/view/roster_timing.h"
 #include "game/model/village_roster.h"
+#include "game/model/infirmary.h"
 #include "game/audio/sound_events.h"
 #include <utility>
 
@@ -64,6 +65,7 @@ public:
                    kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly;
         }
         static int structureHealth(StrategyCampaign::Kind kind, int level) {
+            if (kind==StrategyCampaign::Infirmary) return 8+healthBonus(level);
             if (kind==StrategyCampaign::BuilderHut) return 8+healthBonus(level);
             if (kind==StrategyCampaign::Wall) return 10+4*(level-1);
             constexpr std::array buildingHealth{10, 7, 6, 8, 8};
@@ -82,6 +84,7 @@ public:
         int health, maxHealth;
         float hitCooldown = 0;
         int level = 1;
+        Infirmary::Treatment treatment{};
 
         static int startingHealth(StrategyCampaign::Kind kind) {
             return (StrategyCampaign::maxHealth(kind)+15)/16;
@@ -127,6 +130,8 @@ public:
     std::vector<std::size_t> raidParty(int base) const;
     float nextRaid() const { return waveClock; }
     int raiders() const;
+    void treatWounded(float elapsed,SDL_FPoint hut,int level,SDL_FPoint hero,std::span<Defender> allies);
+    float healingPulse() const { return heroTreatment.pulse; }
     float lethalHallHitIn(float horizon) const;
     void finishHallStrike(float seconds);
     Ending ending() const { return outcome; }
@@ -223,6 +228,7 @@ private:
     static constexpr float towerFlight = 0.3f;
     static constexpr float hitRecovery = 0.5f;
     int playerHealth = playerMaxHealth, heroLevel = 1;
+    Infirmary::Treatment heroTreatment;
     SoundMask sounds=0;
     float attackTime = 0, playerHitCooldown = 0;
     Attack attack = Attack::Slash;

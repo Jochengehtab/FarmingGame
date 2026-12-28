@@ -18,10 +18,11 @@ class VillageUpgrades {
         int number; // zero based among home sites of the same kind
         int localLevel=1;
     };
-    std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0},{C::Depot,0}};
+    std::vector<Site> sites{{C::Hall,0},{C::Workshop,0},{C::Mine,0},{C::Tower,0},{C::Depot,0},{C::Infirmary,0}};
 
 public:
-    static constexpr int foundingSites=C::Depot+1;
+    static constexpr int infirmarySlot=C::Depot+1;
+    static constexpr int foundingSites=infirmarySlot+1;
     enum Tab { Squad, Village, Trade };
     struct Target {
         Tab tab=Squad;

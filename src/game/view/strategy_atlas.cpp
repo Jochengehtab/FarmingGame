@@ -283,6 +283,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
     healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Infirmary)
+        infirmary=FigureAnimations::load(renderer,"assets/village_infirmary.png");
     if (onlyKind<0 || onlyKind==StrategyCampaign::Scout) {
         scout=FigureAnimations::load(renderer,"assets/character_animation.png");
         scoutSide=FigureAnimations::load(renderer,"assets/scout_side_idle.png");
@@ -309,6 +311,7 @@ Atlas::~Atlas() {
     if (scoutSide) SDL_DestroyTexture(scoutSide);
     if (scoutAttack) SDL_DestroyTexture(scoutAttack);
     if (walls) SDL_DestroyTexture(walls);
+    if (infirmary) SDL_DestroyTexture(infirmary);
     if (healthBars) SDL_DestroyTexture(healthBars);
     if (marshalCracks) SDL_DestroyTexture(marshalCracks);
     if (marshalSwimCracks) SDL_DestroyTexture(marshalSwimCracks);
@@ -377,6 +380,8 @@ void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float
 }
 
 SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize, TroopLook look) const {
+    if (kind==StrategyCampaign::Infirmary)
+        return {foot.x-20*pixelSize,foot.y-34*pixelSize,40*pixelSize,34*pixelSize};
     if (kind==StrategyCampaign::BuilderHut)
         return {foot.x-18*pixelSize,foot.y-30*pixelSize,36*pixelSize,30*pixelSize};
     if (kind==StrategyCampaign::Wall)
@@ -466,6 +471,10 @@ SDL_Texture* Atlas::villageFrame(StrategyCampaign::Kind kind,bool enemy,int leve
 }
 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
+    if (kind==StrategyCampaign::Infirmary) {
+        source={0,68.f*(rank-1),80,68};
+        return infirmary;
+    }
     if (kind==StrategyCampaign::BuilderHut) {
         source={0,60.f*(rank-1),72,60};
         return villageFrame(kind,enemy,rank);
@@ -498,7 +507,8 @@ void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foo
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                                StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank, Daylight sky,
                                const SpriteSequence::Cell* collapse) const {
-    if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall && kind!=StrategyCampaign::BuilderHut) || (onlyKind>=0 && onlyKind!=kind)) return;
+    if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall && kind!=StrategyCampaign::BuilderHut &&
+         kind!=StrategyCampaign::Infirmary) || (onlyKind>=0 && onlyKind!=kind)) return;
     SDL_FRect source{};
     auto* texture=collapse ? collapse->texture : buildingArt(kind,enemy,rank,source);
     if (!texture) return;
@@ -589,6 +599,11 @@ static int shadowCell(const RosterSprites::Sheet<N>& sheet,RosterSprites::Pose p
 void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity, SDL_FPoint foot, float pixelSize,
                  SDL_Color tint, UnitMotion motion,SpriteSequence::Cell* body) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
+    if (entity.kind==StrategyCampaign::Infirmary) {
+        if (!body && infirmary) FigureAnimations::drawCell(renderer,infirmary,motion.level-1,1,
+            80,68,{40,68},foot,pixelSize/2,SDL_FLIP_NONE,tint);
+        return;
+    }
     if (body && (entity.kind<StrategyCampaign::Worker || entity.kind>StrategyCampaign::Dragonfly ||
                  motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle)) return;
     if (entity.kind==StrategyCampaign::BuilderHut) {

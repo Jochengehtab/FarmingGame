@@ -97,6 +97,7 @@ private:
     mutable std::vector<Bar> bars;
     bool deferBars=false;
     SDL_Texture* walls = nullptr;
+    SDL_Texture* infirmary = nullptr;
     struct BuildingFrames {
         struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
         std::array<std::unique_ptr<SDL_Texture,Release>,8> frames;

@@ -143,6 +143,7 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind) 
             break;
         case C::BuilderHut: x=-12; break;
         case C::Workshop: x=25; break;
+        case C::Infirmary: x=0; y=-33; break;
         case C::Depot: x=-18; y=-16; break;
         case C::Mine: x=-16; y=-16; break;
         default: break;

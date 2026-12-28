@@ -34,7 +34,7 @@ struct IsoBases {
 
         float buildingHalfWidth() const {
             constexpr std::array widths{35.0f, 30.0f, 28.0f, 25.0f, 30.0f};
-            if (kind==StrategyCampaign::BuilderHut) return 28.f;
+            if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Infirmary) return 28.f;
             return kind==StrategyCampaign::Wall ? 18.f : widths[kind];
         }
     };
@@ -160,6 +160,7 @@ struct IsoBases {
         std::array<SDL_FPoint,VillageRoster::villageCount> centers{};
         const int end=singleRival ? singleRival+1 : VillageRoster::villageCount;
         std::array<SDL_FPoint,VillageRoster::villageCount> barracks{};
+        SDL_FPoint infirmary{};
         IsoBases result;
         // Separate sectors, with integer bearings shared by the map and the simulation.
         constexpr std::array<Point,8> bearings{{{48,12},{36,26},{-22,34},{-49,10},
@@ -227,26 +228,32 @@ struct IsoBases {
                     if (positions.size()==sizeNeeded) break;
                 }
                 if (positions.size()!=sizeNeeded) continue;
-                // Keep the existing rail terminal and courtyard. Look for a dry,
-                // accessible barracks site on the outer flank, clear of guard posts.
-                const auto preferred=world(hall,base==2 ? Point{-3,3} : Point{3,-3});
-                float best=std::numeric_limits<float>::max();
-                for (int i=1;i<count;++i) {
-                    const auto foot=TileModel::tileToWorld(float(queue[i].x),float(queue[i].y));
-                    const float score=gap(foot,preferred);
-                    if (score>=best || gap(foot,courtyard(hall))>280) continue;
-                    const auto point=project(foot);
-                    if (!visible(point)) continue;
-                    if (point.y>buildingsOnScreen[0].y+10 && std::abs(foot.x-buildingsOnScreen[0].x)<176) continue;
-                    if (std::any_of(occupied.begin(),occupied.end(),[&](SDL_FPoint post) {
-                        return std::abs(point.x-post.x)<72 && post.y-point.y>-90-rise && post.y-point.y<52+rise;
-                    })) continue;
-                    if (!terrain.fitsSurfaceRect(foot,30,16) || terrain.coversStairs(foot,30)) continue;
-                    barracks[base]=foot;
-                    best=score;
-                    if (!best) break;
-                }
-                if (best==std::numeric_limits<float>::max()) continue;
+                // Keep the rail terminal and courtyard clear. Place the barracks
+                // on the flank and the home infirmary behind the guard posts.
+                const auto findSite=[&](SDL_FPoint& site,Point offset,bool healing) {
+                    const auto preferred=world(hall,offset);
+                    float best=std::numeric_limits<float>::max();
+                    for (int i=1;i<count;++i) {
+                        const auto foot=TileModel::tileToWorld(float(queue[i].x),float(queue[i].y));
+                        const float score=gap(foot,preferred);
+                        if (score>=best || gap(foot,courtyard(hall))>(healing?extent:280)) continue;
+                        if (healing && gap(foot,barracks[0])<100) continue;
+                        const auto point=project(foot);
+                        if (!visible(point) || (point.y>buildingsOnScreen[0].y+10 &&
+                            std::abs(foot.x-buildingsOnScreen[0].x)<176)) continue;
+                        if (std::any_of(occupied.begin(),occupied.end(),[&](SDL_FPoint post) {
+                            return std::abs(point.x-post.x)<72 && post.y-point.y>-90-rise && post.y-point.y<52+rise;
+                        })) continue;
+                        if (!terrain.fitsSurfaceRect(foot,healing?34:30,healing?20:16) ||
+                            terrain.coversStairs(foot,healing?28:30)) continue;
+                        site=foot;
+                        best=score;
+                        if (!best) break;
+                    }
+                    return best!=std::numeric_limits<float>::max();
+                };
+                if (!findSite(barracks[base],base==2 ? Point{-3,3} : Point{3,-3},false)) continue;
+                if (!base && !findSite(infirmary,{-5,-2},true)) continue;
                 if (base==0 && preferRoom) {
                     // Sample actual hut-sized foundations across the expansion area.
                     // Exclude dry islands that are disconnected from the starting post.
@@ -282,6 +289,7 @@ struct IsoBases {
             workshop->foot=barracks[base];
             result.buildings.push_back({StrategyCampaign::Depot,terminal,base!=0,base});
         }
+        if (!singleRival) result.buildings.push_back({StrategyCampaign::Infirmary,infirmary,false});
         *this=std::move(result);
         return true;
     }

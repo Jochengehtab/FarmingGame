@@ -16,14 +16,20 @@ void checkVillagePaths(TileModel& terrain, SDL_FPoint start, const IsoBases& bas
         if (building.kind==StrategyCampaign::Hall) houses[building.base]=building.foot;
     terrain.levelVillages(houses);
     std::array<std::array<int,5>,VillageRoster::villageCount> structures{};
+    int infirmaries=0;
     for (const auto& building : bases.buildings) {
         requireLayout(building.base>=0 && building.base<VillageRoster::villageCount && building.enemy==(building.base!=0),
                       "Each structure belongs to its own village");
         requireLayout(terrain.fitsSurface(building.foot,false) && terrain.canOccupy(building.foot),
                       "Buildings stand on separate dry foundations");
-        ++structures.at(building.base).at(building.kind);
+        if (building.kind==StrategyCampaign::Infirmary) {
+            requireLayout(!building.enemy && terrain.fitsSurfaceRect(building.foot,34,20) &&
+                          !terrain.coversStairs(building.foot,28),"The home infirmary has a clear dry plot");
+            ++infirmaries;
+        } else ++structures.at(building.base).at(building.kind);
         terrain.addStructureFootprint(building.foot,building.buildingHalfWidth());
     }
+    requireLayout(infirmaries==1,"Exactly one home infirmary");
     for (const auto& counts : structures)
         requireLayout(counts==std::array{1,1,1,1,1},"Each village has a hall, workshop, mine, tower and depot");
 

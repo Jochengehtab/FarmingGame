@@ -5,7 +5,34 @@
 
 using U=VillageUpgrades;
 
+void TileScene::drawHealingRange() {
+    const U::Target hut{U::Village,U::infirmarySlot};
+    if (!initialBuildings || flight || reading || fallFrame>0 ||
+        (panel.upgrading!=hut && (!hovered || hovered->slot!=hut.slot || panel.active()))) return;
+    if (!healingRange) healingRange.reset(FigureAnimations::load(renderer,"assets/healing_range.png"));
+    if (!healingRange) return;
+    const auto p=workerFoot(infirmary);
+    const float r=Infirmary::radius(upgrades.level(hut))*camera.zoom;
+    const SDL_FRect area{p.x-r,p.y-r,2*r,2*r};
+    SDL_RenderTexture(renderer,healingRange.get(),nullptr,&area);
+}
+
+void TileScene::drawHealing() {
+    const auto effect=[&](std::size_t id,float pulse) {
+        if (pulse<=0 || aboard(id)) return;
+        if (!healingArt) healingArt.reset(FigureAnimations::load(renderer,"assets/healing_pulse.png"));
+        if (!healingArt) return;
+        const auto top=markerFor(id).head;
+        const int frame=std::clamp(int(8*(1-pulse/Infirmary::pulseDuration)),0,7);
+        FigureAnimations::drawCell(renderer,healingArt.get(),frame,8,24,24,{12,20},
+            {top.x+13*camera.zoom,top.y},std::max(.75f,camera.zoom),SDL_FLIP_NONE);
+    };
+    effect(0,skeleton.healingPulse());
+    for (std::size_t i=0;i<defenders.size();++i) effect(i+1,defenders[i].treatment.pulse);
+}
+
 int TileScene::buildingSlot(const IsoBases::Placement& site) const {
+    if (site.kind==StrategyCampaign::Infirmary) return U::infirmarySlot;
     const auto index=static_cast<std::size_t>(&site-bases.buildings.data());
     if (index<initialBuildings) return static_cast<int>(site.kind);
     const auto rivals=std::lower_bound(rivalSites.begin(),rivalSites.end(),index)-rivalSites.begin();
@@ -46,7 +73,7 @@ bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
     if (!hit) return false;
     if (upgrades.kind(hit->slot)==StrategyCampaign::Workshop)
         toggleVillageMenu(GameSettings::Barracks,w,h);
-    else if (touch) chooseUpgrade({U::Village,hit->slot},w,h);
+    else if (touch || hit->slot==U::infirmarySlot) chooseUpgrade({U::Village,hit->slot},w,h);
     else return false;
     return true;
 }
