@@ -310,6 +310,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_plant_feeder.png"
         "${ASSETS_DIR}/story_plant_joint.png"
         "${ASSETS_DIR}/story_plant_crane.png"
+        "${ASSETS_DIR}/story_plant_rafters.png"
+        "${ASSETS_DIR}/story_plant_pulse.png"
         "${ASSETS_DIR}/story_plant_glass.png"
         "${ASSETS_DIR}/story_beat.png"
         "${ASSETS_DIR}/story_override.png"

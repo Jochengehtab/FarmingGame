@@ -21,7 +21,7 @@ private:
     const GameSettings& settings;
     Texture load(const char* name);
     Texture wall,floor,lift,vent;
-    Texture hall,bus,feeder,joint,crane,glass;
+    Texture hall,bus,feeder,joint,crane,rafters,pulse,glass;
     std::array<Texture,4> generators;
     std::array<Texture,5> machines;
     CharacterAnimation hero;

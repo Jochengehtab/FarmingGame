@@ -9,17 +9,7 @@ constexpr float panorama=12.8f, capsule=16.f, crack=16.65f, landing=18.45f;
 constexpr float wakeTime=19.6f, machineTime=3.f, exitTime=2.2f;
 constexpr float ignition[]{0.f,3.15f,6.45f,9.65f};
 constexpr Sound startUp[]{Sound::Splash,Sound::Steam,Sound::Bolt,Sound::Lift};
-// World-space camera stops. The height is the visible field in landscape,
-// the minimum width in portrait. Use the MCP focus track between stops.
-struct Shot { float time,x,y,height; };
-constexpr Shot shots[]{
-    {0,75,-331,118}, {1.95f,123,-303,238},
-    {3.75f,378,-302,232}, {5.2f,402,-309,177},
-    {7.f,641,-312,169}, {8.5f,640,-301,246},
-    {10.25f,900,-299,228}, {11.85f,889,-314,147},
-    {14.f,520,-174,646}, {capsule,192,-111,122},
-    {crack+.24f,192,-111,122}
-};
+// Reuse the Pixelart MCP focus track between camera stops.
 float focusTrack(float t) {
     return DefeatShot::sample(DefeatShot::focus,t*(std::size(DefeatShot::focus)-1));
 }
@@ -47,7 +37,8 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
       vent(load("assets/story_escape_vent.png")),
       hall(load("assets/story_plant_hall.png")),bus(load("assets/story_plant_bus.png")),
       feeder(load("assets/story_plant_feeder.png")),joint(load("assets/story_plant_joint.png")),
-      crane(load("assets/story_plant_crane.png")),glass(load("assets/story_plant_glass.png")),
+      crane(load("assets/story_plant_crane.png")),rafters(load("assets/story_plant_rafters.png")),
+      pulse(load("assets/story_plant_pulse.png")),glass(load("assets/story_plant_glass.png")),
       generators{load("assets/story_plant_water.png"),load("assets/story_plant_steam.png"),
                  load("assets/story_plant_induction.png"),load("assets/story_plant_atomic.png")},
       machines{load("assets/story_escape_core.png"),load("assets/story_escape_steam.png"),
@@ -151,9 +142,7 @@ SDL_FPoint PowerEscape::position() const {
 bool PowerEscape::update(double dt,SoundMask& sounds) {
     const float step=std::clamp(float(dt),0.f,.1f);
     const auto before=position();
-    if (elapsed==0 && step>0) {
-        if (phase==Engage || phase==Leave) sounds|=cue(noise[plant.opened]);
-    }
+    if (elapsed==0 && step>0 && (phase==Engage || phase==Leave)) sounds|=cue(noise[plant.opened]);
     if (phase==Wake) {
         const auto crossed=[&](float at) { return elapsed<=at && elapsed+step>at; };
         for (int i=0;i<4;++i)
@@ -216,21 +205,28 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
     const float scale=std::max(.25f,std::min(w/(w<h ? 324.f : 452.f),h/310.f));
     float zoom=scale;
     if (phase==Wake) {
-        const float fit=std::min(w/1.08f,float(h));
-        auto from=shots[0];
-        for (const auto& to:shots) {
-            if (elapsed<to.time) {
-                const float t=focusTrack((elapsed-from.time)/(to.time-from.time));
-                focus=mix({from.x,from.y},{to.x,to.y},t);
-                zoom=fit/std::lerp(from.height,to.height,t);
-                break;
-            }
-            from=to;
-        }
-        if (elapsed>=from.time && from.time==std::end(shots)[-1].time) {
-            const float t=focusTrack((elapsed-from.time)/(wakeTime-from.time));
-            focus=mix({from.x,from.y},focus,t);
-            zoom=fit/std::lerp(from.height,fit/scale,t);
+        // Keep all four bays in the wide shot, including on narrow screens.
+        // The last stop is the regular gameplay camera at this aspect ratio.
+        const float fit=std::max(1.f,std::min(w/1.08f,float(h)));
+        const float wide=std::max(668.f,1190.f*fit/std::max(1,w));
+        struct Shot { float time; SDL_FPoint focus; float field; };
+        const Shot shots[]{
+            {0,{75,-331},118}, {1.95f,{123,-303},238},
+            {3.75f,{378,-302},232}, {5.2f,{402,-309},177},
+            {7.f,{641,-312},169}, {8.5f,{640,-301},246},
+            {10.25f,{900,-299},228}, {11.85f,{889,-314},147},
+            {13.55f,{552,-169},wide}, {14.55f,{538,-169},wide},
+            {capsule,{192,-111},129}, {crack+.24f,{192,-111},129},
+            {wakeTime,focus,fit/scale}
+        };
+        for (std::size_t i=1;i<std::size(shots);++i) {
+            const auto& from=shots[i-1];
+            const auto& to=shots[i];
+            if (elapsed>to.time) continue;
+            const float t=focusTrack((elapsed-from.time)/(to.time-from.time));
+            focus=mix(from.focus,to.focus,t);
+            zoom=fit/std::lerp(from.field,to.field,t);
+            break;
         }
     } else if (phase==Engage) {
         const float t=smooth(elapsed/.8f)-smooth((elapsed-1.1f)/1.3f);
@@ -296,13 +292,21 @@ void PowerEscape::drawHall(const View& camera) {
     for (auto room:PowerHouse::rooms)
         camera.stamp(joint,frame,project(room).x-16,rail+2,32,48);
 
+    // Trace the return from the reactor to the seed chamber along the bus.
+    if (phase==Wake && elapsed>=panorama && elapsed<capsule) {
+        const float t=focusTrack((elapsed-panorama)/(capsule-panorama));
+        camera.stamp(pulse,frame,std::lerp(896.f,192.f,t)-32,rail,64,32);
+    }
+
     // Nearer hoists pass faster than the turbine floor.
     auto nearView=camera;
     nearView.zoom*=1.24f;
     nearView.x+=(camera.x-camera.w*.5f)*.24f;
     nearView.y+=(camera.y-camera.h*.5f)*.24f;
-    for (int i=0;i<=4;++i)
+    for (int i=0;i<=4;++i) {
         nearView.stamp(crane,ambient,i*256.f-48,top-66,96,144);
+        nearView.stamp(rafters,ambient,i*256.f-128,top-108,256,96);
+    }
 }
 
 void PowerEscape::drawDeck(const View& camera) {
@@ -339,9 +343,9 @@ void PowerEscape::drawDeck(const View& camera) {
         const float emerge=crack+.38f;
         if (phase==Wake && elapsed<emerge) return;
         const float t=phase==Wake ? focusTrack((elapsed-emerge)/(landing-emerge)) : 1.f;
-        auto anchor=camera.screen({foot.x,foot.y-104*(1-t*t)});
-        const float scale=camera.zoom*std::lerp(.4f,1.72f,t);
-        hero.render(renderer,anchor.x-16*scale,anchor.y-29*scale,scale);
+        const auto anchor=camera.screen({foot.x,foot.y-96*(1-t*t)});
+        const float scale=camera.zoom*std::lerp(1.f,1.72f,t);
+        hero.render(renderer,anchor.x-16*scale,anchor.y-29*scale,scale,0,0,1,t>=1);
     };
     // The generator hall is behind the footpath. The hero can also
     // circle around to its far side.
@@ -419,6 +423,10 @@ void PowerEscape::render() {
     SDL_SetRenderDrawColor(renderer,16,16,36,255);
     SDL_RenderClear(renderer);
     if (wall) {
+        // Let the distant shaft fade into shadow on the wide pullback.
+        const float dim=phase==Wake ? smooth((elapsed-11.85f)/1.7f)-smooth((elapsed-14.55f)/1.45f) : 0;
+        const auto light=Uint8(255-149*dim);
+        SDL_SetTextureColorMod(wall.get(),light,light,light);
         const float side=std::ceil(192*camera.zoom*.8f);
         const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*int(clock*8),0,192,192};
         const float x0=std::floor(std::fmod(camera.x*.55f,side)),y0=std::floor(std::fmod(camera.y*.55f,side));
