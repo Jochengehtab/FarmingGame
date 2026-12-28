@@ -20,9 +20,17 @@ bool TileScene::readyToTravel(std::size_t id) {
 }
 
 void TileScene::chooseShip(int pier) {
+    if (pier>=0 && piers[pier].remaining>0) {
+        playSound(Sound::Denied);
+        return showRepairNotice(i18n::tr("SCHIFF AUF RUECKFAHRT"));
+    }
     panel.close();
     panel.choosingShip=true;
     panel.pier=pier;
+    if (pier>=0) {
+        ships.village=piers[pier].hull.village;
+        ships.model=piers[pier].hull.model;
+    }
     hovered.reset();
     noticeTime=0;
     playSound(Sound::Click);
@@ -44,6 +52,7 @@ void TileScene::boardShip() {
             if (!WaterRoute::canBoard(tileModel,berth.shore,passengerFoot(id)))
                 return deny(i18n::tr("TRUPPEN AN DER BOOTSHUETTE SAMMELN"));
         }
+        piers[pier].hull={ships.village,ships.model};
         freeCam=true;
         playSound(Sound::Dock);
     } else playSound(Sound::Click);
@@ -238,16 +247,31 @@ void TileScene::fly(double dt) {
             allyOrders[id-1]={};
         } else builders[id-firstBuilder()].disembark(p);
     }
+    if (trip.pier>=0) {
+        auto& pier=piers[trip.pier];
+        pier.returning=std::move(trip.voyage);
+        pier.remaining=pier.duration=trip.duration;
+    }
     flight.reset();
     playSound(Sound::Dock);
 }
 
-void TileScene::drawAirships(VillageLight* shadows) {
-    if (!shadows) for (int i=0;i<int(piers.size());++i) {
-        if (flight && flight->pier==i) continue;
-        const auto& berth=piers[i].berth;
-        ships.sail(renderer,workerFoot(berth.water),camera.zoom*1.6f,false,tradeClock);
+void TileScene::drawPier(const WaterRoute::Berth& berth) {
+    if (!pierArt) pierArt.reset(FigureAnimations::load(renderer,"assets/village_pier.png"));
+    if (!pierArt) return;
+    for (std::size_t i=1;i<berth.walkway.size();++i) {
+        const auto a=workerFoot(berth.walkway[i-1]);
+        auto b=workerFoot(berth.walkway[i]);
+        if (i+1==berth.walkway.size()) b.y-=7*camera.zoom;
+        const auto flip=(a.x<b.x)==(a.y<b.y) ? SDL_FLIP_NONE : SDL_FLIP_HORIZONTAL;
+        const float scale=camera.zoom;
+        const SDL_FRect deck{std::round(std::min(a.x,b.x)-8*scale),std::round(std::min(a.y,b.y)-5*scale),
+                             49*scale,std::abs(a.y-b.y)+17*scale};
+        SDL_RenderTextureRotated(renderer,pierArt.get(),nullptr,&deck,0,nullptr,flip);
     }
+}
+
+void TileScene::drawAirships(VillageLight* shadows) {
     const auto draw=[&](SDL_FPoint ground,SDL_FPoint anchor,bool left,bool hostile) {
         if (!airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!airship) return;

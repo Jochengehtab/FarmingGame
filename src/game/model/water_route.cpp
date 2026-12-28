@@ -79,11 +79,12 @@ std::vector<SDL_FPoint> unload(TileModel& terrain,Point shore,std::size_t seats,
 }
 
 std::optional<WaterRoute::Berth> WaterRoute::berth(TileModel& terrain,SDL_FPoint hut) {
-    if (terrain.isWaterAt(hut)) return {};
+    if (terrain.isWaterAt(hut) || terrain.getBiomeAtWorld(hut.x,hut.y)==Biome::ROCK) return {};
     const Point origin=nearest(hut);
     // The foundation itself becomes impassable after construction. Find the
     // same slip from the surrounding terrain before and after a save.
     std::vector<Point> queue{origin};
+    std::vector<std::size_t> parent{0};
     std::unordered_set<int> seen{key(origin)};
     for (std::size_t i=0;i<queue.size();++i) {
         const Point p=queue[i];
@@ -95,12 +96,27 @@ std::optional<WaterRoute::Berth> WaterRoute::berth(TileModel& terrain,SDL_FPoint
                 if (!i) continue;
                 // Leave hull clearance if there is another tile offshore.
                 const Point outer{q.x+d.x,q.y+d.y};
-                if (terrain.isWaterAt(center(outer))) return Berth{center(p),center(outer)};
-                for (auto step:steps)
-                    if (terrain.isWaterAt(center({q.x+step.x,q.y+step.y})))
-                        return Berth{center(p),center(q)};
+                const auto launch=terrain.isWaterAt(center(outer)) ? outer : q;
+                // Crossings need at least two water edges. Reject tiny ponds.
+                const auto navigable=[&](Point step) {
+                    const Point next{launch.x+step.x,launch.y+step.y};
+                    if (!terrain.isWaterAt(center(next))) return false;
+                    for (auto turn:steps) {
+                        const Point end{next.x+turn.x,next.y+turn.y};
+                        if (key(end)!=key(launch) && terrain.isWaterAt(center(end))) return true;
+                    }
+                    return false;
+                };
+                if (std::none_of(std::begin(steps),std::end(steps),navigable)) continue;
+                Berth berth{center(p),center(launch),{center(q)}};
+                for (auto j=i;j;j=parent[j]) berth.walkway.push_back(center(queue[j]));
+                berth.walkway.push_back(hut);
+                return berth;
             } else if (std::abs(q.x-origin.x)+std::abs(q.y-origin.y)<=3 &&
-                       seen.insert(key(q)).second) queue.push_back(q);
+                       seen.insert(key(q)).second) {
+                queue.push_back(q);
+                parent.push_back(i);
+            }
         }
     }
     return {};

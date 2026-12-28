@@ -8,7 +8,10 @@
 class TileModel;
 
 struct WaterRoute {
-    struct Berth { SDL_FPoint shore,water; };
+    struct Berth {
+        SDL_FPoint shore,water;
+        std::vector<SDL_FPoint> walkway;
+    };
     static std::optional<Berth> berth(TileModel& terrain,SDL_FPoint hut);
     static bool canBoard(TileModel& terrain,SDL_FPoint shore,SDL_FPoint unit);
 

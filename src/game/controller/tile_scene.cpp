@@ -144,8 +144,10 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     if (initialBuildings && enemy) rivalSites.push_back(&building-bases.buildings.data());
     if (kind==StrategyCampaign::Boathouse) {
         if (const auto berth=WaterRoute::berth(tileModel,foot)) {
-            piers.push_back({buildingSlot(building),*berth});
-            tileModel.reserveTrees(berth->shore,20,16);
+            piers.push_back({buildingSlot(building),*berth,{}});
+            auto& pier=piers.back();
+            pier.hull={ships.village,ships.model};
+            for (auto p:berth->walkway) tileModel.reserveTrees(p,20,16);
         }
     }
     if (!enemy && kind==StrategyCampaign::BuilderHut)
@@ -566,7 +568,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
 
     if (!forceOrder && !enemy) {
         for (int i=0;i<int(piers.size());++i) {
-            const auto anchor=projectFoot(piers[i].berth.water);
+            const auto anchor=projectFoot(piers[i].position());
             if (std::abs(click.x-anchor.x)<43 && std::abs(click.y-anchor.y+18)<25)
                 return chooseShip(i);
         }
@@ -891,11 +893,11 @@ void TileScene::drawUnitMarkers() {
         }
     };
     for (std::size_t i=0;i<=defenders.size();++i) {
-        if (i ? defenders[i-1].health<=0 : !skeleton.remainingPlayerHealth()) continue;
+        if (aboard(i) || (i ? defenders[i-1].health<=0 : !skeleton.remainingPlayerHealth())) continue;
         draw(markerFor(i),selected.contains(i));
     }
     for (std::size_t i=firstBuilder();i<firstBuilder()+builders.size();++i)
-        draw(markerFor(i),selected.contains(i));
+        if (!aboard(i)) draw(markerFor(i),selected.contains(i));
 }
 
 bool TileScene::combatMusic() const {
@@ -916,6 +918,10 @@ bool TileScene::combatMusic() const {
 }
 
 void TileScene::updateVillage(double dt) {
+    for (auto& pier:piers) if (pier.remaining>0) {
+        pier.remaining=std::max(0.f,pier.remaining-float(dt));
+        if (!pier.remaining) pier.returning={};
+    }
     if (skeleton.remainingPlayerHealth()>0) sounds|=player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
@@ -1167,12 +1173,21 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         const MineRail::CartPose* cart = nullptr;
         int trade=-1, builder=-1;
         SpriteSequence::Cell collapse{};
+        int pier=-1;
     };
     std::vector<Drawable> drawables;
     drawables.reserve(builders.size() + bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
     std::vector<MineRail::CartPose> carts(rails.size());
     const auto& economy=supplies.economy();
     if (!fallFrame && (panel.trading || panel.placement)) drawTradePaths();
+    for (int i=0;i<int(piers.size());++i) {
+        if (flight && flight->pier==i) continue;
+        const auto& pier=piers[i];
+        const auto p=pier.position();
+        if (!visible(p)) continue;
+        drawables.push_back({p.y,nullptr,nullptr});
+        drawables.back().pier=i;
+    }
     for (int i=0;i<3;++i) {
         const auto& road=roads[i];
         if (road.path.points.empty()) continue;
@@ -1196,6 +1211,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
         MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
         drawCrossings(true);
+        for (const auto& pier:piers) if (visible(pier.berth.shore)) drawPier(pier.berth);
     }
     collapses.beginFrame();
     const auto falling=[&](const SkeletonEncounter::Fighter& site,bool enemy) {
@@ -1331,7 +1347,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         }
         const auto& drawable=drawables[slot];
         reflections.depth=drawable.depth;
-        if (drawable.builder>=0) {
+        if (drawable.pier>=0) {
+            const auto& pier=piers[drawable.pier];
+            const auto p=pier.position();
+            const bool left=pier.remaining>0 && pier.returning.sample(pier.remaining/pier.duration-.02f).x<p.x;
+            ships.sail(renderer,workerFoot(p),camera.zoom*1.6f,left,tradeClock,pier.hull);
+        } else if (drawable.builder>=0) {
             drawBuilder(drawable.builder);
         } else if (drawable.trade>=0) {
             drawTrade(drawable.trade/2,drawable.trade%2==0);

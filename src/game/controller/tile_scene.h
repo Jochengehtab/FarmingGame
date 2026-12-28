@@ -84,8 +84,16 @@ private:
     struct Pier {
         int slot;
         WaterRoute::Berth berth;
+        WaterRoute returning;
+        float remaining=0,duration=0;
+        ShipMenu::Hull hull{};
+        SDL_FPoint position() const {
+            return remaining>0 ? returning.sample(remaining/duration) : berth.water;
+        }
     };
     std::vector<Pier> piers;
+    decltype(actionIcons) pierArt{nullptr,SDL_DestroyTexture};
+    void drawPier(const WaterRoute::Berth& berth);
     struct Flight {
         SDL_FPoint from{},to{},ground{},anchor{};
         float duration=0,elapsed=0,zoom=1,lift=0;

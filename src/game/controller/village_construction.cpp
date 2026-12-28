@@ -41,6 +41,10 @@ void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tr
     // tracks instead reserve their original corridors during world generation.
     if (plan.problem.empty()) {
         plan.blocker=tileModel.treeIn(foot,plan.site.buildingHalfWidth()+8,24);
+        if (plan.berth) for (auto p:plan.berth->walkway) {
+            if (plan.blocker) break;
+            plan.blocker=tileModel.treeIn(p,20,16);
+        }
         if (plan.blocker) plan.problem=i18n::tr("ZUERST BAUM AM BAUPLATZ FAELLEN");
         else for (auto p:plan.route.points) {
             plan.blocker=tileModel.treeIn(p,13,13);
@@ -77,6 +81,11 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
         plan.berth=WaterRoute::berth(tileModel,foot);
         if (!plan.berth) return i18n::tr("NAEHER AM UFER BAUEN");
     }
+    const auto obstructs=[](const IsoBases::Placement& site,const WaterRoute::Berth& berth) {
+        return std::any_of(berth.walkway.begin(),berth.walkway.end(),[&](SDL_FPoint p) {
+            return site.blocksTrader(p);
+        });
+    };
     for (const auto& building : village.buildings) {
         if (kind==C::Wall && building.kind==C::Wall) {
             if (gap(building.foot,foot)<1) return blocked(building.foot,"MAUER STEHT HIER");
@@ -84,10 +93,10 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
         }
         if (building.base!=base && gap(building.foot,foot)<170) return blocked(building.foot,"ZU NAH AM FEIND");
         if (building.overlaps(kind,foot)) return blocked(building.foot,"GEBAEUDE IM WEG");
-        if (plan.berth && building.blocksTrader(plan.berth->shore)) return blocked(building.foot,"ANLEGER FREIHALTEN");
+        if (plan.berth && obstructs(building,*plan.berth)) return blocked(building.foot,"ANLEGER FREIHALTEN");
         if (building.kind==C::Boathouse) {
             const auto other=WaterRoute::berth(tileModel,building.foot);
-            if (other && (plan.site.blocksTrader(other->shore) ||
+            if (other && (obstructs(plan.site,*other) ||
                           (plan.berth && gap(plan.berth->water,other->water)<96)))
                 return blocked(other->shore,"ANLEGER FREIHALTEN");
         }
@@ -252,6 +261,10 @@ bool TileScene::saveVillage() {
         out.precision(std::numeric_limits<float>::max_digits10);
         for (const auto& worker : builders) worker.write(out);
     }
+    if (!piers.empty()) {
+        out<<"FLEET1 "<<piers.size()<<'\n';
+        for (const auto& pier:piers) out<<pier.hull.village<<' '<<pier.hull.model<<'\n';
+    }
     dayCycle.write(out);
     if (tale) tale->write(out);
     tileModel.writeTrees(out);
@@ -376,6 +389,17 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         if (!(in>>tag>>workers) || tag!="BUILDERS3" || workers!=builders.size()) return false;
         for (auto& worker : builders)
             if (!worker.read(in,upgrades,tileModel)) return false;
+    }
+    if (!piers.empty()) {
+        std::string tag;
+        std::size_t count;
+        if (!(in>>tag>>count) || tag!="FLEET1" || count!=piers.size()) return false;
+        for (auto& pier:piers) {
+            ShipMenu::Hull hull;
+            if (!(in>>hull.village>>hull.model) || hull.village<0 || hull.village>=VillageRoster::villageCount ||
+                hull.model<0 || hull.model>=ShipMenu::models) return false;
+            pier.hull=hull;
+        }
     }
     if (!dayCycle.read(in)) return false;
     if ((in>>std::ws).peek()=='P') {
@@ -534,8 +558,10 @@ void TileScene::drawSurvey(const std::string& notice) {
                           std::round(foot.y*camera.zoom+camera.offsetY)};
     };
     const auto center=screen(site.foot);
-    if (valid && proposal->berth)
+    if (valid && proposal->berth) {
+        drawPier(*proposal->berth);
         ships.sail(renderer,screen(proposal->berth->water),camera.zoom*1.6f,false,tradeClock);
+    }
     const auto ink=valid ? SDL_Color{136,255,177,255} : SDL_Color{255,119,109,255};
     const auto color=[&](SDL_Color c) { SDL_SetRenderDrawColor(renderer,c.r,c.g,c.b,c.a); };
     const auto& path=proposal->route.points;
