@@ -203,6 +203,26 @@ static void checkIdleTransitions(SDL_Renderer* renderer) {
     }
 }
 
+static void checkShieldFloating(SDL_Renderer* renderer) {
+    StrategySprites::Atlas atlas(renderer);
+    Campaign::Entity knight{};
+    knight.kind=Campaign::Shield;
+    UnitMotion pose{{0,1}};
+    pose.level=1;
+    pose.clip=UnitClip::SwimIdle;
+    auto* sheet=FigureAnimations::load(renderer,"assets/roster_shield_float_1.png");
+    require(sheet && sheet->w==144 && sheet->h==108,"Load the shield knight floating sheet");
+    atlas.update(.08f);
+    for (int i=0;i<=12;++i) {
+        const auto expected=captureSprite(renderer,[&]{
+            FigureAnimations::drawCell(renderer,sheet,i%12,4,36,36,{18,32},anchor,1,SDL_FLIP_NONE);
+        });
+        require(draw(renderer,atlas,knight,pose)==expected,"The floating loop uses all twelve studio frames in order");
+        atlas.update(.16f);
+    }
+    SDL_DestroyTexture(sheet);
+}
+
 static void checkPriestAttacks(SDL_Renderer* renderer) {
     StrategySprites::Atlas atlas(renderer);
     Campaign::Entity priest{};
@@ -1918,6 +1938,7 @@ int main(int argc, char** argv) {
     checkVillageCombat(renderer);
     checkReplacements();
     checkIdleTransitions(renderer);
+    checkShieldFloating(renderer);
     checkPriestAttacks(renderer);
     checkBladeTransitions(renderer);
     checkArtwork(renderer);
