@@ -1,0 +1,2156 @@
+{
+  "version": 1,
+  "id": "morgenhain-m07-5",
+  "width": 52,
+  "height": 52,
+  "palette": {
+    "q": "201934",
+    "d": "302b44",
+    "s": "423d59",
+    "l": "755144",
+    "m": "b37049",
+    "a": "d79452",
+    "i": "ffcd77",
+    "h": "e3dfbf",
+    "w": "fff9df",
+    "g": "365545",
+    "v": "5a8b48",
+    "t": "34dfba",
+    "u": "dfe678",
+    "p": "754041",
+    "b": "b25a3d",
+    "o": "fb5031",
+    "y": "ffc751",
+    "f": "ffed93",
+    "r": "cf4636",
+    "k": "983340",
+    "n": "155968",
+    "c": "268e95",
+    "e": "34cccb",
+    "j": "90e9ed",
+    "Q": "17142b",
+    "D": "343247",
+    "P": "736065",
+    "B": "b77954",
+    "G": "f7b258",
+    "L": "ffe89c",
+    "T": "6d2337",
+    "U": "c94026",
+    "F": "ff6534",
+    "H": "ffbe42",
+    "X": "fffbd1"
+  },
+  "layers": [
+    {
+      "name": "bein",
+      "ops": [
+        "grid 14 31 ...qqqqq/..qmahsq/..qobpdq/.qqllmsqq/.qahiiaaq/qimllmlmsq/qhlahlahlsq/qmsqmsqmsdq/qqqqqqqqqq"
+      ]
+    },
+    {
+      "name": "schwanz",
+      "pivot": [
+        16,
+        27
+      ],
+      "ops": [
+        "grid 3 21 ........qq/.......qitq/...qq..qvgqqqqq/...qiqqlggqhhiq/qqqvgqaimqmaaaq/qhaqqialsqmmlsq/.qimqllsqmmlsdq/..qlqssdqlssdqq/...qqsdqqddqqqq/.....qqmaaaamlq/.......qqlllssq/.........qqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "wolke",
+      "ops": [
+        "grid 12 6 ..sssl/.smaaml/lmaamlls/lmmllssq/.llssdd/..ssdls/....smls/.....sls/......ss/......dd"
+      ]
+    },
+    {
+      "name": "motor",
+      "ops": [
+        "grid 14 13 .qqqqqqqq/qhwwiiiaaq/qmllllsssq/qqbpppppqq/.qiyoyobq/.qifoyobq/.qhyoyobq/.qobsbpqq/qqhhhhiiqq/qamllmlssq/qhqamqlmdq/.qiamqlsq/.qiamqlsq/.qiamqlsq/.qqqqqqqq",
+        "box q 16 26 6 3",
+        "box m 17 26 3 2"
+      ]
+    },
+    {
+      "name": "kopf",
+      "ops": [
+        "oval q 11 21 24 14",
+        "box q 14 22 17 10",
+        "grid 19 21 ..qqqqqq/qhiiiaaaq/qmlmlmlsq/qdsdsdsdq/qyobbbbpq/qddldslsq/qiaaaamsq/qlsdsdsdq/qhqlqlqsq/qaqaqaqmq/qlqlqlqlq/qssdsdsdq/qqaiiiaqq/.qqqqqqq",
+        "grid 10 22 ....qqqqqq/..qqahhhhaqq/.qimlllsmmiaq/qamboyyyobmlq/qhlopppppbolq/qmlopqyqqpblq/qslbpofyqpbsq/qalbqqyqqposq/qslobppppbolq/.qslbooooblsq/..qamlssslmq/...qqmmmqqq/.....qqq",
+        "grid 24 16 .....qqq/...qqitvqq/..qivtuggqq/.qhiwwiiiaaq/qhammammlmsq/qmslsllslsdq/qsqqqqqqqqqq/qllmqcjeecq/qhslqdceccq/qamslqqqqq/qlqiaaamq/qmlslslqq/qssqobpq/.qaqyobq/..qlbpq/...qqq",
+        "grid 32 22 ..........qq/..qqqqqqqqimq/qqhiihaaiihmq/qmalmlmlmsddq/qslsslsllllsq/qobbbbbbbpppq/qhqqhiqqhiqhq/.i..i...i..i",
+        "grid 24 28 ..qqqqq/.qaiiiaq/qimllsmq/qhlobplq/qslpyplq/qmllslmq/.qsmmqq/..qqqq"
+      ]
+    },
+    {
+      "name": "kiefer",
+      "pivot": [
+        27,
+        31
+      ],
+      "ops": [
+        "grid 29 29 .i..h...i...h/qhqqiqwqhqqqiq/qmiiiaaaaamlq/qlmllssllmmq/qobbbbbpppq/qqqqqqqqqq",
+        "line B 32 28 34 30 40 30",
+        "grid 33 28 QGGGBGGBG/QPQQPQQPQ"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "vorderfuss",
+      "ops": [
+        "grid 25 31 ...qqqqq/..qmahsq/..qobpdq/.qqllmsqq/.qahiiaaq/qimllmlmsq/qhlahlahlsq/qmsqmsqmsdq/qqqqqqqqqq"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "line Q 12 20 12 26 15 30 18 30 22 27",
+        "line G 13 20 13 26 16 29 18 29 22 26",
+        "line U 18 28 22 24",
+        "dot H 14 27 15 28",
+        "grid 11 17 ..QGGGBGQ../.QGLLGLGBQ./.QBPDDDPBQ./QGGGGPGGGGQ/QPBDDDDDGBQ/QBPDQQQDPGQ/QGPDQQQDPGQ/QBPDQQQDPGQ/QGGGBBBGGGQ/.QBDPGPDBQ./.QQQQPQQQQ."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "schwanz": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "wolke": [
+          [
+            -9,
+            -2
+          ],
+          [
+            -10,
+            -3
+          ],
+          false,
+          false,
+          false,
+          false,
+          [
+            -7,
+            0
+          ],
+          [
+            -8,
+            -1
+          ]
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kiefer": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            -1,
+            5
+          ],
+          [
+            0,
+            -1,
+            3
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "vorderfuss": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "motor": {
+          "0": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 16 hihiam/lsllss/obooop",
+            "grid 17 12 pbop/ppbp/ddpd/dddd"
+          ],
+          "1": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 18 hihiam/lsllss/obooop",
+            "grid 17 12 pbbp/bobb/pbbp/pppp/dppd/dddd"
+          ],
+          "2": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 17 hihiam/lsllss/obooop",
+            "grid 17 12 boop/boob/pbbp/dppd/dddd"
+          ],
+          "3": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 14 hihiam/lsllss/obooop",
+            "grid 17 12 oyyo/boob",
+            "dot o 16 11 21 11"
+          ],
+          "4": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 13 hihiam/lsllss/obooop",
+            "grid 16 11 oyyyyo/yfwwfy",
+            "grid 7 9 ...o...y/....y..o/..o.yfyo/..oyfwfy/..ofwyyo/...yo..b/.o.b",
+            "dot f 9 10 12 7",
+            "dot y 15 11 22 11",
+            "dot o 14 15 14 16"
+          ],
+          "5": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 16 hihiam/lsllss/obooop",
+            "grid 16 12 oyffyo/bywwfo/oyfyyo/poyyob",
+            "grid 6 7 ...o....o/....y..o/..b..yo/....oyfy/..oyffyob/...byo/..o",
+            "dot y 7 13 12 5",
+            "line o 15 11 22 11"
+          ],
+          "6": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 18 hihiam/lsllss/obooop",
+            "grid 17 12 oyyo/yffy/oyyo/boob/pbbp/pppp",
+            "dot o 9 8 13 10 7 12",
+            "dot y 11 11"
+          ],
+          "7": [
+            "box - 13 12 11 15",
+            "grid 12 8 ...qqqqqqqqq/..qihwwiiiamq/..qmllssllssq/..qqbbpppbbqq/..qaqddddqsq/..qiqdddqqmq/..qaqddddqsq/..qmqddddqmq/..qiqddddqsq/..qaqddddqmq/..qmqddddqsq/..qiqddddqmq/..qaqddddqsq/.qqqqqqqqqqqq/qhiiihhhiiiamq/qmlslmlslmlssq/qqppboobbpppqq",
+            "grid 11 10 qqqq/qiam/qmls/qqqq",
+            "box q 16 12 6 9",
+            "box d 17 12 4 9",
+            "box h 18 13 1 8",
+            "box m 19 13 1 8",
+            "grid 16 17 hihiam/lsllss/obooop",
+            "grid 17 12 boop/oyob/pbop/ppbp/ddpd",
+            "dot b 10 8"
+          ]
+        },
+        "abzeichen": {
+          "0": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "1": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "2": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "3": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "4": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "5": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "6": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "7": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ]
+        }
+      }
+    },
+    "walk": {
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "schwanz": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            -6
+          ],
+          [
+            0,
+            -1,
+            -9
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            4
+          ],
+          [
+            0,
+            -1,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -3,
+            -4
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kiefer": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            2
+          ],
+          [
+            0,
+            -2,
+            5
+          ],
+          [
+            0,
+            -1,
+            3
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            -4
+          ],
+          [
+            0,
+            -1,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "vorderfuss": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "1": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "2": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "3": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "4": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "5": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "6": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "7": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ]
+        }
+      }
+    },
+    "strike": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "schwanz": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -2,
+            0,
+            -6
+          ],
+          [
+            -2,
+            1,
+            -9
+          ],
+          [
+            1,
+            0,
+            -5
+          ],
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -3,
+            -4
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            4,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kiefer": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -2,
+            0,
+            2
+          ],
+          [
+            -2,
+            0,
+            5
+          ],
+          [
+            1,
+            -1,
+            3
+          ],
+          [
+            4,
+            -1,
+            0
+          ],
+          [
+            3,
+            0,
+            -4
+          ],
+          [
+            1,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "vorderfuss": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            4,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "1": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "2": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "3": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "4": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "5": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "6": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "7": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ]
+        }
+      }
+    },
+    "sweep": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "schwanz": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -2,
+            -1,
+            -12
+          ],
+          [
+            -2,
+            -2,
+            -21
+          ],
+          [
+            0,
+            -2,
+            -11
+          ],
+          [
+            2,
+            0,
+            5
+          ],
+          [
+            3,
+            2,
+            16
+          ],
+          [
+            1,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -3,
+            -4
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -4
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kiefer": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -2,
+            -1,
+            -4
+          ],
+          [
+            -2,
+            -3,
+            -7
+          ],
+          [
+            0,
+            -3,
+            -3
+          ],
+          [
+            2,
+            -1,
+            5
+          ],
+          [
+            3,
+            2,
+            8
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "vorderfuss": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "1": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "2": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "3": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "4": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "5": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "6": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "7": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ]
+        }
+      }
+    },
+    "rush": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "schwanz": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            -1
+          ],
+          [
+            -1,
+            2,
+            -1
+          ],
+          [
+            1,
+            0,
+            -3
+          ],
+          [
+            3,
+            -2,
+            -5
+          ],
+          [
+            2,
+            -2,
+            -3
+          ],
+          [
+            1,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -3,
+            -4
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kiefer": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            7
+          ],
+          [
+            -1,
+            1,
+            13
+          ],
+          [
+            1,
+            -1,
+            5
+          ],
+          [
+            3,
+            -3,
+            -5
+          ],
+          [
+            2,
+            -2,
+            -11
+          ],
+          [
+            1,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "vorderfuss": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "1": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "2": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "3": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "4": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "5": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "6": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "7": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ]
+        }
+      }
+    },
+    "swim": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "schwanz": [
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            1,
+            6,
+            -6
+          ],
+          [
+            1,
+            7,
+            -9
+          ],
+          [
+            0,
+            8,
+            -5
+          ],
+          [
+            -1,
+            8,
+            0
+          ],
+          [
+            -1,
+            7,
+            4
+          ],
+          [
+            -1,
+            6,
+            8
+          ],
+          [
+            0,
+            5,
+            4
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            1,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            -1,
+            5
+          ],
+          [
+            -2,
+            4
+          ],
+          [
+            -3,
+            3
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "kiefer": [
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            1,
+            6,
+            2
+          ],
+          [
+            1,
+            6,
+            5
+          ],
+          [
+            0,
+            7,
+            3
+          ],
+          [
+            -1,
+            7,
+            0
+          ],
+          [
+            -1,
+            7,
+            -4
+          ],
+          [
+            -1,
+            6,
+            -6
+          ],
+          [
+            0,
+            5,
+            -3
+          ]
+        ],
+        "vorderfuss": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ],
+          "1": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "2": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "3": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "4": [
+            "grid 15 22 DPD/PBP/GGB"
+          ],
+          "5": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "6": [
+            "grid 15 22 PBP/GGB/QQQ"
+          ],
+          "7": [
+            "grid 15 22 GGB/QQQ/DPD"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1948 @@
+{
+  "version": 1,
+  "id": "morgenhain-m02-6",
+  "width": 52,
+  "height": 52,
+  "palette": {
+    "q": "201934",
+    "d": "302b44",
+    "s": "423d59",
+    "l": "755144",
+    "m": "b37049",
+    "a": "d79452",
+    "i": "ffcd77",
+    "h": "e3dfbf",
+    "w": "fff9df",
+    "g": "365545",
+    "v": "5a8b48",
+    "t": "34dfba",
+    "u": "dfe678",
+    "p": "754041",
+    "b": "b25a3d",
+    "o": "fb5031",
+    "y": "ffc751",
+    "f": "ffed93",
+    "r": "cf4636",
+    "k": "983340",
+    "n": "155968",
+    "c": "268e95",
+    "e": "34cccb",
+    "j": "90e9ed",
+    "Q": "17142b",
+    "D": "343247",
+    "P": "736065",
+    "B": "b77954",
+    "G": "f7b258",
+    "L": "ffe89c",
+    "T": "6d2337",
+    "U": "c94026",
+    "F": "ff6534",
+    "H": "ffbe42",
+    "X": "fffbd1"
+  },
+  "layers": [
+    {
+      "name": "fern",
+      "ops": [
+        "grid 14 29 ...qqqqqqq/..qlmmlsdq/..qaiabpdq/..qmooypdq/..qsllssq/.qqddddqqq/.qaiihaamq/qaammlllsmq/qmsqslqsssq/qbbpbbppppq/qqqqqqqqqqq"
+      ]
+    },
+    {
+      "name": "nah",
+      "ops": [
+        "grid 24 29 ..qqqqqqq/.qammlllsq/.qihamobdq/.qlsmbypdq/..qddlsdq/.qqbbobqqq/.qihhiiiamq/qiaammmlllmq/qmsqslqsssdq/qbobpbbppppq/qqqqqqqqqqqq"
+      ]
+    },
+    {
+      "name": "dunst",
+      "ops": [
+        "grid 7 6 ..llml/.lmaamlm/lmaamlls/lmmllss/.llsssl/...sslls/.....sls/......ss"
+      ]
+    },
+    {
+      "name": "kolben",
+      "ops": [
+        "grid 10 14 qqqqqqqqqqq/qhiiiaaaamq/.qammlmlsq/.qqddddqqq/..qioqlbq/..qioqlbq/..qioqlbq/.qiyfoobpq/.qpbpbppdq/.qialmlsdq/.qmlslssdq/.qssdddddq/.qqqqqqqqq"
+      ]
+    },
+    {
+      "name": "rumpf",
+      "ops": [
+        "grid 12 20 ....qqqqqqqqqqqqqq/...qiaaamssllmsllmq/..qammmbbbbbboobbllq/.qllslqddddddddqllimq/qlssdqiamiiiaamqmobpsq/qmalsqmlllmlllsqmyypdq/qibpsqmddqoqddsqmdlsmq/qppdsqmdboyobdsqmcecmq/qsldlqmooqfqoobqmlssq/qmdqlqboqprpqobqmobpq/.qqqlqorpsmspkrqmdsq/....qqrkqmdmqkrqlsq/.....qkkrrrrrkqqqq/......qqqqqqqq",
+        "grid 10 21 .....qgvq/....qvtuvqq/...qhaaiiiaq/..qaiimmmaamq/.qammlllssslq/.qsbboooobppq/..qpppppdddq/..qmdqsslmq/.qobpqdmmlq/qahiiamqqqq/qmmllslq/qmqslsdq/qqqqqqqq",
+        "grid 19 10 .......qgq/.....qgvtvq/...qqvtuavgqq/..qiiihiiiiaaq/.qhaaammmmlmlmq/qialmmllssssssq/qmobppdddddddddq/qoyobqsmmlslssq/qbopdqddqqqqqqq/qssmdqwejcdqwej/.qlslqceecsqcec/..qaaqdsllslldq/...qslmammamsq/....qqqqqqqqq",
+        "grid 20 24 ..qqqqqqq/.qiamhiiamq/.qmlssolsmq/.qldqyfqdq/.qsooyfooq/.qoqbppboq/.qropmmprq/.qkqpsspkq/..qkrorrq/...qqqqq"
+      ]
+    },
+    {
+      "name": "pickel",
+      "pivot": [
+        34,
+        29
+      ],
+      "ops": [
+        "line q 31 31 40 14",
+        "line q 34 31 43 15",
+        "line p 32 31 41 14",
+        "line o 33 31 42 14",
+        "grid 33 11 qqqqqqqqq/..qaihiiamqq/...qamlmoopq/...qqslqybamq/.....qqpbqlamq/.......qqqqlmq/...........qsq/............qq/.............q",
+        "grid 29 24 ...qqqqqq/...qiaiamq/..qammmlmq/.qmbboobpq/qaamlllsdq/qihiamllsq/qmsqmsqslq/qldqldqddq/.qqqqqqqq",
+        "line B 34 15 38 14 41 16",
+        "dot L 41 16",
+        "grid 35 12 QQ....../QGQQQQQ./.QGBBGLQ/..QPPPGQ",
+        "line F 36 14 39 15 41 17",
+        "dot X 38 15"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "funke",
+      "ops": [
+        "dot y 40 20 43 23 44 16"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "line Q 10 13 10 20 14 25 19 25 21 23",
+        "line G 11 13 11 20 15 24 19 24 21 22",
+        "line U 12 20 16 23 19 23",
+        "grid 16 18 QQQQ/QBGQ/QBDQ/QQQQ",
+        "grid 9 13 ..QQQQQQQ../.QGLLLGGBQ./.QBPDDDDPQ./QQGBBBBGBQQ/QGPDQQQDPGQ/QGPDQQQDPGQ/QPPDQQQDPBQ/QGPDQQQDPGQ/QGPDQQQDPGQ/QQBBGGGBBQQ/.QBBPDPBBQ./..QQQPQQQ..",
+        "line P 18 19 22 21 22 26",
+        "grid 11 11 .QQQQQQ./QGLGGLGQ/QPGFFGPQ/.QFUUUQ./.QGLLGQ.",
+        "line U 12 21 13 23 17 23 19 20",
+        "dot H 13 22 14 22 17 22",
+        "line F 19 20 22 22 22 26",
+        "dot X 22 22"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle": {
+      "durations": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "dunst": [
+          false
+        ],
+        "kolben": [
+          false
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "pickel": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "funke": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "0": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "line o 12 12 14 12",
+          "dot y 13 12",
+          "grid 11 13 qhhia/qiamq/qpbpq/.imq./.imq./.imq./.imq.",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "1": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "grid 10 12 oryfro/iywwwy",
+          "dot y 8 12 18 12 6 10",
+          "dot o 5 13",
+          "grid 11 14 qhhia/qiamq/qpbpq/.imq./.imq./.imq.",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "2": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "grid 10 12 oyfyfo/yfwffyf/ofwwwfo/yyffwyf",
+          "dot w 8 13 18 13",
+          "dot y 6 12 7 15 5 9 17 7",
+          "dot o 4 14",
+          "grid 9 5 .llm./.malm/..sl.",
+          "grid 11 16 qhhia/qiamq/qpbpq/.imq.",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "3": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "grid 11 12 brorq/robyr/oyfyo/yffwy/oyyoo",
+          "dot o 6 16 3 12",
+          "grid 6 3 ..llml/.lmaaml/lmaamlls/.lmllss/..sslls/....sl",
+          "grid 11 17 qhhia/qiamq/qpbpq",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "4": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "grid 12 13 rbr/bro/roy/oor",
+          "grid 5 2 .llml/lmaamm/.mllms/..sslss/....sl/.....s",
+          "grid 11 17 qiiia/qamlq/qpbpq",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "5": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "grid 12 14 prp/rbo",
+          "grid 4 2 .llm/lmmls/.lls/....ls",
+          "grid 11 16 qhhia/qiamq/qpbpq/.imq.",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "6": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "dot r 13 14",
+          "grid 3 1 .lm/ls./...ll",
+          "grid 11 15 qhhia/qiamq/qpbpq/.imq./.imq.",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ],
+        "7": [
+          "grid 8 9 .qqqqqqqqq./qhiiiaaamlq/qomllslsboq/.qqddddqqq./.qhqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./.qiqpppqmq./qqqqqqqqqqq/qyiimamlobq/qobpbbpbpdq/qqqqq......",
+          "grid 10 7 qqqq/qamq/qsdq",
+          "dot l 4 2 6 3",
+          "grid 11 14 qhhia/qiamq/qpbpq/.imq./.imq./.imq.",
+          "grid 8 15 qoq.....qbq/qpq.....qpq",
+          "grid 8 21 qyob.....oq/.ppp......."
+        ]
+      },
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "4": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "5": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "6": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "walk": {
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dunst": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "pickel": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            -6
+          ],
+          [
+            0,
+            -1,
+            -9
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            4
+          ],
+          [
+            0,
+            -1,
+            8
+          ],
+          [
+            0,
+            -1,
+            4
+          ]
+        ],
+        "funke": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          false,
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "4": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "5": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "6": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "strike": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "dunst": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "pickel": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            1,
+            0,
+            -5
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "funke": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          false,
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "4": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "5": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "6": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "sweep": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "dunst": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "pickel": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            -6
+          ],
+          [
+            -1,
+            -1,
+            -9
+          ],
+          [
+            0,
+            -1,
+            -5
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            1,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "funke": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          false,
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "4": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "5": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "6": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "rush": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "dunst": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "pickel": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            -6
+          ],
+          [
+            -1,
+            1,
+            -9
+          ],
+          [
+            1,
+            0,
+            -5
+          ],
+          [
+            2,
+            -1,
+            0
+          ],
+          [
+            2,
+            -1,
+            4
+          ],
+          [
+            1,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "funke": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          false,
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "4": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "5": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "6": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "swim": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "dunst": [
+          false,
+          false,
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            -2,
+            2
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "pickel": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            6,
+            -6
+          ],
+          [
+            0,
+            7,
+            -9
+          ],
+          [
+            0,
+            7,
+            -5
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            6,
+            4
+          ],
+          [
+            0,
+            5,
+            8
+          ],
+          [
+            0,
+            5,
+            4
+          ]
+        ],
+        "funke": [
+          [
+            0,
+            6
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          false,
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 13 17 HHH/HXH/FXF/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "4": [
+            "grid 13 17 UUU/HXH/FXF/GHG/QPQ"
+          ],
+          "5": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "6": [
+            "grid 13 17 FFF/HXH/FXF/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 13 17 HFH/FXF/UUU/QGQ/QPQ"
+          ]
+        }
+      }
+    }
+  }
+}

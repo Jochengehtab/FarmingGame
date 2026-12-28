@@ -1,0 +1,2060 @@
+{
+  "version": 1,
+  "id": "morgenhain-m01-6",
+  "width": 52,
+  "height": 52,
+  "palette": {
+    "q": "201934",
+    "d": "302b44",
+    "s": "423d59",
+    "l": "755144",
+    "m": "b37049",
+    "a": "d79452",
+    "i": "ffcd77",
+    "h": "e3dfbf",
+    "w": "fff9df",
+    "g": "365545",
+    "v": "5a8b48",
+    "t": "34dfba",
+    "u": "dfe678",
+    "p": "754041",
+    "b": "b25a3d",
+    "o": "fb5031",
+    "y": "ffc751",
+    "f": "ffed93",
+    "r": "cf4636",
+    "k": "983340",
+    "n": "155968",
+    "c": "268e95",
+    "e": "34cccb",
+    "j": "90e9ed",
+    "Q": "17142b",
+    "D": "343247",
+    "P": "736065",
+    "B": "b77954",
+    "G": "f7b258",
+    "L": "ffe89c",
+    "T": "6d2337",
+    "U": "c94026",
+    "F": "ff6534",
+    "H": "ffbe42",
+    "X": "fffbd1"
+  },
+  "layers": [
+    {
+      "name": "fern",
+      "ops": [
+        "grid 16 28 .qqqqq/.qamsq/.qoopq/.qlssq/.qblsq/.qimlq/qqmlsdq/qaalllq/qssdddq/qqqqqqq",
+        "grid 30 28 .qqqqq/.qamsq/.qoopq/.qlssq/.qblsq/.qimlq/qqmlsdq/qaalllq/qssdddq/qqqqqqq"
+      ]
+    },
+    {
+      "name": "nah",
+      "ops": [
+        "grid 10 27 .qqqqq/.qmmldq/.qioypq/.qpbbsq/.qalsdq/.qimmlq/.qsssdq/.qqqqqq/qhiiiaq/qaammlsq/qllqllsq/qqqqqqqq",
+        "grid 24 27 .qqqqq/.qmmldq/.qioypq/.qpbbsq/.qalsdq/.qimmlq/.qsssdq/.qqqqqq/qhiiiaq/qaammlsq/qllqllsq/qqqqqqqq"
+      ]
+    },
+    {
+      "name": "rauch",
+      "ops": [
+        "grid 7 4 ..llm/..maml/.llmmls/..lsll/...ssll/.....lm/......l"
+      ]
+    },
+    {
+      "name": "motor",
+      "ops": [
+        "grid 10 10 qqqqqqqqqq/qhiiiiiaaq/qmslllmlsq/qqqqqqqqqq/.qmoyyobq/.qlbyyopq/.qlbyyopq/.qioffybq/qqqqqqqqqq/qhiiiaammq/qllsllsssq/.qqqqqqqq",
+        "grid 19 13 qqqqqq/qhiiiq/qlmlsq/qqqqqq/.qobq/.qybq/.qobq/.qpbq/.qssq/.qqqq"
+      ]
+    },
+    {
+      "name": "koerper",
+      "ops": [
+        "poly q 6 20 10 16 18 16 21 18 24 16 34 17 36 24 32 30 27 32 12 31 7 28",
+        "poly d 7 21 11 17 17 17 22 19 31 17 35 23 31 29 26 31 12 30 8 27",
+        "grid 7 16 ...qqqqqqqq/..qaiihhiiiq/.qiaaammmmlq/qammmllsllsq/qllssddqqqqq/qqqqqqqbyopq/qboooyybbbpq/qppppppqqqqq/qqqqqqqlllsq/qaimmmlllsdq/qmmlllssddq/.qlssddqqq/..qqqqq",
+        "grid 8 24 ..qqqqq/.qaiiiaq/qimlllmq/qmlqqqlq/qlsqoqsq/qslqqqsq/.qslldq/..qqqq",
+        "grid 10 14 .....t/..vgttg/.gtuvgvg/gvvggggg",
+        "grid 16 18 ..qqqqqqqq/.qaiiiimmq/qimllllllq/qslqqqqqqq/qmdqbbobpq/qsdqoyyybq/qmdqyffyoq/qsdqoyyybq/qmdqbbobpq/qslqqqqqqq/qimllmmlsq/.qssllssdq/..qqqqqqqq",
+        "grid 23 19 ..qqqqq/.qaiiimq/qaammllq/qmmllslq/qssqqqsdq/qloyobpdq/qspbbpsdq/qqqqqqsdq/qaammllq/qmmllssq/.qsdddq/..qqqq",
+        "dot h 9 19 16 18 17 27 24 21 29 21 25 28",
+        "line b 7 29 9 31 15 31",
+        "line o 8 29 10 30 13 30",
+        "grid 15 19 ..qqqqq/.qaiiiaq/qimlllmq/qloyyobq/qsbyfobq/qsboobpq/qlsppslq/.qmiimq/..qssq"
+      ]
+    },
+    {
+      "name": "kopf",
+      "pivot": [
+        30,
+        24
+      ],
+      "ops": [
+        "grid 33 13 ..qqqqqq/.qbyyyobq/qyfbpppbq/qobqqqopq/qppq.qbbq/.qq..qqq",
+        "poly q 27 20 31 16 38 16 42 21 41 25 44 27 44 31 40 33 34 32 29 29",
+        "poly s 28 20 32 17 37 17 41 21 40 25 43 27 43 30 39 32 34 31 30 28",
+        "grid 30 16 ...qqqqqq/...qhiiaaq/..qhiiammq/.qaiammlslq/qaaammlsssq/qmmlsllqqqq/qllsqqqqqq/qsqqqjeeeq/qqqqqeccnq/.qslqqqqqq/..qalllsdq/...qimmlsdq/....qmmlsdq/.....qsssdq/......qqqq",
+        "grid 34 25 ..qqqqq/.qaiiiaq/qammmmlmq/qllmlllsdq/qsssqllqqq/.qdsqqqqpq/..qmmmlssq/...qqqqqq",
+        "grid 22 12 .....qqqqqq/...qqbyyyyobq/..qoyffyyoobbq/.qoyyoobpppbbq/qoyobppqqqqpbq/qyobpqaiiaaqpq/qyopqammlslqq/qobpqmlqqqq/qobpqlqooybq/qbbpqsqlbyoq/.qobpqqqqyoq/.qbobpppbobq/..qbooooobq/...qppbbpq/....qqqqq",
+        "line p 25 15 27 17",
+        "line p 30 13 30 15",
+        "line p 23 20 25 20",
+        "line p 25 23 26 22",
+        "grid 31 13 .....v/..t.vtg/.gtutuvg/ggvvvvggg/..ggggg",
+        "dot w 36 23 38 26",
+        "dot h 23 17 29 14 34 19",
+        "dot q 41 28 42 28",
+        "line G 29 16 30 19 33 21",
+        "dot U 31 19",
+        "grid 31 15 .QQQ../QGLGQQ/QPQBPG/.QQQQQ",
+        "line F 31 18 32 19 35 19",
+        "dot H 34 19 31 18"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "zunder",
+      "ops": [
+        "grid 17 22 .oyo/oyffo/.oyo",
+        "dot f 13 21 25 24"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "line Q 9 15 9 22 17 26 22 26 25 24",
+        "line B 10 15 10 22 17 25 22 25 25 23",
+        "line Q 11 19 18 19 20 21",
+        "line G 11 18 18 18 20 20",
+        "grid 8 19 QBBQ/QGLQ/QPPQ",
+        "dot U 17 25 21 25",
+        "grid 7 18 ...QQQQQ...../..QGLLBGQ..Q./.QGDPPPGBQQGQ/QBPQQQQQBGBGQ/QGPQQQQQPGDPQ/QBPQQQQQPGQQ./QGPQQQQQBDQQ./.QGBDDDBBQ.../..QPBGGPQ..../...QQQQQ.....",
+        "grid 17 21 QBBGQQ./QDPLGBQ/QBPQBQQ",
+        "grid 7 17 .QQ..QQ..QQ/.QLQQLLQQLQ/.QBBBGBBPBQ/..QFFFUFUQ./...QQUQQQ..",
+        "line U 9 23 10 26 15 27 17 25",
+        "line F 10 23 11 25 15 26 16 24",
+        "dot X 10 22 15 25",
+        "line U 17 24 22 24 24 22"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle": {
+      "durations": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          false,
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -1
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "koerper": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            1
+          ],
+          [
+            0,
+            -2,
+            2
+          ],
+          [
+            0,
+            -2,
+            2
+          ],
+          [
+            0,
+            -2,
+            1
+          ],
+          [
+            0,
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1,
+            -2
+          ],
+          [
+            0,
+            -1,
+            -1
+          ]
+        ],
+        "zunder": [
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "1": [
+          "grid 7 12 .y/ofo/.y",
+          "dot y 9 9 20 9"
+        ],
+        "2": [
+          "grid 5 9 ..o..y/..yoof/.oyffy/..oyyo/..o..y",
+          "dot f 5 8 8 6 22 8",
+          "dot o 4 11 19 4"
+        ],
+        "3": [
+          "dot y 4 8 7 6 20 5",
+          "dot b 5 10 3 12 9 5"
+        ]
+      },
+      "layerCels": {
+        "motor": {
+          "0": [
+            "box - 10 10 10 12"
+          ],
+          "1": [
+            "box - 10 10 10 12"
+          ],
+          "2": [
+            "box - 10 10 10 12"
+          ],
+          "3": [
+            "box - 10 10 10 12"
+          ],
+          "4": [
+            "box - 10 10 10 12"
+          ],
+          "5": [
+            "box - 10 10 10 12"
+          ],
+          "6": [
+            "box - 10 10 10 12"
+          ],
+          "7": [
+            "box - 10 10 10 12"
+          ]
+        },
+        "koerper": {
+          "0": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 19 21",
+            "dot f 19 21",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 13 bppppb/ooooob/yyyoyo",
+            "grid 9 9 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq.",
+            "line i 14 13 14 15",
+            "line m 15 13 15 15"
+          ],
+          "1": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 20 22",
+            "dot f 20 22",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 14 oyyyyo/yfwwfy",
+            "grid 9 10 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq."
+          ],
+          "2": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 20 24",
+            "dot f 20 24",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 10 byooyb/yfyyfo/fwwwff/yyffyo/byyyob/poooop",
+            "grid 9 6 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq."
+          ],
+          "3": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 19 25",
+            "dot f 19 25",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 10 spppss/pobopp/oyyyob/yffyyo/booyob/pboobp",
+            "grid 9 6 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq.",
+            "line i 14 10 14 15",
+            "line m 15 10 15 15"
+          ],
+          "4": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 17 25",
+            "dot f 17 25",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 11 sdddsd/pbppbp/boooob/pboobp/ppbbpp",
+            "grid 9 7 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq.",
+            "line i 14 11 14 15",
+            "line m 15 11 15 15"
+          ],
+          "5": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 16 24",
+            "dot f 16 24",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 12 ssddss/pssssp/ppbbpp/boooop",
+            "grid 9 8 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq.",
+            "line i 14 12 14 15",
+            "line m 15 12 15 15"
+          ],
+          "6": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 16 22",
+            "dot f 16 22",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 12 ssddss/pssssp/ppbbpp/boooop",
+            "grid 9 8 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq.",
+            "line i 14 12 14 15",
+            "line m 15 12 15 15"
+          ],
+          "7": [
+            "grid 14 19 ..qqqqq../.qihhhaq./qiobbbomq/qhbqsqpmq/qioqsqblq/qmbqsqplq/qlobbbosq/.qlmmlsq./..qqqqq..",
+            "line a 18 23 17 21",
+            "dot f 17 21",
+            "dot h 18 23",
+            "grid 10 9 qq......qq/qhqqqqqqhq/qisdddsdiq/qisdddsdiq/qisdddsdiq/qmsdddsdmq/qmsdddsdmq/qqqqqqqqqq",
+            "grid 9 16 qqqqqqqqqqqq/qhiiiaammllq/qqqqqqqqqqqq",
+            "grid 12 13 pssssp/pbppbp/boooop",
+            "grid 9 9 .qqqqqqqqqq./qhwhiiiiiiaq/qmmslllllsmq/.qqqqqqqqqq.",
+            "line i 14 13 14 15",
+            "line m 15 13 15 15"
+          ]
+        },
+        "abzeichen": {
+          "0": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "1": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "2": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "3": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "4": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "5": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "6": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "7": [
+            "grid 12 22 .UH./FXF/.HU."
+          ]
+        }
+      }
+    },
+    "walk": {
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {
+        "fern": [
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -2
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "koerper": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            -2,
+            2
+          ],
+          [
+            0,
+            -3,
+            5
+          ],
+          [
+            0,
+            -2,
+            3
+          ],
+          [
+            0,
+            -2,
+            0
+          ],
+          [
+            0,
+            -2,
+            -4
+          ],
+          [
+            0,
+            -2,
+            -6
+          ],
+          [
+            0,
+            -1,
+            -3
+          ]
+        ],
+        "zunder": [
+          false,
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            -1
+          ],
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "1": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "2": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "3": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "4": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "5": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "6": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "7": [
+            "grid 12 22 .UH./FXF/.HU."
+          ]
+        }
+      }
+    },
+    "strike": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            -1,
+            -2
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "koerper": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            -2,
+            -1,
+            2
+          ],
+          [
+            -2,
+            -1,
+            5
+          ],
+          [
+            1,
+            -2,
+            3
+          ],
+          [
+            4,
+            -2,
+            0
+          ],
+          [
+            3,
+            -1,
+            -4
+          ],
+          [
+            1,
+            -1,
+            -6
+          ],
+          [
+            0,
+            -1,
+            -3
+          ]
+        ],
+        "zunder": [
+          false,
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            1,
+            0
+          ],
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "1": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "2": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "3": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "4": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "5": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "6": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "7": [
+            "grid 12 22 .UH./FXF/.HU."
+          ]
+        }
+      }
+    },
+    "sweep": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            -2,
+            -2
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -4
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "koerper": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            -2,
+            -2,
+            -4
+          ],
+          [
+            -2,
+            -4,
+            -7
+          ],
+          [
+            0,
+            -4,
+            -3
+          ],
+          [
+            2,
+            -2,
+            5
+          ],
+          [
+            3,
+            1,
+            8
+          ],
+          [
+            1,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            -3
+          ]
+        ],
+        "zunder": [
+          false,
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "1": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "2": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "3": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "4": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "5": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "6": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "7": [
+            "grid 12 22 .UH./FXF/.HU."
+          ]
+        }
+      }
+    },
+    "rush": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            -1,
+            -2
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "koerper": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            -1,
+            0,
+            7
+          ],
+          [
+            -1,
+            0,
+            13
+          ],
+          [
+            1,
+            -2,
+            5
+          ],
+          [
+            3,
+            -4,
+            -5
+          ],
+          [
+            2,
+            -3,
+            -11
+          ],
+          [
+            1,
+            -1,
+            -9
+          ],
+          [
+            0,
+            -1,
+            -3
+          ]
+        ],
+        "zunder": [
+          false,
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          false,
+          false,
+          false,
+          [
+            1,
+            0
+          ],
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "1": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "2": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "3": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "4": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "5": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "6": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "7": [
+            "grid 12 22 .UH./FXF/.HU."
+          ]
+        }
+      }
+    },
+    "swim": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            -2,
+            5
+          ],
+          [
+            -2,
+            4
+          ],
+          [
+            -3,
+            4
+          ],
+          false
+        ],
+        "motor": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            -1,
+            8
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "koerper": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            1,
+            5,
+            2
+          ],
+          [
+            1,
+            5,
+            5
+          ],
+          [
+            0,
+            6,
+            3
+          ],
+          [
+            -1,
+            6,
+            0
+          ],
+          [
+            -1,
+            6,
+            -4
+          ],
+          [
+            -1,
+            5,
+            -6
+          ],
+          [
+            0,
+            4,
+            -3
+          ]
+        ],
+        "zunder": [
+          false,
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          false,
+          false,
+          false,
+          [
+            -1,
+            6
+          ],
+          false
+        ],
+        "abzeichen": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 12 22 .UH./FXF/.HU."
+          ],
+          "1": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "2": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "3": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "4": [
+            "grid 12 22 HHH/HXH/HHH"
+          ],
+          "5": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "6": [
+            "grid 12 22 UHU/HXH/UHU"
+          ],
+          "7": [
+            "grid 12 22 .UH./FXF/.HU."
+          ]
+        }
+      }
+    }
+  }
+}
