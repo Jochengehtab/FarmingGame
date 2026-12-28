@@ -12,12 +12,14 @@
 
 class Tutorial;
 class RegionLoad;
+class PowerEscape;
 
 class WorldScene : public Scene {
 public:
     WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager);
     ~WorldScene() override;
     bool loading() const override { return journey!=nullptr; }
+    bool combatMusic() const override { return escape && !journey; }
     bool handlesEscape() const override;
 
     void handleEvent(SDL_Event& event) override;
@@ -48,6 +50,7 @@ private:
     void openRegion(Point point);
     void visit(std::size_t index,bool added=false);
     std::unique_ptr<RegionLoad> journey;
+    std::unique_ptr<PowerEscape> escape;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pins{
         FigureAnimations::load(renderer,"assets/tactical_pins.png"),SDL_DestroyTexture};
     bool capturing = false;

@@ -106,6 +106,11 @@ void RegionLoad::render(double fps) {
     SDL_SetRenderDrawColor(renderer,16,28,52,veil);
     if (veil==255) SDL_RenderClear(renderer);
     else SDL_RenderFillRect(renderer,nullptr);
+    // Keep the walk through the gate continuous even on a slow first load.
+    if (homecoming && elapsed<1.5f) {
+        SDL_SetRenderDrawBlendMode(renderer,blend);
+        return;
+    }
     const float scale=std::max(.5f,std::floor(std::min(w/182.f,h/152.f)));
     const float cx=std::floor(w*.5f), cy=std::floor(h*.5f);
     if (art) {

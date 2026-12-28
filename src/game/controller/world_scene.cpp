@@ -4,6 +4,7 @@
 #include "scene_factory.h"
 #include "tutorial.h"
 #include "region_load.h"
+#include "power_escape.h"
 #include <charconv>
 #include <fstream>
 #include <sstream>
@@ -53,6 +54,8 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
         }
     }
     if (sm.singleMap()) marker.reset(FigureAnimations::load(r,"assets/map_focus.png"));
+    if (sm.chronicle==SceneManager::Following && regions.empty())
+        escape=std::make_unique<PowerEscape>(r,sm.settings);
     ui.addButton(i18n::tr("ZUM DORF"), [this] {
         if (sceneManager.singleMap()) visitSolo({});
         else if (last) visit(*last);
@@ -205,9 +208,11 @@ void WorldScene::handleEvent(SDL_Event& event) {
         if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) {
             if (journey->added) regions.pop_back();
             journey.reset();
+            if (escape) sceneManager.menuRequested=true;
         }
         return;
     }
+    if (escape) return escape->handleEvent(event);
     if (tutorial) {
         if (tutorial->handleEvent(event)) tutorial.reset();
         return;
@@ -280,7 +285,15 @@ void WorldScene::update(double dt) {
             if (!sceneManager.singleMap()) worldModel.selectTile(site.x,site.y);
             returning=true;
             journey.reset();
+            escape.reset();
             sceneManager.enterScene(std::move(village));
+        }
+        return;
+    }
+    if (escape) {
+        if (escape->update(dt,sounds)) {
+            openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
+            journey->homecoming=true;
         }
         return;
     }
@@ -312,8 +325,9 @@ SDL_FPoint WorldScene::captureFrame(double progress, double dt) {
 }
 
 void WorldScene::render(double fps) {
-    if (!journey) return renderMap(fps);
-    if (journey->showMap()) journey->drawCached([&]{ renderMap(fps); });
+    const auto paint=[&]{ if (escape) escape->render(); else renderMap(fps); };
+    if (!journey) return paint();
+    if (journey->showMap()) journey->drawCached(paint);
     journey->render(fps);
 }
 

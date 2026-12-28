@@ -141,6 +141,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/start_menu.cpp
         src/game/controller/world_menu.cpp
         src/game/controller/village_story.cpp
+        src/game/controller/power_escape.cpp
         src/game/i18n/language.cpp
         src/game/model/game_settings.cpp
         src/game/model/village_builders.cpp
@@ -285,6 +286,14 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/figure_shadows.png"
         "${ASSETS_DIR}/bee_shadows.png"
         "${ASSETS_DIR}/story_works.png"
+        "${ASSETS_DIR}/story_escape_core.png"
+        "${ASSETS_DIR}/story_escape_steam.png"
+        "${ASSETS_DIR}/story_escape_dynamo.png"
+        "${ASSETS_DIR}/story_escape_tape.png"
+        "${ASSETS_DIR}/story_escape_gate.png"
+        "${ASSETS_DIR}/story_escape_floor.png"
+        "${ASSETS_DIR}/story_escape_lift.png"
+        "${ASSETS_DIR}/story_escape_wall.png"
         "${ASSETS_DIR}/story_beat.png"
         "${ASSETS_DIR}/story_override.png"
         "${ASSETS_DIR}/story_shaft.png"
