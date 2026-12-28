@@ -83,7 +83,7 @@
       ],
       "ops": [
         "grid 3 12 .h...l/..Im.lI/.gmhmIg.m/..gmlmg.lI/..ddgllglg/.Ilmgmlmmg.I/..ggggglmmhl/...ndddgmIgg/..mhllgmmlmg/.ngmgddgsgmmg/..nddnndggdmg/......nnndngmg/..........nndgg",
-        "grid 18 10 ...........hm/........h.mlg/.......mlIld/.......glmgglllm/......mgllmmggd/.....hlmlgdgnn/....gmlImhlmg/....gllmggdgn/...lmmgddn/..hIlggmmg/..mlmggggn/.mlmgdddn/.gggn/gmd/gn"
+        "grid 17 10 ...........hm/........h.mlg/.......mlIld/.......glmgglllm/......mgllmmggd/.....hlmlgdgnn/....gmlImhlmg/....gllmggdgn/...lmmgddn/..hIlggmmg/..mlmggggn/.mlmgdddn/.gggn/gmd/gn"
       ],
       "rotation": "stable"
     },
