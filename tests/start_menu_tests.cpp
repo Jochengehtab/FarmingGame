@@ -693,7 +693,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto advance=[&](int ticks) {
         for (int i=0;i<ticks;++i) menu.update(.05);
     };
-    advance(68);
+    menu.takeSounds();
+    auto lastShot=intro;
+    for (auto sound:{Sound::Splash,Sound::Steam,Sound::Bolt,Sound::Lift,Sound::Memory,Sound::Magic}) {
+        advance(sound==Sound::Splash ? 40 : 64);
+        const auto shot=draw();
+        require(shot!=lastShot && !menu.loading() && (menu.takeSounds() & cue(sound)),
+                "Each generator, the full plant and the breaking capsule have their own shot and cue");
+        lastShot=shot;
+    }
+    advance(36);
+    require(menu.takeSounds() & cue(Sound::Land),"The hero lands before control returns");
     require(draw()!=intro && !menu.loading(),"The camera reveals a playable deck");
     menu.takeSounds();
     click(menu,665,369); // Click the actual steam engine.
@@ -743,9 +753,21 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(!menu.combatMusic(),"A saved story returns to the world map without replaying the escape");
     click(menu,910,360,true);
     require(menu.combatMusic(),"An existing story can replay the prologue on request");
+    advance(77);
+    click(menu,875,510,true);
+    menu.takeSounds();
+    key(menu,SDL_SCANCODE_RETURN);
+    advance(12);
+    require(menu.combatMusic() && !menu.loading() && (menu.takeSounds() & cue(Sound::Step)),
+            "Touch can skip just the opening flight and walk in the same factory");
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.combatMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
     click(menu,910,360);
+    key(menu,SDL_SCANCODE_SPACE);
+    menu.takeSounds();
+    click(menu,480,500);
+    advance(12);
+    require(menu.takeSounds() & cue(Sound::Step),"Space jumps straight to the playable deck");
     click(menu,875,28);
     menu.update(.05);
     require(menu.loading(),"A replay can hand off to the existing village");

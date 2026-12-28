@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "id": "morgenhain-kraftwerk-bus",
+  "width": 64,
+  "height": 40,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde"
+  },
+  "layers": [
+    {
+      "name": "steg",
+      "ops": [
+        "box K 0 0 64 34",
+        "line D 0 0 63 0",
+        "box S 0 2 64 2",
+        "box B 0 4 64 3",
+        "rep 4 16 0 dot I 5 4 6 4",
+        "rep 4 16 0 dot D 5 5 6 5",
+        "box D 0 8 64 19",
+        "rep 4 16 0 line B 1 11 8 22 15 11",
+        "rep 4 16 0 line S 0 10 8 22 14 10",
+        "box K 0 10 64 13",
+        "box W 0 11 64 10",
+        "line C 0 11 63 11",
+        "line Y 0 12 63 12",
+        "line U 0 13 63 13",
+        "box T 0 14 64 4",
+        "line G 0 15 63 15",
+        "line U 0 18 63 18",
+        "box K 0 24 64 3",
+        "line B 0 25 63 25",
+        "line B 0 30 63 30",
+        "rep 4 16 0 box D 3 28 8 6",
+        "rep 4 16 0 line B 4 28 4 33",
+        "line S 0 32 63 32",
+        "line K 0 35 13 38 28 39 48 36 63 35",
+        "line D 0 35 11 36 22 37 39 36 51 35 63 35"
+      ]
+    },
+    {
+      "name": "licht",
+      "ops": [
+        "line X 1 16 18 16",
+        "line M 2 15 14 15",
+        "line N 2 16 7 16",
+        "line M 3 17 10 17",
+        "line X 48 16 63 16",
+        "line M 48 16 53 16",
+        "line X 33 16 39 16"
+      ]
+    },
+    {
+      "name": "ring",
+      "ops": [
+        "box K 0 8 4 16",
+        "box B 1 9 2 13",
+        "dot L 1 11 2 11",
+        "dot S 1 19 2 19",
+        "rep 2 32 0 box D 20 9 7 14",
+        "rep 2 32 0 box S 21 9 4 12",
+        "rep 2 32 0 line I 21 11 24 11",
+        "rep 2 32 0 dot B 22 17 23 17"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "werk": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "licht": {
+          "1": [
+            "line N 57 15 63 15",
+            "line M 0 16 13 16",
+            "line X 26 16 32 16",
+            "line M 45 16 49 16"
+          ],
+          "2": [
+            "line N 50 15 56 15",
+            "line M 52 16 63 16",
+            "line M 0 16 6 16",
+            "line X 17 16 24 16"
+          ],
+          "3": [
+            "line N 42 15 48 15",
+            "line M 44 16 61 16",
+            "line M 44 17 52 17",
+            "line X 10 16 15 16"
+          ],
+          "4": [
+            "line N 34 15 39 15",
+            "line M 36 16 52 16",
+            "line M 35 17 44 17",
+            "line X 3 16 10 16"
+          ],
+          "5": [
+            "line N 26 15 31 15",
+            "line M 28 16 44 16",
+            "line M 27 17 36 17",
+            "line X 58 16 63 16"
+          ],
+          "6": [
+            "line N 18 15 23 15",
+            "line M 20 16 36 16",
+            "line M 19 17 28 17",
+            "line X 50 16 56 16"
+          ],
+          "7": [
+            "line N 10 15 15 15",
+            "line M 10 16 28 16",
+            "line M 11 17 20 17",
+            "line X 42 16 48 16"
+          ]
+        }
+      }
+    }
+  }
+}

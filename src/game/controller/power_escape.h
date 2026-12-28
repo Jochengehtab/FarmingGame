@@ -21,6 +21,8 @@ private:
     const GameSettings& settings;
     Texture load(const char* name);
     Texture wall,floor,lift,vent;
+    Texture hall,bus,feeder,joint,crane,rafters,pulse,glass;
+    std::array<Texture,4> generators;
     std::array<Texture,5> machines;
     CharacterAnimation hero;
     ButtonSkin::Pointer pointer;
@@ -40,11 +42,15 @@ private:
     bool atSwitch() const { return here==plant.goal() && next==here; }
 
     struct View {
+        SDL_Renderer* renderer;
+        int w,h;
         float zoom,x,y;
         SDL_FRect action,skip;
         SDL_FPoint screen(SDL_FPoint p) const;
+        void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh) const;
     };
     View view(int w,int h) const;
-    void drawDeck(const View& camera,int w,int h);
+    void drawHall(const View& camera);
+    void drawDeck(const View& camera);
     void drawHud(const View& camera,int w,int h);
 };
