@@ -101,6 +101,9 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
         visibleSlopes.clear();
         projectSlopes(direct.slopes,zoom,ox,oy);
         drawRelief();
+        visiblePlants.clear();
+        projectPlants(direct.plants,zoom,ox,oy);
+        drawPlants(true);
         nearbyTrees=std::move(direct.canopy);
         drawTrees(zoom,ox,oy,true,-1);
     }
@@ -241,7 +244,10 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     const bool rebuild=!progress && cachedView!=mirror;
     const bool sortTrees=rebuild && (cachedView.zoom!=zoom || window!=treeWindow);
     if (sortTrees) nearbyTrees.clear();
-    if (rebuild) visibleSlopes.clear();
+    if (rebuild) {
+        visiblePlants.clear();
+        visibleSlopes.clear();
+    }
     for (int y = top; y < bottom; ++y) {
         const float dy = std::abs((y+0.5f)*span - half + TILE_HEIGHT*0.5f);
         for (int x = left; x < right; ++x) {
@@ -258,6 +264,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             if (!prepare(x, y, distance, patch)) return fail();
             if (progress) { ++ready; continue; }
             if (sortTrees) nearbyTrees.insert(nearbyTrees.end(),patch.canopy.begin(),patch.canopy.end());
+            if (rebuild) projectPlants(patch.plants,zoom,ox,oy);
             if (rebuild && quality!=GameSettings::Economy)
                 projectSlopes(patch.slopes,zoom,ox,oy);
             // Round shared edges, never widths, so fractional zoom leaves no seams.
@@ -313,6 +320,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     }
 
     drawRelief();
+    drawPlants(rebuild);
     drawTrees(zoom,ox,oy,sortTrees,margin);
     treeWindow=window;
     cachedView=mirror;
@@ -495,6 +503,29 @@ bool TileRenderer::reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FR
     SDL_SetTextureColorModFloat(texture,tint.r,tint.g,tint.b);
     SDL_SetTextureAlphaModFloat(texture,tint.a);
     return true;
+}
+
+void TileRenderer::projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy) {
+    for (auto plant:plants) {
+        auto& b=plant.bounds;
+        b={screenPixel(b.x*zoom+ox),screenPixel(b.y*zoom+oy),screenPixel(b.w*zoom),screenPixel(b.h*zoom)};
+        if (b.x<mirror.width && b.y<mirror.height && b.x+b.w>0 && b.y+b.h>0)
+            visiblePlants.push_back(plant);
+    }
+}
+
+void TileRenderer::drawPlants(bool sort) {
+    if (visiblePlants.empty()) return;
+    if (sort) std::sort(visiblePlants.begin(),visiblePlants.end(),[](const auto& a,const auto& b) {
+        return a.bounds.y==b.bounds.y ? a.bounds.x<b.bounds.x : a.bounds.y<b.bounds.y;
+    });
+    const TerrainArt::GroundCover::Breeze breeze(windSeconds());
+    for (const auto& plant:visiblePlants) {
+        const int frame=quality==GameSettings::Economy ? 0 : breeze.frame(plant.phase);
+        const auto cell=TerrainArt::GroundCover::source(plant.variant,frame);
+        const SDL_FRect src{float(cell.x),float(cell.y),float(cell.w),float(cell.h)};
+        SDL_RenderTexture(renderer,groundCover,&src,&plant.bounds);
+    }
 }
 
 void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) {
@@ -743,7 +774,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 const SDL_FPoint root{std::floor(p.x*cameraZoom+cameraOffsetX+.5f),std::floor(p.y*cameraZoom+cameraOffsetY+.5f)};
                 patch.decorations.push_back({trees,treeBounds(root,src,cameraZoom),src});
             } else if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
-                placeDecoration(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
+                placePlant(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }
     std::stable_sort(patch.decorations.begin(),patch.decorations.end(),[](const auto& a,const auto& b) {

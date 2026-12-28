@@ -562,10 +562,13 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
     }
     stage.snow.loadPeaks(art.peaks);
     auto wind=load("assets/sunrise_wind.png");
+    auto herbs=load(TerrainArt::GroundCover::path);
     auto ground=wind ? view : std::vector<Pixel>{};
     for (const auto& obj:valley.objects) place(obj,view);
     if (wind) for (int side=0;side<2;++side) {
         for (int i=0;i<6;++i) art.trees[i].read(wind.get(),{i*treeSide,side*treeSide,treeSide,treeSide});
+        for (int i=0;i<TerrainArt::GroundCover::count;++i)
+            art.plants[i].read(herbs.get(),TerrainArt::GroundCover::source(i,side ? 12 : 4));
         auto pose=side==0 ? ground : std::move(ground);
         for (const auto& obj:valley.objects) place(obj,pose);
         for (int i=0;i<width*height;++i) {

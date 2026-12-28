@@ -3,6 +3,7 @@
 #include <array>
 #include <string_view>
 #include "game/core/consts.h"
+#include "game/model/wind.h"
 #include "game/view/water_surface.h"
 
 class TileModel;
@@ -74,13 +75,33 @@ inline SDL_Texture* ground(SDL_Renderer* renderer) {
 // Shared by the isometric ground, the title valley and village cinematics.
 namespace GroundCover {
 inline constexpr char path[]="assets/village_plants.png";
-inline constexpr int columns=6, count=24;
-inline constexpr SDL_Rect source(int i) {
-    return {i%columns*18,i/columns*16,18,16};
+inline constexpr int count=24, width=36, height=32, frames=16;
+inline constexpr SDL_Rect source(int i,int frame=0) {
+    return {frame*width,i*height,width,height};
 }
 
+// Each half of a clip goes from rest to a bent pose and back. Advance
+// gusts in world space with the flags, relaxing the stems at each turn.
+struct Breeze {
+    double phase, speed;
+    explicit Breeze(double seconds)
+        : phase(VillageWind::travel(seconds)*.36),
+          speed((VillageWind::travel(seconds+.04)-VillageWind::travel(seconds-.04))/.08) {}
+
+    int frame(float offset) const {
+        // Keep the delayed tips trailing the stems even when travel reverses.
+        constexpr int half=frames/2;
+        const double wave=speed<0 ? -(phase+offset) : phase+offset;
+        const double step=(wave-std::floor(wave))*half;
+        const double strength=std::min(1.,std::abs(speed)*1.3);
+        const int bend=int(std::round(std::min(step,half-step)*strength));
+        if (!bend) return 0;
+        return (speed<0 ? half : 0)+(step<half/2 ? bend : half-bend);
+    }
+};
+
 inline int variant(Biome biome, std::uint32_t hash) {
-    // The four rows are meadow flowers, shrubs, winter plants and ground details.
+    // Groups of six: meadow flowers, shrubs, winter plants and ground details.
     // Use different bits from the placement roll to vary neighbouring plants.
     const auto pick=hash>>20;
     constexpr std::array meadow{0,1,2,3,4,5,6,7,8,9,10,11,18,20,3,5};
@@ -88,7 +109,7 @@ inline int variant(Biome biome, std::uint32_t hash) {
     switch (biome) {
         case Biome::GRASS: return meadow[pick%meadow.size()];
         case Biome::FOREST: return woodland[pick%woodland.size()];
-        case Biome::SNOW: return 12+pick%columns;
+        case Biome::SNOW: return 12+pick%6;
         case Biome::SAND:
         case Biome::DIRT: return 21+pick%3;
         default: return pick%2 ? 21 : 23;

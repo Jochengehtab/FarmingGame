@@ -299,8 +299,16 @@ def village():
         faces = [extract(clocks, minute*17+border, (bank*12+hour)*17+border, size, size)
                  for hour in range(12) for minute in range(60)]
         check_distinct(f"town hall clock minutes in bank {bank}", faces)
-    plants = atlas("village_plants", (108, 64))
-    check_distinct("ground cover", [extract(plants, i % 6 * 18, i // 6 * 16, 18, 16) for i in range(24)])
+    plants = atlas("village_plants", (16*36, 24*32))
+    check_distinct("ground cover", [extract(plants, 0, i*32, 36, 32) for i in range(24)])
+    for i in range(24):
+        poses = [extract(plants, frame*36, i*32, 36, 32) for frame in range(16)]
+        check_distinct(f"plant {i} at rest and in opposing winds", [poses[0], poses[4], poses[12]])
+        for frame, pose in enumerate(poses):
+            if pose[-4:] != poses[0][-4:] or not any(b"".join(pose[-4:])[3::4]):
+                raise ValueError(f"Unanchored plant {i} in frame {frame}")
+            if any(pose[0][3::4]) or any(row[3] or row[-1] for row in pose):
+                raise ValueError(f"Missing transparent margin on plant {i} in frame {frame}")
     builders = atlas("village_builders", (384, 288))
     for row in (1, 4):
         check_walk(f"builder row {row}", [extract(builders, i*48, row*48, 48, 48) for i in range(8)], 42)
