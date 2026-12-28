@@ -9,7 +9,11 @@ namespace {
 struct Sample {
     bool contact = false;
     bool frost = false, crown = false;
+    bool wire = false, gear = false, core = false;
     int artwork = 0;
+    bool ranked(int level) const {
+        return level==2 ? frost : level==3 ? crown : level==4 ? wire : level==5 ? gear : core;
+    }
 };
 
 SDL_FPoint attackOffset(StrategyCampaign::Kind kind, float sign) {
@@ -31,6 +35,9 @@ Sample around(SDL_Renderer* renderer, SDL_FPoint target) {
         const bool core=r==255 && g==249 && b==203;
         if (r==157 && g==255 && b==237) sample.frost=true;
         if (r==255 && g==207 && b==80) sample.crown=true;
+        if (r==89 && g==239 && b==175) sample.wire=true;
+        if (r==195 && g==160 && b==255) sample.gear=true;
+        if (r==143 && g==87 && b==222) sample.core=true;
         if (x==15 && y==15) sample.contact=core;
         if ((r || g || b) && !core && !(r==255 && g==197 && b==86)) ++sample.artwork;
     }
@@ -53,8 +60,8 @@ void checkAttackArt(SDL_Renderer* renderer) {
             flower.renderImpact(renderer,foot,{300,220},22,1,0,level);
             return around(renderer,{300,198});
         };
-        if (!bloom(2).frost || !bloom(3).crown) {
-            std::fprintf(stderr,"Flower attack %d has the wrong bloom at contact\n",i+1);
+        for (int level=2;level<=FigureLevels::maximum;++level) if (!bloom(level).ranked(level)) {
+            std::fprintf(stderr,"Flower attack %d has the wrong bloom at level %d\n",i+1,level);
             std::exit(1);
         }
     }
@@ -93,12 +100,12 @@ void checkAttackArt(SDL_Renderer* renderer) {
                         if (around(renderer,{foot.x-delta.x,foot.y+delta.y}).artwork)
                             fail("projectile also drawn on the wrong side");
                     }
-                    for (int level : {2,3}) {
+                    for (int level=2;level<=FigureLevels::maximum;++level) {
                         motion.level=level;
                         if (draw(0.1f).contact || draw(0.95f).contact) fail("upgrade changes impact timing");
                         const auto strike=draw(0.5f);
                         if (strike.contact==golem) fail("upgraded contact misplaced");
-                        if (!golem && !(level==2 ? strike.frost : strike.crown)) fail("wrong impact for level");
+                        if (!golem && !strike.ranked(level)) fail("wrong impact for level");
                         motion.missed=true;
                         if (draw(0.5f).contact) fail("missed attack displays an impact");
                         motion.missed=false;

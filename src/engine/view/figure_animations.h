@@ -11,6 +11,7 @@
 #include "engine/view/figure_timing.h"
 #include "engine/view/sprite_sequence.h"
 #include "game/core/consts.h"
+#include "game/model/figure_levels.h"
 
 namespace FigureAnimations {
 inline SDL_Texture* load(SDL_Renderer* renderer, const char* name) {
@@ -44,7 +45,7 @@ public:
     }
 };
 
-using LevelSheets=RankedSheets<3>;
+using LevelSheets=RankedSheets<FigureLevels::maximum>;
 
 template<class Clip>
 int frameAt(const Clip& clip, int ms) {
@@ -67,15 +68,15 @@ inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, in
     SDL_RenderTextureRotated(renderer,texture,&source,&target,0,nullptr,flip);
 }
 
-// The first two rows are troop impacts, the last two are the flower hero's blooms.
+// The original four rows precede three new impacts and three new blooms.
 class LevelImpact {
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
 public:
     bool draw(SDL_Renderer* renderer, SDL_FPoint point, float scale, int level, float progress, bool flower) const {
-        if (level<2 || level>3 || progress<0 || progress>1) return false;
+        if (level<2 || !FigureLevels::valid(level) || progress<0 || progress>1) return false;
         if (!texture) texture.reset(load(renderer,"assets/roster_hits.png"));
         if (!texture) return false;
-        const int row=(flower ? 2 : 0)+level-2;
+        const int row=level<=3 ? (flower ? 2 : 0)+level-2 : level+(flower ? 3 : 0);
         const int frame=std::min(5,static_cast<int>(progress*6));
         drawCell(renderer,texture.get(),row*6+frame,6,32,32,{16,16},point,scale,SDL_FLIP_NONE);
         return true;
@@ -102,7 +103,7 @@ public:
     bool draw(SDL_Renderer* renderer, const RosterSprites::Sheet<N>& sheet, RosterSprites::Pose pose,
               SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint, int level=1,
               SpriteSequence::Cell* body=nullptr) const {
-        if (level<1 || level>3) level=1;
+        if (!FigureLevels::valid(level)) level=1;
         if (!texture || current!=level) {
             texture.reset(loadLevel(renderer,sheet.path,level));
             current=level;
