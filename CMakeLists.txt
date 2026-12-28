@@ -290,6 +290,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_shaft.png"
         "${ASSETS_DIR}/story_council_alva.png"
         "${ASSETS_DIR}/story_council_seal.png"
+        "${ASSETS_DIR}/story_council_cage.png"
+        "${ASSETS_DIR}/story_council_bell.png"
         "${ASSETS_DIR}/chronicle.png"
         "${ASSETS_DIR}/village_axes.png"
         "${ASSETS_DIR}/terrain_ledge_side.png"
