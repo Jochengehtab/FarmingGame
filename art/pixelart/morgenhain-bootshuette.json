@@ -103,25 +103,64 @@
       "ops": [
         "grid 35 46 .AAAA./AGFFFA/AECCDA/.AACA./.AACA./AFEEFA/ACCBBA/AAAAAA",
         "line M 14 49 15 49",
-        "line F 57 49 59 49"
+        "line F 57 49 59 49",
+        "box A 17 35 12 4",
+        "line E 17 35 29 35",
+        "line F 18 36 28 36",
+        "rep 3 4 0 box C 18 37 2 2",
+        "poly D 29 31 45 29 44 31 31 32",
+        "line F 34 31 44 29",
+        "grid 46 12 AAAA/AGFA/AFEA/ACDA/AADA/AAAA",
+        "line N 7 52 28 57",
+        "line P 12 53 24 56",
+        "line O 31 57 43 54",
+        "line O 50 53 63 50",
+        "line F 18 47 26 47",
+        "line E 18 46 26 46"
       ]
     },
     {
       "name": "kiste",
       "ops": [
-        "grid 53 39 AAAAAAAAA/AGFFFFFFA/AECEBBEDA/ADDFEFCCA/ADBCFBCDA/ADBECEBDA/AEFBBBECA/AEEEEEEDA/AAAAAAAAA"
+        "grid 53 39 AAAAAAAAA/AGFFFFFFA/AECEBBEDA/ADDFEFCCA/ADBCFBCDA/ADBECEBDA/AEFBBBECA/AEEEEEEDA/AAAAAAAAA",
+        "rep 3 4 4 line J 28 21 49 18",
+        "rep 3 4 4 line L 27 20 48 17",
+        "rep 3 4 4 line M 29 19 34 18",
+        "rep 3 4 4 line M 40 18 45 17",
+        "rep 3 4 4 line H 33 17 35 20",
+        "rep 3 4 4 line H 44 16 46 18",
+        "line M 24 16 44 13",
+        "line F 27 50 33 51 41 49"
       ]
     },
     {
       "name": "boje",
       "ops": [
-        "grid 29 39 ..AAAAA../.ARRGGGA./ARGGAFGGA/ARGAAAGGA/AGAA.AARA/AGGAAARRA/AGGGAFRRA/.AFERRRA./..AAAAA.."
+        "grid 29 39 ..AAAAA../.ARRGGGA./ARGGAFGGA/ARGAAAGGA/AGAA.AARA/AGGAAARRA/AGGGAFRRA/.AFERRRA./..AAAAA..",
+        "line E 9 32 22 17 35 32",
+        "line F 11 31 22 19 33 31",
+        "line F 10 34 33 35",
+        "line G 15 34 22 34",
+        "line C 40 34 58 30",
+        "line F 41 35 59 31",
+        "line G 41 34 49 32",
+        "line O 12 48 17 50",
+        "line F 12 46 12 36",
+        "line E 13 46 13 36",
+        "line G 29 53 45 50"
       ]
     },
     {
       "name": "laterne",
       "ops": [
-        "grid 9 35 ..AA../.AEFA./AAAAAA/AFGGFA/AGWWGA/AFGGFA/AEFEFA/AAAAAA/..EA.."
+        "grid 9 35 ..AA../.AEFA./AAAAAA/AFGGFA/AGWWGA/AFGGFA/AEFEFA/AAAAAA/..EA..",
+        "box A 5 35 11 12",
+        "box B 6 36 9 10",
+        "line E 6 36 6 45 14 46",
+        "line D 7 36 7 45",
+        "grid 8 36 ..AAA.../.AGGFA../AAAAAAA./AEFFFDA./AFGGGFA./AGWWGGA./AFGGGFA./AEFFFDA./AAAAAAA./..AFA...",
+        "grid 57 32 .AAAAAAA/AGFFFFFF/AFEEEEDD/ADCBAAAD/AECFFGFA/AEAGWWGA/ACAFEGFA/ACBAAAAC/AGFFEEDD/.AAAAAAA",
+        "line F 60 41 60 45"
       ]
     },
     {
@@ -149,7 +188,19 @@
         "line E 2 39 2 49",
         "box N 2 42 4 3",
         "box P 2 42 4 1",
-        "line F 4 43 8 46 12 44"
+        "line F 4 43 8 46 12 44",
+        "box A 1 32 7 14",
+        "box B 2 33 5 12",
+        "box D 3 34 3 9",
+        "box F 3 35 3 6",
+        "box G 4 35 1 5",
+        "line B 2 38 6 38",
+        "poly A 0 34 5 27 11 34",
+        "line L 2 33 5 29 9 33",
+        "line F 1 34 9 34",
+        "line G 1 44 7 44",
+        "line F 48 51 64 48",
+        "line G 55 49 62 48"
       ]
     },
     {
@@ -162,7 +213,13 @@
         "rep 4 2 0 line F 56 33 57 36",
         "box A 64 33 3 8",
         "line O 65 34 65 39 62 39",
-        "dot G 65 34 62 39"
+        "dot G 65 34 62 39",
+        "grid 54 28 .AAAAAAAAA./AGGFFFFFFFA/AFEEDDDDDAA/AACCCCCCAA./.AAAAAAAA..",
+        "line F 54 38 63 38",
+        "line F 53 33 53 37",
+        "line E 55 38 55 41",
+        "line G 4 43 7 43",
+        "line G 39 36 49 35"
       ]
     },
     {
@@ -173,7 +230,17 @@
         "line E 21 15 24 14 44 11 46 13",
         "line F 23 14 43 11",
         "dot G 23 14 24 14 41 11 42 11",
-        "grid 20 11 ..A../.AGA./AGGFA/.AEA./..A.."
+        "grid 20 11 ..A../.AGA./AGGFA/.AEA./..A..",
+        "line F 6 32 21 15 37 32",
+        "line G 8 30 21 16 35 30",
+        "line B 15 32 22 23 30 32",
+        "line D 13 32 22 22 31 32",
+        "grid 18 22 ...GGG.../...GAF.../...FFF.../....F..../..GGFFF../....F..../GG..F..FF/.G..F..F./.FF.F.FF./..GFFFF../....F....",
+        "line G 17 48 27 48",
+        "line F 18 49 26 49",
+        "line G 40 33 53 31",
+        "line F 41 45 51 44",
+        "line F 57 38 62 38"
       ]
     },
     {
@@ -198,7 +265,12 @@
         "line R 4 29 8 22 11 21",
         "line C 2 33 2 37",
         "line A 1 32 1 36",
-        "line A 3 32 3 36"
+        "line A 3 32 3 36",
+        "grid 1 15 ....AAAAAAA./..AAGGFFFAA./.AGGEERRRAA./AGGERREERA../AGRRGEGRAA../ARRRGERAA.../AAAGGRAA..../..AAEAA...../...AAA......",
+        "line G 1 31 5 22 11 18",
+        "line E 3 31 10 25",
+        "line R 11 46 13 46",
+        "line C 39 36 48 35"
       ]
     },
     {
@@ -212,7 +284,21 @@
         "line G 40 47 44 46",
         "box G 16 36 2 2",
         "box G 27 36 2 2",
-        "line E 10 30 21 18 24 20"
+        "line E 10 30 21 18 24 20",
+        "line F 36 36 36 48",
+        "line F 38 36 38 48",
+        "line G 44 45 49 44",
+        "line F 51 36 51 44",
+        "line G 52 35 52 44",
+        "line E 18 38 18 46",
+        "line E 27 38 27 46",
+        "line F 17 38 17 46",
+        "line F 28 38 28 46",
+        "line G 16 36 28 36",
+        "rep 2 0 6 box O 16 39 3 2",
+        "rep 2 0 6 box O 26 39 3 2",
+        "line F 14 49 30 53",
+        "line G 16 50 25 52"
       ]
     },
     {
@@ -244,7 +330,23 @@
         "line P 14 47 15 47",
         "line O 26 50 28 50",
         "box P 57 44 3 2",
-        "box O 57 46 3 2"
+        "box O 57 46 3 2",
+        "box A 3 45 12 6",
+        "box N 4 46 10 4",
+        "line P 4 46 13 46",
+        "line O 5 47 13 47",
+        "line A 9 46 9 49",
+        "box A 53 44 10 6",
+        "box N 54 45 8 4",
+        "line P 54 45 61 45",
+        "line O 55 46 61 46",
+        "line A 57 45 57 48",
+        "line O 10 52 28 56",
+        "line P 10 51 25 54",
+        "line N 34 54 44 52",
+        "line P 34 53 44 51",
+        "line P 48 52 60 50",
+        "line O 48 53 59 51"
       ]
     },
     {
@@ -308,7 +410,20 @@
         "line L 40 5 45 2 51 5",
         "line M 42 4 45 2",
         "line F 40 6 51 6",
-        "dot G 45 1 41 6"
+        "dot G 45 1 41 6",
+        "line G 38 7 38 15",
+        "line G 53 7 53 15",
+        "line G 41 16 50 16",
+        "line F 40 15 52 15",
+        "line G 54 11 54 14",
+        "line E 25 19 39 17",
+        "line G 26 18 37 16",
+        "line G 13 46 13 48",
+        "line G 60 41 60 46",
+        "line G 49 40 49 44",
+        "line M 20 47 26 47",
+        "line M 38 34 38 43",
+        "box G 24 11 2 6"
       ]
     },
     {
@@ -318,7 +433,18 @@
         "grid 4 20 ..AAAAA../.ALLMMLA./ALMLLJJJA/.AAGGFAA./..AEEEA../...AAA...",
         "line G 2 41 5 41",
         "line G 56 17 61 17",
-        "dot W 22 22 21 25 18 28 46 19 32 6"
+        "dot W 22 22 21 25 18 28 46 19 32 6",
+        "line G 13 31 22 21 31 31",
+        "line M 15 32 17 30",
+        "line M 27 30 29 32",
+        "line G 11 35 28 35",
+        "grid 51 1 AAAAAAA../AGGFFFA../AEERRFA../AEGWRRA../AEERRFA../AEAAAAA../AFA....../AFA....../AFA....../AAA......",
+        "line G 57 20 57 29",
+        "line F 59 20 59 30",
+        "line E 60 20 60 30",
+        "line G 40 25 46 19 52 25",
+        "line L 11 46 13 46",
+        "line G 2 32 6 30"
       ]
     }
   ],
@@ -1327,7 +1453,23 @@
           "line F 40 51 59 47",
           "line G 20 52 26 53",
           "line P 25 49 28 49",
-          "dot G 40 5 51 5"
+          "dot G 40 5 51 5",
+          "grid 4 9 ....A..../...AGA.../..AGWFA../.AGMLLFA./AGMMJLFFA/AEGLLEFEA/.AEFEEAA./..AAFAA../....FA...",
+          "line G 3 19 3 23",
+          "line G 5 18 10 18",
+          "line M 4 26 10 21",
+          "line F 3 28 11 22",
+          "line F 19 38 19 46",
+          "line G 21 38 21 46",
+          "line G 26 38 26 46",
+          "line G 19 48 26 48",
+          "line G 19 50 26 50",
+          "line F 15 52 30 55",
+          "line L 18 54 28 56",
+          "line M 32 56 41 54",
+          "line G 41 46 50 46",
+          "line G 54 45 61 45",
+          "grid 55 8 ...AAA.../..AGGFA../.AGMLLFA./.AGMMJFA./..AFFEA../...AAA..."
         ]
       }
     }

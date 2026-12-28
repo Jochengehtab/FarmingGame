@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "morgenhain-anlegesteg",
+  "width": 49,
+  "height": 33,
+  "palette": {
+    "K": "100f20",
+    "A": "211b36",
+    "B": "50283b",
+    "C": "884138",
+    "D": "bc5933",
+    "E": "f28a3c",
+    "F": "ffc668",
+    "G": "ffeab0",
+    "H": "123756",
+    "I": "17587e",
+    "J": "147077",
+    "L": "11a699",
+    "M": "84f9c2",
+    "N": "4d4a63",
+    "O": "72849b",
+    "P": "a5c5ce",
+    "R": "ff534a",
+    "W": "fffadd"
+  },
+  "layers": [
+    {
+      "name": "balken",
+      "ops": [
+        "poly A 0 9 16 1 48 17 48 22 32 30 0 14",
+        "poly B 2 9 16 3 46 17 46 21 32 28 2 13",
+        "line C 1 11 32 27 47 20",
+        "line N 1 14 32 29 47 22",
+        "line A 1 14 32 30 47 22"
+      ]
+    },
+    {
+      "name": "planken",
+      "ops": [
+        "poly A 0 9 16 1 48 17 32 25",
+        "rep 8 4 2 line D 1 9 16 2",
+        "rep 8 4 2 line E 2 9 17 2",
+        "rep 8 4 2 line C 3 10 18 3",
+        "rep 8 4 2 line B 4 11 19 4",
+        "rep 4 8 4 line F 3 9 8 7",
+        "rep 3 8 4 line F 17 6 21 4",
+        "rep 4 8 4 dot A 9 12 20 7",
+        "line F 1 10 32 25",
+        "line E 32 26 47 18",
+        "line B 32 27 47 19"
+      ]
+    },
+    {
+      "name": "taue",
+      "ops": [
+        "grid 14 0 .AAAA./AGFFFA/AEEDDA/ACCCBA/ANNNNA/AECCBA/.AAAA.",
+        "grid 27 20 .AAAA./AGFFFA/AFEDDA/AECCBA/APOOOA/ANNNOA/ACCCBA/ACCBBA/ABBBAA/.AAA..",
+        "line A 15 15 19 19 23 22 29 24",
+        "line F 15 14 19 18 23 21 29 23",
+        "grid 12 11 .AAAA./AGFFFA/AFEEDA/AECCBA/AOOONA/ANNNNA/ACCCBA/ABBBAA/.AAA.."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}
