@@ -47,6 +47,19 @@ static void checkSoundtrack() {
         }
     }
 
+    MusicMix factory;
+    check(factory.load(),"Load the Works Zero theme");
+    factory.render(clip,false,1);
+    for (int second=0;second<66;++second) {
+        factory.render(clip,false,1,0,0,-1,true);
+        if (second==1 || second==65) checkTheme("assets/werk_null.wav",clip,1,.76f);
+    }
+    factory.render(clip,false,1);
+    factory.render(clip,false,1);
+    checkTheme(pairs[1][0],clip,6,.64f);
+    factory.render(clip,false,1,0,0,-1,true);
+    factory.render(clip,false,1,0,0,-1,true);
+    checkTheme("assets/werk_null.wav",clip,1,.76f);
     MusicMix partial;
     const auto incomplete=[](const std::string& path) {
         if (path=="assets/dorfklaenge.wav" || path=="assets/glutwacht.wav") return std::string{};

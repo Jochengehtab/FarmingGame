@@ -19,7 +19,7 @@ public:
     WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager);
     ~WorldScene() override;
     bool loading() const override { return journey!=nullptr; }
-    bool combatMusic() const override { return escape && !journey; }
+    bool factoryMusic() const override { return escape && !journey; }
     bool handlesEscape() const override;
 
     void handleEvent(SDL_Event& event) override;

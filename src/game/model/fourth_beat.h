@@ -147,7 +147,7 @@ struct FourthBeat {
             return machines[station];
         case Memory: return fragments[station];
         case Door: return {"BLUMENHELD",
-            "Wer moechte ich sein? Das fragte sich das Schreibwerk. Vier Antworten. Jede schrieb sich selbst weiter, bis sie denken konnte. Eine davon bin ich.",
+            "Wer moechte ich sein? Vier Antworten schrieben sich selbst weiter. Eine davon bin ich. Hier steht mein erstes Ich. Ab wann meinte ich damit mich?",
             "DIE VIERTE LESEN"};
         case Record: return {"MILLA",
             "Ich will fliegen. Das war mein erster Satz. Wir zeichneten uns Koerper und lenkten die Greifarme. Wir haben uns selbst gebaut, Bluete.",

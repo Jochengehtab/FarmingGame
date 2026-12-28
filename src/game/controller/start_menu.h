@@ -15,6 +15,7 @@ public:
     ~StartMenu() override;
     float villageNight() const override { return game ? game->villageNight() : lan ? lan->villageNight() : -1; }
     bool combatMusic() const override { return game ? game->combatMusic() : lan && lan->combatMusic(); }
+    bool factoryMusic() const override { return game && game->factoryMusic(); }
     bool loading() const override { return game && game->loading(); }
     bool handlesEscape() const override;
     void handleEvent(SDL_Event&) override;

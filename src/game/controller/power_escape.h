@@ -21,31 +21,36 @@ private:
     const GameSettings& settings;
     Texture load(const char* name);
     Texture wall,floor,lift,vent;
-    Texture hall,bus,feeder,joint,crane,rafters,pulse,glass;
+    Texture hall,bus,feeder,joint,crane,rafters,pulse,glass,archive,conveyor,scraps;
+    std::array<Texture,4> fixtures;
     std::array<Texture,4> generators;
     std::array<Texture,5> machines;
     CharacterAnimation hero;
     ButtonSkin::Pointer pointer;
 
     PowerHouse plant;
-    Tile here=PowerHouse::start, next=here;
-    std::vector<Tile> path;
+    using Point=PowerHouse::Point;
+    Point feet=PowerHouse::project(PowerHouse::start);
+    std::vector<Point> path;
     std::array<bool,4> held{};
     std::array<float,4> pressure{};
-    float stride=0,clock=0,elapsed=0;
-    enum Phase { Wake, Explore, Engage, Leave, Done } phase=Wake;
+    float stepDistance=0,clock=0,elapsed=0;
+    bool rewardDoubt=false,second=false,silenced=false;
+    enum Phase { Wake, Explore, Decide, Engage, Witness, Leave, Done } phase=Wake;
     void change(Phase state);
-    void approach(Tile destination);
-    void steer();
+    void approach(Point destination);
+    void move(float seconds);
     void interact();
+    bool choosing() const { return phase==Decide || phase==Witness; }
     SDL_FPoint position() const;
-    bool atSwitch() const { return here==plant.goal() && next==here; }
+    bool atSwitch() const;
 
     struct View {
         SDL_Renderer* renderer;
         int w,h;
         float zoom,x,y;
         SDL_FRect action,skip;
+        SDL_FRect answer(bool second) const;
         SDL_FPoint screen(SDL_FPoint p) const;
         void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh) const;
     };
