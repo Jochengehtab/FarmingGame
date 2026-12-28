@@ -246,6 +246,14 @@ bool TileScene::saveVillage() {
     out.close();
     std::error_code error;
     if (out) std::filesystem::rename(temp,villageSave,error);
+#ifdef SDL_PLATFORM_WINDOWS
+    // Consecutive checkpoints may briefly find the previous file locked.
+    // Retry only the atomic replacement, keeping the last good save intact.
+    for (int attempt=0;attempt<3 && error==std::errc::permission_denied;++attempt) {
+        SDL_Delay(1u<<attempt);
+        std::filesystem::rename(temp,villageSave,error);
+    }
+#endif
     if (!out || error) SDL_Log("Could not save village state");
     return out && !error;
 }
