@@ -310,12 +310,18 @@ void checkMenuVisitors() {
     };
     render(0);
     const auto east=flags(),rest=hero(),clear=visitor(),roof=clock(),flame=fire();
+    const auto leftPeak=region(28,75,60,55),rightPeak=region(628,72,296,63);
+    const auto clearSky=region(112,0,295,36),sun=region(168,85,50,45),mist=region(267,158,180,18);
     const auto trunk=region(450,332,9,23),nearTrunk=region(902,459,10,16),water=region(239,401,100,60);
     const auto branches=region(58,305,39,30);
     render(.1);
     require(east==flags() && flame!=fire(),"The tower fire flickers between flag frames");
     render(.4);
     require(east!=flags(),"Cloth flutters even before the first change of wind");
+    require(leftPeak!=region(28,75,60,55) && rightPeak!=region(628,72,296,63),
+            "Snow falls over both mountain ranges with the camera still");
+    require(clearSky==region(112,0,295,36) && sun==region(168,85,50,45) && mist==region(267,158,180,18),
+            "Mountain snow clears the high sky, sun and valley mist");
     render(1.4);
     require(rest!=hero() && clear==visitor(),"The hero plays an idle animation before the visit");
     const float right=tip();
@@ -347,6 +353,9 @@ void checkMenuVisitors() {
     const auto halfPast=at(3*60+30);
     require(halfPast==at(15*60+30) && halfPast!=at(15*60+31),"The clock follows local minutes on a 12-hour dial");
     require(midnight==at(0),"Setting the clock back leaves no old hands");
+    render(60);
+    require(leftPeak==region(28,75,60,55) && rightPeak==region(628,72,296,63),
+            "Snow and wind loop together without leaving trails");
 }
 
 void checkPanorama() {
