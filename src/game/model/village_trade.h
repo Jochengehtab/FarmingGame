@@ -7,6 +7,7 @@
 #include <istream>
 #include <ostream>
 #include "game/model/building_levels.h"
+#include "game/model/figure_levels.h"
 
 // A contract always carries its input out and its output back along the same road.
 class VillageTrade {
@@ -80,7 +81,7 @@ public:
     }
 
     void setMerchantLevel(int i, int level) {
-        if (i<0 || i>=static_cast<int>(traders.size()) || level<1 || level>3) return;
+        if (i<0 || i>=static_cast<int>(traders.size()) || !FigureLevels::valid(level)) return;
         auto& m=traders[i];
         if (level==m.level) return;
         const auto previous=m;
