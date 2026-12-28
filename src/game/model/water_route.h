@@ -2,11 +2,16 @@
 
 #include <SDL3/SDL.h>
 #include <functional>
+#include <optional>
 #include <vector>
 
 class TileModel;
 
 struct WaterRoute {
+    struct Berth { SDL_FPoint shore,water; };
+    static std::optional<Berth> berth(TileModel& terrain,SDL_FPoint hut);
+    static bool canBoard(TileModel& terrain,SDL_FPoint shore,SDL_FPoint unit);
+
     enum Result { Ready, NoLaunch, NoShore, Disconnected, TooClose };
     std::vector<SDL_FPoint> channel;
     std::vector<SDL_FPoint> landing;

@@ -733,6 +733,22 @@ void checkWaterRoutes() {
         return x>=20 && x<=25 && y>=32 && y<=72 ? Biome::SHALLOW_WATER : Biome::GRASS;
     });
     const auto shore=[&](SDL_FPoint p){return river.canOccupy(p) && river.fitsSurface(p,false);};
+    require(!WaterRoute::berth(river,at(10,50)) && !WaterRoute::berth(river,at(22,50)),
+            "A boathouse needs dry ground close to water");
+    const auto slip=WaterRoute::berth(river,at(18,50));
+    require(slip && !river.isWaterAt(slip->shore) && river.isWaterAt(slip->water),
+            "The boarding point is on land and the vessel is in the river");
+    river.addStructureFootprint(at(18,50),28);
+    const auto saved=WaterRoute::berth(river,at(18,50));
+    require(saved && saved->water.x==slip->water.x && saved->water.y==slip->water.y &&
+            WaterRoute::canBoard(river,slip->shore,at(17,49)) &&
+            !WaterRoute::canBoard(river,slip->shore,at(26,50)) &&
+            !WaterRoute::canBoard(river,slip->shore,at(1,1)),
+            "The occupied foundation keeps its berth and only boards nearby troops on this bank");
+    require(route.plan(river,slip->water,at(26,50),3,shore)==WaterRoute::Ready &&
+            route.channel.front().x==slip->water.x && route.channel.front().y==slip->water.y,
+            "A loaded ship departs from its actual mooring");
+    river.removeStructureFootprint(at(18,50));
     require(route.plan(river,at(18,50),at(24,50),3,shore)==WaterRoute::Ready,
             "A water tap near the opposite bank must not select the starting shore");
     for (auto foot:route.landing)

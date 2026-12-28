@@ -78,6 +78,54 @@ std::vector<SDL_FPoint> unload(TileModel& terrain,Point shore,std::size_t seats,
 }
 }
 
+std::optional<WaterRoute::Berth> WaterRoute::berth(TileModel& terrain,SDL_FPoint hut) {
+    if (terrain.isWaterAt(hut)) return {};
+    const Point origin=nearest(hut);
+    // The foundation itself becomes impassable after construction. Find the
+    // same slip from the surrounding terrain before and after a save.
+    std::vector<Point> queue{origin};
+    std::unordered_set<int> seen{key(origin)};
+    for (std::size_t i=0;i<queue.size();++i) {
+        const Point p=queue[i];
+        for (auto d:steps) {
+            const Point q{p.x+d.x,p.y+d.y};
+            const auto biome=terrain.getBiome(q.x,q.y);
+            if (biome==Biome::ROCK || terrain.crossesLedge(center(p),center(q))) continue;
+            if (TileModel::isWaterBiome(biome)) {
+                if (!i) continue;
+                // Leave hull clearance if there is another tile offshore.
+                const Point outer{q.x+d.x,q.y+d.y};
+                if (terrain.isWaterAt(center(outer))) return Berth{center(p),center(outer)};
+                for (auto step:steps)
+                    if (terrain.isWaterAt(center({q.x+step.x,q.y+step.y})))
+                        return Berth{center(p),center(q)};
+            } else if (std::abs(q.x-origin.x)+std::abs(q.y-origin.y)<=3 &&
+                       seen.insert(key(q)).second) queue.push_back(q);
+        }
+    }
+    return {};
+}
+
+bool WaterRoute::canBoard(TileModel& terrain,SDL_FPoint shore,SDL_FPoint unit) {
+    const auto start=nearest(shore),goal=nearest(unit);
+    constexpr int radius=9;
+    if (std::abs(goal.x-start.x)+std::abs(goal.y-start.y)>radius) return false;
+    std::vector<Point> queue{start};
+    std::unordered_set<int> seen{key(start)};
+    for (std::size_t i=0;i<queue.size();++i) {
+        const auto p=queue[i];
+        if (key(p)==key(goal)) return true;
+        for (auto d:steps) {
+            const Point q{p.x+d.x,p.y+d.y};
+            if (std::abs(q.x-start.x)+std::abs(q.y-start.y)>radius || seen.contains(key(q)) ||
+                !terrain.openStep(p.x,p.y,q.x,q.y,false)) continue;
+            seen.insert(key(q));
+            queue.push_back(q);
+        }
+    }
+    return false;
+}
+
 WaterRoute::Result WaterRoute::plan(TileModel& terrain,SDL_FPoint from,SDL_FPoint target,std::size_t seats,
                                     const std::function<bool(SDL_FPoint)>& safe) {
     channel.clear();
