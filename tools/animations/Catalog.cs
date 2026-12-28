@@ -265,12 +265,14 @@ namespace Morgenhain {
                 }));
             }
             string[] trades={"Mühle","Sägewerk","Schmiede"};
-            for(int i=0;i<3;i++) {
+            var tradeRanks=Levels("village_trade");
+            for(int i=0;tradeRanks.Length>0&&i<trades.Length;i++) {
                 int n=i;
-                All.Add(new Figure("trade"+i,"Handel · "+trades[i],"Dorfleben",3,2,(l,d)=>{
+                All.Add(new Figure("trade"+i,"Handel · "+trades[i],"Dorfleben",tradeRanks.Length,2,(l,d)=>{
+                    l=tradeRanks[l-1];
                     var rest=Strip("village_trade_"+l,12,50,50,n*12+8,2,950,47); rest[1].Ms=850;
                     return new Dictionary<string,Frame[]> {{"Ruhe",rest},{"Laufen",Strip("village_trade_"+l,12,50,50,n*12,8,90,47)}};
-                }));
+                },tradeRanks));
             }
             All.Add(new Figure("scout","Späher","Dorfleben",1,8,(l,d)=>new Dictionary<string,Frame[]> {
                 {"Ruhe",Strip(d==2?"scout_side_idle":"character_animation",4,32,32,d>=3?32:0,4,200,30)},
