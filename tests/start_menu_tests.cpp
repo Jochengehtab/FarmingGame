@@ -1418,6 +1418,7 @@ void checkPowerHouse() {
     }
     require(!plant.walkable({1,5}) && !plant.walkable({-12,2}) && plant.route(plant.exit,{60,18}).empty(),
             "Machine bases and the shaft cannot be crossed");
+    require(!plant.walkable({5,-5}),"No isolated click target between the first wreck and the west wall");
     for (auto serviceAisle:{PowerHouse::Tile{38,28},PowerHouse::Tile{40,44}})
         require(!plant.route(plant.start,serviceAisle).empty(),"The service aisles between machines are reachable");
 }

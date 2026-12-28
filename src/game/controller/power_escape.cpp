@@ -507,9 +507,9 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     };
     constexpr const char* actions[]{"BRIEFE EINLESEN","ANTWORT WERTEN","BAND ABSPIELEN","INS DORF FLIEHEN"};
     constexpr const char* goals[]{"ZUR DAMPFPUMPE","ZUM DYNAMO","ZUM TONBAND","ZUM TALTOR"};
-    button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
+    button(camera.skip,i18n::tr("ZUM DORF"),false);
     if (phase==Wake) {
-        button(camera.action,i18n::tr("AUFSTEHEN"),false);
+        button(camera.action,i18n::tr("LOSLAUFEN"),false);
         const char* thought=nullptr;
         if (elapsed>=11.4f) thought="WELCHER VON UNS HAT DAS GEDACHT?";
         else if (elapsed>=9.05f) thought="ICH KENNE DIESE HAND. DAS IST MEINE.";

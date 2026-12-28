@@ -46,7 +46,7 @@ struct PowerHouse {
         Fixture{Wreck,2600,-74}, Fixture{Vat,1920,-71}, Fixture{Wreck,1344,139},
         Fixture{Sorter,1568,144}, Fixture{Vat,2890,146}, Fixture{Wreck,690,148},
         Fixture{Vat,2020,152}, Fixture{Vat,2200,152}, Fixture{Sorter,948,155},
-        Fixture{Wreck,79,161}, Fixture{Vat,364,170}
+        Fixture{Wreck,64,161}, Fixture{Vat,364,170}
     };
     struct Prototype { int kind,x,y; };
     static constexpr std::array prototypes{
