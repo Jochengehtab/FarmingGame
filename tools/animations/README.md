@@ -8,6 +8,8 @@ Die Windows-App liest die Sprites und Zeitangaben direkt aus dem Spielprojekt. D
 .\Morgenhain-Animationen.exe
 ```
 
+Bei einer Teiländerung zeigt das Studio über der Clipauswahl, welche weiteren Posen zu prüfen sind. Es vergleicht die Pixel der einzelnen Clips mit `ArtReference.tsv`. Timing und PNG-Kompression bleiben dabei unberücksichtigt. Nach der Sichtprüfung aller betroffenen Stufen und Richtungen aktualisiert `.\Build.ps1 -Reference` die Referenz für den gesamten Katalog.
+
 Die Bibliothek aktualisiert sich automatisch, sobald die Dateien stabil sind. Bei einem unvollständigen Export bleibt die letzte lesbare Vorschau sichtbar. **F5** lädt sofort neu. Gelöschte Figuren bleiben mit ihren Kommentaren unter **Verlauf → Alle anzeigen** auffindbar.
 
 **Leertaste** pausiert, **←** und **→** blättern. Mit einem Folgeclip und **Schnitt** springst du zum letzten Bild vor dem Wechsel. Fahrt, Treffer, Tiefenbewegung und andere im Spiel berechnete Effekte hängen von der Szene ab.

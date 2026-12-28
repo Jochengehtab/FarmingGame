@@ -280,13 +280,18 @@ static void checkVillageRaster() {
         check("assets/roster_hero_1.png",{0,0,73,76},22,76,[&](SDL_FPoint foot,float zoom) {
             require(gestures.drawIdle(renderer,0,{0,SDL_FLIP_NONE},foot,zoom,{0,0}),"Draw flower hero");
         });
-        check("assets/roster_camp_1.png",{0,0,73,73},36.5f,64,[&](SDL_FPoint foot,float zoom) {
-            StrategyCampaign::Entity worker;
-            worker.kind=StrategyCampaign::Worker;
-            StrategySprites::UnitMotion idle;
-            idle.heading={0,1};
-            idle.idleSeconds=0;
-            atlas.draw(renderer,worker,foot,2*zoom,{255,255,255,255},idle);
+        StrategyCampaign::Entity worker;
+        worker.kind=StrategyCampaign::Worker;
+        StrategySprites::UnitMotion motion;
+        motion.heading={0,1};
+        motion.idleSeconds=0;
+        check("assets/roster_worker_1.png",{0,0,66,56},42,56,[&](SDL_FPoint foot,float zoom) {
+            atlas.draw(renderer,worker,foot,2*zoom,{255,255,255,255},motion);
+        });
+        motion.clip=StrategySprites::UnitClip::Walk;
+        motion.phase=0;
+        check("assets/roster_camp_1.png",{73,0,73,73},36.5f,64,[&](SDL_FPoint foot,float zoom) {
+            atlas.draw(renderer,worker,foot,2*zoom,{255,255,255,255},motion);
         });
         StrategyCampaign::Entity hut;
         hut.kind=StrategyCampaign::BuilderHut;

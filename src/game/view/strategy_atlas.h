@@ -75,8 +75,8 @@ private:
     const int onlyKind;
     FigureAnimations::Texture golemArt;
     FigureAnimations::LevelSheets priestStrike{"assets/roster_void_strike.png"};
-    FigureAnimations::RankedSheets<1> priestSweep{"assets/roster_void_sweep.png"};
-    FigureAnimations::RankedSheets<1> priestRush{"assets/roster_void_rush.png"};
+    FigureAnimations::LevelSheets priestSweep{"assets/roster_void_sweep.png"};
+    FigureAnimations::LevelSheets priestRush{"assets/roster_void_rush.png"};
     FigureAnimations::LevelSheets companies[VillageRoster::rivals.size()]{
         FigureAnimations::LevelSheets{"assets/company_void.png"}, FigureAnimations::LevelSheets{"assets/company_motor.png"},
         FigureAnimations::LevelSheets{"assets/company_volt.png"}, FigureAnimations::LevelSheets{"assets/company_steam.png"}

@@ -45,6 +45,19 @@ namespace Morgenhain {
                 File.Copy(game.PathFor("village_axes"),atlas);
                 File.WriteAllText(json,@"{""name"":""Falter"",""columns"":8,""clips"":[{""name"":""A"",""start"":0,""durations"":[100,100]},{""name"":""B"",""start"":2,""durations"":[100,100]}]}");
                 AwaitChange(app,()=>list.Items.Count==1&&clips.Items.Count==2,"auto-discover figure");
+                var original=File.ReadAllText(json);
+                var reference=new Catalog(root);
+                Directory.CreateDirectory(Path.GetDirectoryName(ArtCheck.PathFor(reference)));
+                ArtCheck.Write(reference);
+                var warning=app.UI<TextBlock>("ArtWarning");
+                Check(ArtCheck.Check(reference,reference.All.Single())=="","approved atlas");
+                // Point just one clip at another existing pair of drawings.
+                // This simulates a partial replacement without drawing test art.
+                File.WriteAllText(json,original.Replace("\"start\":0","\"start\":4"));
+                AwaitChange(app,()=>warning.IsVisible&&warning.Text.Contains("Teiländerung bei A"),"partial change");
+                Check(warning.Text.Contains("B prüfen"),"other clip named in warning");
+                File.WriteAllText(json,original);
+                AwaitChange(app,()=>!warning.IsVisible&&app.Capture("").Context.Contains("0,0 (48×96)"),"reference restored");
                 app.UI<ComboBox>("Next").SelectedIndex=2;
                 Click(app,"Cut");Click(app,"Forward");Click(app,"Forward");
                 Check(app.Capture("").Context.Contains("144,0 (48×96)"),"inferred dimensions");
@@ -108,12 +121,23 @@ namespace Morgenhain {
             var guest=new Catalog(root).All.Single(f=>f.Id=="fuchs");
             Check(guest.Get(1,0)["Tauchen"][0].Rect.X==96,"discover matching project and packed PNG");
         }
+        static byte[] RestPixels(Pictures pictures,Frame frame) {
+            var image=pictures.Cell(frame);
+            var ink=Pictures.Ink(image);
+            var pixels=new byte[ink.Width*ink.Height*4];
+            image.CopyPixels(ink,pixels,ink.Width*4,0);
+            return BitConverter.GetBytes(ink.X-frame.X).Concat(BitConverter.GetBytes(ink.Y-frame.Y))
+                .Concat(BitConverter.GetBytes(ink.Width)).Concat(pixels).ToArray();
+        }
         static void CheckImages(Catalog c) {
             int clips=0,frames=0;
             var pictures=new Pictures(c);
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
                 var takes=figure.Get(l,d);
+                if(d<5&&new[]{"worker","shield","spark","archer"}.Contains(figure.Id))
+                    Check(RestPixels(pictures,takes["Grundpose"][0]).SequenceEqual(RestPixels(pictures,takes["Ruhe 1"][0])),
+                        figure.Name+" · Grundpose und Ruhe 1 · "+figure.Angles[d]+" · Stufe "+l);
                 Check(takes.Count>0&&takes.Keys.SequenceEqual(figure.Get(l,0).Keys),figure.Id+" · Stufe "+l);
                 foreach(var pair in takes){
                     clips++;
@@ -359,6 +383,7 @@ namespace Morgenhain {
 
         [STAThread]
         public static int Main(string[] args) {
+            if(args.Length==2&&args[1]=="--reference"){ArtCheck.Write(new Catalog(args[0]));return 0;}
             if(args.Length==2&&args[0]=="app-server"&&args[1]=="--stdio")return Simulate();
             string tmp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
             Directory.CreateDirectory(tmp);
