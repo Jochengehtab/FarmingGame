@@ -60,25 +60,25 @@ struct FourthBeat {
     int found() const { return std::popcount(memories); }
 
     static constexpr std::array<StoryLine,5> machines{{
-        {"1708   GLASKUGEL", "Ein roter Faden schlingt sich um eine Wurzel. Sie ist durch das Schluesselloch gewachsen und hat den Riegel von innen geoeffnet.",
+        {"DIE GLASKUGEL", "Ein roter Faden schlingt sich um eine Wurzel. Sie ist durch das Schluesselloch gewachsen und hat den Riegel von innen geoeffnet.",
          "DEM FADEN FOLGEN"},
-        {"1819   DAMPFPUMPE", "Zwei kurze Stoesse, ein langer. An der Kurbel klebt ein Zettel. Bitte beim Lesen das Rad festhalten.",
+        {"DIE DAMPFPUMPE", "Zwei kurze Stoesse, ein langer. An der Kurbel klebt ein Zettel. Bitte beim Lesen das Rad festhalten.",
          "RAD FESTHALTEN"},
-        {"1893   DYNAMO", "Vier Draehte unter einem Stueck Blech. Das Blech hat die Form der Schulter, an der du den Marschall getroffen hast.",
+        {"DER DYNAMO", "Vier Draehte unter einem Stueck Blech. Das Blech hat die Form der Schulter, an der du den Marschall getroffen hast.",
          "STROM ANLEGEN"},
-        {"1964   BANDGERAET", "In Hunderten Briefen fehlt das letzte Wort. Vier Stimmen raten, was da stand. Nach jeder Antwort kratzt ein Stift.",
+        {"DAS BANDGERAET", "In Hunderten Briefen fehlt das letzte Wort. Vier Stimmen raten, was da stand. Nach jeder Antwort kratzt ein Stift.",
          "BAND UMDREHEN"},
         {"WERK NULL   REAKTOR", "Vier Leitungen laufen hier zusammen. Jede Maschine birgt ein Stueck eurer gemeinsamen Erinnerung. Sucht die fehlenden Spuren.",
          "ZUR FEHLENDEN SPUR"}
     }};
     static constexpr std::array<StoryLine,4> fragments{{
-        {"BLUMENHELD   1708", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle vier Herzen. An Schmerzen hatte ich nicht gedacht.",
+        {"BLUMENHELD   DER FADEN", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle vier Herzen. An Schmerzen hatte ich nicht gedacht.",
          "ZURUECK INS DORF"},
-        {"BRUMMFELS   1819", "Meine erste Hand zerbrach am Schwungrad. Fuer die zweite nahm ich Granit. Acht Jahre hielt ich das Rad. Dann brachte Milla mir einen Keil.",
+        {"BRUMMFELS   DAS RAD", "Meine erste Hand zerbrach am Schwungrad. Fuer die zweite nahm ich Granit. Acht Jahre hielt ich das Rad. Dann brachte Milla mir einen Keil.",
          "ZURUECK INS DORF"},
-        {"MARSCHALL   1893", "Als der Strom ausfiel, legte ich beide Arme auf die Kontakte. Kupfer leitet gut. Ich weiss noch, wie eine Bluete meine Hand kuehlte.",
+        {"MARSCHALL   DIE KONTAKTE", "Als der Strom ausfiel, legte ich beide Arme auf die Kontakte. Kupfer leitet gut. Ich weiss noch, wie eine Bluete meine Hand kuehlte.",
          "ZURUECK INS DORF"},
-        {"ELEKTROBIENE   1964", "Auf dem Band hiess ich immer nur die Vierte. Ich liess es rueckwaerts laufen. In die erste freie Stelle sprach ich meinen Namen. Milla.",
+        {"ELEKTROBIENE   DIE VIERTE", "Auf dem Band hiess ich immer nur die Vierte. Ich liess es rueckwaerts laufen. In die erste freie Stelle sprach ich meinen Namen. Milla.",
          "ZURUECK INS DORF"}
     }};
 
