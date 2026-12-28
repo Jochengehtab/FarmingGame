@@ -69,10 +69,10 @@ static Image draw(SDL_Renderer* renderer, const StrategySprites::Atlas& atlas,
 static void checkLevelArtwork(SDL_Renderer* renderer) {
     StrategySprites::Atlas atlas(renderer);
     const auto compare=[](const char* name, const auto& poses) {
-        std::array<std::vector<Image>,3> ranks;
-        for (int level=1;level<=3;++level) poses(level,ranks[level-1]);
+        std::array<std::vector<Image>,FigureLevels::maximum> ranks;
+        for (int level=1;level<=FigureLevels::maximum;++level) poses(level,ranks[level-1]);
         for (std::size_t pose=0;pose<ranks[0].size();++pose) {
-            for (int i=0;i<2;++i) for (int j=i+1;j<3;++j) {
+            for (int i=0;i<FigureLevels::maximum-1;++i) for (int j=i+1;j<FigureLevels::maximum;++j) {
                 if (ranks[i][pose]==ranks[j][pose]) {
                     std::fprintf(stderr,"%s pose %zu repeats levels %d and %d\n",name,pose,i+1,j+1);
                     require(false,"Every animation path selects the equipped sprite");
@@ -192,7 +192,7 @@ static void checkIdleTransitions(SDL_Renderer* renderer) {
         Campaign::Entity unit{};
         unit.kind=kind;
         unit.enemy=kind==Campaign::Archer;
-        for (int level=1;level<=3;++level) for (auto heading:headings) {
+        for (int level=1;level<=FigureLevels::maximum;++level) for (auto heading:headings) {
             UnitMotion pose{heading};
             pose.level=level;
             pose.idleSeconds=0;
@@ -235,12 +235,12 @@ static void checkPriestAttacks(SDL_Renderer* renderer) {
     for (int variant=0;variant<3;variant++) {
         std::set<Image> ranks;
         pose.attackVariant=variant;
-        for (int level=1;level<=3;level++) {
+        for (int level=1;level<=FigureLevels::maximum;level++) {
             pose.level=level;
             pose.attackTarget=SDL_FPoint{anchor.x+42,anchor.y-21};
             ranks.insert(draw(renderer,atlas,priest,pose));
         }
-        require(ranks.size()==3,"Aimed priest attacks retain all three rank designs");
+        require(ranks.size()==FigureLevels::maximum,"Aimed priest attacks retain every rank design");
     }
 }
 
@@ -249,7 +249,7 @@ static void checkBladeTransitions(SDL_Renderer* renderer) {
     Campaign::Entity knight;
     knight.kind=Campaign::Blade;
     constexpr SDL_FPoint headings[]={{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1},{1,0},{1,1}};
-    for (int level=1;level<=3;++level) for (const auto heading:headings) {
+    for (int level=1;level<=FigureLevels::maximum;++level) for (const auto heading:headings) {
         UnitMotion pose{heading};
         pose.level=level;
         pose.idleSeconds=0;
@@ -282,7 +282,7 @@ static void checkArtwork(SDL_Renderer* renderer) {
             distinct.insert(draw(renderer,atlas,unit,motion));
             const bool golem=role.look==TroopLook::Brummfels;
             if (Campaign::flying(role.kind)) {
-                for (int level=1;level<=3;level++) for (float sign : {-1.0f,1.0f}) {
+                for (int level=1;level<=FigureLevels::maximum;level++) for (float sign : {-1.0f,1.0f}) {
                     UnitMotion flight{{sign,0}};
                     flight.level=level;
                     flight.idleSeconds=0;
@@ -733,7 +733,7 @@ static void checkBeeShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
         return mask;
     };
     std::set<Image> ranks;
-    for (int level=1;level<=3;++level) {
+    for (int level=1;level<=FigureLevels::maximum;++level) {
         motion.level=level;
         motion.idleSeconds=0;
         const auto raised=sample();
@@ -750,7 +750,7 @@ static void checkBeeShadows(SDL_Renderer* renderer, SDL_Surface* surface) {
         require(sample()!=raised,"The wing silhouette turns with the bee");
         motion.heading.x=1;
     }
-    require(ranks.size()==3,"Bee shadows use the equipped wings");
+    require(ranks.size()==3,"The three wing silhouettes remain stable when the inner mechanism changes");
     motion.clip=UnitClip::Walk;
     const auto start=sample();
     atlas.update(.16f);

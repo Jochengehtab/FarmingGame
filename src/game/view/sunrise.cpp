@@ -1,4 +1,5 @@
 #include "sunrise.h"
+#include "game/model/figure_levels.h"
 #include "sunrise_water.h"
 #include "render_bands.h"
 #include "village_shots.h"
@@ -978,7 +979,7 @@ struct Sunrise::Film {
         for (size_t i=0;i<stage.base.size();++i) water.push_back(view[i+stage.box.y*width].water);
         stage.sun=sun;
         const auto ranked=[](const char* name,int level) {
-            const auto path=std::string("assets/roster_")+name+"_"+std::to_string(std::clamp(level,1,3))+".png";
+            const auto path=std::string("assets/roster_")+name+"_"+std::to_string(std::clamp(level,1,FigureLevels::maximum))+".png";
             return load(path.c_str());
         };
         auto sheet=ranked("friends",region.heroLevel);
@@ -988,7 +989,7 @@ struct Sunrise::Film {
         sheet=ranked("flower",region.heroLevel);
         for (int i=0;i<6;++i) steps[i].pose(sheet.get(),SpriteSequence::flower(i+1,2));
         if (ending==2) {
-            const auto path="assets/village_wake_"+std::to_string(std::clamp(region.heroLevel,1,3))+".png";
+            const auto path="assets/village_wake_"+std::to_string(std::clamp(region.heroLevel,1,FigureLevels::maximum))+".png";
             sheet=load(path.c_str());
             for (int i=0;i<36;++i) {
                 recovery[i].read(sheet.get(),{i%6*104,i/6*80,104,80});

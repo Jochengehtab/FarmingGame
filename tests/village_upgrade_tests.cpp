@@ -203,9 +203,8 @@ void checkVillageUpgrades() {
                       "Each home slot upgrades separately and pays exactly once");
             }
             if (tab==U::Squad || (tab==U::Trade && i%2)) {
-                const int balance=economy.ore(0);
-                check(!levels.buy(target) && levels.price(target)==0 && economy.ore(0)==balance,
-                      "Fighters and merchants stop at level three");
+                check(levels.price(target)>0 && levels.blocked(target).empty(),
+                      "Free play offers a fourth level to every fighter and merchant");
             }
             if (tab==U::Village && i==3)
                 check(home.battle.friendlyTowerLevel(1)==1 && economy.deliveryYield(5)==8,
@@ -275,17 +274,17 @@ void checkVillageUpgrades() {
           "A fully developed infirmary extends treatment to 256 pixels");
     check(levels.level({U::Village,boatSlot})==20 && levels.effect({U::Village,boatSlot})=="220% FAHRTEMPO",
           "The sailing bonus reaches its final value at level twenty");
-    check(levels.effect({U::Squad,1}).find("2 TURMSCHUTZ")!=std::string::npos &&
+    check(levels.effect({U::Squad,1}).find("2 > 3 TURMSCHUTZ")!=std::string::npos &&
           levels.effect({U::Village,3})=="MAX. 4 SCHADEN   790 MS","Show final protection, damage and firing interval");
     const auto finalState=home.save();
     Village resumed;
-    for (int row : {1,2,3}) {
+    for (int row : {0,1,2,3}) {
         auto invalid=finalState;
         std::size_t start=0;
         for (int j=0;j<row;++j) start=invalid.find('\n',start)+1;
         start=invalid.find(' ',start)+1;
         if (row==2) start=invalid.find(' ',start)+1; // merchant
-        invalid.replace(start,invalid.find(' ',start)-start,row==1?"21":"4");
+        invalid.replace(start,invalid.find(' ',start)-start,row==1?"21":"7");
         std::istringstream bad(invalid);
         check(!resumed.levels.read(bad,lengths,buildings) && resumed.save()==original,
               "Invalid structure and rival ranks cannot partially overwrite the current game");
@@ -293,4 +292,34 @@ void checkVillageUpgrades() {
     std::istringstream full(finalState);
     check(resumed.levels.read(full,lengths,buildings) && resumed.save()==finalState,
           "All buildings at level twenty survive a save and reload");
+    home.supplies.update(6000,home.bases,home.battle);
+    levels.setStoryProgress(false,0);
+    for (int rank=3;rank<6;++rank) {
+        const auto balance=economy.ore(0);
+        for (auto target : {U::Target{U::Squad,0},U::Target{U::Squad,1},U::Target{U::Trade,1}})
+            check(levels.available(target)==rank && !levels.blocked(target).empty() &&
+                  !levels.buy(target) && economy.ore(0)==balance,
+                  "Story milestones protect the whole squad and merchants without charging ore");
+        levels.setStoryProgress(true,rank-3);
+        for (auto tab : {U::Squad,U::Trade}) {
+            for (int i=tab==U::Squad?0:1;i<levels.count(tab);i+=tab==U::Squad?1:2) {
+                const U::Target target{tab,i};
+                const int before=economy.ore(0), price=levels.price(target);
+                check(price>0 && levels.buy(target) && levels.level(target)==rank+1 &&
+                      economy.ore(0)==before-price,"Each milestone grants exactly one more paid upgrade");
+            }
+        }
+    }
+    for (int i=0;i<10;++i) levels.updateRivals(35);
+    for (const auto& foe : home.battle.fighters())
+        check(foe.level==(foe.isBuilding()?20:6),"Rivals can train without losing building levels");
+    check(!levels.buy({U::Squad,0}) && !levels.buy({U::Trade,1}) && levels.price({U::Squad,0})==0,
+          "Neither heroes nor merchants can exceed six");
+    home.allies[0].health=0;
+    check(home.supplies.replace(0,home.bases,home.allies) && home.allies[0].level==6 &&
+          home.allies[0].health==15,"A replacement inherits the awakened post");
+    Village awake;
+    std::istringstream saved(home.save());
+    check(awake.levels.read(saved,lengths,buildings) && awake.save()==home.save(),
+          "All six levels survive a round trip including merchants and rival troops");
 }

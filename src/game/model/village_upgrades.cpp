@@ -12,10 +12,10 @@ constexpr int buildingCost(int base, int rank) {
     return base*(1+rank*(rank-1)/2);
 }
 
-// Units and merchants only have two purchases. Make the final one a
-// separate investment without making fallen units harder to replace.
+// Keep the first two purchases and replacement prices unchanged.
 constexpr int trainingCost(int base, int rank) {
-    return base*(rank==1 ? 1 : 10);
+    constexpr std::array<int,FigureLevels::maximum-1> prices{1,10,24,48,80};
+    return base*prices[rank-1];
 }
 }
 
@@ -132,6 +132,11 @@ std::string VillageUpgrades::blocked(Target t) const {
         if (!trade.merchant(t.slot/2).length) return i18n::tr("KEIN LANDWEG");
         if (!trade.unlocked(t.slot/2)) return std::string(i18n::tr("AB "))+i18n::tr(VillageTrade::names[t.slot/2])+i18n::tr(" IM HANDEL");
     }
+    if (rank>=available(t)) {
+        if (trainingLimit==3) return i18n::tr("WERDE DORFANFUEHRER");
+        if (trainingLimit==4) return i18n::tr("BUENDNIS MIT DEM MARSCHALL");
+        return i18n::tr("BUENDNIS MIT BRUMMFELS");
+    }
     if (t.tab==Village && kind(t.slot)==C::Tower && !health(t).first) return i18n::tr("ERST REPARIEREN");
     if (t.tab==Village && kind(t.slot)==C::Mine && stocks.trackProgress(stocks.mineLine(0,sites[t.slot].number))<1)
         return i18n::tr("GLEIS NOCH IM BAU");
@@ -245,7 +250,7 @@ bool VillageUpgrades::read(std::istream& in, std::span<const float> lengths, std
         if (!(in>>n) || n!=expected) return false;
         ranks[row].resize(n);
         for (std::size_t i=0;i<n;++i) {
-            const int limit=row==3 ? (i>=foes || battle.fighters()[i].isBuilding()?BuildingLevels::maximum:3)
+            const int limit=row==3 ? (i>=foes || battle.fighters()[i].isBuilding()?BuildingLevels::maximum:FigureLevels::maximum)
                                    : maximum({static_cast<Tab>(row),static_cast<int>(i)});
             int& v=ranks[row][i];
             if (!(in>>v) || v<1 || v>limit) return false;

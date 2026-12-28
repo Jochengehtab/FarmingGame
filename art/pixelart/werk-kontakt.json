@@ -1,0 +1,470 @@
+{
+  "version": 1,
+  "id": "werk-kontakt",
+  "width": 32,
+  "height": 32,
+  "palette": {
+    "K": "152941",
+    "B": "4779bc",
+    "G": "24827b",
+    "D": "3ad2d8",
+    "E": "9dffed",
+    "O": "ff8b38",
+    "Y": "ffcf50",
+    "H": "fff9cb",
+    "W": "fffde7",
+    "R": "e33552",
+    "P": "ff8193",
+    "L": "6ad975",
+    "A": "59efaf",
+    "T": "c3a0ff",
+    "V": "8f57de"
+  },
+  "layers": [],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "ader": {
+      "effects": [
+        {
+          "id": "ausklang",
+          "kind": "sparks",
+          "start": 1,
+          "end": 5,
+          "at": [
+            16,
+            16
+          ],
+          "plane": "back",
+          "colors": "GAE",
+          "count": 5,
+          "radius": 10,
+          "seed": 41
+        }
+      ],
+      "durations": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 14 14 ..A../.AEA./AEHEA/.AEA./..A..",
+          "line A 15 13 12 10 8 10",
+          "line E 17 18 20 21 24 21",
+          "dot H 16 16"
+        ],
+        "1": [
+          "line G 4 14 9 14 12 17 17 17 20 14 25 14",
+          "line A 5 13 9 13 12 16 16 16 19 13 26 13",
+          "line A 16 8 16 12 20 16 20 22 17 25",
+          "line E 14 13 18 17 18 21",
+          "grid 13 13 ...A.../..AEA../.AEWEA./AEWHWEA/.AEWEA./..AEA../...A...",
+          "dot E 4 13 16 8 26 13 17 25"
+        ],
+        "2": [
+          "line A 3 12 8 12 13 17 17 17 22 12 29 12",
+          "line E 15 6 15 11 19 15 19 21 14 26",
+          "line A 15 11 11 15 11 20",
+          "grid 14 14 ..E../.AHA./EHHEA/.AHA./..E..",
+          "dot W 3 12 29 12 15 6 14 26"
+        ],
+        "3": [
+          "line G 3 11 7 11 10 14",
+          "line A 29 11 24 11 22 13",
+          "line E 14 4 14 8 16 10",
+          "line A 18 22 13 27",
+          "dot E 2 11 30 11 14 4 13 27"
+        ],
+        "4": [
+          "line A 3 10 6 10",
+          "line G 27 10 29 10",
+          "line A 14 4 14 6",
+          "line E 14 26 12 28"
+        ],
+        "5": [
+          "dot G 4 9 28 9 14 5 12 28"
+        ]
+      }
+    },
+    "takt": {
+      "effects": [
+        {
+          "id": "ausklang",
+          "kind": "sparks",
+          "start": 1,
+          "end": 5,
+          "at": [
+            16,
+            16
+          ],
+          "plane": "back",
+          "colors": "OYT",
+          "count": 5,
+          "radius": 10,
+          "seed": 42
+        }
+      ],
+      "durations": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 13 13 ..OOO../.OYYYO./OYWWYYO/OYWHWYO/OYYWWYO/.OYYYO./..OOO..",
+          "dot T 15 13 17 19"
+        ],
+        "1": [
+          "poly O 16 7 18 13 24 10 20 16 25 20 18 19 16 25 14 19 8 21 12 16 7 12 14 13",
+          "grid 12 12 ...YYY.../..YYWYY../.YYWWWYY./YYWWHWWYY/YWWHHHWWY/YYWWHWWYY/.YYWWWYY./..YYWYY../...YYY...",
+          "dot T 16 10 22 16 16 22 10 16"
+        ],
+        "2": [
+          "line O 7 14 7 10 10 10 10 7 14 7",
+          "line Y 18 7 22 7 22 10 25 10 25 14",
+          "line O 25 18 25 22 22 22 22 25 18 25",
+          "line Y 14 25 10 25 10 22 7 22 7 18",
+          "line T 16 10 22 16 16 22 10 16 16 10",
+          "grid 14 14 ..Y../.YHY./YHHHY/.YHY./..Y.."
+        ],
+        "3": [
+          "line O 4 13 4 10 8 10 8 6 13 6",
+          "line Y 19 6 24 6 24 10 28 10 28 13",
+          "line O 28 19 28 22 24 22 24 26 19 26",
+          "line Y 13 26 8 26 8 22 4 22 4 19",
+          "dot T 16 9 23 16 16 23 9 16"
+        ],
+        "4": [
+          "line O 4 10 7 10 7 7",
+          "line Y 24 6 24 9 27 9",
+          "line O 28 22 25 22 25 25",
+          "line Y 8 26 8 23 5 23"
+        ],
+        "5": [
+          "dot O 5 10 26 9 27 22 7 24"
+        ]
+      }
+    },
+    "kern": {
+      "effects": [
+        {
+          "id": "ausklang",
+          "kind": "sparks",
+          "start": 1,
+          "end": 5,
+          "at": [
+            16,
+            16
+          ],
+          "plane": "back",
+          "colors": "VTE",
+          "count": 5,
+          "radius": 10,
+          "seed": 43
+        }
+      ],
+      "durations": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 12 12 ..V...V../.VTT.TTV./.TWWTWWT./VTWWHWWTV/.TWHHHWT./.VTWHWTV./..VTWTV../...VTV.../....V...."
+        ],
+        "1": [
+          "line T 3 16 10 16 14 12 18 20 22 16 29 16",
+          "poly V 16 6 20 11 24 16 20 21 16 26 12 21 8 16 12 11",
+          "poly T 16 8 22 16 16 24 10 16",
+          "poly E 16 10 20 16 16 22 12 16",
+          "grid 14 14 ..H../.WHW./WHHHW/.WHW./..H.."
+        ],
+        "2": [
+          "line T 2 16 8 16 12 12 16 4 20 12 24 16 30 16",
+          "line E 9 17 13 21 16 28 19 21 23 17",
+          "line V 7 9 11 9 16 14 21 9 25 9",
+          "line T 6 22 11 22 16 17 21 22 26 22",
+          "grid 14 14 ..T../.TET./TEHET/.TET./..T.."
+        ],
+        "3": [
+          "line V 11 9 16 3 21 9",
+          "line T 4 12 10 18 14 26",
+          "line T 28 12 22 18 18 26",
+          "dot E 16 4 4 12 28 12 16 27 10 11 21 20"
+        ],
+        "4": [
+          "line T 12 8 15 4",
+          "line V 5 13 8 16",
+          "line T 27 13 24 16",
+          "line V 15 27 14 24",
+          "dot E 20 6 17 28"
+        ],
+        "5": [
+          "dot T 13 6 21 6 5 14 27 14 16 28"
+        ]
+      }
+    },
+    "blatt": {
+      "effects": [
+        {
+          "id": "ausklang",
+          "kind": "sparks",
+          "start": 1,
+          "end": 5,
+          "at": [
+            16,
+            16
+          ],
+          "plane": "back",
+          "colors": "LPR",
+          "count": 5,
+          "radius": 10,
+          "seed": 44
+        }
+      ],
+      "durations": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 14 14 ..A../.AEA./AEHEA/.AEA./..A..",
+          "line A 15 13 12 10 8 10",
+          "line E 17 18 20 21 24 21",
+          "dot H 16 16",
+          "grid 14 13 R...R/PP.PP/.PHP./.LHL./..L.."
+        ],
+        "1": [
+          "line G 4 14 9 14 12 17 17 17 20 14 25 14",
+          "line A 5 13 9 13 12 16 16 16 19 13 26 13",
+          "line A 16 8 16 12 20 16 20 22 17 25",
+          "line E 14 13 18 17 18 21",
+          "grid 13 13 ...A.../..AEA../.AEWEA./AEWHWEA/.AEWEA./..AEA../...A...",
+          "dot E 4 13 16 8 26 13 17 25",
+          "grid 12 10 ...RPPR../..RPHHPR./..RPHHPR./...RPPR../....L..../PL..L..LP/LPPLHLPPL/.LL.H.LL./....L...."
+        ],
+        "2": [
+          "line A 3 12 8 12 13 17 17 17 22 12 29 12",
+          "line E 15 6 15 11 19 15 19 21 14 26",
+          "line A 15 11 11 15 11 20",
+          "grid 14 14 ..E../.AHA./EHHEA/.AHA./..E..",
+          "dot W 3 12 29 12 15 6 14 26",
+          "line L 9 19 14 19 17 16 17 11",
+          "line P 12 9 14 6 18 6 21 9",
+          "grid 14 13 .PPP./PWYWP/.HHH./.LHL./L.L.L",
+          "dot H 16 16",
+          "poly L 18 18 23 15 21 19 18 20"
+        ],
+        "3": [
+          "line G 3 11 7 11 10 14",
+          "line A 29 11 24 11 22 13",
+          "line E 14 4 14 8 16 10",
+          "line A 18 22 13 27",
+          "dot E 2 11 30 11 14 4 13 27",
+          "line L 6 18 10 18 13 15",
+          "line P 12 8 15 5 18 5 21 8",
+          "line L 21 20 25 16",
+          "dot W 12 7 20 7 10 18 23 19"
+        ],
+        "4": [
+          "line A 3 10 6 10",
+          "line G 27 10 29 10",
+          "line A 14 4 14 6",
+          "line E 14 26 12 28",
+          "line P 11 7 13 5",
+          "line P 21 6 23 8",
+          "line L 7 19 9 18",
+          "dot L 25 18 24 19"
+        ],
+        "5": [
+          "dot G 4 9 28 9 14 5 12 28",
+          "dot R 11 6 22 7",
+          "dot L 8 18 25 19"
+        ]
+      }
+    },
+    "trieb": {
+      "effects": [
+        {
+          "id": "ausklang",
+          "kind": "sparks",
+          "start": 1,
+          "end": 5,
+          "at": [
+            16,
+            16
+          ],
+          "plane": "back",
+          "colors": "OPL",
+          "count": 5,
+          "radius": 10,
+          "seed": 45
+        }
+      ],
+      "durations": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 13 13 ..OOO../.OYYYO./OYWWYYO/OYWHWYO/OYYWWYO/.OYYYO./..OOO..",
+          "dot T 15 13 17 19",
+          "grid 14 13 R...R/PP.PP/.PHP./.LHL./..L.."
+        ],
+        "1": [
+          "poly O 16 7 18 13 24 10 20 16 25 20 18 19 16 25 14 19 8 21 12 16 7 12 14 13",
+          "grid 12 12 ...YYY.../..YYWYY../.YYWWWYY./YYWWHWWYY/YWWHHHWWY/YYWWHWWYY/.YYWWWYY./..YYWYY../...YYY...",
+          "dot T 16 10 22 16 16 22 10 16",
+          "grid 12 10 ...RPPR../..RPHHPR./..RPHHPR./...RPPR../....L..../PL..L..LP/LPPLHLPPL/.LL.H.LL./....L...."
+        ],
+        "2": [
+          "line O 7 14 7 10 10 10 10 7 14 7",
+          "line Y 18 7 22 7 22 10 25 10 25 14",
+          "line O 25 18 25 22 22 22 22 25 18 25",
+          "line Y 14 25 10 25 10 22 7 22 7 18",
+          "line T 16 10 22 16 16 22 10 16 16 10",
+          "grid 14 14 ..Y../.YHY./YHHHY/.YHY./..Y..",
+          "line L 9 19 14 19 17 16 17 11",
+          "line P 12 9 14 6 18 6 21 9",
+          "grid 14 13 .PPP./PWYWP/.HHH./.LHL./L.L.L",
+          "dot H 16 16",
+          "poly L 18 18 23 15 21 19 18 20"
+        ],
+        "3": [
+          "line O 4 13 4 10 8 10 8 6 13 6",
+          "line Y 19 6 24 6 24 10 28 10 28 13",
+          "line O 28 19 28 22 24 22 24 26 19 26",
+          "line Y 13 26 8 26 8 22 4 22 4 19",
+          "dot T 16 9 23 16 16 23 9 16",
+          "line L 6 18 10 18 13 15",
+          "line P 12 8 15 5 18 5 21 8",
+          "line L 21 20 25 16",
+          "dot W 12 7 20 7 10 18 23 19"
+        ],
+        "4": [
+          "line O 4 10 7 10 7 7",
+          "line Y 24 6 24 9 27 9",
+          "line O 28 22 25 22 25 25",
+          "line Y 8 26 8 23 5 23",
+          "line P 11 7 13 5",
+          "line P 21 6 23 8",
+          "line L 7 19 9 18",
+          "dot L 25 18 24 19"
+        ],
+        "5": [
+          "dot O 5 10 26 9 27 22 7 24",
+          "dot R 11 6 22 7",
+          "dot L 8 18 25 19"
+        ]
+      }
+    },
+    "bluete": {
+      "effects": [
+        {
+          "id": "ausklang",
+          "kind": "sparks",
+          "start": 1,
+          "end": 5,
+          "at": [
+            16,
+            16
+          ],
+          "plane": "back",
+          "colors": "VPE",
+          "count": 5,
+          "radius": 10,
+          "seed": 46
+        }
+      ],
+      "durations": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 12 12 ..V...V../.VTT.TTV./.TWWTWWT./VTWWHWWTV/.TWHHHWT./.VTWHWTV./..VTWTV../...VTV.../....V....",
+          "grid 14 13 R...R/PP.PP/.PHP./.LHL./..L.."
+        ],
+        "1": [
+          "line T 3 16 10 16 14 12 18 20 22 16 29 16",
+          "poly V 16 6 20 11 24 16 20 21 16 26 12 21 8 16 12 11",
+          "poly T 16 8 22 16 16 24 10 16",
+          "poly E 16 10 20 16 16 22 12 16",
+          "grid 14 14 ..H../.WHW./WHHHW/.WHW./..H..",
+          "grid 12 10 ...RPPR../..RPHHPR./..RPHHPR./...RPPR../....L..../PL..L..LP/LPPLHLPPL/.LL.H.LL./....L...."
+        ],
+        "2": [
+          "line T 2 16 8 16 12 12 16 4 20 12 24 16 30 16",
+          "line E 9 17 13 21 16 28 19 21 23 17",
+          "line V 7 9 11 9 16 14 21 9 25 9",
+          "line T 6 22 11 22 16 17 21 22 26 22",
+          "grid 14 14 ..T../.TET./TEHET/.TET./..T..",
+          "line L 9 19 14 19 17 16 17 11",
+          "line P 12 9 14 6 18 6 21 9",
+          "grid 14 13 .PPP./PWYWP/.HHH./.LHL./L.L.L",
+          "dot H 16 16",
+          "poly L 18 18 23 15 21 19 18 20"
+        ],
+        "3": [
+          "line V 11 9 16 3 21 9",
+          "line T 4 12 10 18 14 26",
+          "line T 28 12 22 18 18 26",
+          "dot E 16 4 4 12 28 12 16 27 10 11 21 20",
+          "line L 6 18 10 18 13 15",
+          "line P 12 8 15 5 18 5 21 8",
+          "line L 21 20 25 16",
+          "dot W 12 7 20 7 10 18 23 19"
+        ],
+        "4": [
+          "line T 12 8 15 4",
+          "line V 5 13 8 16",
+          "line T 27 13 24 16",
+          "line V 15 27 14 24",
+          "dot E 20 6 17 28",
+          "line P 11 7 13 5",
+          "line P 21 6 23 8",
+          "line L 7 19 9 18",
+          "dot L 25 18 24 19"
+        ],
+        "5": [
+          "dot T 13 6 21 6 5 14 27 14 16 28",
+          "dot R 11 6 22 7",
+          "dot L 8 18 25 19"
+        ]
+      }
+    }
+  }
+}

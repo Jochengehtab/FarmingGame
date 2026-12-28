@@ -8,6 +8,7 @@
 #include <vector>
 #include "engine/view/roster_timing.h"
 #include "game/model/village_roster.h"
+#include "game/model/figure_levels.h"
 #include "game/model/infirmary.h"
 #include "game/audio/sound_events.h"
 #include <utility>
@@ -202,7 +203,7 @@ public:
 
 private:
     static constexpr int healthBonus(int level) { return 2*(level-1); }
-    static int changeLevel(int& level, int& health, int next, int maximum=3);
+    static int changeLevel(int& level, int& health, int next, int maximum=FigureLevels::maximum);
     enum class Attack { Slash, Spin };
     static constexpr float vineRange = 82.0f;
     static constexpr float vineHitRadius = 20.0f;

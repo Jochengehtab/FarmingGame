@@ -1,0 +1,1747 @@
+{
+  "version": 1,
+  "id": "morgenhain-m04-4",
+  "width": 52,
+  "height": 52,
+  "palette": {
+    "q": "201934",
+    "d": "302b44",
+    "s": "423d59",
+    "l": "755144",
+    "m": "b37049",
+    "a": "d79452",
+    "i": "ffcd77",
+    "h": "e3dfbf",
+    "w": "fff9df",
+    "g": "365545",
+    "v": "5a8b48",
+    "t": "34dfba",
+    "u": "dfe678",
+    "p": "754041",
+    "b": "b25a3d",
+    "o": "fb5031",
+    "y": "ffc751",
+    "f": "ffed93",
+    "r": "cf4636",
+    "k": "983340",
+    "n": "155968",
+    "c": "268e95",
+    "e": "34cccb",
+    "j": "90e9ed",
+    "Q": "17142b",
+    "D": "343247",
+    "P": "736065",
+    "B": "b77954",
+    "G": "f7b258",
+    "L": "ffe89c",
+    "T": "6d2337",
+    "U": "c94026",
+    "F": "ff6534",
+    "H": "ffbe42",
+    "X": "fffbd1"
+  },
+  "layers": [
+    {
+      "name": "fern",
+      "ops": [
+        "grid 16 29 ..qqqqqq/..qmslaq/..qbbopq/..qldmsq/.qqaaalq/qqmsslmq/qaiaaamqq/qmsqslmsq/qbbppbbpq/qqqqqqqqq"
+      ]
+    },
+    {
+      "name": "nah",
+      "ops": [
+        "grid 27 29 qqqqqq/qiamlq/qboopq/qimslq/qaialqq/qmsllmqqq/qhiiiaamq/qmlsqlmlq/qbooppbpq/qqqqqqqqq"
+      ]
+    },
+    {
+      "name": "wolke",
+      "ops": [
+        "grid 12 4 .mll./lmmls/.llss/..ss./...l."
+      ]
+    },
+    {
+      "name": "pumpe",
+      "ops": [
+        "grid 9 10 .qqqqqqqqq./qwhiiiiaamq/qmllsslllsq/.qaqyfoqmq./.qmqoybqlq./.qaqbopqmq./.qwhiiiaaq./.qlmllsssq./.qiadbdlmq./.qiadodlmq./.qqqqqqqqq."
+      ]
+    },
+    {
+      "name": "tank",
+      "ops": [
+        "oval q 7 16 18 18",
+        "oval p 8 17 16 16",
+        "oval b 9 17 13 15",
+        "oval o 10 18 9 12",
+        "line y 10 21 10 25",
+        "line f 11 19 13 18 15 18",
+        "box q 8 20 15 3",
+        "line a 9 20 19 20",
+        "line s 9 21 20 21",
+        "dot h 10 20 15 20",
+        "box q 8 28 15 3",
+        "line m 9 28 21 28",
+        "line s 9 29 20 29",
+        "dot i 10 28 16 28",
+        "grid 12 22 .qqqq./qmiiiq/qslrsq/qlyylq/qloolq/qqqqqq",
+        "box q 20 21 14 13",
+        "box s 21 22 12 10",
+        "box l 22 24 10 6",
+        "grid 21 28 qmaiallllaq/qmsqsssqsmq/qbobyfybobq/qppbopbpppq/qmsmiiimsmq/qqqqqqqqqqq",
+        "grid 21 12 .....g..tvg../....gvtvtg.../...qqqquqqqq../..qaiihhiiamq./.qialmmlllaalq/qmllslslsllssq/qhwhiiiiiiaamq/qslllssslsssdq/.qmqqqqqqqqqq./.qaqnjecqjeeq./.qlqnccnqccnq./..qslqqqqqqq../..qmailmslaq../...qlsqdsqq.../....qqqqq.....",
+        "grid 17 21 ...qqqqqq.../..qaaiiamq../.qimlslllmq./qalsppppslmq/qmsbooyobslq/qlpoyqqyopdq/qlryfqqfykdq/qspoyyfyopdq/qmlbroooblmq/.qalsppslmq./..qmsllslq../...qqqqqq...",
+        "dot w 20 22 18 25 26 29",
+        "dot h 23 22 20 30",
+        "dot y 19 26 26 26",
+        "dot f 22 28",
+        "dot w 23 18 29 18 27 21 31 21",
+        "dot o 13 31 17 31",
+        "dot h 11 20 17 20 13 23 14 23 10 28",
+        "dot y 10 24 10 25 10 26",
+        "dot r 14 25",
+        "dot a 25 24 27 24 29 24 31 24",
+        "line s 25 25 30 25",
+        "dot q 26 25 28 25 30 25"
+      ]
+    },
+    {
+      "name": "leitung",
+      "pivot": [
+        29,
+        27
+      ],
+      "ops": [
+        "line q 18 28 22 32 30 34 36 32 39 27 39 22",
+        "line q 18 29 22 33 30 35 37 33 40 27 40 22",
+        "line q 19 28 23 31 30 33 36 31 38 27 38 22",
+        "line l 19 29 23 32 30 34 36 32 39 27 39 22",
+        "dot i 23 32 27 33 31 34 37 30",
+        "grid 35 18 ..qqqqqqq../.qmiiiaamqq/qqoboyobsmq/qmbpbbbpqlq/qsqlmmlsqqq/.qmmqqqqq../..qaqmq..../..qqqqq....",
+        "grid 28 24 ...qqqqqq.../..qaaiiamq../.qhlmlslmmq./qamsqqqqslmq/qslqiaaaqslq/qbiqmslmqibq/qpbqislmqpqq/.qsqmmllqsq./..qqqqqqqq..",
+        "dot w 31 25 33 28",
+        "dot y 29 29 37 29",
+        "line B 34 24 38 24 40 22"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "line Q 9 11 8 19 10 22 16 22 19 19",
+        "line G 10 11 9 19 11 21 16 21 19 18",
+        "dot H 10 17 10 18",
+        "line U 16 22 19 22 21 24"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle": {
+      "durations": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "pumpe": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "tank": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "leitung": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "0": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 pbbbp/booyb",
+          "grid 11 12 whiiiam/almllls/qqmhlqq/..mal../..mal..",
+          "grid 1 1 l.s./.ls./...s"
+        ],
+        "1": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 bbobb",
+          "grid 11 11 whiiiam/almllls/qqmhlqq/..mal../..mal../..mal.."
+        ],
+        "2": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 yywfy",
+          "grid 11 11 wfffyyo/iammlls/qqmhlqq/..mal../..mal../..mal..",
+          "grid 9 6 .fffffyyyo./..o..o..b..",
+          "dot f 6 5 21 5 15 3",
+          "dot o 7 3 22 7 18 2"
+        ],
+        "3": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 yfwfy/owwwf/bfywo/yfyob/royok",
+          "grid 11 15 wffyhii/ammllls",
+          "line y 10 10 10 14",
+          "line o 18 10 18 14",
+          "grid 10 6 yyyyyyoo./.o..o..b.",
+          "grid 5 3 ..f./.yo./.ob./..r.",
+          "dot y 5 2 20 3 23 6",
+          "dot o 16 1 22 4"
+        ],
+        "4": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 kbobr/boyob/royyb/pboob/pbrkp",
+          "grid 11 15 wiiiiam/almllls",
+          "grid 4 3 ..ml./.lmms/.sll./..bs.",
+          "dot o 4 2 8 1 5 5"
+        ],
+        "5": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 dpbpd/pbrbp/ppbpp/ddpdd",
+          "grid 11 14 whiiiam/almllls/qqmhlqq",
+          "grid 3 2 .mml./lmmls/.llss/..ss./...l."
+        ],
+        "6": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 dpppd/ddppd/ddddd",
+          "grid 11 13 whiiiam/almllls/qqmhlqq/..mal..",
+          "grid 2 1 .mll../lmmlss/.llss./..ss..",
+          "dot l 6 5"
+        ],
+        "7": [
+          "box - 6 0 15 17",
+          "grid 4 7 qqqqq./qhiiq./qmslq./.qaqq./.qmqqq/.qlmsq/.qqqqq",
+          "grid 8 5 ..qqqqqqqqq../.qwhiiiiamlq./qqmlslslslsqq/qiammmmmlllsq/qqsqdddddsqqq/.qiqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./.qaqdddddlmq./.qmqdddddlmq./qqsqdddddsqqq/qwhiiaaamllsq/qmllslslslsdq/.qqqqqqqqqqq.",
+          "dot o 9 8 19 8 9 18 19 18",
+          "dot f 9 8 9 18",
+          "grid 12 10 dpppd/ddddd",
+          "grid 11 12 whiiiam/almllls/qqmhlqq/..mal../..mal..",
+          "grid 1 1 .ml../lmls./..ls.",
+          "dot s 5 4"
+        ]
+      }
+    },
+    "walk": {
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "pumpe": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "tank": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "leitung": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            -6
+          ],
+          [
+            0,
+            -1,
+            -9
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            4
+          ],
+          [
+            0,
+            -1,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "strike": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "pumpe": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "tank": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "leitung": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            -6
+          ],
+          [
+            -1,
+            1,
+            -9
+          ],
+          [
+            1,
+            0,
+            -5
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "sweep": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "pumpe": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -4
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "tank": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "leitung": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            -6
+          ],
+          [
+            -1,
+            -1,
+            -9
+          ],
+          [
+            0,
+            -1,
+            -5
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "rush": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "pumpe": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "tank": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "leitung": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            -6
+          ],
+          [
+            -1,
+            1,
+            -9
+          ],
+          [
+            1,
+            0,
+            -5
+          ],
+          [
+            2,
+            -1,
+            0
+          ],
+          [
+            2,
+            -1,
+            4
+          ],
+          [
+            1,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            4
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    },
+    "swim": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "fern": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "nah": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "wolke": [
+          false,
+          false,
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            -2,
+            2
+          ],
+          false
+        ],
+        "pumpe": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "tank": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "leitung": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            6,
+            -6
+          ],
+          [
+            0,
+            7,
+            -9
+          ],
+          [
+            0,
+            7,
+            -5
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            6,
+            4
+          ],
+          [
+            0,
+            5,
+            8
+          ],
+          [
+            0,
+            5,
+            4
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}

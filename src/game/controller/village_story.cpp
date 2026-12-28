@@ -336,6 +336,7 @@ void TileScene::followStory(int w,int h) {
 void TileScene::applyStoryProgress() {
     skeleton.setTruces(tale->allies());
     supplies.setVillageLeader(tale->leadsVillage());
+    upgrades.setStoryProgress(tale->leadsVillage(),tale->allies());
 }
 
 void TileScene::respond(int answer) {

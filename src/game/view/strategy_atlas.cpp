@@ -698,7 +698,8 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         static constexpr auto golemSheet=levelSheet(brummfels,1000);
         const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         if (body) {
-            if (auto* mask=golemShade.get(renderer,motion.level)) {
+            // Stages 4-6 expose the mechanism inside the existing silhouette.
+            if (auto* mask=golemShade.get(renderer,std::min(motion.level,3))) {
                 FigureAnimations::drawCell(renderer,mask,shadowCell(golemSheet,pose),20,94,67,
                                            {45,67},foot,pixelSize/2,flip,tint,0,body);
                 return;
@@ -890,11 +891,11 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
     if (kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly) {
         const bool bee=kind==StrategyCampaign::Bee;
         const auto& sheet=bee ? beeSheet : flySheet;
-        const auto& texture=(bee ? beeGestures : dragonflyGestures)[std::clamp(motion.level,1,3)-1];
+        const auto& texture=(bee ? beeGestures : dragonflyGestures)[std::clamp(motion.level,1,FigureLevels::maximum)-1];
         SDL_FPoint center{foot.x,foot.y-(bee?30:33)*scale};
         const auto pose=flightPose(bee,elapsed,motion,center,scale);
         if (body && !bee) {
-            if (auto* mask=dragonflyShade.get(renderer,motion.level)) {
+            if (auto* mask=dragonflyShade.get(renderer,std::min(motion.level,3))) {
                 FigureAnimations::drawCell(renderer,mask,shadowCell(sheet,pose),20,78,59,
                                            {48,36},center,scale,flip,tint,0,body);
                 return;

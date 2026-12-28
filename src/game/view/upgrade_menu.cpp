@@ -121,7 +121,7 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     const float top=totalHeight()-91;
     const auto rank=levels.level(focus);
     const int limit=U::maximum(focus);
-    const int first=std::clamp(rank-1,1,limit-2);
+    const int first=std::clamp(rank-1,1,std::max(rank,levels.available(focus))-2);
     for (int stage=first;stage<first+3;++stage) {
         const float left=3+(stage-first)*115.f;
         const auto box=rect(left,top-2-previewHeight,113,previewHeight);
@@ -140,8 +140,12 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     label(rect(4,top+3,342,21),levels.name(focus)+i18n::tr("   STUFE ")+std::to_string(rank)+"/"+std::to_string(limit)+health,amber);
     const bool hut=focus.tab==U::Village && levels.kind(focus.slot)==StrategyCampaign::BuilderHut;
     const bool damaged=focus.tab==U::Village && hp<capacity;
-    if (hut || damaged) {
-        label(rect(4,top+21,342,14),hut?i18n::tr("ARBEITER ANKLICKEN, DANN ZIEL"):i18n::tr("BAUARBEITER ZUM REPARIEREN SCHICKEN"),mint);
+    const bool awakened=limit==FigureLevels::maximum && rank>=4;
+    if (hut || damaged || awakened) {
+        const char* hint=hut ? "ARBEITER ANKLICKEN, DANN ZIEL" : damaged ? "BAUARBEITER ZUM REPARIEREN SCHICKEN" :
+            rank==4 ? "UNTER DER HAUT VERLAUFEN LEITUNGEN." :
+            rank==5 ? "DAS GETRIEBE SCHLAEGT WIE EIN HERZ." : "DER KERN LEUCHTET IM EIGENEN TAKT.";
+        label(rect(4,top+21,342,14),i18n::tr(hint),mint);
         label(rect(4,top+35,342,14),levels.effect(focus),paper);
     } else label(rect(4,top+24,342,22),levels.effect(focus),paper);
     const bool fallen=focus.tab==U::Squad && focus.slot && hp<=0;

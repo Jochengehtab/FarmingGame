@@ -85,7 +85,7 @@ private:
     FigureAnimations::LevelSheets dragonflyShade{"assets/roster_dragonfly_shade.png"};
     FigureAnimations::LevelImpact impact;
     // The upgrade menu shows all three wing cycles side by side.
-    std::array<FigureAnimations::Texture,3> beeGestures, dragonflyGestures;
+    std::array<FigureAnimations::Texture,FigureLevels::maximum> beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
     SDL_Texture* scout = nullptr;

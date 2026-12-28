@@ -42,9 +42,9 @@ void levelCombatTests(SDL_Renderer* renderer) {
         Player hero(renderer,&arena);
         check(hero.setFootPosition(home),"Place the hero");
         Battle battle;
-        battle.setPlayerLevel(3);
-        battle.setPlayerLevel(4);
-        check(battle.playerLevel()==3 && battle.playerHealthLimit()==9,"The hero stops at level three");
+        battle.setPlayerLevel(6);
+        battle.setPlayerLevel(7);
+        check(battle.playerLevel()==6 && battle.playerHealthLimit()==15,"The hero stops at level six");
         battle.addBuilding(at(60),C::Hall,35);
         battle.addBuilding(at(-76),C::Workshop,30);
         battle.setFighterLevel(0,2);
@@ -53,7 +53,7 @@ void levelCombatTests(SDL_Renderer* renderer) {
             hero.update(0.05);
             battle.update(0.05,hero,arena);
         }
-        check(battle.health()==(spin?8:9) && battle.fighters()[1].health==(spin?3:7),
+        check(battle.health()==(spin?5:6) && battle.fighters()[1].health==(spin?0:7),
               "Hero damage preserves the extra spin damage and reach");
     }
 
@@ -66,7 +66,7 @@ void levelCombatTests(SDL_Renderer* renderer) {
         };
         const auto checkHits=[&](const auto& shoot) {
             int previous=0;
-            for (int rank=1;rank<=3;++rank) {
+            for (int rank=1;rank<=FigureLevels::maximum;++rank) {
                 const auto [full,remaining]=shoot(rank);
                 check(remaining>0 && remaining<full,"One tower shot wounds a fresh target without killing it");
                 const int damage=full-remaining;
@@ -142,10 +142,10 @@ void levelCombatTests(SDL_Renderer* renderer) {
     fortress.setFriendlyTowerLevel(0,21);
     fortress.addFighter(at(40),C::Guard);
     fortress.setFighterLevel(0,3);
-    fortress.setFighterLevel(0,4);
+    fortress.setFighterLevel(0,7);
     for (int i=0;i<6;++i) fortress.update(0.1,hero,arena);
     check(fortress.friendlyTowerLevel(0)==20 && fortress.fighters()[0].level==3 && fortress.health()==7,
-          "A fully trained guard blocks two of the strongest tower's four damage");
+          "A level three guard blocks two of the strongest tower's four damage");
 
     const auto checkEnemy=[&](VillageRoster::Unit unit) {
         Battle battle;

@@ -1,0 +1,1723 @@
+{
+  "version": 1,
+  "id": "morgenhain-m08-5",
+  "width": 52,
+  "height": 52,
+  "palette": {
+    "q": "201934",
+    "d": "302b44",
+    "s": "423d59",
+    "l": "755144",
+    "m": "b37049",
+    "a": "d79452",
+    "i": "ffcd77",
+    "h": "e3dfbf",
+    "w": "fff9df",
+    "g": "365545",
+    "v": "5a8b48",
+    "t": "34dfba",
+    "u": "dfe678",
+    "p": "754041",
+    "b": "b25a3d",
+    "o": "fb5031",
+    "y": "ffc751",
+    "f": "ffed93",
+    "r": "cf4636",
+    "k": "983340",
+    "n": "155968",
+    "c": "268e95",
+    "e": "34cccb",
+    "j": "90e9ed",
+    "Q": "17142b",
+    "D": "343247",
+    "P": "736065",
+    "B": "b77954",
+    "G": "f7b258",
+    "L": "ffe89c",
+    "T": "6d2337",
+    "U": "c94026",
+    "F": "ff6534",
+    "H": "ffbe42",
+    "X": "fffbd1"
+  },
+  "layers": [
+    {
+      "name": "bein",
+      "ops": [
+        "poly q 21 21 27 22 35 28 34 32 31 35 35 35 38 38 27 38 26 35 29 31 25 29 21 29",
+        "poly s 24 24 27 24 34 29 31 31 24 27",
+        "line m 27 25 32 28",
+        "line b 31 31 28 35",
+        "line l 32 32 30 35",
+        "grid 29 28 .qqqq./qlaasq/qmoopq/qlbpdq/.qqqq.",
+        "grid 27 35 .qqqqqqq.../qlmmllsqqq./qssdssdsmlq/qqqqqqqqqqq",
+        "poly q 13 24 20 23 27 29 26 33 21 35 21 36 25 36 27 39 15 39 14 35 19 31 16 30",
+        "poly l 15 25 20 25 24 29 21 32 16 28",
+        "line a 16 27 20 30",
+        "line b 20 26 23 29",
+        "grid 19 28 ..qqqq../.qiaamq./qilssslq/qmsyobdq/qlsbpdqq/.qlddqq./..qqq...",
+        "grid 14 32 ....qqqq/.qqqaimq/qaaymlsq/qllbssq./.qqqqq..",
+        "grid 15 35 .qqqqq....../qiammqqqq.../qmlllaiimqq./qppobdsssamq/qqqqqqqqqqqq",
+        "line a 27 26 31 29",
+        "line s 26 27 29 30",
+        "line m 32 32 30 35",
+        "dot i 32 32 21 29 17 36",
+        "line b 19 33 16 35",
+        "dot y 19 33 31 30"
+      ]
+    },
+    {
+      "name": "rauch",
+      "ops": [
+        "grid 6 4 ..llm.../.lamml../.mmlss../..lsl.../....ll.."
+      ]
+    },
+    {
+      "name": "kolben",
+      "ops": [
+        "grid 7 8 qqqqqqqqqq/qhiiiaammq/qmslslsldq/.qqqqqqqq./.qmbyopdq./.qlofybdq./.qmpobpdq./.qaiimlsq./.qslslsdq./.qmialldq./.qqqqqqqq"
+      ]
+    },
+    {
+      "name": "rumpf",
+      "ops": [
+        "poly q 6 17 10 15 22 15 28 17 31 22 29 26 23 29 14 28 9 25 5 24 9 21",
+        "grid 3 17 qqqqqqqqqq/qhiiammlssq/.qaamlssldq/..qssdpbdq./...qqqqqq../.qqmmllsq../qllsssdq.../qqqqqqq....",
+        "grid 9 15 ...gvtg....gvtg.../..gvutvqqqqvug..../.qqqaihhhiiiaaqq../qhaaaammmlmmllmaq./qmmllqdsdqldqdsmlq/qlsibmmllsmllsladq/qsqqqqqqqqqqqqqdsq/qaaoobpdldpbooyodq/qlpppddssssdddppdq/.qlllmmssddqmlssq./..qssddqqqqqqqqq../...qqqq............",
+        "grid 8 19 .qqqqqqqqq./qiaaaaaamlq/qmlslslsssq/qsdqdqdqddq/qmlslslsssq/qbopppbpbbq/.qsdldlddq./..qqqqqqq..",
+        "grid 22 18 ...qqqqq../..qaimllq./.qamlssslq/qlmsbddsdq/qsdoofybdq/qlspbbpdsq/.qaiammlq./..qlssdq../...qqqq...",
+        "grid 13 18 ....qqqqqq..../..qqaiiaamqq../.qamllllssslq./.qmlqboobqdlq./qilsbyffyopdsq/qmlqoipqbobdsq/qasqybddqybqlq/qllqybddqobdsq/qmsqooqqbypssq/qlldpoyyobddsq/.qslsppppsslq./.qmdslllslddq./..qqllsssdqq../....qqqqqq....",
+        "dot h 16 21 23 20 15 27",
+        "dot a 24 27 12 23",
+        "grid 27 21 .amq/.lsq/amlq/ssq./bdq./qq..",
+        "dot y 12 24 10 24",
+        "line m 18 29 21 29"
+      ]
+    },
+    {
+      "name": "kopf",
+      "pivot": [
+        24,
+        22
+      ],
+      "ops": [
+        "poly q 21 19 26 11 31 9 35 16 30 19 28 24 24 24",
+        "line b 24 20 29 13 31 14 26 22",
+        "line y 24 19 28 13",
+        "line m 27 21 30 16",
+        "grid 23 15 ...qqqq../..qiaamq./.qaalllsq/qmlssddq./.qsddqq../..qqq....",
+        "grid 24 6 ......gvutg....../....gtvuvvtg...../..qqqqqqqqqqqq.../.qaaihhiiiamllqq./qiammmlllllaammlq/qmlssqssqslsssldq/qsdqqqqqqqqqqqqqq/.qaiimldqcejwwjcq/.qmlsladqneqccnqq/..qssmlsqddqqqqlq/...qbblmliiaamlq./....qqbssllsldq../......qqqqqqqq...",
+        "grid 39 13 qqq...../qyoqq.../qbfyoqq./qpbbooyq/qqqqqqqq",
+        "grid 26 11 .qqqq./qiaamq/qmslsq/qlobdq/.qsdq./..qq..",
+        "dot h 33 9 39 10",
+        "dot y 28 14",
+        "grid 24 16 ...iaal./..amlsq./.hmlssq./.llqboq./.sqbybq./qqoybdq./.qppdqq.",
+        "line a 29 18 27 21",
+        "dot j 34 13",
+        "line B 26 12 28 15 31 15",
+        "grid 25 10 QQGGGQ/QBPPPGB/QPGGGGB/.QQPPQQ"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "auspuff",
+      "ops": [
+        "grid 7 9 qqqqqqqqqq/qhiaaaamlq/qmllslssdq/.qqqqqqqq./.qmdsqslq./.qhqoqamq./.qaqbqmlq./.qmqpqlsq./.qiaaammq./.qllslldq./.qqqqqqqq."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "motor",
+      "ops": [
+        "grid 14 14 ..qqqqqqqqq../.qmhiiiaamqq./qalslslslssdq/qhqqqqqqqqmlq/qmqppppppqssq/qmqddddddqslq/qaqddddddqmsq/qmqddddddqlsq/qlqddddddqlsq/qmqddddddqmsq/qaqddddddqslq/qllqddddqlsdq/qsbyoqdqobpdq/qloyobbboypsq/.qsbooyyopdq./..qqslllsqq../....qqqqq....",
+        "dot h 15 16 24 16 15 24",
+        "dot o 16 17 23 17"
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "hub",
+      "ops": [
+        "grid 17 18 hiiiia/ammmml/boyyob/qqimqq/.qhld./.qamd./.qamd."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "achse",
+      "ops": [
+        "grid 16 24 ..qqqq../.qimmlq./qoaaslbq/qymlssoq/.qobboq./..qyyq.."
+      ],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "zuendung",
+      "ops": [],
+      "onlyIn": [
+        "idle"
+      ]
+    },
+    {
+      "name": "abzeichen",
+      "ops": [
+        "line Q 14 12 17 16 17 22 20 25 24 25 27 22",
+        "line G 15 12 18 16 18 22 20 24 24 24 27 21",
+        "dot U 19 23 27 21",
+        "line B 14 15 20 16",
+        "grid 15 14 ...QQQQQ.../..QGLLLGQ../.QGPPBPPGQ./.QGBGBGBGQ./QQBPDDDPBQQ/QPGDQQQDGQQ/QBPDQQQDPBQ/QGPDQQQDPGQ/QBPDQQQDPBQ/QPGDQQQDGPQ/.QBGGBGGBQ./..QQQBQQQ.."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "idle": {
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -3,
+            -3
+          ],
+          false,
+          false,
+          false
+        ],
+        "kolben": [
+          false
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            -1,
+            5
+          ],
+          [
+            0,
+            -1,
+            3
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "hub": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "achse": {
+          "0": [
+            "grid 19 25 wh/om"
+          ],
+          "1": [
+            "grid 20 25 wh/om"
+          ],
+          "2": [
+            "grid 21 26 wh/om"
+          ],
+          "3": [
+            "grid 19 24 im/ls",
+            "grid 20 27 wh/om"
+          ],
+          "4": [
+            "grid 19 24 im/ls",
+            "grid 19 27 wh/om"
+          ],
+          "5": [
+            "grid 19 24 im/ls",
+            "grid 18 27 wh/om"
+          ],
+          "6": [
+            "grid 19 24 im/ls",
+            "grid 18 26 wh/om"
+          ],
+          "7": [
+            "grid 18 25 wh/om"
+          ]
+        },
+        "zuendung": {
+          "0": [
+            "grid 17 18 bropob/oryyro/byfoyb/pborbp"
+          ],
+          "1": [
+            "grid 17 18 ppbbpp/pbrobp/pobpbp/..p..."
+          ],
+          "2": [
+            "dot b 18 18 21 18 19 19"
+          ],
+          "4": [
+            "dot p 19 18 20 18"
+          ],
+          "5": [
+            "line o 18 17 21 17"
+          ],
+          "6": [
+            "grid 17 17 ryffyr/yfwwfy",
+            "dot y 16 19 23 19 18 15 21 15",
+            "dot f 13 16 26 17"
+          ],
+          "7": [
+            "grid 17 17 oyyyyb/yfwwfy/ofwwfo/royfyr",
+            "dot o 16 18 23 18 12 14 27 16",
+            "dot y 15 17 24 17"
+          ]
+        },
+        "abzeichen": {
+          "0": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "4": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "5": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "6": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "walk": {
+      "durations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            2
+          ],
+          [
+            0,
+            -2,
+            5
+          ],
+          [
+            0,
+            -1,
+            3
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            -4
+          ],
+          [
+            0,
+            -1,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "4": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "5": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "6": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "strike": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            2
+          ],
+          [
+            -1,
+            0,
+            5
+          ],
+          [
+            1,
+            -1,
+            3
+          ],
+          [
+            3,
+            -1,
+            0
+          ],
+          [
+            2,
+            0,
+            -4
+          ],
+          [
+            1,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "4": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "5": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "6": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "sweep": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            2
+          ],
+          [
+            -1,
+            -2,
+            5
+          ],
+          [
+            0,
+            -2,
+            3
+          ],
+          [
+            1,
+            -1,
+            0
+          ],
+          [
+            2,
+            1,
+            -4
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "4": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "5": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "6": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "rush": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -3
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            2
+          ],
+          [
+            -1,
+            0,
+            5
+          ],
+          [
+            1,
+            -1,
+            3
+          ],
+          [
+            2,
+            -2,
+            0
+          ],
+          [
+            2,
+            -1,
+            -4
+          ],
+          [
+            1,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -3
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "4": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "5": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "6": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ]
+        }
+      }
+    },
+    "swim": {
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "tracks": {
+        "bein": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "rauch": [
+          false,
+          false,
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            -1,
+            6
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            -2,
+            2
+          ],
+          false
+        ],
+        "kolben": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "rumpf": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "kopf": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            6,
+            2
+          ],
+          [
+            0,
+            6,
+            5
+          ],
+          [
+            0,
+            6,
+            3
+          ],
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            6,
+            -4
+          ],
+          [
+            0,
+            5,
+            -6
+          ],
+          [
+            0,
+            5,
+            -3
+          ]
+        ],
+        "abzeichen": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "abzeichen": {
+          "0": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ],
+          "1": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "2": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "3": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "4": [
+            "grid 19 19 QQQ/QPQ/PBP/LLG/QPQ"
+          ],
+          "5": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "6": [
+            "grid 19 19 QPQ/PBP/LLG/QGQ/QPQ"
+          ],
+          "7": [
+            "grid 19 19 PBP/LLG/QQQ/QGQ/QPQ"
+          ]
+        }
+      }
+    }
+  }
+}

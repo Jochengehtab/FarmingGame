@@ -172,7 +172,7 @@ int SkeletonEncounter::changeLevel(int& level, int& health, int next, int maximu
 void SkeletonEncounter::setFighterLevel(std::size_t index, int next) {
     if (index>=enemies.size()) return;
     auto& fighter = enemies[index];
-    changeLevel(fighter.level,fighter.health,next,fighter.isBuilding()?BuildingLevels::maximum:3);
+    changeLevel(fighter.level,fighter.health,next,fighter.isBuilding()?BuildingLevels::maximum:FigureLevels::maximum);
 }
 
 void SkeletonEncounter::setFriendlyTowerLevel(std::size_t index, int next) {

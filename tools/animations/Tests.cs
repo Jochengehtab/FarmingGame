@@ -131,6 +131,10 @@ namespace Morgenhain {
         }
         static void CheckImages(Catalog c) {
             int clips=0,frames=0;
+            string[] ranks={"hero","worker","blade","shield","spark","guard","archer","enemy_worker",
+                "marshal","brummfels","bee","dragonfly","trade0","trade1","trade2"};
+            foreach(var figure in c.All.Where(f=>f.CompanyMember || ranks.Contains(f.Id)))
+                Check(figure.Ranks.SequenceEqual(Enumerable.Range(1,6)),figure.Id+" · Stufen 1 bis 6");
             var pictures=new Pictures(c);
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){

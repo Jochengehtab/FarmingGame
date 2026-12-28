@@ -142,7 +142,7 @@ def check_walk(label, poses, ground):
 def fixed_roster(sheet):
     dimensions = {'flower': (1170, 540), 'camp': (2044, 1990), 'friends': (768, 384), 'swim': (1113, 795)}
     base = atlas("roster_" + sheet)
-    levels = [atlas(f"roster_{sheet}_{rank}", dimensions[sheet]) for rank in (1, 2, 3)]
+    levels = [atlas(f"roster_{sheet}_{rank}", dimensions[sheet]) for rank in range(1, 7)]
     cracks = None
     if sheet == 'camp':
         cracks, stride = atlas("marshal_cracks_native", (1378, 636)), 106
@@ -192,7 +192,7 @@ def roster(sheet):
             rows[c.y] = height
             height += h
         width = max(width, (c.x//c.w+1)*w)
-    levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in (1, 2, 3)]
+    levels = [atlas(f"roster_{sheet}_{rank}", (width, height)) for rank in range(1, 7)]
     cracks = atlas("marshal_cracks_native") if sheet in ('marshal', 'eclipse') else None
     for c in layout:
         original = extract(base, c.x, c.y, c.w, c.h)
@@ -379,11 +379,13 @@ def village():
     for name, size, columns, count in (("village_trade", (600, 169), 12, 36),
                                        ("mine_cart", (256, 544), 8, 136)):
         cell = size[0]//columns
-        levels = 20 if name == "mine_cart" else 3
+        levels = 20 if name == "mine_cart" else 6
         images = [atlas(f"{name}_{level}", size) for level in range(1, levels+1)]
         for i in range(count):
+            # The last two columns contain stalls. Only the people gain three new ranks.
+            variants = images[:3] if name == "village_trade" and i%columns >= 10 else images
             check_distinct(f"{name} frame {i}",
-                           [extract(image, i%columns*cell, i//columns*cell, cell, cell) for image in images])
+                           [extract(image, i%columns*cell, i//columns*cell, cell, cell) for image in variants])
         if name == "mine_cart":
             for level, image in enumerate(images, 1):
                 for view in range(32):
@@ -399,7 +401,7 @@ def village():
                         if action == "walk":
                             check_walk(label, poses, 47)
             for i in range(4):
-                check_distinct(f"cargo {i}", [extract(image, i*19, 150, 19, 19) for image in images])
+                check_distinct(f"cargo {i}", [extract(image, i*19, 150, 19, 19) for image in images[:3]])
 
 
 if __name__ == "__main__":
