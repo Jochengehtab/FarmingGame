@@ -280,6 +280,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
         }
     }
     if (builderHut.at(0)) hutSmoke.reset(FigureAnimations::load(renderer,"assets/village_hut_smoke.png"));
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Boathouse)
+        boathouse.reset(FigureAnimations::load(renderer,"assets/village_boathouse.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
         walls=FigureAnimations::load(renderer,"assets/village_walls.png");
     healthBars=FigureAnimations::load(renderer,"assets/health_bars.png");
@@ -377,7 +379,7 @@ void Atlas::drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float
 }
 
 SDL_FRect Atlas::spriteBounds(StrategyCampaign::Kind kind, bool enemy, SDL_FPoint foot, float pixelSize, TroopLook look) const {
-    if (kind==StrategyCampaign::BuilderHut)
+    if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse)
         return {foot.x-18*pixelSize,foot.y-30*pixelSize,36*pixelSize,30*pixelSize};
     if (kind==StrategyCampaign::Wall)
         return {foot.x-16*pixelSize,foot.y-32*pixelSize,32*pixelSize,42*pixelSize};
@@ -466,9 +468,9 @@ SDL_Texture* Atlas::villageFrame(StrategyCampaign::Kind kind,bool enemy,int leve
 }
 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const {
-    if (kind==StrategyCampaign::BuilderHut) {
+    if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) {
         source={0,60.f*(rank-1),72,60};
-        return villageFrame(kind,enemy,rank);
+        return kind==StrategyCampaign::Boathouse ? boathouse.get() : villageFrame(kind,enemy,rank);
     }
     if (kind==StrategyCampaign::Wall) {
         const int index=BuildingLevels::valid(rank) ? rank-1 : 20;
@@ -498,7 +500,8 @@ void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foo
 void Atlas::drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                                StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank, Daylight sky,
                                const SpriteSequence::Cell* collapse) const {
-    if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall && kind!=StrategyCampaign::BuilderHut) || (onlyKind>=0 && onlyKind!=kind)) return;
+    if ((!StrategyCampaign::structure(kind) && kind!=StrategyCampaign::Wall && kind!=StrategyCampaign::BuilderHut &&
+         kind!=StrategyCampaign::Boathouse) || (onlyKind>=0 && onlyKind!=kind)) return;
     SDL_FRect source{};
     auto* texture=collapse ? collapse->texture : buildingArt(kind,enemy,rank,source);
     if (!texture) return;
@@ -591,12 +594,13 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
     if (body && (entity.kind<StrategyCampaign::Worker || entity.kind>StrategyCampaign::Dragonfly ||
                  motion.clip==UnitClip::Swim || motion.clip==UnitClip::SwimIdle)) return;
-    if (entity.kind==StrategyCampaign::BuilderHut) {
-        if (hutSmoke) {
+    if (entity.kind==StrategyCampaign::BuilderHut || entity.kind==StrategyCampaign::Boathouse) {
+        if (entity.kind==StrategyCampaign::BuilderHut && hutSmoke) {
             const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
             drawHutSmoke(renderer,hutSmoke.get(),frame,motion.level,foot,pixelSize/2,tint);
         }
-        if (auto* hut=villageFrame(entity.kind,false,motion.level)) FigureAnimations::drawCell(renderer,hut,
+        auto* hut=entity.kind==StrategyCampaign::Boathouse ? boathouse.get() : villageFrame(entity.kind,false,motion.level);
+        if (hut) FigureAnimations::drawCell(renderer,hut,
             motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
         return;
     }

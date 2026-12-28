@@ -142,6 +142,14 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
     tileRenderer.reserveGround({box.x,anchor.y-12,box.w,12+box.h*0.36f});
     if (initialBuildings && enemy) rivalSites.push_back(&building-bases.buildings.data());
+    if (kind==StrategyCampaign::Boathouse) {
+        if (const auto berth=WaterRoute::berth(tileModel,foot)) {
+            piers.push_back({buildingSlot(building),*berth,{}});
+            auto& pier=piers.back();
+            pier.hull={ships.village,ships.model};
+            for (auto p:berth->walkway) tileModel.reserveTrees(p,20,16);
+        }
+    }
     if (!enemy && kind==StrategyCampaign::BuilderHut)
         for (bool red : {false,true}) builders.emplace_back(buildingSlot(building),foot,red);
 }
@@ -388,16 +396,12 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             const int count=VillageRoster::villageCount;
             ships.village=(ships.village+count+(hit(fleet.next()) ? 1 : -1))%count;
         } else if (hit(fleet.back()) || !hit(fleet.bounds())) {
+            const bool menu=panel.pier<0 && hit(fleet.back());
             panel.close();
-            panel.menuOpen=hit(fleet.back());
+            panel.menuOpen=menu;
         } else if (hit(fleet.plan())) {
-            panel.close();
-            if (selected.empty()) {
-                playSound(Sound::Denied);
-                showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
-                return true;
-            }
-            panel.boarding=panel.sailing=true;
+            boardShip();
+            return true;
         } else {
             for (int i=0;i<ShipMenu::models;++i) if (hit(fleet.card(i))) ships.model=i;
         }
@@ -440,12 +444,8 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             showOverview();
             if (sceneManager.singleMap()) sceneManager.returnToPreviousAfterEvent();
         } else if (hit(layout.world())) returnToWorld();
-        else if (hit(layout.ships())) {
-            playSound(Sound::Click);
-            panel.close();
-            noticeTime=0;
-            panel.choosingShip=true;
-        } else if (hit(layout.airship())) {
+        else if (hit(layout.ships())) chooseShip();
+        else if (hit(layout.airship())) {
             playSound(selected.empty() ? Sound::Denied : Sound::Click);
             panel.close();
             noticeTime=0;
@@ -566,6 +566,13 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
         }
     }
 
+    if (!forceOrder && !enemy) {
+        for (int i=0;i<int(piers.size());++i) {
+            const auto anchor=projectFoot(piers[i].position());
+            if (std::abs(click.x-anchor.x)<43 && std::abs(click.y-anchor.y+18)<25)
+                return chooseShip(i);
+        }
+    }
     if (!enemy && builderSelected() && (handleRepairClick(screen) || handleTreeClick(click))) return;
     if (!forceOrder && !enemy && openBuildingAt(screen,source==Click::Touch)) return;
     orderGroup(enemy,TileModel::clampWorldFoot(tileModel.groundAtProjection(click)));
@@ -886,11 +893,11 @@ void TileScene::drawUnitMarkers() {
         }
     };
     for (std::size_t i=0;i<=defenders.size();++i) {
-        if (i ? defenders[i-1].health<=0 : !skeleton.remainingPlayerHealth()) continue;
+        if (aboard(i) || (i ? defenders[i-1].health<=0 : !skeleton.remainingPlayerHealth())) continue;
         draw(markerFor(i),selected.contains(i));
     }
     for (std::size_t i=firstBuilder();i<firstBuilder()+builders.size();++i)
-        draw(markerFor(i),selected.contains(i));
+        if (!aboard(i)) draw(markerFor(i),selected.contains(i));
 }
 
 bool TileScene::combatMusic() const {
@@ -911,6 +918,10 @@ bool TileScene::combatMusic() const {
 }
 
 void TileScene::updateVillage(double dt) {
+    for (auto& pier:piers) if (pier.remaining>0) {
+        pier.remaining=std::max(0.f,pier.remaining-float(dt));
+        if (!pier.remaining) pier.returning={};
+    }
     if (skeleton.remainingPlayerHealth()>0) sounds|=player->update(dt);
     updateAllies(static_cast<float>(std::clamp(dt,0.0,0.25)));
     skeleton.update(dt,*player,tileModel,defenders);
@@ -939,6 +950,19 @@ void TileScene::updateVillage(double dt) {
 void TileScene::update(double dt) {
     if (flight) {
         if (!storyPaused) fly(dt);
+        return;
+    }
+    if (atPier()) {
+        // As during travel, keep the party and combat at departure until
+        // the entire selection can land. The map remains navigable.
+        cameraPan.update(camera,dt,sceneManager.guestPan);
+        int w,h;
+        SDL_GetRenderOutputSize(renderer,&w,&h);
+        MapViewport{w,h}.limitVillage(camera,tileModel);
+        noticeTime=std::max(0.f,noticeTime-float(dt));
+        tradeClock+=dt;
+        tileRenderer.update(dt);
+        campArt.update(float(dt));
         return;
     }
     if (reading) {
@@ -1149,12 +1173,21 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         const MineRail::CartPose* cart = nullptr;
         int trade=-1, builder=-1;
         SpriteSequence::Cell collapse{};
+        int pier=-1;
     };
     std::vector<Drawable> drawables;
     drawables.reserve(builders.size() + bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
     std::vector<MineRail::CartPose> carts(rails.size());
     const auto& economy=supplies.economy();
     if (!fallFrame && (panel.trading || panel.placement)) drawTradePaths();
+    for (int i=0;i<int(piers.size());++i) {
+        if (flight && flight->pier==i) continue;
+        const auto& pier=piers[i];
+        const auto p=pier.position();
+        if (!visible(p)) continue;
+        drawables.push_back({p.y,nullptr,nullptr});
+        drawables.back().pier=i;
+    }
     for (int i=0;i<3;++i) {
         const auto& road=roads[i];
         if (road.path.points.empty()) continue;
@@ -1178,6 +1211,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
         MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
         drawCrossings(true);
+        for (const auto& pier:piers) if (visible(pier.berth.shore)) drawPier(pier.berth);
     }
     collapses.beginFrame();
     const auto falling=[&](const SkeletonEncounter::Fighter& site,bool enemy) {
@@ -1313,7 +1347,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         }
         const auto& drawable=drawables[slot];
         reflections.depth=drawable.depth;
-        if (drawable.builder>=0) {
+        if (drawable.pier>=0) {
+            const auto& pier=piers[drawable.pier];
+            const auto p=pier.position();
+            const bool left=pier.remaining>0 && pier.returning.sample(pier.remaining/pier.duration-.02f).x<p.x;
+            ships.sail(renderer,workerFoot(p),camera.zoom*1.6f,left,tradeClock,pier.hull);
+        } else if (drawable.builder>=0) {
             drawBuilder(drawable.builder);
         } else if (drawable.trade>=0) {
             drawTrade(drawable.trade/2,drawable.trade%2==0);
@@ -1460,7 +1499,7 @@ void TileScene::render(const double fps) {
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
                          sceneManager.singleMap(),airship.get(),shipIcon.get());
-        if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock);
+        if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock,panel.pier>=0);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {

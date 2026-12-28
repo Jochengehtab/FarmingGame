@@ -44,6 +44,12 @@ bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
     SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto hit=buildingAt(screen,w,h);
     if (!hit) return false;
+    if (upgrades.kind(hit->slot)==StrategyCampaign::Boathouse) {
+        for (int i=0;i<int(piers.size());++i) if (piers[i].slot==hit->slot) {
+            chooseShip(i);
+            return true;
+        }
+    }
     if (upgrades.kind(hit->slot)==StrategyCampaign::Workshop)
         toggleVillageMenu(GameSettings::Barracks,w,h);
     else if (touch) chooseUpgrade({U::Village,hit->slot},w,h);

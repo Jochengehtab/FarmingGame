@@ -58,6 +58,7 @@ public:
     const SkeletonEncounter::Fighter* defence(int slot) const;
     std::pair<int,int> health(Target t) const;
     int level(Target t) const;
+    static constexpr int sailingSpeed(int level) { return 125+5*(level-1); }
     int price(Target t) const;
     std::string name(Target t) const;
     std::string effect(Target t) const;

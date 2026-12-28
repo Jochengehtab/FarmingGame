@@ -1,0 +1,1477 @@
+{
+  "version": 1,
+  "id": "morgenhain-bootshuette",
+  "width": 72,
+  "height": 60,
+  "palette": {
+    "K": "100f20",
+    "A": "211b36",
+    "B": "50283b",
+    "C": "884138",
+    "D": "bc5933",
+    "E": "f28a3c",
+    "F": "ffc668",
+    "G": "ffeab0",
+    "H": "123756",
+    "I": "17587e",
+    "J": "147077",
+    "L": "11a699",
+    "M": "84f9c2",
+    "N": "4d4a63",
+    "O": "72849b",
+    "P": "a5c5ce",
+    "R": "ff534a",
+    "W": "fffadd"
+  },
+  "layers": [
+    {
+      "name": "steg",
+      "ops": [
+        "poly A 5 46 36 42 66 44 66 51 30 59 5 54",
+        "poly C 6 47 40 44 64 45 64 49 29 56 6 51",
+        "line D 7 48 29 53 64 46",
+        "line E 7 50 29 55 64 48",
+        "line B 7 51 29 56 64 49",
+        "line F 9 50 14 51 17 51",
+        "line F 40 52 47 51 52 50",
+        "line B 29 54 29 57",
+        "rep 2 17 3 grid 7 48 AAAA/AGFA/AEDA/ACBA/ANNA/AGFA/ACBA/AABA/AAAA",
+        "rep 2 16 -3 grid 46 49 AAAA/AGFA/AEDA/ACBA/ANNA/AFFA/ACBA/AABA/AAAA"
+      ]
+    },
+    {
+      "name": "fachwerk",
+      "ops": [
+        "poly A 11 31 58 26 58 47 33 53 11 49",
+        "poly C 13 32 33 31 33 51 13 48",
+        "poly B 34 31 56 29 56 46 34 50",
+        "rep 4 0 3 line D 14 37 31 40",
+        "rep 4 0 3 line C 35 37 55 33",
+        "line E 12 33 12 47 15 48",
+        "line E 33 34 33 50 55 46",
+        "line D 55 31 55 45",
+        "line A 35 36 35 49",
+        "line E 36 37 36 48",
+        "box A 16 35 14 14",
+        "box B 17 36 12 12",
+        "box K 18 37 10 12",
+        "line F 16 47 16 37 18 35 27 35 29 37 29 48",
+        "line D 17 47 17 38 19 36 27 36",
+        "line D 28 38 28 48",
+        "box A 39 34 11 10",
+        "box E 40 35 9 8",
+        "box F 41 36 7 6",
+        "box G 41 36 7 2",
+        "line B 44 35 44 42",
+        "line B 40 39 48 39",
+        "line E 39 44 48 44",
+        "line A 51 34 51 46",
+        "line E 52 34 52 45",
+        "line N 19 47 26 47",
+        "line I 17 48 25 49",
+        "line L 20 48 23 48",
+        "line H 19 50 24 50",
+        "line P 21 49 23 49"
+      ]
+    },
+    {
+      "name": "dach",
+      "ops": [
+        "poly A 4 33 22 14 45 11 63 29 62 32 37 37 5 35",
+        "poly H 22 16 45 13 61 29 37 34",
+        "poly J 23 16 45 13 49 17 27 21",
+        "rep 3 4 4 line I 26 21 49 17",
+        "rep 3 4 4 line L 26 20 49 16",
+        "line M 23 16 44 13",
+        "line M 36 18 41 17",
+        "line M 46 20 52 19",
+        "line J 38 33 60 29",
+        "line F 37 35 61 30",
+        "line D 38 36 61 31",
+        "poly A 6 34 22 16 39 35",
+        "poly B 11 32 22 21 33 33",
+        "line D 9 34 22 19 36 35",
+        "line F 6 33 22 16 39 34",
+        "line G 14 24 22 16 27 21",
+        "line E 9 33 34 34",
+        "line F 13 33 23 33",
+        "grid 18 22 ...FFF.../...GAF.../...FFF.../....F..../..GGFFF../....F..../GG..F..FF/.G..F..F./.FF.F.FF./..GFFFF../....F...."
+      ]
+    },
+    {
+      "name": "poller",
+      "ops": [
+        "grid 35 46 .AAAA./AGFFFA/AECCDA/.AACA./.AACA./AFEEFA/ACCBBA/AAAAAA",
+        "line M 14 49 15 49",
+        "line F 57 49 59 49",
+        "box A 17 35 12 4",
+        "line E 17 35 29 35",
+        "line F 18 36 28 36",
+        "rep 3 4 0 box C 18 37 2 2",
+        "poly D 29 31 45 29 44 31 31 32",
+        "line F 34 31 44 29",
+        "grid 46 12 AAAA/AGFA/AFEA/ACDA/AADA/AAAA",
+        "line N 7 52 28 57",
+        "line P 12 53 24 56",
+        "line O 31 57 43 54",
+        "line O 50 53 63 50",
+        "line F 18 47 26 47",
+        "line E 18 46 26 46"
+      ]
+    },
+    {
+      "name": "kiste",
+      "ops": [
+        "grid 53 39 AAAAAAAAA/AGFFFFFFA/AECEBBEDA/ADDFEFCCA/ADBCFBCDA/ADBECEBDA/AEFBBBECA/AEEEEEEDA/AAAAAAAAA",
+        "rep 3 4 4 line J 28 21 49 18",
+        "rep 3 4 4 line L 27 20 48 17",
+        "rep 3 4 4 line M 29 19 34 18",
+        "rep 3 4 4 line M 40 18 45 17",
+        "rep 3 4 4 line H 33 17 35 20",
+        "rep 3 4 4 line H 44 16 46 18",
+        "line M 24 16 44 13",
+        "line F 27 50 33 51 41 49"
+      ]
+    },
+    {
+      "name": "boje",
+      "ops": [
+        "grid 29 39 ..AAAAA../.ARRGGGA./ARGGAFGGA/ARGAAAGGA/AGAA.AARA/AGGAAARRA/AGGGAFRRA/.AFERRRA./..AAAAA..",
+        "line E 9 32 22 17 35 32",
+        "line F 11 31 22 19 33 31",
+        "line F 10 34 33 35",
+        "line G 15 34 22 34",
+        "line C 40 34 58 30",
+        "line F 41 35 59 31",
+        "line G 41 34 49 32",
+        "line O 12 48 17 50",
+        "line F 12 46 12 36",
+        "line E 13 46 13 36",
+        "line G 29 53 45 50"
+      ]
+    },
+    {
+      "name": "laterne",
+      "ops": [
+        "grid 9 35 ..AA../.AEFA./AAAAAA/AFGGFA/AGWWGA/AFGGFA/AEFEFA/AAAAAA/..EA..",
+        "box A 5 35 11 12",
+        "box B 6 36 9 10",
+        "line E 6 36 6 45 14 46",
+        "line D 7 36 7 45",
+        "grid 8 36 ..AAA.../.AGGFA../AAAAAAA./AEFFFDA./AFGGGFA./AGWWGGA./AFGGGFA./AEFFFDA./AAAAAAA./..AFA...",
+        "grid 57 32 .AAAAAAA/AGFFFFFF/AFEEEEDD/ADCBAAAD/AECFFGFA/AEAGWWGA/ACAFEGFA/ACBAAAAC/AGFFEEDD/.AAAAAAA",
+        "line F 60 41 60 45"
+      ]
+    },
+    {
+      "name": "gaube",
+      "ops": [
+        "poly A 36 26 46 15 55 24 55 34 40 37 40 27",
+        "box H 41 24 12 9",
+        "line L 40 26 46 19 52 25",
+        "line F 38 26 46 17 54 24",
+        "box A 43 24 7 9",
+        "box F 44 25 5 7",
+        "box G 44 25 5 3",
+        "line C 46 25 46 31",
+        "line C 44 28 48 28",
+        "line F 40 34 53 32",
+        "line E 41 35 53 33"
+      ]
+    },
+    {
+      "name": "ankerpfahl",
+      "ops": [
+        "box A 1 36 6 17",
+        "box C 2 37 4 14",
+        "box F 2 37 4 2",
+        "line E 2 39 2 49",
+        "box N 2 42 4 3",
+        "box P 2 42 4 1",
+        "line F 4 43 8 46 12 44",
+        "box A 1 32 7 14",
+        "box B 2 33 5 12",
+        "box D 3 34 3 9",
+        "box F 3 35 3 6",
+        "box G 4 35 1 5",
+        "line B 2 38 6 38",
+        "poly A 0 34 5 27 11 34",
+        "line L 2 33 5 29 9 33",
+        "line F 1 34 9 34",
+        "line G 1 44 7 44",
+        "line F 48 51 64 48",
+        "line G 55 49 62 48"
+      ]
+    },
+    {
+      "name": "winde",
+      "ops": [
+        "box A 57 30 5 16",
+        "box D 58 31 3 11",
+        "box A 53 32 13 6",
+        "box N 54 33 11 4",
+        "rep 4 2 0 line F 56 33 57 36",
+        "box A 64 33 3 8",
+        "line O 65 34 65 39 62 39",
+        "dot G 65 34 62 39",
+        "grid 54 28 .AAAAAAAAA./AGGFFFFFFFA/AFEEDDDDDAA/AACCCCCCAA./.AAAAAAAA..",
+        "line F 54 38 63 38",
+        "line F 53 33 53 37",
+        "line E 55 38 55 41",
+        "line G 4 43 7 43",
+        "line G 39 36 49 35"
+      ]
+    },
+    {
+      "name": "first",
+      "ops": [
+        "line A 19 15 23 12 44 9 48 13",
+        "line A 20 15 24 13 44 10 47 13",
+        "line E 21 15 24 14 44 11 46 13",
+        "line F 23 14 43 11",
+        "dot G 23 14 24 14 41 11 42 11",
+        "grid 20 11 ..A../.AGA./AGGFA/.AEA./..A..",
+        "line F 6 32 21 15 37 32",
+        "line G 8 30 21 16 35 30",
+        "line B 15 32 22 23 30 32",
+        "line D 13 32 22 22 31 32",
+        "grid 18 22 ...GGG.../...GAF.../...FFF.../....F..../..GGFFF../....F..../GG..F..FF/.G..F..F./.FF.F.FF./..GFFFF../....F....",
+        "line G 17 48 27 48",
+        "line F 18 49 26 49",
+        "line G 40 33 53 31",
+        "line F 41 45 51 44",
+        "line F 57 38 62 38"
+      ]
+    },
+    {
+      "name": "ausleger",
+      "ops": [
+        "poly A 56 32 56 18 69 16 69 21 61 30 61 34",
+        "line E 58 32 58 20 68 18",
+        "line F 58 28 67 19",
+        "line C 59 29 68 20",
+        "line O 67 21 67 29",
+        "line F 68 22 68 29",
+        "grid 65 28 .AAA./AGFFA/.AEA./..FA./A.AF./AEFA./.AA..",
+        "dot G 58 20 67 18"
+      ]
+    },
+    {
+      "name": "segel",
+      "ops": [
+        "poly A 4 33 12 23 13 15 3 22 0 32",
+        "poly F 2 31 5 22 12 18 10 25 5 31",
+        "line G 2 31 6 22 11 19",
+        "line R 4 29 8 22 11 21",
+        "line C 2 33 2 37",
+        "line A 1 32 1 36",
+        "line A 3 32 3 36",
+        "grid 1 15 ....AAAAAAA./..AAGGFFFAA./.AGGEERRRAA./AGGERREERA../AGRRGEGRAA../ARRRGERAA.../AAAGGRAA..../..AAEAA...../...AAA......",
+        "line G 1 31 5 22 11 18",
+        "line E 3 31 10 25",
+        "line R 11 46 13 46",
+        "line C 39 36 48 35"
+      ]
+    },
+    {
+      "name": "kupfer",
+      "ops": [
+        "line F 12 34 12 46",
+        "line G 13 35 13 39",
+        "line F 30 37 30 48",
+        "line E 31 37 31 45",
+        "line F 37 37 37 47 51 45",
+        "line G 40 47 44 46",
+        "box G 16 36 2 2",
+        "box G 27 36 2 2",
+        "line E 10 30 21 18 24 20",
+        "line F 36 36 36 48",
+        "line F 38 36 38 48",
+        "line G 44 45 49 44",
+        "line F 51 36 51 44",
+        "line G 52 35 52 44",
+        "line E 18 38 18 46",
+        "line E 27 38 27 46",
+        "line F 17 38 17 46",
+        "line F 28 38 28 46",
+        "line G 16 36 28 36",
+        "rep 2 0 6 box O 16 39 3 2",
+        "rep 2 0 6 box O 26 39 3 2",
+        "line F 14 49 30 53",
+        "line G 16 50 25 52"
+      ]
+    },
+    {
+      "name": "aufbau",
+      "ops": [
+        "box A 25 8 14 12",
+        "box J 26 10 12 8",
+        "box H 27 10 10 7",
+        "box A 28 10 8 7",
+        "box F 29 10 6 6",
+        "box G 29 11 6 3",
+        "line B 32 10 32 16",
+        "line F 25 19 38 17",
+        "poly A 22 11 31 4 41 10",
+        "line L 24 10 31 6 39 10",
+        "line M 27 8 31 6",
+        "line F 25 10 38 10"
+      ]
+    },
+    {
+      "name": "steine",
+      "ops": [
+        "box A 39 45 12 5",
+        "box N 40 46 10 3",
+        "line O 40 46 49 46",
+        "line A 44 46 44 48",
+        "line P 40 46 42 46",
+        "line O 14 47 14 49 17 50",
+        "line P 14 47 15 47",
+        "line O 26 50 28 50",
+        "box P 57 44 3 2",
+        "box O 57 46 3 2",
+        "box A 3 45 12 6",
+        "box N 4 46 10 4",
+        "line P 4 46 13 46",
+        "line O 5 47 13 47",
+        "line A 9 46 9 49",
+        "box A 53 44 10 6",
+        "box N 54 45 8 4",
+        "line P 54 45 61 45",
+        "line O 55 46 61 46",
+        "line A 57 45 57 48",
+        "line O 10 52 28 56",
+        "line P 10 51 25 54",
+        "line N 34 54 44 52",
+        "line P 34 53 44 51",
+        "line P 48 52 60 50",
+        "line O 48 53 59 51"
+      ]
+    },
+    {
+      "name": "kran",
+      "ops": [
+        "box A 55 10 7 21",
+        "box B 56 11 5 19",
+        "box E 57 12 2 16",
+        "line F 57 11 57 25",
+        "line A 58 10 69 17",
+        "line P 58 11 68 17",
+        "box A 54 15 9 5",
+        "box N 55 16 7 3",
+        "box P 55 16 7 1",
+        "box F 56 18 2 1",
+        "grid 54 8 ..AAAAA../.AGGGFFA./AGFFFFEEA/AEECBCEDA/AFECACEFA/AEECBCEDA/.AEFFFDA./..AAAAA.."
+      ]
+    },
+    {
+      "name": "glas",
+      "ops": [
+        "box A 16 36 13 13",
+        "box H 17 37 11 11",
+        "box J 18 38 9 9",
+        "box L 18 38 9 5",
+        "box M 18 38 9 2",
+        "line G 17 36 28 36",
+        "line B 22 38 22 47",
+        "line F 23 38 23 47",
+        "line G 19 43 20 43",
+        "line G 25 43 26 43",
+        "line F 17 48 27 48"
+      ]
+    },
+    {
+      "name": "gold",
+      "ops": [
+        "line G 6 33 22 16 38 33",
+        "line F 8 33 22 18 37 34",
+        "line G 38 26 46 17 54 24",
+        "line F 39 27 46 18 54 25",
+        "line G 40 34 53 32",
+        "line F 25 9 31 5 38 9",
+        "line G 10 50 28 54",
+        "line F 31 55 45 52",
+        "grid 19 12 ...A.../..AGA../.AGGFA./AGGMFFA/.AFFEA./..AEA../...A..."
+      ]
+    },
+    {
+      "name": "leuchtfeuer",
+      "ops": [
+        "box A 40 4 12 12",
+        "box I 41 5 10 10",
+        "box A 42 6 8 7",
+        "box E 43 6 6 6",
+        "box F 44 6 4 6",
+        "box G 44 7 4 4",
+        "box W 45 8 2 2",
+        "line F 40 14 51 14",
+        "poly A 38 6 45 0 53 6",
+        "line L 40 5 45 2 51 5",
+        "line M 42 4 45 2",
+        "line F 40 6 51 6",
+        "dot G 45 1 41 6",
+        "line G 38 7 38 15",
+        "line G 53 7 53 15",
+        "line G 41 16 50 16",
+        "line F 40 15 52 15",
+        "line G 54 11 54 14",
+        "line E 25 19 39 17",
+        "line G 26 18 37 16",
+        "line G 13 46 13 48",
+        "line G 60 41 60 46",
+        "line G 49 40 49 44",
+        "line M 20 47 26 47",
+        "line M 38 34 38 43",
+        "box G 24 11 2 6"
+      ]
+    },
+    {
+      "name": "rosenwappen",
+      "ops": [
+        "grid 26 1 .....A...../..AAA.AAA../.ARRFAFRRA./.ARWGGRRRA./.ARRWRRERA./AALERRREJAA/.AJLEMELJA./..AAFFFAA../....AAA....",
+        "grid 4 20 ..AAAAA../.ALLMMLA./ALMLLJJJA/.AAGGFAA./..AEEEA../...AAA...",
+        "line G 2 41 5 41",
+        "line G 56 17 61 17",
+        "dot W 22 22 21 25 18 28 46 19 32 6",
+        "line G 13 31 22 21 31 31",
+        "line M 15 32 17 30",
+        "line M 27 30 29 32",
+        "line G 11 35 28 35",
+        "grid 51 1 AAAAAAA../AGGFFFA../AEERRFA../AEGWRRA../AEERRFA../AEAAAAA../AFA....../AFA....../AFA....../AAA......",
+        "line G 57 20 57 29",
+        "line F 59 20 59 30",
+        "line E 60 20 60 30",
+        "line G 40 25 46 19 52 25",
+        "line L 11 46 13 46",
+        "line G 2 32 6 30"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "stufen": {
+      "durations": [
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350,
+        350
+      ],
+      "tracks": {
+        "poller": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kiste": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "boje": [
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "laterne": [
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "gaube": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "ankerpfahl": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "winde": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "first": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "ausleger": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "segel": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kupfer": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "aufbau": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "steine": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kran": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glas": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "gold": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "leuchtfeuer": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rosenwappen": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "19": [
+          "grid 39 36 .....A...../...AAFAA.../..AGFFFGA../.AGFLMLFGA./.AGLMMMLFA./.AFLMMJLFA./..AEFLLFA../...AFFFA.../.....A.....",
+          "line G 54 31 54 25",
+          "line G 56 32 56 26",
+          "line F 3 35 15 37",
+          "line F 40 51 59 47",
+          "line G 20 52 26 53",
+          "line P 25 49 28 49",
+          "dot G 40 5 51 5",
+          "grid 4 9 ....A..../...AGA.../..AGWFA../.AGMLLFA./AGMMJLFFA/AEGLLEFEA/.AEFEEAA./..AAFAA../....FA...",
+          "line G 3 19 3 23",
+          "line G 5 18 10 18",
+          "line M 4 26 10 21",
+          "line F 3 28 11 22",
+          "line F 19 38 19 46",
+          "line G 21 38 21 46",
+          "line G 26 38 26 46",
+          "line G 19 48 26 48",
+          "line G 19 50 26 50",
+          "line F 15 52 30 55",
+          "line L 18 54 28 56",
+          "line M 32 56 41 54",
+          "line G 41 46 50 46",
+          "line G 54 45 61 45",
+          "grid 55 8 ...AAA.../..AGGFA../.AGMLLFA./.AGMMJFA./..AFFEA../...AAA..."
+        ]
+      }
+    }
+  }
+}

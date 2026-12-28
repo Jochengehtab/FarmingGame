@@ -41,6 +41,10 @@ void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tr
     // tracks instead reserve their original corridors during world generation.
     if (plan.problem.empty()) {
         plan.blocker=tileModel.treeIn(foot,plan.site.buildingHalfWidth()+8,24);
+        if (plan.berth) for (auto p:plan.berth->walkway) {
+            if (plan.blocker) break;
+            plan.blocker=tileModel.treeIn(p,20,16);
+        }
         if (plan.blocker) plan.problem=i18n::tr("ZUERST BAUM AM BAUPLATZ FAELLEN");
         else for (auto p:plan.route.points) {
             plan.blocker=tileModel.treeIn(p,13,13);
@@ -70,8 +74,18 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
         plan.obstruction=p;
         return i18n::tr(reason);
     };
-    if (gap(foot,kind==C::Mine?depots[base]:houses[base])>MineRoute::reach) return i18n::tr("ZU WEIT VOM DORF");
+    if (kind!=C::Boathouse && gap(foot,kind==C::Mine?depots[base]:houses[base])>MineRoute::reach)
+        return i18n::tr("ZU WEIT VOM DORF");
     if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return i18n::tr("TROCKENEN BODEN WAEHLEN");
+    if (kind==C::Boathouse) {
+        plan.berth=WaterRoute::berth(tileModel,foot);
+        if (!plan.berth) return i18n::tr("NAEHER AM UFER BAUEN");
+    }
+    const auto obstructs=[](const IsoBases::Placement& site,const WaterRoute::Berth& berth) {
+        return std::any_of(berth.walkway.begin(),berth.walkway.end(),[&](SDL_FPoint p) {
+            return site.blocksTrader(p);
+        });
+    };
     for (const auto& building : village.buildings) {
         if (kind==C::Wall && building.kind==C::Wall) {
             if (gap(building.foot,foot)<1) return blocked(building.foot,"MAUER STEHT HIER");
@@ -79,6 +93,13 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
         }
         if (building.base!=base && gap(building.foot,foot)<170) return blocked(building.foot,"ZU NAH AM FEIND");
         if (building.overlaps(kind,foot)) return blocked(building.foot,"GEBAEUDE IM WEG");
+        if (plan.berth && obstructs(building,*plan.berth)) return blocked(building.foot,"ANLEGER FREIHALTEN");
+        if (building.kind==C::Boathouse) {
+            const auto other=WaterRoute::berth(tileModel,building.foot);
+            if (other && (obstructs(plan.site,*other) ||
+                          (plan.berth && gap(plan.berth->water,other->water)<96)))
+                return blocked(other->shore,"ANLEGER FREIHALTEN");
+        }
     }
     for (const auto& road : routes)
         if (!road.path.points.empty() && plan.site.overlaps(C::Mine,road.stall))
@@ -240,6 +261,10 @@ bool TileScene::saveVillage() {
         out.precision(std::numeric_limits<float>::max_digits10);
         for (const auto& worker : builders) worker.write(out);
     }
+    if (!piers.empty()) {
+        out<<"FLEET1 "<<piers.size()<<'\n';
+        for (const auto& pier:piers) out<<pier.hull.village<<' '<<pier.hull.model<<'\n';
+    }
     dayCycle.write(out);
     if (tale) tale->write(out);
     tileModel.writeTrees(out);
@@ -270,7 +295,7 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
     std::array<std::array<int,2>,VillageRoster::villageCount> projects{};
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
-        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut) ||
+        if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut && kind!=C::Boathouse) ||
             x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE) return false;
         int base;
         if (!(in>>base) || base<0 || base>(region.active ? VillageRoster::villageCount-1 : 0)) return false;
@@ -365,6 +390,17 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         for (auto& worker : builders)
             if (!worker.read(in,upgrades,tileModel)) return false;
     }
+    if (!piers.empty()) {
+        std::string tag;
+        std::size_t count;
+        if (!(in>>tag>>count) || tag!="FLEET1" || count!=piers.size()) return false;
+        for (auto& pier:piers) {
+            ShipMenu::Hull hull;
+            if (!(in>>hull.village>>hull.model) || hull.village<0 || hull.village>=VillageRoster::villageCount ||
+                hull.model<0 || hull.model>=ShipMenu::models) return false;
+            pier.hull=hull;
+        }
+    }
     if (!dayCycle.read(in)) return false;
     if ((in>>std::ws).peek()=='P') {
         FourthBeat progress;
@@ -424,6 +460,13 @@ std::string TileScene::occupancy(Proposal& plan) {
     plan.obstruction.reset();
     plan.sidesteps.clear();
     const auto p=plan.site.foot;
+    // Not every home village has a coast. Allow a scouted shore outpost
+    // without depending on troop positions when replaying the save.
+    if (plan.berth && gap(p,houses[0])>MineRoute::reach &&
+        !(skeleton.remainingPlayerHealth() && gap(p,player->getFootPosition())<320) &&
+        std::none_of(defenders.begin(),defenders.end(),[&](const auto& d){return d.health>0 && gap(p,d.position)<320;}) &&
+        std::none_of(builders.begin(),builders.end(),[&](const auto& b){return gap(p,b.position)<320;}))
+        return i18n::tr("TRUPPEN ZUM UFER SCHICKEN");
     const auto occupied=[&](SDL_FPoint f) {
         const bool wall=plan.site.kind==C::Wall;
         if (std::abs(p.x-f.x)>=(wall?26:54) || std::abs(p.y-f.y)>=(wall?18:40)) return false;
@@ -454,6 +497,7 @@ void TileScene::buildAtSurvey() {
     const bool repeat=proposal->site.kind==C::Wall;
     if (!construct(*proposal)) return playSound(Sound::Denied);
     if (proposal->site.kind==C::BuilderHut) showRepairNotice(i18n::tr("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN"));
+    if (proposal->berth) showRepairNotice(i18n::tr("TRUPPEN WAEHLEN UND SCHIFF ANKLICKEN"));
     proposal.reset();
     if (!repeat) panel.close();
     else panel.touchPreview=false;
@@ -514,6 +558,10 @@ void TileScene::drawSurvey(const std::string& notice) {
                           std::round(foot.y*camera.zoom+camera.offsetY)};
     };
     const auto center=screen(site.foot);
+    if (valid && proposal->berth) {
+        drawPier(*proposal->berth);
+        ships.sail(renderer,screen(proposal->berth->water),camera.zoom*1.6f,false,tradeClock);
+    }
     const auto ink=valid ? SDL_Color{136,255,177,255} : SDL_Color{255,119,109,255};
     const auto color=[&](SDL_Color c) { SDL_SetRenderDrawColor(renderer,c.r,c.g,c.b,c.a); };
     const auto& path=proposal->route.points;

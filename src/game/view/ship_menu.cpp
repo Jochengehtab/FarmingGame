@@ -38,15 +38,13 @@ SDL_FRect ShipMenu::Layout::card(int index) const {
 SDL_FRect ShipMenu::Layout::back() const { return {x+8*s,y+bounds().h-43*s,(compact?100:156)*s,35*s}; }
 SDL_FRect ShipMenu::Layout::plan() const { return {x+(compact?113:170)*s,y+bounds().h-43*s,(compact?161:304)*s,35*s}; }
 
-SDL_Texture* ShipMenu::atlas(SDL_Renderer* renderer) {
-    if (loaded!=village) {
-        texture.reset(FigureAnimations::load(renderer,fleets[village].path));
-        loaded=village;
-    }
+SDL_Texture* ShipMenu::atlas(SDL_Renderer* renderer,int faction) {
+    auto& texture=textures[faction];
+    if (!texture) texture.reset(FigureAnimations::load(renderer,fleets[faction].path));
     return texture.get();
 }
 
-void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Pointer& pointer,double seconds) {
+void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Pointer& pointer,double seconds,bool pier) {
     const Layout ui(width,height);
     const auto box=ui.bounds();
     SDL_SetRenderDrawColor(r,17,28,47,255);
@@ -70,7 +68,7 @@ void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Poi
         ButtonSkin::draw(r,b,state,ui.s);
         const float s=ui.s;
         const SDL_FPoint anchor{b.x+(ui.compact?42:45)*s,b.y+(ui.compact?25:34)*s};
-        if (auto* sheet=atlas(r))
+        if (auto* sheet=atlas(r,village))
             FigureAnimations::drawCell(r,sheet,i*8+frame(seconds),8,64,48,{32,24},anchor,
                                        s*(ui.compact?1.f:1.24f),SDL_FLIP_NONE);
         const SDL_FRect label=ui.compact ? SDL_FRect{b.x+82*s,b.y,178*s,b.h} :
@@ -78,11 +76,11 @@ void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Poi
         ButtonSkin::label(r,label,fleets[village].names[i],state,caption);
     }
     button(ui.back(),i18n::tr("ZURUECK"));
-    button(ui.plan(),i18n::tr("ZIEL WAEHLEN"));
+    button(ui.plan(),pier ? i18n::tr("EINSTEIGEN") : i18n::tr("ZIEL WAEHLEN"));
 }
 
-void ShipMenu::sail(SDL_Renderer* r,SDL_FPoint anchor,float scale,bool left,double seconds) {
-    if (auto* sheet=atlas(r))
-        FigureAnimations::drawCell(r,sheet,model*8+frame(seconds),8,64,48,{32,39},anchor,
+void ShipMenu::sail(SDL_Renderer* r,SDL_FPoint anchor,float scale,bool left,double seconds,Hull hull) {
+    if (auto* sheet=atlas(r,hull.village))
+        FigureAnimations::drawCell(r,sheet,hull.model*8+frame(seconds),8,64,48,{32,39},anchor,
                                    scale,left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
 }

@@ -742,12 +742,123 @@ void checkWaterRoutes() {
         return x>=20 && x<=25 && y>=32 && y<=72 ? Biome::SHALLOW_WATER : Biome::GRASS;
     });
     const auto shore=[&](SDL_FPoint p){return river.canOccupy(p) && river.fitsSurface(p,false);};
+    require(!WaterRoute::berth(river,at(10,50)) && !WaterRoute::berth(river,at(22,50)),
+            "A boathouse needs dry ground close to water");
+    TileModel pond({},+[](int x,int y) {
+        return (x==20 || x==21) && y==50 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    require(!WaterRoute::berth(pond,at(18,50)),"Do not sell a berth in a two-tile puddle");
+    const auto slip=WaterRoute::berth(river,at(18,50));
+    require(slip && !river.isWaterAt(slip->shore) && river.isWaterAt(slip->water),
+            "The boarding point is on land and the vessel is in the river");
+    river.addStructureFootprint(at(18,50),28);
+    const auto saved=WaterRoute::berth(river,at(18,50));
+    require(saved && saved->water.x==slip->water.x && saved->water.y==slip->water.y &&
+            WaterRoute::canBoard(river,slip->shore,at(17,49)) &&
+            !WaterRoute::canBoard(river,slip->shore,at(26,50)) &&
+            !WaterRoute::canBoard(river,slip->shore,at(1,1)),
+            "The occupied foundation keeps its berth and only boards nearby troops on this bank");
+    require(route.plan(river,slip->water,at(26,50),3,shore)==WaterRoute::Ready &&
+            route.channel.front().x==slip->water.x && route.channel.front().y==slip->water.y,
+            "A loaded ship departs from its actual mooring");
+    river.removeStructureFootprint(at(18,50));
     require(route.plan(river,at(18,50),at(24,50),3,shore)==WaterRoute::Ready,
             "A water tap near the opposite bank must not select the starting shore");
     for (auto foot:route.landing)
         require(shore(foot) && TileModel::worldToTile(foot.x,foot.y).x>25,"Disembark across the narrow river");
     require(route.plan(river,at(18,50),at(19,50),1,shore)==WaterRoute::TooClose,
             "Do not board to sail back to the same bank");
+}
+
+void checkBoathouse(Screen& screen,const std::filesystem::path& root) {
+    SceneManager sm;
+    sm.villageDirectory=root/"boathouse";
+    require(std::filesystem::create_directory(sm.villageDirectory),"Isolate coastal outpost save");
+    const Selection region{true,112,64,{62,140,60,255}};
+    TileModel land(region);
+    IsoBases bases;
+    require(bases.findStart(land).has_value(),"Find the starting village");
+    std::array<SDL_FPoint,VillageRoster::villageCount> halls{};
+    for (const auto& site:bases.buildings)
+        if (site.kind==StrategyCampaign::Hall) halls[site.base]=site.foot;
+    land.levelVillages(halls);
+    const auto project=[&](SDL_FPoint p) {
+        return SDL_FPoint{p.x,p.y-land.getElevationAtWorld(p.x,p.y)};
+    };
+    // This region has a navigable bay east of a clear coastal terrace.
+    const auto at=TileModel::tileToWorld;
+    const auto staging=project(at(86,69)),hut=project(at(87,71)),far=project(at(100,71));
+    const auto berth=WaterRoute::berth(land,at(87,71));
+    require(berth.has_value(),"Coastal staging area");
+    auto scene=std::make_unique<TileScene>(screen.renderer,sm,region);
+    const auto hud=VillagePanel::layout(960,540);
+    const ShipMenu::Layout fleet(960,540);
+    const auto tap=[&](SDL_FRect r,bool touch=false){click(*scene,r.x+r.w/2,r.y+r.h/2,touch);};
+    scene->update(90);
+    tap(hud.menu());
+    tap(hud.airship());
+    const auto panFromHall=[&](SDL_FPoint center) {
+        SDL_Event e{};
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button=SDL_BUTTON_MIDDLE;
+        scene->handleEvent(e);
+        e={};
+        e.type=SDL_EVENT_MOUSE_MOTION;
+        e.motion.state=SDL_BUTTON_MMASK;
+        e.motion.xrel=project(halls[0]).x-center.x;
+        e.motion.yrel=project(halls[0]).y+26-center.y;
+        scene->handleEvent(e);
+        e={};
+        e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button=SDL_BUTTON_MIDDLE;
+        scene->handleEvent(e);
+    };
+    panFromHall(staging);
+    click(*scene,480,540*.48f);
+    require(scene->takeSounds() & cue(Sound::Lift),"Fly the hero to the coast");
+    for (int i=0;i<32 && scene->handlesEscape();++i) scene->update(.2);
+    require(scene->takeSounds() & cue(Sound::Dock),"Reach the coastal terrace");
+    const auto point=[&](SDL_FPoint p,float dy=0.f){
+        return SDL_FRect{480+p.x-staging.x,540*.55f+p.y-staging.y+dy,0,0};
+    };
+    tap(hud.menu());
+    tap(hud.build());
+    tap(hud.option(4));
+    tap(point(hut),true);
+    scene->render(60);
+    require(!(scene->takeSounds() & cue(Sound::Build)),"First touch only previews the pier");
+    tap(point(hut),true);
+    require(scene->takeSounds() & cue(Sound::Build),"Confirm the coastal outpost");
+    tap(point(hut,-24));
+    tap(fleet.card(2));
+    tap(fleet.plan());
+    require(scene->takeSounds() & cue(Sound::Dock),"Board from the boathouse");
+    key(*scene,SDL_SCANCODE_ESCAPE);
+    require(!scene->handlesEscape(),"Disembark at the starting pier on cancel");
+    const auto ship=project(berth->water);
+    tap(point(ship,-12),true);
+    tap(fleet.plan(),true);
+    require(scene->takeSounds() & cue(Sound::Dock),"Board by touching the ship");
+    tap(point(ship));
+    require(scene->handlesEscape() && (scene->takeSounds() & cue(Sound::Denied)),
+            "An invalid shore keeps the same crew aboard");
+    tap(point(far));
+    require(scene->takeSounds() & cue(Sound::Splash),"Sail after correcting the destination");
+    for (int i=0;i<75 && scene->handlesEscape();++i) scene->update(.2);
+    require(!scene->handlesEscape() && (scene->takeSounds() & cue(Sound::Dock)),"Unload on the far shore");
+    scene.reset();
+    std::ifstream saved(sm.villagePath(region.regionId()));
+    std::string line;
+    while (std::getline(saved,line) && !line.starts_with("FLEET1 ")) {}
+    require(line=="FLEET1 1" && std::getline(saved,line) && line=="0 2","Remember the chosen hull for this pier");
+    saved.close();
+    scene=std::make_unique<TileScene>(screen.renderer,sm,region);
+    panFromHall(hut);
+    click(*scene,480,540*.48f-24);
+    require(scene->handlesEscape(),"The restored boathouse still opens the fleet");
+    tap(fleet.plan());
+    require(!scene->handlesEscape() && (scene->takeSounds() & cue(Sound::Denied)),
+            "The hero is still on the opposite bank and cannot board remotely");
 }
 
 void checkAirship(Screen& screen,const std::filesystem::path& root) {
@@ -1607,6 +1718,7 @@ int main() {
         checkWorldPages(screen,dir);
         checkProjection(screen);
         checkWaterRoutes();
+        checkBoathouse(screen,dir);
         checkAirship(screen,dir);
         checkSoloMap(screen,dir);
         checkReadingFont(screen);

@@ -7,8 +7,62 @@ namespace {
 float gap(SDL_FPoint a,SDL_FPoint b) { return std::hypot(a.x-b.x,a.y-b.y); }
 }
 
+SDL_FPoint TileScene::passengerFoot(std::size_t id) const {
+    if (!id) return player->getFootPosition();
+    if (id<firstBuilder()) return defenders[id-1].position;
+    return builders[id-firstBuilder()].position;
+}
+
+bool TileScene::readyToTravel(std::size_t id) {
+    return !skeleton.threatened(passengerFoot(id)) &&
+           (id || (!player->isJumping() && !skeleton.playerInCombat())) &&
+           (!id || id>=firstBuilder() || allyOrders[id-1].attack.phase>=1);
+}
+
+void TileScene::chooseShip(int pier) {
+    if (pier>=0 && piers[pier].remaining>0) {
+        playSound(Sound::Denied);
+        return showRepairNotice(i18n::tr("SCHIFF AUF RUECKFAHRT"));
+    }
+    panel.close();
+    panel.choosingShip=true;
+    panel.pier=pier;
+    if (pier>=0) {
+        ships.village=piers[pier].hull.village;
+        ships.model=piers[pier].hull.model;
+    }
+    hovered.reset();
+    noticeTime=0;
+    playSound(Sound::Click);
+}
+
+void TileScene::boardShip() {
+    const int pier=panel.pier;
+    panel.close();
+    const auto deny=[&](const char* reason) {
+        playSound(Sound::Denied);
+        showRepairNotice(reason);
+    };
+    if (selected.empty() || (selected.contains(0) && !skeleton.remainingPlayerHealth()))
+        return deny(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
+    if (pier>=0) {
+        const auto& berth=piers[pier].berth;
+        for (auto id:selected) {
+            if (!readyToTravel(id)) return deny(i18n::tr("KEIN START IM KAMPF"));
+            if (!WaterRoute::canBoard(tileModel,berth.shore,passengerFoot(id)))
+                return deny(i18n::tr("TRUPPEN AN DER BOOTSHUETTE SAMMELN"));
+        }
+        piers[pier].hull={ships.village,ships.model};
+        freeCam=true;
+        playSound(Sound::Dock);
+    } else playSound(Sound::Click);
+    panel.pier=pier;
+    panel.boarding=panel.sailing=true;
+}
+
 void TileScene::startTransport(SDL_FPoint target,int base) {
     const bool sailing=panel.sailing;
+    const int pier=panel.pier;
     panel.close();
     noticeTime=0;
     const auto deny=[&](const std::string& reason) {
@@ -19,22 +73,16 @@ void TileScene::startTransport(SDL_FPoint target,int base) {
         return deny(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
 
     Flight trip;
-    const auto position=[&](std::size_t id) {
-        if (!id) return player->getFootPosition();
-        if (id<firstBuilder()) return defenders[id-1].position;
-        return builders[id-firstBuilder()].position;
-    };
+    trip.pier=pier;
     for (auto id:selected) {
-        const auto p=position(id);
-        if (skeleton.threatened(p) || (!id && (player->isJumping() || skeleton.playerInCombat())) ||
-            (id && id<firstBuilder() && allyOrders[id-1].attack.phase<1))
-            return deny(i18n::tr("KEIN START IM KAMPF"));
+        const auto p=passengerFoot(id);
+        if (!readyToTravel(id)) return deny(i18n::tr("KEIN START IM KAMPF"));
         trip.from.x+=p.x;
         trip.from.y+=p.y;
     }
     trip.from.x/=static_cast<float>(selected.size());
     trip.from.y/=static_cast<float>(selected.size());
-    for (auto id:selected) if (gap(position(id),trip.from)>280)
+    for (auto id:selected) if (pier<0 && gap(passengerFoot(id),trip.from)>280)
         return deny(i18n::tr("TRUPPEN VOR DEM START SAMMELN"));
 
     // Flags land on the near side of a village. Never auto-deploy in tower
@@ -62,10 +110,12 @@ void TileScene::startTransport(SDL_FPoint target,int base) {
         return true;
     };
     if (sailing) {
-        const auto result=trip.voyage.plan(tileModel,position(*selected.begin()),base>=0 ? houses[base] : target,
-                                           selected.size(),safe);
+        if (pier>=0) trip.from=piers[pier].berth.water;
+        const auto launch=pier>=0 ? trip.from : passengerFoot(*selected.begin());
+        const auto result=trip.voyage.plan(tileModel,launch,base>=0 ? houses[base] : target,selected.size(),safe);
         if (result==WaterRoute::NoLaunch) return deny(i18n::tr("TRUPPEN ANS UFER BEWEGEN"));
         if (result!=WaterRoute::Ready) {
+            panel.pier=pier;
             panel.boarding=panel.sailing=true;
             return deny(result==WaterRoute::NoShore ? i18n::tr("KEIN SICHERES ZIELUFER") :
                         result==WaterRoute::TooClose ? i18n::tr("ZIEL ZU NAH") : i18n::tr("KEIN WASSERWEG ZUM ZIEL"));
@@ -128,7 +178,13 @@ void TileScene::startTransport(SDL_FPoint target,int base) {
     }
     trip.to=trip.landing.front();
     const float distance=gap(trip.from,trip.to);
-    if (sailing) trip.duration=std::clamp(1.2f+.064f*(trip.voyage.channel.size()-1),2.f,14.f);
+    if (sailing) {
+        trip.duration=std::clamp(1.2f+.064f*(trip.voyage.channel.size()-1),2.f,14.f);
+        if (pier>=0) {
+            const int level=upgrades.level({VillageUpgrades::Village,piers[pier].slot});
+            trip.duration=1.2f+(trip.duration-1.2f)*100/VillageUpgrades::sailingSpeed(level);
+        }
+    }
     else {
         if (distance<180) return deny(i18n::tr("ZIEL ZU NAH"));
         trip.duration=std::clamp(1.4f+distance/890,2.f,6.f);
@@ -191,8 +247,28 @@ void TileScene::fly(double dt) {
             allyOrders[id-1]={};
         } else builders[id-firstBuilder()].disembark(p);
     }
+    if (trip.pier>=0) {
+        auto& pier=piers[trip.pier];
+        pier.returning=std::move(trip.voyage);
+        pier.remaining=pier.duration=trip.duration;
+    }
     flight.reset();
     playSound(Sound::Dock);
+}
+
+void TileScene::drawPier(const WaterRoute::Berth& berth) {
+    if (!pierArt) pierArt.reset(FigureAnimations::load(renderer,"assets/village_pier.png"));
+    if (!pierArt) return;
+    for (std::size_t i=1;i<berth.walkway.size();++i) {
+        const auto a=workerFoot(berth.walkway[i-1]);
+        auto b=workerFoot(berth.walkway[i]);
+        if (i+1==berth.walkway.size()) b.y-=7*camera.zoom;
+        const auto flip=(a.x<b.x)==(a.y<b.y) ? SDL_FLIP_NONE : SDL_FLIP_HORIZONTAL;
+        const float scale=camera.zoom;
+        const SDL_FRect deck{std::round(std::min(a.x,b.x)-8*scale),std::round(std::min(a.y,b.y)-5*scale),
+                             49*scale,std::abs(a.y-b.y)+17*scale};
+        SDL_RenderTextureRotated(renderer,pierArt.get(),nullptr,&deck,0,nullptr,flip);
+    }
 }
 
 void TileScene::drawAirships(VillageLight* shadows) {
