@@ -42,7 +42,7 @@ bool StoryMemory::update(double dt,const Tale& tale,SoundMask& sounds) {
     if (tale.step==Tale::Descent && age==0 && trial.age>0) sounds|=cue(Sound::Lift);
     hero.update(elapsed,0,0,0);
     for (auto* actor:{&marshal,&bee,&golem}) actor->update(elapsed);
-    if (trial.task!=StoryTrial::Film) return trial.success>=.65f;
+    if (trial.task!=StoryTrial::Film) return trial.success>=(tale.council()?1.25f:.65f);
     const auto length=std::char_traits<char>::length(i18n::tr(tale.line().words));
     return trial.age>=std::clamp(1.5f+length/18.f,4.5f,11.f);
 }
@@ -237,6 +237,10 @@ struct Layout {
 } // namespace
 
 void TileScene::loadStoryArt() {
+    alva.reset(FigureAnimations::load(renderer,"assets/story_council_alva.png"));
+    seal.reset(FigureAnimations::load(renderer,"assets/story_council_seal.png"));
+    cage.reset(FigureAnimations::load(renderer,"assets/story_council_cage.png"));
+    bell.reset(FigureAnimations::load(renderer,"assets/story_council_bell.png"));
     book.reset(FigureAnimations::load(renderer,"assets/chronicle.png"));
     pulse.reset(FigureAnimations::load(renderer,"assets/story_beat.png"));
     storyFrame.reset(FigureAnimations::load(renderer,"assets/menu.png"));
@@ -270,7 +274,10 @@ TileScene::Objective TileScene::objective() const {
         return houses[0];
     };
     const auto foot=site(place);
-    const bool arrived=gap(foot)<=74 || progress.ended();
+    // The usual story radius can include all three sites in a compact village.
+    // Rescue work and the vote happen at the actual entrance used for orders.
+    const bool atDoor=progress.hoist() || progress.alarm() || progress.step==Tale::Handover;
+    const bool arrived=atDoor ? gap({foot.x,foot.y+22})<=20 : gap(foot)<=74 || progress.ended();
     Objective next{place,foot,progress.station,arrived};
     if (progress.exploring() && progress.memories!=Tale::complete) {
         // Each live building carries one fragment. The player can take any
@@ -326,7 +333,13 @@ void TileScene::followStory(int w,int h) {
     draggingSelection=false;
 }
 
+void TileScene::applyStoryProgress() {
+    skeleton.setTruces(tale->allies());
+    supplies.setVillageLeader(tale->leadsVillage());
+}
+
 void TileScene::respond(int answer) {
+    const bool deferred=tale->step==Tale::Handover && answer;
     if (tale->ended() && !answer) {
         reading=false;
         sceneManager.chronicle=SceneManager::Hidden;
@@ -336,12 +349,12 @@ void TileScene::respond(int answer) {
         // Inspect the machine at this building.
         const int allies=tale->allies();
         tale->choose(answer);
-        if (tale->allies()>allies) playSound(Sound::Alliance);
-        if (returning || before!=tale->destination()) reading=false;
+        if (tale->allies()>allies || tale->step==Tale::Oath) playSound(Sound::Alliance);
+        if (returning || deferred || before!=tale->destination()) reading=false;
         if (reading) memory->begin(*tale);
     }
-    storyDismissed=!reading && tale->step==Tale::Wake;
-    skeleton.setTruces(tale->allies());
+    storyDismissed=deferred || (!reading && tale->step==Tale::Wake);
+    applyStoryProgress();
     storySaveFailed=!saveVillage();
 }
 
@@ -391,6 +404,8 @@ bool TileScene::storyEvent(const SDL_Event& event,int w,int h) {
             if (trial.error>0) playSound(Sound::Denied);
             else if (trial.success<=0) playSound(Sound::Click);
             else if (tale->step==Tale::Order || tale->step==Tale::Stomp) playSound(Sound::Jump);
+            else if (tale->hoist()) playSound(Sound::Lift);
+            else if (tale->alarm()) playSound(Sound::Greeting);
             else playSound(Sound::Fixed);
         }
     };
@@ -451,7 +466,12 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
     const float travel=tale->step==Tale::Wake?.6f*pan+.4f:1;
     const auto hall=projectFoot(houses[0]);
     const float sweep=radio?pan:tale->step==Tale::Valley?1.f:0.f;
-    const float x=std::lerp(start.x,subject.x,travel),y=std::lerp(start.y-22,subject.y-31,travel);
+    if (tale->council()) camera.zoom=std::min(camera.zoom,std::max(.6f,stage.h/(std::abs(start.y-subject.y)+98.f)));
+    float x=std::lerp(start.x,subject.x,travel),y=std::lerp(start.y-22,subject.y-31,travel);
+    if (tale->council()) {
+        if (tale->destination()==Tale::Hall) x-=.1f*stage.w/camera.zoom;
+        y=std::lerp(start.y-20,subject.y-38,.55f);
+    }
     camera.offsetX=w*.5f-std::lerp(x,hall.x,sweep)*camera.zoom;
     camera.offsetY=stage.y+stage.h*.53f-std::lerp(y,hall.y-31,sweep)*camera.zoom;
     MapViewport{w,h}.limitVillage(camera,tileModel);
@@ -499,6 +519,10 @@ void TileScene::drawStory(int w,int h) {
         const SDL_FRect src{float(frame%3*96),float(frame/3*32),32,32};
         if (pulse) SDL_RenderTexture(renderer,pulse.get(),&src,&dst);
     };
+    const auto emblem=[&](SDL_Texture* sheet,SDL_FRect dst,int frame,float size) {
+        const SDL_FRect src{frame*size,0,size,size};
+        if (sheet) SDL_RenderTexture(renderer,sheet,&src,&dst);
+    };
     if (!reading) {
         const auto box=panel.menuOpen ? layout.toggle : layout.prompt;
         if (panel.menuOpen) {
@@ -523,7 +547,8 @@ void TileScene::drawStory(int w,int h) {
         button(box,false);
         const float side=std::min(32*s,box.h-6);
         const SDL_FRect icon{box.x+6,box.y+(box.h-side)/2,side,side};
-        signal(icon,int(storyClock*10)%8);
+        if (tale && tale->leadsVillage()) emblem(seal.get(),icon,int(storyClock*10)%8,32);
+        else signal(icon,int(storyClock*10)%8);
         const auto goal=objective();
         constexpr const char* names[]{"RATHAUS","MARSCHALL","BRUMMFELS","MINE","WACHTURM","KASERNE","ERZLAGER"};
         constexpr const char* objectives[]{
@@ -533,9 +558,14 @@ void TileScene::drawStory(int w,int h) {
         static_assert(std::size(names)==std::size(objectives));
         std::string text=goal.ready ? i18n::format("FORTSETZEN   /   {0}",{i18n::tr(names[goal.place])}) :
             i18n::tr(objectives[goal.place]);
+        if (tale && tale->hoist()) text=i18n::tr("SCHICHT AUS DER MINE RETTEN");
+        if (tale && tale->alarm()) text=i18n::tr("WACHTURM   GLOCKE REPARIEREN");
+        if (tale && tale->step==Tale::Handover) text=i18n::tr("SIEGEL IM RATHAUS ABHOLEN");
         if (!skeleton.remainingPlayerHealth()) text=i18n::tr("WARTE AUF DEN HELDEN");
         if (tale && tale->ended()) text=i18n::tr("ZUM EPILOG");
         const std::string hint=storySaveFailed?i18n::tr("SPEICHERN FEHLGESCHLAGEN"):
+            tale && tale->council() && !tale->leadsVillage()?
+                i18n::format("DORFWAHL   /   {0} VON 2 STIMMEN",{std::to_string(tale->votes())}):
             !goal.ready && goal.enemy()?i18n::tr("ZIEL ANZEIGEN"):
             tale && tale->exploring()?i18n::format("WERK NULL   /   {0} VON 4",{std::to_string(tale->found())}):i18n::tr("DER VIERTE SCHLAG");
         label(hint,{box.x+side+8,box.y+3,box.w-side-16,box.h*.43f},gold);
@@ -548,7 +578,7 @@ void TileScene::drawStory(int w,int h) {
     }
     const auto line=tale->line();
     const SDL_FRect src{0,73,32,32};
-    if (tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
+    if (tale->council() || tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
         tale->step==Tale::Valley || tale->step==Tale::Gate || tale->step==Tale::Beacon)
         filmVillage(w,h,layout.scene);
     else {
@@ -558,14 +588,37 @@ void TileScene::drawStory(int w,int h) {
     }
     SDL_RenderTexture9Grid(renderer,storyFrame.get(),&src,4,4,4,5,s,&layout.panel);
     const auto& control=memory->trial;
+    if (tale->council()) {
+        const auto stage=layout.scene;
+        const float side=std::floor(std::min(stage.w*.28f,stage.h*.65f));
+        const SDL_FRect portrait{stage.x+stage.w*.05f,stage.y+(stage.h-side)/2,side,side};
+        if (tale->hoist()) {
+            const float winding=control.holding ? control.age-control.started : 0;
+            const int frame=control.success>0 ? 7 : std::min(6,int(winding*4));
+            emblem(cage.get(),portrait,frame,64);
+        } else if (tale->alarm()) {
+            const int frame=control.success>0 ? int(control.success*8)%8 : 0;
+            emblem(bell.get(),portrait,frame,64);
+        } else if (tale->step==Tale::Oath) {
+            emblem(seal.get(),portrait,int(std::fmod(control.age,1.f)*8),32);
+        } else {
+            // Hold the first pose between blinks, as in the MCP clip.
+            constexpr int endMs[]{1500,1630,1750,1880,2000,2130,2250};
+            const int t=int(std::fmod(control.age,2.38f)*1000);
+            const int frame=int(std::upper_bound(std::begin(endMs),std::end(endMs),t)-std::begin(endMs));
+            emblem(alva.get(),portrait,frame,64);
+        }
+    }
     std::string heading;
+    if (tale->step==Tale::Oath) heading+=i18n::tr("   /   ERSATZTRUPPEN BIS ZU 3 ERZ BILLIGER");
     if (control.task==StoryTrial::Tape) {
         heading+=control.error>0?i18n::tr("   /   NOCH EINMAL"):
             control.age-control.started<StoryTrial::playback?i18n::tr("   /   MERKE DIE FOLGE"):
             i18n::format("   /   RUECKWAERTS   {0} VON 4",{std::to_string(control.answered)});
     }
     if (control.task==StoryTrial::Knock) heading+=i18n::tr("   /   LEERTASTE ODER TIPPEN");
-    if (control.task==StoryTrial::Brake) heading+=i18n::tr("   /   BEI VIER HERZEN LOSLASSEN");
+    if (control.task==StoryTrial::Brake) heading+=tale->hoist() ? i18n::tr("   /   HALTEN UND BEI VIER LOSLASSEN") :
+        i18n::tr("   /   BEI VIER HERZEN LOSLASSEN");
     if (control.task==StoryTrial::Wire) heading+=i18n::tr("   /   PFEILE UND ENTER ODER TIPPEN");
     if (tale->step==Tale::Truce || tale->step==Tale::Brother) heading+=i18n::tr("   /   BUENDNIS GESCHLOSSEN");
     const std::string speaker=storySaveFailed?i18n::tr("SPEICHERN FEHLGESCHLAGEN"):i18n::tr(line.voice);
@@ -612,7 +665,8 @@ void TileScene::drawStory(int w,int h) {
             if (pulse) SDL_RenderTextureRotated(renderer,pulse.get(),&tile,&part,
                                                 90.0*trial.turns[i],nullptr,SDL_FLIP_NONE);
         }
-        label(ready?i18n::tr("VERBUNDEN"):i18n::tr("VERBINDE DIE HERZEN DURCH ALLE TEILE"),
+        const auto solved=tale->alarm()?i18n::tr("DIE GLOCKE LAEUTET"):i18n::tr("VERBUNDEN");
+        label(ready?solved:i18n::tr("VERBINDE DIE HERZEN DURCH ALLE TEILE"),
               layout.action(0,1),ready?mint:gold);
     } else if (mode==StoryTrial::Tape) {
         const bool showing=trial.age-trial.started<StoryTrial::playback;
@@ -637,7 +691,8 @@ void TileScene::drawStory(int w,int h) {
         }
         action.x+=size*4+7*s;
         action.w-=size*4+12*s;
-        const char* text=ready?i18n::tr("GESCHAFFT"):trial.error>0?i18n::tr("NOCHMAL"):
+        const char* text=ready?(tale->hoist()?i18n::tr("SCHICHT GERETTET"):i18n::tr("GESCHAFFT")):
+            trial.error>0?i18n::tr("NOCHMAL"):
             brake?(light==3?i18n::tr("LOSLASSEN"):i18n::tr("HALTEN")):
             light==3?(tale->step==Tale::Order?i18n::tr("SPRINGEN"):i18n::tr("JETZT")):
             i18n::tr("BEIM 4. SCHLAG");

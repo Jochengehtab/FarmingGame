@@ -100,10 +100,10 @@ struct FourthBeat {
             "Die Glocke haengt am Draht aus Werk Null. Verbinde die Leitung zum Turm. Die Familien unten im Tal muessen den Alarm hoeren.",
             "GLOCKE ANSCHLIESSEN"};
         case Handover: return {"ALVA   DORFANFUEHRERIN",
-            "Die Schicht ist oben. Das Tal ist leer. Grube und Wache haben dich gewaehlt. Ich lege mein Amt nieder. Nimmst du das Siegel?",
+            "Die Schicht ist oben. Alle im Tal haben die Glocke gehoert. Grube und Wache haben dich gewaehlt. Nimmst du mein Amt an?",
             "AMT ANNEHMEN","NOCH NICHT"};
         case Oath: return {"BLUMENHELD   DORFANFUEHRER",
-            "Ich nehme das Siegel. Die Kaserne spart drei Erz je Ersatztruppe. Alva, wer hat den Draht vom Turm zum Marschall gelegt?",
+            "Ich nehme das Siegel. Mein erster Auftrag gilt dem Draht am Turm. Er fuehrt direkt ins Lager des Marschalls.",
             "ZUM MARSCHALL"};
         case Order: return {"DUNKLER MARSCHALL",
             "Halte still, Bluete. Die Stimme in meinem Helm verspricht mir eine Erinnerung fuer jedes Herz, das ich ihr bringe. Ich soll mit deinem anfangen.",

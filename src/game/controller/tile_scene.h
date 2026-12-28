@@ -130,6 +130,8 @@ private:
     Selection region;
     // The chronicle belongs to this village, including while its hints are hidden.
     std::optional<FourthBeat> tale;
+    decltype(actionIcons) alva{nullptr,SDL_DestroyTexture}, seal{nullptr,SDL_DestroyTexture};
+    decltype(actionIcons) cage{nullptr,SDL_DestroyTexture}, bell{nullptr,SDL_DestroyTexture};
     std::unique_ptr<StoryMemory> memory;
     decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, pulse{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
     bool reading=false, storySaveFailed=false, storyDismissed=false, storyPaused=false;
@@ -142,6 +144,7 @@ private:
         bool enemy() const { return place==FourthBeat::Marshal || place==FourthBeat::Golem; }
     };
     void loadStoryArt();
+    void applyStoryProgress();
     Objective objective() const;
     void followStory(int w,int h);
     void respond(int answer);

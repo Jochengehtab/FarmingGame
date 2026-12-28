@@ -106,7 +106,7 @@ void TileScene::populateVillage() {
         }
         if (region.active && sceneManager.chronicle!=SceneManager::Disabled) {
             loadStoryArt();
-            if (tale) skeleton.setTruces(tale->allies());
+            if (tale) applyStoryProgress();
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
         planCrossings();

@@ -1235,10 +1235,69 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     village.reset();
     state(T::Needle);
     sm.chronicle=SceneManager::Following;
-    visit();
-    advance();
-    tick(220);
-    state(T::Order);
+    for (bool mineFirst:{false,true}) {
+        std::ofstream(path)<<paused;
+        visit();
+        advance();
+        tick(220);
+        require(state(T::Council).votes()==0 && village->handlesEscape(),"Alva waits for the player's decision");
+        const auto council=draw();
+        if (mineFirst) advance();
+        else click(*village,700,501,true);
+        for (int i=0;i<2;++i) {
+            const bool mine=mineFirst==(i==0);
+            const auto step=mine ? (i?T::HoistLast:T::HoistFirst) : (i?T::AlarmLast:T::AlarmFirst);
+            const auto progress=state(step);
+            require(progress.votes()==i && !progress.allies() && !progress.leadsVillage(),
+                    "One successful job earns one vote and no truce");
+            village->takeSounds();
+            reach();
+            if (i) require(village->takeSounds() & cue(Sound::Order),"The second job requires travelling to its door");
+            require(draw()!=council,"The camera follows the hero to each job");
+            village->takeSounds();
+            if (mine) {
+                SDL_Event up{};
+                up.type=SDL_EVENT_KEY_UP;
+                up.key.scancode=SDL_SCANCODE_SPACE;
+                key(*village,SDL_SCANCODE_SPACE);
+                tick(5);
+                village->handleEvent(up);
+                require(state(step).votes()==i && (village->takeSounds() & cue(Sound::Denied)),
+                        "A failed lift can be retried without losing a vote");
+                key(*village,SDL_SCANCODE_SPACE);
+                tick(38);
+                village->handleEvent(up);
+                tick(27);
+                require(village->takeSounds() & cue(Sound::Lift),"The cage rises");
+            } else {
+                advance();
+                tick(20);
+                require(state(step).votes()==i,"An open circuit cannot warn the valley");
+                wire({1,2,1,1});
+                tick(12);
+                require(village->takeSounds() & cue(Sound::Greeting),"The tower responds to a complete circuit");
+            }
+            if (!i) {
+                village.reset();
+                visit();
+            }
+        }
+        reach();
+        require(state(T::Handover).votes()==2,"Both votes lead back to the hall");
+        advance(1);
+        tick(15);
+        require(!village->handlesEscape() && !state(T::Handover).leadsVillage(),
+                "Deferring the seal leaves Alva in office without reopening the dialogue");
+        advance();
+        village->takeSounds();
+        click(*village,250,505,true);
+        require(state(T::Oath).leadsVillage() && (village->takeSounds() & cue(Sound::Alliance)),
+                "Only accepting the seal transfers leadership");
+        require(draw()!=council,"The village seal replaces the outgoing leader");
+        advance();
+        require(state(T::Order).leadsVillage(),"The new leader can now approach the Marshal");
+        if (!mineFirst) village.reset();
+    }
     require(!village->handlesEscape(),"The next clue requires the real marshal");
     // Select a group around the hall, then use the normal attack orders
     // and pathfinder. Opening the book alone must not skip the encounter.
@@ -1417,7 +1476,8 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     state(T::Beacon);
     require(draw()!=silence,"Broadcast and disconnect have different endings");
     advance(1);
-    require(!state(T::Wake).memories && !village->handlesEscape(),"Replay resets just the story");
+    const auto fresh=state(T::Wake);
+    require(!fresh.memories && !fresh.leadsVillage() && !village->handlesEscape(),"Replay resets just the story");
     require(read().substr(0,read().find("PULSE1"))==choice.substr(0,choice.find("PULSE1")),
             "The ending preserves buildings, villagers, combat and time");
     village.reset();
@@ -1443,6 +1503,12 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     safe.choose(0);
     require(safe.step==T::Wheel && safe.memories==T::complete,"Silence also leads to the brake with all memories");
     safe={};
+    std::istringstream legacy("PULSE1 8 0 0");
+    require(safe.read(legacy) && safe.step==T::Truce && safe.leadsVillage() && safe.allies()==1,
+            "Old campaigns keep their chapter and alliances past the election");
+    safe={};
+    std::istringstream invalidVote("PULSE1 "+std::to_string(T::Handover)+" 0 1");
+    require(!safe.read(invalidVote),"A council save cannot carry later memories");
     for (const auto& data:{"PULSE1 99 0 0","PULSE1 0 2 0","PULSE1 0 0 17","BAD 0 0 0"}) {
         std::istringstream input(data);
         require(!safe.read(input) && safe.step==T::Wake,"Invalid story checkpoints never index past scene data");

@@ -20,12 +20,16 @@ struct StoryTrial {
         *this={};
         if (tale.step==T::Wake || tale.step==T::Order || tale.step==T::Echo ||
                  tale.step==T::Stomp || tale.step==T::Rattle) task=Knock;
-        else if (tale.step==T::Latch || (tale.exploring() && (tale.station==0 || tale.station==2))) {
+        else if (tale.alarm()) {
+            task=Wire;
+            columns=2;
+            turns={0,3,3,2};
+        } else if (tale.step==T::Latch || (tale.exploring() && (tale.station==0 || tale.station==2))) {
             task=Wire;
             if (tale.step==T::Latch) { columns=3; turns={1,3,0,3,1,2}; }
             else if (!tale.station) { columns=2; turns={1,0,3,2}; }
             else { columns=3; turns={1,3,1,2,2,0}; }
-        } else if (tale.exploring() && tale.station==1) task=Brake;
+        } else if (tale.hoist() || (tale.exploring() && tale.station==1)) task=Brake;
         else if (tale.exploring() && tale.station==3) task=Tape;
         else if (tale.line().second) task=Choice;
     }
