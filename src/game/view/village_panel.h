@@ -13,9 +13,10 @@
 class VillagePanel {
 public:
     using C=StrategyCampaign;
-    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut};
+    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut,C::Boathouse};
     bool menuOpen=false, boarding=false, building=false, touchPreview=false, trading=false;
     bool choosingShip=false, sailing=false;
+    int pier=-1;
     ButtonSkin::Pointer buttons;
     int following=-1;
     std::optional<C::Kind> placement;
@@ -24,6 +25,7 @@ public:
     void close() {
         menuOpen=boarding=building=touchPreview=trading=false;
         choosingShip=sailing=false;
+        pier=-1;
         following=-1;
         placement.reset();
         upgrading.reset();
@@ -38,6 +40,7 @@ public:
             case C::Mine: return i18n::tr("MINE");
             case C::Wall: return i18n::tr("MAUER");
             case C::BuilderHut: return i18n::tr("BAUHUETTE");
+            case C::Boathouse: return i18n::tr("BOOTSHUETTE");
             default: return i18n::tr("WACHTURM");
         }
     }
@@ -119,7 +122,8 @@ public:
     static Layout layout(int width, int height) {
         const float scale=std::clamp(std::min(width/640.f,height/460.f),1.f,2.f);
         const float dock=std::min((width-12)/Layout::dockWidth,scale);
-        return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/2,62*scale),
+        constexpr int rows=(choices.size()+1)/2;
+        return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/rows,62*scale),
                 std::min({(height-20-32*dock)/225,(width-20)/299.f,scale}),(width-Layout::dockWidth*dock)*.5f,dock};
     }
 
@@ -301,7 +305,9 @@ public:
         }
         if (boarding) {
             box(ui.message(),navy,green);
-            label(ui.message(),sailing ? i18n::tr("ZIELUFER WAEHLEN") : i18n::tr("LAND ODER FLAGGE WAEHLEN"),paper);
+            if (pier>=0)
+                label(ui.message(),std::to_string(selected)+i18n::tr(" AN BORD   /   ZIELUFER WAEHLEN"),paper);
+            else label(ui.message(),sailing ? i18n::tr("ZIELUFER WAEHLEN") : i18n::tr("LAND ODER FLAGGE WAEHLEN"),paper);
             if (singleMap) {
                 const auto map=ui.flightMap();
                 const auto state=buttons.state(map);

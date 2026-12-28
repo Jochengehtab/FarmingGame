@@ -19,7 +19,7 @@ public:
     };
 
     int village=0,model=0;
-    void render(SDL_Renderer* renderer,int width,int height,const ButtonSkin::Pointer& pointer,double seconds);
+    void render(SDL_Renderer* renderer,int width,int height,const ButtonSkin::Pointer& pointer,double seconds,bool pier=false);
     void sail(SDL_Renderer* renderer,SDL_FPoint anchor,float scale,bool left,double seconds);
 private:
     int loaded=-1;

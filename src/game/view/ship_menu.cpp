@@ -46,7 +46,7 @@ SDL_Texture* ShipMenu::atlas(SDL_Renderer* renderer) {
     return texture.get();
 }
 
-void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Pointer& pointer,double seconds) {
+void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Pointer& pointer,double seconds,bool pier) {
     const Layout ui(width,height);
     const auto box=ui.bounds();
     SDL_SetRenderDrawColor(r,17,28,47,255);
@@ -78,7 +78,7 @@ void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Poi
         ButtonSkin::label(r,label,fleets[village].names[i],state,caption);
     }
     button(ui.back(),i18n::tr("ZURUECK"));
-    button(ui.plan(),i18n::tr("ZIEL WAEHLEN"));
+    button(ui.plan(),pier ? i18n::tr("EINSTEIGEN") : i18n::tr("ZIEL WAEHLEN"));
 }
 
 void ShipMenu::sail(SDL_Renderer* r,SDL_FPoint anchor,float scale,bool left,double seconds) {

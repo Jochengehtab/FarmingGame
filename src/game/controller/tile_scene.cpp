@@ -142,6 +142,12 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
     tileRenderer.reserveGround({box.x,anchor.y-12,box.w,12+box.h*0.36f});
     if (initialBuildings && enemy) rivalSites.push_back(&building-bases.buildings.data());
+    if (kind==StrategyCampaign::Boathouse) {
+        if (const auto berth=WaterRoute::berth(tileModel,foot)) {
+            piers.push_back({buildingSlot(building),*berth});
+            tileModel.reserveTrees(berth->shore,20,16);
+        }
+    }
     if (!enemy && kind==StrategyCampaign::BuilderHut)
         for (bool red : {false,true}) builders.emplace_back(buildingSlot(building),foot,red);
 }
@@ -388,16 +394,12 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             const int count=VillageRoster::villageCount;
             ships.village=(ships.village+count+(hit(fleet.next()) ? 1 : -1))%count;
         } else if (hit(fleet.back()) || !hit(fleet.bounds())) {
+            const bool menu=panel.pier<0 && hit(fleet.back());
             panel.close();
-            panel.menuOpen=hit(fleet.back());
+            panel.menuOpen=menu;
         } else if (hit(fleet.plan())) {
-            panel.close();
-            if (selected.empty()) {
-                playSound(Sound::Denied);
-                showRepairNotice(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
-                return true;
-            }
-            panel.boarding=panel.sailing=true;
+            boardShip();
+            return true;
         } else {
             for (int i=0;i<ShipMenu::models;++i) if (hit(fleet.card(i))) ships.model=i;
         }
@@ -440,12 +442,8 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
             showOverview();
             if (sceneManager.singleMap()) sceneManager.returnToPreviousAfterEvent();
         } else if (hit(layout.world())) returnToWorld();
-        else if (hit(layout.ships())) {
-            playSound(Sound::Click);
-            panel.close();
-            noticeTime=0;
-            panel.choosingShip=true;
-        } else if (hit(layout.airship())) {
+        else if (hit(layout.ships())) chooseShip();
+        else if (hit(layout.airship())) {
             playSound(selected.empty() ? Sound::Denied : Sound::Click);
             panel.close();
             noticeTime=0;
@@ -566,6 +564,13 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
         }
     }
 
+    if (!forceOrder && !enemy) {
+        for (int i=0;i<int(piers.size());++i) {
+            const auto anchor=projectFoot(piers[i].berth.water);
+            if (std::abs(click.x-anchor.x)<43 && std::abs(click.y-anchor.y+18)<25)
+                return chooseShip(i);
+        }
+    }
     if (!enemy && builderSelected() && (handleRepairClick(screen) || handleTreeClick(click))) return;
     if (!forceOrder && !enemy && openBuildingAt(screen,source==Click::Touch)) return;
     orderGroup(enemy,TileModel::clampWorldFoot(tileModel.groundAtProjection(click)));
@@ -939,6 +944,19 @@ void TileScene::updateVillage(double dt) {
 void TileScene::update(double dt) {
     if (flight) {
         if (!storyPaused) fly(dt);
+        return;
+    }
+    if (atPier()) {
+        // As during travel, keep the party and combat at departure until
+        // the entire selection can land. The map remains navigable.
+        cameraPan.update(camera,dt,sceneManager.guestPan);
+        int w,h;
+        SDL_GetRenderOutputSize(renderer,&w,&h);
+        MapViewport{w,h}.limitVillage(camera,tileModel);
+        noticeTime=std::max(0.f,noticeTime-float(dt));
+        tradeClock+=dt;
+        tileRenderer.update(dt);
+        campArt.update(float(dt));
         return;
     }
     if (reading) {
@@ -1460,7 +1478,7 @@ void TileScene::render(const double fps) {
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
                          sceneManager.singleMap(),airship.get(),shipIcon.get());
-        if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock);
+        if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock,panel.pier>=0);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
         if (panel.upgrading) {
