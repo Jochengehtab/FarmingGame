@@ -114,6 +114,7 @@ private:
     std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
+    FigureAnimations::RankedSheets<1> shieldFloat{"assets/roster_shield_float.png"};
     SDL_Texture* marshalCracks = nullptr;
     SDL_Texture* marshalSwimCracks = nullptr;
     SDL_Texture* marshalVines = nullptr;
