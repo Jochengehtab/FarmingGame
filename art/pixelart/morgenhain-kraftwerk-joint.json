@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "id": "morgenhain-kraftwerk-joint",
+  "width": 32,
+  "height": 48,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde"
+  },
+  "layers": [
+    {
+      "name": "relais",
+      "ops": [
+        "box K 5 0 22 43",
+        "box D 7 1 18 42",
+        "box B 9 2 14 40",
+        "box K 2 4 28 22",
+        "box S 3 5 26 19",
+        "line I 5 5 26 5",
+        "box D 4 7 24 15",
+        "dot I 5 8 26 8 5 20 26 20",
+        "oval K 7 6 18 18",
+        "oval C 9 7 14 14",
+        "oval Y 10 8 12 12",
+        "oval U 11 9 10 10",
+        "oval V 12 10 8 8",
+        "oval X 13 11 6 6",
+        "dot N 15 12 16 12 15 13",
+        "box K 2 25 28 7",
+        "box S 3 26 26 4",
+        "line I 5 26 26 26",
+        "rep 3 8 0 box D 6 27 4 4",
+        "box K 8 34 16 10",
+        "rep 3 4 0 line G 11 35 11 42"
+      ]
+    },
+    {
+      "name": "diode",
+      "ops": [
+        "dot M 16 14"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "werk": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "diode": {
+          "1": [
+            "oval M 14 12 4 4"
+          ],
+          "2": [
+            "oval N 13 11 6 6"
+          ],
+          "3": [
+            "oval M 13 11 6 6"
+          ],
+          "4": [
+            "oval N 14 12 4 4"
+          ],
+          "5": [
+            "line M 15 12 15 15"
+          ],
+          "6": [
+            "dot M 15 14"
+          ],
+          "7": [
+            "dot M 15 13 16 13"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "id": "morgenhain-kraftwerk-feeder",
+  "width": 32,
+  "height": 64,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde"
+  },
+  "layers": [
+    {
+      "name": "rohr",
+      "ops": [
+        "box K 5 0 21 64",
+        "box D 7 0 6 64",
+        "box B 8 0 2 64",
+        "box V 13 0 11 64",
+        "box U 14 0 8 64",
+        "box T 15 0 4 64",
+        "line C 20 0 20 63",
+        "line Y 21 0 21 63",
+        "line G 16 0 16 63",
+        "line D 3 0 3 63",
+        "line K 28 0 28 63",
+        "line B 26 0 26 63",
+        "rep 2 0 32 box K 2 12 28 10",
+        "rep 2 0 32 box S 4 13 24 6",
+        "rep 2 0 32 line I 4 13 27 13",
+        "rep 2 0 32 box B 12 13 9 6",
+        "rep 2 0 32 dot L 6 15 25 15",
+        "rep 2 0 32 dot D 6 16 25 16"
+      ]
+    },
+    {
+      "name": "signal",
+      "ops": [
+        "line X 15 3 15 23",
+        "line M 16 9 16 23",
+        "line N 17 17 17 23",
+        "line M 18 16 18 21",
+        "line X 16 32 16 40",
+        "line X 16 54 16 63"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "werk": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "signal": {
+          "1": [
+            "line X 16 10 16 30",
+            "line M 17 16 17 30",
+            "line N 16 25 16 30",
+            "line X 16 46 16 54"
+          ],
+          "2": [
+            "line X 16 18 16 38",
+            "line M 17 24 17 38",
+            "line N 16 33 16 38",
+            "line X 16 53 16 61"
+          ],
+          "3": [
+            "line X 16 26 16 46",
+            "line M 17 32 17 46",
+            "line N 16 41 16 46",
+            "line X 16 0 16 5"
+          ],
+          "4": [
+            "line X 16 34 16 54",
+            "line M 17 40 17 54",
+            "line N 16 49 16 54",
+            "line X 16 6 16 13"
+          ],
+          "5": [
+            "line X 16 42 16 62",
+            "line M 17 48 17 62",
+            "line N 16 57 16 62",
+            "line X 16 14 16 21"
+          ],
+          "6": [
+            "line X 16 50 16 63",
+            "line M 17 56 17 63",
+            "line N 16 0 16 6",
+            "line X 16 22 16 29"
+          ],
+          "7": [
+            "line X 16 58 16 63",
+            "line M 17 0 17 14",
+            "line N 16 9 16 14",
+            "line X 16 30 16 37"
+          ]
+        }
+      }
+    }
+  }
+}
