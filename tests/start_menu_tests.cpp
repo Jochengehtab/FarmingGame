@@ -293,8 +293,9 @@ void checkMenuVisitors() {
     };
     const auto flags=[&] { return region(730,143,130,46); };
     const auto hero=[&] { return region(715,360,68,106); };
-    // Sample the path clear of the maple, and the clock below the roofline.
-    const auto visitor=[&] { return region(810,348,18,112); };
+    // Sample the path below the wind-blown meadow and beside the maple.
+    const auto visitor=[&] { return region(810,360,18,100); };
+    const auto roses=[&] { return region(819,487,25,22); };
     const auto clock=[&] { return region(741,211,80,36); };
     const auto fire=[&] { return region(872,180,36,37); };
     const auto tip=[&] {
@@ -311,6 +312,7 @@ void checkMenuVisitors() {
     };
     render(0);
     const auto east=flags(),rest=hero(),clear=visitor(),roof=clock(),flame=fire();
+    const auto flowers=roses();
     const auto leftPeak=region(28,75,60,55),rightPeak=region(628,72,296,63);
     const auto clearSky=region(112,0,295,36),sun=region(168,85,50,45),mist=region(267,158,180,18);
     const auto trunk=region(450,332,9,23),nearTrunk=region(902,459,10,16),water=region(239,401,100,60);
@@ -324,6 +326,7 @@ void checkMenuVisitors() {
     require(clearSky==region(112,0,295,36) && sun==region(168,85,50,45) && mist==region(267,158,180,18),
             "Mountain snow clears the high sky, sun and valley mist");
     render(1.4);
+    require(flowers!=roses(),"The wild roses catch the wind beside the path");
     require(rest!=hero() && clear==visitor(),"The hero plays an idle animation before the visit");
     const float right=tip();
     require(branches!=region(58,305,39,30),"A breeze reaches the opposite bank even before changing direction");

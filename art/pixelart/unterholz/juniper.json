@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "id": "juniper",
+  "width": 36,
+  "height": 32,
+  "palette": {
+    "o": "102e3a",
+    "n": "173f42",
+    "d": "175745",
+    "g": "287648",
+    "s": "20835f",
+    "b": "389568",
+    "m": "55a34d",
+    "l": "94c853",
+    "h": "cce776",
+    "a": "f6ed99",
+    "w": "fff6d5",
+    "q": "f4aa43",
+    "e": "cd632a",
+    "u": "933d30",
+    "c": "663039",
+    "p": "f76166",
+    "r": "c72f51",
+    "k": "812141",
+    "t": "ffaf94",
+    "V": "613f7b",
+    "v": "8e62aa",
+    "j": "c197e3",
+    "i": "f4ceff",
+    "y": "665579",
+    "x": "433758",
+    "f": "9680b3",
+    "B": "4264a1",
+    "L": "6ba7d9",
+    "D": "31526a",
+    "G": "477586",
+    "F": "73afbc",
+    "C": "a1d9e2",
+    "H": "cae6ef",
+    "W": "faffff",
+    "O": "2c4354",
+    "N": "46606a",
+    "S": "647b7a",
+    "M": "8f9a89",
+    "P": "c4c6a2",
+    "R": "715353",
+    "T": "ab7550",
+    "A": "e0aa63",
+    "Y": "ffd955",
+    "z": "339145",
+    "I": "74b343",
+    "X": "184a35",
+    "J": "92d77d",
+    "U": "327469",
+    "Z": "67b792",
+    "E": "ff8751",
+    "K": "b24729",
+    "Q": "d99750"
+  },
+  "layers": [
+    {
+      "name": "snow",
+      "ops": [
+        "grid 4 22 ..........WHH..WWHH/......CWHWWWHCHHWWWWWH/....WHHHHCFCHWWWWWHHHHH/..HWWHWWHWWWWWHHCCCFCFCH/.WWHWHWWWHHHHHCCFFGGFFFGG/HWWHHHCCCCHCCFFFGBDGGGGD/.CCFFFGGFFFGGGGGGGDDDDO/..GGGDGGGDDDDDDOOOOO/.....DDOOOOOOO"
+      ]
+    },
+    {
+      "name": "green",
+      "ops": [
+        "grid 4 15 ........dsbZbbsggd/....sgbbggsgSsggsgbbgn..gs/Zbgddbssgsddsgsgsgdgsbggbggd/bsgbgggsgbbgbgggsbbggsgsssgn/.gdsddsbgssssddssgggdggddgn/..ddsbdgdddgsggsgdggsdddgn/..gsggsdsbgdgdgnndgdgggsddn/.gdbgggdggsssbddgdggdsgsgdn/..nndggsddgdgndgggnndgdnno/....ndndnnnddndndnnonoo/........onndnnoo"
+      ]
+    },
+    {
+      "name": "needles",
+      "pivot": [
+        18,
+        25
+      ],
+      "ops": [
+        "grid 5 12 ......F.......W..........H/..W..ZC..H....C......H..FC/.CH..FZ.FF...FZ......C..ZG/.bFZ.Gb.Sb...Zb.....FZ.ZG/..gbbFF.Gbg.bbg...HbFgbgd/..gbgZb.bgb.ZUg..ZCbbbgd/..dUgsgbZgbbgsd.bgbggdgd/..sbbggbsggdggbbsgddbgd/...dgbbbdgsdgddsgsbbsgn/...ndgsgggdnggbgggsdgn/.Zbbgdgbgbdgdbgbdgdn/..Usbbgdgnsggdsgsddn/....gddgdndnnggdn/.....ndndnggdgn"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "pines",
+      "pivot": [
+        17,
+        23
+      ],
+      "ops": [
+        "grid 8 4 ........W/.......WHC/.......CFCG/......CZFFb/.....WFFbFgg/.....Gbgbgsg/..W..nWHHggd/...HCWHWWHHC..CW/..ZbFFCFCCCGWHF/..GsbbgsggsbFbg/..nbgssnnsbgsgd/..sbWCHsbggsgBBg/..WHHCHFggsDFLBD/..CFCGsgggsDBDDn/...Gsggsndsgxxn"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "cones",
+      "pivot": [
+        18,
+        25
+      ],
+      "ops": [
+        "grid 6 15 .....WWWW...W/..WHWHHHHCCHH..W..WH/.WWWHCCCFCCCWWCHHWHHHHC/HCCFFGGsGGGHCFFCCFCFFGG/.GGbZsbsgsbbsgGgggGsgg/..ssBLBngggsdbsbbgsgn/..nDBfBD...nngsDBBLd/...nDVx.......nDDxx"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "hoarfrost",
+      "ops": [
+        "grid 7 22 ......HCH..W.......H/..W..HCFC.CHG..WWHCC/..HCHFFCGFHFCCWHHFCCG/.WHHCCCCCFGGFHCCCFGGD/HCCFFHHCCFCCCGFGGGBD/FGGFFCCFFGGGFFGGDDO/.DDGGGGDGGDDDDDO/....DDDDOOO"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "wind": {
+      "durations": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "tracks": {
+        "needles": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -8
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ],
+        "pines": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -10
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -4
+          ]
+        ],
+        "cones": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -8
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}

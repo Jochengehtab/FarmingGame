@@ -30,7 +30,8 @@ def main():
                 stream.seek(frame * FRAME_BYTES)
                 actual = stream.read(FRAME_BYTES)
                 total_error = samples = 0
-                for y in range(12, 94, 4):
+                # The ground between the two patches of wind-blown plants is static.
+                for y in range(32, 114, 4):
                     # Follow the same ground as the camera moves. A fixed screen
                     # rectangle would pick up the mage approaching from the left.
                     for x in range(430, 550, 2):

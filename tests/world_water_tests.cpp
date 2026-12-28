@@ -91,11 +91,18 @@ static void checkWind(SDL_Renderer* renderer,SDL_Surface* surface) {
         const double t=(tick+.5)*VillageWind::tick;
         const double velocity=(travel(t+.001)-travel(t-.001))/.002;
         const bool west=VillageLevelsArt::flagFrame(t)>=12;
+        const TerrainArt::GroundCover::Breeze breeze(t),later(t+DayCycle::period);
+        for (const float phase:{-.75f,.03f,.25f,.51f,.8f}) {
+            const int pose=breeze.frame(phase);
+            check(pose==0 || (west ? pose>8 && pose<16 : pose>0 && pose<8),"Plants bend with the flag");
+            check(pose==later.frame(phase),"The same wind clock restores plant poses");
+        }
         check(west ? velocity<0 : velocity>0,"Wave travel follows the flag on both sides of each turn");
         check(std::abs(travel(t+DayCycle::period)-travel(t))<1e-8,"Wind repeats across saved days");
     }
     for (int start:VillageWind::turns) {
         const double turn=(start+VillageWind::folds/2)*VillageWind::tick;
+        check(TerrainArt::GroundCover::Breeze(turn).frame(.5f)==0,"Stems return upright at a wind reversal");
         check(std::abs(travel(turn+.05)-travel(turn))<.003 &&
               std::abs(travel(turn-.05)-travel(turn))<.003,"Waves slow down as the flag folds around its mast");
     }
@@ -207,6 +214,8 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
         const auto center = TileModel::tileToWorld(tile.x, tile.y);
         const float ox = surface->w * 0.5f - center.x * zoom;
         const float oy = surface->h * 0.5f - center.y * zoom;
+        // Isolate water motion from the finer animated grasses along the bank.
+        view.reserveGround({-ox/zoom,-oy/zoom,surface->w/zoom,surface->h/zoom});
         auto snapshot = [&] {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderClear(renderer);
@@ -714,13 +723,24 @@ static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileRenderer view(renderer, world);
     const auto center = TileModel::tileToWorld(128, 128);
     const float ox = surface->w * 0.5f - center.x, oy = surface->h * 0.5f - center.y;
-    view.render(1.0f, ox, oy, surface->w, surface->h);
+    auto snapshot=[&](double wind) {
+        view.light.sky.windSeconds=wind;
+        view.render(1.0f, ox, oy, surface->w, surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto still=snapshot(0);
     g_tilesRendered = 0;
+    check(still!=snapshot(1) && still==snapshot(60) && !g_tilesRendered,
+          "Wind animates the meadow without rebuilding any terrain and loops cleanly");
     view.update(1.0);
     view.render(1.0f, ox, oy, surface->w, surface->h);
     check(g_tilesRendered == 0, "Water ticks leave cached dry terrain intact");
     view.render(1.0f, ox + 96.0f, oy, surface->w, surface->h);
     check(g_tilesRendered > 0, "Panning beyond the cached margin renders the new terrain");
+    view.setQuality(GameSettings::Economy);
+    const auto low=snapshot(0);
+    check(low==snapshot(4),"Economy keeps the meadow still");
 }
 
 static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {

@@ -81,7 +81,7 @@ public:
         cachedView={};
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
-            if (entry.second.decorations.empty() && entry.second.canopy.empty()) return false;
+            if (entry.second.decorations.empty() && entry.second.canopy.empty() && entry.second.plants.empty()) return false;
             const SDL_FRect bounds{float(x*span-40),float(y*span-40),float(span+80),float(span+80)};
             return SDL_HasRectIntersectionFloat(&area, &bounds);
         });
@@ -137,6 +137,10 @@ private:
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
     struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; bool reflective=true; };
+    struct Plant { SDL_FRect bounds; int variant; float phase; };
+    std::vector<Plant> visiblePlants;
+    void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
+    void drawPlants(bool sort);
     std::vector<TreeStamp> nearbyTrees, visibleTrees;
     std::array<int,4> treeWindow{};
     struct Slope { SDL_FPoint position[4]; float east[4]; };
@@ -162,6 +166,7 @@ private:
         struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; };
         std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
+        std::vector<Plant> plants;
         std::vector<TreeStamp> canopy;
         std::vector<Slope> slopes;
         SDL_FPoint waveOffset{};
@@ -221,28 +226,25 @@ private:
 
     const TerrainArt::GroundVertex& lightingAt(Point corner);
 
-    void placeDecoration(GroundPatch& patch, int tx, int ty, Biome biome, float zoom, float ox, float oy) {
+    void placePlant(GroundPatch& patch, int tx, int ty, Biome biome, float zoom, float ox, float oy) {
         const auto hash = WaterSprites::hashCell(tx, ty);
         const bool grass = biome == Biome::GRASS || biome == Biome::FOREST || biome == Biome::SNOW;
         const bool decorated = (grass && hash%11==0) || hash%29==0;
         if (!groundCover || !decorated || TileModel::isWaterBiome(biome)) return;
-        const auto cell=TerrainArt::GroundCover::source(TerrainArt::GroundCover::variant(biome,hash));
-        const SDL_FRect src{float(cell.x),float(cell.y),float(cell.w),float(cell.h)};
         const float dx = ((hash >> 8) % 5) * 0.09f - 0.18f;
         const float dy = ((hash >> 16) % 5) * 0.09f - 0.18f;
         const auto foot = TileModel::tileToWorld(tx + dx, ty + dy);
         const float height = model.getElevationAtWorld(foot.x, foot.y);
-        // Ground cover follows the coarser terrain grid.
-        const float scale = WaterSurface::worldPixelSize;
-        const SDL_FRect bounds{foot.x-src.w*scale/2,foot.y-height-src.h*scale,src.w*scale,src.h*scale};
+        // Only the patch under the root owns this plant, even when it sways across a seam.
+        const float x=foot.x*zoom+ox,y=(foot.y-height)*zoom+oy;
+        if (patch.page && (x<0 || y<0 || x>=patch.area.w || y>=patch.area.h)) return;
+        constexpr float w=TerrainArt::GroundCover::width,h=TerrainArt::GroundCover::height;
+        const SDL_FRect bounds{foot.x-w/2,foot.y-height-h,w,h};
         for (const auto& area : clearings)
             if (SDL_HasRectIntersectionFloat(&area,&bounds)) return;
-        const float size = scale * zoom;
-        const float w = std::round(src.w * size), h = std::round(src.h * size);
-        // Use the same tie break on either side of a patch boundary.
-        const SDL_FRect dst{std::floor(foot.x * zoom + ox - w * 0.5f + 0.5f),
-                            std::floor((foot.y - height) * zoom + oy - h + 0.5f),w,h};
-        patch.decorations.push_back({groundCover, dst, src});
+        if (model.coversStairs(foot,w/2)) return;
+        const float phase=-foot.x/460.f+foot.y/830.f+(hash&255)/1600.f;
+        patch.plants.push_back({bounds,TerrainArt::GroundCover::variant(biome,hash),phase});
     }
 
     void placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy);

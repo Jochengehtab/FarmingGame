@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "id": "bolete",
+  "width": 36,
+  "height": 32,
+  "palette": {
+    "o": "102e3a",
+    "n": "173f42",
+    "d": "175745",
+    "g": "287648",
+    "s": "20835f",
+    "b": "389568",
+    "m": "55a34d",
+    "l": "94c853",
+    "h": "cce776",
+    "a": "f6ed99",
+    "w": "fff6d5",
+    "q": "f4aa43",
+    "e": "cd632a",
+    "u": "933d30",
+    "c": "663039",
+    "p": "f76166",
+    "r": "c72f51",
+    "k": "812141",
+    "t": "ffaf94",
+    "V": "613f7b",
+    "v": "8e62aa",
+    "j": "c197e3",
+    "i": "f4ceff",
+    "y": "665579",
+    "x": "433758",
+    "f": "9680b3",
+    "B": "4264a1",
+    "L": "6ba7d9",
+    "D": "31526a",
+    "G": "477586",
+    "F": "73afbc",
+    "C": "a1d9e2",
+    "H": "cae6ef",
+    "W": "faffff",
+    "O": "2c4354",
+    "N": "46606a",
+    "S": "647b7a",
+    "M": "8f9a89",
+    "P": "c4c6a2",
+    "R": "715353",
+    "T": "ab7550",
+    "A": "e0aa63",
+    "Y": "ffd955",
+    "z": "339145",
+    "I": "74b343",
+    "X": "184a35",
+    "J": "92d77d",
+    "U": "327469",
+    "Z": "67b792",
+    "E": "ff8751",
+    "K": "b24729",
+    "Q": "d99750"
+  },
+  "layers": [
+    {
+      "name": "roots",
+      "ops": [
+        "grid 6 25 ....nnnnn....ooo../..nndggdddnnndnoooo/.nddgdggdnndddnnnooo/..oonndnddnnnoooo/.....ooonnnooo"
+      ]
+    },
+    {
+      "name": "blades",
+      "pivot": [
+        18,
+        25
+      ],
+      "ops": [
+        "grid 4 14 .............l......l/.....I.......I......Im/....mlg......mg.....mg.....lm/....glg....l.gd....lg....hIg/.....Imm...lmgn...mgd...lgd/..hl..gmI..mzg..hlgn...mgd/..gIl..ggg..ggd.mlgn..mbd/..ngIm.dgsd.ggd.mgd.gmbd/...ndbg.ggddgXdsgddgsggn/....ndsgddngdndXddgddn/......ndnndddndnndnn/........onnnnno"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "shade",
+      "pivot": [
+        21,
+        24
+      ],
+      "ops": [
+        "grid 19 13 ........l/....h..lI..l/....lm.Ig.ll/....mlmgglI/..l..mmgmggg/..mh.gmlglIm/.mgmg.Iggdn/mglmgIlmg/..gsgmgd/..ndgdgn/..nnggn"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "mushrooms",
+      "ops": [
+        "grid 5 9 ......cKKKc/....cEeEEEKcc/...KEtaatEeeKc/..cEaweEEaaeeK/.KEeeEEeeeeeKKc/.EeKeeeKeaaKuuR/ceeeKuuuuuuuRc/cAKuuRRTTTRucc/.cAPwwaPAATuu/..cRTwPaTTuc/....cRwaTc/.....RwaAR/.....TPwAT/....RPwwPTR/....RPaPATc/....RTATTTc/.....cRRRc",
+        "grid 18 16 .....Kuc/...KtttKK/..KtaaEeKc/.cEeeeEatK/ceaaEKeeKuc/ueKKuuuucc/.uTAaPATc/..cRAATc/....PAT/....ATT/....RTT"
+      ]
+    },
+    {
+      "name": "tiny",
+      "pivot": [
+        16,
+        26
+      ],
+      "ops": [
+        "grid 4 21 .m.lm...l.......l....lm/hlIg....mg.....Im..lhIg/.gmmghlmlm.....gmhlmgd/.ndggImmgd..Iglmgsgdn/..nddgsgsddhImmgddn/.....ndndn.gdggdn/..........nngdn"
+      ],
+      "rotation": "stable"
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "wind": {
+      "durations": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "tracks": {
+        "blades": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -11
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -2
+          ]
+        ],
+        "shade": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -9
+          ],
+          [
+            0,
+            0,
+            -10
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -4
+          ]
+        ],
+        "tiny": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            0,
+            -7
+          ],
+          [
+            0,
+            0,
+            -8
+          ],
+          [
+            0,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}

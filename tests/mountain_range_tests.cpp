@@ -66,6 +66,10 @@ int main() {
         check(snapshot(different, ridge, 1.0f) != first, "Changing the world seed changes the range");
 
         const auto corner = TileModel::tileToWorld(lo, lo);
+        // Keep the valley still for the weather mask check. Ground cover
+        // has its own wind animation tested on the dry camera fixture.
+        const SDL_FRect clearing{corner.x-width,corner.y-height,2.f*width,2.f*height};
+        view.reserveGround(clearing);
         const auto before = snapshot(view, corner, 0.5f);
         view.update(1.25);
         g_tilesRendered = 0;
@@ -98,6 +102,7 @@ int main() {
             elapsed+=step;
             view.update(step);
             TileRenderer reset(renderer,world);
+            reset.reserveGround(clearing);
             reset.update(elapsed);
             check(snapshot(view,corner,.5625f,pan)==snapshot(reset,corner,.5625f,pan),
                   "A moving cloud layer matches a fresh projection after a pan or time jump");
