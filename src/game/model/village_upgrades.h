@@ -12,6 +12,7 @@ class VillageUpgrades {
     SkeletonEncounter& battle;
     std::vector<Defender>& allies;
     float rivalClock=0;
+    int trainingLimit=FigureLevels::maximum;
 
     struct Site {
         C::Kind kind;
@@ -54,7 +55,14 @@ public:
     int wallIndex(int slot) const { return defenceIndex(slot); }
     C::Kind kind(int slot) const { return sites.at(slot).kind; }
     static constexpr int maximum(Target t) {
-        return t.tab==Village || (t.tab==Trade && t.slot%2==0) ? BuildingLevels::maximum : 3;
+        return t.tab==Village || (t.tab==Trade && t.slot%2==0) ? BuildingLevels::maximum : FigureLevels::maximum;
+    }
+    // Derived from the existing chapter. Free play has no story locks.
+    void setStoryProgress(bool leader,int alliances) {
+        trainingLimit=leader ? 4+std::clamp(alliances,0,2) : 3;
+    }
+    int available(Target t) const {
+        return maximum(t)==FigureLevels::maximum ? trainingLimit : maximum(t);
     }
     const SkeletonEncounter::Fighter* defence(int slot) const;
     std::pair<int,int> health(Target t) const;

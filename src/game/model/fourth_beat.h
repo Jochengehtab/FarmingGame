@@ -103,7 +103,7 @@ struct FourthBeat {
             "Die Schicht ist oben. Alle im Tal haben die Glocke gehoert. Grube und Wache haben dich gewaehlt. Nimmst du mein Amt an?",
             "AMT ANNEHMEN","NOCH NICHT"};
         case Oath: return {"BLUMENHELD   DORFANFUEHRER",
-            "Ich nehme das Siegel. Mein erster Auftrag gilt dem Draht am Turm. Er fuehrt direkt ins Lager des Marschalls.",
+            "Das Siegel wird warm. Unter meiner Haut glimmt ein Draht. Derselbe wie am Turm. Er fuehrt zum Marschall.",
             "ZUM MARSCHALL"};
         case Order: return {"DUNKLER MARSCHALL",
             "Halte still, Bluete. Die Stimme in meinem Helm verspricht mir eine Erinnerung fuer jedes Herz, das ich ihr bringe. Ich soll mit deinem anfangen.",
@@ -124,7 +124,7 @@ struct FourthBeat {
             "Mit jedem Hieb fehlt mir ein Stueck von gestern. Ich liege wieder im Korb. Nebenan weint jemand. Wie habe ich ihm damals gesagt, dass ich da bin?",
             "NOCH EINMAL LAUSCHEN"};
         case Truce: return {"DUNKLER MARSCHALL",
-            "Kleiner Bruder! Die Stimme im Helm klingt genau wie du. Wenn ich klopfe, antwortet sie schon nach dem zweiten Schlag.",
+            "Kleiner Bruder! Hoerst du das Ticken? Das Rad in meiner Brust laeuft mit deinem. Selbst wenn ich den Helm abnehme.",
             "DEM DRAHT FOLGEN"};
         case Shaft: return {"BRUMMFELS",
             "ZUTRITT VERBOTEN. Die Worte kommen aus seinem Bauch. In seine Hand hat er drei Worte geritzt. Bitte weckt mich.",
@@ -136,7 +136,7 @@ struct FourthBeat {
             "Die Klinge bricht am Stein. Ein Splitter faellt auf die Schiene. Brummfels stockt. Das Metall hat den Ton bis in seinen Fuss getragen.",
             "DEN VIERTEN SCHLAG KLOPFEN"};
         case Brother: return {"BRUMMFELS",
-            "Vier. Jetzt sind wir wieder vier. Mein Herz ist ein Kolben, der manchmal einen Schlag vergisst. Koennt ihr beim Zaehlen helfen?",
+            "Vier. Jetzt sind wir wieder vier. Mein Kolben stockt. Das Licht in mir schlaegt weiter. Wer von uns gibt den Takt vor?",
             "ZUSAMMEN ABSTEIGEN"};
         case Descent: return {"FOERDERKORB   3 200 METER TIEFE",
             "Der Korb versinkt im Schacht. Vier Draehte verbinden Werk Null mit deinem Dorf. Suche ihre Enden an Mine, Rathaus, Turm und Kaserne.",

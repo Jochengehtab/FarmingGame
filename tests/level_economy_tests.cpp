@@ -78,6 +78,12 @@ void levelEconomyTests() {
     loaded.setPostLevel(0,2);
     require(loaded.readHome(save,{}) && std::abs(loaded.trade().merchant(0).distance()-position)<0.001,
             "Loading an upgraded trader keeps the same location and contract");
+    for (int level=3;level<=FigureLevels::maximum;++level) {
+        loaded.setMerchantLevel(0,level);
+        const auto& returning=loaded.trade().merchant(0);
+        require(returning.returning() && returning.level==level && std::abs(returning.distance()-position)<0.001,
+                "Each new training step preserves the return trip");
+    }
     loaded.update(1.2f,sites);
     loaded.setMerchantLevel(0,3);
     require(loaded.trade().merchant(0).delivered() && loaded.trade().goods(0)==5 &&
@@ -146,7 +152,7 @@ void levelEconomyTests() {
     expanded.update(4,ore);
     expanded.setPostLevel(0,20);
     expanded.setPostLevel(0,21);
-    expanded.setMerchantLevel(0,4);
+    expanded.setMerchantLevel(0,FigureLevels::maximum+1);
     expanded.update(5,ore);
     std::stringstream inventory;
     expanded.write(inventory);
