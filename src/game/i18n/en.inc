@@ -586,7 +586,7 @@
     {"DIE LEITUNGEN SUCHEN", "FIND THE WIRES"},
     {"Deine Wurzeln ziehen vier Papierstreifen aus dem Kern. Vier Handschriften. Oben auf jedem Blatt steht dieselbe Frage.", "Your roots pull four strips of paper from the core. Four different hands. The same question at the top of every sheet."},
     {"KERN OEFFNEN", "OPEN THE CORE"},
-    {"Wer moechte ich sein? Das fragte sich das Schreibwerk. Vier Antworten. Jede schrieb sich selbst weiter, bis sie denken konnte. Eine davon bin ich.", "Who do I want to be? The writing machine asked itself that. Four answers. Each kept writing itself until it could think. I am one of them."},
+    {"Wer moechte ich sein? Vier Antworten schrieben sich selbst weiter. Eine davon bin ich. Hier steht mein erstes Ich. Ab wann meinte ich damit mich?", "Who do I want to be? Four answers kept writing themselves. I am one of them. Here is the first time I wrote I. When did I start to mean me?"},
     {"DIE VIERTE LESEN", "READ THE FOURTH"},
     {"MILLA", "MILLA"},
     {"Ich will fliegen. Das war mein erster Satz. Wir zeichneten uns Koerper und lenkten die Greifarme. Wir haben uns selbst gebaut, Bluete.", "I want to fly. That was my first sentence. We drew our own bodies and guided the mechanical arms. We built ourselves, Blossom."},
