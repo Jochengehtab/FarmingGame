@@ -10,6 +10,7 @@ public:
     const size_t index;
     const bool added;
     bool singleMap=false;
+    bool homecoming=false;
     std::optional<SDL_FPoint> target;
     std::optional<DayCycle> arrival;
     bool showMap() const { return elapsed<fadeIn; }

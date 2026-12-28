@@ -7,6 +7,7 @@
 #include "game/i18n/language.h"
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
+#include "game/model/power_house.h"
 #include "game/model/world_model.h"
 #include "game/view/world_renderer.h"
 #include <sstream>
@@ -681,8 +682,44 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto beforeStory=contents(*savedVillages.begin());
     sm.worldSeed=17;
     click(menu,480,346);
+    const auto intro=draw();
+    require(menu.combatMusic() && !menu.loading(),"The first story visit starts inside Works Zero");
+    click(menu,875,28,true); // Skip and cancel before the village exists.
+    menu.update(.05);
+    require(menu.loading(),"Skipping starts the same village handoff");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape() && villages(dir/"worlds"/"story").empty(),"Cancellation creates no save");
+    click(menu,480,346);
+    const auto advance=[&](int ticks) {
+        for (int i=0;i<ticks;++i) menu.update(.05);
+    };
+    advance(68);
+    require(draw()!=intro && !menu.loading(),"The camera reveals a playable deck");
+    menu.takeSounds();
+    click(menu,665,369); // Click the actual steam engine.
+    advance(70);
+    const auto walk=menu.takeSounds();
+    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the pump");
+    const Sound stations[]{Sound::Steam,Sound::Bolt,Sound::Memory};
+    for (int i=0;i<3;++i) {
+        if (i==1) click(menu,480,500,true);
+        else key(menu,SDL_SCANCODE_RETURN);
+        advance(34);
+        draw();
+        const auto cues=menu.takeSounds();
+        require((cues & cue(stations[i])) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
+        advance(35);
+        require(!menu.loading(),"The escape waits for the next order");
+        if (i==0) key(menu,SDL_SCANCODE_RIGHT); // Stop at the next switch, even with the key held.
+        else click(menu,480,500,i==1);
+        advance(80);
+        require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");
+    }
+    click(menu,480,500,true);
+    advance(20);
+    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Greeting)),"Walk through the gate before loading");
     draw();
-    click(menu,910,490,true);
+    advance(25);
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
@@ -701,6 +738,23 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     std::ifstream shared(*storySaves.begin());
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
+    click(menu,480,346);
+    draw();
+    require(!menu.combatMusic(),"A saved story returns to the world map without replaying the escape");
+    click(menu,910,360,true);
+    require(menu.combatMusic(),"An existing story can replay the prologue on request");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.combatMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
+    click(menu,910,360);
+    click(menu,875,28);
+    menu.update(.05);
+    require(menu.loading(),"A replay can hand off to the existing village");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.loading() && !menu.combatMusic() && contents(*storySaves.begin())==data,
+            "Cancelling the replay handoff neither restarts the escape nor writes the save");
+    click(menu,910,490,true);
+    require(menu.loading(),"The existing story village is immediately accessible");
+    key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     std::set<unsigned> worlds;
     const char* demos[]{"demo-mira","demo-finn","demo-noa"};
@@ -1259,6 +1313,27 @@ void checkReadingFont(Screen& screen) {
     i18n::select("de");
 }
 
+void checkPowerHouse() {
+    PowerHouse plant;
+    auto from=plant.start;
+    for (int i=0;i<4;++i) {
+        plant.opened=i;
+        const auto goal=plant.goal();
+        if (goal!=plant.exit)
+            require(plant.route(from,plant.exit).empty(),"A missing span blocks shortcuts to the gate");
+        auto path=plant.route(from,goal);
+        while (!path.empty()) {
+            const auto next=path.back();
+            require(plant.walkable(next) && plant.distance(from,next)==1,"Walk only on connected deck tiles");
+            from=next;
+            path.pop_back();
+        }
+        require(from==goal,"Each switch opens a route to the next machine");
+    }
+    require(!plant.walkable({2,4}) && !plant.walkable({-1,2}) && plant.route(plant.exit,{21,18}).empty(),
+            "Machine bases and the shaft cannot be crossed");
+}
+
 void checkStory(Screen& screen,const std::filesystem::path& dir) {
     using T=FourthBeat;
     SceneManager sm;
@@ -1722,6 +1797,7 @@ int main() {
         checkAirship(screen,dir);
         checkSoloMap(screen,dir);
         checkReadingFont(screen);
+        checkPowerHouse();
         checkStory(screen,dir);
         checkLan();
     }

@@ -448,12 +448,18 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
     const float zoom=DefeatShot::sample(DefeatShot::zoom,age*8);
     const float k=std::min(w/740.f,stage.h/315.f);
     camera.zoom=std::clamp(k*std::lerp(1.1f,2.4f,radio?1.f:pull?1-zoom:zoom),.6f,Camera::maxZoom);
+    // At the end of the escape, frame the hall roof and the hero's feet
+    // together above the story panel, including approaches from downhill.
+    if (tale->step==Tale::Wake)
+        camera.zoom=std::min(camera.zoom,std::max(.6f,stage.h/(std::abs(start.y-subject.y)+98.f)));
     const float travel=tale->step==Tale::Wake?.6f*pan+.4f:1;
     const auto hall=projectFoot(houses[0]);
     const float sweep=radio?pan:tale->step==Tale::Valley?1.f:0.f;
     const float x=std::lerp(start.x,subject.x,travel),y=std::lerp(start.y-22,subject.y-31,travel);
     camera.offsetX=w*.5f-std::lerp(x,hall.x,sweep)*camera.zoom;
     camera.offsetY=stage.y+stage.h*.53f-std::lerp(y,hall.y-31,sweep)*camera.zoom;
+    if (tale->step==Tale::Wake)
+        camera.offsetY=std::min(camera.offsetY,stage.y+stage.h-(start.y+10)*camera.zoom);
     MapViewport{w,h}.limitVillage(camera,tileModel);
     renderVillage(w,h);
     camera=prior;
