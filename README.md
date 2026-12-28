@@ -37,7 +37,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-For quick iterations, run `cmake --build build --parallel --target FarmingGame` to skip compiling test executables. Build all targets again before running CTest.
+For quick iterations, `cmake --build build --parallel --target FarmingGame` builds just the game. The executable is `Das Kraftwerk.exe` on Windows and `Das Kraftwerk` on Linux. Build all targets again before running CTest.
 
 Release packaging can enable link-time optimization with `-DFARMINGGAME_RELEASE_LTO=ON`.
 

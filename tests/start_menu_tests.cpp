@@ -413,6 +413,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
                 "The title crest matches the app portrait without cropping or stretching");
     }
     SDL_DestroySurface(badge);
+    auto* title=IMG_Load(getAssetPath("assets/das_kraftwerk.png").c_str());
+    require(title && title->w==138 && title->h==18,"Load the Das Kraftwerk wordmark");
+    for (int y=0;y<title->h;++y) for (int x=0;x<title->w;++x) {
+        SDL_Color pixel{};
+        require(SDL_ReadSurfacePixel(title,x,y,&pixel.r,&pixel.g,&pixel.b,&pixel.a),"Read wordmark pixel");
+        if (!pixel.a) continue;
+        const auto actual=sample(204+4*x,118+4*y);
+        require(actual.r==pixel.r && actual.g==pixel.g && actual.b==pixel.b,
+                "The full title appears under the crest with square pixels");
+    }
+    SDL_DestroySurface(title);
     const auto sun=sample(197,117), sky=sample(197,12);
     require(sun.r>235 && sun.g>220 && sky.b>sky.r && sky.r+100<sun.r,
             "The lit sky and sun are visible outside the title");

@@ -64,7 +64,7 @@ std::string outputLabel(const GameMusic::Output& output,bool compact=false) {
 
 StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm,GameMusic* player)
     : renderer(r),owner(sm),audio(player),art(FigureAnimations::load(r,"assets/menu.png"),SDL_DestroyTexture),
-      logo(FigureAnimations::load(r,"assets/morgenhain.png"),SDL_DestroyTexture),
+      logo(FigureAnimations::load(r,"assets/das_kraftwerk.png"),SDL_DestroyTexture),
       crest(FigureAnimations::load(r,"assets/morgenhain_crest.png"),SDL_DestroyTexture),
       worldArt(FigureAnimations::load(r,"assets/world_icons.png"),SDL_DestroyTexture),
       rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),
@@ -666,7 +666,7 @@ void StartMenu::render(double fps) {
     if (page==Home) {
         const auto emblem=layout.box(0,32,120,48);
         SDL_RenderTexture(renderer,crest.get(),nullptr,&emblem);
-        const auto title=layout.box(0,77,220,36);
+        const auto title=layout.box(0,77,276,36);
         SDL_RenderTexture(renderer,logo.get(),nullptr,&title);
         if (focus==Story) label(i18n::tr("DEIN DORF   MIT GESCHICHTE"),0,243,1,ivory);
     } else {
