@@ -39,6 +39,7 @@ bool MusicMix::load(unsigned first,AssetPath resolve) {
     read(score[2].village,"assets/gluehmoos.wav",2,frames);
     read(score[2].battle,"assets/kesselfeuer.wav",2,frames);
     read(factory,"assets/werk_null.wav",2,frames);
+    read(awakening,"assets/erwachen.wav",2,awakeningFrames);
     read(daytime,"assets/hainluft.wav",2,ambientFrames);
     read(nighttime,"assets/nachtluft.wav",2,ambientFrames);
     read(bank,"assets/dorfklaenge.wav",1,rate*variants*firstAction);
@@ -57,7 +58,7 @@ bool MusicMix::load(unsigned first,AssetPath resolve) {
 
 bool MusicMix::playable() const {
     return score[0].village.bytes || score[0].battle.bytes || bank.bytes || actions.bytes ||
-           daytime.bytes || nighttime.bytes || factory.bytes;
+           daytime.bytes || nighttime.bytes || factory.bytes || awakening.bytes;
 }
 
 void MusicMix::trigger(SoundMask sounds,int elapsed) {
@@ -91,12 +92,23 @@ void MusicMix::trigger(SoundMask sounds,int elapsed) {
 }
 
 void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float effects,
-                      SoundMask sounds,float night,bool inFactory) {
+                      SoundMask sounds,float night,bool inFactory,float awakeningTime) {
     constexpr int fade=4*beat;
-    // The fly-through always starts on the first beat, independently of
-    // time spent in the menu. Leave the normal playlist on its own clock.
-    const bool works=inFactory && factory.bytes;
-    if (works && !factoryActive) factoryCursor=0;
+    // Let the audio clock run between video frames. If the scene stalls,
+    // fade to rest before seeking on the next update, never on a live sample.
+    const bool waking=inFactory && awakening.bytes && awakeningTime>=0 && awakeningTime<awakeningFrames/float(rate);
+    const int shot=waking ? int(awakeningTime*rate) : -1;
+    const bool advanced=shot!=lastWake;
+    if (waking && advanced && wakeGain==0) wakeCursor=shot;
+    const bool synced=waking && (advanced || wakeGain>0) && std::abs(wakeCursor-shot)<=rate/8;
+    lastWake=shot;
+    // Drop out in 20 ms on pause, 150 ms on skip. Let the final chord
+    // breathe for 800 ms over the first notes of the exploration loop.
+    const float release=waking ? 1.f/480 : wakeCursor<13*rate ? 1.f/3600 : 1.f/19200;
+    const bool works=inFactory && (factory.bytes || waking);
+    const float worksStep=works ? (waking ? 1.f/1440 : 1.f/4800) : -1.f/24000;
+    // Start the playable section on a quiet bar. Keep the one-shot out of the loop.
+    if (works && !factoryActive) factoryCursor=24*rate;
     factoryActive=works;
     trigger(effects>0 ? sounds : 0,int(stereo.size()/2));
     const float dusk=std::clamp(night,0.f,1.f);
@@ -112,7 +124,8 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
         fxGain+=std::clamp(effects-fxGain,-1.f/480,1.f/480);
         dayGain+=std::clamp(dayTarget-dayGain,-1.f/12000,1.f/12000);
         nightGain+=std::clamp(dusk-nightGain,-1.f/12000,1.f/12000);
-        factoryGain=std::clamp(factoryGain+(works ? 1.f/4800 : -1.f/24000),0.f,1.f);
+        factoryGain=std::clamp(factoryGain+worksStep,0.f,1.f);
+        wakeGain=std::clamp(wakeGain+(synced ? 1.f/480 : -release),0.f,1.f);
 
         float foley=0;
         for (auto& voice:voices) {
@@ -135,7 +148,12 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
             };
             float music=bar(score[song],cursor);
             if (into>=0) music=std::sqrt(1-next)*music+std::sqrt(next)*bar(score[(song+1)%songs],into);
-            if (factoryGain>0) music=std::lerp(music,.76f*factory.sample(factoryCursor*2+ch),factoryGain);
+            if (factoryGain>0) {
+                float hall=waking ? 0.f : (1-wakeGain)*factory.sample(factoryCursor*2+ch);
+                if (wakeGain>0 && wakeCursor<awakeningFrames)
+                    hall+=wakeGain*awakening.sample(wakeCursor*2+ch);
+                music=std::lerp(music,.76f*hall,factoryGain);
+            }
             const int index=outside*2+ch;
             const float air=.24f*(dayGain*daytime.sample(index)+nightGain*nighttime.sample(index));
             float value=gain*music+fxGain*(foley+air);
@@ -145,7 +163,8 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
             stereo[i+ch]=static_cast<Sint16>(value);
         }
         if (++outside==ambientFrames) outside=0;
-        if (factoryGain>0 && ++factoryCursor==frames) factoryCursor=0;
+        if (wakeGain>0 && wakeCursor<awakeningFrames) ++wakeCursor;
+        if (factoryGain>0 && !waking && ++factoryCursor==frames) factoryCursor=0;
         if (++cursor==frames) {
             song=(song+1)%songs;
             cursor=fade;
@@ -228,8 +247,10 @@ bool GameMusic::selectOutput(int index,GameSettings& settings) {
     return true;
 }
 
-void GameMusic::update(bool fighting,const GameSettings& settings,SoundMask sounds,float nightLevel,bool inFactory) {
+void GameMusic::update(bool fighting,const GameSettings& settings,SoundMask sounds,float nightLevel,bool inFactory,
+                       float awakeningTime) {
     combat.store(fighting,std::memory_order_relaxed);
+    wakeTime.store(awakeningTime,std::memory_order_relaxed);
     inWorks.store(inFactory,std::memory_order_relaxed);
     volume.store(settings.musicVolume(),std::memory_order_relaxed);
     effects.store(settings.effectsVolume(),std::memory_order_relaxed);
@@ -245,7 +266,8 @@ void SDLCALL GameMusic::supply(void* self,SDL_AudioStream* stream,int requested,
         const auto sounds=music.pending.exchange(0);
         music.mix.render(std::span(samples).first(2*count),music.combat.load(std::memory_order_relaxed),
                          music.volume.load(std::memory_order_relaxed),music.effects.load(std::memory_order_relaxed),
-                         sounds,music.night.load(std::memory_order_relaxed),music.inWorks.load(std::memory_order_relaxed));
+                         sounds,music.night.load(std::memory_order_relaxed),music.inWorks.load(std::memory_order_relaxed),
+                         music.wakeTime.load(std::memory_order_relaxed));
         if (!SDL_PutAudioStreamData(stream,samples.data(),count*4)) return;
         requested-=count*4;
     }

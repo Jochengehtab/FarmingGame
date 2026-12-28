@@ -53,6 +53,7 @@ public:
     float villageNight() const { return activeScene ? activeScene->villageNight() : -1; }
     bool combatMusic() const { return activeScene && activeScene->combatMusic(); }
     bool factoryMusic() const { return activeScene && activeScene->factoryMusic(); }
+    float awakeningTime() const { return activeScene ? activeScene->awakeningTime() : -1.f; }
     bool loading() const { return activeScene && activeScene->loading(); }
     bool handlesEscape() const { return activeScene && activeScene->handlesEscape(); }
 

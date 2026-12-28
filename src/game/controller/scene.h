@@ -12,6 +12,7 @@ public:
     virtual float villageNight() const { return -1; } // No village ambience outside the map.
     virtual bool combatMusic() const { return false; }
     virtual bool factoryMusic() const { return false; }
+    virtual float awakeningTime() const { return -1; } // Seconds on the opening shot, negative elsewhere.
     virtual bool loading() const { return false; }
     virtual bool handlesEscape() const { return false; }
     virtual void onReturn(std::unique_ptr<Scene>) {}

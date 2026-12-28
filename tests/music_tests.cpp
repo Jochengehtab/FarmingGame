@@ -12,12 +12,13 @@ static void check(bool ok,const char* why) {
     }
 }
 
-static void checkTheme(const char* path,std::span<const Sint16> clip,int second,float gain) {
+static void checkTheme(const char* path,std::span<const Sint16> clip,int second,float gain,int frames=MusicMix::frames) {
     SDL_AudioSpec format{};
     Uint8* data=nullptr;
     Uint32 size=0;
     check(SDL_LoadWAV(getAssetPath(path).c_str(),&format,&data,&size),path);
-    check(size==MusicMix::frames*4 && format.format==SDL_AUDIO_S16LE,"Full stereo theme");
+    check(size==frames*4u && format.format==SDL_AUDIO_S16LE && format.freq==MusicMix::rate &&
+          format.channels==2 && second>=0 && second*2*MusicMix::rate+clip.size()<=size/2,"Full stereo theme");
     const auto* source=reinterpret_cast<const Uint16*>(data)+second*2*MusicMix::rate;
     bool audible=false;
     for (std::size_t i=0;i<clip.size();++i) {
@@ -52,17 +53,49 @@ static void checkSoundtrack() {
     factory.render(clip,false,1);
     for (int second=0;second<66;++second) {
         factory.render(clip,false,1,0,0,-1,true);
-        if (second==1 || second==65) checkTheme("assets/werk_null.wav",clip,1,.76f);
+        if (second==1 || second==65) checkTheme("assets/werk_null.wav",clip,25,.76f);
     }
     factory.render(clip,false,1);
     factory.render(clip,false,1);
     checkTheme(pairs[1][0],clip,6,.64f);
     factory.render(clip,false,1,0,0,-1,true);
     factory.render(clip,false,1,0,0,-1,true);
-    checkTheme("assets/werk_null.wav",clip,1,.76f);
+    checkTheme("assets/werk_null.wav",clip,25,.76f);
+
+    // The opening follows the shot even after a long time in the menu.
+    factory.render(clip,false,1);
+    for (int second=0;second<14;++second) {
+        // Audio requests up to 512 stereo frames while the screen updates at 30 Hz.
+        constexpr int perFrame=MusicMix::rate/30;
+        for (int offset=0;offset<MusicMix::rate;offset+=512) {
+            const auto part=std::span(clip).subspan(2*offset,2*std::min(512,MusicMix::rate-offset));
+            factory.render(part,false,1,0,0,-1,true,second+float(offset/perFrame)/30);
+        }
+        if (second==3 || second==4 || second==13)
+            checkTheme("assets/erwachen.wav",clip,second,.76f,15*MusicMix::rate);
+    }
+    factory.render(clip,false,1,0,0,-1,true);
+    factory.render(clip,false,1,0,0,-1,true);
+    checkTheme("assets/werk_null.wav",clip,25,.76f);
+
+    factory.render(clip,false,1);
+    factory.render(clip,false,1,0,0,-1,true,2);
+    factory.render(clip,false,1,0,0,-1,true,2);
+    check(std::all_of(clip.begin()+2400,clip.end(),[](auto v){return v==0;}),"Fade out on a frozen shot");
+    factory.render(clip,false,1,0,0,-1,true,2);
+    check(std::all_of(clip.begin(),clip.end(),[](auto v){return v==0;}),"Never loop a paused cue");
+    factory.render(clip,false,1,0,0,-1,true,3);
+    factory.render(clip,false,1,0,0,-1,true,4);
+    checkTheme("assets/erwachen.wav",clip,4,.76f,15*MusicMix::rate);
+    const auto previous=clip[clip.size()-2];
+    factory.render(clip,false,1,0,0,-1,true); // Skip before the quiet ending.
+    check(std::abs(clip[0]-previous)<1000,"Skip fades the current note rather than hard-cutting it");
+    factory.render(clip,false,1,0,0,-1,true);
+    checkTheme("assets/werk_null.wav",clip,25,.76f);
     MusicMix partial;
     const auto incomplete=[](const std::string& path) {
-        if (path=="assets/dorfklaenge.wav" || path=="assets/glutwacht.wav") return std::string{};
+        if (path=="assets/dorfklaenge.wav" || path=="assets/glutwacht.wav" ||
+            path=="assets/erwachen.wav") return std::string{};
         if (path=="assets/morgentau.wav") return getAssetPath("assets/hainluft.wav"); // Too short.
         return getAssetPath(path);
     };
@@ -72,6 +105,9 @@ static void checkSoundtrack() {
         if (second==1) checkTheme(pairs[1][0],clip,second,.64f);
         if (second==4) checkTheme(pairs[1][1],clip,second,.89f);
     }
+    partial.render(clip,false,1,0,0,-1,true,0);
+    partial.render(clip,false,1,0,0,-1,true,1);
+    checkTheme("assets/werk_null.wav",clip,25,.76f);
     check(!partial.load(0,[](const std::string&){return std::string{};}) && !partial.playable(),
           "A completely missing package leaves no stale audio");
 }
