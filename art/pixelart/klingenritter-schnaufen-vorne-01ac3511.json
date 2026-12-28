@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "id": "klingenritter-schnaufen-vorne-01ac3511",
+  "width": 44,
+  "height": 46,
+  "palette": {
+    "A": "211a36",
+    "B": "fff7bf",
+    "C": "ff9a54",
+    "D": "ff6838",
+    "E": "ffc751",
+    "F": "ec3844",
+    "G": "aa223f",
+    "H": "ffb150",
+    "I": "61173a",
+    "J": "df7137",
+    "K": "18162c",
+    "L": "fff9df",
+    "M": "bce4ed",
+    "N": "789bbc",
+    "O": "8a3941",
+    "P": "ffe1a5",
+    "Q": "ffb876",
+    "R": "663548",
+    "S": "984338",
+    "T": "cf673d",
+    "U": "596785",
+    "V": "38263f",
+    "W": "39415b"
+  },
+  "layers": [
+    {
+      "name": "boots",
+      "ops": [
+        "box K 12 31 12 4",
+        "box G 15 32 7 3",
+        "box W 9 32 2 2",
+        "box K 23 32 2 3",
+        "grid 0 34 ........KKKKKKKFFAOJAFGIAUUWK.............../..........KKAFFFGAIAAGGIAWWKK.............../...........KAJJJAGFFKAJJAKKK................/..........KWVAAAGGFFGGAAWWWK................/..........KVVAKGGGFFGGIKUWVK................/...........KKKKKGGJFGKKKKKV................./...........KVWWKAJAJAKVUWKK................./...........KRVVKAAAA.KJVVK................../..........KVSRTRK...KVSRTRK................./..........KKKKKKK...KKKKKKK.................",
+        "box - 25 34 4 3",
+        "box - 7 34 5 2"
+      ]
+    },
+    {
+      "name": "chest",
+      "ops": [
+        "box A 13 25 9 3",
+        "grid 0 26 .....KKLNK.ADCDFATTSIAAAK.................../......KMUKAHCFFGAAAAAFGIAK................../......KMUUAJFGGIAJHJFFGGAK................../.....KKKHBKAJJHAJHHHJFGGAK................../.....BHJKKKKAAAKFJHJGGJGAK................../....KKKKHMNKGIVKFFJGGGIAV.................../.......KNUUKIIVKGGGGGGIAIKKK................/.......KWWVKVVVKVVJHVVVAAJNWK...............",
+        "grid 24 33 AJNWK/AUUWK/AWWKK/AKKK.",
+        "grid 7 34 .KKKK/..KKA"
+      ]
+    },
+    {
+      "name": "blade",
+      "ops": [
+        "grid 0 16 ..KK....../...LKK..../..KLMKK.../...KLNK.../...KLNK.../...KKLNK../....KLNK../....KLNKK./.....KLNK./.....KLNK."
+      ]
+    },
+    {
+      "name": "helmet",
+      "ops": [
+        "grid 10 14 ...AADDAAADAA........../..ADCDFFFHFFFA........./.ADCFFFFJHFFFGA......../.ACFFFFGJHFFGGA......../ADFFFGGGJHGGGGIA......./AHHHHHHHBHJJJJJA......./AJOOOOOOJOOOOOOA......./.AAPPPPPPPPQAAA......../.AEPRAPPPPAQEIA......../.AGPPAPPPPAQGIA......../.AGQPPPPPPQQGIA......../..AAAQQPQQQSIA.........",
+        "box A 16 13 4 2"
+      ]
+    },
+    {
+      "name": "crest",
+      "pivot": [
+        18,
+        13
+      ],
+      "ops": [
+        "grid 0 8 .....................AAAAAAA................/...................AABCCCDDDAA............../..................AEDDFFFFFGFGA............./.................AHDFFGGGAAAIGA............./.................AFGGIAAA...AAIA............/...............AAHJIA.........AA............"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "schnaufen": {
+      "durations": [
+        230,
+        100,
+        90,
+        110,
+        100,
+        130,
+        130,
+        180,
+        240,
+        120,
+        110,
+        90,
+        230
+      ],
+      "tracks": {
+        "chest": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "blade": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "helmet": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "crest": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            -1,
+            6
+          ],
+          [
+            0,
+            -2,
+            2
+          ],
+          [
+            0,
+            0,
+            -4
+          ],
+          [
+            0,
+            1,
+            -7
+          ],
+          [
+            0,
+            1,
+            -3
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            -1,
+            5
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            -6
+          ],
+          [
+            0,
+            1,
+            -3
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "2": [
+          "grid 16 23 PQPP/QIIQ"
+        ],
+        "3": [
+          "grid 16 22 PQPP/QIIQ"
+        ],
+        "4": [
+          "grid 16 24 PQPP/QIIQ"
+        ],
+        "5": [
+          "grid 16 25 PIIP/QAAQ",
+          "grid 14 23 PPPPPPPP/RAAPPAAR",
+          "grid 20 26 MLLM/.MM."
+        ],
+        "6": [
+          "grid 16 25 PIIP/QAAQ",
+          "grid 23 25 .MLM./MLLMM/..MM."
+        ],
+        "7": [
+          "grid 27 23 .M.M/MM.."
+        ],
+        "8": [
+          "grid 16 23 PQPP/QIIQ"
+        ],
+        "9": [
+          "grid 16 23 PQPP/QIIQ"
+        ],
+        "10": [
+          "grid 16 24 PIIP/QAAQ",
+          "grid 20 25 MLLM/.MM."
+        ],
+        "11": [
+          "grid 16 25 PIIP/QAAQ",
+          "grid 24 24 .MM../MLMM./..M.."
+        ]
+      }
+    }
+  }
+}

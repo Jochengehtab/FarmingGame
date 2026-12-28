@@ -1,0 +1,577 @@
+{
+  "version": 1,
+  "id": "schildritter-wirbel-v1",
+  "width": 73,
+  "height": 73,
+  "palette": {
+    "A": "211a36",
+    "B": "ff7869",
+    "C": "b75248",
+    "D": "7a3a43",
+    "E": "adf9f8",
+    "F": "5cd4eb",
+    "G": "ffc751",
+    "H": "278dcc",
+    "I": "285397",
+    "J": "fff9df",
+    "K": "243671",
+    "L": "c1603b",
+    "M": "402339",
+    "N": "754041"
+  },
+  "layers": [
+    {
+      "name": "begin",
+      "ops": [
+        "grid 24 25 ...............AAAAAA........./.............AABBBCCCAA......./............ABBBCCCDDDCA....../...........ABCCCDAAACDDA....../...........ACDDDA...ADCA....../...........ADCCA.....ADA....../.........AAAAAAA......AA....../.......AAEFGGHIAA............./......AEEFIGGIIHHA............/.....AEFFHIJGIKKIIA.........../....AEFHIIIJGKKKKKIA........../....AFHIIKKGGKKKKIIA........../...AJGGGGGGJJGGGGGGLA........./...ALDDDDDLGGLDDDDDLA........./..AJAHAAAAALGAAAAAIA........../..AJAFAEEJJAGAJJEEKA........../..AJAHAAAAKAGAKAAAKA........../..AJAIFHIIIGGIIHHIKA........../...AEAHIAKAGKAKAIKA.........../...AJFAIAKAGKAKAKAAAAAAA....../..AAJFAAKIKGKIAAAJGGGGGGAAA.../.AEAEHAIALGGAAGGGLLLLLLLLGGGAA/.AHAFHAKKAAAAJLAHHFEEEFHHKALGA/AJGGAFHAGGLLAGAHFHHIJJIHHIKAGA/ALLLAAAADAADAGAHHIIIGGIIKKKALA/.AAAAGGAAJAAAGAHIKKJGGJKKKKALA/.AJGGJGGGLAGAGAIKJGGGGGGJKKALA/.AGLLAAAAAAGAGAIKKKJGGJKKKKALA/..AAAEFFHAAAAALAKKKIGGIKKKALA./...AHFHAIAKAAAGAIKKIGGIKKKALA./...AHHFIAKAA.AALAIKIGGIKKALA../....AKKIAAKA..AALAIKLGKKALA.../.....AAAALLA..AGALAIKKKALA..../.....ALLADMA..ANNALAKKALA...../......AAIIKA..AKIIALGGLA....../.....AHFIIKA..AKIIHALLA......./....AJGGLLKA..AKLLGGAA......../....ANNNMMMA..AMMMNNA........./....AAAAAAAA..AAAAAAA........."
+      ]
+    },
+    {
+      "name": "shieldfar",
+      "ops": [
+        "poly A 19 43 29 44 31 54 25 60 17 53 16 45",
+        "poly L 18 45 27 44 29 53 25 58 19 53",
+        "poly K 20 46 27 46 28 52 25 56 21 52",
+        "line G 17 45 20 44 26 44",
+        "line H 19 47 20 52 24 56",
+        "line M 22 47 26 55",
+        "line N 23 47 27 54"
+      ]
+    },
+    {
+      "name": "swordfar",
+      "ops": [
+        "line A 14 43 29 49",
+        "line A 13 44 29 50",
+        "line A 13 45 29 51",
+        "line A 16 47 29 52",
+        "line E 14 44 26 49",
+        "line H 16 46 26 50",
+        "line G 23 47 21 51",
+        "box A 25 47 7 6",
+        "box I 26 48 5 4",
+        "line G 26 49 30 49"
+      ]
+    },
+    {
+      "name": "boots",
+      "ops": [
+        "grid 29 53 .AAAAA...AAAAA./.AILLA...ALLIA./.AKKKA...AKKKA./.ALLNA...ANLLA./.AMNNA...ANNMA./.AAAAA...AAAAA./.AHIIA...AIIKA./AFHHIA...AIKIKA/AJGGLA...ALLGGA/ANNNMA...AMNNNA/AAAAAA...AAAAAA"
+      ]
+    },
+    {
+      "name": "step",
+      "ops": [
+        "grid 30 53 .AAAAA.AAAAA.../.ALLIA.AIKKA.../.AKKKA.AKLNA.../.ANMMA.ANMAA.../..AANA.ANMA..../.AAIKA.AIIAA.../.AHIIA.AKHIAAA./AEFIIA.AILGGGGA/AJGGLA.AMMNNNNA/ANNNMA..AAAAAA./AAAAAA........."
+      ]
+    },
+    {
+      "name": "armor",
+      "ops": [
+        "poly A 28 43 43 43 45 50 42 57 29 57 27 50",
+        "box K 30 46 12 10",
+        "box I 31 47 9 6",
+        "line H 30 49 36 52 41 49",
+        "line G 29 49 36 53 42 49",
+        "line L 30 50 36 54 42 50",
+        "line M 30 54 41 54",
+        "box G 34 54 3 2",
+        "line I 31 56 34 56",
+        "line I 38 56 41 56"
+      ]
+    },
+    {
+      "name": "capeBack",
+      "ops": [
+        "poly A 29 44 42 44 45 53 49 58 42 57 38 59 32 57 26 58 29 52",
+        "poly D 31 46 41 46 44 53 46 57 41 55 38 57 33 55 28 57",
+        "poly C 32 46 39 46 42 54 37 56 34 54 30 55",
+        "line B 32 46 37 48 40 46",
+        "line D 34 51 35 55",
+        "line L 29 56 33 55 38 57 42 55 46 56"
+      ]
+    },
+    {
+      "name": "capeLeft",
+      "ops": [
+        "poly A 35 43 42 43 53 48 58 48 55 52 59 55 49 57 41 55 36 52",
+        "poly D 37 45 42 45 52 49 56 49 53 52 57 54 50 55 42 54",
+        "poly C 40 46 53 50 50 51 54 54 46 53",
+        "line B 41 46 50 49",
+        "line L 42 54 49 55 55 54"
+      ]
+    },
+    {
+      "name": "capeRight",
+      "ops": [
+        "poly A 29 44 37 44 33 53 23 57 12 55 17 52 13 48 21 49",
+        "poly D 30 45 35 46 32 52 23 56 15 55 19 52 16 49 22 50",
+        "poly C 30 46 32 50 24 54 18 55 21 52 19 50 23 51",
+        "line B 30 46 22 50",
+        "line L 29 53 23 55 17 54"
+      ]
+    },
+    {
+      "name": "helm",
+      "ops": [
+        "grid 27 31 ......AAAAAA....../....AAEFGGHIAA..../...AEEFIGGIIHHA.../..AEFFHIJGIKKIIA../.AEFHIIIJGKKKKKIA./.AFHIIKKGGKKKKIIA./AJGGGGGGJJGGGGGGLA/ALDDDDDLGGLDDDDDLA/.AHIIIIIKKKKKKKIA./.AFFHIIIIIKKKKKKA./.AHFHHIIIIKKKKIKA./.AIFHIIIIGIIIHIKA./..AHIIIIKKKKKIKA../...AHIIKKKKKKKA.../....AKIKKKIKKA..../.....ALLGGLLA...../......AAAAAA......"
+      ]
+    },
+    {
+      "name": "left",
+      "ops": [
+        "grid 26 36 ..AFHJGKKKKKIIA../.AJGGJJGGGGGGLGGA/.ALDLGLDDDDDDDDLA/AAAKAGAIIIIIHIKA./AEEJAGAKHHIIKIKA./AIIKAGAIIKKKKIKA./AHIJGIIIIKKKKKA../AAKAGKAAIIKKKAA../.AKAGKAKAKKKAA.../.AIAGKAKAKKAA..../..AAGLLGLLAA.....",
+        "line G 31 36 33 33 36 32",
+        "line E 29 35 32 33"
+      ]
+    },
+    {
+      "name": "right",
+      "ops": [
+        "grid 29 36 .AFHIIKKKKGJIIA../AJGGGGGGGGJJGGGLA/ALDDDDDDDDLGLLDLA/.AHIIIIIIKAGAKAAA/.AFHHIIKKAAGAJEEA/.AHIIIKKKIAGAKIIA/.AIHIIIIIIIGJIHIA/..AHIIKKAAKGAKAA./...AHIIAKAKGAKA../....AKIAKAKGAIA../.....ALLGLLGAA...",
+        "line G 40 36 38 33 35 32"
+      ]
+    },
+    {
+      "name": "back",
+      "ops": [
+        "line H 31 40 36 42 41 40",
+        "line I 31 41 36 43 41 41",
+        "line K 30 42 36 44 42 42",
+        "line L 31 44 36 46 41 44",
+        "dot G 31 44 40 44"
+      ]
+    },
+    {
+      "name": "plumeL",
+      "ops": [
+        "grid 34 25 .....AAAAAAA../...AABBBCCCCAA/..ABBBCCDDDCCA/.ABCCDAAAAADDA/.ACDDA....AADA/.ADCA.......AA/.AAA.........."
+      ]
+    },
+    {
+      "name": "plumeR",
+      "ops": [
+        "grid 23 25 ..AAAAAAA...../AACCBBBCCAA.../ACCDDDCCCBBA../ADDAAAAADCCBA./ADAA....ADDCA./AA.......ACDA./..........AAA."
+      ]
+    },
+    {
+      "name": "plumeB",
+      "ops": [
+        "grid 31 24 ....AAAAA.../...ABBBCCA../..ABCCCDDA../..ACDAADDA../..ADA..ADA../..ACA...AA../..ACCA....../...AADA...../....AA......"
+      ]
+    },
+    {
+      "name": "guard",
+      "ops": [
+        "grid 0 0 ...AAAAAA.../..AEFFHHIA../.AEFHIIKKA../.AFHIIKKKIA./AJGGGGGGGGLA/ALLDDDDDDDLA/.AAIIIIKAAA./..AALLLAA.../...ANNNA..../...AMMMA..../....AAA....."
+      ]
+    },
+    {
+      "name": "shield",
+      "ops": [
+        "grid 0 0 .....AAAAAAA......./..AAAJGGGGGGAAA..../AGGGLLLLLLLLGGGAA../ALAHLFEEEFHHKALGA../AGAHFHHIJJIHHIKAGA./AGAHHIIIGGIIKKKALA./AGAHIKKJGGJKKKKALA./AGAIKJGGGGGGJKKALA./AGAIKKKJGGJKKKKALA./.ALAKKKIGGIKKKALA../.AGAIKKIGGIKKKALA../..ALAIKIGGIKKALA.../...ALAIKLGKKALA..../....ALAIKKKALA...../.....ALAKKALA....../......ALGGLA......./.......ALLA......../........AA........."
+      ]
+    },
+    {
+      "name": "blade",
+      "ops": [
+        "grid 0 0 ....................A...../...................AGA..../..AAAAAAAAAAAAAAAAAAGA..../AJEEEEEEEEEEEEEEEEAJGAAAAA/.AFFHHHHHHHHHHHHHHAGGNNNNA/..AAAAAAAAAAAAAAAAAALAAMMMA/...................AGA..../....................A....."
+      ]
+    },
+    {
+      "name": "swordR",
+      "ops": [
+        "grid 43 45 ......A..................../.....AGA.................../.....AGAAAAAAAAAAAAAAAAAA../AAAAAGJAEEEEEEEEEEEEEEEEJA/ANNNGGAHHHHHHHHHHHHHHHFFA./AMMAALAAAAAAAAAAAAAAAAAA../.....AGA.................../......A...................."
+      ]
+    },
+    {
+      "name": "arm",
+      "ops": [
+        "box A 0 0 10 5",
+        "box I 1 1 8 3",
+        "line H 1 1 7 1",
+        "box L 6 1 2 3"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "spin": {
+      "durations": [
+        140,
+        140,
+        150,
+        140,
+        140,
+        140
+      ],
+      "tracks": {
+        "begin": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "shieldfar": [
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            -3
+          ],
+          [
+            23,
+            1
+          ]
+        ],
+        "swordfar": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "boots": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          [
+            0,
+            0
+          ]
+        ],
+        "step": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "armor": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "capeBack": [
+          false,
+          false,
+          [
+            -2,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            -1
+          ],
+          false
+        ],
+        "capeLeft": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "capeRight": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ],
+        "helm": [
+          false,
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "left": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "right": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ],
+        "back": [
+          false,
+          false,
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          false
+        ],
+        "plumeL": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          false,
+          false,
+          false
+        ],
+        "plumeR": [
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "plumeB": [
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false
+        ],
+        "guard": [
+          false,
+          [
+            35,
+            44
+          ],
+          [
+            33,
+            43
+          ],
+          [
+            39,
+            44
+          ],
+          [
+            36,
+            43
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "shield": [
+          false,
+          [
+            27,
+            43
+          ],
+          [
+            17,
+            43
+          ],
+          false,
+          false,
+          false
+        ],
+        "blade": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "swordR": [
+          false,
+          false,
+          false,
+          [
+            0,
+            -4
+          ],
+          [
+            0,
+            0
+          ],
+          false
+        ],
+        "arm": [
+          false,
+          false,
+          false,
+          [
+            39,
+            44
+          ],
+          [
+            40,
+            46
+          ],
+          false
+        ]
+      },
+      "cels": {
+        "1": [
+          "line E 17 42 13 43 10 45",
+          "line F 12 46 16 48 20 49"
+        ],
+        "2": [
+          "line A 28 36 30 39 30 43",
+          "line G 28 36 30 37 30 42",
+          "line K 31 39 31 42",
+          "line G 31 35 33 33",
+          "line G 29 38 29 40",
+          "line E 15 46 12 49 12 51 15 54",
+          "line H 13 52 16 54 21 55"
+        ],
+        "3": [
+          "box A 47 44 3 6",
+          "box N 47 45 2 4",
+          "line G 49 44 49 47",
+          "line I 47 50 47 51",
+          "line A 45 50 48 50",
+          "line F 59 42 65 43",
+          "line E 66 44 70 46"
+        ],
+        "4": [
+          "line G 43 35 44 38 44 41",
+          "line G 41 33 43 35",
+          "line A 45 38 45 41",
+          "line K 43 40 43 42",
+          "box A 47 46 4 6",
+          "box N 47 47 3 4",
+          "line G 50 46 50 51",
+          "line E 67 52 63 54 55 55",
+          "line F 61 55 54 56 49 56"
+        ],
+        "5": [
+          "poly A 29 49 35 48 41 52 40 57 34 55 30 53",
+          "line H 31 50 36 52 39 52",
+          "line I 32 51 37 53",
+          "line G 34 51 33 53",
+          "box A 37 51 6 6",
+          "box N 38 52 4 4",
+          "line G 38 52 40 52",
+          "poly A 41 53 60 59 64 62 57 62 40 57",
+          "line H 42 56 57 61 61 61",
+          "line F 43 55 58 60 60 60",
+          "line J 43 54 58 59 62 61",
+          "line A 41 59 45 51",
+          "line G 42 59 46 51",
+          "line E 66 54 68 56 67 58 62 60",
+          "line F 64 62 56 64 46 65",
+          "line H 53 65 43 65 36 64"
+        ]
+      }
+    }
+  }
+}

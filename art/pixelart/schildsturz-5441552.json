@@ -1,0 +1,618 @@
+{
+  "version": 1,
+  "id": "schildsturz-5441552",
+  "width": 41,
+  "height": 40,
+  "palette": {
+    "A": "243671",
+    "h": "285397",
+    "u": "402339",
+    "v": "754041",
+    "a": "211a36",
+    "c": "adf9f8",
+    "d": "278dcc",
+    "e": "5cd4eb",
+    "g": "c1603b",
+    "i": "ffc751",
+    "j": "7a3a43",
+    "l": "b75248",
+    "n": "fff9df",
+    "p": "ff7869"
+  },
+  "layers": [
+    {
+      "name": "boots",
+      "pivot": [
+        19,
+        34
+      ],
+      "ops": [
+        "grid 11 31 .aaaaaaa..aaaaaaa/.ahAAhAa..aAhAAha/.aiiigga..aggiiia/.avvjuaa..auujvva/.aAhhAaa..aaAhhAa/.adehhAa..aAhhdda/aniiggAa..aAggiia/avvvuuua..auuuvva/aaaaaaaa..aaaaaaa"
+      ]
+    },
+    {
+      "name": "mail",
+      "pivot": [
+        19,
+        27
+      ],
+      "ops": [
+        "grid 11 20 ..aaaaaaaaaaaaaa../.aeeeddiigdhhhhha./aedddhhiighAAAAhha/adAhhhaiigahhhAAha/aaiiiiggiiiggggiia/.ajjjjjiigjjjjjja./.aaaaaanniiaaaaaa./.aiiiigggiigggiia./.ahhhaaaaaaaahhAa./.adeehahAAhahdhAa./.addhhahAAhahhhAa./..aAhhaAAAAahhAa../...aaaaaaaaaaaa..."
+      ]
+    },
+    {
+      "name": "plume",
+      "pivot": [
+        19,
+        15
+      ],
+      "ops": [
+        "grid 17 1 .....aaaaaa/...aappplllaa/..apppllljjjla/.apllljaaaljja/.aljjja...ajla/.ajlla.....aja/..aaa.......aa/.aaa"
+      ]
+    },
+    {
+      "name": "helmet",
+      "pivot": [
+        19,
+        15
+      ],
+      "ops": [
+        "grid 10 7 ......aaaaaaa/....aaceiidhaa/...accehiihhdda/..aceedhnihAAhha/.acedhhhniAAAAAha/.aedhhAAiiAAAAhha/aniiiiiinniiiiiiga/agjjjjjgiigjjjjjga/.adaaaaagiaaaaaha/.aeccnnaiannccAa/.adaaaaAaiaAaaaAa/.ahedhhhiihhddhAa/..adhaAaiAaAahAa/...ahaAaiAaAaAaa/....aAhAiAhaaaa/.....agiiaaaa/......aaaa"
+      ]
+    },
+    {
+      "name": "sleeve",
+      "pivot": [
+        11,
+        25
+      ],
+      "ops": [
+        "grid 7 21 ..aaaaaa/.aeeedhha/aeedhhhAha/adAhAAAaha/aiiiiigga/.agjjjja/..aaaaa"
+      ]
+    },
+    {
+      "name": "shield",
+      "pivot": [
+        28,
+        38
+      ],
+      "ops": [
+        "grid 19 20 .....aaaaaaa/...aaniiiiiiaaa/.aiiiggggggggiiiaa/angaddeccceddAagia/aiadeddhnnhddhAaia/aiaddhhhiihhAAAaga/aiadhAAniinAAAAaga/aiahAniiiiiinAAaga/aiahAAAniinAAAAaga/agaAAAhiihAAAaga/.aiahAAhiihAAAaga/.aagahAhiihAAaga/..aagahAgiAAaga/...aagahAAAaga/....aagaAAaga/.....agiiga/......agga/.......aa"
+      ]
+    },
+    {
+      "name": "skid",
+      "ops": [
+        "grid 17 30 ...aaaaaaaaaaaaa/.aanniiiiiiiiiiga/aiiddeeecceddhhgia/aidhhhhiiniihhhAga/aghAAniiiiiinAAAga/.agAhhhhiihhAAAga/..agghAAiiAAAaga/....aiggAAAggia/......aaiigia/........aaa"
+      ]
+    },
+    {
+      "name": "flat",
+      "ops": [
+        "grid 17 34 .....aaaaaaaaaaaa/...aaiiecccceddiiiaa/.aniihhhiniiihhhhagi/aiihAAniiiiiinAAagia/aggggAAhiihAAggggga/.aaaaaaaaaaaaaaaaa"
+      ]
+    },
+    {
+      "name": "hand",
+      "pivot": [
+        12,
+        29
+      ],
+      "ops": [
+        "grid 8 26 ..aaaaaa/.aniiiiga/aiiggggga/aaeeedhaa/.adedhAa/.ahhhAAa/..aaaaa"
+      ]
+    },
+    {
+      "name": "grip",
+      "pivot": [
+        29,
+        21
+      ],
+      "ops": [
+        "grid 26 19 .aaaaa/aniiiia/aggggga/aeedhha/.addhAa/..aaaa"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "sturz": {
+      "durations": [
+        230,
+        150,
+        140,
+        160,
+        170,
+        210,
+        500,
+        230,
+        160,
+        160,
+        200,
+        160
+      ],
+      "tracks": {
+        "helmet": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            4
+          ],
+          [
+            3,
+            2,
+            9
+          ],
+          [
+            5,
+            3,
+            14
+          ],
+          [
+            6,
+            4,
+            19
+          ],
+          [
+            9,
+            7,
+            48
+          ],
+          [
+            9,
+            14,
+            90
+          ],
+          [
+            8,
+            12,
+            81
+          ],
+          [
+            7,
+            8,
+            45
+          ],
+          [
+            4,
+            5,
+            21
+          ],
+          [
+            1,
+            2,
+            6
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "plume": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            4
+          ],
+          [
+            3,
+            2,
+            9
+          ],
+          [
+            5,
+            3,
+            14
+          ],
+          [
+            6,
+            4,
+            19
+          ],
+          false,
+          false,
+          false,
+          false,
+          [
+            4,
+            5,
+            21
+          ],
+          [
+            1,
+            2,
+            6
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "boots": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -4,
+            -3,
+            20
+          ],
+          [
+            -11,
+            -3,
+            90
+          ],
+          [
+            -10,
+            -4,
+            85
+          ],
+          [
+            -8,
+            -4,
+            54
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mail": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            7
+          ],
+          [
+            1,
+            1,
+            9
+          ],
+          [
+            2,
+            1,
+            14
+          ],
+          [
+            1,
+            2,
+            40
+          ],
+          [
+            -4,
+            3,
+            90
+          ],
+          [
+            -3,
+            2,
+            78
+          ],
+          [
+            -2,
+            2,
+            48
+          ],
+          [
+            0,
+            2,
+            24
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "sleeve": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            -24
+          ],
+          [
+            4,
+            -2,
+            -50
+          ],
+          [
+            5,
+            -2,
+            -50
+          ],
+          [
+            6,
+            -2,
+            -55
+          ],
+          [
+            7,
+            0,
+            -65
+          ],
+          [
+            5,
+            7,
+            65
+          ],
+          [
+            5,
+            5,
+            50
+          ],
+          [
+            6,
+            3,
+            20
+          ],
+          [
+            4,
+            2,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "shield": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            -1,
+            2,
+            5
+          ],
+          false,
+          false,
+          false,
+          false,
+          [
+            -1,
+            2,
+            5
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "skid": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false
+        ],
+        "flat": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false
+        ],
+        "hand": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            -3,
+            -35
+          ],
+          [
+            9,
+            -7
+          ],
+          [
+            10,
+            -7
+          ],
+          [
+            11,
+            -6
+          ],
+          [
+            12,
+            0,
+            20
+          ],
+          [
+            8,
+            6,
+            90
+          ],
+          [
+            9,
+            6,
+            76
+          ],
+          [
+            9,
+            5,
+            30
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "grip": [
+          false,
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            8
+          ],
+          false,
+          false,
+          [
+            4,
+            10
+          ],
+          [
+            2,
+            3
+          ],
+          false,
+          false
+        ]
+      },
+      "cels": {
+        "2": [
+          "grid 14 22 .aaaaa/addeeea/ahddhha/aahhaa/.aaa"
+        ],
+        "3": [
+          "grid 15 22 .aaaaa/addeeea/ahddhha/aahhaa/.aaa"
+        ],
+        "4": [
+          "grid 16 22 .aaaaaa/addeeeaa/ahddhhha/aahhaaa/.aaa"
+        ],
+        "5": [
+          "grid 32 15 ..aaaaaa/.apppplla/appllljja/alla..aja/aaa...aaa",
+          "grid 12 30 .aaaa/ahhha/ahdAa/aigga/avvaa/aaaa"
+        ],
+        "6": [
+          "grid 8 28 ..aaaaaa/.ahhhhha/aaAAdhha/ajjjgAaa/avvvvAaa/aaAAdhha/.ahhhhha/..aaaaaa",
+          "grid 35 26 .aaaa/.appla/.aplla/.allja/..alja/..alja/..alja/.allja/aplja/alja/aaa"
+        ],
+        "7": [
+          "grid 8 26 ..aaaaaa/.ahhhhha/aaAAdhha/ajjjgAaa/avvvvAaa/aaAAdhha/.ahhhhha/..aaaaaa",
+          "grid 33 25 .aaaa/.appla/.aplla/.allja/..alja/..alja/..alja/.allja/aplja/alja/aaa"
+        ],
+        "8": [
+          "grid 32 15 ..aaaaaa/.apppplla/appllljja/alla..aja/aaa...aaa",
+          "grid 9 29 .aaaaa/ahhhha/ahddAa/aiggga/avvvaa/aaaaa"
+        ],
+        "9": [
+          "grid 12 32 aaaaa/adhaa/aAaaa/aaa"
+        ]
+      }
+    }
+  }
+}
