@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "id": "morgenhain-flucht-vent",
+  "width": 64,
+  "height": 72,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde"
+  },
+  "layers": [
+    {
+      "name": "rost",
+      "ops": [
+        "poly V 14 57 32 48 50 57 32 66",
+        "rep 5 3 -2 line C 18 57 33 64",
+        "rep 5 3 -2 line K 19 57 34 64",
+        "line R 29 60 41 54",
+        "line Y 23 57 33 52",
+        "line O 22 58 31 54",
+        "dot A 28 56 29 56 32 54 34 54 35 58 36 58"
+      ]
+    },
+    {
+      "name": "stoss",
+      "ops": [
+        "grid 21 51 ...F............./....II...IL......../..IIIL.IIIF...I.../.LILLLLILIF..IFI./.ILHHHHLLLILLLI./..ILLLIAALLLLI.../....FLLIILI......./.......II........"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "werk": {
+      "effects": [
+        {
+          "id": "dampf",
+          "kind": "smoke",
+          "at": [
+            30,
+            57
+          ],
+          "colors": "FIL",
+          "count": 10,
+          "radius": 36,
+          "wind": 10,
+          "cycles": 1
+        },
+        {
+          "id": "glut",
+          "kind": "sparks",
+          "at": [
+            31,
+            58
+          ],
+          "colors": "ROY",
+          "count": 8,
+          "radius": 30,
+          "wind": 2
+        }
+      ],
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "stoss": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            -7
+          ],
+          [
+            3,
+            -12
+          ],
+          [
+            5,
+            -17
+          ],
+          false,
+          false,
+          false
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "stoss": {
+          "2": [
+            "line I 25 51 24 48",
+            "dot L 41 52 43 48"
+          ],
+          "3": [
+            "line F 24 54 21 52",
+            "box - 27 52 3 2",
+            "box - 32 55 2 2"
+          ],
+          "4": [
+            "box - 26 52 3 6",
+            "box - 31 52 3 6",
+            "line I 35 53 39 52"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -141,6 +141,7 @@ add_library(FarmingGameScenes STATIC
         src/game/controller/start_menu.cpp
         src/game/controller/world_menu.cpp
         src/game/controller/village_story.cpp
+        src/game/controller/power_escape.cpp
         src/game/i18n/language.cpp
         src/game/model/game_settings.cpp
         src/game/model/village_builders.cpp
@@ -271,12 +272,15 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/morgenhain_icon.png"
         "${ASSETS_DIR}/sunrise.png"
         "${ASSETS_DIR}/sunrise_wind.png"
+        "${ASSETS_DIR}/sunrise_snow.png"
         "${ASSETS_DIR}/sunrise_fire.png"
         "${ASSETS_DIR}/sunrise_clock.png"
         "${ASSETS_DIR}/village_actions.png"
         "${ASSETS_DIR}/village_raid_alert.png"
         "${ASSETS_DIR}/tutorial_pointer.png"
         "${ASSETS_DIR}/village_builder_hut.png"
+        "${ASSETS_DIR}/village_boathouse.png"
+        "${ASSETS_DIR}/village_pier.png"
         "${ASSETS_DIR}/village_hut_smoke.png"
         "${ASSETS_DIR}/village_builders.png"
         "${ASSETS_DIR}/village_trees.png"
@@ -288,6 +292,15 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/figure_shadows.png"
         "${ASSETS_DIR}/bee_shadows.png"
         "${ASSETS_DIR}/story_works.png"
+        "${ASSETS_DIR}/story_escape_core.png"
+        "${ASSETS_DIR}/story_escape_steam.png"
+        "${ASSETS_DIR}/story_escape_dynamo.png"
+        "${ASSETS_DIR}/story_escape_tape.png"
+        "${ASSETS_DIR}/story_escape_gate.png"
+        "${ASSETS_DIR}/story_escape_floor.png"
+        "${ASSETS_DIR}/story_escape_lift.png"
+        "${ASSETS_DIR}/story_escape_wall.png"
+        "${ASSETS_DIR}/story_escape_vent.png"
         "${ASSETS_DIR}/story_beat.png"
         "${ASSETS_DIR}/story_override.png"
         "${ASSETS_DIR}/story_shaft.png"

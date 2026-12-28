@@ -4,6 +4,7 @@
 #include "scene_factory.h"
 #include "tutorial.h"
 #include "region_load.h"
+#include "power_escape.h"
 #include <charconv>
 #include <fstream>
 #include <sstream>
@@ -53,6 +54,8 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
         }
     }
     if (sm.singleMap()) marker.reset(FigureAnimations::load(r,"assets/map_focus.png"));
+    if (sm.chronicle==SceneManager::Following && regions.empty())
+        escape=std::make_unique<PowerEscape>(r,sm.settings);
     ui.addButton(i18n::tr("ZUM DORF"), [this] {
         if (sceneManager.singleMap()) visitSolo({});
         else if (last) visit(*last);
@@ -62,12 +65,16 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
         tutorial=std::make_unique<Tutorial>(renderer,worldModel,camera,sceneManager.settings);
     });
     if (sm.menuEnabled) ui.addButton(i18n::tr("MENUE"),[this] { sceneManager.menuRequested=true; });
+    if (sm.chronicle==SceneManager::Following && !sm.singleMap())
+        ui.addButton(i18n::tr("PROLOG SPIELEN"),[this] {
+            escape=std::make_unique<PowerEscape>(renderer,sceneManager.settings);
+        });
 }
 
 WorldScene::~WorldScene() = default;
 
 bool WorldScene::handlesEscape() const {
-    return tutorial || journey || (parked && (parked->panel.boarding || parked->overview));
+    return tutorial || journey || (escape && last) || (parked && (parked->panel.boarding || parked->overview));
 }
 
 std::optional<Selection> WorldScene::findRegions() {
@@ -205,7 +212,15 @@ void WorldScene::handleEvent(SDL_Event& event) {
         if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) {
             if (journey->added) regions.pop_back();
             journey.reset();
+            if (escape && !last) sceneManager.menuRequested=true;
+            escape.reset();
         }
+        return;
+    }
+    if (escape) {
+        if (last && event.type==SDL_EVENT_KEY_DOWN && event.key.scancode==SDL_SCANCODE_ESCAPE)
+            escape.reset();
+        else escape->handleEvent(event);
         return;
     }
     if (tutorial) {
@@ -280,7 +295,16 @@ void WorldScene::update(double dt) {
             if (!sceneManager.singleMap()) worldModel.selectTile(site.x,site.y);
             returning=true;
             journey.reset();
+            escape.reset();
             sceneManager.enterScene(std::move(village));
+        }
+        return;
+    }
+    if (escape) {
+        if (escape->update(dt,sounds)) {
+            if (last) visit(*last);
+            else openRegion({MAP_WIDTH/2,MAP_HEIGHT/2});
+            journey->homecoming=true;
         }
         return;
     }
@@ -312,8 +336,9 @@ SDL_FPoint WorldScene::captureFrame(double progress, double dt) {
 }
 
 void WorldScene::render(double fps) {
-    if (!journey) return renderMap(fps);
-    if (journey->showMap()) journey->drawCached([&]{ renderMap(fps); });
+    const auto paint=[&]{ if (escape) escape->render(); else renderMap(fps); };
+    if (!journey) return paint();
+    if (journey->showMap()) journey->drawCached(paint);
     journey->render(fps);
 }
 

@@ -34,7 +34,8 @@ struct IsoBases {
 
         float buildingHalfWidth() const {
             constexpr std::array widths{35.0f, 30.0f, 28.0f, 25.0f, 30.0f};
-            if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Infirmary) return 28.f;
+            if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse ||
+                kind==StrategyCampaign::Infirmary) return 28.f;
             return kind==StrategyCampaign::Wall ? 18.f : widths[kind];
         }
     };

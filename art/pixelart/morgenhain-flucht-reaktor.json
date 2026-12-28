@@ -1,0 +1,847 @@
+{
+  "version": 1,
+  "id": "morgenhain-flucht-reaktor",
+  "width": 160,
+  "height": 160,
+  "palette": {
+    "k": "100f28",
+    "n": "16162e",
+    "a": "252340",
+    "b": "343859",
+    "c": "505779",
+    "d": "7984a0",
+    "e": "b6cadd",
+    "h": "effafa",
+    "u": "401f36",
+    "v": "723844",
+    "w": "b65b38",
+    "x": "ea8c42",
+    "y": "ffcb71",
+    "z": "fff2b0",
+    "p": "103349",
+    "q": "104f60",
+    "r": "1a848a",
+    "s": "25bcb3",
+    "t": "59ecd5",
+    "i": "bcffed",
+    "j": "fcfff6",
+    "l": "10413f",
+    "m": "276d4e",
+    "g": "79ba62",
+    "G": "cef486",
+    "R": "891f45",
+    "F": "f13f51",
+    "A": "ff9773",
+    "P": "ffdfd4"
+  },
+  "layers": [
+    {
+      "name": "sockel",
+      "ops": [
+        "poly k 14 112 61 91 99 91 146 112 146 132 96 155 63 155 14 132",
+        "poly b 15 115 145 115 145 130 96 153 64 153 15 130",
+        "poly a 15 119 61 140 99 140 145 119 145 129 96 151 64 151 15 129",
+        "poly c 16 120 62 140 62 151 16 129",
+        "poly n 99 140 144 119 144 129 99 151",
+        "box b 64 140 32 13",
+        "box a 67 140 26 12",
+        "line d 16 128 62 150 98 150",
+        "line b 98 150 144 128",
+        "rep 4 10 5 line a 19 120 19 128",
+        "rep 4 10 5 line b 20 120 20 128",
+        "rep 4 10 5 line d 21 120 21 129",
+        "rep 4 -10 5 line k 140 120 140 129",
+        "rep 4 -10 5 line b 139 120 139 129",
+        "rep 4 10 5 line n 23 126 27 128",
+        "rep 4 -10 5 line c 137 126 133 128",
+        "rep 4 -10 5 line p 137 127 133 129",
+        "line e 19 130 28 134 32 136",
+        "line c 125 137 136 132",
+        "poly k 12 111 60 88 100 88 148 111 148 122 98 145 62 145 12 122",
+        "poly c 14 112 61 90 99 90 146 112 146 120 97 143 63 143 14 120",
+        "poly d 14 112 61 90 99 90 134 107 129 111 17 111 17 119 63 140 63 143 14 120",
+        "poly a 18 113 61 93 98 93 142 113 142 119 96 140 64 140 18 119",
+        "poly b 19 113 63 94 98 94 141 113 141 117 94 138 65 138 19 117",
+        "line c 19 117 66 138 95 138 141 117",
+        "line e 14 113 14 119 58 140",
+        "line e 61 142 69 142",
+        "line a 95 143 133 126",
+        "line d 117 133 146 120",
+        "line k 16 121 63 143 69 143",
+        "line a 32 114 66 130 66 135 39 122",
+        "line n 129 114 94 130 94 135 121 122",
+        "poly n 18 113 48 98 109 96 140 110 140 120 102 136 59 136 19 117",
+        "poly k 25 113 54 100 105 100 133 113 112 128 72 135 38 122",
+        "rep 3 3 1 line y 40 129 40 131 42 130 42 128",
+        "rep 3 -3 1 line x 120 129 120 131 118 130 118 128",
+        "rep 3 5 0 grid 72 146 ccc/knb/kpa/kta/cca",
+        "line e 19 111 39 101",
+        "dot h 60 141 28 125 24 123 38 130"
+      ]
+    },
+    {
+      "name": "hinterrahmen",
+      "ops": [
+        "oval k 28 12 104 111",
+        "oval b 29 13 102 108",
+        "oval c 30 14 100 102",
+        "oval d 31 14 98 98",
+        "oval a 32 16 96 102",
+        "oval n 34 19 92 96",
+        "oval w 35 20 90 94",
+        "oval x 35 20 88 91",
+        "oval y 37 22 86 88",
+        "oval v 38 22 85 91",
+        "oval a 39 24 82 88",
+        "oval c 42 26 76 81",
+        "oval s 43 27 74 79",
+        "oval p 44 29 72 76",
+        "oval k 45 29 70 76",
+        "oval - 47 31 66 72",
+        "poly k 41 36 49 26 59 32 58 40 50 43",
+        "line c 42 36 49 27 54 30 48 39",
+        "line e 42 36 49 27",
+        "line n 48 38 52 33 55 31",
+        "line d 45 37 51 30",
+        "poly k 119 36 111 26 101 32 102 40 110 43",
+        "line b 118 36 111 27 106 30 112 39",
+        "line c 119 36 111 27 108 29",
+        "line n 112 38 108 33 105 31",
+        "line d 115 37 109 30",
+        "grid 43 30 ...ddc/..dkka/.ckyyka/ckyywka/ckxwka/.akkn/..an",
+        "grid 110 30 .cbb/.nkkc/akyxkc/akxwwkc/.akvvkc/..akkb/...nk",
+        "line e 32 48 34 43 37 38",
+        "line d 119 35 124 43 126 50",
+        "line y 39 46 37 52 36 57",
+        "line z 39 44 36 50",
+        "line a 30 57 34 57 35 60 42 60",
+        "line c 35 59 42 59",
+        "line a 118 59 125 59 126 57 130 57",
+        "line c 118 60 125 60",
+        "dot y 37 43 38 44 121 43 122 45 126 57 34 56"
+      ]
+    },
+    {
+      "name": "kondensatoren",
+      "ops": [
+        "box k 13 60 23 53",
+        "oval k 13 105 23 16",
+        "box k 124 60 23 53",
+        "oval k 124 105 23 16",
+        "rep 2 111 0 box a 15 60 19 55",
+        "rep 2 111 0 oval b 15 108 19 10",
+        "rep 2 111 0 box v 16 66 17 42",
+        "rep 2 111 0 box w 17 65 12 43",
+        "rep 2 111 0 box x 19 65 6 42",
+        "rep 2 111 0 box y 20 65 3 42",
+        "rep 2 111 0 line z 21 68 21 96",
+        "rep 2 111 0 line k 15 67 15 106",
+        "rep 2 111 0 line k 33 67 33 106",
+        "rep 2 111 0 box a 17 77 16 2",
+        "rep 2 111 0 box a 17 89 16 2",
+        "rep 2 111 0 box a 17 101 16 2",
+        "rep 7 0 5 line v 16 68 18 69 20 70 28 70 32 68",
+        "rep 7 0 5 line z 19 68 21 69 23 69",
+        "rep 7 0 5 line v 127 68 129 69 131 70 139 70 143 68",
+        "rep 7 0 5 line z 130 68 132 69 134 69",
+        "rep 2 111 0 line c 15 62 15 110",
+        "rep 2 111 0 line d 16 63 16 107",
+        "rep 2 111 0 line a 30 65 30 108",
+        "rep 2 111 0 line b 31 65 31 108",
+        "rep 2 111 0 box k 13 105 23 7",
+        "rep 2 111 0 oval k 13 107 23 9",
+        "rep 2 111 0 oval c 14 102 21 9",
+        "rep 2 111 0 oval a 15 104 19 9",
+        "rep 2 111 0 box d 16 106 3 5",
+        "rep 2 111 0 line c 19 112 28 112",
+        "rep 2 111 0 oval k 12 49 25 18",
+        "rep 2 111 0 box k 12 56 25 6",
+        "rep 2 111 0 oval b 13 51 23 15",
+        "rep 2 111 0 oval c 13 50 23 12",
+        "rep 2 111 0 oval d 14 50 19 9",
+        "rep 2 111 0 oval a 16 51 17 8",
+        "rep 2 111 0 oval n 18 52 13 6",
+        "rep 2 111 0 line e 14 55 18 52 21 51",
+        "rep 2 111 0 line k 15 60 21 62 28 62 34 60",
+        "rep 2 111 0 line e 15 58 22 60",
+        "rep 2 111 0 box k 18 43 13 12",
+        "rep 2 111 0 box w 19 44 11 11",
+        "rep 2 111 0 box y 20 44 4 12",
+        "rep 2 111 0 box v 28 44 2 11",
+        "rep 2 111 0 oval k 16 38 17 11",
+        "rep 2 111 0 oval d 17 39 15 8",
+        "rep 2 111 0 oval n 18 40 13 6",
+        "rep 2 111 0 grid 20 32 ..kkk/.kFFFk/kFAAAFk/kAzzzFk/kFAAAFk/kRFFFRk/kuRRRuk/kbbbbbk/kddccbk/kcccbbk/kbbbbbk/akkkkka",
+        "dot h 15 55 16 65 128 54"
+      ]
+    },
+    {
+      "name": "sockelring",
+      "ops": [
+        "oval k 31 98 98 41",
+        "box k 31 95 98 24",
+        "oval k 31 78 98 40",
+        "oval b 33 102 94 34",
+        "box b 33 96 94 23",
+        "box a 80 96 45 24",
+        "box c 36 96 18 33",
+        "box d 38 98 6 23",
+        "box n 105 98 17 29",
+        "box a 114 98 7 26",
+        "box k 123 101 4 20",
+        "oval k 32 92 96 41",
+        "oval v 34 91 92 39",
+        "oval w 35 88 89 40",
+        "oval x 36 90 88 36",
+        "oval k 36 87 88 36",
+        "oval c 37 87 86 33",
+        "oval n 39 89 82 29",
+        "oval p 41 90 78 26",
+        "oval q 44 91 72 23",
+        "line d 34 117 38 123 50 129 59 131",
+        "line e 35 121 41 126 53 130",
+        "line k 39 120 44 125 50 127 58 129",
+        "line y 40 119 48 124 58 126",
+        "line k 124 119 116 126 101 129",
+        "line x 121 118 113 124 101 126",
+        "grid 44 123 kk/ckk/.ackk/..bcckk/....bcckk/......knn",
+        "grid 107 123 ......kk/.....kkc/...kkca/.kkccb/kkccb/nnk"
+      ]
+    },
+    {
+      "name": "kapsel",
+      "ops": [
+        "box k 47 28 66 73",
+        "oval k 47 15 66 29",
+        "oval k 47 86 66 27",
+        "box p 49 29 62 70",
+        "oval p 49 86 62 24",
+        "box q 51 35 58 64",
+        "oval r 52 88 56 19",
+        "oval t 56 91 48 14",
+        "oval i 64 94 32 9",
+        "poly r 50 42 57 42 59 101 54 100 50 97",
+        "poly s 51 42 53 42 55 100 53 98 51 94",
+        "poly p 70 40 95 39 95 95 88 99 68 98",
+        "poly q 74 40 85 40 84 96 77 96",
+        "box p 101 36 8 61",
+        "box r 105 36 3 62",
+        "line s 106 40 106 89 105 98",
+        "box t 50 37 2 58",
+        "box r 54 40 2 54",
+        "line i 52 43 52 60",
+        "line t 58 55 58 79",
+        "line s 59 71 59 87",
+        "line t 102 73 102 96",
+        "line s 98 85 98 99",
+        "line q 84 56 84 93",
+        "line r 86 73 86 92",
+        "line p 96 68 96 88",
+        "line r 67 40 67 78",
+        "line r 72 43 72 96",
+        "line s 74 44 74 55",
+        "line s 69 83 69 100",
+        "line p 65 93 66 97 70 99 88 99 94 96 95 93",
+        "line i 77 101 88 101",
+        "line t 76 41 76 89",
+        "line r 85 51 85 89",
+        "line t 82 52 82 92",
+        "line i 77 43 77 57",
+        "line i 81 73 81 98",
+        "line q 78 53 78 85",
+        "line s 60 43 60 59",
+        "dot s 61 47 64 56 87 49 90 43 96 51 99 59 64 90 62 79 90 86"
+      ]
+    },
+    {
+      "name": "magnetfeld",
+      "ops": [
+        "oval r 56 44 48 49",
+        "oval s 58 46 44 45",
+        "oval t 59 47 42 42",
+        "oval q 60 48 40 40",
+        "oval p 62 49 36 38",
+        "oval r 63 50 34 36",
+        "oval t 64 51 32 34",
+        "oval s 65 52 30 32",
+        "oval t 67 54 26 28",
+        "oval i 69 57 23 23",
+        "oval j 73 60 16 16"
+      ]
+    },
+    {
+      "name": "keim",
+      "ops": [
+        "grid 66 54 .............h/............tih........../..............t.......G/.....G...............Ggg/.....gGg.........GgGgmgm/.....mgggg.....Ggggmtmm/.....lmgGGgG..GggmGgmll/......llmgGgG.ggmgmmll/.......lmmgggmgmml/........llmmmgml/...........lglm/...........lml/....mgGgGg..m.gGgGmgG/....lmmggGggmgggmmmll/.....llmmmmgmggmmll/.......lllllmllllll",
+        "poly n 79 67 90 69 89 74 84 81 81 83 76 83 71 78 68 71 70 68",
+        "poly v 70 70 78 68 89 70 85 77 81 80 75 80 71 75",
+        "poly w 70 70 74 69 79 70 83 69 86 70 84 75 80 79 76 78 72 74",
+        "poly y 71 70 76 70 79 74 82 70 86 70 83 72 80 77 77 77 75 73 72 73",
+        "grid 74 65 ..F..F/.FAFFAF/FAPPAAAF/FAzzzAAF/.AFzAAF/..FAAF/...FF",
+        "grid 77 64 ..gmg/.lmgml/..ml/..m/..m",
+        "line h 70 69 74 68 75 68",
+        "line x 78 79 82 79 87 74",
+        "dot z 73 71 74 71 73 72 81 72 82 71"
+      ]
+    },
+    {
+      "name": "strahlen",
+      "ops": [
+        "grid 60 56 .i./iji/.t",
+        "grid 96 73 .s./shi/.t",
+        "grid 85 86 .i./ihi/.t",
+        "dot i 63 79 67 82 73 49 90 53 96 60 87 48 89 88 76 86"
+      ]
+    },
+    {
+      "name": "glassplitter",
+      "ops": [
+        "line r 56 46 62 46 62 57 56 68 55 68 55 50",
+        "poly t 53 43 58 44 58 57 55 60 54 67",
+        "line i 54 43 54 63",
+        "line j 55 46 55 56",
+        "line t 53 69 53 77",
+        "line t 54 74 57 70",
+        "line s 54 82 55 92",
+        "line t 64 45 64 52",
+        "line r 65 45 65 49",
+        "line t 92 42 94 50",
+        "line s 93 38 94 47",
+        "poly n 103 41 96 54 99 62 94 68 99 68 96 77 103 72 107 78 105 65 110 61 108 52",
+        "poly p 102 48 98 55 101 58 100 64 97 67 102 65 99 74 104 70 105 63 108 59 106 55",
+        "line t 102 40 96 54 99 61 94 68",
+        "line i 99 48 96 54 97 57",
+        "line s 99 66 96 77 103 72 107 78",
+        "line i 97 73 96 77 101 74",
+        "line t 107 60 109 57 109 52",
+        "line s 100 62 108 55",
+        "line t 98 58 93 58 90 56 87 50",
+        "line p 99 59 93 59 90 57",
+        "line s 100 49 97 44 98 39",
+        "line s 93 68 91 75 90 76",
+        "line i 99 60 95 64",
+        "line r 102 80 98 83 100 90 95 98",
+        "line t 102 80 99 83 101 90 96 98",
+        "line i 102 80 99 83 100 85",
+        "line s 101 90 105 93 107 91",
+        "dot i 98 54 100 55 104 68 105 54 103 59 107 64 91 57 94 64 90 77",
+        "grid 114 56 t/it/tr/t",
+        "grid 110 71 ..i/.ts/tsr/r",
+        "grid 103 60 .i/ts/.r"
+      ]
+    },
+    {
+      "name": "aufhaengung",
+      "ops": [
+        "oval k 41 10 78 35",
+        "box k 41 23 78 10",
+        "oval a 43 19 74 24",
+        "oval q 47 24 65 17",
+        "oval i 51 27 57 14",
+        "oval s 46 24 68 15",
+        "oval k 44 16 72 21",
+        "box t 73 38 14 2",
+        "line h 68 38 78 38",
+        "line s 90 38 102 36 109 33",
+        "line t 51 34 60 37 66 38",
+        "oval c 42 12 76 25",
+        "box c 43 19 29 14",
+        "box a 90 19 27 13",
+        "oval k 42 12 76 23",
+        "oval w 43 13 74 20",
+        "oval y 45 14 69 18",
+        "oval u 45 13 70 17",
+        "oval a 41 8 78 20",
+        "oval k 41 4 78 21",
+        "oval c 43 5 74 19",
+        "oval d 44 5 69 17",
+        "oval e 46 6 62 15",
+        "oval b 48 6 65 15",
+        "oval a 51 6 60 14",
+        "oval k 55 7 52 12",
+        "oval q 58 8 46 10",
+        "oval t 60 9 41 8",
+        "oval p 63 9 35 6",
+        "oval s 68 10 26 5",
+        "line h 45 12 48 10 56 8",
+        "line d 98 20 112 18 115 16",
+        "line a 45 20 51 23 64 25 99 25 112 22 117 18",
+        "line y 46 24 60 28 77 29 94 29",
+        "line z 49 24 57 26 66 27",
+        "line x 100 27 111 25 116 22",
+        "line c 55 30 64 32 87 33 104 31",
+        "line d 47 30 51 32",
+        "line e 56 33 66 35",
+        "line a 58 36 67 37 92 37 104 35",
+        "poly k 42 15 49 19 52 21 52 34 47 34 42 31",
+        "poly d 44 19 49 22 49 31 44 29",
+        "box c 46 22 3 7",
+        "box b 47 23 2 7",
+        "poly k 118 16 111 19 108 21 108 34 113 34 118 31",
+        "poly c 116 19 111 22 111 31 116 29",
+        "box a 113 22 3 7",
+        "line c 111 22 111 31",
+        "grid 67 22 bbbccccccddddddcccccccbb/aeedddddddcccccccccccdda/bekkkkkkkkkkkkkkkkkkkkcb/bckabbbbaabbbbbbaaabbkcb/bckkbiiiibkkiiiibkiikacb/bckkcttttckkttttckttkacb/bakkcrrrrckkrrrrckrrkaca/bakkkkkkkkkkkkkkkkkkkkaa/bcacccbbbbbbbbbbbbbbbbaa/nnbbbbccccccccccccccbbnn/.aabbbbbbbbbbbbbbbbbaa/..nnnaaaaaaaaaaaannnn",
+        "line z 59 15 65 17 70 17",
+        "line i 73 15 84 15",
+        "line t 90 15 98 14",
+        "line d 51 14 56 17",
+        "line d 103 17 108 15",
+        "dot i 54 39 56 39 57 41 68 42 70 43 87 41 99 40 106 37"
+      ]
+    },
+    {
+      "name": "auffangring",
+      "ops": [
+        "oval k 40 80 80 39",
+        "oval b 42 79 76 37",
+        "oval c 43 76 73 35",
+        "oval y 44 75 71 34",
+        "oval w 42 73 75 35",
+        "oval x 43 70 73 36",
+        "oval n 45 69 70 35",
+        "oval - 47 68 66 35",
+        "box - 37 65 85 25",
+        "line c 44 95 51 99 66 103 91 103 102 101 108 98",
+        "line h 46 97 51 99 61 102",
+        "line y 44 98 50 102 59 105 63 105",
+        "line t 56 111 65 113 93 113 105 111",
+        "line s 65 114 93 114",
+        "line p 63 115 96 115",
+        "line c 106 109 112 105 115 101",
+        "grid 74 103 kkkkkkkkkkkk/edddccccccba/ckkkkkkkkkka/cnsaaaaaanna/cnssttttsana/ckkkkkkkkkka/abbbbbbbbbaa/nnaaaaaaaann"
+      ]
+    },
+    {
+      "name": "kuehlleitungen",
+      "ops": [
+        "poly k 35 81 53 89 53 115 45 122 30 110 30 91",
+        "poly c 35 84 48 90 50 112 44 118 32 109 32 88",
+        "poly b 38 86 47 90 48 111 44 115 41 110",
+        "poly a 36 85 43 90 42 110 36 109",
+        "line e 34 85 45 90 45 94",
+        "line d 47 92 48 109",
+        "line d 31 97 36 98 37 108",
+        "line c 39 96 41 97 42 108",
+        "poly k 125 81 107 89 107 115 115 122 130 110 130 91",
+        "poly b 125 84 112 90 110 112 116 118 128 109 128 88",
+        "poly a 122 86 113 90 112 111 116 115 119 110",
+        "poly n 124 85 117 90 118 110 124 109",
+        "line c 126 85 115 90 115 94",
+        "line c 113 92 112 109",
+        "line b 129 97 124 98 123 108",
+        "line b 121 96 119 97 118 108",
+        "rep 2 82 0 oval k 30 87 18 20",
+        "rep 2 82 0 oval c 31 88 16 17",
+        "rep 2 82 0 oval a 32 89 14 15",
+        "rep 2 82 0 oval k 34 91 10 12",
+        "rep 2 82 0 oval w 35 92 8 10",
+        "poly k 38 92 49 98 53 103 53 112 58 116 62 116 62 127 55 127 44 119 42 114 42 107 35 102 35 96",
+        "poly v 39 94 48 99 51 104 51 113 56 118 61 118 61 125 55 125 45 117 44 106 36 101 36 96",
+        "poly x 38 94 47 99 50 103 50 113 56 119 61 119 61 123 56 123 46 116 46 105 36 99",
+        "line y 37 96 46 101 48 104 48 114 56 120 60 120",
+        "line z 39 96 45 99 48 102",
+        "line y 50 113 53 116",
+        "line w 36 100 45 105 45 115 48 118",
+        "grid 42 105 ...bbabb/.bbcccccbb/cedddeedcb/cabbbbbba/ckkkkkkka/bacccccbb/abbbbbbaa/nkkkkkkkn",
+        "poly k 122 92 111 98 107 103 107 112 102 116 98 116 98 127 105 127 116 119 118 114 118 107 125 102 125 96",
+        "poly v 121 94 112 99 109 104 109 113 104 118 99 118 99 125 105 125 115 117 116 106 124 101 124 96",
+        "poly w 122 94 113 99 110 103 110 113 104 119 99 119 99 123 104 123 114 116 114 105 124 99",
+        "line x 123 96 114 101 112 104 112 114 104 120 100 120",
+        "line y 121 96 115 99 112 102",
+        "line x 110 113 107 116",
+        "line v 124 100 115 105 115 115 112 118",
+        "grid 108 105 ...bbabb/.bbccccbbb/cddcccbbba/cabbbbbba/ckkkkkkka/baccccbba/abbbbbbaa/nkkkkkkkn",
+        "line k 28 110 26 114 27 119 42 126 48 127",
+        "line v 29 111 27 114 28 118 41 124 47 125",
+        "line x 29 112 29 117 39 121 41 121",
+        "line y 30 114 30 117 34 118",
+        "line k 132 110 134 114 133 119 118 126 112 127",
+        "line v 131 111 133 114 132 118 119 124 113 125",
+        "line w 131 112 131 117 121 121 119 121",
+        "line x 130 114 130 117 126 118"
+      ]
+    },
+    {
+      "name": "pult",
+      "ops": [
+        "poly k 55 132 61 114 99 114 105 132 105 140 99 144 61 144 55 140",
+        "poly c 57 131 62 115 98 115 103 131 103 139 98 142 62 142 57 139",
+        "poly d 57 131 62 115 67 115 62 132 62 142 57 139",
+        "poly a 93 115 98 115 103 131 103 139 98 142 98 132",
+        "line e 58 130 63 116 96 116",
+        "line c 97 116 102 130",
+        "box b 63 134 34 8",
+        "box k 66 137 28 4",
+        "box c 69 137 22 3",
+        "rep 5 5 0 line n 70 137 68 139",
+        "rep 5 5 0 line n 71 137 69 139",
+        "line e 63 133 95 133",
+        "line a 63 135 96 135",
+        "poly n 61 131 65 117 95 117 99 131",
+        "poly b 62 130 66 118 94 118 97 130",
+        "poly k 65 129 68 119 87 119 88 129",
+        "box p 68 120 18 8",
+        "line q 69 122 85 122",
+        "line q 68 125 85 125",
+        "line q 73 120 73 127",
+        "line q 80 120 80 127",
+        "line s 68 124 72 124 74 126 76 121 78 126 79 124 85 124",
+        "dot i 75 123 76 121 77 123",
+        "grid 89 119 daaaa/ckkkc/kyyyk/kxxxk/akkkka/.ktstk/.kqqqk/.akkka/..kFRRk/..kRuvk/..nkkkn",
+        "grid 51 115 ..kkkkkk/..kddccbk/.kexyvvbk/.kdywvabk/.kecbbbbk/kdckkkan/kdaakkaa/kaaaaan",
+        "grid 100 115 .kkkkkk/kdcccbk/kaxywbak/kauwvbck/kcbbbak/.naakkak/.nnnnaak",
+        "line h 62 119 60 124",
+        "line b 61 134 61 140",
+        "line n 99 135 99 140",
+        "dot h 57 131 63 133 69 133 71 133",
+        "dot k 59 136 101 136 64 139 95 139"
+      ]
+    },
+    {
+      "name": "wurzel",
+      "ops": [
+        "line k 132 69 125 74 122 82 111 86 108 93 103 95",
+        "line l 133 67 127 73 123 82 112 87 109 94 105 95 98 96",
+        "line m 133 66 128 73 124 82 113 87 110 94 105 96 98 97",
+        "line g 130 71 125 81 112 88 111 91",
+        "line m 121 85 118 81 118 75 114 70",
+        "line g 116 73 118 77",
+        "grid 113 66 gG/.../..gg/..mgm/..lgm/..lmm/...lm",
+        "grid 117 74 ......ggG/....ggmgl/...ggmml/..gmml/..gml/.ml",
+        "grid 125 76 ....ggGg/..ggmmml/.mgmmmll/mmlll",
+        "grid 126 62 gGGg/.ggggg/.mgmggl/..mmggl/...mmml/....ml",
+        "grid 108 81 .g/...gg/..mgmg/...mgmm/...llml",
+        "grid 102 86 ...ggg/..mgmml/..mmml/..lml/..lm",
+        "line k 17 130 24 126 29 124 32 118 32 110 27 107 26 99 25 95 28 91 37 90 42 86 41 78",
+        "line l 18 130 24 127 30 125 33 118 33 110 28 106 27 99 26 95 29 92 37 91 43 86 42 78",
+        "line m 19 131 24 128 31 126 34 118 34 110 29 105 28 99 27 95 30 93 38 92 44 86 43 78",
+        "line g 28 126 31 124 33 115",
+        "line g 34 110 28 105 28 101",
+        "line g 28 96 33 94 38 93 44 87",
+        "line m 33 116 29 119 23 119 17 116 16 110",
+        "line g 31 118 26 120 19 118",
+        "grid 18 110 ggGg/.mgGgg/..gggmm/..lmgmm/...lmml/....ll",
+        "grid 26 118 lgggggm/..mggGggg/..lmmggggg/....llmggG/.......lmgg",
+        "grid 23 96 Ggg/.gGgg/..mgmg/...mgmm/...llmm/.....ll",
+        "grid 29 99 ......ggGg/....ggmgml/...ggmmll/..gmmlll/.mgml/mll",
+        "grid 32 82 ggGg/.gGgggg/.mggmggml/..lmmgmml/....lmmml/......lml",
+        "grid 38 72 ...gGgg/..gggggm/.gggmgml/.mmgmml/..lmml/..llm/...lm",
+        "line l 34 92 37 96 43 98 46 95 45 92",
+        "line g 37 96 42 97 44 94",
+        "line l 35 117 39 118 41 122 39 126",
+        "line m 40 122 46 123 52 128",
+        "grid 44 119 ...gGGg/..gmgggg/.mgmmmll/mllll"
+      ]
+    },
+    {
+      "name": "faden",
+      "ops": [
+        "line u 9 100 19 102 35 98 49 83 63 76 70 74 76 70",
+        "line R 9 99 19 101 35 97 49 82 63 75 70 73 76 69",
+        "line F 9 98 19 100 35 96 49 81 63 74 70 72 76 68",
+        "line A 15 99 19 100 23 99",
+        "line A 39 92 45 85 49 81 57 77",
+        "line P 48 82 51 80",
+        "line F 77 69 92 83 96 90 94 96 91 96 89 92 94 88 107 86 128 89 144 84 150 78",
+        "line R 77 70 91 83 95 90 93 95 91 95 90 93 94 89 107 87 128 90 144 85 150 79",
+        "line A 87 78 92 83 95 89",
+        "line A 100 87 108 86 119 88",
+        "line A 136 86 143 84",
+        "dot P 29 97 56 77 89 80 91 96 115 87 142 84",
+        "grid 144 77 .....AA/....FA/..FFR/.RFu/Ru",
+        "grid 8 96 FF/ARA/.FRF/..uuu"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "werk-null": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "magnetfeld": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "keim": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "strahlen": [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            -4
+          ],
+          false,
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "faden": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "0": [
+          "grid 19 31 ..FFF../.FAPAF/FAzzzAF/FzjjjzF/.PAAAP",
+          "grid 19 31 ....F/...APA/..AzzzA/.AzjjjzA/.APzzzPA/..APAPA/...FFF",
+          "grid 131 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "line h 68 33 73 33",
+          "line i 76 16 84 16",
+          "dot j 20 72 22 72 23 72 64 50 81 93 79 120",
+          "grid 82 9 .i./iji/.t"
+        ],
+        "1": [
+          "grid 19 31 ....F/...APA/..AzzzA/.AzjjjzA/.APzzzPA/..APAPA/...FFF",
+          "grid 131 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 29 96 ..RRA/.RFAP/RFPA",
+          "line h 72 33 77 33",
+          "line i 84 16 91 15",
+          "dot j 66 49 81 89 78 126",
+          "grid 89 9 .i./iji/.t",
+          "line h 54 55 54 64",
+          "line y 20 76 24 76"
+        ],
+        "2": [
+          "grid 20 33 .RFFFR/FFAAPAF/FAzzzAF/RFAAAFR/uRRRRRu",
+          "grid 131 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 40 85 ...AA/..AP/.AP/PA",
+          "line h 78 33 83 33",
+          "line i 91 15 97 13",
+          "dot j 67 46 81 85 77 124",
+          "grid 95 10 .i./iji/.t",
+          "line i 96 54 99 58",
+          "line h 53 60 53 72",
+          "line y 20 81 24 81",
+          "grid 76 65 ..A/FAP/.A"
+        ],
+        "3": [
+          "grid 20 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 131 33 .RFFFR/FFAAPAF/FAzzzAF/RFAAAFR/uRRRRRu",
+          "grid 57 72 ...AA/..AP/.AP/PA",
+          "line h 83 33 88 33",
+          "line i 97 13 96 10",
+          "dot j 69 44 81 81 76 121",
+          "grid 94 8 .i./iji/.t",
+          "line i 99 59 95 66",
+          "line h 53 72 53 77",
+          "line y 20 86 24 86"
+        ],
+        "4": [
+          "grid 20 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 130 31 ....F/...APA/..AzzzA/.AzjjjzA/.APzzzPA/..APAPA/...FFF",
+          "grid 75 68 .A./APA/.A.",
+          "line h 88 33 93 33",
+          "line i 96 10 88 9",
+          "dot j 68 41 75 124",
+          "grid 86 8 .i./iji/.t",
+          "line h 53 77 53 81",
+          "line y 131 86 135 86"
+        ],
+        "5": [
+          "grid 20 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 130 31 ....F/...APA/..AzzzA/.AzjjjzA/.APzzzPA/..APAPA/...FFF",
+          "grid 89 80 PA/.PA/..PA/...PA",
+          "line h 90 33 95 32",
+          "line i 88 9 81 8",
+          "dot j 68 38 74 126",
+          "grid 77 8 .i./iji/.t",
+          "line h 53 81 53 86",
+          "line y 131 81 135 81"
+        ],
+        "6": [
+          "grid 20 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 131 33 .RFFFR/FFAAPAF/FAzzzAF/RFAAAFR/uRRRRRu",
+          "grid 105 85 .AA./APPA/.AA.",
+          "line h 95 32 99 32",
+          "line i 81 8 73 9",
+          "dot j 68 36 73 125",
+          "grid 67 9 .i./iji/.t",
+          "line h 53 86 53 90",
+          "line y 131 76 135 76"
+        ],
+        "7": [
+          "grid 20 33 .RFFFR/FFAAPAF/FAzzzAF/RFAAAFR/uRRRRRu",
+          "grid 131 33 .uRRRu/uRRFFRu/uRFARRu/uRRRRRu/uuuuuuv",
+          "grid 130 87 ..AA./.APPA/.AA..",
+          "line i 73 9 64 12",
+          "dot j 68 53 72 124",
+          "grid 60 10 .i./iji/.t",
+          "line h 53 90 53 95",
+          "line y 131 71 135 71"
+        ]
+      },
+      "layerCels": {
+        "magnetfeld": {
+          "0": [
+            "oval i 68 55 25 26",
+            "oval j 71 59 19 18"
+          ],
+          "1": [
+            "oval i 67 54 27 28",
+            "oval j 70 57 20 21",
+            "line i 63 58 67 53 71 51",
+            "line t 66 83 63 78"
+          ],
+          "2": [
+            "oval i 66 53 28 30",
+            "oval j 68 55 24 26",
+            "line i 61 62 64 54 71 50 80 48 90 50 97 55",
+            "line i 62 77 69 84 78 87 89 85 96 79"
+          ],
+          "3": [
+            "oval i 67 54 27 28",
+            "oval j 69 56 22 24",
+            "line i 63 78 66 82 78 87 89 85",
+            "line t 62 56 66 52"
+          ],
+          "4": [
+            "oval i 68 55 25 26",
+            "oval j 71 59 19 18"
+          ],
+          "5": [
+            "oval i 70 58 20 22",
+            "oval j 73 60 14 15"
+          ],
+          "6": [
+            "oval s 66 53 28 31",
+            "oval t 68 55 24 27",
+            "oval i 71 59 19 20",
+            "oval j 73 62 15 13"
+          ],
+          "7": [
+            "oval i 70 58 20 22",
+            "oval j 73 60 14 15"
+          ]
+        }
+      }
+    }
+  }
+}

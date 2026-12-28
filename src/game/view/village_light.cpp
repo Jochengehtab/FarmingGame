@@ -142,6 +142,7 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind) 
             lights.push_back({{foot.x-x*zoom,foot.y+y*zoom},zoom,false});
             break;
         case C::BuilderHut: x=-12; break;
+        case C::Boathouse: x=8; y=-21; break;
         case C::Workshop: x=25; break;
         case C::Infirmary: x=0; y=-33; break;
         case C::Depot: x=-18; y=-16; break;

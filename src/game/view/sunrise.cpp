@@ -341,7 +341,73 @@ Light haze(Light lit,float x,float z,const Sun& sun) {
     return mix(lit,mix({110,100,152},{255,171,111},warm),mist)+sunlight*(warm*.09f);
 }
 
+// The menu uses a ten-second MCP loop. Store only its visible texels, since
+// almost the entire sheet is transparent. The panorama supplies the skyline.
+struct SummitSnow {
+    static constexpr int tileW=192,tileH=96,columns=10,count=100;
+    struct Sample { int x,y; Light tint; };
+    std::array<std::vector<Sample>,count> cells;
+    std::vector<std::pair<int,Uint32>> covered;
+    std::array<int,width> crest{};
+
+    void loadPeaks(const Sprite& peaks) {
+        auto sheet=load("assets/sunrise_snow.png");
+        if (!sheet || sheet->w!=columns*tileW || sheet->h!=count/columns*tileH) return;
+        auto rgba=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>{
+            SDL_ConvertSurface(sheet.get(),SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface};
+        if (!rgba) return;
+        for (int y=0;y<rgba->h;++y) {
+            const auto* row=static_cast<const Uint8*>(rgba->pixels)+rgba->pitch*y;
+            for (int x=0;x<rgba->w;++x) {
+                const auto* p=row+x*4;
+                if (p[3]) cells[y/tileH*columns+x/tileW].push_back(
+                    {x%tileW,y%tileH,{float(p[0]),float(p[1]),float(p[2])}});
+            }
+        }
+        for (int x=0;x<width;++x) {
+            int y=0;
+            while (y<100 && !peaks.at(x*512/width,y).a) ++y;
+            crest[x]=horizon-2*(99-y);
+        }
+    }
+
+    void draw(std::vector<Uint32>& pixels,double t) {
+        // Undo overlapping flakes in reverse order, even after a time jump.
+        while (!covered.empty()) {
+            const auto [i,previous]=covered.back();
+            pixels[i]=previous;
+            covered.pop_back();
+        }
+        const double phase=std::fmod(t,10.)*10;
+        const int frame=int(phase);
+        const float blend=float(phase-frame);
+        const int drift=int(std::round(VillageWind::travel(t)*4));
+        for (int step=0;step<2;++step) {
+            const float weight=step ? blend : 1-blend;
+            if (weight<=0) continue;
+            // Stagger adjacent tiles and move them together with the flags.
+            for (int row=0;row<2;++row) for (int col=-1;col<=width/tileW;++col) {
+                const int cell=(frame+step+17*col+37*row+count)%count;
+                for (const auto& flake:cells[cell]) {
+                    const int x=col*tileW+flake.x+drift, y=row*tileH+flake.y;
+                    if (x<0 || x>=width) continue;
+                    // Start just above each peak and vanish into the low mist.
+                    const float opacity=weight*.57f*unit((y-crest[x]+26)/31.f)*unit((154-y)/54.f)
+                        *unit((sq(x-menuSunX)+sq(y-menuSunY)-900)/5200);
+                    if (opacity<=0) continue;
+                    const int i=y*width+x;
+                    const auto old=pixels[i];
+                    covered.emplace_back(i,old);
+                    pixels[i]=mix({float(old>>24),float((old>>16)&255),float((old>>8)&255)},
+                                  flake.tint,opacity).rgba();
+                }
+            }
+        }
+    }
+};
+
 struct Stage {
+    SummitSnow snow;
     float cameraHeight=eye;
     SDL_FPoint foot{};
     SDL_Rect hall{},brazier{};
@@ -494,6 +560,7 @@ std::vector<Pixel> panorama(Stage& stage,const VillageFilm* region,const Sun& su
         for (const auto& obj:valley.objects) place(obj,view);
         return view;
     }
+    stage.snow.loadPeaks(art.peaks);
     auto wind=load("assets/sunrise_wind.png");
     auto ground=wind ? view : std::vector<Pixel>{};
     for (const auto& obj:valley.objects) place(obj,view);
@@ -812,6 +879,7 @@ struct Sunrise::Animation {
     }
 
     void weather(std::vector<Uint32>& pixels,double t) {
+        stage.snow.draw(pixels,t);
         const int flag=VillageLevelsArt::flagFrame(t);
         // Poses 8..15 fold across the mast. Ease through the rest drawing
         // at the crossover, with each gust travelling across the hillside.

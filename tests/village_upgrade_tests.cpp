@@ -175,18 +175,22 @@ void checkVillageUpgrades() {
     check(levels.health({U::Squad,0})==std::pair{5,5} && levels.health({U::Village,0})==std::pair{10,10} &&
           levels.health({U::Village,1})==std::pair{7,7} && levels.health({U::Village,2})==std::pair{6,6} &&
           levels.health({U::Village,3})==std::pair{8,8},"Hero and building capacities match the combat model");
-    const std::array<IsoBases::Placement,5> buildings{{
+    const std::array<IsoBases::Placement,6> buildings{{
         {C::Tower,{},false},{C::Mine,{},false},{C::Wall,{64,32},false},{C::Wall,{96,48},false},
-        {C::BuilderHut,{224,48},false}}};
+        {C::BuilderHut,{224,48},false},{C::Boathouse,{320,48},false}}};
     for (const auto& building : buildings) {
-        check(home.supplies.construct(building.kind,180),"Construct a second tower, mine, independent wall segments and builder hut");
+        check(home.supplies.construct(building.kind,180),"Construct every kind of additional home building");
         levels.addSite(building);
     }
     check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
           home.battle.wall(1).health==10,"Trade discount and initial wall strength");
     constexpr int hutSlot=U::foundingSites+4;
+    constexpr int boatSlot=U::foundingSites+5;
     check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,hutSlot})==std::pair{8,8} &&
-          buildings.back().buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
+          buildings[4].buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
+    check(economy.constructionPrice(C::Boathouse)==40 && levels.health({U::Village,boatSlot})==std::pair{8,8} &&
+          buildings.back().buildingHalfWidth()==28 && !home.supplies.construct(C::Boathouse,0,1),
+          "Only the player may build a boathouse with the home market discount");
     check(!levels.buy({U::Village,U::foundingSites+1}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {
@@ -269,6 +273,8 @@ void checkVillageUpgrades() {
     check(levels.level({U::Village,U::infirmarySlot})==20 &&
           levels.effect({U::Village,U::infirmarySlot}).find("256")!=std::string::npos,
           "A fully developed infirmary extends treatment to 256 pixels");
+    check(levels.level({U::Village,boatSlot})==20 && levels.effect({U::Village,boatSlot})=="220% FAHRTEMPO",
+          "The sailing bonus reaches its final value at level twenty");
     check(levels.effect({U::Squad,1}).find("2 TURMSCHUTZ")!=std::string::npos &&
           levels.effect({U::Village,3})=="MAX. 4 SCHADEN   790 MS","Show final protection, damage and firing interval");
     const auto finalState=home.save();

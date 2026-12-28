@@ -7,6 +7,7 @@
 #include "game/i18n/language.h"
 #include "game/controller/tile_scene.h"
 #include "game/model/fourth_beat.h"
+#include "game/model/power_house.h"
 #include "game/model/world_model.h"
 #include "game/view/world_renderer.h"
 #include <sstream>
@@ -310,12 +311,18 @@ void checkMenuVisitors() {
     };
     render(0);
     const auto east=flags(),rest=hero(),clear=visitor(),roof=clock(),flame=fire();
+    const auto leftPeak=region(28,75,60,55),rightPeak=region(628,72,296,63);
+    const auto clearSky=region(112,0,295,36),sun=region(168,85,50,45),mist=region(267,158,180,18);
     const auto trunk=region(450,332,9,23),nearTrunk=region(902,459,10,16),water=region(239,401,100,60);
     const auto branches=region(58,305,39,30);
     render(.1);
     require(east==flags() && flame!=fire(),"The tower fire flickers between flag frames");
     render(.4);
     require(east!=flags(),"Cloth flutters even before the first change of wind");
+    require(leftPeak!=region(28,75,60,55) && rightPeak!=region(628,72,296,63),
+            "Snow falls over both mountain ranges with the camera still");
+    require(clearSky==region(112,0,295,36) && sun==region(168,85,50,45) && mist==region(267,158,180,18),
+            "Mountain snow clears the high sky, sun and valley mist");
     render(1.4);
     require(rest!=hero() && clear==visitor(),"The hero plays an idle animation before the visit");
     const float right=tip();
@@ -347,6 +354,9 @@ void checkMenuVisitors() {
     const auto halfPast=at(3*60+30);
     require(halfPast==at(15*60+30) && halfPast!=at(15*60+31),"The clock follows local minutes on a 12-hour dial");
     require(midnight==at(0),"Setting the clock back leaves no old hands");
+    render(60);
+    require(leftPeak==region(28,75,60,55) && rightPeak==region(628,72,296,63),
+            "Snow and wind loop together without leaving trails");
 }
 
 void checkPanorama() {
@@ -672,8 +682,44 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto beforeStory=contents(*savedVillages.begin());
     sm.worldSeed=17;
     click(menu,480,346);
+    const auto intro=draw();
+    require(menu.combatMusic() && !menu.loading(),"The first story visit starts inside Works Zero");
+    click(menu,875,28,true); // Skip and cancel before the village exists.
+    menu.update(.05);
+    require(menu.loading(),"Skipping starts the same village handoff");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.handlesEscape() && villages(dir/"worlds"/"story").empty(),"Cancellation creates no save");
+    click(menu,480,346);
+    const auto advance=[&](int ticks) {
+        for (int i=0;i<ticks;++i) menu.update(.05);
+    };
+    advance(68);
+    require(draw()!=intro && !menu.loading(),"The camera reveals a playable deck");
+    menu.takeSounds();
+    click(menu,665,369); // Click the actual steam engine.
+    advance(70);
+    const auto walk=menu.takeSounds();
+    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the pump");
+    const Sound stations[]{Sound::Steam,Sound::Bolt,Sound::Memory};
+    for (int i=0;i<3;++i) {
+        if (i==1) click(menu,480,500,true);
+        else key(menu,SDL_SCANCODE_RETURN);
+        advance(34);
+        draw();
+        const auto cues=menu.takeSounds();
+        require((cues & cue(stations[i])) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
+        advance(35);
+        require(!menu.loading(),"The escape waits for the next order");
+        if (i==0) key(menu,SDL_SCANCODE_RIGHT); // Stop at the next switch, even with the key held.
+        else click(menu,480,500,i==1);
+        advance(80);
+        require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");
+    }
+    click(menu,480,500,true);
+    advance(20);
+    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Greeting)),"Walk through the gate before loading");
     draw();
-    click(menu,910,490,true);
+    advance(25);
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
@@ -692,6 +738,23 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     std::ifstream shared(*storySaves.begin());
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
+    click(menu,480,346);
+    draw();
+    require(!menu.combatMusic(),"A saved story returns to the world map without replaying the escape");
+    click(menu,910,360,true);
+    require(menu.combatMusic(),"An existing story can replay the prologue on request");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.combatMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
+    click(menu,910,360);
+    click(menu,875,28);
+    menu.update(.05);
+    require(menu.loading(),"A replay can hand off to the existing village");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.loading() && !menu.combatMusic() && contents(*storySaves.begin())==data,
+            "Cancelling the replay handoff neither restarts the escape nor writes the save");
+    click(menu,910,490,true);
+    require(menu.loading(),"The existing story village is immediately accessible");
+    key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     std::set<unsigned> worlds;
     const char* demos[]{"demo-mira","demo-finn","demo-noa"};
@@ -733,12 +796,123 @@ void checkWaterRoutes() {
         return x>=20 && x<=25 && y>=32 && y<=72 ? Biome::SHALLOW_WATER : Biome::GRASS;
     });
     const auto shore=[&](SDL_FPoint p){return river.canOccupy(p) && river.fitsSurface(p,false);};
+    require(!WaterRoute::berth(river,at(10,50)) && !WaterRoute::berth(river,at(22,50)),
+            "A boathouse needs dry ground close to water");
+    TileModel pond({},+[](int x,int y) {
+        return (x==20 || x==21) && y==50 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    require(!WaterRoute::berth(pond,at(18,50)),"Do not sell a berth in a two-tile puddle");
+    const auto slip=WaterRoute::berth(river,at(18,50));
+    require(slip && !river.isWaterAt(slip->shore) && river.isWaterAt(slip->water),
+            "The boarding point is on land and the vessel is in the river");
+    river.addStructureFootprint(at(18,50),28);
+    const auto saved=WaterRoute::berth(river,at(18,50));
+    require(saved && saved->water.x==slip->water.x && saved->water.y==slip->water.y &&
+            WaterRoute::canBoard(river,slip->shore,at(17,49)) &&
+            !WaterRoute::canBoard(river,slip->shore,at(26,50)) &&
+            !WaterRoute::canBoard(river,slip->shore,at(1,1)),
+            "The occupied foundation keeps its berth and only boards nearby troops on this bank");
+    require(route.plan(river,slip->water,at(26,50),3,shore)==WaterRoute::Ready &&
+            route.channel.front().x==slip->water.x && route.channel.front().y==slip->water.y,
+            "A loaded ship departs from its actual mooring");
+    river.removeStructureFootprint(at(18,50));
     require(route.plan(river,at(18,50),at(24,50),3,shore)==WaterRoute::Ready,
             "A water tap near the opposite bank must not select the starting shore");
     for (auto foot:route.landing)
         require(shore(foot) && TileModel::worldToTile(foot.x,foot.y).x>25,"Disembark across the narrow river");
     require(route.plan(river,at(18,50),at(19,50),1,shore)==WaterRoute::TooClose,
             "Do not board to sail back to the same bank");
+}
+
+void checkBoathouse(Screen& screen,const std::filesystem::path& root) {
+    SceneManager sm;
+    sm.villageDirectory=root/"boathouse";
+    require(std::filesystem::create_directory(sm.villageDirectory),"Isolate coastal outpost save");
+    const Selection region{true,112,64,{62,140,60,255}};
+    TileModel land(region);
+    IsoBases bases;
+    require(bases.findStart(land).has_value(),"Find the starting village");
+    std::array<SDL_FPoint,VillageRoster::villageCount> halls{};
+    for (const auto& site:bases.buildings)
+        if (site.kind==StrategyCampaign::Hall) halls[site.base]=site.foot;
+    land.levelVillages(halls);
+    const auto project=[&](SDL_FPoint p) {
+        return SDL_FPoint{p.x,p.y-land.getElevationAtWorld(p.x,p.y)};
+    };
+    // This region has a navigable bay east of a clear coastal terrace.
+    const auto at=TileModel::tileToWorld;
+    const auto staging=project(at(86,69)),hut=project(at(87,71)),far=project(at(100,71));
+    const auto berth=WaterRoute::berth(land,at(87,71));
+    require(berth.has_value(),"Coastal staging area");
+    auto scene=std::make_unique<TileScene>(screen.renderer,sm,region);
+    const auto hud=VillagePanel::layout(960,540);
+    const ShipMenu::Layout fleet(960,540);
+    const auto tap=[&](SDL_FRect r,bool touch=false){click(*scene,r.x+r.w/2,r.y+r.h/2,touch);};
+    scene->update(90);
+    tap(hud.menu());
+    tap(hud.airship());
+    const auto panFromHall=[&](SDL_FPoint center) {
+        SDL_Event e{};
+        e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button=SDL_BUTTON_MIDDLE;
+        scene->handleEvent(e);
+        e={};
+        e.type=SDL_EVENT_MOUSE_MOTION;
+        e.motion.state=SDL_BUTTON_MMASK;
+        e.motion.xrel=project(halls[0]).x-center.x;
+        e.motion.yrel=project(halls[0]).y+26-center.y;
+        scene->handleEvent(e);
+        e={};
+        e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button=SDL_BUTTON_MIDDLE;
+        scene->handleEvent(e);
+    };
+    panFromHall(staging);
+    click(*scene,480,540*.48f);
+    require(scene->takeSounds() & cue(Sound::Lift),"Fly the hero to the coast");
+    for (int i=0;i<32 && scene->handlesEscape();++i) scene->update(.2);
+    require(scene->takeSounds() & cue(Sound::Dock),"Reach the coastal terrace");
+    const auto point=[&](SDL_FPoint p,float dy=0.f){
+        return SDL_FRect{480+p.x-staging.x,540*.55f+p.y-staging.y+dy,0,0};
+    };
+    tap(hud.menu());
+    tap(hud.build());
+    tap(hud.option(4));
+    tap(point(hut),true);
+    scene->render(60);
+    require(!(scene->takeSounds() & cue(Sound::Build)),"First touch only previews the pier");
+    tap(point(hut),true);
+    require(scene->takeSounds() & cue(Sound::Build),"Confirm the coastal outpost");
+    tap(point(hut,-24));
+    tap(fleet.card(2));
+    tap(fleet.plan());
+    require(scene->takeSounds() & cue(Sound::Dock),"Board from the boathouse");
+    key(*scene,SDL_SCANCODE_ESCAPE);
+    require(!scene->handlesEscape(),"Disembark at the starting pier on cancel");
+    const auto ship=project(berth->water);
+    tap(point(ship,-12),true);
+    tap(fleet.plan(),true);
+    require(scene->takeSounds() & cue(Sound::Dock),"Board by touching the ship");
+    tap(point(ship));
+    require(scene->handlesEscape() && (scene->takeSounds() & cue(Sound::Denied)),
+            "An invalid shore keeps the same crew aboard");
+    tap(point(far));
+    require(scene->takeSounds() & cue(Sound::Splash),"Sail after correcting the destination");
+    for (int i=0;i<75 && scene->handlesEscape();++i) scene->update(.2);
+    require(!scene->handlesEscape() && (scene->takeSounds() & cue(Sound::Dock)),"Unload on the far shore");
+    scene.reset();
+    std::ifstream saved(sm.villagePath(region.regionId()));
+    std::string line;
+    while (std::getline(saved,line) && !line.starts_with("FLEET1 ")) {}
+    require(line=="FLEET1 1" && std::getline(saved,line) && line=="0 2","Remember the chosen hull for this pier");
+    saved.close();
+    scene=std::make_unique<TileScene>(screen.renderer,sm,region);
+    panFromHall(hut);
+    click(*scene,480,540*.48f-24);
+    require(scene->handlesEscape(),"The restored boathouse still opens the fleet");
+    tap(fleet.plan());
+    require(!scene->handlesEscape() && (scene->takeSounds() & cue(Sound::Denied)),
+            "The hero is still on the opposite bank and cannot board remotely");
 }
 
 void checkAirship(Screen& screen,const std::filesystem::path& root) {
@@ -1137,6 +1311,27 @@ void checkReadingFont(Screen& screen) {
         for (const auto& line:FourthBeat::fragments) check(line);
     }
     i18n::select("de");
+}
+
+void checkPowerHouse() {
+    PowerHouse plant;
+    auto from=plant.start;
+    for (int i=0;i<4;++i) {
+        plant.opened=i;
+        const auto goal=plant.goal();
+        if (goal!=plant.exit)
+            require(plant.route(from,plant.exit).empty(),"A missing span blocks shortcuts to the gate");
+        auto path=plant.route(from,goal);
+        while (!path.empty()) {
+            const auto next=path.back();
+            require(plant.walkable(next) && plant.distance(from,next)==1,"Walk only on connected deck tiles");
+            from=next;
+            path.pop_back();
+        }
+        require(from==goal,"Each switch opens a route to the next machine");
+    }
+    require(!plant.walkable({2,4}) && !plant.walkable({-1,2}) && plant.route(plant.exit,{21,18}).empty(),
+            "Machine bases and the shaft cannot be crossed");
 }
 
 void checkStory(Screen& screen,const std::filesystem::path& dir) {
@@ -1598,9 +1793,11 @@ int main() {
         checkWorldPages(screen,dir);
         checkProjection(screen);
         checkWaterRoutes();
+        checkBoathouse(screen,dir);
         checkAirship(screen,dir);
         checkSoloMap(screen,dir);
         checkReadingFont(screen);
+        checkPowerHouse();
         checkStory(screen,dir);
         checkLan();
     }

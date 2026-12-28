@@ -81,16 +81,35 @@ private:
     decltype(actionIcons) raidAlertArt{FigureAnimations::load(renderer,"assets/village_raid_alert.png"),SDL_DestroyTexture};
     decltype(actionIcons) shipIcon{FigureAnimations::load(renderer,"assets/ship_button.png"),SDL_DestroyTexture};
     ShipMenu ships;
+    struct Pier {
+        int slot;
+        WaterRoute::Berth berth;
+        WaterRoute returning;
+        float remaining=0,duration=0;
+        ShipMenu::Hull hull{};
+        SDL_FPoint position() const {
+            return remaining>0 ? returning.sample(remaining/duration) : berth.water;
+        }
+    };
+    std::vector<Pier> piers;
+    decltype(actionIcons) pierArt{nullptr,SDL_DestroyTexture};
+    void drawPier(const WaterRoute::Berth& berth);
     struct Flight {
         SDL_FPoint from{},to{},ground{},anchor{};
         float duration=0,elapsed=0,zoom=1,lift=0;
         std::vector<SDL_FPoint> landing;
         WaterRoute voyage;
+        int pier=-1;
         bool left=false;
     };
     std::optional<Flight> flight;
     decltype(actionIcons) airship{nullptr,SDL_DestroyTexture};
-    bool aboard(std::size_t id) const { return flight && selected.contains(id); }
+    bool atPier() const { return panel.boarding && panel.pier>=0; }
+    bool aboard(std::size_t id) const { return (flight || atPier()) && selected.contains(id); }
+    void chooseShip(int pier=-1);
+    void boardShip();
+    SDL_FPoint passengerFoot(std::size_t id) const;
+    bool readyToTravel(std::size_t id);
     void startTransport(SDL_FPoint target,int base=-1);
     void fly(double dt);
     void drawAirships(VillageLight* shadows);
@@ -197,6 +216,7 @@ private:
 
     struct Proposal {
         IsoBases::Placement site;
+        std::optional<WaterRoute::Berth> berth;
         MineRoute route;
         std::array<TradeRoad,3> detours;
         std::vector<RailCrossing> crossings;

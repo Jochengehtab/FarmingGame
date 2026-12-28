@@ -65,8 +65,8 @@ public:
                    kind==StrategyCampaign::Bee || kind==StrategyCampaign::Dragonfly;
         }
         static int structureHealth(StrategyCampaign::Kind kind, int level) {
-            if (kind==StrategyCampaign::Infirmary) return 8+healthBonus(level);
-            if (kind==StrategyCampaign::BuilderHut) return 8+healthBonus(level);
+            if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse ||
+                kind==StrategyCampaign::Infirmary) return 8+healthBonus(level);
             if (kind==StrategyCampaign::Wall) return 10+4*(level-1);
             constexpr std::array buildingHealth{10, 7, 6, 8, 8};
             return buildingHealth[kind]+healthBonus(level);

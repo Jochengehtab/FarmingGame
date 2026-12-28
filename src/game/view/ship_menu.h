@@ -2,6 +2,7 @@
 
 #include <memory>
 #include "engine/ui/button_skin.h"
+#include "game/model/village_roster.h"
 
 class ShipMenu {
 public:
@@ -18,11 +19,15 @@ public:
         SDL_FRect plan() const;
     };
 
+    struct Hull { int village=0,model=0; };
     int village=0,model=0;
-    void render(SDL_Renderer* renderer,int width,int height,const ButtonSkin::Pointer& pointer,double seconds);
-    void sail(SDL_Renderer* renderer,SDL_FPoint anchor,float scale,bool left,double seconds);
+    void render(SDL_Renderer* renderer,int width,int height,const ButtonSkin::Pointer& pointer,double seconds,bool pier=false);
+    void sail(SDL_Renderer* renderer,SDL_FPoint anchor,float scale,bool left,double seconds,Hull hull);
+    void sail(SDL_Renderer* renderer,SDL_FPoint anchor,float scale,bool left,double seconds) {
+        sail(renderer,anchor,scale,left,seconds,{village,model});
+    }
 private:
-    int loaded=-1;
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
-    SDL_Texture* atlas(SDL_Renderer* renderer);
+    struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
+    std::array<std::unique_ptr<SDL_Texture,Release>,VillageRoster::villageCount> textures;
+    SDL_Texture* atlas(SDL_Renderer* renderer,int faction);
 };
