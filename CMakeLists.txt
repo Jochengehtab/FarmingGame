@@ -315,6 +315,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_plant_pulse.png"
         "${ASSETS_DIR}/story_plant_glass.png"
         "${ASSETS_DIR}/story_foundry_archive.png"
+        "${ASSETS_DIR}/story_foundry_conveyor.png"
+        "${ASSETS_DIR}/story_foundry_scraps.png"
         "${ASSETS_DIR}/story_foundry_press.png"
         "${ASSETS_DIR}/story_foundry_sorter.png"
         "${ASSETS_DIR}/story_foundry_wreck.png"

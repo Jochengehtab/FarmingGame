@@ -39,6 +39,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
       crane(load("assets/story_plant_crane.png")),rafters(load("assets/story_plant_rafters.png")),
       pulse(load("assets/story_plant_pulse.png")),glass(load("assets/story_plant_glass.png")),
       archive(load("assets/story_foundry_archive.png")),
+      conveyor(load("assets/story_foundry_conveyor.png")),scraps(load("assets/story_foundry_scraps.png")),
       fixtures{load("assets/story_foundry_press.png"),load("assets/story_foundry_sorter.png"),
                load("assets/story_foundry_wreck.png"),load("assets/story_foundry_vat.png")},
       generators{load("assets/story_plant_water.png"),load("assets/story_plant_steam.png"),
@@ -394,16 +395,34 @@ void PowerEscape::drawDeck(const View& camera) {
                 }
                 continue;
             }
-            int face=bridge ? 3 : std::abs(row)<=1 ? 2 : (p.u+3*p.v)%11==0 ? 1 : 0;
+            int face=bridge ? 3 : (p.u+3*p.v)%11==0 ? 1 : 0;
             if (std::find(std::begin(grates),std::end(grates),p)!=std::end(grates)) face=1;
             for (int i=1;i<=4;++i) {
                 if (p!=PowerHouse::rooms[i]) continue;
-                if (i<=plant.opened || (i==plant.opened+1 && phase==Engage)) face=5;
+                if (i<=plant.opened || (i==plant.opened+1 && (phase==Engage || phase==Witness))) face=5;
                 else if (p==plant.goal()) face=4;
             }
             camera.stamp(floor,face,x-32,y-16,64,48);
         }
     }
+    // Recessed belts pass behind the switches. The last one has jammed.
+    for (int bay=0;bay<4;++bay) {
+        const auto station=project(PowerHouse::rooms[bay]);
+        for (int j=-2;j<2;++j) {
+            const int frame=bay==3 ? 5 : (int(clock*8)+bay)%8;
+            camera.stamp(conveyor,frame,station.x+96*j,-60,96,32);
+        }
+    }
+    struct Remnant { int frame,x,y; };
+    constexpr Remnant debris[]{
+        {1,85,39},{2,147,98},{0,239,62},{0,345,10},{3,380,127},
+        {0,584,-19},{0,650,40},{3,728,-91},{1,749,105},{0,923,49},{2,1035,68},
+        {0,1241,40},{0,1325,27},{1,1394,76},{3,1443,151},{0,1588,66},{0,1676,20},
+        {1,1905,-21},{2,1960,60},{1,2060,101},{1,2244,112},{2,2270,-11},
+        {1,2544,7},{2,2620,31},{3,2650,122},{0,2827,56},{1,2944,83}
+    };
+    for (auto item:debris)
+        camera.stamp(scraps,item.frame,item.x-32.f,item.y-32.f,64,48);
     for (int i=0;i<=plant.opened;++i) {
         if (pressure[i]<=0 || pressure[i]>=2) continue;
         const auto [x,y]=project(grates[i]);

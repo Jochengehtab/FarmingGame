@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "id": "morgenhain-fertigung-conveyor",
+  "width": 96,
+  "height": 32,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde"
+  },
+  "layers": [
+    {
+      "name": "bahn",
+      "ops": [
+        "box K 0 3 96 26",
+        "line B 0 4 95 4",
+        "line F 0 5 95 5",
+        "line S 0 6 95 6",
+        "box D 0 9 96 12",
+        "rep 12 8 0 box B 1 9 6 11",
+        "rep 12 8 0 line S 1 10 1 19",
+        "rep 12 8 0 line K 7 9 7 20",
+        "line T 0 21 95 21",
+        "box B 0 24 96 4",
+        "line S 0 24 95 24",
+        "line D 0 27 95 27",
+        "rep 6 16 0 box D 4 24 5 5",
+        "rep 6 16 0 dot I 5 25 6 25",
+        "line K 0 29 95 29"
+      ]
+    },
+    {
+      "name": "post",
+      "ops": [
+        "box K 0 12 19 10",
+        "box F 0 9 18 11",
+        "box I 1 10 16 9",
+        "line L 1 9 16 9",
+        "line H 1 10 1 14",
+        "line D 4 13 13 13",
+        "line S 4 15 9 15",
+        "dot U 12 16 13 17 12 17 13 16",
+        "dot W 12 17",
+        "dot L 1 17 2 17"
+      ]
+    },
+    {
+      "name": "scanner",
+      "ops": [
+        "rep 2 81 0 box K 0 0 15 32",
+        "rep 2 81 0 box D 2 2 11 28",
+        "rep 2 81 0 box B 4 3 7 24",
+        "rep 2 81 0 line S 4 3 4 26",
+        "rep 2 81 0 box W 3 9 9 13",
+        "rep 2 81 0 box C 4 10 7 10",
+        "rep 2 81 0 box V 5 11 5 8",
+        "rep 2 81 0 line G 6 12 6 17",
+        "rep 2 81 0 dot Y 5 10 6 10",
+        "rep 2 81 0 dot I 7 5 7 25",
+        "rep 2 81 0 dot K 7 6 7 26"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "werk": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "post": [
+          [
+            0,
+            0
+          ],
+          [
+            11,
+            0
+          ],
+          [
+            22,
+            0
+          ],
+          [
+            33,
+            0
+          ],
+          [
+            44,
+            0
+          ],
+          [
+            55,
+            0
+          ],
+          [
+            66,
+            0
+          ],
+          [
+            77,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "scanner": {
+          "0": [
+            "line N 6 12 6 16"
+          ],
+          "1": [
+            "line M 6 13 6 17"
+          ],
+          "2": [
+            "line X 6 12 6 16"
+          ],
+          "5": [
+            "line X 87 12 87 16"
+          ],
+          "6": [
+            "line M 87 12 87 17"
+          ],
+          "7": [
+            "line N 87 12 87 17"
+          ]
+        }
+      }
+    }
+  }
+}
