@@ -9,6 +9,7 @@
 #include "game/model/entities/skeleton_encounter.h"
 #include "game/model/tile_model.h"
 #include "game/model/village_builders.h"
+#include "game/model/infirmary.h"
 #include "game/view/strategy_atlas.h"
 #include "game/view/raid_alert.h"
 #include "game/view/tile_renderer.h"
@@ -22,6 +23,39 @@ void check(bool condition, const char* message) {
         std::fprintf(stderr,"Village combat: %s\n",message);
         std::exit(1);
     }
+}
+
+void checkInfirmary() {
+    Infirmary::Treatment patient;
+    int hp=2;
+    const auto wait=[&](int seconds,bool raid=false,float distance=180,int level=1) {
+        for (int i=0;i<seconds*4;++i)
+            patient.update(.25f,{100,100},level,raid,{100+distance,100},hp,5,0);
+    };
+    wait(11);
+    check(hp==2,"A fresh patient must stay in range for twelve seconds");
+    wait(1);
+    check(hp==3 && patient.pulse>0,"A full interval heals one point at the edge");
+    wait(23,true);
+    check(hp==3,"Raids halve healing speed");
+    wait(1,true);
+    check(hp==4,"A raid still permits a slow recovery");
+    wait(11);
+    wait(1,false,181);
+    wait(1);
+    check(hp==4,"Leaving the radius resets recovery");
+    for (int i=0;i<12;++i) {
+        patient.update(.25f,{100,100},1,true,{100,100},hp,5,.4f);
+        wait(10,true);
+    }
+    check(hp==4,"Sustained enemy hits prevent healing");
+    wait(60,false,250);
+    check(hp==4,"The initial radius does not cover the whole map");
+    wait(60,false,250,20);
+    check(hp==5,"Upgrades widen the radius and never over-heal");
+    hp=0;
+    wait(60);
+    check(!hp,"The hut never revives fallen troops");
 }
 
 void checkFollowUp(SDL_Renderer* renderer) {
@@ -611,6 +645,7 @@ void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, S
 }
 
 void checkVillageCombat(SDL_Renderer* renderer) {
+    checkInfirmary();
     TileModel arena(Selection{},+[](int,int){return Biome::GRASS;});
     const auto home=TileModel::tileToWorld(20,20);
     Player hero(renderer,&arena);
