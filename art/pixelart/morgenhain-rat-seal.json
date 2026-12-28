@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "id": "morgenhain-rat-seal",
+  "width": 32,
+  "height": 32,
+  "palette": {
+    "K": "16162e",
+    "D": "282645",
+    "B": "37395b",
+    "S": "505779",
+    "F": "7285a2",
+    "I": "a1bad0",
+    "L": "d7edf0",
+    "V": "3b213d",
+    "W": "682d3b",
+    "U": "8d4035",
+    "C": "b65b38",
+    "R": "dd7845",
+    "O": "f59b4f",
+    "Y": "ffcb71",
+    "A": "ffe6a1",
+    "H": "fff6d2",
+    "J": "182e45",
+    "T": "184b59",
+    "G": "28747c",
+    "X": "319c9f",
+    "M": "59ecd5",
+    "N": "b3ffde",
+    "Q": "f5aa76",
+    "E": "ffd599",
+    "P": "e97c67",
+    "Z": "c63851",
+    "a": "f75866",
+    "b": "ffe0b9"
+  },
+  "layers": [
+    {
+      "name": "amt",
+      "ops": [
+        "poly K 5 17 26 17 30 30 23 28 20 31 16 24 11 31 8 28 2 30",
+        "poly U 6 18 15 21 11 29 8 26 4 28",
+        "poly Z 16 20 25 17 28 28 23 26 20 29",
+        "line R 5 26 8 20",
+        "line a 20 22 22 26 23 25 26 26",
+        "line Y 9 25 10 23",
+        "line Y 24 22 25 24",
+        "oval K 3 1 26 26",
+        "oval U 4 2 24 24",
+        "oval O 4 2 24 22",
+        "oval Y 5 2 22 20",
+        "oval C 6 4 20 19",
+        "oval K 7 5 18 17",
+        "oval T 8 6 16 15",
+        "oval G 9 7 14 12",
+        "line X 11 10 14 8 18 8",
+        "line T 11 17 13 19 18 19 21 16",
+        "grid 9 8 .....KKKK...../....KAAAYK..../..KKKAYYYKKK../.KAAAYYOYYAYK./.KYYOYOCROYYK./..KRRAYYORRK../...KKYHHYKK.../...KYAAYYYOK.../...KYYRKROYK.../....KKKMKKK.../..NNX.MM.XNN../....XMMMXX..../......MM......",
+        "line H 6 8 9 5 14 3",
+        "line A 15 3 19 3",
+        "line Y 10 22 14 23 18 23",
+        "dot A 25 8 24 6 22 5 7 18 8 19",
+        "grid 13 0 ..KK../.KYYK./KYAAYK/.KORK./..KK..",
+        "grid 1 11 ..K../.KYK./KYAOK/.KOK./..K..",
+        "grid 26 11 ..K../.KYK./KYAOK/.KOK./..K.."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "ruhe": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "dot A 7 6"
+        ],
+        "1": [
+          "line A 8 6 10 4",
+          "dot H 9 5"
+        ],
+        "2": [
+          "line H 9 3 9 9",
+          "line H 6 6 12 6",
+          "dot A 10 7 8 5"
+        ],
+        "3": [
+          "line H 9 6 11 4",
+          "dot H 9 7"
+        ],
+        "4": [
+          "line H 12 4 14 4"
+        ],
+        "5": [
+          "dot H 16 2"
+        ],
+        "6": [
+          "line H 20 4 22 5"
+        ],
+        "7": [
+          "dot A 23 6"
+        ]
+      }
+    }
+  }
+}
