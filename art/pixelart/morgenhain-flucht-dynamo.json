@@ -92,7 +92,7 @@
         "line Y 56 52 68 52",
         "line C 55 60 73 60",
         "dot W 55 53 73 53 55 59 73 59",
-        "grid 57 54 .Y..YYY.YYY.YYY/YY..Y.Y.Y.Y...Y/.Y..YYY.YYY.YYY/.Y..Y.Y...Y...Y/YYY.YYY.YYY.YYY",
+        "grid 57 54 ....M....Y...../...MM...YY...../MMM.M..YY...MMM/....MM.Y...MM../.....MM...MM...",
         "box K 54 62 21 21",
         "box B 55 63 19 19",
         "rep 5 4 0 line K 56 65 56 81",
