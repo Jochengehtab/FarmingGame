@@ -705,17 +705,28 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         for (int i=0;i<ticks;++i) menu.update(.05);
     };
     menu.takeSounds();
-    auto lastShot=intro;
-    for (auto sound:{Sound::Splash,Sound::Steam,Sound::Bolt,Sound::Lift,Sound::Memory,Sound::Magic}) {
-        advance(sound==Sound::Splash ? 40 : 64);
-        const auto shot=draw();
-        require(shot!=lastShot && !menu.loading() && (menu.takeSounds() & cue(sound)),
-                "Each generator, the full plant and the breaking capsule have their own shot and cue");
-        lastShot=shot;
-    }
-    advance(36);
-    require(menu.takeSounds() & cue(Sound::Land),"The hero lands before control returns");
-    require(draw()!=intro && !menu.loading(),"The camera reveals a playable deck");
+    require(menu.awakeningTime()==0,"A new visit starts at the first note");
+    advance(55);
+    const auto awake=draw();
+    require(awake!=intro && !menu.takeSounds(),"The first blink reveals the chamber without a generator tour");
+    advance(10);
+    const auto open=menu.takeSounds();
+    require((open & cue(Sound::Lift)) && (open & cue(Sound::Steam)) && draw()!=awake,
+            "The hatch opens and vents at the music cue");
+    advance(15);
+    const auto fall=menu.takeSounds();
+    require((fall & cue(Sound::Splash)) && !(fall & cue(Sound::Land)),"Liquid drains before impact");
+    advance(2);
+    require(menu.takeSounds() & cue(Sound::Land),"Impact at 4.1 seconds");
+    const auto prone=draw();
+    advance(67);
+    const auto left=draw();
+    require(prone!=left && (menu.takeSounds() & cue(Sound::Bolt)),"Look left toward the broken terminal");
+    advance(48);
+    require(draw()!=left && menu.awakeningTime()>9 && !menu.loading(),"Look right toward the workbench");
+    advance(84);
+    require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading(),
+            "At fourteen seconds the score gives way to the playable hall");
     menu.takeSounds();
     const auto release=[&](SDL_Scancode code) {
         SDL_Event e{};
@@ -790,8 +801,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_S);
     advance(3);
     release(SDL_SCANCODE_S);
-    require(menu.factoryMusic() && !menu.loading() && (menu.takeSounds() & cue(Sound::Step)),
-            "Touch can skip just the opening flight and walk in the same factory");
+    require(menu.factoryMusic() && menu.awakeningTime()<0 && !menu.loading() && (menu.takeSounds() & cue(Sound::Step)),
+            "Touch can skip just the awakening and walk in the same factory");
     advance(15);
     require(!(menu.takeSounds() & cue(Sound::Step)),"Releasing the key stops mid-tile");
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -1384,8 +1395,12 @@ void checkPowerHouse() {
     require(lane.x>plant.project(plant.rooms[1]).x-2,"Small offsets from the aisle do not catch on the pump");
     const auto edge=plant.walk(feet,1,0,20.f);
     require(edge.x>plant.project(plant.rooms[1]).x && edge.x<35*32,"Cannot walk through a retracted bridge");
+    for (auto f:plant.prototypes)
+        require(plant.floor({float(f.x),float(f.y)}) && !plant.clear({float(f.x),float(f.y)}),
+                "Discarded copies sit on solid floor and cannot be walked through");
     for (auto f:plant.fixtures)
-        require(!plant.clear({float(f.x),float(f.y)}),"Production machinery blocks free movement");
+        require(plant.deck(plant.tile({float(f.x),float(f.y)})) && !plant.clear({float(f.x),float(f.y)}),
+                "Production machinery stands on the deck and blocks free movement");
     for (int i=0;i<4;++i) {
         plant.opened=i;
         const auto goal=plant.goal();

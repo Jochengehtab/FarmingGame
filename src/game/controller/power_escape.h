@@ -13,6 +13,7 @@ public:
     void handleEvent(const SDL_Event& event);
     bool update(double dt,SoundMask& sounds);
     void render();
+    float awakeningTime() const { return phase==Wake ? elapsed : -1.f; }
 
 private:
     using Tile=PowerHouse::Tile;
@@ -21,7 +22,7 @@ private:
     const GameSettings& settings;
     Texture load(const char* name);
     Texture wall,floor,lift,vent;
-    Texture hall,bus,feeder,joint,crane,rafters,pulse,glass,archive,conveyor,scraps;
+    Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
     std::array<Texture,4> fixtures;
     std::array<Texture,4> generators;
     std::array<Texture,5> machines;
@@ -52,7 +53,7 @@ private:
         SDL_FRect action,skip;
         SDL_FRect answer(bool second) const;
         SDL_FPoint screen(SDL_FPoint p) const;
-        void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh) const;
+        void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh,int columns=0) const;
     };
     View view(int w,int h) const;
     void drawHall(const View& camera);

@@ -19,21 +19,16 @@ struct PowerHouse {
     // Each bay has its own floor and rear service aisle. Columns and rows
     // are coordinates in the projected image, two tiles apart on each axis.
     static constexpr int side=56, firstRow=-8, lastRow=14;
-    static constexpr std::array<Tile,5> rooms{{{3,3},{14,12},{23,23},{34,32},{43,43}}};
+    static constexpr std::array<Tile,5> rooms{{{3,3},{13,13},{23,23},{33,33},{43,43}}};
     static constexpr Tile start=rooms.front();
     static constexpr Tile exit=rooms.back();
     static constexpr int index(Tile p) { return (p.u+8)*(side+8)+p.v+8; }
     static int distance(Tile a,Tile b) { return std::abs(a.u-b.u)+std::abs(a.v-b.v); }
     static bool deck(Tile p) {
         const int col=p.u+p.v, row=p.u-p.v;
-        if (col<0 || col>94 || row<firstRow || row>lastRow) return false;
-        // The aisle is continuous apart from the three retractable bridges.
-        if (std::abs(row)<=3) return true;
-        const int offset=std::abs((col+4)%20-10);
-        if (offset>8 || row+offset>20 || offset-row>13) return false;
-        if (row<-6) return offset<=5;
-        if (row<=9) return true;
-        return offset<=6 && (col<34 || col>58 || row<=12);
+        // Only the recessed pipe runs interrupt the continuous factory floor.
+        return col>=0 && col<=94 && row>=firstRow && row<=lastRow &&
+               (!span(p) || std::abs(row)<=3);
     }
     static int span(Tile p) {
         const int col=p.u+p.v;
@@ -44,13 +39,19 @@ struct PowerHouse {
     }
     enum Equipment { Press, Sorter, Wreck, Vat };
     struct Fixture { Equipment kind; int x,y; };
+    // Both rows are in drawing order, from the rear wall to the railing.
     static constexpr std::array fixtures{
-        Fixture{Wreck,64,96}, Fixture{Press,368,-82}, Fixture{Vat,296,160},
-        Fixture{Press,624,-76}, Fixture{Press,990,-85}, Fixture{Wreck,690,148},
-        Fixture{Sorter,948,155}, Fixture{Sorter,1280,-76}, Fixture{Press,1664,-74},
-        Fixture{Wreck,1344,139}, Fixture{Sorter,1568,144},
-        Fixture{Vat,1920,-71}, Fixture{Wreck,2304,-78}, Fixture{Vat,2020,152},
-        Fixture{Vat,2200,152}, Fixture{Wreck,2600,-74}, Fixture{Vat,2890,146}
+        Fixture{Press,990,-85}, Fixture{Press,368,-82}, Fixture{Wreck,2304,-78},
+        Fixture{Press,624,-76}, Fixture{Sorter,1280,-76}, Fixture{Press,1664,-74},
+        Fixture{Wreck,2600,-74}, Fixture{Vat,1920,-71}, Fixture{Wreck,1344,139},
+        Fixture{Sorter,1568,144}, Fixture{Vat,2890,146}, Fixture{Wreck,690,148},
+        Fixture{Vat,2020,152}, Fixture{Vat,2200,152}, Fixture{Sorter,948,155},
+        Fixture{Wreck,79,161}, Fixture{Vat,364,170}
+    };
+    struct Prototype { int kind,x,y; };
+    static constexpr std::array prototypes{
+        Prototype{0,100,34}, Prototype{1,286,34}, Prototype{2,2142,52},
+        Prototype{2,548,78}, Prototype{1,1440,98}, Prototype{0,2360,112}
     };
     int opened=0;
     Tile goal() const { return rooms[opened+1]; }
@@ -77,6 +78,8 @@ struct PowerHouse {
         }
         for (auto f:fixtures)
             if (blocked(float(f.x),float(f.y),68,24)) return false;
+        for (auto f:prototypes)
+            if (blocked(float(f.x),float(f.y),39,16)) return false;
         return true;
     }
     bool walkable(Tile p) const { return deck(p) && clear(project(p)); }
