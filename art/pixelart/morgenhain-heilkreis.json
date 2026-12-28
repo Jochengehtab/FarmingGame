@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "morgenhain-heilkreis",
+  "width": 192,
+  "height": 192,
+  "palette": {
+    "K": "100f20",
+    "A": "211b36",
+    "B": "50283b",
+    "C": "884138",
+    "D": "bc5933",
+    "E": "f28a3c",
+    "F": "ffc668",
+    "G": "ffeab0",
+    "H": "123756",
+    "I": "17587e",
+    "J": "147077",
+    "L": "11a699",
+    "M": "84f9c2",
+    "N": "4d4a63",
+    "O": "72849b",
+    "P": "a5c5ce",
+    "R": "ff534a",
+    "W": "fffadd",
+    "S": "295543",
+    "T": "549450",
+    "U": "b1e36a",
+    "V": "fa8980",
+    "Y": "dba873",
+    "Z": "20644f",
+    "Q": "d6d4bb"
+  },
+  "layers": [
+    {
+      "name": "saum",
+      "ops": [
+        "oval H 0 0 192 192",
+        "oval M 1 1 190 190",
+        "oval Z 2 2 188 188",
+        "oval - 3 3 186 186",
+        "box - 89 0 14 192",
+        "box - 0 89 192 14",
+        "rep 2 0 181 grid 90 0 ....AAA..../...AJMJA.../...AMWMA.../.AAAMWMAAA./AJMMWWWMMJA/AMWWWWWWWMA/AJMMWWWMMJA/.AAAMWMAAA./...AMWMA.../...AJMJA.../....AAA....",
+        "rep 2 181 0 grid 0 90 ....AAA..../...AJMJA.../...AMWMA.../.AAAMWMAAA./AJMMWWWMMJA/AMWWWWWWWMA/AJMMWWWMMJA/.AAAMWMAAA./...AMWMA.../...AJMJA.../....AAA....",
+        "rep 2 133 0 grid 26 26 ..A../.AMA./AMWMA/.AMA./..A..",
+        "rep 2 133 0 grid 26 159 ..A../.AMA./AMWMA/.AMA./..A.."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}
