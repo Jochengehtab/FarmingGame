@@ -16,6 +16,7 @@ SDL_FPoint mix(SDL_FPoint a,SDL_FPoint b,float t) {
     return {std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)};
 }
 constexpr Sound noise[]{Sound::Steam,Sound::Bolt,Sound::Memory,Sound::Greeting};
+constexpr PowerHouse::Tile grates[]{{6,3},{9,5},{11,11},{16,13}};
 }
 
 PowerEscape::Texture PowerEscape::load(const char* name) {
@@ -25,6 +26,7 @@ PowerEscape::Texture PowerEscape::load(const char* name) {
 PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
     : renderer(r),settings(options),wall(load("assets/story_escape_wall.png")),
       floor(load("assets/story_escape_floor.png")),lift(load("assets/story_escape_lift.png")),
+      vent(load("assets/story_escape_vent.png")),
       machines{load("assets/story_escape_core.png"),load("assets/story_escape_steam.png"),
                load("assets/story_escape_dynamo.png"),load("assets/story_escape_tape.png"),
                load("assets/story_escape_gate.png")},hero(r) {
@@ -73,7 +75,10 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     pointer.update(e,w,h);
-    if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST) held={};
+    if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
+        held={};
+        path.clear();
+    }
     if (e.type==SDL_EVENT_KEY_DOWN || e.type==SDL_EVENT_KEY_UP) {
         if (e.key.repeat) return;
         const auto code=e.key.scancode;
@@ -135,23 +140,33 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     }
     if (phase==Leave && elapsed>=exitTime) return true;
     if (phase==Explore) {
-        if (next==here) {
-            if (path.empty()) steer();
-            if (!path.empty()) {
+        float travel=step/.36f;
+        while (travel>0) {
+            if (next==here) {
+                if (path.empty()) steer();
+                if (path.empty()) break;
                 next=path.back();
                 path.pop_back();
                 sounds|=cue(Sound::Step);
             }
-        }
-        if (next!=here) {
-            stride+=step/.36f;
-            if (stride>=1) {
-                here=next;
-                stride=0;
-            }
+            const auto part=std::min(travel,1-stride);
+            stride+=part;
+            travel-=part;
+            if (stride<1) break;
+            here=next;
+            stride=0;
+            if (atSwitch()) held={};
         }
     }
     auto after=position();
+    // Pressure catches up from behind. No damage or countdown while the
+    // player is learning the controls, and a clear route back remains.
+    for (int i=0;i<=plant.opened;++i) {
+        auto& age=pressure[i];
+        if (age==0 && after.x<project(grates[i]).x+48) continue;
+        if (age==0) sounds|=cue(Sound::Steam);
+        age=std::min(2.f,age+step);
+    }
     const float dx=after.x-before.x,dy=after.y-before.y;
     hero.update(dt,dx,dy,std::hypot(dx,dy));
     return phase==Done;
@@ -164,7 +179,7 @@ SDL_FPoint PowerEscape::View::screen(SDL_FPoint p) const {
 PowerEscape::View PowerEscape::view(int w,int h) const {
     const auto foot=position();
     auto focus=SDL_FPoint{foot.x+std::min(86.f,(project(plant.goal()).x-foot.x)*.46f),foot.y-50};
-    const float scale=std::max(.25f,std::min(w/452.f,h/310.f));
+    const float scale=std::max(.25f,std::min(w/(w<h ? 324.f : 452.f),h/310.f));
     float zoom=scale;
     if (phase==Wake) {
         const float t=smooth((elapsed-.6f)/(wakeTime-.6f));
@@ -183,7 +198,7 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         focus.y=std::lerp(foot.y-50,project(here).y-73,t);
         zoom*=1+1.5f*t;
     }
-    const float ui=std::max(.75f,std::min(w/720.f,h/480.f));
+    const float ui=std::max(w<h ? 1.f : .75f,std::min(w/720.f,h/480.f));
     const float width=std::min(w-16.f,302*ui);
     return {zoom,w*.5f-zoom*focus.x,h*.5f-zoom*focus.y,
             {(w-width)/2,h-55*ui,width,44*ui},{w-142*ui,8*ui,134*ui,34*ui}};
@@ -214,6 +229,7 @@ void PowerEscape::drawDeck(const View& camera,int w,int h) {
                 continue;
             }
             int face=bridge ? 3 : (p.u+p.v)%5==0 ? 1 : p.v%4==0 ? 2 : 0;
+            if (std::find(std::begin(grates),std::end(grates),p)!=std::end(grates)) face=1;
             for (int i=1;i<=4;++i) {
                 if (p!=PowerHouse::rooms[i]) continue;
                 if (i<=plant.opened || (i==plant.opened+1 && phase==Engage)) face=5;
@@ -221,6 +237,11 @@ void PowerEscape::drawDeck(const View& camera,int w,int h) {
             }
             stamp(floor,face,x-32,y-16,64,48);
         }
+    }
+    for (int i=0;i<=plant.opened;++i) {
+        if (pressure[i]<=0 || pressure[i]>=2) continue;
+        const auto [x,y]=project(grates[i]);
+        stamp(vent,int(pressure[i]*8)%8,x-32,y-57,64,72);
     }
     const auto foot=position();
     const auto drawHero=[&] {
@@ -253,7 +274,7 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         ButtonSkin::draw(renderer,box,state,ui);
         ButtonSkin::label(renderer,box,value,state,size);
     };
-    const auto caption=[&](const char* text,SDL_Color color,float x,float y,float width) {
+    const auto caption=[&](const std::string& text,SDL_Color color,float x,float y,float width) {
         Text label(size,color,1,renderer);
         label.fitLabel(text,width,20*ui,size);
         label.drawText(x<0 ? (w-label.measureTextWidth(text))*.5f : x,y,text,true,{18,19,42,235},7);
@@ -267,10 +288,16 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
             16*ui,18*ui,camera.skip.x-28*ui);
     if (phase==Explore) {
         const std::string label=i18n::tr(atSwitch()?actions[plant.opened]:goals[plant.opened]);
-        button(camera.action,label+"   [E]",atSwitch());
+        const bool bound=std::find(settings.camera.begin(),settings.camera.end(),SDL_SCANCODE_E)!=settings.camera.end();
+        button(camera.action,label+(bound ? "   [ENTER]" : "   [E]"),atSwitch());
     } else {
         const char* line=phase==Wake ? "DAS GLAS BRICHT. ICH MUSS HIER RAUS." : echoes[plant.opened];
-        caption(i18n::tr(line),ButtonSkin::ivory,-1,h-42*ui,w-28*ui);
+        const auto lines=Text(size,ButtonSkin::ivory,1,renderer,Text::Reading).wrap(i18n::tr(line),w-28*ui);
+        float y=h-42*ui-24*ui*(lines.size()-1);
+        for (const auto& words:lines) {
+            caption(words,ButtonSkin::ivory,-1,y,w-28*ui);
+            y+=24*ui;
+        }
     }
 }
 

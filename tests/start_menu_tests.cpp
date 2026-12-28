@@ -689,7 +689,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     menu.takeSounds();
     click(menu,665,369); // Click the actual steam engine.
     advance(70);
-    require(menu.takeSounds() & cue(Sound::Step),"Walking to the pump uses the deck");
+    const auto walk=menu.takeSounds();
+    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the pump");
     const Sound stations[]{Sound::Steam,Sound::Bolt,Sound::Memory};
     for (int i=0;i<3;++i) {
         if (i==1) click(menu,480,500,true);
@@ -700,7 +701,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         require((cues & cue(stations[i])) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
         advance(35);
         require(!menu.loading(),"The escape waits for the next order");
-        if (i==0) key(menu,SDL_SCANCODE_SPACE);
+        if (i==0) key(menu,SDL_SCANCODE_RIGHT); // Stop at the next switch, even with the key held.
         else click(menu,480,500,i==1);
         advance(80);
         require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");

@@ -294,6 +294,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_escape_floor.png"
         "${ASSETS_DIR}/story_escape_lift.png"
         "${ASSETS_DIR}/story_escape_wall.png"
+        "${ASSETS_DIR}/story_escape_vent.png"
         "${ASSETS_DIR}/story_beat.png"
         "${ASSETS_DIR}/story_override.png"
         "${ASSETS_DIR}/story_shaft.png"

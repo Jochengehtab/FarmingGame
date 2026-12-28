@@ -20,7 +20,7 @@ private:
     SDL_Renderer* renderer;
     const GameSettings& settings;
     Texture load(const char* name);
-    Texture wall,floor,lift;
+    Texture wall,floor,lift,vent;
     std::array<Texture,5> machines;
     CharacterAnimation hero;
     ButtonSkin::Pointer pointer;
@@ -29,6 +29,7 @@ private:
     Tile here=PowerHouse::start, next=here;
     std::vector<Tile> path;
     std::array<bool,4> held{};
+    std::array<float,4> pressure{};
     float stride=0,clock=0,elapsed=0;
     enum Phase { Wake, Explore, Engage, Leave, Done } phase=Wake;
     void change(Phase state);
