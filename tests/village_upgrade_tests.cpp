@@ -175,17 +175,20 @@ void checkVillageUpgrades() {
     check(levels.health({U::Squad,0})==std::pair{5,5} && levels.health({U::Village,0})==std::pair{10,10} &&
           levels.health({U::Village,1})==std::pair{7,7} && levels.health({U::Village,2})==std::pair{6,6} &&
           levels.health({U::Village,3})==std::pair{8,8},"Hero and building capacities match the combat model");
-    const std::array<IsoBases::Placement,5> buildings{{
+    const std::array<IsoBases::Placement,6> buildings{{
         {C::Tower,{},false},{C::Mine,{},false},{C::Wall,{64,32},false},{C::Wall,{96,48},false},
-        {C::BuilderHut,{224,48},false}}};
+        {C::BuilderHut,{224,48},false},{C::Boathouse,{320,48},false}}};
     for (const auto& building : buildings) {
-        check(home.supplies.construct(building.kind,180),"Construct a second tower, mine, independent wall segments and builder hut");
+        check(home.supplies.construct(building.kind,180),"Construct every kind of additional home building");
         levels.addSite(building);
     }
     check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
           home.battle.wall(1).health==10,"Trade discount and initial wall strength");
     check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,9})==std::pair{8,8} &&
-          buildings.back().buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
+          buildings[4].buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
+    check(economy.constructionPrice(C::Boathouse)==40 && levels.health({U::Village,10})==std::pair{8,8} &&
+          buildings.back().buildingHalfWidth()==28 && !home.supplies.construct(C::Boathouse,0,1),
+          "Only the player may build a boathouse with the home market discount");
     check(!levels.buy({U::Village,6}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {

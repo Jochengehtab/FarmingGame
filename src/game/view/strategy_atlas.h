@@ -111,7 +111,7 @@ private:
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> clocks{nullptr,SDL_DestroySurface};
     mutable std::array<std::array<Uint16,40>,8> clockPoses{};
     SDL_Texture* villageFrame(StrategyCampaign::Kind kind,bool enemy,int level) const;
-    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke;
+    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke, boathouse;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     SDL_Texture* marshalCracks = nullptr;
