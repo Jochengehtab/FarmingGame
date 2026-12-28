@@ -13,6 +13,9 @@ struct PowerHouse {
         bool operator==(const Tile&) const = default;
         Tile operator+(Tile d) const { return {u+d.u,v+d.v}; }
     };
+    static constexpr std::array<Tile,8> directions{{
+        {1,0},{0,1},{-1,0},{0,-1},{1,1},{-1,-1},{1,-1},{-1,1}
+    }};
     // Each bay has its own floor and rear service aisle. Columns and rows
     // are coordinates in the projected image, two tiles apart on each axis.
     static constexpr int side=56, firstRow=-8, lastRow=14;
@@ -27,7 +30,7 @@ struct PowerHouse {
         // The aisle is continuous apart from the three retractable bridges.
         if (std::abs(row)<=3) return true;
         const int offset=std::abs((col+4)%20-10);
-        if (offset>8 || row+offset>20 || offset-row>14) return false;
+        if (offset>8 || row+offset>20 || offset-row>13) return false;
         if (row<-6) return offset<=5;
         if (row<=9) return true;
         return offset<=6 && (col<34 || col>58 || row<=12);
@@ -65,15 +68,15 @@ struct PowerHouse {
     bool clear(Point p) const {
         if (!floor({p.x-7,p.y}) || !floor({p.x+7,p.y}) ||
             !floor({p.x,p.y-4}) || !floor({p.x,p.y+4})) return false;
-        const auto blocked=[&](float x,float y,float width) {
-            return std::abs(p.x-x)<width && std::abs(p.y-y)<24;
+        const auto blocked=[&](float x,float y,float width,float depth) {
+            return std::abs(p.x-x)<width && std::abs(p.y-y)<depth;
         };
         for (auto room:rooms) {
             const auto q=project(room);
-            if (blocked(q.x,q.y-56,room==start ? 66 : 51)) return false;
+            if (blocked(q.x,q.y-56,room==start ? 66.f : 51.f,20)) return false;
         }
         for (auto f:fixtures)
-            if (blocked(f.x,f.y,68)) return false;
+            if (blocked(float(f.x),float(f.y),68,24)) return false;
         return true;
     }
     bool walkable(Tile p) const { return deck(p) && clear(project(p)); }
@@ -112,7 +115,7 @@ struct PowerHouse {
         queue[0]=from;
         seen[index(from)]=true;
         for (int i=0;i<tail;++i) {
-            for (Tile d: {Tile{1,0},Tile{0,1},Tile{-1,0},Tile{0,-1}}) {
+            for (Tile d:directions) {
                 const auto p=queue[i]+d;
                 if (!walkable(p) || seen[index(p)] || !direct(project(queue[i]),project(p))) continue;
                 previous[index(p)]=queue[i];

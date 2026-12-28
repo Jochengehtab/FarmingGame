@@ -1368,7 +1368,9 @@ void checkPowerHouse() {
     require(std::abs(std::hypot(diagonal.x-feet.x,diagonal.y-feet.y)-plant.speed*.1f)<.001f,
             "Diagonal movement has the same speed as horizontal movement");
     const auto block=plant.walk(feet,0,-1,1.f);
-    require(block.x==feet.x && block.y<feet.y && block.y>=-32,"The capsule has a solid base");
+    require(block.x==feet.x && block.y<feet.y && block.y>=-36,"The capsule has a solid base");
+    const auto lane=plant.walk({feet.x,-1},1,0,4.5f);
+    require(lane.x>plant.project(plant.rooms[1]).x-2,"Small offsets from the aisle do not catch on the pump");
     const auto edge=plant.walk(feet,1,0,20.f);
     require(edge.x>plant.project(plant.rooms[1]).x && edge.x<35*32,"Cannot walk through a retracted bridge");
     for (auto f:plant.fixtures)
@@ -1381,7 +1383,8 @@ void checkPowerHouse() {
         auto path=plant.route(from,goal);
         while (!path.empty()) {
             const auto next=path.back();
-            require(plant.walkable(next) && plant.distance(from,next)==1,"Walk only on connected deck tiles");
+            require(plant.walkable(next) && plant.distance(from,next)<=2 &&
+                    plant.direct(plant.project(from),plant.project(next)),"Walk only on connected deck tiles");
             from=next;
             path.pop_back();
         }
@@ -1389,6 +1392,8 @@ void checkPowerHouse() {
     }
     require(!plant.walkable({1,5}) && !plant.walkable({-12,2}) && plant.route(plant.exit,{60,18}).empty(),
             "Machine bases and the shaft cannot be crossed");
+    for (auto serviceAisle:{PowerHouse::Tile{38,28},PowerHouse::Tile{40,44}})
+        require(!plant.route(plant.start,serviceAisle).empty(),"The service aisles between machines are reachable");
 }
 
 void checkStory(Screen& screen,const std::filesystem::path& dir) {

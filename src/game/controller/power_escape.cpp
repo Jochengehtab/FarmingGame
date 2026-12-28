@@ -72,7 +72,8 @@ void PowerEscape::approach(Point destination) {
     // blocked. Attach each endpoint to a nearby visible routing node.
     const auto node=[&](Point p) {
         const auto origin=PowerHouse::tile(p);
-        for (auto d:{Tile{0,0},Tile{1,0},Tile{0,1},Tile{-1,0},Tile{0,-1}}) {
+        if (plant.walkable(origin) && plant.direct(p,PowerHouse::project(origin))) return origin;
+        for (auto d:PowerHouse::directions) {
             const auto candidate=origin+d;
             if (plant.walkable(candidate) && plant.direct(p,PowerHouse::project(candidate))) return candidate;
         }
@@ -443,7 +444,7 @@ void PowerEscape::drawDeck(const View& camera) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>foot.y)!=front) continue;
             const auto& texture=fixtures[device.kind];
-            const bool hidden=front && phase!=Wake && device.y-foot.y<131 && std::abs(device.x-foot.x)<72;
+            const bool hidden=front && phase!=Wake && device.y-foot.y<112 && std::abs(device.x-foot.x)<65;
             if (hidden && texture) SDL_SetTextureAlphaMod(texture.get(),105);
             camera.stamp(texture,(int(clock*8)+device.x/32)%8,device.x-80.f,device.y-119.f,160,144);
             if (hidden && texture) SDL_SetTextureAlphaMod(texture.get(),255);
@@ -466,7 +467,9 @@ void PowerEscape::drawDeck(const View& camera) {
         if (hidden && machines[i]) SDL_SetTextureAlphaMod(machines[i].get(),255);
         if (i==0 && (phase!=Wake || elapsed>=crack)) {
             const int frame=phase==Wake ? std::min(7,int((elapsed-crack)*8)) : 7;
+            if (hidden && glass) SDL_SetTextureAlphaMod(glass.get(),105);
             camera.stamp(glass,frame,x-side/2,top,side,side);
+            if (hidden && glass) SDL_SetTextureAlphaMod(glass.get(),255);
         }
     }
     if (!drawn) drawHero();
