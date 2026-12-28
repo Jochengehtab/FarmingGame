@@ -22,7 +22,7 @@ public:
     bool load(unsigned first=0,AssetPath resolve=getAssetPath);
     bool playable() const;
     void render(std::span<Sint16> stereo,bool fighting,float volume,float effects=0,
-                SoundMask sounds=0,float night=-1);
+                SoundMask sounds=0,float night=-1,bool inFactory=false);
 
 private:
     struct Buffer {
@@ -32,7 +32,10 @@ private:
     };
     struct Pair { Buffer village,battle; };
     std::array<Pair,songs> score;
-    Buffer bank,actions,daytime,nighttime;
+    Buffer bank,actions,daytime,nighttime,factory;
+    int factoryCursor=0;
+    float factoryGain=0;
+    bool factoryActive=false;
     int song=0,cursor=0,hold=0,blend=0;
     bool attack=false;
     float gain=0,fxGain=0,dayGain=0,nightGain=0;
@@ -59,7 +62,7 @@ public:
     bool selectOutput(int index,GameSettings& settings);
     const std::vector<Output>& outputs() const { return choices; }
     int activeOutput() const;
-    void update(bool fighting,const GameSettings& settings,SoundMask sounds=0,float night=-1);
+    void update(bool fighting,const GameSettings& settings,SoundMask sounds=0,float night=-1,bool inFactory=false);
 
 private:
     std::vector<Output> choices;
@@ -68,6 +71,7 @@ private:
     // Only the audio thread touches the mixer after playback starts.
     MusicMix mix;
     std::atomic<bool> combat{false};
+    std::atomic<bool> inWorks{false};
     std::atomic<float> volume{0},effects{0},night{-1};
     std::atomic<SoundMask> pending{0};
     static void SDLCALL supply(void* self,SDL_AudioStream* stream,int requested,int);
