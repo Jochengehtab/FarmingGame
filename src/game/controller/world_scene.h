@@ -20,6 +20,7 @@ public:
     ~WorldScene() override;
     bool loading() const override { return journey!=nullptr; }
     bool factoryMusic() const override { return escape && !journey; }
+    float awakeningTime() const override;
     bool handlesEscape() const override;
 
     void handleEvent(SDL_Event& event) override;

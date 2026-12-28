@@ -4,10 +4,17 @@
 #include "game/view/defeat_shot.h"
 
 namespace {
-constexpr float panorama=12.8f, capsule=16.f, crack=16.65f, landing=18.45f;
-constexpr float wakeTime=19.6f, machineTime=4.8f, exitTime=2.2f;
-constexpr float ignition[]{0.f,3.15f,6.45f,9.65f};
-constexpr Sound startUp[]{Sound::Splash,Sound::Steam,Sound::Bolt,Sound::Lift};
+constexpr float wakeTime=14.f, machineTime=4.8f, exitTime=2.2f;
+// Frame starts in the two Pixelart clips. Frame 39 contains the empty
+// chamber, so the walking actor replaces the last standing pose just once.
+constexpr int poses[]{0,650,1100,1350,1600,2000,2500,2850,3200,3300,3400,3500,3600,
+    3700,3800,3900,4000,4100,4200,4350,4750,5150,5400,5600,5850,6100,6450,6650,6850,
+    7400,8350,8600,8850,9100,9500,10400,11300,12620,12800,14000};
+constexpr int exposure[]{0,340,530,820,990,1150,1280,1440,1610,1850,2300,3200,3260,
+    4100,4200,4300,4900,5420,5980,6760,7720,8700,9620,10540,11400,12300,13240};
+template<size_t N> int frameAt(const int (&starts)[N],float seconds) {
+    return int(std::upper_bound(starts,starts+N,int(seconds*1000+.5f))-starts)-1;
+}
 // Reuse the Pixelart MCP focus track between camera stops.
 float focusTrack(float t) {
     return DefeatShot::sample(DefeatShot::focus,t*(std::size(DefeatShot::focus)-1));
@@ -37,17 +44,20 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
       hall(load("assets/story_plant_hall.png")),bus(load("assets/story_plant_bus.png")),
       feeder(load("assets/story_plant_feeder.png")),joint(load("assets/story_plant_joint.png")),
       crane(load("assets/story_plant_crane.png")),rafters(load("assets/story_plant_rafters.png")),
-      pulse(load("assets/story_plant_pulse.png")),glass(load("assets/story_plant_glass.png")),
+      light(load("assets/story_wake_light.png")),structure(load("assets/story_foundry_structure.png")),
       archive(load("assets/story_foundry_archive.png")),
       conveyor(load("assets/story_foundry_conveyor.png")),scraps(load("assets/story_foundry_scraps.png")),
+      prototypes(load("assets/story_prototypes.png")),
       fixtures{load("assets/story_foundry_press.png"),load("assets/story_foundry_sorter.png"),
                load("assets/story_foundry_wreck.png"),load("assets/story_foundry_vat.png")},
       generators{load("assets/story_plant_water.png"),load("assets/story_plant_steam.png"),
                  load("assets/story_plant_induction.png"),load("assets/story_plant_atomic.png")},
-      machines{load("assets/story_escape_core.png"),load("assets/story_escape_steam.png"),
+      machines{load("assets/story_awakening.png"),load("assets/story_escape_steam.png"),
                load("assets/story_escape_dynamo.png"),load("assets/story_escape_tape.png"),
                load("assets/story_escape_gate.png")},hero(r) {
     hero.faceWhileIdle(1);
+    if (light) SDL_SetTextureBlendMode(light.get(),SDL_BLENDMODE_MOD);
+    if (structure) SDL_SetTextureBlendMode(structure.get(),SDL_BLENDMODE_BLEND);
 }
 
 void PowerEscape::change(Phase state) {
@@ -207,16 +217,18 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     const auto before=position();
     if (elapsed==0 && step>0 && (phase==Engage || phase==Leave)) sounds|=cue(noise[plant.opened]);
     if (phase==Wake) {
-        const auto crossed=[&](float at) { return elapsed<=at && elapsed+step>at; };
-        for (int i=0;i<4;++i)
-            if (crossed(ignition[i])) sounds|=cue(startUp[i]);
-        if (crossed(panorama)) sounds|=cue(Sound::Memory);
-        if (crossed(crack+.25f)) sounds|=cue(Sound::Magic);
-        if (crossed(landing)) sounds|=cue(Sound::Land);
+        const auto crossed=[&](int at) {
+            return std::lround(elapsed*1000)<at && std::lround((elapsed+step)*1000)>=at;
+        };
+        if (crossed(poses[7])) sounds|=cue(Sound::Lift);
+        if (crossed(poses[8])) sounds|=cue(Sound::Steam);
+        if (crossed(poses[13])) sounds|=cue(Sound::Splash);
+        if (crossed(poses[17])) sounds|=cue(Sound::Land);
+        if (crossed(poses[28])) sounds|=cue(Sound::Bolt);
     }
     elapsed+=step;
-    clock=std::fmod(clock+step,1.f);
-    if (phase==Wake && elapsed>=wakeTime) change(Explore);
+    clock=std::fmod(clock+step,2.f);
+    if (phase==Wake && elapsed+.0001f>=wakeTime) change(Explore);
     if (phase==Engage) {
         if (elapsed-step<2 && elapsed>=2) sounds|=cue(Sound::Lift);
         if (elapsed>=machineTime) {
@@ -272,23 +284,21 @@ SDL_FRect PowerEscape::View::answer(bool second) const {
 
 PowerEscape::View PowerEscape::view(int w,int h) const {
     const auto foot=position();
-    auto focus=SDL_FPoint{foot.x+std::clamp((project(plant.goal()).x-foot.x)*.38f,-60.f,60.f),foot.y-39};
-    const float scale=std::max(.25f,std::min(w/(w<h ? 356.f : 540.f),h/390.f));
+    auto focus=SDL_FPoint{foot.x+std::clamp((project(plant.goal()).x-foot.x)*.38f,-60.f,60.f),foot.y-92};
+    const float scale=std::max(.25f,std::min(w/(w<h ? 356.f : 540.f),h/455.f));
     float zoom=scale;
     if (phase==Wake) {
-        // Keep all four bays in the wide shot, including on narrow screens.
-        // The last stop is the regular gameplay camera at this aspect ratio.
-        const float fit=std::max(1.f,std::min(w/1.08f,float(h)));
-        const float wide=std::max(668.f,1190.f*fit/std::max(1,w));
+        // Look where the hero looks. Keep his feet and the other flower
+        // in frame together before handing off to the walking camera.
+        const float fit=std::max(1.f,std::min(w/1.35f,float(h)));
         struct Shot { float time; SDL_FPoint focus; float field; };
         const Shot shots[]{
-            {0,{75,-331},118}, {1.95f,{123,-303},238},
-            {3.75f,{378,-302},232}, {5.2f,{402,-309},177},
-            {7.f,{641,-312},169}, {8.5f,{640,-301},246},
-            {10.25f,{900,-299},228}, {11.85f,{889,-314},147},
-            {13.55f,{552,-169},wide}, {14.55f,{538,-169},wide},
-            {capsule,{192,-111},129}, {crack+.24f,{192,-111},129},
-            {wakeTime,focus,fit/scale}
+            {0,{192,-105},86}, {2.35f,{192,-96},121},
+            {3.45f,{192,-69},175}, {4.15f,{192,-26},134},
+            {5.4f,{192,-19},107}, {6.45f,{192,-23},119},
+            {7.25f,{141,-16},151}, {8.45f,{142,-16},144},
+            {9.7f,{243,-16},154}, {10.9f,{241,-16},152},
+            {12.4f,{195,-37},235}, {wakeTime,focus,fit/scale}
         };
         for (std::size_t i=1;i<std::size(shots);++i) {
             const auto& from=shots[i-1];
@@ -303,7 +313,7 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         const auto panel=project(plant.goal());
         const float detail=focusTrack(elapsed/.8f)-focusTrack((elapsed-1.7f)/1.5f);
         const float reveal=focusTrack((elapsed-1.7f)/1.5f)-focusTrack((elapsed-3.6f)/1.2f);
-        const SDL_FPoint source=plant.opened==2 ? SDL_FPoint{2200,112} : SDL_FPoint{panel.x,panel.y-70};
+        const SDL_FPoint source=plant.opened==2 ? SDL_FPoint{2142,28} : SDL_FPoint{panel.x,panel.y-70};
         focus=mix(focus,source,detail);
         focus=mix(focus,{panel.x+256,-8},reveal);
         zoom*=1+.35f*detail-.22f*reveal;
@@ -325,51 +335,33 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
 
 // Paint back to front. Project both ends of a tile to the same rounded
 // screen grid, so adjoining metal plates stay together during camera moves.
-void PowerEscape::View::stamp(const Texture& sheet,int frame,float left,float top,float sw,float sh) const {
+void PowerEscape::View::stamp(const Texture& sheet,int frame,float left,float top,float sw,float sh,int columns) const {
     const auto a=screen({left,top}),b=screen({left+sw,top+sh});
     if (!sheet || a.x>=w || a.y>=h || b.x<0 || b.y<0) return;
-    const SDL_FRect src{frame*sw,0,sw,sh};
+    const SDL_FRect src{(columns ? frame%columns : frame)*sw,columns ? (frame/columns)*sh : 0,sw,sh};
     const SDL_FRect dst{std::floor(a.x),std::floor(a.y),
                         std::ceil(b.x)-std::floor(a.x),std::ceil(b.y)-std::floor(a.y)};
     SDL_RenderTexture(renderer,sheet.get(),&src,&dst);
 }
 
 void PowerEscape::drawHall(const View& camera) {
-    const int frame=int(clock*8);
-    constexpr float top=-408, rail=top+224;
-    const bool running=phase!=Wake || elapsed>=panorama;
+    const int frame=int(clock*8)%8;
+    constexpr float top=-405, rail=top+224;
     const int ambient=settings.quality==GameSettings::Economy ? 0 : frame;
-    // The fly-through and the playable floor share the same cables. Each
-    // drop ends behind its own console, including the raised exit platform.
-    for (auto room:PowerHouse::rooms) {
-        const auto [x,y]=project(room);
-        for (float row=rail+16;row<y-106;row+=64)
-            camera.stamp(feeder,running ? frame : 0,x-16,row,32,64);
+    // Each bay is part of the same retaining wall. Space the four power
+    // sources along the production line, with records stored in between.
+    for (int i=-2;i<14;++i) {
+        const float x=i*256.f;
+        if (camera.screen({x+256,0}).x<0 || camera.screen({x,0}).x>=camera.w) continue;
+        if (i>=0 && i<=9 && i%3==0) {
+            camera.stamp(hall,ambient,x,top,256,224);
+            camera.stamp(generators[i/3],ambient,x,top,256,224);
+        } else camera.stamp(archive,(ambient+3*i+8)%8,x,top,256,224);
+        camera.stamp(joint,frame,x-16,top+170,32,48);
+        for (int j=0;j<4;++j) camera.stamp(bus,frame,x+64*j,rail,64,40);
     }
-    if (camera.screen({0,rail+40}).y<0) return;
-    for (int i=4;i<12;++i)
-        camera.stamp(archive,(ambient+3*i)%8,i*256.f,top,256,224);
-    for (int i=0;i<4;++i) {
-        const auto& machine=generators[i];
-        const float age=elapsed-ignition[i];
-        const float power=phase==Wake ? smooth(age/.48f) : 1.f;
-        const auto light=Uint8(76+179*power);
-        if (machine) SDL_SetTextureColorMod(machine.get(),light,light,Uint8(120+135*power));
-        camera.stamp(hall,ambient,i*256.f,top,256,224);
-        camera.stamp(machine,power>0 ? frame : 0,i*256.f,top,256,224);
-    }
-    for (int i=0;i<=4;++i)
-        camera.stamp(joint,frame,i*256.f-16,top+170,32,48);
-    for (int i=0;i<48;++i)
-        camera.stamp(bus,running ? frame : 0,i*64.f,rail,64,40);
     for (auto room:PowerHouse::rooms)
         camera.stamp(joint,frame,project(room).x-16,rail+2,32,48);
-
-    // Trace the return from the reactor to the seed chamber along the bus.
-    if (phase==Wake && elapsed>=panorama && elapsed<capsule) {
-        const float t=focusTrack((elapsed-panorama)/(capsule-panorama));
-        camera.stamp(pulse,frame,std::lerp(896.f,192.f,t)-32,rail,64,32);
-    }
 
     // Nearer hoists pass faster than the turbine floor.
     auto nearView=camera;
@@ -383,12 +375,18 @@ void PowerEscape::drawHall(const View& camera) {
 }
 
 void PowerEscape::drawDeck(const View& camera) {
-    for (int row=PowerHouse::firstRow;row<=PowerHouse::lastRow;++row) {
-        for (int u=-4;u<PowerHouse::side;++u) {
-            Tile p{u,u-row};
-            if (!PowerHouse::deck(p)) continue;
+    // Steel floor continues under the rear wall, past the side pillars and
+    // below the foreground safety rail. Pipe trenches have a visible bottom.
+    for (int i=0;i<3;++i)
+        for (int row=-2;row<=3;++row)
+            camera.stamp(structure,1,1088.f+640*i,80.f*row,128,80);
+    for (int row=PowerHouse::firstRow-1;row<=PowerHouse::lastRow+1;++row) {
+        for (int col=-12+(row&1);col<=106;col+=2) {
+            Tile p{(col+row)/2,(col-row)/2};
             const auto [x,y]=project(p);
+            if (camera.screen({x+32,y+32}).x<0 || camera.screen({x-32,y-16}).x>=camera.w) continue;
             const int bridge=PowerHouse::span(p);
+            if (bridge && !PowerHouse::deck(p)) continue;
             if (bridge>plant.opened && phase!=Witness) {
                 if (phase==Engage && bridge==plant.opened+1) {
                     const float t=elapsed-2.f-.18f*(PowerHouse::distance(plant.goal(),p)-9);
@@ -406,8 +404,16 @@ void PowerEscape::drawDeck(const View& camera) {
             camera.stamp(floor,face,x-32,y-16,64,48);
         }
     }
+    for (int x=-384;x<3456;x+=128)
+        camera.stamp(structure,0,float(x),-158,128,80);
+    for (auto room:PowerHouse::rooms)
+        camera.stamp(feeder,int(clock*8)%8,project(room).x-16,-126,32,64);
+    for (int y=-196;y<=230;y+=80) {
+        camera.stamp(structure,4,-78,float(y),128,80);
+        camera.stamp(structure,4,3022,float(y),128,80);
+    }
     // Recessed belts pass behind the switches. The last one has jammed.
-    for (int bay=0;bay<4;++bay) {
+    for (int bay=1;bay<4;++bay) {
         const auto station=project(PowerHouse::rooms[bay]);
         for (int j=-2;j<2;++j) {
             const int frame=bay==3 ? 5 : (int(clock*8)+bay)%8;
@@ -416,7 +422,7 @@ void PowerEscape::drawDeck(const View& camera) {
     }
     struct Remnant { int frame,x,y; };
     constexpr Remnant debris[]{
-        {1,85,39},{2,147,98},{0,239,62},{0,345,10},{3,380,127},
+        {1,28,66},{2,170,112},{0,239,82},{0,398,10},{3,466,127},
         {0,584,-19},{0,650,40},{3,728,-91},{1,749,105},{0,923,49},{2,1035,68},
         {0,1241,40},{0,1325,27},{1,1394,76},{3,1443,151},{0,1588,66},{0,1676,20},
         {1,1905,-21},{2,1960,60},{1,2060,101},{1,2244,112},{2,2270,-11},
@@ -430,50 +436,59 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(vent,int(pressure[i]*8)%8,x-32,y-57,64,72);
     }
     const auto foot=position();
-    const auto drawHero=[&] {
-        const float emerge=crack+.38f;
-        if (phase==Wake && elapsed<emerge) return;
-        const float t=phase==Wake ? focusTrack((elapsed-emerge)/(landing-emerge)) : 1.f;
-        const auto anchor=camera.screen({foot.x,foot.y-96*(1-t*t)});
-        const float scale=camera.zoom*std::lerp(1.f,1.72f,t);
-        hero.render(renderer,anchor.x-16*scale,anchor.y-29*scale,scale,0,0,1,t>=1);
+    // Contacts are sorted by the same ground anchors used for collision.
+    // Shadows go down first, including under machines on the far aisle.
+    const auto shadow=[&](float x,float y) {
+        camera.stamp(structure,3,x-64,y-36,128,80);
     };
-    // The production lines occupy the rear and front aisles. Dim an
-    // overlapping machine when walking behind it so the hero stays visible.
+    if (structure) SDL_SetTextureAlphaMod(structure.get(),133);
+    for (auto d:PowerHouse::fixtures) shadow(float(d.x),float(d.y));
+    for (auto room:PowerHouse::rooms) {
+        const auto p=project(room);
+        shadow(p.x,p.y-56);
+    }
+    if (structure) SDL_SetTextureAlphaMod(structure.get(),255);
+    bool drawn=phase==Wake;
+    const auto drawHero=[&] {
+        const auto anchor=camera.screen(foot);
+        const float scale=camera.zoom*1.72f;
+        hero.render(renderer,anchor.x-16*scale,anchor.y-29*scale,scale,0,0,1,true);
+        drawn=true;
+    };
+    const auto before=[&](float x,float y,float width,float height=119) {
+        if (!drawn && foot.y<y) drawHero();
+        return phase!=Wake && drawn && y-foot.y<height && std::abs(x-foot.x)<width;
+    };
+    const auto stamp=[&](const Texture& sheet,int index,float x,float y,float w,float h,bool dim,int columns=0) {
+        if (dim && sheet) SDL_SetTextureAlphaMod(sheet.get(),105);
+        camera.stamp(sheet,index,x,y,w,h,columns);
+        if (dim && sheet) SDL_SetTextureAlphaMod(sheet.get(),255);
+    };
     const auto equipment=[&](bool front) {
         for (const auto& device:PowerHouse::fixtures) {
-            if ((device.y>foot.y)!=front) continue;
-            const auto& texture=fixtures[device.kind];
-            const bool hidden=front && phase!=Wake && device.y-foot.y<112 && std::abs(device.x-foot.x)<65;
-            if (hidden && texture) SDL_SetTextureAlphaMod(texture.get(),105);
-            camera.stamp(texture,(int(clock*8)+device.x/32)%8,device.x-80.f,device.y-119.f,160,144);
-            if (hidden && texture) SDL_SetTextureAlphaMod(texture.get(),255);
+            if ((device.y>0)!=front) continue;
+            stamp(fixtures[device.kind],(int(clock*8)+device.x/32)%8,device.x-80.f,device.y-119.f,
+                  160,144,before(float(device.x),float(device.y),65));
         }
     };
     equipment(false);
-    bool drawn=false;
-    for (int i:{0,2,4,1,3}) {
+    for (int i=0;i<5;++i) {
         auto [x,y]=project(PowerHouse::rooms[i]);
         y-=56;
-        if (!drawn && foot.y<y) {
-            drawHero();
-            drawn=true;
-        }
-        const float side=i==0?160.f:128.f;
-        const float top=y-(i==0?129:101);
-        const bool hidden=drawn && phase!=Wake && y-foot.y<119 && std::abs(x-foot.x)<side/2;
-        if (hidden && machines[i]) SDL_SetTextureAlphaMod(machines[i].get(),105);
-        camera.stamp(machines[i],i==3 && silenced ? 0 : int(clock*8),x-side/2,top,side,side);
-        if (hidden && machines[i]) SDL_SetTextureAlphaMod(machines[i].get(),255);
-        if (i==0 && (phase!=Wake || elapsed>=crack)) {
-            const int frame=phase==Wake ? std::min(7,int((elapsed-crack)*8)) : 7;
-            if (hidden && glass) SDL_SetTextureAlphaMod(glass.get(),105);
-            camera.stamp(glass,frame,x-side/2,top,side,side);
-            if (hidden && glass) SDL_SetTextureAlphaMod(glass.get(),255);
-        }
+        if (i==0)
+            stamp(machines[0],phase==Wake ? frameAt(poses,elapsed) : 39,x-80,y-129,
+                  160,192,before(x,y,80),8);
+        else
+            stamp(machines[i],i==3 && silenced ? 0 : int(clock*8)%8,x-64,y-101,
+                  128,128,before(x,y,64));
     }
-    if (!drawn) drawHero();
+    for (const auto& d:PowerHouse::prototypes)
+        stamp(prototypes,8*d.kind+int(clock*(d.kind==1 ? 4 : 8))%8,d.x-48.f,d.y-70.f,
+              96,88,before(float(d.x),float(d.y),44,d.kind==2 ? 31.f : 62.f));
     equipment(true);
+    if (!drawn) drawHero();
+    for (int x=-384;x<3456;x+=128)
+        camera.stamp(structure,2,float(x),188,128,80);
 }
 
 void PowerEscape::drawHud(const View& camera,int w,int h) {
@@ -492,18 +507,16 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     };
     constexpr const char* actions[]{"BRIEFE EINLESEN","ANTWORT WERTEN","BAND ABSPIELEN","INS DORF FLIEHEN"};
     constexpr const char* goals[]{"ZUR DAMPFPUMPE","ZUM DYNAMO","ZUM TONBAND","ZUM TALTOR"};
-    button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
+    button(camera.skip,i18n::tr("ZUM DORF"),false);
     if (phase==Wake) {
-        constexpr const char* eras[]{"1708   WASSERKRAFT","1819   DAMPFKRAFT","1893   INDUKTION","1964   KERNKRAFT"};
-        int index=0;
-        while (index<3 && elapsed>=ignition[index+1]) ++index;
-        caption(i18n::tr(elapsed<panorama ? eras[index] : "WERK NULL"),ButtonSkin::gold,
-                16*ui,18*ui,camera.skip.x-28*ui);
-        button(camera.action,i18n::tr("ZUM HELDEN"),false);
-        if (elapsed>=panorama) {
-            const auto line=elapsed<capsule ? "VIER MASCHINEN. EINE STIMME." : "DAS GLAS BRICHT. ICH MUSS HIER RAUS.";
-            caption(i18n::tr(line),ButtonSkin::ivory,-1,camera.action.y-28*ui,w-28*ui);
-        }
+        button(camera.action,i18n::tr("LOSLAUFEN"),false);
+        const char* thought=nullptr;
+        if (elapsed>=11.4f) thought="WELCHER VON UNS HAT DAS GEDACHT?";
+        else if (elapsed>=9.05f) thought="ICH KENNE DIESE HAND. DAS IST MEINE.";
+        else if (elapsed>=6.75f) thought="DU HAST JA MEIN GESICHT.";
+        else if (elapsed>=4.65f) thought="KALT. DER BODEN IST KALT.";
+        else if (elapsed>=1.15f && elapsed<3.2f) thought="NOCH EINMAL. WER SAGT DAS?";
+        if (thought) caption(i18n::tr(thought),ButtonSkin::ivory,-1,camera.action.y-30*ui,w-28*ui);
         return;
     }
     constexpr const char* sections[]{"BRIEFPRESSE","PRUEFSTAND","AUSSCHUSS","TALTOR"};
@@ -562,12 +575,8 @@ void PowerEscape::render() {
     SDL_SetRenderDrawColor(renderer,16,16,36,255);
     SDL_RenderClear(renderer);
     if (wall) {
-        // Let the distant shaft fade into shadow on the wide pullback.
-        const float dim=phase==Wake ? smooth((elapsed-11.85f)/1.7f)-smooth((elapsed-14.55f)/1.45f) : 0;
-        const auto light=Uint8(255-149*dim);
-        SDL_SetTextureColorMod(wall.get(),light,light,light);
         const float side=std::ceil(192*camera.zoom*.8f);
-        const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*int(clock*8),0,192,192};
+        const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*(int(clock*8)%8),0,192,192};
         const float x0=std::floor(std::fmod(camera.x*.55f,side)),y0=std::floor(std::fmod(camera.y*.55f,side));
         for (float y=y0-side;y<h;y+=side) for (float x=x0-side;x<w;x+=side) {
             const SDL_FRect dst{x,y,side,side};
@@ -576,5 +585,10 @@ void PowerEscape::render() {
     }
     drawHall(camera);
     drawDeck(camera);
+    if (phase==Wake && light) {
+        const int frame=frameAt(exposure,elapsed);
+        const SDL_FRect source{float(frame%9*160),float(frame/9*90),160,90};
+        SDL_RenderTexture(renderer,light.get(),&source,nullptr);
+    }
     drawHud(camera,w,h);
 }

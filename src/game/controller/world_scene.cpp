@@ -73,6 +73,10 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
 
 WorldScene::~WorldScene() = default;
 
+float WorldScene::awakeningTime() const {
+    return factoryMusic() ? escape->awakeningTime() : -1.f;
+}
+
 bool WorldScene::handlesEscape() const {
     return tutorial || journey || (escape && last) || (parked && (parked->panel.boarding || parked->overview));
 }

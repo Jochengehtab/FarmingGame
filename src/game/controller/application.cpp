@@ -172,7 +172,8 @@ void Application::run() {
         const Uint64 startUpdate = SDL_GetPerformanceCounter();
         sceneManager.update(dt);
         music->update(sceneManager.combatMusic(),sceneManager.settings,
-                      sceneManager.takeSounds(),sceneManager.villageNight(),sceneManager.factoryMusic());
+                      sceneManager.takeSounds(),sceneManager.villageNight(),sceneManager.factoryMusic(),
+                      sceneManager.awakeningTime());
         const Uint64 endUpdate = SDL_GetPerformanceCounter();
         updateAccum += static_cast<double>(endUpdate - startUpdate) / static_cast<double>(perfFreq);
 

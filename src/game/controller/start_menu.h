@@ -16,6 +16,7 @@ public:
     float villageNight() const override { return game ? game->villageNight() : lan ? lan->villageNight() : -1; }
     bool combatMusic() const override { return game ? game->combatMusic() : lan && lan->combatMusic(); }
     bool factoryMusic() const override { return game && game->factoryMusic(); }
+    float awakeningTime() const override { return game ? game->awakeningTime() : -1.f; }
     bool loading() const override { return game && game->loading(); }
     bool handlesEscape() const override;
     void handleEvent(SDL_Event&) override;

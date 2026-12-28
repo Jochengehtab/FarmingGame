@@ -22,7 +22,7 @@ public:
     bool load(unsigned first=0,AssetPath resolve=getAssetPath);
     bool playable() const;
     void render(std::span<Sint16> stereo,bool fighting,float volume,float effects=0,
-                SoundMask sounds=0,float night=-1,bool inFactory=false);
+                SoundMask sounds=0,float night=-1,bool inFactory=false,float awakeningTime=-1);
 
 private:
     struct Buffer {
@@ -32,7 +32,10 @@ private:
     };
     struct Pair { Buffer village,battle; };
     std::array<Pair,songs> score;
-    Buffer bank,actions,daytime,nighttime,factory;
+    Buffer bank,actions,daytime,nighttime,factory,awakening;
+    static constexpr int awakeningFrames=15*rate;
+    int wakeCursor=0,lastWake=-1;
+    float wakeGain=0;
     int factoryCursor=0;
     float factoryGain=0;
     bool factoryActive=false;
@@ -62,7 +65,8 @@ public:
     bool selectOutput(int index,GameSettings& settings);
     const std::vector<Output>& outputs() const { return choices; }
     int activeOutput() const;
-    void update(bool fighting,const GameSettings& settings,SoundMask sounds=0,float night=-1,bool inFactory=false);
+    void update(bool fighting,const GameSettings& settings,SoundMask sounds=0,float night=-1,bool inFactory=false,
+                float awakeningTime=-1);
 
 private:
     std::vector<Output> choices;
@@ -72,7 +76,7 @@ private:
     MusicMix mix;
     std::atomic<bool> combat{false};
     std::atomic<bool> inWorks{false};
-    std::atomic<float> volume{0},effects{0},night{-1};
+    std::atomic<float> volume{0},effects{0},night{-1},wakeTime{-1};
     std::atomic<SoundMask> pending{0};
     static void SDLCALL supply(void* self,SDL_AudioStream* stream,int requested,int);
     std::unique_ptr<SDL_AudioStream,decltype(&SDL_DestroyAudioStream)> device{nullptr,SDL_DestroyAudioStream};

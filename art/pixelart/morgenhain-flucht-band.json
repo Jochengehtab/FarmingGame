@@ -104,7 +104,7 @@
         "rep 4 5 0 line K 36 22 36 24",
         "rep 4 5 0 line K 76 22 76 24",
         "box k 54 20 19 7",
-        "grid 56 21 .y..yyy.yyy.y.y/yy..y.y.y...y.y/.y..yyy.yyy.yyy/.y....y.y.y...y/yyy.yyy.yyy...y",
+        "grid 56 21 ..s......y...../..t.s..y.y..x../s.t.t..y.z..y.s/t.i.t..z.Wy.y.t/t.i.t.sy.Wyxy.t",
         "box k 32 60 64 43",
         "box a 33 61 62 41",
         "box b 33 61 60 38",
