@@ -1785,7 +1785,7 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
             "The trade controls fit a narrow screen without obscuring construction");
 }
 
-static void checkGroupCombat(SDL_Renderer* renderer, SDL_Surface* surface) {
+static void checkGroupOrders(SDL_Renderer* renderer, SDL_Surface* surface, bool marchOnly) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,{});
     scene.update(1.0/60);
@@ -1808,6 +1808,43 @@ static void checkGroupCombat(SDL_Renderer* renderer, SDL_Surface* surface) {
         e.button.y=endY;
         scene.handleEvent(e);
     };
+    if (marchOnly) {
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        const auto arrows=commandMarkers(surface);
+        require(arrows.size()==1,"Locate the selected hero before moving the squad alone");
+        const auto hero=arrows.front();
+        drag(260,150,850,715);
+        SDL_SetModState(SDL_KMOD_SHIFT);
+        clickVillage(scene,surface,{hero.x,hero.y+30,0,0},false);
+        SDL_SetModState(SDL_KMOD_NONE);
+        // Reverse the squad mid-march between the hall and mine, then
+        // let the last order run to completion. The left column grazes the mine.
+        const auto hall=SDL_FPoint{surface->w*.5f,surface->h*.48f-26};
+        const auto march=[&](float y,int ticks) {
+            for (bool down:{true,false}) {
+                SDL_Event order{};
+                order.type=down?SDL_EVENT_MOUSE_BUTTON_DOWN:SDL_EVENT_MOUSE_BUTTON_UP;
+                order.button.button=SDL_BUTTON_RIGHT;
+                order.button.x=hall.x-48;
+                order.button.y=hall.y+y;
+                scene.handleEvent(order);
+            }
+            for (int i=0;i<ticks;++i) scene.update(1.0/60);
+        };
+        for (int round=0;round<3;++round) {
+            march(-92,480);
+            march(194,round==2?480:99);
+        }
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+        const auto troops=commandMarkers(surface);
+        require(troops.size()==VillageRoster::home.size() &&
+                std::all_of(troops.begin(),troops.end(),[&](SDL_FPoint p){
+                    return std::abs(p.x-(hall.x-48))<24 && p.y>hall.y+95;
+                }),"The whole squad clears the mine after repeated reversals");
+        return;
+    }
     drag(260,150,850,715);
     clickVillage(scene,surface,hud.village(1),false);
     scene.takeSounds();
@@ -2015,7 +2052,8 @@ int main(int argc, char** argv) {
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);
-    checkGroupCombat(renderer,surface);
+    checkGroupOrders(renderer,surface,true);
+    checkGroupOrders(renderer,surface,false);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);
     if (argc>1) preview(renderer,argv[1]);
     SDL_DestroyRenderer(renderer);

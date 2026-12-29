@@ -698,6 +698,9 @@ SDL_FPoint SkeletonEncounter::nextDryWaypoint(TileModel& terrain, SDL_FPoint fro
     const int start=(sy-top)*width+sx-left;
     const auto center=[&](int i){return TileModel::tileToWorld(left+i%width,top+i/width);};
     const auto clear=[&](SDL_FPoint a,SDL_FPoint b){return clearPath(terrain,a,b,allowWater);};
+    // A unit beside a foundation can be cut off from the center of its
+    // own diamond. Only use cached edges if it can reach that center.
+    const bool canReachCenter=clear(from,center(start));
     struct Cell { int parent=-1, cost=0; };
     std::vector<Cell> path(width*height);
     using Entry=std::pair<int,int>;
@@ -711,7 +714,7 @@ SDL_FPoint SkeletonEncounter::nextDryWaypoint(TileModel& terrain, SDL_FPoint fro
         const auto [score,i]=open.top();
         open.pop();
         if (score>path[i].cost+estimate(i)) continue;
-        const auto p=center(i);
+        const auto p=i==start && !canReachCenter ? from : center(i);
         const float gap=distance(p,to);
         if (gap<closest) { closest=gap; best=i; }
         if (building ? dry(terrain,p) && inReach(terrain,p,*building,strikeRange) :
@@ -720,14 +723,15 @@ SDL_FPoint SkeletonEncounter::nextDryWaypoint(TileModel& terrain, SDL_FPoint fro
             if (j<0 || j>=width*height || std::abs(j%width-i%width)>1) continue;
             const int cost=path[i].cost+1;
             if (path[j].parent>=0 && path[j].cost<=cost) continue;
-            if (!terrain.openStep(left+i%width,top+i/width,left+j%width,top+j/width,allowWater) &&
-                !(i==start && clear(from,center(j)))) continue;
+            const bool viaCenter=(i!=start || canReachCenter) &&
+                terrain.openStep(left+i%width,top+i/width,left+j%width,top+j/width,allowWater);
+            if (!viaCenter && !(i==start && clear(from,center(j)))) continue;
             path[j]={i,cost};
             open.emplace(cost+estimate(j),j);
         }
     }
     while (best!=start && !clear(from,center(best))) best=path[best].parent;
-    if (best==start && !clear(from,center(start))) return from;
+    if (best==start && !canReachCenter) return from;
     return center(best);
 }
 
