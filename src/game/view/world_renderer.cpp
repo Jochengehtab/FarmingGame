@@ -105,6 +105,53 @@ void WorldRenderer::drawInlets(void* pixels,int pitch,int phase) const {
     }
 }
 
+void WorldRenderer::drawMountainSnow(void* pixels,int pitch,double frame) const {
+    // The MCP loop shares the map's 10 Hz overlay and is lit with the ridges.
+    // Keep only the painted pixels, not another full-size animated texture.
+    constexpr int w=96,h=56,columns=10,count=100;
+    struct Flake { int x,y; Uint32 rgb; };
+    static const auto frames=[] {
+        std::array<std::vector<Flake>,count> cells;
+        using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
+        Surface sheet{IMG_Load(getAssetPath("assets/map_snow.png").c_str()),SDL_DestroySurface};
+        if (!sheet || sheet->w!=w*columns || sheet->h!=h*(count/columns)) {
+            SDL_Log("Could not load map snow: %s",SDL_GetError());
+            return cells;
+        }
+        Surface rgba{SDL_ConvertSurface(sheet.get(),SDL_PIXELFORMAT_RGBA8888),SDL_DestroySurface};
+        if (!rgba) return cells;
+        for (int y=0;y<rgba->h;++y) {
+            const auto* row=reinterpret_cast<const Uint32*>(static_cast<const char*>(rgba->pixels)+y*rgba->pitch);
+            for (int x=0;x<rgba->w;++x) if (row[x]&255)
+                cells[y/h*columns+x/w].push_back({x%w,y%h,row[x]&0xffffff00u});
+        }
+        return cells;
+    }();
+
+    const int drift=int(std::round(windTravel));
+    const int time=int(std::fmod(frame,double(count)));
+    const auto& relief=worldModel.getRelief();
+    for (int j=0;j*h<MAP_HEIGHT/2;++j) for (int i=-1;i*w+drift<MAP_WIDTH/2;++i) {
+        // Offset neighbouring patches in time and fade at the ends of each fall.
+        const auto& flakes=frames[(time+17*i+37*j+count)%count];
+        for (const auto& flake:flakes) {
+            // One sprite pixel covers one 2x2 relief cell even at half zoom.
+            const int x=2*(i*w+flake.x+drift),y=2*(j*h+flake.y);
+            if (!inBounds(x,y)) continue;
+            const int height=relief[y/2*(MAP_WIDTH/2)+x/2];
+            if (height<=36) continue;
+            const int alpha=std::min(144,(height-36)*2)*std::min({4,flake.y,h-1-flake.y})/4;
+            for (int v=y;v<y+2;++v) {
+                auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+v*pitch);
+                for (int u=x;u<x+2;++u)
+                    if (!WorldModel::tileAt({u+.5f,v+.5f}) &&
+                        worldModel.getWaterKindAt(float(u),float(v))==WorldModel::WaterKind::None)
+                        row[u]=flake.rgb|Uint32(alpha);
+            }
+        }
+    }
+}
+
 void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
     // Six 9x9 spring frames above four current bands from the MCP atlas.
     static const auto atlas=[] {

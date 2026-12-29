@@ -854,6 +854,31 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         for (int y=0;y<9;++y) for (int x=0;x<9;++x)
             changes+=first[y*surface->w+x]!=second[y*surface->w+x];
         check(changes>=2,"The animated rock spring survives composition with map lighting");
+
+        const auto overview=[&] {
+            view.render(.5f,0,0);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const auto ridge=sample(ox,0),smallRidge=overview();
+        view.update(.4);
+        const auto snow=sample(ox,0),smallSnow=overview();
+        int changesOnRock=0,visibleAtHalfZoom=0;
+        for (int y=0;y<surface->h;++y) for (int x=0;x<surface->w;++x) {
+            const int p=y*surface->w+x,i=idx(ox+x,y);
+            if (ridge[p]==snow[p] || kind(i)!=Kind::None) continue;
+            check(!WorldModel::tileAt({ox+x+.5f,y+.5f}) && height(i)>36,
+                  "Snow stays on the high ridges outside the playable village");
+            ++changesOnRock;
+            // Compare movement, not the backend's blend rounding at different scales.
+            const int reduced=y/2*surface->w+(ox+x)/2;
+            if (smallSnow[reduced]!=smallRidge[reduced]) ++visibleAtHalfZoom;
+        }
+        check(changesOnRock>12 && changesOnRock<surface->w*surface->h/400,
+              "The ridge has a sparse, moving layer of snow");
+        check(visibleAtHalfZoom>changesOnRock*9/10,"Snow stays aligned with the relief at half zoom");
+        sample(ox+100,0);
+        check(sample(ox,0)==snow,"Zooming and panning back preserve the snow at the same map coordinates");
     }
 }
 
