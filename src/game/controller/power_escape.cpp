@@ -40,7 +40,7 @@ PowerEscape::Texture PowerEscape::load(const char* name) {
 PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
     : renderer(r),settings(options),wall(load("assets/story_escape_wall.png")),
       floor(load("assets/story_escape_floor.png")),lift(load("assets/story_escape_lift.png")),
-      vent(load("assets/story_escape_vent.png")),
+      vent(load("assets/story_escape_vent.png")),brokenLines(load("assets/story_broken_lines.png")),
       hall(load("assets/story_plant_hall.png")),bus(load("assets/story_plant_bus.png")),
       feeder(load("assets/story_plant_feeder.png")),joint(load("assets/story_plant_joint.png")),
       crane(load("assets/story_plant_crane.png")),rafters(load("assets/story_plant_rafters.png")),
@@ -220,9 +220,10 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         const auto crossed=[&](int at) {
             return std::lround(elapsed*1000)<at && std::lround((elapsed+step)*1000)>=at;
         };
+        if (crossed(poses[5]) || crossed(poses[6])) sounds|=cue(Sound::GlassCrack);
         if (crossed(poses[7])) sounds|=cue(Sound::Lift);
-        if (crossed(poses[8])) sounds|=cue(Sound::Steam);
-        if (crossed(poses[13])) sounds|=cue(Sound::Splash);
+        if (crossed(poses[8])) sounds|=cue(Sound::GlassBreak)|cue(Sound::Steam);
+        if (crossed(poses[15])) sounds|=cue(Sound::Splash);
         if (crossed(poses[17])) sounds|=cue(Sound::Land);
         if (crossed(poses[28])) sounds|=cue(Sound::Bolt);
     }
@@ -407,6 +408,21 @@ void PowerEscape::drawDeck(const View& camera) {
             camera.stamp(floor,face,x-32,y-16,64,48);
         }
     }
+    // Breaks are anchored to the fixed steel deck, clear of the three moving
+    // bridge spans. Draw them before shadows, debris and the walking hero.
+    struct Fault { int x,y,shape,offset; };
+    constexpr Fault faults[]{
+        {88,-40,1,4},{296,-40,0,1},{224,128,3,11},
+        {448,48,2,7},{544,-32,1,12},{608,112,0,3},
+        {736,16,1,5},{848,128,3,14},{992,16,0,8},
+        {1312,16,1,2},{1440,160,2,7},{1568,16,0,10},{1648,96,1,0},
+        {1936,48,0,13},{2080,144,3,1},{2256,48,1,9},{2336,-16,2,5},
+        {2576,64,3,12},{2688,128,0,4},{2848,0,1,15},{2944,64,2,7}
+    };
+    for (const auto& fault:faults) {
+        const int frame=settings.quality==GameSettings::Economy ? 0 : (int(clock*8)+fault.offset)%16;
+        camera.stamp(brokenLines,fault.shape*16+frame,fault.x-64.f,fault.y-40.f,128,80,16);
+    }
     for (int x=-384;x<3456;x+=128)
         camera.stamp(structure,0,float(x),-158,128,80);
     for (auto room:PowerHouse::rooms)
@@ -427,7 +443,7 @@ void PowerEscape::drawDeck(const View& camera) {
     constexpr Remnant debris[]{
         {1,28,66},{2,170,112},{0,239,82},{0,398,10},{3,466,127},
         {0,584,-19},{0,650,40},{3,728,-91},{1,749,105},{0,923,49},{2,1035,68},
-        {0,1241,40},{0,1325,27},{1,1394,76},{3,1443,151},{0,1588,66},{0,1676,20},
+        {0,1241,40},{0,1380,5},{1,1394,76},{3,1443,151},{0,1588,66},{0,1676,20},
         {1,1905,-21},{2,1960,60},{1,2060,101},{1,2244,112},{2,2270,-11},
         {1,2544,7},{2,2620,31},{3,2650,122},{0,2827,56},{1,2944,83}
     };

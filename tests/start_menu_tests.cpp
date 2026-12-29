@@ -709,14 +709,22 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     menu.takeSounds();
     require(menu.awakeningTime()==0,"A new visit starts at the first note");
-    advance(55);
+    advance(39);
     const auto awake=draw();
     require(awake!=intro && !menu.takeSounds(),"The first blink reveals the chamber without a generator tour");
+    advance(1);
+    require(menu.takeSounds()==cue(Sound::GlassCrack) && draw()!=awake,"Glass develops a first crack at two seconds");
+    advance(10);
+    require(menu.takeSounds()==cue(Sound::GlassCrack),"The fracture branches before the pressure seal gives way");
+    advance(5);
+    require(!menu.takeSounds(),"Each crack sounds only once");
     advance(10);
     const auto open=menu.takeSounds();
-    require((open & cue(Sound::Lift)) && (open & cue(Sound::Steam)) && draw()!=awake,
-            "The hatch opens and vents at the music cue");
-    advance(15);
+    require((open & cue(Sound::Lift)) && (open & cue(Sound::Steam)) && (open & cue(Sound::GlassBreak)) &&
+            !(open & cue(Sound::Splash)) && draw()!=awake,"The tank bursts before coolant reaches the floor");
+    advance(12);
+    require(!menu.takeSounds(),"Falling coolant has not reached the deck yet");
+    advance(3);
     const auto fall=menu.takeSounds();
     require((fall & cue(Sound::Splash)) && !(fall & cue(Sound::Land)),"Liquid drains before impact");
     advance(2);
@@ -1384,6 +1392,30 @@ void checkReadingFont(Screen& screen) {
 }
 
 void checkPowerHouse() {
+    auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
+    require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
+    SDL_DestroySurface(chamber);
+    auto* vat=IMG_Load(getAssetPath("assets/story_foundry_vat.png").c_str());
+    require(vat && vat->w==8*160 && vat->h==144,"The failed prototypes have eight frames in the damaged vats");
+    SDL_DestroySurface(vat);
+    auto* lines=IMG_Load(getAssetPath("assets/story_broken_lines.png").c_str());
+    require(lines && lines->w==16*128 && lines->h==4*80,"Four sixteen-frame cable runs ship with the game");
+    std::set<unsigned> shapes;
+    for (int row=0;row<4;++row) {
+        std::set<unsigned> poses;
+        for (int frame:{0,10}) {
+            unsigned hash=0;
+            for (int y=0;y<80;++y) for (int x=0;x<128;++x) {
+                Uint8 r,g,b,a;
+                require(SDL_ReadSurfacePixel(lines,128*frame+x,80*row+y,&r,&g,&b,&a),"Read a cable pose");
+                if (a) hash=hash*31u+r+256u*g+65536u*b;
+                else hash*=31u;
+            }
+            require(hash && poses.insert(hash).second,"Every break has a visible resting and arcing pose");
+            if (!frame) require(shapes.insert(hash).second,"Each cable run has its own orientation");
+        }
+    }
+    SDL_DestroySurface(lines);
     PowerHouse plant;
     auto from=plant.start;
     const auto feet=plant.project(from);
@@ -1869,11 +1901,11 @@ void checkLan() {
     require(!peer->combatMusic(),"The guest starts with village music");
     combat=true;
     server.queueSounds(cue(Sound::Magic)|cue(Sound::Rail));
-    server.queueSounds(cue(Sound::Order)|cue(Sound::Boulder));
+    server.queueSounds(cue(Sound::Order)|cue(Sound::Boulder)|cue(Sound::GlassBreak));
     wait([&]{return peer->combatMusic();},"The guest receives the attack cue even on an unchanged screen");
     require(peer->villageNight()==.5f && peer->takeSounds()==
             (cue(Sound::Magic)|cue(Sound::Order)|cue(Sound::Rail)|cue(Sound::Boulder)),
-            "A slower LAN frame retains both local sound cues and twilight");
+            "The shared LAN cues and twilight survive while the prologue effects stay local");
     combat=false;
     wait([&]{return !peer->combatMusic();},"The host can return the guest to village music");
     require(peer->villageNight()<0 && !peer->takeSounds(),"The next frame stops ambience without replaying effects");

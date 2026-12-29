@@ -21,7 +21,7 @@ private:
     SDL_Renderer* renderer;
     const GameSettings& settings;
     Texture load(const char* name);
-    Texture wall,floor,lift,vent;
+    Texture wall,floor,lift,vent,brokenLines;
     Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
     std::array<Texture,4> fixtures;
     std::array<Texture,4> generators;
