@@ -1002,8 +1002,12 @@ void TileScene::update(double dt) {
     if (heroDestination) {
         const auto foot = player->getFootPosition();
         auto next=SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,!followLandRoute);
-        if (followLandRoute && endOfRoute(foot,next,*heroDestination))
+        if (followLandRoute && endOfRoute(foot,next,*heroDestination)) {
+            // Once the bank ends keep the amphibious route for this order.
+            // Replanning on dry ground each tick pulls the hero back to shore.
+            followLandRoute=false;
             next=SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,true);
+        }
         if (endOfRoute(foot,next,*heroDestination)) heroDestination.reset();
         else player->moveToward(next,dt);
     } else if (!down) {
