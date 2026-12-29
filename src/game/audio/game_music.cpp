@@ -72,7 +72,9 @@ void MusicMix::trigger(SoundMask sounds,int elapsed) {
         {.33f,145}, {.35f,185}, {.34f,180}, {.32f,175}, {.37f,225}, {.34f,180}, {.36f,180}, {.42f,330}, // weapons
         {.29f,190}, {.35f,140}, {.47f,420}, {.29f,265}, {.48f,950}, {.51f,545}, {.20f,850}, {.26f,150}, // battle & trade
         {.40f,600}, {.40f,500}, {.27f,260}, {.33f,500}, {.39f,620}, {.44f,900}, {.18f,750}, {.37f,225}, // travel & story
-        {.38f,250}, {.57f,700} // hairline cracks, chamber rupture
+        {.38f,250}, {.57f,700}, // hairline cracks, chamber rupture
+        {.61f,120}, {.41f,290}, {.56f,240}, {.56f,180}, {.32f,600}, // scan, servo, miss, grip, seal
+        {.58f,700}, {.44f,300}, {.44f,600}, {.40f,350}, {.41f,380} // roll, arc, tape, joint, engine
     };
     static_assert(std::size(levels)==static_cast<int>(Sound::Count));
     for (std::size_t n=0;n<cues.size();++n) {
@@ -97,19 +99,29 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
     constexpr int fade=4*beat;
     // Let the audio clock run between video frames. If the scene stalls,
     // fade to rest before seeking on the next update, never on a live sample.
-    const bool waking=inFactory && awakening.bytes && awakeningTime>=0 && awakeningTime<awakeningFrames/float(rate);
+    // Use the dark Works Zero theme from the first shot. The older opening
+    // is a fallback for installations missing the full track.
+    const auto& opening=factory.bytes ? factory : awakening;
+    const bool waking=inFactory && opening.bytes && awakeningTime>=0 && awakeningTime<awakeningFrames/float(rate);
     const int shot=waking ? int(awakeningTime*rate) : -1;
+    if (waking && lastWake<0) {
+        wakeCursor=shot;
+        wakeGain=0;
+    }
+    if (!waking && lastWake>=0 && factory.bytes) {
+        // Continue at the next audio sample even if the player skips the shot.
+        factoryCursor=wakeCursor;
+        wakeGain=0;
+    }
     const bool advanced=shot!=lastWake;
     if (waking && advanced && wakeGain==0) wakeCursor=shot;
     const bool synced=waking && (advanced || wakeGain>0) && std::abs(wakeCursor-shot)<=rate/8;
     lastWake=shot;
-    // Drop out in 20 ms on pause, 150 ms on skip. Let the final chord
-    // breathe for 800 ms over the first notes of the exploration loop.
+    // Drop out on pause and allow the fallback cue to ring out on exit.
     const float release=waking ? 1.f/480 : wakeCursor<13*rate ? 1.f/3600 : 1.f/19200;
     const bool works=inFactory && (factory.bytes || waking);
-    const float worksStep=works ? (waking ? 1.f/1440 : 1.f/4800) : -1.f/24000;
-    // Start the playable section on a quiet bar. Keep the one-shot out of the loop.
-    if (works && !factoryActive) factoryCursor=24*rate;
+    const float worksStep=works ? (waking ? 1.f/120 : 1.f/4800) : -1.f/24000;
+    if (works && !factoryActive && !waking) factoryCursor=24*rate;
     factoryActive=works;
     trigger(effects>0 ? sounds : 0,int(stereo.size()/2));
     const float dusk=std::clamp(night,0.f,1.f);
@@ -152,7 +164,7 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
             if (factoryGain>0) {
                 float hall=waking ? 0.f : (1-wakeGain)*factory.sample(factoryCursor*2+ch);
                 if (wakeGain>0 && wakeCursor<awakeningFrames)
-                    hall+=wakeGain*awakening.sample(wakeCursor*2+ch);
+                    hall+=wakeGain*opening.sample(wakeCursor*2+ch);
                 music=std::lerp(music,.76f*hall,factoryGain);
             }
             const int index=outside*2+ch;

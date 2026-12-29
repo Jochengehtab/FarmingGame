@@ -15,6 +15,7 @@ enum class Sound {
     // The prologue only plays locally, outside the shared village.
     SharedCount,
     GlassCrack=SharedCount, GlassBreak,
+    Scan, Servo, Reject, Grasp, Seal, NutRoll, Discharge, TapeStart, Buckle, Engine,
     Count
 };
 
