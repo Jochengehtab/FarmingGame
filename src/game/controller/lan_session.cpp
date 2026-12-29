@@ -81,7 +81,7 @@ constexpr size_t limit=maxWidth*maxHeight*2+16;
 static_assert(GameSettings::ShortcutCount==5);
 constexpr unsigned char hello[]={'H','A','I','N',5};
 constexpr size_t soundBytes=6;
-static_assert(int(Sound::Count)<=soundBytes*8);
+static_assert(int(Sound::SharedCount)==soundBytes*8);
 static_assert(8+soundBytes+1<=16); // Header, event mask and daylight fit the frame limit.
 // Opcodes 0..2 are frame acknowledgement and clicks, 3..7 are the village shortcuts.
 constexpr Uint8 hover=8,leave=9,zoomIn=10,zoomOut=11,pan=16;

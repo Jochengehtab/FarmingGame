@@ -12,6 +12,9 @@ enum class Sound {
     Bow, TowerShot, Shield, Axe, Spin, Bolt, Laser, DarkBeam,
     Steam, StoneHit, Collapse, Fallen, Raid, BossFall, Cart, Trade,
     Lift, Dock, Map, Memory, Alliance, Defeat, Greeting, Boulder,
+    // The prologue only plays locally, outside the shared village.
+    SharedCount,
+    GlassCrack=SharedCount, GlassBreak,
     Count
 };
 
