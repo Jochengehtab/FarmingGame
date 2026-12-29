@@ -140,11 +140,12 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
     label(rect(4,top+3,342,21),levels.name(focus)+i18n::tr("   STUFE ")+std::to_string(rank)+"/"+std::to_string(limit)+health,amber);
     const bool hut=focus.tab==U::Village && levels.kind(focus.slot)==StrategyCampaign::BuilderHut;
     const bool damaged=focus.tab==U::Village && hp<capacity;
-    const bool awakened=limit==FigureLevels::maximum && rank>=4;
-    if (hut || damaged || awakened) {
+    const bool figure=limit==FigureLevels::maximum;
+    if (hut || damaged || figure) {
         const char* hint=hut ? "ARBEITER ANKLICKEN, DANN ZIEL" : damaged ? "BAUARBEITER ZUM REPARIEREN SCHICKEN" :
-            rank==4 ? "UNTER DER HAUT VERLAUFEN LEITUNGEN." :
-            rank==5 ? "DAS GETRIEBE SCHLAEGT WIE EIN HERZ." : "DER KERN LEUCHTET IM EIGENEN TAKT.";
+            rank==1 ? "SCHWER BESCHAEDIGT" : rank==2 ? "NOTDUERFTIG REPARIERT" :
+            rank==3 ? "FAST WIEDERHERGESTELLT" : rank==FigureLevels::repaired ? "VOLLSTAENDIG REPARIERT" :
+            rank==5 ? "VERBESSERTE AUSRUESTUNG" : "VOLLE AUSRUESTUNG";
         label(rect(4,top+21,342,14),i18n::tr(hint),mint);
         label(rect(4,top+35,342,14),levels.effect(focus),paper);
     } else label(rect(4,top+24,342,22),levels.effect(focus),paper);

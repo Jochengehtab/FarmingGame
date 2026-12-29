@@ -1,0 +1,838 @@
+{
+  "version": 1,
+  "id": "bruch-keim",
+  "width": 50,
+  "height": 50,
+  "palette": {
+    "0": "694796",
+    "1": "482e6b",
+    "a": "211b32",
+    "b": "ffcb61",
+    "c": "fff4d6",
+    "d": "e49846",
+    "e": "c27740",
+    "f": "147077",
+    "g": "1cac90",
+    "h": "79e5a5",
+    "i": "ffe99b",
+    "j": "aa5c3a",
+    "k": "713c3c",
+    "l": "ce7754",
+    "m": "f8bb7e",
+    "n": "894342",
+    "o": "72849b",
+    "p": "a5c5ce",
+    "q": "4d4a63",
+    "r": "402841",
+    "s": "14465a",
+    "t": "e1faf0",
+    "u": "ffac49",
+    "v": "ff6544",
+    "w": "c63839",
+    "x": "7a2443",
+    "y": "efbcff",
+    "z": "a47adc",
+    "K": "100e23",
+    "D": "292339",
+    "L": "6b91b0",
+    "F": "dbc18b",
+    "O": "f59b4f",
+    "Y": "fff7b2",
+    "P": "fff6ed",
+    "J": "0c514c",
+    "M": "4efad5",
+    "E": "c5fffa",
+    "G": "adf36b",
+    "H": "e5412f",
+    "R": "ff8253",
+    "V": "563e89",
+    "T": "bd9dff",
+    "B": "ffacf4"
+  },
+  "layers": [
+    {
+      "name": "original",
+      "ops": []
+    },
+    {
+      "name": "bruch",
+      "ops": [
+        "grid 18 9 ..ka/..jka/.kaak/ak.qka/.rkark/..arkk/..aadr",
+        "grid 6 19 ..aaaaaa/.aaoooqqa/aobbaaapqa/qqaaagaaaq/aaaMaafgga/akggsaarsk/aaaaqkaaja/kadkaaakja/.akaaaaar"
+      ],
+      "onlyIn": [
+        "bruch"
+      ]
+    },
+    {
+      "name": "flickwerk",
+      "ops": [
+        "grid 19 10 .ak/.ipk/kBdka/.jakk/..iqk/..jk",
+        "grid 6 20 ..aaaaa/.aqpooqa/apokaaaoqa/aokkgfkkaa/aqkgsggkia/aqkafsrkaa/akoqqqpoaa/.aqkkrraa"
+      ],
+      "onlyIn": [
+        "flickwerk"
+      ]
+    },
+    {
+      "name": "naht",
+      "ops": [
+        "grid 19 11 .kkk/kFiikk/akiik/..kk",
+        "grid 6 20 ...aaaa/.adbggaaa/aggpbtgoqa/aphggggkpa/apgbfggoqa/affooqqqqa/.aaaaaaa"
+      ],
+      "onlyIn": [
+        "naht"
+      ]
+    },
+    {
+      "name": "bruchende",
+      "ops": []
+    },
+    {
+      "name": "band",
+      "ops": [
+        "grid 8 14 ....ag/.agGg/agMga/agaai/.ahpb/..akak/..apba/..aga"
+      ],
+      "onlyIn": [
+        "flickwerk"
+      ]
+    },
+    {
+      "name": "nahtende",
+      "ops": [
+        "grid 8 19 .aga/afhi/.ag/..f"
+      ],
+      "onlyIn": [
+        "naht"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "bruch": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        950,
+        850
+      ],
+      "tracks": {
+        "bruch": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "bruchende": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "band": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "nahtende": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "original": {
+          "0": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaa.aaaa........./.....affeejkjjejjffabbbekkkkllllla..abbdaa......../.....akkkerkkkkjkkfaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjkfaaaaeagfhhhbggffaaekaeea......../.....ajjkeeddedjkaaaaahgssgghhbsffaaekaaa........./.....affdjjjkkdjaahggggaafsssssaaaaaekaaa........./.....affdjjjkkdaahggggfhfaafffsaaaaaekaaa........./.....affkjjjeeaahgggggfaaaaaaaaooakeekaaa........./.....addjjjeeeaagggfffaaaakdbbjjjakmmmaaa........./.....aadjjjeeaaaggffffaaakkdbbjjjallmlaaa........./......aaaaaaaaaafffsrrabbkkkookkkakklkaaa........./.............aaakeeeaafttttptttppa..kejaa........./..............aakeeeaafttttppttppa..kejaa........./..............aalmmlaaattttppppqqaaakeeaa........./...............aaaaaaaaaaaaaaaaaqqaakeaa........../................aaaaaaaaaaaaaaaaaqaakea.........../................aaqrraaa....aapppqaakea.........../................aqqrrra.....aapppqaakea.........../................akkkrra.....aakeejaakaa.........../................arrraea.....aakdeeaaaopa........../................arkkjaa.....aaddidaaaqoa........../................arkjjjkkaaa.aaeddbddoaa.........../................arrrrrrraaa.aaaaaaaaaaa.........../................aaaaaaaaaa...aaaaaaaaa............/................................................../................................................../.................................................."
+          ],
+          "1": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../.............aaaakkkkkkkkkkkkkkkkkaaaaa.........../...............aaakkkkkkkklllllllkaaaa............/.................aabeedkklmccaammmaa............../........aaaaaaaaaaadddklllmccaammmaa..aa........../.......aaaaaaaaaaaaddkkllnlmmaammlaa.aaaa........./......aaddddbbdjdkkakkdkkkllmmlnllaabddaa........./.....aaopeppqqpjpooabbbekkkklllllaaaaeeaa........./.....akkkerkkkkjkkoaabbeekkllllllaaaaeeaa........./.....abbikbbbdkjibfaaaeehhfhgghhhfaaajjaa........./.....affekdrkdkjjffaaaeagfhhhbggffaaekaaa........./.....affeeeddekjkffahhggssgghhbsffaaekaaa........./.....ajjkkkjkbdjkjjaaaghhfsssssaaaaaekaaa........./.....ajjkkkbbbddkjaaagahfaafffsaaaaaekaaa........./.....affdjjjkkdddaahggfffaaaaaaooakeekaaa........./.....affkjjjeejjaahggggffaatpppooakmmmaaa........./.....affkjjjeejjahgggggfaaatpppooallmlaaa........./.....addjjjeeeddagggfffaaaadbbjjjakklkaaa........./......aaaaaaaaaaaffffsraaakkookkka..keeaa........./.......aaaaaaaaaafffssraakkkookkka..keeaa........./................akkeeeattttptttppa..keeaa........./................allmllattttpppppqa..kejaa........./...............aaalmlaaatttppppqaa..keja........../...............akaaaaa.aaaaaaaaaa..akeaa........../..............aakkaaaa..aaaaaaaaa.aakea.........../..............aarrraaa...aakeejaa.aakaa.........../...............arrjaa....aakdeeaaaaaaopa........../................akkkjaa.aaaddiddaaaaaqoa........../................aaaaaaa.aaaeddbjddaaaaa.........../.........................aaaaaaaaaaa............../..........................aaaaaaaaa.............../................................................../................................................../.................................................."
+          ],
+          "2": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../.................aabeedkklmccaammmaa............../.................aabeddkllmccaammmaa............../........aaaaaaaaaaadddkllnlmmaammlaa.aaaa........./.......addddbbdddkaakddklkllmmlnllaaabbdaa......../......aaddddbbdddkkakkdkkkkkllllllaaabbdda......../.....aooppppqqpjpooabbbeekklllllla..aaaeea......../.....affeejkjjejjffaaaeehhfhgghhhfa..aajja......../.....akkkerkkkkjkkfaaaeaafhhhbggffaa.aekaa......../.....abbikbbbdkjibfahhgassggghbsffaaaaekaa......../.....affekdrkdkjkffahhgagassssffffaaaaekaa......../.....ajjkeeddedjkjjaaaaghaafffsaaaooaaekaa......../.....affdjjjkkdjdffaahgggfaaaaaooaqooaekaa......../.....affdjjjkkdddfaahgghfffaaaaooaqkeekaaa......../.....affkjjjeejjkaahggfggffapppooaakmmmkaa......../.....addjjjeeedjjaagggffffaabbjjjaallmlkaa......../.....aadjjjeeeddjaaggffffaaabbjjjaakklkaaa......../......aaaaaaaaaaaaafffsrraakookkka...akeea......../...............aaaakeeeaaatptttppa...akeea......../................aaakeeeaattppttppa...akeea......../................aaalmmlaattppppqqa...akeja......../.................aaaaaaaaaaaaaaaa....akeja......../..................aaaaaaaaaaaaaa.....akeja......../..................aarraapppqaa.......akeka......../...................aakrapppqaa.......akaaa......../....................aarjaeejaa.......aaopa......../.....................aaakdeeaaa......aaqoa......../......................akddiddaaa......aaaa......../......................aeeddbjddaa................./......................aaaaaaaaaaa................./......................aaaaaaaaaa................../................................................../................................................../.................................................."
+          ],
+          "3": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../........aaaaaaaaaaabeedkklmccaammmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdddaadddkllnlmmaammlaa...aaa......../.....aaoppppqqpppoaakddklkllmmlnllaa..abbda......./.....aooppppqqpppooakkdkkkkklllllla..aabbdaa....../.....affejjkjjejjffabbbeekklllllla...aaaaeaa....../.....affeejjjjkjkffaaaeehhfhgghhhfaaa..aajaa....../.....akkkerkkkkjkkfaaaeaafhhhbggffaaa..aekaa....../.....abbikbbbdkjibjaaghassggghbsffaapaaaekaa....../.....ajjkkdrkdkjkjjagghhgassssffffappaaaekaa....../.....affdeeddedjdffassaghaafffsaaappoaaaekaa....../.....affkjjjkejjkffaaaghgfaaaaaooaooqoaaekaa....../.....affkjjjeejjkffaaghhfggaaaaooaooqkeekkaa....../.....addjjjeeeddjddaaafggfffaaajjaooakmmmaaa....../......aaaaaaaaaaaaagaaffffsraakkkaaaallmlaaa....../.......aaaaaaaaaaaggaafffssraakkkaaaakklkaaa....../................agggaakeeeeatttppa.....akeaa....../................afffaalmmllappppqa.....akeaa....../................aaffaalmmlaaappqaa.....akeaa....../.................aaaaaaaaaaaaaaaaa.....akeaa....../..................aaaooqaaaakkkraa.....akeaa....../...................aoooqqaaakkkkraa...aakeaa....../...................apppqqaaaakkkkeaajaaakeaa....../...................apppqqaaaaakkkeaajaaakaaa....../...................akkejjaa.aakjjjddaaa.aopaa...../...................aaejaeaaaaaaaaaaa....aqoaa...../...................adjjeadaaaaaaaaa......aaaa...../..................adeebeeaddaa..................../..................akkkrrraaaaa..................../..................aaaaaaaaaaa...................../................................................../................................................../.................................................."
+          ],
+          "4": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaa.aaaa........./.....affeejkjjejjffabbbekkkkllllla..abbdda......../.....akkkerkkkkjkkfaabbeekklllllla..abbaeka......./.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaaeka......./.....affekdrkdkjkffaaaeagfhhhbggffaaaaaaekaa....../.....ajjkeeddedjkjjagghgssgghhbsffaapaaaekaa....../.....affdjjjkkdjdffassghhfsssssaaaapoaaaekaa....../.....affdjjjkkdddffasgahfaafffsaaapoooaaekaa....../.....affkjjjeejjkffafffggggaaaaaaaooqkeekkaa....../.....addjjjeeedjjddaaaaffffsrrajjaooakmmmaaa....../.....aadjjjeeeddjdaaaaaffffsrrajjaaoallmlaaa....../......aaaaaaaaaaaaagssakkeeeaakkkaaaakklkeaa....../...............aaaggffallmmlaatppa....aakeaa....../................agggffaalmmlaatppa.....akeaa....../................afffssaaaaaapppqqaaa...akeaa....../................aaaaaaaaaaaaaaaaqqaa...akeaa....../................aaaaaaaaaaaaaaaaaqaa....keaa....../................aappqaaa....aaqrrraa....kejja...../................apppqqa.....aaqrrraa....kejja...../................akkejja.....aakkkraa....kaaja...../................akkkaeaa....aakkkeaa....aopaa...../................akjjeaaaaa..aakkkkaa....aqoaa...../................akjeeejjaaa.aakjjjddjaa..aaoa...../................arrrrrrraaa.aaaaaaaaaaa..aaaa...../................aaaaaaaaaa...aaaaaaaaa...aaaa...../................................................../................................................../.................................................."
+          ],
+          "5": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../.............aaaakkkkkkkkkkkkkkkkkaaaaa.........../...............aaakkkkkkkklllllllkaaaa............/.................aabeedkklmccaammmaa............../........aaaaaaaaaaadddklllmccaammmaa............../.......aaaaaaaaaaaaddkkllnlmmaammlaa............../......aaddddbbdjdkkakkdkkkllmmlnllaa.aaaa........./.....aaopeppqqpjpooabbbekkkkllllla..abbdaa......../.....akkkerkkkkjkkoaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjjffaaaeagfhhhbggffaaaaekaa......../.....affeeeddekjkffahhggssgghhbsffaaaaekaa......../.....ajjkkkjkbdjkjjaggghhfsssssaaaooaaekaa......../.....ajjkkkbbbddkjjaggahfaafffsaaaooaaekaa......../.....affdjjjkkdddffaaafggggaaaaooaqkeekkaa......../.....affkjjjeejjkffaaaggggffaaaooaakmmmama......../.....affkjjjeejjkffaaaggffffaaaooaallmlama......../.....addjjjeeeddjddaaafffssraajjjaakklkaaa......../......aaaaaaaaaaaaagaakeeeeaaokkkaa..akeja......../.......aaaaaaaaaaaggaakeeeeaookkka...akeja......../................agggaalmmllatttppa...akeea......../................afffssaaaaapppppqa...akeea......../...............aaaffssaaaaappppqaa...akeea......../...............akaaaaa.aaaaaaaaaa....akeja......../..............aakaaaaa..aaaaaaaaa....akeja......../..............aakkkaaa...aakkkraa....akaaa......../...............akkeaa....aakkkeaa....aaopa......../................ajjjeaa.daakkkkka....aaqoa......../................aaaaaaa.aaakjjjddjaa.aaaaa......../.........................aaaaaaaaaaa.aaaaa......../..........................aaaaaaaaa...aaaa......../................................................../................................................../.................................................."
+          ],
+          "6": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../.................aabeedkklmccaammmaa............../.................aabeddkllmccaammmaa............../........aaaaaaaaaaadddkllnlmmaammlaa............../.......addddbbdddkaakddklkllmmlnllaa............../......aaddddbbdddkkakkdkkkkklllllla.............../.....aooppppqqpjpooabbbeekklllllla...aaaa........./.....affeejkjjejjffaaaeehhfhgghhhfaaabbdaa......../.....akkkerkkkkjkkfaaaeaafhhhbggffaaabbdda......../.....abbikbbbdkjibfahhgassggghbsffaaaaaeea......../.....affekdrkdkjkffahhgagassssffffaaaaekaa......../.....ajjkeeddedjkjjaaaaghaafffsaaappaaekaa......../.....affdjjjkkdjdffaahgggfaaaaaooaooaaekaa......../.....affdjjjkkdddfaahgghfffaaaaooaooaaekaa......../.....affkjjjeejjkaahggfggffapppooaqkeekkaa......../.....addjjjeeedjjaagggffffaabbjjjaakmmmama......../.....aadjjjeeeddjaaggffffaaabbjjjaallmlama......../......aaaaaaaaaaaaafffsrraakookkkaakklkaaa......../...............aaaakeeeaaatptttppaa..akeja......../................aaakeeeaattppttppa...akeja......../................aaalmmlaattppppqqa...akeea......../.................aaaaaaaaaaaaaaaa....akeea......../..................aaaaaaaaaaaaaa.....akeea......../..................aakkabbjjaaa.......akeja......../...................aajkaddidda.......akeja......../....................aakeaaaoaa.......akaaa......../.....................aaakkaaaa.......aaopa......../......................akkkkkka.......aaqoa......../......................akkjjjddjaa....aaaaa......../......................aaaaaaaaaaa....aaaaa......../......................aaaaaaaaaa......aaaa......../................................................../................................................../.................................................."
+          ],
+          "7": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../........aaaaaaaaaaabeedkklmccaammmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdddaadddkllnlmmaammlaa............../.....aaoppppqqpppoaakddklkllmmlnllaa............../.....aooppppqqpppooakkdkkkkklllllla.............../.....affejjkjjejjffabbbeekklllllla..aaa.........../.....affeejjjjkjkffaaaeehhfhgghhhfaabdaa........../.....akkkerkkkkjkkfaaaeaafhhhbggffaabddaa........./.....abbikbbbdkjibjaaaaassggghbsffaaaeeaa........./.....ajjkkdrkdkjkjaaaaaagassssffffaaekaaa........./.....affdeeddedjdaahgggghaafffsaaaaaekaaa........./.....affkjjjkejjaahggggfffaaaaaooaaaekaaa........./.....affkjjjeejjahggggghfaaaaaaooaaaekaaa........./.....addjjjeeeddagggfffaaaadbbjjjakeekaaa........./......aaaaaaaaaaaffffsraaakkookkkakmmmaaa........./.......aaaaaaaaaafffssraakkkookkkallmlaaa........./................akkeeeattttptttppakklkaaa........./................allmllattttpppppqa..kejaa........./................aalmlaaatttppppqaa..kejaa........./.................aaaaaoaaaaaaaaaaa..keeaa........./..................aaaooqaaaakkejaa..keeaa........./...................aoooqqaaakkejja..keeaa........./...................aqqrrraaaakkddeaakejaa........./...................aqqrrraaaaakddeaakejaa........./...................akkkrraa.aaeddbjjkaaaa........./...................aajkaeaa.ddiddaaaaopaa........./...................adkkjaaa.aaaaaaaaaqoa........../..................adjjkjjadjaa....aaoaa.........../..................arrrrrraaaaa....aaaaa.........../..................aaaaaaaaaaa......aaa............/................................................../................................................../.................................................."
+          ],
+          "8": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaaaaa.........../.....affeejkjjejjffabbbekkkkllllla..abbdda......../.....akkkerkkkkjkkfaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjkffaaaeagfhhhbggffaaaaaeka......../.....ajjkeeddedjkjjaaahgssgghhbsffaaaaaeka......../.....affdjjjkkdjdffaahggafsssssaaaooaaaeka......../.....affdjjjkkdddffahgghfaffffsaaaooaaaeka......../.....affkjjjeejjkffaggfffffaaaaooaqkeekeka......../.....addjjjeeedjjddaffffsrraabjjjaakmmmaka......../.....aadjjjeeeddjdaafffssraabbjjjaallmlaka......../......aaaaaaaaaaaaaakkeeeaakookkkaakklkaaa......../...............aaggallmllaaptttppaa..aakea......../................aggaalmlaaappttppa...aakea......../................afffaaaaattppppqqa...aakea......../.................aaaaaoaaaaaaaaaa....aakea......../..................aaaaoaaaaaaaaaa....aakea......../..................aaappqaaaqrrraa....aakea......../...................apppqqaaqrrraa.....akeaa......./...................akkejjaakkkraa......kaaaa....../...................akkdeeaaakkeaa......aopaa....../...................akdidddaakkkka......aqoaa....../...................aeedbbjddaajddjaa...aaaaa....../...................aaaaaaaaaaaaaaaaa...aaaaa....../...................aaaaaaaaaaaaaaaa.....aaa......./................................................../................................................../.................................................."
+          ],
+          "9": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................aibbbbbdaa.................../....................aabbcbbbddaa................../...................adcbddbbdddeaa................./..................abbbddddddddeeaa................/.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../..............aadddfffffffffffddddaaa............./............aabiiiiiiiiiddddddeeeejjja............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../........aaaaaaaaaaabeedkkklllllllmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdjdaadddklllmccaammmaaaaa.........../.....aaopeppqqpjpoaakddklnlmmaammlaaabbdda......../.....akkkerkkkkjkkoakkdkkkllmmlnllaaabbdda......../.....abbikbbbdkjibfabbbekkkkllllla..aaaeea......../.....affekdrkdkjjffaabbegkklllllla..aaaeka......../.....affeeeddekjkffaaaeghhfhgghhhfaa.aaeka......../.....ajjkkkjkbdjkjjaaagaafhhhbffffaaaaaeka......../.....ajjkkkbbbddkjjaagahssgghfbsffaaaaaeka......../.....affdjjjkkdddffahhfggasssssaaaooaaaeka......../.....affkjjjeejjkaahhggggffaaaaooaqooaaeka......../.....affkjjjeejjkaahggggfffaaaaooaqkeekeka......../.....addjjjeeeddjaagggfffaaabbjjjaakmmmama......../......aaaaaaaaaaaaafffsrraakookkkaallmlaea......../.......aaaaaaaaaaaafffsraaakookkkaakklkkea......../................aaakeeeaattptttppa...aakea......../................aaalmmlaattpppppqa...aakea......../................aaalmmlaaatppppqaa...aakea......../.................aaaaaaaaaaaaaaaa....aakea......../..................aaaaaaaaaaaaaaa.....akeaa......./...................akkejjaakkkraa......kaaaa....../...................akkdeeaaakkeaa......aopaa....../...................akdidddaakkkka......aqoaa....../...................aeedbbjddaajddjaa...aaaaa....../...................aaaaaaaaaaaaaaaaa...aaaaa....../...................aaaaaaaaaaaaaaaa.....aaa......./................................................../................................................../.................................................."
+          ]
+        },
+        "bruchende": {
+          "0": [
+            "line a 10 23 8 18 8 14 12 10 15 10",
+            "line f 11 23 9 18 9 15 12 11 15 11",
+            "grid 5 9 ......aaM/.....aMg/....afga/.agaaaf/..fgaga/..afig/..aag",
+            "grid 3 24 ....aagM/..aggfsa/.afaa/aga/ga/aM"
+          ],
+          "1": [
+            "line a 10 23 8 18 8 14 12 10 15 10",
+            "line f 11 23 9 18 9 15 12 11 15 11",
+            "grid 5 9 ......aaM/.....aMg/....afga/.agaaaf/..fgaga/..afig/..aag",
+            "grid 3 24 ....aagM/..aggfsa/.afaa/aga/ga/aM"
+          ],
+          "2": [
+            "line a 9 24 6 19 6 14 10 10 14 10",
+            "line g 10 24 7 19 7 14 10 11 14 11",
+            "grid 5 9 ...aaGa/..aGga/...afga/..afagg/..afig/..aag",
+            "grid 3 23 .....aag/..aagfsa/.agga/.ga/ga/aM"
+          ],
+          "3": [
+            "line a 9 24 6 19 6 14 10 10 14 10",
+            "line g 10 24 7 19 7 14 10 11 14 11",
+            "grid 5 9 ...aaGa/..aGga/...afga/..afagg/..afig/..aag",
+            "grid 3 23 .....aag/..aagfsa/.agga/.ga/ga/aM"
+          ],
+          "4": [
+            "line a 9 24 6 19 6 14 10 10 14 10",
+            "line g 10 24 7 19 7 14 10 11 14 11",
+            "grid 5 9 ...aaGa/..aGga/...afga/..afagg/..afig/..aag",
+            "grid 3 23 .....aag/..aagfsa/.agga/.ga/ga/aM"
+          ],
+          "5": [
+            "line a 10 23 8 18 8 14 12 10 15 10",
+            "line f 11 23 9 18 9 15 12 11 15 11",
+            "grid 5 9 ......aaM/.....aMg/....afga/.agaaaf/..fgaga/..afig/..aag",
+            "grid 3 24 ....aagM/..aggfsa/.afaa/aga/ga/aM"
+          ],
+          "6": [
+            "line a 10 23 8 18 8 14 12 10 15 10",
+            "line f 11 23 9 18 9 15 12 11 15 11",
+            "grid 5 9 ......aaM/.....aMg/....afga/.agaaaf/..fgaga/..afig/..aag",
+            "grid 3 24 ....aagM/..aggfsa/.afaa/aga/ga/aM"
+          ],
+          "7": [
+            "line a 9 24 6 19 6 14 10 10 14 10",
+            "line g 10 24 7 19 7 14 10 11 14 11",
+            "grid 5 9 ...aaGa/..aGga/...afga/..afagg/..afig/..aag",
+            "grid 3 23 .....aag/..aagfsa/.agga/.ga/ga/aM"
+          ],
+          "8": [
+            "line a 9 24 6 19 6 14 10 10 14 10",
+            "line g 10 24 7 19 7 14 10 11 14 11",
+            "grid 5 9 ...aaGa/..aGga/...afga/..afagg/..afig/..aag",
+            "grid 3 23 .....aag/..aagfsa/.agga/.ga/ga/aM"
+          ],
+          "9": [
+            "line a 10 23 8 18 8 14 12 10 15 10",
+            "line f 11 23 9 18 9 15 12 11 15 11",
+            "grid 5 9 ......aaM/.....aMg/....afga/.agaaaf/..fgaga/..afig/..aag",
+            "grid 3 24 ....aagM/..aggfsa/.afaa/aga/ga/aM"
+          ]
+        }
+      }
+    },
+    "flickwerk": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        950,
+        850
+      ],
+      "tracks": {
+        "flickwerk": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "bruchende": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "band": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "nahtende": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "original": {
+          "0": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaa.aaaa........./.....affeejkjjejjffabbbekkkkllllla..abbdaa......../.....akkkerkkkkjkkfaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjkfaaaaeagfhhhbggffaaekaeea......../.....ajjkeeddedjkaaaaahgssgghhbsffaaekaaa........./.....affdjjjkkdjaahggggaafsssssaaaaaekaaa........./.....affdjjjkkdaahggggfhfaafffsaaaaaekaaa........./.....affkjjjeeaahgggggfaaaaaaaaooakeekaaa........./.....addjjjeeeaagggfffaaaakdbbjjjakmmmaaa........./.....aadjjjeeaaaggffffaaakkdbbjjjallmlaaa........./......aaaaaaaaaafffsrrabbkkkookkkakklkaaa........./.............aaakeeeaafttttptttppa..kejaa........./..............aakeeeaafttttppttppa..kejaa........./..............aalmmlaaattttppppqqaaakeeaa........./...............aaaaaaaaaaaaaaaaaqqaakeaa........../................aaaaaaaaaaaaaaaaaqaakea.........../................aaqrraaa....aapppqaakea.........../................aqqrrra.....aapppqaakea.........../................akkkrra.....aakeejaakaa.........../................arrraea.....aakdeeaaaopa........../................arkkjaa.....aaddidaaaqoa........../................arkjjjkkaaa.aaeddbddoaa.........../................arrrrrrraaa.aaaaaaaaaaa.........../................aaaaaaaaaa...aaaaaaaaa............/................................................../................................................../.................................................."
+          ],
+          "1": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../.............aaaakkkkkkkkkkkkkkkkkaaaaa.........../...............aaakkkkkkkklllllllkaaaa............/.................aabeedkklmccaammmaa............../........aaaaaaaaaaadddklllmccaammmaa..aa........../.......aaaaaaaaaaaaddkkllnlmmaammlaa.aaaa........./......aaddddbbdjdkkakkdkkkllmmlnllaabddaa........./.....aaopeppqqpjpooabbbekkkklllllaaaaeeaa........./.....akkkerkkkkjkkoaabbeekkllllllaaaaeeaa........./.....abbikbbbdkjibfaaaeehhfhgghhhfaaajjaa........./.....affekdrkdkjjffaaaeagfhhhbggffaaekaaa........./.....affeeeddekjkffahhggssgghhbsffaaekaaa........./.....ajjkkkjkbdjkjjaaaghhfsssssaaaaaekaaa........./.....ajjkkkbbbddkjaaagahfaafffsaaaaaekaaa........./.....affdjjjkkdddaahggfffaaaaaaooakeekaaa........./.....affkjjjeejjaahggggffaatpppooakmmmaaa........./.....affkjjjeejjahgggggfaaatpppooallmlaaa........./.....addjjjeeeddagggfffaaaadbbjjjakklkaaa........./......aaaaaaaaaaaffffsraaakkookkka..keeaa........./.......aaaaaaaaaafffssraakkkookkka..keeaa........./................akkeeeattttptttppa..keeaa........./................allmllattttpppppqa..kejaa........./...............aaalmlaaatttppppqaa..keja........../...............akaaaaa.aaaaaaaaaa..akeaa........../..............aakkaaaa..aaaaaaaaa.aakea.........../..............aarrraaa...aakeejaa.aakaa.........../...............arrjaa....aakdeeaaaaaaopa........../................akkkjaa.aaaddiddaaaaaqoa........../................aaaaaaa.aaaeddbjddaaaaa.........../.........................aaaaaaaaaaa............../..........................aaaaaaaaa.............../................................................../................................................../.................................................."
+          ],
+          "2": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../.................aabeedkklmccaammmaa............../.................aabeddkllmccaammmaa............../........aaaaaaaaaaadddkllnlmmaammlaa.aaaa........./.......addddbbdddkaakddklkllmmlnllaaabbdaa......../......aaddddbbdddkkakkdkkkkkllllllaaabbdda......../.....aooppppqqpjpooabbbeekklllllla..aaaeea......../.....affeejkjjejjffaaaeehhfhgghhhfa..aajja......../.....akkkerkkkkjkkfaaaeaafhhhbggffaa.aekaa......../.....abbikbbbdkjibfahhgassggghbsffaaaaekaa......../.....affekdrkdkjkffahhgagassssffffaaaaekaa......../.....ajjkeeddedjkjjaaaaghaafffsaaaooaaekaa......../.....affdjjjkkdjdffaahgggfaaaaaooaqooaekaa......../.....affdjjjkkdddfaahgghfffaaaaooaqkeekaaa......../.....affkjjjeejjkaahggfggffapppooaakmmmkaa......../.....addjjjeeedjjaagggffffaabbjjjaallmlkaa......../.....aadjjjeeeddjaaggffffaaabbjjjaakklkaaa......../......aaaaaaaaaaaaafffsrraakookkka...akeea......../...............aaaakeeeaaatptttppa...akeea......../................aaakeeeaattppttppa...akeea......../................aaalmmlaattppppqqa...akeja......../.................aaaaaaaaaaaaaaaa....akeja......../..................aaaaaaaaaaaaaa.....akeja......../..................aarraapppqaa.......akeka......../...................aakrapppqaa.......akaaa......../....................aarjaeejaa.......aaopa......../.....................aaakdeeaaa......aaqoa......../......................akddiddaaa......aaaa......../......................aeeddbjddaa................./......................aaaaaaaaaaa................./......................aaaaaaaaaa................../................................................../................................................../.................................................."
+          ],
+          "3": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../........aaaaaaaaaaabeedkklmccaammmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdddaadddkllnlmmaammlaa...aaa......../.....aaoppppqqpppoaakddklkllmmlnllaa..abbda......./.....aooppppqqpppooakkdkkkkklllllla..aabbdaa....../.....affejjkjjejjffabbbeekklllllla...aaaaeaa....../.....affeejjjjkjkffaaaeehhfhgghhhfaaa..aajaa....../.....akkkerkkkkjkkfaaaeaafhhhbggffaaa..aekaa....../.....abbikbbbdkjibjaaghassggghbsffaapaaaekaa....../.....ajjkkdrkdkjkjjagghhgassssffffappaaaekaa....../.....affdeeddedjdffassaghaafffsaaappoaaaekaa....../.....affkjjjkejjkffaaaghgfaaaaaooaooqoaaekaa....../.....affkjjjeejjkffaaghhfggaaaaooaooqkeekkaa....../.....addjjjeeeddjddaaafggfffaaajjaooakmmmaaa....../......aaaaaaaaaaaaagaaffffsraakkkaaaallmlaaa....../.......aaaaaaaaaaaggaafffssraakkkaaaakklkaaa....../................agggaakeeeeatttppa.....akeaa....../................afffaalmmllappppqa.....akeaa....../................aaffaalmmlaaappqaa.....akeaa....../.................aaaaaaaaaaaaaaaaa.....akeaa....../..................aaaooqaaaakkkraa.....akeaa....../...................aoooqqaaakkkkraa...aakeaa....../...................apppqqaaaakkkkeaajaaakeaa....../...................apppqqaaaaakkkeaajaaakaaa....../...................akkejjaa.aakjjjddaaa.aopaa...../...................aaejaeaaaaaaaaaaa....aqoaa...../...................adjjeadaaaaaaaaa......aaaa...../..................adeebeeaddaa..................../..................akkkrrraaaaa..................../..................aaaaaaaaaaa...................../................................................../................................................../.................................................."
+          ],
+          "4": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaa.aaaa........./.....affeejkjjejjffabbbekkkkllllla..abbdda......../.....akkkerkkkkjkkfaabbeekklllllla..abbaeka......./.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaaeka......./.....affekdrkdkjkffaaaeagfhhhbggffaaaaaaekaa....../.....ajjkeeddedjkjjagghgssgghhbsffaapaaaekaa....../.....affdjjjkkdjdffassghhfsssssaaaapoaaaekaa....../.....affdjjjkkdddffasgahfaafffsaaapoooaaekaa....../.....affkjjjeejjkffafffggggaaaaaaaooqkeekkaa....../.....addjjjeeedjjddaaaaffffsrrajjaooakmmmaaa....../.....aadjjjeeeddjdaaaaaffffsrrajjaaoallmlaaa....../......aaaaaaaaaaaaagssakkeeeaakkkaaaakklkeaa....../...............aaaggffallmmlaatppa....aakeaa....../................agggffaalmmlaatppa.....akeaa....../................afffssaaaaaapppqqaaa...akeaa....../................aaaaaaaaaaaaaaaaqqaa...akeaa....../................aaaaaaaaaaaaaaaaaqaa....keaa....../................aappqaaa....aaqrrraa....kejja...../................apppqqa.....aaqrrraa....kejja...../................akkejja.....aakkkraa....kaaja...../................akkkaeaa....aakkkeaa....aopaa...../................akjjeaaaaa..aakkkkaa....aqoaa...../................akjeeejjaaa.aakjjjddjaa..aaoa...../................arrrrrrraaa.aaaaaaaaaaa..aaaa...../................aaaaaaaaaa...aaaaaaaaa...aaaa...../................................................../................................................../.................................................."
+          ],
+          "5": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../.............aaaakkkkkkkkkkkkkkkkkaaaaa.........../...............aaakkkkkkkklllllllkaaaa............/.................aabeedkklmccaammmaa............../........aaaaaaaaaaadddklllmccaammmaa............../.......aaaaaaaaaaaaddkkllnlmmaammlaa............../......aaddddbbdjdkkakkdkkkllmmlnllaa.aaaa........./.....aaopeppqqpjpooabbbekkkkllllla..abbdaa......../.....akkkerkkkkjkkoaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjjffaaaeagfhhhbggffaaaaekaa......../.....affeeeddekjkffahhggssgghhbsffaaaaekaa......../.....ajjkkkjkbdjkjjaggghhfsssssaaaooaaekaa......../.....ajjkkkbbbddkjjaggahfaafffsaaaooaaekaa......../.....affdjjjkkdddffaaafggggaaaaooaqkeekkaa......../.....affkjjjeejjkffaaaggggffaaaooaakmmmama......../.....affkjjjeejjkffaaaggffffaaaooaallmlama......../.....addjjjeeeddjddaaafffssraajjjaakklkaaa......../......aaaaaaaaaaaaagaakeeeeaaokkkaa..akeja......../.......aaaaaaaaaaaggaakeeeeaookkka...akeja......../................agggaalmmllatttppa...akeea......../................afffssaaaaapppppqa...akeea......../...............aaaffssaaaaappppqaa...akeea......../...............akaaaaa.aaaaaaaaaa....akeja......../..............aakaaaaa..aaaaaaaaa....akeja......../..............aakkkaaa...aakkkraa....akaaa......../...............akkeaa....aakkkeaa....aaopa......../................ajjjeaa.daakkkkka....aaqoa......../................aaaaaaa.aaakjjjddjaa.aaaaa......../.........................aaaaaaaaaaa.aaaaa......../..........................aaaaaaaaa...aaaa......../................................................../................................................../.................................................."
+          ],
+          "6": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../.................aabeedkklmccaammmaa............../.................aabeddkllmccaammmaa............../........aaaaaaaaaaadddkllnlmmaammlaa............../.......addddbbdddkaakddklkllmmlnllaa............../......aaddddbbdddkkakkdkkkkklllllla.............../.....aooppppqqpjpooabbbeekklllllla...aaaa........./.....affeejkjjejjffaaaeehhfhgghhhfaaabbdaa......../.....akkkerkkkkjkkfaaaeaafhhhbggffaaabbdda......../.....abbikbbbdkjibfahhgassggghbsffaaaaaeea......../.....affekdrkdkjkffahhgagassssffffaaaaekaa......../.....ajjkeeddedjkjjaaaaghaafffsaaappaaekaa......../.....affdjjjkkdjdffaahgggfaaaaaooaooaaekaa......../.....affdjjjkkdddfaahgghfffaaaaooaooaaekaa......../.....affkjjjeejjkaahggfggffapppooaqkeekkaa......../.....addjjjeeedjjaagggffffaabbjjjaakmmmama......../.....aadjjjeeeddjaaggffffaaabbjjjaallmlama......../......aaaaaaaaaaaaafffsrraakookkkaakklkaaa......../...............aaaakeeeaaatptttppaa..akeja......../................aaakeeeaattppttppa...akeja......../................aaalmmlaattppppqqa...akeea......../.................aaaaaaaaaaaaaaaa....akeea......../..................aaaaaaaaaaaaaa.....akeea......../..................aakkabbjjaaa.......akeja......../...................aajkaddidda.......akeja......../....................aakeaaaoaa.......akaaa......../.....................aaakkaaaa.......aaopa......../......................akkkkkka.......aaqoa......../......................akkjjjddjaa....aaaaa......../......................aaaaaaaaaaa....aaaaa......../......................aaaaaaaaaa......aaaa......../................................................../................................................../.................................................."
+          ],
+          "7": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../........aaaaaaaaaaabeedkklmccaammmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdddaadddkllnlmmaammlaa............../.....aaoppppqqpppoaakddklkllmmlnllaa............../.....aooppppqqpppooakkdkkkkklllllla.............../.....affejjkjjejjffabbbeekklllllla..aaa.........../.....affeejjjjkjkffaaaeehhfhgghhhfaabdaa........../.....akkkerkkkkjkkfaaaeaafhhhbggffaabddaa........./.....abbikbbbdkjibjaaaaassggghbsffaaaeeaa........./.....ajjkkdrkdkjkjaaaaaagassssffffaaekaaa........./.....affdeeddedjdaahgggghaafffsaaaaaekaaa........./.....affkjjjkejjaahggggfffaaaaaooaaaekaaa........./.....affkjjjeejjahggggghfaaaaaaooaaaekaaa........./.....addjjjeeeddagggfffaaaadbbjjjakeekaaa........./......aaaaaaaaaaaffffsraaakkookkkakmmmaaa........./.......aaaaaaaaaafffssraakkkookkkallmlaaa........./................akkeeeattttptttppakklkaaa........./................allmllattttpppppqa..kejaa........./................aalmlaaatttppppqaa..kejaa........./.................aaaaaoaaaaaaaaaaa..keeaa........./..................aaaooqaaaakkejaa..keeaa........./...................aoooqqaaakkejja..keeaa........./...................aqqrrraaaakkddeaakejaa........./...................aqqrrraaaaakddeaakejaa........./...................akkkrraa.aaeddbjjkaaaa........./...................aajkaeaa.ddiddaaaaopaa........./...................adkkjaaa.aaaaaaaaaqoa........../..................adjjkjjadjaa....aaoaa.........../..................arrrrrraaaaa....aaaaa.........../..................aaaaaaaaaaa......aaa............/................................................../................................................../.................................................."
+          ],
+          "8": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaaaaa.........../.....affeejkjjejjffabbbekkkkllllla..abbdda......../.....akkkerkkkkjkkfaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjkffaaaeagfhhhbggffaaaaaeka......../.....ajjkeeddedjkjjaaahgssgghhbsffaaaaaeka......../.....affdjjjkkdjdffaahggafsssssaaaooaaaeka......../.....affdjjjkkdddffahgghfaffffsaaaooaaaeka......../.....affkjjjeejjkffaggfffffaaaaooaqkeekeka......../.....addjjjeeedjjddaffffsrraabjjjaakmmmaka......../.....aadjjjeeeddjdaafffssraabbjjjaallmlaka......../......aaaaaaaaaaaaaakkeeeaakookkkaakklkaaa......../...............aaggallmllaaptttppaa..aakea......../................aggaalmlaaappttppa...aakea......../................afffaaaaattppppqqa...aakea......../.................aaaaaoaaaaaaaaaa....aakea......../..................aaaaoaaaaaaaaaa....aakea......../..................aaappqaaaqrrraa....aakea......../...................apppqqaaqrrraa.....akeaa......./...................akkejjaakkkraa......kaaaa....../...................akkdeeaaakkeaa......aopaa....../...................akdidddaakkkka......aqoaa....../...................aeedbbjddaajddjaa...aaaaa....../...................aaaaaaaaaaaaaaaaa...aaaaa....../...................aaaaaaaaaaaaaaaa.....aaa......./................................................../................................................../.................................................."
+          ],
+          "9": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................aibbbbbdaa.................../....................aabbcbbbddaa................../...................adcbddbbdddeaa................./..................abbbddddddddeeaa................/.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../..............aadddfffffffffffddddaaa............./............aabiiiiiiiiiddddddeeeejjja............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../........aaaaaaaaaaabeedkkklllllllmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdjdaadddklllmccaammmaaaaa.........../.....aaopeppqqpjpoaakddklnlmmaammlaaabbdda......../.....akkkerkkkkjkkoakkdkkkllmmlnllaaabbdda......../.....abbikbbbdkjibfabbbekkkkllllla..aaaeea......../.....affekdrkdkjjffaabbegkklllllla..aaaeka......../.....affeeeddekjkffaaaeghhfhgghhhfaa.aaeka......../.....ajjkkkjkbdjkjjaaagaafhhhbffffaaaaaeka......../.....ajjkkkbbbddkjjaagahssgghfbsffaaaaaeka......../.....affdjjjkkdddffahhfggasssssaaaooaaaeka......../.....affkjjjeejjkaahhggggffaaaaooaqooaaeka......../.....affkjjjeejjkaahggggfffaaaaooaqkeekeka......../.....addjjjeeeddjaagggfffaaabbjjjaakmmmama......../......aaaaaaaaaaaaafffsrraakookkkaallmlaea......../.......aaaaaaaaaaaafffsraaakookkkaakklkkea......../................aaakeeeaattptttppa...aakea......../................aaalmmlaattpppppqa...aakea......../................aaalmmlaaatppppqaa...aakea......../.................aaaaaaaaaaaaaaaa....aakea......../..................aaaaaaaaaaaaaaa.....akeaa......./...................akkejjaakkkraa......kaaaa....../...................akkdeeaaakkeaa......aopaa....../...................akdidddaakkkka......aqoaa....../...................aeedbbjddaajddjaa...aaaaa....../...................aaaaaaaaaaaaaaaaa...aaaaa....../...................aaaaaaaaaaaaaaaa.....aaa......./................................................../................................................../.................................................."
+          ]
+        }
+      }
+    },
+    "naht": {
+      "durations": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        950,
+        850
+      ],
+      "tracks": {
+        "naht": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "bruchende": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "band": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "nahtende": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "original": {
+          "0": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaa.aaaa........./.....affeejkjjejjffabbbekkkkllllla..abbdaa......../.....akkkerkkkkjkkfaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjkfaaaaeagfhhhbggffaaekaeea......../.....ajjkeeddedjkaaaaahgssgghhbsffaaekaaa........./.....affdjjjkkdjaahggggaafsssssaaaaaekaaa........./.....affdjjjkkdaahggggfhfaafffsaaaaaekaaa........./.....affkjjjeeaahgggggfaaaaaaaaooakeekaaa........./.....addjjjeeeaagggfffaaaakdbbjjjakmmmaaa........./.....aadjjjeeaaaggffffaaakkdbbjjjallmlaaa........./......aaaaaaaaaafffsrrabbkkkookkkakklkaaa........./.............aaakeeeaafttttptttppa..kejaa........./..............aakeeeaafttttppttppa..kejaa........./..............aalmmlaaattttppppqqaaakeeaa........./...............aaaaaaaaaaaaaaaaaqqaakeaa........../................aaaaaaaaaaaaaaaaaqaakea.........../................aaqrraaa....aapppqaakea.........../................aqqrrra.....aapppqaakea.........../................akkkrra.....aakeejaakaa.........../................arrraea.....aakdeeaaaopa........../................arkkjaa.....aaddidaaaqoa........../................arkjjjkkaaa.aaeddbddoaa.........../................arrrrrrraaa.aaaaaaaaaaa.........../................aaaaaaaaaa...aaaaaaaaa............/................................................../................................................../.................................................."
+          ],
+          "1": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../.............aaaakkkkkkkkkkkkkkkkkaaaaa.........../...............aaakkkkkkkklllllllkaaaa............/.................aabeedkklmccaammmaa............../........aaaaaaaaaaadddklllmccaammmaa..aa........../.......aaaaaaaaaaaaddkkllnlmmaammlaa.aaaa........./......aaddddbbdjdkkakkdkkkllmmlnllaabddaa........./.....aaopeppqqpjpooabbbekkkklllllaaaaeeaa........./.....akkkerkkkkjkkoaabbeekkllllllaaaaeeaa........./.....abbikbbbdkjibfaaaeehhfhgghhhfaaajjaa........./.....affekdrkdkjjffaaaeagfhhhbggffaaekaaa........./.....affeeeddekjkffahhggssgghhbsffaaekaaa........./.....ajjkkkjkbdjkjjaaaghhfsssssaaaaaekaaa........./.....ajjkkkbbbddkjaaagahfaafffsaaaaaekaaa........./.....affdjjjkkdddaahggfffaaaaaaooakeekaaa........./.....affkjjjeejjaahggggffaatpppooakmmmaaa........./.....affkjjjeejjahgggggfaaatpppooallmlaaa........./.....addjjjeeeddagggfffaaaadbbjjjakklkaaa........./......aaaaaaaaaaaffffsraaakkookkka..keeaa........./.......aaaaaaaaaafffssraakkkookkka..keeaa........./................akkeeeattttptttppa..keeaa........./................allmllattttpppppqa..kejaa........./...............aaalmlaaatttppppqaa..keja........../...............akaaaaa.aaaaaaaaaa..akeaa........../..............aakkaaaa..aaaaaaaaa.aakea.........../..............aarrraaa...aakeejaa.aakaa.........../...............arrjaa....aakdeeaaaaaaopa........../................akkkjaa.aaaddiddaaaaaqoa........../................aaaaaaa.aaaeddbjddaaaaa.........../.........................aaaaaaaaaaa............../..........................aaaaaaaaa.............../................................................../................................................../.................................................."
+          ],
+          "2": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../.................aabeedkklmccaammmaa............../.................aabeddkllmccaammmaa............../........aaaaaaaaaaadddkllnlmmaammlaa.aaaa........./.......addddbbdddkaakddklkllmmlnllaaabbdaa......../......aaddddbbdddkkakkdkkkkkllllllaaabbdda......../.....aooppppqqpjpooabbbeekklllllla..aaaeea......../.....affeejkjjejjffaaaeehhfhgghhhfa..aajja......../.....akkkerkkkkjkkfaaaeaafhhhbggffaa.aekaa......../.....abbikbbbdkjibfahhgassggghbsffaaaaekaa......../.....affekdrkdkjkffahhgagassssffffaaaaekaa......../.....ajjkeeddedjkjjaaaaghaafffsaaaooaaekaa......../.....affdjjjkkdjdffaahgggfaaaaaooaqooaekaa......../.....affdjjjkkdddfaahgghfffaaaaooaqkeekaaa......../.....affkjjjeejjkaahggfggffapppooaakmmmkaa......../.....addjjjeeedjjaagggffffaabbjjjaallmlkaa......../.....aadjjjeeeddjaaggffffaaabbjjjaakklkaaa......../......aaaaaaaaaaaaafffsrraakookkka...akeea......../...............aaaakeeeaaatptttppa...akeea......../................aaakeeeaattppttppa...akeea......../................aaalmmlaattppppqqa...akeja......../.................aaaaaaaaaaaaaaaa....akeja......../..................aaaaaaaaaaaaaa.....akeja......../..................aarraapppqaa.......akeka......../...................aakrapppqaa.......akaaa......../....................aarjaeejaa.......aaopa......../.....................aaakdeeaaa......aaqoa......../......................akddiddaaa......aaaa......../......................aeeddbjddaa................./......................aaaaaaaaaaa................./......................aaaaaaaaaa................../................................................../................................................../.................................................."
+          ],
+          "3": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../........aaaaaaaaaaabeedkklmccaammmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdddaadddkllnlmmaammlaa...aaa......../.....aaoppppqqpppoaakddklkllmmlnllaa..abbda......./.....aooppppqqpppooakkdkkkkklllllla..aabbdaa....../.....affejjkjjejjffabbbeekklllllla...aaaaeaa....../.....affeejjjjkjkffaaaeehhfhgghhhfaaa..aajaa....../.....akkkerkkkkjkkfaaaeaafhhhbggffaaa..aekaa....../.....abbikbbbdkjibjaaghassggghbsffaapaaaekaa....../.....ajjkkdrkdkjkjjagghhgassssffffappaaaekaa....../.....affdeeddedjdffassaghaafffsaaappoaaaekaa....../.....affkjjjkejjkffaaaghgfaaaaaooaooqoaaekaa....../.....affkjjjeejjkffaaghhfggaaaaooaooqkeekkaa....../.....addjjjeeeddjddaaafggfffaaajjaooakmmmaaa....../......aaaaaaaaaaaaagaaffffsraakkkaaaallmlaaa....../.......aaaaaaaaaaaggaafffssraakkkaaaakklkaaa....../................agggaakeeeeatttppa.....akeaa....../................afffaalmmllappppqa.....akeaa....../................aaffaalmmlaaappqaa.....akeaa....../.................aaaaaaaaaaaaaaaaa.....akeaa....../..................aaaooqaaaakkkraa.....akeaa....../...................aoooqqaaakkkkraa...aakeaa....../...................apppqqaaaakkkkeaajaaakeaa....../...................apppqqaaaaakkkeaajaaakaaa....../...................akkejjaa.aakjjjddaaa.aopaa...../...................aaejaeaaaaaaaaaaa....aqoaa...../...................adjjeadaaaaaaaaa......aaaa...../..................adeebeeaddaa..................../..................akkkrrraaaaa..................../..................aaaaaaaaaaa...................../................................................../................................................../.................................................."
+          ],
+          "4": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaa.aaaa........./.....affeejkjjejjffabbbekkkkllllla..abbdda......../.....akkkerkkkkjkkfaabbeekklllllla..abbaeka......./.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaaeka......./.....affekdrkdkjkffaaaeagfhhhbggffaaaaaaekaa....../.....ajjkeeddedjkjjagghgssgghhbsffaapaaaekaa....../.....affdjjjkkdjdffassghhfsssssaaaapoaaaekaa....../.....affdjjjkkdddffasgahfaafffsaaapoooaaekaa....../.....affkjjjeejjkffafffggggaaaaaaaooqkeekkaa....../.....addjjjeeedjjddaaaaffffsrrajjaooakmmmaaa....../.....aadjjjeeeddjdaaaaaffffsrrajjaaoallmlaaa....../......aaaaaaaaaaaaagssakkeeeaakkkaaaakklkeaa....../...............aaaggffallmmlaatppa....aakeaa....../................agggffaalmmlaatppa.....akeaa....../................afffssaaaaaapppqqaaa...akeaa....../................aaaaaaaaaaaaaaaaqqaa...akeaa....../................aaaaaaaaaaaaaaaaaqaa....keaa....../................aappqaaa....aaqrrraa....kejja...../................apppqqa.....aaqrrraa....kejja...../................akkejja.....aakkkraa....kaaja...../................akkkaeaa....aakkkeaa....aopaa...../................akjjeaaaaa..aakkkkaa....aqoaa...../................akjeeejjaaa.aakjjjddjaa..aaoa...../................arrrrrrraaa.aaaaaaaaaaa..aaaa...../................aaaaaaaaaa...aaaaaaaaa...aaaa...../................................................../................................................../.................................................."
+          ],
+          "5": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../.............aaaakkkkkkkkkkkkkkkkkaaaaa.........../...............aaakkkkkkkklllllllkaaaa............/.................aabeedkklmccaammmaa............../........aaaaaaaaaaadddklllmccaammmaa............../.......aaaaaaaaaaaaddkkllnlmmaammlaa............../......aaddddbbdjdkkakkdkkkllmmlnllaa.aaaa........./.....aaopeppqqpjpooabbbekkkkllllla..abbdaa......../.....akkkerkkkkjkkoaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjjffaaaeagfhhhbggffaaaaekaa......../.....affeeeddekjkffahhggssgghhbsffaaaaekaa......../.....ajjkkkjkbdjkjjaggghhfsssssaaaooaaekaa......../.....ajjkkkbbbddkjjaggahfaafffsaaaooaaekaa......../.....affdjjjkkdddffaaafggggaaaaooaqkeekkaa......../.....affkjjjeejjkffaaaggggffaaaooaakmmmama......../.....affkjjjeejjkffaaaggffffaaaooaallmlama......../.....addjjjeeeddjddaaafffssraajjjaakklkaaa......../......aaaaaaaaaaaaagaakeeeeaaokkkaa..akeja......../.......aaaaaaaaaaaggaakeeeeaookkka...akeja......../................agggaalmmllatttppa...akeea......../................afffssaaaaapppppqa...akeea......../...............aaaffssaaaaappppqaa...akeea......../...............akaaaaa.aaaaaaaaaa....akeja......../..............aakaaaaa..aaaaaaaaa....akeja......../..............aakkkaaa...aakkkraa....akaaa......../...............akkeaa....aakkkeaa....aaopa......../................ajjjeaa.daakkkkka....aaqoa......../................aaaaaaa.aaakjjjddjaa.aaaaa......../.........................aaaaaaaaaaa.aaaaa......../..........................aaaaaaaaa...aaaa......../................................................../................................................../.................................................."
+          ],
+          "6": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../.................aabeedkklmccaammmaa............../.................aabeddkllmccaammmaa............../........aaaaaaaaaaadddkllnlmmaammlaa............../.......addddbbdddkaakddklkllmmlnllaa............../......aaddddbbdddkkakkdkkkkklllllla.............../.....aooppppqqpjpooabbbeekklllllla...aaaa........./.....affeejkjjejjffaaaeehhfhgghhhfaaabbdaa......../.....akkkerkkkkjkkfaaaeaafhhhbggffaaabbdda......../.....abbikbbbdkjibfahhgassggghbsffaaaaaeea......../.....affekdrkdkjkffahhgagassssffffaaaaekaa......../.....ajjkeeddedjkjjaaaaghaafffsaaappaaekaa......../.....affdjjjkkdjdffaahgggfaaaaaooaooaaekaa......../.....affdjjjkkdddfaahgghfffaaaaooaooaaekaa......../.....affkjjjeejjkaahggfggffapppooaqkeekkaa......../.....addjjjeeedjjaagggffffaabbjjjaakmmmama......../.....aadjjjeeeddjaaggffffaaabbjjjaallmlama......../......aaaaaaaaaaaaafffsrraakookkkaakklkaaa......../...............aaaakeeeaaatptttppaa..akeja......../................aaakeeeaattppttppa...akeja......../................aaalmmlaattppppqqa...akeea......../.................aaaaaaaaaaaaaaaa....akeea......../..................aaaaaaaaaaaaaa.....akeea......../..................aakkabbjjaaa.......akeja......../...................aajkaddidda.......akeja......../....................aakeaaaoaa.......akaaa......../.....................aaakkaaaa.......aaopa......../......................akkkkkka.......aaqoa......../......................akkjjjddjaa....aaaaa......../......................aaaaaaaaaaa....aaaaa......../......................aaaaaaaaaa......aaaa......../................................................../................................................../.................................................."
+          ],
+          "7": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................abbcbbbdaa.................../....................dcibbbbbddaa................../...................bbbdddbbdddeaa................./..................bbbbddddddddeeaa................/.................aabbbddddddddeeea................/................afhhhhhhhhhhggfffa................/...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjja............/............aabbbkkkkkkkkkkkkkkkkkjjjaa.........../..............aaakkkkkkkkklllllllkaaaaa.........../........aaaaaaaaaaabeedkklmccaammmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdddaadddkllnlmmaammlaa............../.....aaoppppqqpppoaakddklkllmmlnllaa............../.....aooppppqqpppooakkdkkkkklllllla.............../.....affejjkjjejjffabbbeekklllllla..aaa.........../.....affeejjjjkjkffaaaeehhfhgghhhfaabdaa........../.....akkkerkkkkjkkfaaaeaafhhhbggffaabddaa........./.....abbikbbbdkjibjaaaaassggghbsffaaaeeaa........./.....ajjkkdrkdkjkjaaaaaagassssffffaaekaaa........./.....affdeeddedjdaahgggghaafffsaaaaaekaaa........./.....affkjjjkejjaahggggfffaaaaaooaaaekaaa........./.....affkjjjeejjahggggghfaaaaaaooaaaekaaa........./.....addjjjeeeddagggfffaaaadbbjjjakeekaaa........./......aaaaaaaaaaaffffsraaakkookkkakmmmaaa........./.......aaaaaaaaaafffssraakkkookkkallmlaaa........./................akkeeeattttptttppakklkaaa........./................allmllattttpppppqa..kejaa........./................aalmlaaatttppppqaa..kejaa........./.................aaaaaoaaaaaaaaaaa..keeaa........./..................aaaooqaaaakkejaa..keeaa........./...................aoooqqaaakkejja..keeaa........./...................aqqrrraaaakkddeaakejaa........./...................aqqrrraaaaakddeaakejaa........./...................akkkrraa.aaeddbjjkaaaa........./...................aajkaeaa.ddiddaaaaopaa........./...................adkkjaaa.aaaaaaaaaqoa........../..................adjjkjjadjaa....aaoaa.........../..................arrrrrraaaaa....aaaaa.........../..................aaaaaaaaaaa......aaa............/................................................../................................................../.................................................."
+          ],
+          "8": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaa...................../.....................aaaaaaaaa..................../....................aabbcbbbdda.................../...................adcbddbbdddea................../..................abbbdddbbdddeea................./.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../...............adddfffffffffffddddaaa............./.............aaiiiiiiiiibbddddddddaaaa............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../..............aaaakkkkkkkklllllllkaaaa............/........aaaaaaaaaaabeedkklmccaammmaa............../.......addddbbdddaadddklllmccaammmaa............../......aaddddbbdddaaddkkllnlmmaammlaa............../.....aooppppqqpjpooakkdkkkllmmlnllaaaaa.........../.....affeejkjjejjffabbbekkkkllllla..abbdda......../.....akkkerkkkkjkkfaabbeekklllllla..abbdda......../.....abbikbbbdkjibfaaaeehhfhgghhhfaaaaaeea......../.....affekdrkdkjkffaaaeagfhhhbggffaaaaaeka......../.....ajjkeeddedjkjjaaahgssgghhbsffaaaaaeka......../.....affdjjjkkdjdffaahggafsssssaaaooaaaeka......../.....affdjjjkkdddffahgghfaffffsaaaooaaaeka......../.....affkjjjeejjkffaggfffffaaaaooaqkeekeka......../.....addjjjeeedjjddaffffsrraabjjjaakmmmaka......../.....aadjjjeeeddjdaafffssraabbjjjaallmlaka......../......aaaaaaaaaaaaaakkeeeaakookkkaakklkaaa......../...............aaggallmllaaptttppaa..aakea......../................aggaalmlaaappttppa...aakea......../................afffaaaaattppppqqa...aakea......../.................aaaaaoaaaaaaaaaa....aakea......../..................aaaaoaaaaaaaaaa....aakea......../..................aaappqaaaqrrraa....aakea......../...................apppqqaaqrrraa.....akeaa......./...................akkejjaakkkraa......kaaaa....../...................akkdeeaaakkeaa......aopaa....../...................akdidddaakkkka......aqoaa....../...................aeedbbjddaajddjaa...aaaaa....../...................aaaaaaaaaaaaaaaaa...aaaaa....../...................aaaaaaaaaaaaaaaa.....aaa......./................................................../................................................../.................................................."
+          ],
+          "9": [
+            "grid 0 0 ................................................../................................................../................................................../................................................../................................................../................................................../................................................../................................................../......................aaaaaaaa..................../.....................aibbbbbdaa.................../....................aabbcbbbddaa................../...................adcbddbbdddeaa................./..................abbbddddddddeeaa................/.................abbbbddddddddeeea................/................aafgggfggffgggfffa................/...............aafhhhhhhhhhhggfffaa.............../..............aadddfffffffffffddddaaa............./............aabiiiiiiiiiddddddeeeejjja............/............aabbbbbbbbddddddddeeeejjjaa.........../..............aaakkkkkkkkkkkkkkkkkaaaaa.........../........aaaaaaaaaaabeedkkklllllllmaa............../.......aaaaaaaaaaaabeddkllmccaammmaa............../......aaddddbbdjdaadddklllmccaammmaaaaa.........../.....aaopeppqqpjpoaakddklnlmmaammlaaabbdda......../.....akkkerkkkkjkkoakkdkkkllmmlnllaaabbdda......../.....abbikbbbdkjibfabbbekkkkllllla..aaaeea......../.....affekdrkdkjjffaabbegkklllllla..aaaeka......../.....affeeeddekjkffaaaeghhfhgghhhfaa.aaeka......../.....ajjkkkjkbdjkjjaaagaafhhhbffffaaaaaeka......../.....ajjkkkbbbddkjjaagahssgghfbsffaaaaaeka......../.....affdjjjkkdddffahhfggasssssaaaooaaaeka......../.....affkjjjeejjkaahhggggffaaaaooaqooaaeka......../.....affkjjjeejjkaahggggfffaaaaooaqkeekeka......../.....addjjjeeeddjaagggfffaaabbjjjaakmmmama......../......aaaaaaaaaaaaafffsrraakookkkaallmlaea......../.......aaaaaaaaaaaafffsraaakookkkaakklkkea......../................aaakeeeaattptttppa...aakea......../................aaalmmlaattpppppqa...aakea......../................aaalmmlaaatppppqaa...aakea......../.................aaaaaaaaaaaaaaaa....aakea......../..................aaaaaaaaaaaaaaa.....akeaa......./...................akkejjaakkkraa......kaaaa....../...................akkdeeaaakkeaa......aopaa....../...................akdidddaakkkka......aqoaa....../...................aeedbbjddaajddjaa...aaaaa....../...................aaaaaaaaaaaaaaaaa...aaaaa....../...................aaaaaaaaaaaaaaaa.....aaa......./................................................../................................................../.................................................."
+          ]
+        }
+      }
+    }
+  }
+}

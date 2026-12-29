@@ -137,8 +137,8 @@ namespace Morgenhain {
                 int swim=hero?45:marshal?53:36;
                 var water=Enumerable.Range(0,7).Select(i=>new Frame("roster_swim_"+l,(role%3*7+i)*53,
                     (role/3*5+d)*53,swim,swim,swim/2,hero?39:marshal?46:32,130)).ToArray();
-                clips["Im Wasser"]=key=="shield" && l==1 && d==0 && Exists("roster_shield_float_1")
-                    ? Enumerable.Range(0,12).Select(i=>new Frame("roster_shield_float_1",i%4*36,i/4*36,36,36,18,32,160)).ToArray()
+                clips["Im Wasser"]=key=="shield" && l<=4 && d==0 && Exists("roster_shield_float_"+l)
+                    ? Enumerable.Range(0,12).Select(i=>new Frame("roster_shield_float_"+l,i%4*36,i/4*36,36,36,18,32,160)).ToArray()
                     : new[]{water[0]};
                 clips["Schwimmen"]=water.Skip(1).ToArray();
                 if(hero) {
@@ -163,7 +163,7 @@ namespace Morgenhain {
                     var poses=Strip("roster_friends_"+l,12,64,64,role*12,12,150,56);
                     // The atlas stores hand sockets by pose, not in playback order.
                     // Show the knight waving, saluting and bowing without moving any sockets.
-                    if(key=="shield" && l==1 && d==0) {
+                    if(key=="shield" && l<=4 && d==0) {
                         int[] order={0,3,4,5,6,10,7,8,9,8,7,8,11,8,6,5,3,0,1,2,1,0};
                         int[] ms={350,110,100,120,110,100,150,120,150,120,150,120,520,120,110,110,110,170,130,310,130,310};
                         clips["Interaktion · Posen"]=order.Select((index,i)=>

@@ -64,7 +64,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         {i18n::tr("Gebaeude ausbauen"), i18n::tr("Am Lager findest du INFO und AUSBAU."),
          i18n::format("DORF oder {0} zeigt Leben und Stufen bis 20.",{key(GameSettings::Village)})},
         {i18n::tr("Die Kaserne"), i18n::format("Oeffne mit {0} die Kaserne. Waehle eine Figur und dann AUFWERTEN.",{key(GameSettings::Barracks)}),
-         i18n::tr("Ab Stufe 4 wird die Technik unter der Ruestung sichtbar. Auf Stufe 6 leuchtet der Kern.")},
+         i18n::tr("Die ersten drei Stufen zeigen Schaeden. Auf Stufe 4 ist die Figur repariert. Danach verbesserst du ihre Ausruestung.")},
         {i18n::tr("Platz zum Bauen"), i18n::format("Oeffne BAUEN mit {0}. Waehle ein Gebaeude und dann einen freien Platz.",{key(GameSettings::Build)}),
          i18n::tr("Halte Gleise, Handelswege und Treppen frei.")},
         {i18n::tr("Die Bauhuette"), i18n::tr("Mit der Huette kommen zwei Bauarbeiter ins Dorf."),

@@ -698,8 +698,7 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         static constexpr auto golemSheet=levelSheet(brummfels,1000);
         const auto flip=motion.heading.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         if (body) {
-            // Stages 4-6 expose the mechanism inside the existing silhouette.
-            if (auto* mask=golemShade.get(renderer,std::min(motion.level,3))) {
+            if (auto* mask=golemShade.get(renderer,FigureLevels::chassis(motion.level))) {
                 FigureAnimations::drawCell(renderer,mask,shadowCell(golemSheet,pose),20,94,67,
                                            {45,67},foot,pixelSize/2,flip,tint,0,body);
                 return;
@@ -720,8 +719,8 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
         const Uint8 cracksAlpha = corrupted ? corruptionAlpha() : 0;
         if (motion.clip == UnitClip::Swim || motion.clip == UnitClip::SwimIdle) {
             if (motion.clip==UnitClip::SwimIdle && entity.kind==StrategyCampaign::Shield &&
-                motion.level==1 && direction.row==0) {
-                if (auto* sheet=shieldFloat.get(renderer)) {
+                motion.level<=FigureLevels::repaired && direction.row==0) {
+                if (auto* sheet=shieldFloat.get(renderer,motion.level)) {
                     const int frame=static_cast<int>(idleClock/.16)%12;
                     FigureAnimations::drawCell(renderer,sheet,frame,4,36,36,{18,32},foot,pixelSize/2,direction.flip,tint);
                     return;
@@ -895,7 +894,7 @@ void Atlas::drawExtraFighter(SDL_Renderer* renderer, const StrategyCampaign::Ent
         SDL_FPoint center{foot.x,foot.y-(bee?30:33)*scale};
         const auto pose=flightPose(bee,elapsed,motion,center,scale);
         if (body && !bee) {
-            if (auto* mask=dragonflyShade.get(renderer,std::min(motion.level,3))) {
+            if (auto* mask=dragonflyShade.get(renderer,FigureLevels::chassis(motion.level))) {
                 FigureAnimations::drawCell(renderer,mask,shadowCell(sheet,pose),20,78,59,
                                            {48,36},center,scale,flip,tint,0,body);
                 return;
