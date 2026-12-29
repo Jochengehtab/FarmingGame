@@ -86,7 +86,7 @@ public:
         }
         if (base) return StrategyCampaign::buildPrice(kind);
         if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) return market.level()>=3 ? 40 : 50;
-        if (kind==StrategyCampaign::Wall) return market.level()>=3 ? 9 : 12;
+        if (kind==StrategyCampaign::Wall || kind==StrategyCampaign::Stairs) return market.level()>=3 ? 9 : 12;
         return std::max(0,StrategyCampaign::buildPrice(kind)-discount);
     }
 
@@ -195,7 +195,7 @@ private:
 public:
     bool construct(StrategyCampaign::Kind kind, float length = 0, int base=0) {
         using C = StrategyCampaign;
-        const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut || kind==C::Boathouse);
+        const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut || kind==C::Boathouse || kind==C::Stairs);
         if (kind!=C::Mine && kind!=C::Tower && !homeOnly) return false;
         const int cost=constructionPrice(kind,base);
         if (!valid(base) || !stocks[base].canHire || stocks[base].amount<cost) return false;

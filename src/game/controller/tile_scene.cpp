@@ -1002,8 +1002,12 @@ void TileScene::update(double dt) {
     if (heroDestination) {
         const auto foot = player->getFootPosition();
         auto next=SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,!followLandRoute);
-        if (followLandRoute && endOfRoute(foot,next,*heroDestination))
+        if (followLandRoute && endOfRoute(foot,next,*heroDestination)) {
+            // Once the bank ends keep the amphibious route for this order.
+            // Replanning on dry ground each tick pulls the hero back to shore.
+            followLandRoute=false;
             next=SkeletonEncounter::movementWaypoint(tileModel,foot,*heroDestination,true);
+        }
         if (endOfRoute(foot,next,*heroDestination)) heroDestination.reset();
         else player->moveToward(next,dt);
     } else if (!down) {
@@ -1506,7 +1510,7 @@ void TileScene::render(const double fps) {
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
-                         sceneManager.singleMap(),airship.get(),shipIcon.get());
+                         sceneManager.singleMap(),airship.get(),shipIcon.get(),tileRenderer.stairTexture());
         if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock,panel.pier>=0);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);

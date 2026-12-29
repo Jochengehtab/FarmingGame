@@ -713,6 +713,37 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(draw(view,wide,0)==start,"A round trip preserves trees, reflections and angled slope lighting");
 }
 
+static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
+    for (auto biome:{+[](int,int){return Biome::GRASS;},+[](int,int){return Biome::SNOW;}}) {
+        TileModel land({},biome);
+        std::optional<TileModel::Stair> site;
+        for (int y=60;y<96 && !site;++y) for (int x=60;x<96 && !site;++x) {
+            const TileModel::Stair edge{x,y,1};
+            const bool uphill=land.terrace(x,y)<land.terrace(x+1,y);
+            if (uphill==(biome(x,y)==Biome::SNOW) && land.canBuildStair(edge) &&
+                !land.treeIn(edge.center(),56,64)) site=edge;
+        }
+        check(site.has_value(),"Find a bare ledge for the stair preview");
+        auto p=site->center();
+        p.y-=land.getElevationAtWorld(p.x,p.y);
+        const auto draw=[&](TileRenderer& view,bool preview=false) {
+            const float ox=surface->w/2-2*p.x,oy=surface->h/2-2*p.y;
+            view.render(2,ox,oy,surface->w,surface->h);
+            if (preview) view.previewStair(*site,2,ox,oy,true);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        TileRenderer view(renderer,land);
+        const auto before=draw(view);
+        check(draw(view,true)!=before && draw(view)==before,"Stair preview leaves the ground unchanged");
+        check(land.buildStair(*site),"Build on the previewed edge");
+        view.invalidateStair(site->center());
+        const auto after=draw(view);
+        TileRenderer fresh(renderer,land);
+        check(after!=before && after==draw(fresh),"A built stair immediately replaces cached terrain without tint or seams");
+    }
+}
+
 static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel forest(Selection{}, +[](int, int) { return Biome::FOREST; });
     const auto center = TileModel::tileToWorld(128, 128);
@@ -1177,6 +1208,7 @@ int main() {
     checkCanopyWind(renderer, surface);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
+    checkStairRendering(renderer, surface);
     checkPanPrefetch();
     checkDistantPatches(renderer, surface);
     checkTileTransitions(renderer, surface);

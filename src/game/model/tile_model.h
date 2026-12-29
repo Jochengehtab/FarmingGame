@@ -207,7 +207,20 @@ public:
     void levelVillages(std::span<const SDL_FPoint> halls);
     int terrace(int x,int y);
     // Each tile owns its two forward edges. Bits 1 and 2 lead to +x and +y.
+    struct Stair {
+        int x,y,bit;
+        int nextX() const { return x+(bit==1); }
+        int nextY() const { return y+(bit==2); }
+        SDL_FPoint center() const { return tileToWorld(x+(bit==1?.5f:0),y+(bit==2?.5f:0)); }
+        bool operator==(const Stair&) const = default;
+    };
     Uint8 stairsAt(int x,int y);
+    std::optional<Stair> stairNear(SDL_FPoint projected);
+    bool canBuildStair(Stair s);
+    bool buildStair(Stair s);
+    std::span<const Stair> builtStairs() const { return additions; }
+    void writeStairs(std::ostream& out) const;
+    bool readStairs(std::istream& in);
     bool coversStairs(SDL_FPoint foot,float halfWidth);
     bool crossesLedge(SDL_FPoint from,SDL_FPoint to);
     bool clearRay(SDL_FPoint from,SDL_FPoint to,bool allowWater);
@@ -229,6 +242,8 @@ private:
     Selection selection{};
     std::unordered_set<int> clearings;
     std::unordered_map<int,int> cuts;
+    std::vector<Stair> additions;
+    bool stairEdge(Stair s);
     struct StructureFootprint { SDL_FPoint foot; float halfWidth; };
     std::vector<StructureFootprint> structures;
     std::uint64_t routeRevision=0;

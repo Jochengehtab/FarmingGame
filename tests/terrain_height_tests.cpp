@@ -4,12 +4,56 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <sstream>
 #include "game/model/tile_model.h"
 #include "game/model/entities/player.h"
 #include "game/model/entities/skeleton_encounter.h"
 
 static void checkHeight(bool condition, const char* message) {
     if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
+}
+
+static void checkBuiltStairs() {
+    TileModel land({}),restored({});
+    std::array<bool,4> orientations{};
+    for (int y=16;y<96;++y) for (int x=16;x<96;++x) for (int bit:{1,2}) {
+        const TileModel::Stair stair{x,y,bit};
+        const int u=stair.nextX(),v=stair.nextY();
+        const int slope=land.terrace(u,v)-land.terrace(x,y);
+        auto& seen=orientations[2*(bit-1)+(slope>0)];
+        if (!slope || seen || !land.canBuildStair(stair)) continue;
+        const auto p=stair.center(),a=TileModel::tileToWorld(x,y),b=TileModel::tileToWorld(u,v);
+        checkHeight(land.stairNear({p.x,p.y-land.getElevationAtWorld(p.x,p.y)})==stair,
+                    "The visible cliff selects the correct edge and orientation");
+        checkHeight(!land.openStep(x,y,u,v,false) && !land.openStep(u,v,x,y,true),
+                    "Cache both directions before building a crossing");
+        land.addStructureFootprint(a,20);
+        checkHeight(!land.buildStair(stair),"A building on a landing prevents construction");
+        land.removeStructureFootprint(a);
+        checkHeight(!land.openStep(x,y,u,v,false) && !land.openStep(u,v,x,y,true),
+                    "A cleared foundation still leaves the cliff closed");
+        checkHeight(land.buildStair(stair) && !land.buildStair(stair) && land.coversStairs(p,24),
+                    "A stair reserves both landings and cannot be purchased twice");
+        checkHeight(land.openStep(x,y,u,v,false) && land.openStep(u,v,x,y,true) &&
+                    !land.crossesLedge(a,b) && !land.crossesLedge(b,a),
+                    "Building opens both cached directions to walkers and swimmers");
+        seen=true;
+    }
+    checkHeight(land.builtStairs().size()==4,"Build all four orientations");
+    std::stringstream save;
+    land.writeStairs(save);
+    checkHeight(restored.readStairs(save) && std::ranges::equal(land.builtStairs(),restored.builtStairs()),
+                "A saved crossing retains its edge");
+    for (const auto& s:land.builtStairs())
+        checkHeight(restored.openStep(s.x,s.y,s.nextX(),s.nextY(),false),"Reloaded stairs are usable");
+    TileModel invalid({});
+    const auto first=land.builtStairs().front();
+    const auto record=std::to_string(first.x)+" "+std::to_string(first.y)+" "+std::to_string(first.bit);
+    for (const auto& tail:{record,std::string("-1 5 1"),std::string("4 8 3"),std::string("1")}) {
+        std::istringstream bad("STAIRS1 2 "+record+" "+tail);
+        checkHeight(!invalid.readStairs(bad) && invalid.builtStairs().empty() && invalid.canBuildStair(first),
+                    "Invalid crossings cannot leave a partial shortcut in the map");
+    }
 }
 
 static void checkStairs(SDL_Renderer* renderer) {
@@ -43,7 +87,7 @@ static void checkStairs(SDL_Renderer* renderer) {
     checkHeight(!step(),"Construction immediately blocks cached routes");
     road.removeStructureFootprint(foundation);
     checkHeight(step(),"Demolition immediately reopens cached routes");
-    int open=0, closed=0, detours=0;
+    int open=0, closed=0, detours=0, clustered=0, remote=0;
     bool walked=false, jumped=false;
     for (int y=8;y<=103;++y) for (int x=8;x<=103;++x) {
         const auto mask=terrain.stairsAt(x,y);
@@ -65,6 +109,20 @@ static void checkStairs(SDL_Renderer* renderer) {
             checkHeight(terrain.crossesLedge(a,b)==blocked && terrain.crossesLedge(b,a)==blocked,
                         "Only rendered crossings admit movement in both directions");
             if (!delta) continue;
+            // Count nearby stairs along the same height transition, including
+            // those on the other side of a generation block or around a bend.
+            int nearest=1000;
+            for (int j=y-8;j<=y+8;++j) for (int i=x-8;i<=x+8;++i) {
+                const int nearby=terrain.stairsAt(i,j);
+                for (int d:{1,2}) {
+                    if (!(nearby&d) || (x==i && y==j && bit==d)) continue;
+                    if (2*terrain.terrace(x,y)+delta!=terrain.terrace(i,j)+terrain.terrace(i+(d==1),j+(d==2))) continue;
+                    const int u=2*(x-i)+dx-(d==1),v=2*(y-j)+dy-(d==2);
+                    nearest=std::min(nearest,u*u+v*v);
+                }
+            }
+            if (stairs) clustered+=nearest<=36;
+            else remote+=nearest>256;
             const auto corner=TileModel::tileToWorld(x+1,y+1);
             checkHeight(terrain.crossesLedge(a,corner) && terrain.crossesLedge(corner,a),
                         "A diagonal across the very end of a ledge cannot skip a stair");
@@ -109,10 +167,13 @@ static void checkStairs(SDL_Renderer* renderer) {
     }
     checkHeight(open>20 && closed>open*3 && walked && jumped && detours==20,
                 "Stairs are selective and tested on a range of actual ledges");
+    checkHeight(clustered*20<open && remote*10<closed,
+                "Stairs spread along ledges without bunching or leaving long stretches inaccessible");
 }
 
 void checkTerrainHeights(SDL_Renderer* renderer) {
     checkStairs(renderer);
+    checkBuiltStairs();
     TileModel world(Selection{}), repeated(Selection{});
     float minimum = TileModel::maxElevation, maximum = 0.0f;
     bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false, sampledLedge = false;

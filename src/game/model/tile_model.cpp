@@ -177,6 +177,7 @@ void TileModel::levelVillages(std::span<const SDL_FPoint> halls) {
         sites.push_back({x,y,terrace(x,y),sites.empty()});
     }
     villages=std::move(sites);
+    additions.clear();
     ++routeRevision;
     elevationSlots.fill(0);
     elevationCache.clear();
@@ -249,10 +250,10 @@ TileModel::TerrainVertex TileModel::generateVertex(int x, int y) {
     return {h,trailAtVertex(x,y),sum ? 1.f : 0.f};
 }
 
-// A block owns only edges pointing east or south. Its outer row and column
-// participate in the connectivity search so crossing a block seam works too.
+// Include both sides of each block boundary in the search. Only the block
+// containing the first tile writes an edge, regardless of exploration order.
 void TileModel::generateStairs(Chunk& chunk,int x0,int y0) {
-    constexpr int side=stairBlock+1;
+    constexpr int spacing=5, pad=spacing+1, side=stairBlock+1+2*pad;
     struct Link { int from,delta,score; };
     std::vector<Link> links;
     std::array<int,side*side> group{}, level{};
@@ -261,21 +262,20 @@ void TileModel::generateStairs(Chunk& chunk,int x0,int y0) {
         return i;
     };
     for (int i=0;i<side*side;++i) {
-        const int x=x0+i%side, y=y0+i/side;
+        const int x=x0+i%side-pad, y=y0+i/side-pad;
         const auto biome=getBiome(x,y);
         group[i]=i;
         level[i]=biome==Biome::ROCK || isWaterBiome(biome) ? -1 : terrace(x,y);
     }
     for (int i=0;i<side*side;++i) {
         if (level[i]<0) continue;
-        const int x=x0+i%side, y=y0+i/side;
+        const int x=x0+i%side-pad, y=y0+i/side-pad;
         for (int d : {1,side}) {
-            if ((d==1 && i%side==stairBlock) || i+d>=side*side || level[i+d]<0) continue;
+            if ((d==1 && i%side==side-1) || i+d>=side*side || level[i+d]<0) continue;
             if (level[i]==level[i+d]) {
                 group[root(i+d)]=root(i);
                 continue;
             }
-            if (i%side==stairBlock || i/side==stairBlock) continue;
             const int dx=d==1, dy=d==side;
             // Prefer a straight stretch with clear landings and an existing path.
             int score=int(trailAtVertex(x+dx,y+dy)*32);
@@ -287,15 +287,25 @@ void TileModel::generateStairs(Chunk& chunk,int x0,int y0) {
             links.push_back({i,d,score});
         }
     }
-    // A spanning forest connects even small peninsulas without opening
-    // every cliff face. The order and tie break are deterministic.
+    // Prefer a local maximum on each stretch of a ledge. Then complete a
+    // spanning forest so even a short isolated plateau remains accessible.
     std::stable_sort(links.begin(),links.end(),[](Link a,Link b){return a.score>b.score;});
-    for (const auto& link:links) {
+    for (auto it=links.begin();it!=links.end();++it) {
+        const auto& link=*it;
         const int i=link.from, a=root(i), b=root(i+link.delta);
-        if (a==b) continue;
+        const int x=i%side-pad,y=i/side-pad;
+        const bool owned=x>=0 && y>=0 && x<stairBlock && y<stairBlock;
+        if (a==b && (!owned || std::any_of(links.begin(),it,[&](Link other) {
+            const int j=other.from;
+            if (level[i]+level[i+link.delta]!=level[j]+level[j+other.delta]) return false;
+            // Compare edge centres in half tiles, including around bends.
+            const int dx=2*(i%side-j%side)+(link.delta==1)-(other.delta==1);
+            const int dy=2*(i/side-j/side)+(link.delta==side)-(other.delta==side);
+            return dx*dx+dy*dy<=4*spacing*spacing;
+        }))) continue;
         group[a]=b;
-        const int x=(x0+i%side)%TILE_CHUNK_SIZE, y=(y0+i/side)%TILE_CHUNK_SIZE;
-        chunk.stairs[y*TILE_CHUNK_SIZE+x]|=link.delta==1 ? 1 : 2;
+        if (owned)
+            chunk.stairs[((y0+y)%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+(x0+x)%TILE_CHUNK_SIZE]|=link.delta==1 ? 1 : 2;
     }
 }
 
@@ -311,6 +321,79 @@ Uint8 TileModel::stairsAt(int x,int y) {
     return chunk.stairs[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
 }
 
+bool TileModel::stairEdge(Stair s) {
+    if ((s.bit!=1 && s.bit!=2) || s.x<0 || s.y<0 || s.x>=TILE_SIZE || s.y>=TILE_SIZE ||
+        s.nextX()>=TILE_SIZE || s.nextY()>=TILE_SIZE) return false;
+    const auto dry=[](Biome b){return b!=Biome::ROCK && !isWaterBiome(b);};
+    return dry(getBiome(s.x,s.y)) && dry(getBiome(s.nextX(),s.nextY())) &&
+           std::abs(terrace(s.x,s.y)-terrace(s.nextX(),s.nextY()))==1;
+}
+
+std::optional<TileModel::Stair> TileModel::stairNear(SDL_FPoint projected) {
+    const auto ground=groundAtProjection(projected);
+    const auto tile=worldToTile(ground.x,ground.y);
+    float best=1;
+    std::optional<Stair> result;
+    // Snap to the closest visible edge, not the centre of either diamond.
+    for (int y=int(tile.y)-2;y<=int(tile.y)+2;++y) for (int x=int(tile.x)-2;x<=int(tile.x)+2;++x)
+        for (int bit:{1,2}) {
+            const Stair s{x,y,bit};
+            if (!stairEdge(s)) continue;
+            const auto p=s.center();
+            const float dx=(projected.x-p.x)/36,dy=(projected.y-p.y+getElevationAtWorld(p.x,p.y))/24;
+            const float distance=dx*dx+dy*dy;
+            if (distance<best) {
+                best=distance;
+                result=s;
+            }
+        }
+    return result;
+}
+
+bool TileModel::canBuildStair(Stair s) {
+    if (!stairEdge(s) || coversStairs(s.center(),10)) return false;
+    const auto a=tileToWorld(s.x,s.y), b=tileToWorld(s.nextX(),s.nextY());
+    return clearRay(a,b,false) && !treeIn(s.center(),32,24);
+}
+
+bool TileModel::buildStair(Stair s) {
+    if (!canBuildStair(s)) return false;
+    // coversStairs has already populated the generated edges for this block.
+    auto& chunk=getChunk(s.x/TILE_CHUNK_SIZE,s.y/TILE_CHUNK_SIZE);
+    chunk.stairs[(s.y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+s.x%TILE_CHUNK_SIZE]|=s.bit;
+    additions.push_back(s);
+    ++routeRevision;
+    return true;
+}
+
+void TileModel::writeStairs(std::ostream& out) const {
+    if (additions.empty()) return;
+    out<<"STAIRS1 "<<additions.size()<<'\n';
+    for (auto s:additions) out<<s.x<<' '<<s.y<<' '<<s.bit<<'\n';
+}
+
+bool TileModel::readStairs(std::istream& in) {
+    if ((in>>std::ws).eof()) return !in.bad();
+    std::string tag;
+    int count;
+    if (!(in>>tag>>count) || tag!="STAIRS1" || count<1 || count>512 || additions.size()+count>512) return false;
+    const auto start=additions.size();
+    for (int i=0;i<count;++i) {
+        Stair s{};
+        if (in>>s.x>>s.y>>s.bit && buildStair(s) &&
+            (i+1<count || ((in>>std::ws).eof() && !in.bad()))) continue;
+        // Never open a partial route on a corrupt or duplicate record.
+        while (additions.size()>start) {
+            const auto last=additions.back();
+            auto& chunk=getChunk(last.x/TILE_CHUNK_SIZE,last.y/TILE_CHUNK_SIZE);
+            chunk.stairs[(last.y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+last.x%TILE_CHUNK_SIZE]&=~last.bit;
+            additions.pop_back();
+        }
+        return false;
+    }
+    return true;
+}
+
 bool TileModel::coversStairs(SDL_FPoint foot,float halfWidth) {
     const auto tile=worldToTile(foot.x,foot.y);
     // Keep both landings free, including the first step behind a roof.
@@ -318,7 +401,7 @@ bool TileModel::coversStairs(SDL_FPoint foot,float halfWidth) {
         const auto mask=stairsAt(x,y);
         for (int bit : {1,2}) {
             if (!(mask&bit)) continue;
-            const auto stair=tileToWorld(x+(bit==1?.5f:0),y+(bit==2?.5f:0));
+            const auto stair=Stair{x,y,bit}.center();
             if (std::abs(stair.x-foot.x)<halfWidth+24 && stair.y>foot.y-54 && stair.y<foot.y+28)
                 return true;
         }

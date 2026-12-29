@@ -626,21 +626,25 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     return hit;
 }
 
-void TileRenderer::placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy) {
-    const auto mask=model.stairsAt(x,y);
-    for (int bit : {1,2}) {
-        if (!(mask&bit)) continue;
-        const int dx=bit==1, dy=bit==2;
-        const bool uphill=model.terrace(x,y)<model.terrace(x+dx,y+dy);
-        const bool snow=model.getBiome(x,y)==Biome::SNOW || model.getBiome(x+dx,y+dy)==Biome::SNOW;
-        const auto mid=TileModel::tileToWorld(x+dx*.5f,y+dy*.5f);
-        const float h=model.getElevationAtWorld(mid.x,mid.y);
-        const float w=std::round(72*zoom), height=std::round(48*zoom);
-        const SDL_FRect dst{std::floor(mid.x*zoom+ox-w*.5f+.5f),
-                            std::floor((mid.y-h)*zoom+oy-height*.5f+.5f),w,height};
-        patch.stairs.push_back({{float((2*snow+uphill)*36),0,36,24},dst,
-                                dy ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE});
-    }
+TileRenderer::GroundPatch::Stair TileRenderer::stairSprite(TileModel::Stair s,float zoom,float ox,float oy) {
+    const bool uphill=model.terrace(s.x,s.y)<model.terrace(s.nextX(),s.nextY());
+    const bool snow=model.getBiome(s.x,s.y)==Biome::SNOW || model.getBiome(s.nextX(),s.nextY())==Biome::SNOW;
+    const auto mid=s.center();
+    const float h=model.getElevationAtWorld(mid.x,mid.y);
+    const float w=std::round(72*zoom), height=std::round(48*zoom);
+    const SDL_FRect dst{std::floor(mid.x*zoom+ox-w*.5f+.5f),
+                        std::floor((mid.y-h)*zoom+oy-height*.5f+.5f),w,height};
+    return {{float((2*snow+uphill)*36),0,36,24},dst,s.bit==2 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE};
+}
+
+void TileRenderer::previewStair(TileModel::Stair s,float zoom,float ox,float oy,bool valid) {
+    if (!stairArt) return;
+    const auto sprite=stairSprite(s,zoom,ox,oy);
+    SDL_SetTextureColorMod(stairArt,valid?150:255,valid?255:105,valid?195:100);
+    SDL_SetTextureAlphaMod(stairArt,205);
+    SDL_RenderTextureRotated(renderer,stairArt,&sprite.src,&sprite.dst,0,nullptr,sprite.flip);
+    SDL_SetTextureColorMod(stairArt,255,255,255);
+    SDL_SetTextureAlphaMod(stairArt,255);
 }
 
 void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float cameraOffsetX, float cameraOffsetY,
@@ -792,9 +796,10 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     queueQuad(nullptr, strip);
                 }
             }
-            if (stairArt && !water && model.stairsAt(tx,ty))
-                placeStairs(patch,tx,ty,cameraZoom,cameraOffsetX,cameraOffsetY);
-            else if (const auto tree=model.tree(ty*TILE_SIZE+tx)) {
+            if (const auto mask=stairArt && !water ? model.stairsAt(tx,ty) : 0) {
+                for (int bit:{1,2}) if (mask&bit)
+                    patch.stairs.push_back(stairSprite({tx,ty,bit},cameraZoom,cameraOffsetX,cameraOffsetY));
+            } else if (const auto tree=model.tree(ty*TILE_SIZE+tx)) {
                 if (!trees) continue;
                 const auto p=treeRoot(model,tree->foot);
                 // Only the patch containing the root owns a dynamic tree.

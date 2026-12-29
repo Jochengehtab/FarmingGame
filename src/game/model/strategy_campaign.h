@@ -25,7 +25,7 @@ public:
     static constexpr float vineDuration = vineWindup + vineRecovery;
     static constexpr float vineCooldown = 1.65f;
     static constexpr float abilityCooldown = 14.0f;
-    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal, Scout, Bee, Dragonfly, Wall, BuilderHut, Boathouse, Infirmary };
+    enum Kind { Hall, Workshop, Mine, Tower, Depot, Worker, Blade, Shield, Spark, Guard, Archer, DarkMarshal, Scout, Bee, Dragonfly, Wall, BuilderHut, Boathouse, Infirmary, Stairs };
     enum Action { Idle, Move, Attack, Gather, Build, Repair };
     enum Control { Hostile, Contested, Owned };
     struct Entity {

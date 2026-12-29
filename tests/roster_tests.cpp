@@ -1341,6 +1341,54 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(std::filesystem::remove(file) && std::filesystem::remove(folder),"Clean up the builder movement save");
 }
 
+static void checkStairConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    scenes.villageDirectory=std::filesystem::temp_directory_path()/("stair-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate player-built stairs");
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto path=scenes.villagePath(0);
+    const SDL_FRect ledge{838,110,0,0};
+    for (bool touch:{false,true}) {
+        fundVillage(renderer,scenes,24);
+        const auto open=[&](TileScene& scene) {
+            clickVillage(scene,surface,hud.menu(),touch);
+            clickVillage(scene,surface,hud.build(),touch);
+            clickVillage(scene,surface,hud.option(5),touch);
+            scene.takeSounds();
+        };
+        const auto place=[&](TileScene& scene,SDL_FRect p) {
+            clickVillage(scene,surface,p,touch);
+            if (touch) {
+                require(!scene.takeSounds(),"The first tap previews the stair without paying");
+                clickVillage(scene,surface,p,true);
+            }
+            return scene.takeSounds();
+        };
+        {
+            TileScene scene(renderer,scenes,Selection{});
+            open(scene);
+            require(place(scene,{552,390,0,0})&cue(Sound::Denied),"Stairs cannot be built on the village square");
+            scene.render(60);
+            require(place(scene,ledge)&cue(Sound::Build),"Buy a stair on a visible cliff");
+            scene.render(60);
+        }
+        {
+            TileScene reloaded(renderer,scenes,Selection{});
+            open(reloaded);
+            require(place(reloaded,ledge)&cue(Sound::Denied),"The same edge remains occupied after reloading");
+        }
+        std::ifstream saved(path);
+        std::string line;
+        for (int i=0;i<6;++i) std::getline(saved,line);
+        require(line=="12","Only one stair was charged and building slots are unchanged");
+        std::string tag;
+        int count;
+        while (saved>>tag && tag!="STAIRS1") {}
+        require(saved>>count && count==1,"Exactly one new stair is saved");
+    }
+    require(std::filesystem::remove(path) && std::filesystem::remove(scenes.villageDirectory),"Clean up stair test");
+}
+
 static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const auto folder=std::filesystem::temp_directory_path()/("village-test-"+std::to_string(SDL_GetPerformanceCounter()));
@@ -1963,6 +2011,7 @@ int main(int argc, char** argv) {
     checkCameraPan(renderer,surface);
     checkBuilderControls(renderer,surface);
     checkBuildingOnTroops(renderer,surface);
+    checkStairConstruction(renderer,surface);
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);

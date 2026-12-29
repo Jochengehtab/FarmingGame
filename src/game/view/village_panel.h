@@ -13,7 +13,7 @@
 class VillagePanel {
 public:
     using C=StrategyCampaign;
-    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut,C::Boathouse};
+    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut,C::Boathouse,C::Stairs};
     bool menuOpen=false, boarding=false, building=false, touchPreview=false, trading=false;
     bool choosingShip=false, sailing=false;
     int pier=-1;
@@ -41,6 +41,7 @@ public:
             case C::Wall: return i18n::tr("MAUER");
             case C::BuilderHut: return i18n::tr("BAUHUETTE");
             case C::Boathouse: return i18n::tr("BOOTSHUETTE");
+            case C::Stairs: return i18n::tr("TREPPE");
             default: return i18n::tr("WACHTURM");
         }
     }
@@ -142,7 +143,7 @@ public:
                 const VillageSupplies& supplies, SDL_Texture* icons,
                 std::size_t selected, int width, int height, const std::string& notice = {},
                 const FigureAnimations::LevelSheets* traders = nullptr, bool singleMap=false, SDL_Texture* airship=nullptr,
-                SDL_Texture* shipIcon=nullptr) const {
+                SDL_Texture* shipIcon=nullptr, SDL_Texture* stairs=nullptr) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -290,13 +291,19 @@ public:
                 const int price=economy.constructionPrice(kind);
                 const bool ready=economy.ore(0)>=price;
                 ButtonSkin::draw(renderer,card,buttons.state(card),ui.scale);
-                C::Entity sprite;
-                sprite.kind=kind;
-                // The first wall occupies only the lower part of the twenty-level sheet.
-                const auto bounds=kind==C::Wall ? SDL_FRect{-16,-16,32,24} : atlas.spriteBounds(kind,false,{0,0},1);
-                const float size=(card.h-14*ui.scale)/std::max(bounds.w,bounds.h);
                 const float mid=card.y+card.h/2;
-                atlas.draw(renderer,sprite,{card.x+card.h/2,mid-(bounds.y+bounds.h/2)*size},size);
+                const float side=card.h-14*ui.scale;
+                if (kind==C::Stairs) {
+                    const SDL_FRect src{0,0,36,24},dst{card.x+(card.h-side)/2,mid-side/3,side,side*2/3};
+                    if (stairs) SDL_RenderTexture(renderer,stairs,&src,&dst);
+                } else {
+                    C::Entity sprite;
+                    sprite.kind=kind;
+                    // The first wall occupies only the lower part of the twenty-level sheet.
+                    const auto bounds=kind==C::Wall ? SDL_FRect{-16,-16,32,24} : atlas.spriteBounds(kind,false,{0,0},1);
+                    const float size=side/std::max(bounds.w,bounds.h);
+                    atlas.draw(renderer,sprite,{card.x+card.h/2,mid-(bounds.y+bounds.h/2)*size},size);
+                }
                 const float w=card.w-card.h-6*ui.scale;
                 label({card.x+card.h,card.y+3*ui.scale,w,card.h/2},constructionName(kind),paper);
                 label({card.x+card.h,mid-3*ui.scale,w,card.h/2},std::to_string(price)+i18n::tr(" ERZ"),
@@ -318,7 +325,8 @@ public:
         if (placement) {
             box(ui.message(),navy,notice.empty()?green:orange);
             const auto price=std::to_string(economy.constructionPrice(*placement));
-            const auto action=touchPreview?i18n::tr(" ERZ   NOCHMAL TIPPEN"):i18n::tr(" ERZ   PLATZ WAEHLEN");
+            const auto action=touchPreview ? i18n::tr(" ERZ   NOCHMAL TIPPEN") :
+                *placement==C::Stairs ? i18n::tr(" ERZ   KANTE WAEHLEN") : i18n::tr(" ERZ   PLATZ WAEHLEN");
             label(ui.message(),notice.empty()?std::string(constructionName(*placement))+" "+price+action:notice,
                   notice.empty()?paper:amber);
         }
