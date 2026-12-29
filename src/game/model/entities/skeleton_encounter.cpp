@@ -174,7 +174,11 @@ int SkeletonEncounter::changeLevel(int& level, int& health, int next, int maximu
 void SkeletonEncounter::setFighterLevel(std::size_t index, int next) {
     if (index>=enemies.size()) return;
     auto& fighter = enemies[index];
-    changeLevel(fighter.level,fighter.health,next,fighter.isBuilding()?BuildingLevels::maximum:FigureLevels::maximum);
+    if (fighter.isBuilding() ? !BuildingLevels::valid(next) : !FigureLevels::valid(next)) return;
+    const int previous=fighter.maxHealth();
+    fighter.level=next;
+    if (fighter.isBuilding() && fighter.health<previous) fighter.health=std::min(fighter.health,fighter.maxHealth());
+    else if (fighter.health>0) fighter.health=std::max(1,fighter.health+fighter.maxHealth()-previous);
 }
 
 void SkeletonEncounter::setFriendlyTowerLevel(std::size_t index, int next) {
@@ -198,6 +202,14 @@ void SkeletonEncounter::revive(std::size_t fighterIndex) {
     if (fighterIndex >= enemies.size()) return;
     auto& fighter = enemies[fighterIndex];
     if (fighter.health <= 0 && !fighter.isBuilding() && !fighter.isLeader()) returnToPost(fighter);
+}
+
+bool SkeletonEncounter::recallPlayer(Player& player,SDL_FPoint spawn) {
+    if (playerHealth || outcome!=Ending::None || !player.setFootPosition(spawn)) return false;
+    playerHealth=playerHealthLimit();
+    playerHitCooldown=0;
+    heroTreatment={};
+    return true;
 }
 
 SDL_FPoint SkeletonEncounter::movementWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint goal, bool allowWater) {
@@ -380,31 +392,12 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         playerHealth -= damage;
         if (playerHealth <= 0) {
             sounds|=cue(Sound::Fallen);
-            if (stronghold.isBuilding()) {
-                playerHealth=0;
-                knockedOut=25;
-                cancelTarget();
-                pendingStrike.reset();
-                strikeVictim.reset();
-                attackTime=0;
-                contactAt=-1;
-                continue;
-            }
-            player.setFootPosition(playerSpawn);
-            for (auto& fighter : enemies) {
-                if (fighter.health <= 0) continue;
-                if (fighter.isBuilding()) {
-                    fighter.shotTime = 0;
-                    fighter.victim.reset();
-                } else returnToPost(fighter);
-            }
-            for (auto& tower : friendlyTowers) tower.shotTime = 0;
-            playerHealth = playerHealthLimit();
-            attackTime = 0.0f;
-            contactAt = -1;
-            strikeVictim.reset();
+            playerHealth=0;
             cancelTarget();
-            return;
+            pendingStrike.reset();
+            strikeVictim.reset();
+            attackTime=0;
+            contactAt=-1;
         }
     }
 }

@@ -153,10 +153,10 @@ public:
     float lethalHallHitIn(float horizon) const;
     void finishHallStrike(float seconds);
     Ending ending() const { return outcome; }
-    float downTime() const { return knockedOut; }
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
     bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
     void revive(std::size_t fighterIndex);
+    bool recallPlayer(Player& player,SDL_FPoint spawn);
     void setGuardPost(std::size_t index,SDL_FPoint foot) {
         auto& guard=enemies.at(index);
         if (!guard.isBuilding()) guard.home=foot;
@@ -237,7 +237,7 @@ private:
     std::vector<Fighter> walls;
     Fighter stronghold{};
     int truces=0;
-    float waveClock=90, knockedOut=0;
+    float waveClock=90;
     int wave=0;
     RaidOrders announced;
     struct {

@@ -591,16 +591,6 @@ private:
                 }));
                 reinforce[e.region]=count<std::min(4,1+threat());
             }
-            if (e.kind==Worker && e.action==Idle) {
-                for (const auto& building:entities) {
-                    if (building.enemy && building.region==e.region && building.hp>0
-                        && structure(building.kind) && building.hp<maxHealth(building.kind)) {
-                        e.action=Repair;
-                        e.target=building.id;
-                        break;
-                    }
-                }
-            }
         }
         for (int i=1;i<5;++i) {
             const auto p=regions[i].center;
@@ -648,7 +638,7 @@ private:
             }
             return;
         }
-        if (!target || e.action==Idle) { e.action=Idle; return; }
+        if (!target || e.action==Idle || (e.enemy && e.action==Repair)) { e.action=Idle; return; }
         if (e.action==Gather && e.cargo>0) {
             Entity* depot=find(1);
             float gap=std::numeric_limits<float>::infinity();
@@ -678,9 +668,9 @@ private:
                 e.action=target->kind==Mine ? Gather : Idle;
                 return;
             }
-            if (e.enemy || ore>0) {
+            if (ore>0) {
                 target->hp=std::min(maxHealth(target->kind),target->hp+7);
-                if (!e.enemy) --ore;
+                --ore;
             }
         }
     }

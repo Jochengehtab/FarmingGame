@@ -33,6 +33,9 @@ struct VillageRoster {
         {C::Shield,L::Standard,"SCHILDRITTER"}, {C::Spark,L::Standard,"FUNKENMAGIER"}
     }};
 
+    // The flower hero uses the same recruitment tariff as in StrategyCampaign.
+    static constexpr C::Kind recruitKind(int slot) { return slot ? home[slot-1].kind : C::Blade; }
+
     // Post zero belongs to the leader. Only the ten regulars can be replaced.
     static constexpr Company marshal{{
         {C::DarkMarshal,L::Standard,"DUNKLER MARSCHALL"},

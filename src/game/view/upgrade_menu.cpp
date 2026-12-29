@@ -92,10 +92,10 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         const float tx=box.x+46*s;
         label({tx,box.y+4*s,box.w-52*s,15*s},levels.name(t),current?amber:paper,true);
         const auto [hp,capacity]=levels.health(t);
-        const bool fallen=t.tab==U::Squad && i && hp<=0;
+        const bool fallen=t.tab==U::Squad && hp<=0;
         const int limit=U::maximum(t);
-        const auto cost=fallen?economy.recruitPrice(0,VillageRoster::home[i-1].kind):levels.price(t);
-        const bool canReplace=fallen && economy.canRecruit(0,VillageRoster::home[i-1].kind);
+        const auto cost=fallen?economy.recruitPrice(0,VillageRoster::recruitKind(i)):levels.price(t);
+        const bool canReplace=fallen && economy.canRecruit(0,VillageRoster::recruitKind(i));
         const float space=box.w-96*s;
         if (capacity>0) {
             const SDL_Color life=hp*3<capacity?SDL_Color{255,142,107,255}:mint;
@@ -149,12 +149,12 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         label(rect(4,top+21,342,14),i18n::tr(hint),mint);
         label(rect(4,top+35,342,14),levels.effect(focus),paper);
     } else label(rect(4,top+24,342,22),levels.effect(focus),paper);
-    const bool fallen=focus.tab==U::Squad && focus.slot && hp<=0;
+    const bool fallen=focus.tab==U::Squad && hp<=0;
     const auto status=fallen?std::string{}:levels.blocked(focus);
-    const int cost=fallen?economy.recruitPrice(0,VillageRoster::home[focus.slot-1].kind):levels.price(focus);
-    const bool ready=fallen?economy.canRecruit(0,VillageRoster::home[focus.slot-1].kind):status.empty() && ore>=cost;
+    const int cost=fallen?economy.recruitPrice(0,VillageRoster::recruitKind(focus.slot)):levels.price(focus);
+    const bool ready=fallen?economy.canRecruit(0,VillageRoster::recruitKind(focus.slot)):status.empty() && ore>=cost;
     const auto action=!status.empty()?status:ready?
-        (fallen?i18n::tr("ERSETZEN   "):i18n::tr("AUFWERTEN   "))+std::to_string(cost)+i18n::tr(" ERZ"):
+        (!fallen?i18n::tr("AUFWERTEN   "):focus.slot?i18n::tr("ERSETZEN   "):i18n::tr("ZURUECKHOLEN   "))+std::to_string(cost)+i18n::tr(" ERZ"):
         ore<cost?i18n::tr("NOCH ")+std::to_string(cost-ore)+i18n::tr(" ERZ"):i18n::tr("ERSATZ GESPERRT");
     button(buy(),action,ready,ready);
 }
