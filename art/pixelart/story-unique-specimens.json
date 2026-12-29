@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "id": "story-unique-specimens",
+  "width": 96,
+  "height": 88,
+  "palette": {
+    "A": "6c133d",
+    "B": "ff5790",
+    "C": "ff91b0",
+    "D": "ffe1d2",
+    "E": "fffbe1",
+    "F": "bc1d59",
+    "G": "e63174",
+    "H": "18152d",
+    "I": "f2ff86",
+    "J": "a8e74a",
+    "K": "18834f",
+    "L": "53bc45",
+    "M": "125443",
+    "N": "103243",
+    "O": "fff2c4",
+    "P": "368186",
+    "Q": "ed8073",
+    "R": "854044",
+    "S": "92c9ba",
+    "T": "ffad5c",
+    "U": "ffe89e",
+    "V": "ef7a3d",
+    "W": "bc5534",
+    "X": "77313a",
+    "Y": "4a2b41",
+    "Z": "281d38",
+    "d": "282645",
+    "b": "37395b",
+    "s": "505779",
+    "f": "7285a2",
+    "i": "a1bad0",
+    "l": "d7edf0",
+    "a": "ffe6a1",
+    "o": "f59b4f",
+    "t": "184b59",
+    "g": "28747c",
+    "x": "319c9f",
+    "m": "59ecd5",
+    "n": "b3ffde",
+    "r": "be2a48",
+    "p": "f34962",
+    "v": "3b213d",
+    "e": "ff9872",
+    "j": "182e45"
+  },
+  "layers": [
+    {
+      "name": "mohn",
+      "ops": [
+        "oval d 10 62 76 17",
+        "oval H 15 64 66 13",
+        "line H 44 59 20 48 13 55 21 70 40 71 72 77 84 70",
+        "line x 44 60 20 49 14 55 22 69 40 70 72 76 84 69",
+        "oval H 45 45 31 30",
+        "oval s 47 47 27 26",
+        "oval b 48 49 25 24",
+        "oval H 51 51 19 19",
+        "oval X 55 55 11 11",
+        "oval T 57 57 7 7",
+        "oval a 58 57 4 4",
+        "poly H 31 35 46 35 55 48 24 48",
+        "poly M 32 36 45 36 51 46 28 46",
+        "line L 30 42 39 45 47 40",
+        "box H 22 45 36 21",
+        "box X 24 47 32 17",
+        "box W 26 48 28 11",
+        "box T 26 48 27 3",
+        "box H 29 44 10 21",
+        "box s 31 45 6 19",
+        "grid 32 53 HHHH/HmmH/HxxH/HHHH",
+        "box H 46 41 13 13",
+        "box b 48 43 9 9",
+        "oval H 18 58 16 15",
+        "oval s 20 60 12 11",
+        "oval b 21 62 10 9",
+        "oval H 23 63 7 6",
+        "oval o 24 63 4 4",
+        "line i 48 52 54 46 63 46 70 50",
+        "line s 48 59 51 65 58 69",
+        "line f 50 42 57 42 57 49",
+        "rep 4 0 3 box H 24 49 6 2",
+        "line H 45 52 38 62 36 70 31 72",
+        "line L 44 52 37 62 35 69 30 71",
+        "grid 40 41 ..HHHHHHH./.HIIJLLKKH/HJKKLKKMMH/.HHMMMMHH./...HHH....",
+        "grid 26 67 ..HHHH../.HLJJMH./HJKLKKH./.HMMHHH./..HH...."
+      ],
+      "onlyIn": [
+        "mohn"
+      ]
+    },
+    {
+      "name": "mohn-kopf",
+      "ops": [
+        "line H 39 34 31 22 18 23 16 15",
+        "line W 40 34 32 21 18 22 17 15",
+        "grid 13 10 ..HHH../.HoooH./HUEVVoH/HUVoWWH/.HHHHH.",
+        "oval A 27 19 25 14",
+        "oval F 28 20 23 12",
+        "line B 31 21 41 22 49 26",
+        "grid 32 32 ...HHHHHHHHH..../..HEEEEHIIJLHH../.HEHEEEHHKKHMMH./.HOHEEEEOMMMNNH./.HOOQQEOSMMNNH../..HOOOOOSMNNH.../...HHSSMMNNH..../.....HHHHHH.....",
+        "grid 27 22 ...AAAA..AAAAA......./..AGeeGAABDeeBA....../.AGBCDeGCEEeGFAAAA.../AGeCCeeGeeeGFApBeFA../AGpBpeeGGpppGepFFGA../.AFGappppppGppGFFA.../..AFGGFAAAAGGFFAHHH../....AAHJLIJKHHHJLMH../.....HLKMLKKLJKKMMH../......HHHHLMKKMMHH.../..........HHHHHH.....",
+        "grid 39 18 ..AAAAAA../.AeeCCBpA./ADeepppGFA/.AppGGFFFA/..AAAAAAA.",
+        "grid 44 30 .HHHHHH./HfiiissH/HgmxgggH/.HHHHHH."
+      ],
+      "onlyIn": [
+        "mohn"
+      ]
+    },
+    {
+      "name": "mohn-strom",
+      "ops": [
+        "box m 46 32 3 2",
+        "dot a 16 54",
+        "dot n 57 75"
+      ],
+      "onlyIn": [
+        "mohn"
+      ]
+    },
+    {
+      "name": "schirmling",
+      "ops": [
+        "oval d 10 62 76 17",
+        "oval H 15 64 66 13",
+        "box H 17 54 62 14",
+        "box b 19 55 58 10",
+        "box s 21 55 54 3",
+        "rep 2 44 0 grid 22 61 .HHHHH./HbfffbH/HfHHHfH/HfHsHfH/HfHHHfH/HbfffbH/.HHHHH.",
+        "rep 2 44 0 grid 22 65 ..HHHHHH../.HffffffH./HssHHHHssH/HsHsiisHsH/HbHissfHbH/HbHfssbHbH/.HbHHHHbH./..HHHHHH..",
+        "line f 23 56 70 56 74 59",
+        "box H 34 58 24 8",
+        "rep 4 5 0 box W 37 60 3 4",
+        "box H 63 17 10 39",
+        "box s 65 19 6 36",
+        "box i 65 19 1 36",
+        "box H 59 11 18 24",
+        "box f 61 13 14 19",
+        "box t 62 15 12 16",
+        "box x 63 20 10 9",
+        "box m 63 20 10 2",
+        "line H 68 35 78 39 81 51 68 60 48 54",
+        "line m 69 35 79 39 82 51 69 61 48 55",
+        "poly H 36 34 48 33 55 52 50 58 34 56 31 50",
+        "poly M 37 34 47 34 52 49 48 54 34 49",
+        "line J 38 39 46 43 50 40",
+        "line i 34 41 53 44",
+        "box H 42 47 10 11",
+        "box W 44 48 6 8",
+        "line b 54 55 59 59 65 58",
+        "grid 35 44 HHHHHHHHHHHHHHH/HUUTTTTVVVWWXXH/HTVVVVVVVWWWXXH/.HWWWHHWWXXXYH./..HWWXXYYXXYH../...HWWXXXXYH.../....HHHHHHH....",
+        "grid 39 48 ...HHHHHHHH/HJLLKKKMMMH/HJJLLMMMHHH/.HHHMHHH...",
+        "line H 40 47 29 48 26 52",
+        "line J 40 46 28 47 25 51",
+        "grid 22 48 .HHHHH./HHJLLKH/HJLMKKH/.HHHHH."
+      ],
+      "onlyIn": [
+        "schirmling"
+      ]
+    },
+    {
+      "name": "schirmling-kopf",
+      "ops": [
+        "grid 31 27 ......HHHHHHHHHH...../.....HIEEEEEEEEOH..../....HIOEEHHHEHOOSH.../....HOEEHEEEEHOOOH.../....HOOEOQQOOOOSSH.../....HSSSggmmggSSH..../.....HSSgHllHggHH..../......HHgHggHggH...../........HHHHHHH......",
+        "grid 28 19 .........HHHHHHHHHH........../.......HHUUUaaUUUTTHH......../.....HHUaEEUUTTTTVVVWHH....../....HUUEEUTTTTTVEEVVVWH....../...HUUUUTTTaTTTVVVVVVWXH...../..HUUTaUTaTTTTVVVWWWXWXH...../.HTTTTTTTVVWWWWWWWWXXXHHH..../HTTTVVVVWXXYYYYYYYYXXXXXWH.../HWWWXXYYHHSSSSSSSSSHHHXXXH.../.HHHHHHH..............HHH....",
+        "line H 47 38 57 44 66 39 67 34",
+        "line x 47 39 57 45 66 40 68 35"
+      ],
+      "onlyIn": [
+        "schirmling"
+      ]
+    },
+    {
+      "name": "schirmling-strom",
+      "ops": [
+        "box n 65 27 2 2",
+        "dot n 71 24",
+        "box m 44 35 2 2"
+      ],
+      "onlyIn": [
+        "schirmling"
+      ]
+    },
+    {
+      "name": "wurzler",
+      "ops": [
+        "oval d 10 62 76 17",
+        "oval H 15 64 66 13",
+        "oval H 16 52 58 19",
+        "oval Y 19 54 53 13",
+        "line H 30 53 16 52 10 44 16 36 31 37 40 55",
+        "line K 30 54 16 53 9 44 15 35 32 36 41 55",
+        "line J 12 44 17 38 26 38",
+        "line H 47 55 30 64 25 76 14 73",
+        "line V 48 56 31 65 25 75 14 72",
+        "line g 36 52 50 70 73 70 82 62 89 67",
+        "line m 37 52 51 69 72 69 82 61 89 66",
+        "line H 55 59 63 49 73 39 70 25",
+        "line f 56 59 64 49 74 39 71 22",
+        "grid 68 16 .HH..HH./.Hi..Hi./HHHHHHHH/HbsssfbH/HbsgxgbH/.HHHHHH.",
+        "poly H 27 46 41 39 56 43 64 58 53 66 34 63",
+        "poly X 29 47 42 41 54 46 61 57 52 63 35 61",
+        "line V 31 48 40 58 51 60",
+        "line W 30 49 40 60 52 62",
+        "line V 30 46 40 42 50 46",
+        "grid 33 49 HHHHHH/HiisfH/HgmxmH/HsssbH/HHHHHH",
+        "line i 36 40 31 34 30 27 24 25 24 30",
+        "grid 19 29 .HHHHHH../HbsffbbH./HbHlmgbH./.HHHHHH..",
+        "rep 3 6 1 line s 39 44 43 51",
+        "line H 38 53 44 50 51 52 61 48 66 55",
+        "line K 38 54 44 51 51 53 61 49 66 56",
+        "grid 60 54 ...HHHHH./.HLJLLKH./HLLKKKMH./.HMMHHH../..HH.....",
+        "grid 50 56 ...HHHHHHHHH./..HffssssbHH./.HgsxxxxggbH./HgHnmmmgggbH/.HHHHHHHHHHH."
+      ],
+      "onlyIn": [
+        "wurzler"
+      ]
+    },
+    {
+      "name": "wurzler-kopf",
+      "ops": [
+        "oval H 43 33 21 19",
+        "oval M 45 35 17 13",
+        "line K 45 39 49 35 57 37",
+        "grid 47 42 ...HHHHHHHHHHHHH.../..HLEEEEEEEOOOSSH../.HIEEHHHEHHHOOOSSH./.HLEEEEEOOOQQOSSH../.HLLOOOOOOSSSHHH.../..HKMMNNMHHHH....../...HHHHHH...........",
+        "grid 37 28 .......HHHHHHH......./.....HHJJLLKMMH..HH../....HJJJLHLKKMMHHJH../...HLJJLH.HLKKMLJKH../..HLMKKH..HLKKMJLMH../.HLKMHH...HLKMMHHH.../HLMKH....HJLKMH....../HLKH....HJLMKH......./HHH.....HHHHH........",
+        "grid 49 31 ..........HHHH......../...HHH...HJJILH......./..HJILHHHILKKMH......./..HLKLJJLKMMHH......../..HHMHHHHHHHHHHHHHH.../.HIJJLLKKKKKLLJJJMH.../..HHHLLKKKKKKKMMHH..../.....HHMMMMMMMHH....../.......HHHHHHH........",
+        "grid 51 37 ....HHHHHHHHH......../...HiiiilliffH......./..HliigxxgmggfH....../.HiigxnmmnmtggH....../..HfffgxxtgggH......./...HHHHHHHHHH........"
+      ],
+      "onlyIn": [
+        "wurzler"
+      ]
+    },
+    {
+      "name": "wurzler-strom",
+      "ops": [
+        "box n 60 41 4 1",
+        "dot a 73 27",
+        "dot m 57 69"
+      ],
+      "onlyIn": [
+        "wurzler"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "mohn": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "mohn-kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "mohn-strom": {
+          "1": [
+            "box - 0 0 96 88",
+            "box m 46 31 3 2",
+            "dot a 17 55",
+            "dot n 58 75"
+          ],
+          "2": [
+            "box - 0 0 96 88",
+            "box m 46 31 3 2",
+            "dot a 18 56",
+            "dot n 59 75"
+          ],
+          "3": [
+            "box - 0 0 96 88",
+            "box m 46 30 3 2",
+            "dot a 19 57",
+            "dot n 60 75"
+          ],
+          "4": [
+            "box - 0 0 96 88",
+            "box x 46 30 3 2",
+            "dot a 20 58",
+            "dot n 61 75"
+          ],
+          "5": [
+            "box - 0 0 96 88",
+            "box x 46 31 3 2",
+            "dot a 21 59",
+            "dot n 62 75"
+          ],
+          "6": [
+            "box - 0 0 96 88",
+            "box x 46 31 3 2",
+            "dot a 22 60",
+            "dot n 63 75"
+          ],
+          "7": [
+            "box - 0 0 96 88",
+            "box x 46 32 3 2",
+            "dot a 23 61",
+            "dot n 64 75"
+          ]
+        }
+      }
+    },
+    "schirmling": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "schirmling-kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "schirmling-strom": {
+          "1": [
+            "box - 0 0 96 88",
+            "box n 65 26 2 2",
+            "dot n 71 25",
+            "box x 44 34 2 2"
+          ],
+          "2": [
+            "box - 0 0 96 88",
+            "box n 65 25 2 2",
+            "dot n 71 26",
+            "box x 44 34 2 2"
+          ],
+          "3": [
+            "box - 0 0 96 88",
+            "box n 65 24 2 2",
+            "dot n 71 21",
+            "box x 44 33 2 2"
+          ],
+          "4": [
+            "box - 0 0 96 88",
+            "box n 65 23 2 2",
+            "dot n 71 22",
+            "box m 44 33 2 2"
+          ],
+          "5": [
+            "box - 0 0 96 88",
+            "box n 65 22 2 2",
+            "dot n 71 23",
+            "box x 44 34 2 2"
+          ],
+          "6": [
+            "box - 0 0 96 88",
+            "box n 65 21 2 2",
+            "dot n 71 24",
+            "box x 44 34 2 2"
+          ],
+          "7": [
+            "box - 0 0 96 88",
+            "box n 65 20 2 2",
+            "dot n 71 25",
+            "box x 44 35 2 2"
+          ]
+        }
+      }
+    },
+    "wurzler": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "wurzler-kopf": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "wurzler-strom": {
+          "1": [
+            "box - 0 0 96 88",
+            "box n 60 40 4 1",
+            "dot a 74 28",
+            "dot m 59 69"
+          ],
+          "2": [
+            "box - 0 0 96 88",
+            "box n 60 40 4 1",
+            "dot a 75 29",
+            "dot m 61 69"
+          ],
+          "3": [
+            "box - 0 0 96 88",
+            "box x 60 39 4 1",
+            "dot a 76 27",
+            "dot m 63 69"
+          ],
+          "4": [
+            "box - 0 0 96 88",
+            "box x 60 39 4 1",
+            "dot a 77 28",
+            "dot m 65 69"
+          ],
+          "5": [
+            "box - 0 0 96 88",
+            "box x 60 40 4 1",
+            "dot a 78 29",
+            "dot m 67 69"
+          ],
+          "6": [
+            "box - 0 0 96 88",
+            "box x 60 40 4 1",
+            "dot a 79 27",
+            "dot m 69 69"
+          ],
+          "7": [
+            "box - 0 0 96 88",
+            "box x 60 41 4 1",
+            "dot a 80 28",
+            "dot m 71 69"
+          ]
+        }
+      }
+    }
+  }
+}

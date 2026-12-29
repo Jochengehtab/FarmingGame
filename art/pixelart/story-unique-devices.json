@@ -1,0 +1,2001 @@
+{
+  "version": 1,
+  "id": "story-unique-devices",
+  "width": 160,
+  "height": 144,
+  "palette": {
+    "K": "100e24",
+    "N": "16162e",
+    "B": "282645",
+    "S": "383957",
+    "M": "505779",
+    "L": "8796ad",
+    "F": "dbe3da",
+    "D": "3b202f",
+    "U": "5b2a34",
+    "R": "7b3934",
+    "C": "b65b38",
+    "O": "d98242",
+    "A": "eea454",
+    "Y": "ffcb71",
+    "W": "ffebac",
+    "T": "1e454e",
+    "G": "24787a",
+    "J": "41bfa2",
+    "Q": "59ecd5",
+    "H": "d3fff2",
+    "X": "ed4b26",
+    "E": "ff7e26",
+    "Z": "fff3c9",
+    "P": "d2a377",
+    "I": "a77c63",
+    "V": "e6c497",
+    "a": "ed4655",
+    "b": "ff7a66",
+    "x": "08192b",
+    "v": "0f2739",
+    "g": "16404f",
+    "s": "205764",
+    "m": "34757f",
+    "i": "67b6c8",
+    "u": "9be9ed",
+    "j": "edffff",
+    "k": "256675",
+    "t": "71ffe3",
+    "y": "ffd74f",
+    "w": "fff599",
+    "n": "391d36",
+    "z": "9dc4ff",
+    "f": "d93a64",
+    "r": "ff6691",
+    "l": "bcf480",
+    "o": "ff91b6",
+    "q": "84a0fc",
+    "c": "3e50a3",
+    "h": "65c047",
+    "p": "d9ff9d"
+  },
+  "layers": [
+    {
+      "name": "sockel",
+      "ops": [
+        "poly K 16 111 53 94 106 94 143 111 143 122 104 139 55 139 16 122",
+        "poly N 17 114 54 130 106 130 142 114 142 120 104 137 56 137 17 120",
+        "poly S 18 115 56 131 56 137 18 120",
+        "poly B 104 131 142 115 142 120 104 137",
+        "line B 18 120 56 137",
+        "line M 105 137 142 120",
+        "box B 56 131 49 6",
+        "line S 57 133 102 133",
+        "line M 57 137 102 137",
+        "line K 17 119 55 136 104 136 142 119",
+        "poly M 17 111 54 95 106 95 142 111 142 113 104 130 56 130 17 113",
+        "poly S 20 112 56 97 103 97 139 112 103 128 57 128",
+        "poly B 24 112 57 98 102 98 136 112 102 126 58 126",
+        "poly N 28 111 55 99 104 99 132 111 102 124 59 124",
+        "line F 17 112 55 129 104 129",
+        "line L 105 129 142 112",
+        "line B 18 116 54 132 104 132 141 116",
+        "rep 4 9 4 line K 23 116 23 122",
+        "rep 4 9 -4 line K 109 130 109 135",
+        "rep 4 9 4 dot L 27 121",
+        "rep 4 9 -4 dot M 113 131",
+        "box K 58 129 7 9",
+        "box K 95 129 7 9",
+        "rep 2 37 0 box M 59 130 5 6",
+        "rep 2 37 0 box S 60 130 4 6",
+        "rep 2 37 0 line F 59 130 63 130",
+        "rep 2 37 0 dot L 61 133",
+        "rep 2 37 0 dot N 61 134",
+        "rep 9 3 0 line K 67 132 67 135",
+        "rep 9 3 0 dot M 68 133",
+        "line S 29 111 58 124",
+        "line S 105 122 132 110",
+        "line D 24 112 56 126 65 126",
+        "line U 98 126 106 126 136 113",
+        "line C 110 124 126 117",
+        "dot O 121 119 120 120 118 121 115 122 56 126"
+      ]
+    },
+    {
+      "name": "fernauge",
+      "ops": [
+        "poly K 34 89 44 83 115 83 126 89 126 118 117 122 43 122 34 117",
+        "box B 36 89 89 29",
+        "box S 42 87 77 34",
+        "box M 39 89 82 3",
+        "box L 43 88 74 1",
+        "box M 37 92 2 23",
+        "box K 41 116 78 2",
+        "rep 2 77 0 grid 39 111 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 3 0 5 box K 46 96 24 4",
+        "rep 3 0 5 box M 47 99 23 1",
+        "rep 3 0 5 box N 47 97 22 1",
+        "box K 96 65 21 48",
+        "box U 98 67 17 44",
+        "box C 99 67 14 44",
+        "box Y 100 67 2 44",
+        "rep 2 0 35 box K 94 68 25 7",
+        "rep 2 0 35 box M 96 69 21 4",
+        "rep 2 0 35 box L 97 69 17 1",
+        "poly K 49 91 61 47 93 47 107 92",
+        "poly S 54 88 64 49 90 49 101 88",
+        "line L 56 85 65 51 84 51",
+        "box K 28 44 108 19",
+        "box C 30 47 104 13",
+        "rep 2 91 0 grid 34 49 KLLBK/LMMSB/BSSBK/KKKKK",
+        "oval K 36 9 85 85",
+        "oval M 37 10 83 83",
+        "oval S 38 11 81 81",
+        "oval S 39 12 79 79",
+        "oval B 40 13 77 77",
+        "oval K 41 14 75 75",
+        "oval R 42 15 73 73",
+        "oval C 43 16 71 71",
+        "oval O 44 17 69 69",
+        "oval A 45 18 67 67",
+        "oval Y 46 19 65 65",
+        "oval R 47 20 63 63",
+        "oval U 48 21 61 61",
+        "oval K 49 22 59 59",
+        "oval S 50 23 57 57",
+        "oval T 51 24 55 55",
+        "oval K 52 25 53 53",
+        "oval G 53 26 51 51",
+        "oval J 54 27 49 49",
+        "oval g 55 28 47 47",
+        "oval v 56 29 45 45",
+        "oval s 57 30 43 43",
+        "oval x 61 32 37 37",
+        "line i 56 47 61 37 71 31",
+        "line H 58 47 62 38 67 35",
+        "line G 91 68 98 60",
+        "box K 75 96 14 12"
+      ],
+      "onlyIn": [
+        "fernauge"
+      ]
+    },
+    {
+      "name": "betrieb-fernauge",
+      "ops": [
+        "oval G 60 42 15 15",
+        "oval Q 63 45 9 9",
+        "box H 65 43 4 3",
+        "oval K 77 97 11 11",
+        "oval U 78 98 9 9",
+        "oval Q 79 99 7 7",
+        "oval H 80 100 3 3"
+      ],
+      "onlyIn": [
+        "fernauge"
+      ]
+    },
+    {
+      "name": "kondensator",
+      "ops": [
+        "box K 24 61 17 53",
+        "box U 26 63 13 49",
+        "box C 27 63 10 49",
+        "box Y 28 63 2 49",
+        "rep 2 0 40 box K 22 64 21 7",
+        "rep 2 0 40 box M 24 65 17 4",
+        "rep 2 0 40 box L 25 65 13 1",
+        "box K 118 44 16 67",
+        "box U 120 46 12 63",
+        "box C 121 46 9 63",
+        "box Y 122 46 2 63",
+        "rep 2 0 54 box K 116 47 20 7",
+        "rep 2 0 54 box M 118 48 16 4",
+        "rep 2 0 54 box L 119 48 12 1",
+        "poly K 34 91 44 85 114 85 125 91 125 117 116 121 43 121 34 116",
+        "box U 36 91 88 26",
+        "box R 42 89 76 31",
+        "box C 39 91 81 3",
+        "box O 43 90 73 1",
+        "box C 37 94 2 20",
+        "box K 41 115 77 2",
+        "rep 2 76 0 grid 39 110 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 3 0 5 box K 47 98 61 4",
+        "rep 3 0 5 box M 48 101 60 1",
+        "rep 3 0 5 box N 48 99 59 1",
+        "box K 43 36 70 62",
+        "box T 45 38 66 55",
+        "box M 49 44 60 41",
+        "rep 8 0 6 box K 40 42 77 5",
+        "rep 8 0 6 box C 42 43 73 3",
+        "rep 8 0 6 box Y 45 43 52 1",
+        "rep 2 49 0 box K 47 27 14 67",
+        "rep 2 49 0 box S 49 28 10 64",
+        "rep 2 49 0 box L 51 29 2 62",
+        "poly K 49 22 59 16 100 16 111 22 111 36 102 40 58 40 49 35",
+        "box B 51 22 59 14",
+        "box S 57 20 47 19",
+        "box M 54 22 52 3",
+        "box L 58 21 44 1",
+        "box M 52 25 2 8",
+        "box K 56 34 48 2",
+        "rep 2 47 0 grid 54 29 KLLBK/LMMSB/BSSBK/KKKKK",
+        "oval K 64 15 31 31",
+        "oval R 65 16 29 29",
+        "oval C 66 17 27 27",
+        "oval A 67 18 25 25",
+        "oval Y 68 19 23 23",
+        "oval U 69 20 21 21",
+        "oval W 71 22 17 17",
+        "line K 36 65 25 54 25 40 44 30",
+        "line O 37 63 27 53 27 41 45 31"
+      ],
+      "onlyIn": [
+        "kondensator"
+      ]
+    },
+    {
+      "name": "betrieb-kondensator",
+      "ops": [
+        "line U 79 30 73 25",
+        "dot K 79 30",
+        "box Q 61 45 34 1",
+        "line H 113 45 108 45"
+      ],
+      "onlyIn": [
+        "kondensator"
+      ]
+    },
+    {
+      "name": "speicherbank",
+      "ops": [
+        "poly K 25 40 35 34 121 34 132 40 132 111 123 115 34 115 25 110",
+        "box B 27 40 104 71",
+        "box S 33 38 92 76",
+        "box M 30 40 97 3",
+        "box L 34 39 89 1",
+        "box M 28 43 2 65",
+        "box K 32 109 93 2",
+        "rep 2 92 0 grid 30 104 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 18 66 13 39",
+        "box U 20 68 9 35",
+        "box C 21 68 6 35",
+        "box Y 22 68 2 35",
+        "rep 2 0 26 box K 16 69 17 7",
+        "rep 2 0 26 box M 18 70 13 4",
+        "rep 2 0 26 box L 19 70 9 1",
+        "poly K 36 26 46 20 70 20 81 26 81 111 72 115 45 115 36 110",
+        "box v 38 26 42 85",
+        "box g 44 24 30 90",
+        "box m 41 26 35 3",
+        "box i 45 25 27 1",
+        "box m 39 29 2 79",
+        "box K 43 109 31 2",
+        "rep 2 30 0 grid 41 104 KLLBK/LMMSB/BSSBK/KKKKK",
+        "poly K 82 49 92 43 115 43 126 49 126 110 117 114 91 114 82 109",
+        "box U 84 49 41 61",
+        "box R 90 47 29 66",
+        "box C 87 49 34 3",
+        "box O 91 48 26 1",
+        "box C 85 52 2 55",
+        "box K 89 108 30 2",
+        "rep 2 29 0 grid 87 103 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 7 0 8 box K 42 32 33 7",
+        "rep 7 0 8 box g 44 34 29 3",
+        "rep 7 0 8 box i 46 34 6 2",
+        "rep 5 0 8 box N 88 54 32 7",
+        "rep 5 0 8 box R 89 56 28 3",
+        "rep 5 0 8 box O 91 56 11 2",
+        "rep 3 0 5 box K 43 91 30 4",
+        "rep 3 0 5 box M 44 94 29 1",
+        "rep 3 0 5 box N 44 92 28 1",
+        "box K 52 110 61 13",
+        "box S 54 112 57 9",
+        "rep 7 8 0 grid 57 114 KLLBK/LMMSB/BSSBK/KKKKK"
+      ],
+      "onlyIn": [
+        "speicherbank"
+      ]
+    },
+    {
+      "name": "betrieb-speicherbank",
+      "ops": [
+        "box Q 45 34 26 3",
+        "box Y 90 72 23 3",
+        "box H 55 114 4 2"
+      ],
+      "onlyIn": [
+        "speicherbank"
+      ]
+    },
+    {
+      "name": "spule",
+      "ops": [
+        "poly K 27 93 37 87 123 87 134 93 134 119 125 123 36 123 27 118",
+        "box B 29 93 104 26",
+        "box S 35 91 92 31",
+        "box M 32 93 97 3",
+        "box L 36 92 89 1",
+        "box M 30 96 2 20",
+        "box K 34 117 93 2",
+        "rep 2 92 0 grid 32 112 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 23 61 15 51",
+        "box U 25 63 11 47",
+        "box C 26 63 8 47",
+        "box Y 27 63 2 47",
+        "rep 2 0 38 box K 21 64 19 7",
+        "rep 2 0 38 box M 23 65 15 4",
+        "rep 2 0 38 box L 24 65 11 1",
+        "box K 121 48 13 62",
+        "box U 123 50 9 58",
+        "box C 124 50 6 58",
+        "box Y 125 50 2 58",
+        "rep 2 0 49 box K 119 51 17 7",
+        "rep 2 0 49 box M 121 52 13 4",
+        "rep 2 0 49 box L 122 52 9 1",
+        "poly K 50 99 68 28 90 28 109 99",
+        "poly S 53 96 70 29 87 29 106 96",
+        "box K 40 56 79 23",
+        "box R 43 58 75 18",
+        "box O 43 60 75 3",
+        "box K 46 100 69 11",
+        "rep 9 7 0 box C 50 102 4 6",
+        "oval K 38 14 83 83",
+        "oval S 39 15 81 81",
+        "oval L 40 16 79 79",
+        "oval M 41 17 77 77",
+        "oval K 42 18 75 75",
+        "oval U 43 19 73 73",
+        "oval C 44 20 71 71",
+        "oval O 45 21 69 69",
+        "oval Y 46 22 67 67",
+        "oval R 47 23 65 65",
+        "oval C 48 24 63 63",
+        "oval K 49 25 61 61",
+        "oval N 51 27 57 57",
+        "oval R 52 28 55 55",
+        "oval C 53 29 53 53",
+        "oval O 54 30 51 51",
+        "oval A 55 31 49 49",
+        "oval O 56 32 47 47",
+        "oval C 57 33 45 45",
+        "oval R 58 34 43 43",
+        "oval U 59 35 41 41"
+      ],
+      "onlyIn": [
+        "spule"
+      ]
+    },
+    {
+      "name": "betrieb-spule",
+      "ops": [
+        "rep 1 7 0 box Y 50 102 4 6"
+      ],
+      "onlyIn": [
+        "spule"
+      ]
+    },
+    {
+      "name": "spule-kreuz",
+      "pivot": [
+        79,
+        55
+      ],
+      "ops": [
+        "poly M 73 22 85 22 82 88 76 88",
+        "poly M 46 51 112 49 112 61 46 59",
+        "line L 77 23 77 87",
+        "line L 47 54 106 53",
+        "oval K 67 43 25 25",
+        "oval S 68 44 23 23",
+        "oval L 69 45 21 21",
+        "oval M 70 46 19 19",
+        "oval B 71 47 17 17",
+        "oval K 72 48 15 15",
+        "oval C 73 49 13 13",
+        "oval O 74 50 11 11"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "spule"
+      ]
+    },
+    {
+      "name": "schirm",
+      "ops": [
+        "box K 104 72 17 39",
+        "box U 106 74 13 35",
+        "box C 107 74 10 35",
+        "box Y 108 74 2 35",
+        "rep 2 0 26 box K 102 75 21 7",
+        "rep 2 0 26 box M 104 76 17 4",
+        "rep 2 0 26 box L 105 76 13 1",
+        "poly K 48 82 58 76 103 76 114 82 114 116 105 120 57 120 48 115",
+        "box B 50 82 63 34",
+        "box S 56 80 51 39",
+        "box M 53 82 56 3",
+        "box L 57 81 48 1",
+        "box M 51 85 2 28",
+        "box K 55 114 52 2",
+        "rep 2 51 0 grid 53 109 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 4 0 5 box K 58 90 43 4",
+        "rep 4 0 5 box M 59 93 42 1",
+        "rep 4 0 5 box N 59 91 41 1",
+        "poly K 65 88 69 50 91 33 100 43 82 91",
+        "poly M 68 86 72 51 90 37 96 43 78 87",
+        "poly K 25 26 34 19 111 75 101 83 68 83 43 71 30 52",
+        "poly S 28 27 33 22 107 75 100 80 70 80 45 69 32 51",
+        "poly M 31 26 35 23 105 74 94 76 69 72 44 56",
+        "poly L 32 24 37 22 105 73 96 73",
+        "line F 37 24 101 70",
+        "line K 44 29 97 20 101 65",
+        "line L 44 28 97 19 102 65",
+        "line K 66 52 97 19",
+        "line O 67 53 98 20",
+        "oval K 90 12 17 17",
+        "oval U 91 13 15 15",
+        "oval C 92 14 13 13",
+        "oval O 93 15 11 11",
+        "oval Y 94 16 9 9"
+      ],
+      "onlyIn": [
+        "schirm"
+      ]
+    },
+    {
+      "name": "betrieb-schirm",
+      "ops": [
+        "oval K 93 15 11 11",
+        "oval U 94 16 9 9",
+        "oval Y 95 17 7 7",
+        "oval H 96 18 3 3",
+        "line Q 50 37 48 42"
+      ],
+      "onlyIn": [
+        "schirm"
+      ]
+    },
+    {
+      "name": "destille",
+      "ops": [
+        "poly K 25 98 35 92 118 92 129 98 129 116 120 120 34 120 25 115",
+        "box U 27 98 101 18",
+        "box R 33 96 89 23",
+        "box C 30 98 94 3",
+        "box O 34 97 86 1",
+        "box C 28 101 2 12",
+        "box K 32 114 90 2",
+        "rep 2 89 0 grid 30 109 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 108 20 16 86",
+        "box U 110 22 12 82",
+        "box C 111 22 9 82",
+        "box Y 112 22 2 82",
+        "rep 2 0 73 box K 106 23 20 7",
+        "rep 2 0 73 box M 108 24 16 4",
+        "rep 2 0 73 box L 109 24 12 1",
+        "box K 40 34 14 66",
+        "box U 42 36 10 62",
+        "box C 43 36 7 62",
+        "box Y 44 36 2 62",
+        "rep 2 0 53 box K 38 37 18 7",
+        "rep 2 0 53 box M 40 38 14 4",
+        "rep 2 0 53 box L 41 38 10 1",
+        "box K 48 24 72 13",
+        "box C 50 26 68 8",
+        "box A 51 27 66 2",
+        "box K 62 30 28 37",
+        "box G 65 34 22 33",
+        "box i 69 36 4 25",
+        "oval K 42 41 69 69",
+        "oval S 43 42 67 67",
+        "oval G 44 43 65 65",
+        "oval i 45 44 63 63",
+        "oval G 46 45 61 61",
+        "oval g 47 46 59 59",
+        "oval v 48 47 57 57",
+        "oval s 49 48 55 55",
+        "oval T 51 50 51 51",
+        "poly G 51 72 101 72 98 88 88 97 66 98 54 88",
+        "line J 52 72 100 72",
+        "line H 55 69 60 59 64 58",
+        "rep 6 0 8 box K 107 39 20 7",
+        "rep 6 0 8 box O 109 40 16 4",
+        "rep 6 0 8 box Y 111 41 8 1"
+      ],
+      "onlyIn": [
+        "destille"
+      ]
+    },
+    {
+      "name": "betrieb-destille",
+      "ops": [
+        "oval Q 68 89 7 7",
+        "oval H 84 79 5 5",
+        "line t 56 73 70 71 96 73"
+      ],
+      "onlyIn": [
+        "destille"
+      ]
+    },
+    {
+      "name": "schmelze",
+      "ops": [
+        "box K 94 16 22 93",
+        "box U 96 18 18 89",
+        "box C 97 18 15 89",
+        "box Y 98 18 2 89",
+        "rep 2 0 80 box K 92 19 26 7",
+        "rep 2 0 80 box M 94 20 22 4",
+        "rep 2 0 80 box L 95 20 18 1",
+        "box K 119 38 12 71",
+        "box U 121 40 8 67",
+        "box C 122 40 5 67",
+        "box Y 123 40 2 67",
+        "rep 2 0 58 box K 117 41 16 7",
+        "rep 2 0 58 box M 119 42 12 4",
+        "rep 2 0 58 box L 120 42 8 1",
+        "poly K 32 60 42 54 114 54 125 60 125 114 116 118 41 118 32 113",
+        "box U 34 60 90 54",
+        "box R 40 58 78 59",
+        "box C 37 60 83 3",
+        "box O 41 59 75 1",
+        "box C 35 63 2 48",
+        "box K 39 112 79 2",
+        "rep 2 78 0 grid 37 107 KLLBK/LMMSB/BSSBK/KKKKK",
+        "poly K 27 36 37 30 67 30 78 36 78 69 69 73 36 73 27 68",
+        "box B 29 36 48 33",
+        "box S 35 34 36 38",
+        "box M 32 36 41 3",
+        "box L 36 35 33 1",
+        "box M 30 39 2 27",
+        "box K 34 67 37 2",
+        "rep 2 36 0 grid 32 62 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 4 0 5 box K 36 41 34 4",
+        "rep 4 0 5 box M 37 44 33 1",
+        "rep 4 0 5 box N 37 42 32 1",
+        "oval K 45 54 63 63",
+        "oval U 46 55 61 61",
+        "oval R 47 56 59 59",
+        "oval O 48 57 57 57",
+        "oval C 49 58 55 55",
+        "oval R 50 59 53 53",
+        "oval S 51 60 51 51",
+        "oval K 52 61 49 49",
+        "oval D 54 63 45 45",
+        "box K 44 106 64 11",
+        "box R 46 108 60 6",
+        "box A 48 108 51 1"
+      ],
+      "onlyIn": [
+        "schmelze"
+      ]
+    },
+    {
+      "name": "betrieb-schmelze",
+      "ops": [
+        "poly X 59 96 61 78 67 86 74 63 79 82 88 76 95 96",
+        "poly E 61 98 69 92 77 76 82 89 89 82 93 98",
+        "poly Y 65 98 74 87 81 79 89 98",
+        "rep 6 7 0 box N 58 76 3 26",
+        "rep 6 7 0 box R 59 76 1 22",
+        "box Y 51 110 17 2"
+      ],
+      "onlyIn": [
+        "schmelze"
+      ]
+    },
+    {
+      "name": "waage",
+      "ops": [
+        "poly K 44 97 54 91 108 91 119 97 119 119 110 123 53 123 44 118",
+        "box B 46 97 72 22",
+        "box S 52 95 60 27",
+        "box M 49 97 65 3",
+        "box L 53 96 57 1",
+        "box M 47 100 2 16",
+        "box K 51 117 61 2",
+        "rep 2 60 0 grid 49 112 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 72 29 14 73",
+        "box U 74 31 10 69",
+        "box C 75 31 7 69",
+        "box Y 76 31 2 69",
+        "rep 2 0 60 box K 70 32 18 7",
+        "rep 2 0 60 box M 72 33 14 4",
+        "rep 2 0 60 box L 73 33 10 1",
+        "oval K 62 81 35 35",
+        "oval U 63 82 33 33",
+        "oval C 64 83 31 31",
+        "oval A 65 84 29 29",
+        "oval Y 66 85 27 27",
+        "oval N 67 86 25 25",
+        "oval Z 70 89 19 19",
+        "box K 23 32 114 10",
+        "box S 24 34 112 6",
+        "box L 27 34 99 1",
+        "oval K 68 26 23 23",
+        "oval S 69 27 21 21",
+        "oval M 70 28 19 19",
+        "oval K 71 29 17 17",
+        "oval C 72 30 15 15",
+        "oval A 73 31 13 13",
+        "rep 2 84 0 line D 38 38 19 77",
+        "rep 2 84 0 line O 38 38 20 77",
+        "rep 2 84 0 line D 38 38 57 77",
+        "rep 2 84 0 line O 38 38 56 77",
+        "rep 2 84 0 poly K 16 76 60 76 50 87 26 87",
+        "rep 2 84 0 poly C 19 78 57 78 49 85 27 85",
+        "rep 2 84 0 box Y 19 77 38 2",
+        "oval U 111 56 21 21",
+        "oval R 112 57 19 19",
+        "oval C 113 58 17 17",
+        "oval A 114 59 15 15",
+        "oval U 115 60 13 13",
+        "oval K 32 64 13 13",
+        "oval G 33 65 11 11",
+        "oval M 34 66 9 9"
+      ],
+      "onlyIn": [
+        "waage"
+      ]
+    },
+    {
+      "name": "betrieb-waage",
+      "ops": [
+        "line U 79 98 74 92",
+        "dot O 79 98",
+        "oval K 74 32 11 11",
+        "oval U 75 33 9 9",
+        "oval Q 76 34 7 7",
+        "oval H 77 35 3 3"
+      ],
+      "onlyIn": [
+        "waage"
+      ]
+    },
+    {
+      "name": "oszillator",
+      "ops": [
+        "box K 28 53 12 59",
+        "box U 30 55 8 55",
+        "box C 31 55 5 55",
+        "box Y 32 55 2 55",
+        "rep 2 0 46 box K 26 56 16 7",
+        "rep 2 0 46 box M 28 57 12 4",
+        "rep 2 0 46 box L 29 57 8 1",
+        "poly K 30 46 40 40 123 40 134 46 134 115 125 119 39 119 30 114",
+        "box B 32 46 101 69",
+        "box S 38 44 89 74",
+        "box M 35 46 94 3",
+        "box L 39 45 86 1",
+        "box M 33 49 2 63",
+        "box K 37 113 90 2",
+        "rep 2 89 0 grid 35 108 KLLBK/LMMSB/BSSBK/KKKKK",
+        "poly K 41 31 51 25 106 25 117 31 117 66 108 70 50 70 41 65",
+        "box U 43 31 73 35",
+        "box R 49 29 61 40",
+        "box C 46 31 66 3",
+        "box O 50 30 58 1",
+        "box C 44 34 2 29",
+        "box K 48 64 62 2",
+        "rep 2 61 0 grid 46 59 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 3 22 0 box K 47 16 17 27",
+        "rep 3 22 0 box G 49 18 13 22",
+        "rep 3 22 0 box i 51 19 4 18",
+        "box K 35 48 92 50",
+        "box M 37 50 88 46",
+        "box K 40 53 82 40",
+        "box x 42 55 78 36",
+        "rep 7 10 0 line g 51 55 51 90",
+        "rep 3 0 9 line g 42 63 119 63",
+        "oval K 43 99 15 15",
+        "oval S 44 100 13 13",
+        "oval L 45 101 11 11",
+        "oval O 46 102 9 9",
+        "oval K 102 99 15 15",
+        "oval S 103 100 13 13",
+        "oval L 104 101 11 11",
+        "oval O 105 102 9 9",
+        "rep 2 0 5 box K 63 101 33 4",
+        "rep 2 0 5 box M 64 104 32 1",
+        "rep 2 0 5 box N 64 102 31 1"
+      ],
+      "onlyIn": [
+        "oszillator"
+      ]
+    },
+    {
+      "name": "betrieb-oszillator",
+      "ops": [
+        "line Q 43 75 51 75 56 64 61 85 68 58 71 77 118 77",
+        "box j 66 59 3 4",
+        "line i 45 56 45 89"
+      ],
+      "onlyIn": [
+        "oszillator"
+      ]
+    },
+    {
+      "name": "luefter",
+      "ops": [
+        "poly K 35 53 45 47 121 47 132 53 132 115 123 119 44 119 35 114",
+        "box B 37 53 94 62",
+        "box S 43 51 82 67",
+        "box M 40 53 87 3",
+        "box L 44 52 79 1",
+        "box M 38 56 2 56",
+        "box K 42 113 83 2",
+        "rep 2 82 0 grid 40 108 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 23 69 14 40",
+        "box U 25 71 10 36",
+        "box C 26 71 7 36",
+        "box Y 27 71 2 36",
+        "rep 2 0 27 box K 21 72 18 7",
+        "rep 2 0 27 box M 23 73 14 4",
+        "rep 2 0 27 box L 24 73 10 1",
+        "rep 9 0 5 box K 111 61 14 4",
+        "rep 9 0 5 box M 112 64 13 1",
+        "rep 9 0 5 box N 112 62 12 1",
+        "oval K 24 25 91 91",
+        "oval S 25 26 89 89",
+        "oval M 26 27 87 87",
+        "oval M 27 28 85 85",
+        "oval L 28 29 83 83",
+        "oval B 29 30 81 81",
+        "oval K 30 31 79 79",
+        "oval U 31 32 77 77",
+        "oval G 32 33 75 75",
+        "oval N 34 35 71 71",
+        "rep 2 54 0 grid 41 37 KLLBK/LMMSB/BSSBK/KKKKK"
+      ],
+      "onlyIn": [
+        "luefter"
+      ]
+    },
+    {
+      "name": "betrieb-luefter",
+      "ops": [
+        "oval K 112 43 11 11",
+        "oval U 113 44 9 9",
+        "oval Q 114 45 7 7",
+        "oval H 115 46 3 3",
+        "box Q 111 62 13 1"
+      ],
+      "onlyIn": [
+        "luefter"
+      ]
+    },
+    {
+      "name": "luefter-fluegel",
+      "pivot": [
+        69,
+        70
+      ],
+      "ops": [
+        "rep 1 0 0 poly M 66 69 45 45 52 39 62 39 71 65",
+        "poly S 68 68 73 38 91 45 75 69",
+        "poly M 69 67 99 56 102 73 72 75",
+        "poly S 71 68 97 87 85 97 66 75",
+        "poly M 68 70 78 102 59 102 64 73",
+        "poly S 67 72 48 96 37 81 63 68",
+        "poly M 64 73 35 69 39 54 67 66",
+        "line L 50 43 68 67",
+        "line L 75 72 97 69",
+        "oval K 58 59 23 23",
+        "oval S 59 60 21 21",
+        "oval C 60 61 19 19",
+        "oval A 61 62 17 17",
+        "oval Y 62 63 15 15",
+        "oval U 63 64 13 13"
+      ],
+      "rotation": "stable",
+      "onlyIn": [
+        "luefter"
+      ]
+    },
+    {
+      "name": "akkus",
+      "ops": [
+        "poly K 24 98 34 92 125 92 136 98 136 117 127 121 33 121 24 116",
+        "box B 26 98 109 19",
+        "box S 32 96 97 24",
+        "box M 29 98 102 3",
+        "box L 33 97 94 1",
+        "box M 27 101 2 13",
+        "box K 31 115 98 2",
+        "rep 2 97 0 grid 29 110 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 2 0 5 box K 39 102 81 4",
+        "rep 2 0 5 box M 40 105 80 1",
+        "rep 2 0 5 box N 40 103 79 1",
+        "rep 3 35 0 box K 28 50 32 50",
+        "rep 3 35 0 box S 30 51 28 46",
+        "rep 3 35 0 box K 34 30 20 64",
+        "rep 3 35 0 box T 36 35 16 55",
+        "rep 3 35 0 box S 33 23 22 12",
+        "rep 3 35 0 box A 34 25 20 3",
+        "rep 3 35 0 box R 39 17 10 8",
+        "rep 3 35 0 box G 38 37 3 52",
+        "rep 3 35 0 box L 30 56 2 31",
+        "line C 44 20 44 15 79 15 79 20 79 12 114 12 114 20"
+      ],
+      "onlyIn": [
+        "akkus"
+      ]
+    },
+    {
+      "name": "betrieb-akkus",
+      "ops": [
+        "box J 37 75 14 13",
+        "box Z 38 75 12 2",
+        "box F 39 77 2 8",
+        "box i 72 63 14 25",
+        "box Z 73 63 12 2",
+        "box F 74 65 2 20",
+        "box O 107 51 14 37",
+        "box Z 108 51 12 2",
+        "box F 109 53 2 32"
+      ],
+      "onlyIn": [
+        "akkus"
+      ]
+    },
+    {
+      "name": "prisma",
+      "ops": [
+        "poly K 31 88 41 82 117 82 128 88 128 115 119 119 40 119 31 114",
+        "box v 33 88 94 27",
+        "box g 39 86 82 32",
+        "box m 36 88 87 3",
+        "box i 40 87 79 1",
+        "box m 34 91 2 21",
+        "box K 38 113 83 2",
+        "rep 2 82 0 grid 36 108 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 27 59 15 51",
+        "box U 29 61 11 47",
+        "box C 30 61 8 47",
+        "box Y 31 61 2 47",
+        "rep 2 0 38 box K 25 62 19 7",
+        "rep 2 0 38 box M 27 63 15 4",
+        "rep 2 0 38 box L 28 63 11 1",
+        "box K 118 59 15 51",
+        "box U 120 61 11 47",
+        "box C 121 61 8 47",
+        "box Y 122 61 2 47",
+        "rep 2 0 38 box K 116 62 19 7",
+        "rep 2 0 38 box M 118 63 15 4",
+        "rep 2 0 38 box L 119 63 11 1",
+        "poly K 51 68 60 30 84 9 109 51 97 91 65 91",
+        "poly c 54 65 63 32 84 13 106 53 95 88 66 88",
+        "poly q 54 65 64 31 82 17 71 67",
+        "poly i 71 67 83 15 95 54 88 80",
+        "poly u 64 31 82 17 72 53",
+        "line H 64 34 59 58",
+        "line Q 71 67 88 80 96 58",
+        "box K 47 84 67 12",
+        "box C 49 86 63 8",
+        "box Y 49 86 60 2",
+        "rep 2 0 5 box K 57 100 48 4",
+        "rep 2 0 5 box M 58 103 47 1",
+        "rep 2 0 5 box N 58 101 46 1"
+      ],
+      "onlyIn": [
+        "prisma"
+      ]
+    },
+    {
+      "name": "betrieb-prisma",
+      "ops": [
+        "line j 42 70 67 56 117 70",
+        "line t 41 71 66 57 116 71",
+        "oval H 70 54 5 5"
+      ],
+      "onlyIn": [
+        "prisma"
+      ]
+    },
+    {
+      "name": "verteiler",
+      "ops": [
+        "poly K 34 64 44 58 121 58 132 64 132 117 123 121 43 121 34 116",
+        "box B 36 64 95 53",
+        "box S 42 62 83 58",
+        "box M 39 64 88 3",
+        "box L 43 63 80 1",
+        "box M 37 67 2 47",
+        "box K 41 115 84 2",
+        "rep 2 83 0 grid 39 110 KLLBK/LMMSB/BSSBK/KKKKK",
+        "poly K 26 41 36 35 80 35 91 41 91 89 82 93 35 93 26 88",
+        "box U 28 41 62 48",
+        "box R 34 39 50 53",
+        "box C 31 41 55 3",
+        "box O 35 40 47 1",
+        "box C 29 44 2 42",
+        "box K 33 87 51 2",
+        "rep 2 50 0 grid 31 82 KLLBK/LMMSB/BSSBK/KKKKK",
+        "box K 101 24 16 47",
+        "box U 103 26 12 43",
+        "box C 104 26 9 43",
+        "box Y 105 26 2 43",
+        "rep 2 0 34 box K 99 27 20 7",
+        "rep 2 0 34 box M 101 28 16 4",
+        "rep 2 0 34 box L 102 28 12 1",
+        "rep 5 0 5 box K 39 45 39 4",
+        "rep 5 0 5 box M 40 48 38 1",
+        "rep 5 0 5 box N 40 46 37 1",
+        "box K 48 74 72 31",
+        "box B 50 76 68 27",
+        "rep 5 13 0 grid 53 78 KLLBK/LMMSB/BSSBK/KKKKK",
+        "rep 5 13 0 grid 53 96 KLLBK/LMMSB/BSSBK/KKKKK",
+        "line K 54 81 37 85 22 101 20 117 51 126 80 112",
+        "line X 54 82 38 86 23 101 21 117 51 125 80 112",
+        "line O 55 82 39 86 24 102 22 116 51 124 80 111",
+        "line G 107 81 136 68 142 89 121 106 140 118 139 126",
+        "line Q 106 80 135 67 141 88 120 105 139 117 138 125",
+        "oval K 91 30 35 35",
+        "oval M 92 31 33 33",
+        "oval O 93 32 31 31",
+        "oval A 94 33 29 29",
+        "oval Y 95 34 27 27",
+        "oval R 96 35 25 25",
+        "oval D 100 39 17 17"
+      ],
+      "onlyIn": [
+        "verteiler"
+      ]
+    },
+    {
+      "name": "betrieb-verteiler",
+      "ops": [
+        "rep 4 13 0 box T 54 85 7 8",
+        "box Q 54 86 7 5",
+        "box H 55 87 5 2",
+        "oval K 103 42 11 11",
+        "oval U 104 43 9 9",
+        "oval a 105 44 7 7",
+        "oval H 106 45 3 3",
+        "dot y 130 119"
+      ],
+      "onlyIn": [
+        "verteiler"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "fernauge": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-fernauge": {
+          "1": [
+            "box - 0 0 160 144",
+            "oval G 62 43 15 15",
+            "oval Q 65 46 9 9",
+            "box H 67 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval Q 79 99 7 7",
+            "oval H 80 100 3 3"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "oval G 66 45 15 15",
+            "oval Q 69 48 9 9",
+            "box H 69 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval Q 79 99 7 7",
+            "oval H 80 100 3 3"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "oval G 72 47 15 15",
+            "oval Q 75 50 9 9",
+            "box H 71 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval Q 79 99 7 7",
+            "oval H 80 100 3 3"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "oval G 76 48 15 15",
+            "oval Q 79 51 9 9",
+            "box H 73 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval J 79 99 7 7",
+            "oval H 80 100 3 3"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "oval G 79 47 15 15",
+            "oval Q 82 50 9 9",
+            "box H 75 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval J 79 99 7 7",
+            "oval H 80 100 3 3"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "oval G 71 45 15 15",
+            "oval Q 74 48 9 9",
+            "box H 77 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval J 79 99 7 7",
+            "oval H 80 100 3 3"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "oval G 63 43 15 15",
+            "oval Q 66 46 9 9",
+            "box H 79 43 4 3",
+            "oval K 77 97 11 11",
+            "oval U 78 98 9 9",
+            "oval J 79 99 7 7",
+            "oval H 80 100 3 3"
+          ]
+        }
+      }
+    },
+    "kondensator": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-kondensator": {
+          "1": [
+            "box - 0 0 160 144",
+            "line U 79 30 75 24",
+            "dot K 79 30",
+            "box Q 61 51 34 1",
+            "line H 113 51 108 51"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "line U 79 30 79 23",
+            "dot K 79 30",
+            "box Q 61 57 34 1",
+            "line H 113 57 108 57"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "line U 79 30 83 23",
+            "dot K 79 30",
+            "box Q 61 63 34 1",
+            "line H 113 63 108 63"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "line U 79 30 85 23",
+            "dot K 79 30",
+            "box Q 61 69 34 1",
+            "line H 113 69 108 69"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "line U 79 30 83 23",
+            "dot K 79 30",
+            "box Q 61 75 34 1",
+            "line H 113 75 108 75"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "line U 79 30 79 23",
+            "dot K 79 30",
+            "box Q 61 81 34 1",
+            "line H 113 81 108 81"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "line U 79 30 75 23",
+            "dot K 79 30",
+            "box Q 61 87 34 1",
+            "line H 113 87 108 87"
+          ]
+        }
+      }
+    },
+    "speicherbank": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-speicherbank": {
+          "1": [
+            "box - 0 0 160 144",
+            "box Q 45 42 26 3",
+            "box Y 90 80 23 3",
+            "box H 62 114 4 2"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "box Q 45 50 26 3",
+            "box Y 90 88 23 3",
+            "box H 69 114 4 2"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "box Q 45 58 26 3",
+            "box Y 90 56 23 3",
+            "box H 76 114 4 2"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "box Q 45 66 26 3",
+            "box Y 90 64 23 3",
+            "box H 83 114 4 2"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "box Q 45 74 26 3",
+            "box Y 90 72 23 3",
+            "box H 90 114 4 2"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "box Q 45 82 26 3",
+            "box Y 90 80 23 3",
+            "box H 97 114 4 2"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "box Q 45 34 26 3",
+            "box Y 90 88 23 3",
+            "box H 104 114 4 2"
+          ]
+        }
+      }
+    },
+    "spule": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "spule-kreuz": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            34
+          ],
+          [
+            0,
+            0,
+            45
+          ],
+          [
+            0,
+            0,
+            56
+          ],
+          [
+            0,
+            0,
+            68
+          ],
+          [
+            0,
+            0,
+            79
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "betrieb-spule": {
+          "1": [
+            "box - 0 0 160 144",
+            "rep 2 7 0 box Y 50 102 4 6"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "rep 3 7 0 box Y 50 102 4 6"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "rep 4 7 0 box Y 50 102 4 6"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "rep 5 7 0 box Y 50 102 4 6"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "rep 6 7 0 box Y 50 102 4 6"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "rep 7 7 0 box Y 50 102 4 6"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "rep 8 7 0 box Y 50 102 4 6"
+          ]
+        }
+      }
+    },
+    "schirm": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-schirm": {
+          "1": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Y 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line Q 55 40 53 45"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Y 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line Q 60 43 58 48"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Y 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line Q 65 46 63 51"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Q 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line G 70 49 68 54"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Q 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line G 75 52 73 57"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Q 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line G 80 55 78 60"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "oval K 93 15 11 11",
+            "oval U 94 16 9 9",
+            "oval Q 95 17 7 7",
+            "oval H 96 18 3 3",
+            "line G 85 58 83 63"
+          ]
+        }
+      }
+    },
+    "destille": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-destille": {
+          "1": [
+            "box - 0 0 160 144",
+            "oval Q 69 85 7 7",
+            "oval H 83 76 5 5",
+            "line t 56 73 70 72 96 73"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "oval Q 71 81 7 7",
+            "oval H 81 73 5 5",
+            "line t 56 73 70 73 96 73"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "oval Q 73 77 7 7",
+            "oval H 79 70 5 5",
+            "line t 56 73 70 74 96 73"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "oval Q 74 73 7 7",
+            "oval H 78 67 5 5",
+            "line t 56 73 70 71 96 73"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "oval Q 73 69 7 7",
+            "oval H 79 88 5 5",
+            "line t 56 73 70 72 96 73"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "oval Q 71 65 7 7",
+            "oval H 81 85 5 5",
+            "line t 56 73 70 73 96 73"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "oval Q 69 61 7 7",
+            "oval H 83 82 5 5",
+            "line t 56 73 70 74 96 73"
+          ]
+        }
+      }
+    },
+    "schmelze": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-schmelze": {
+          "1": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 64 79 82 88 75 95 96",
+            "poly E 61 98 69 91 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 80 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 56 110 17 2"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 66 79 82 88 73 95 96",
+            "poly E 61 98 69 89 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 82 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 61 110 17 2"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 68 79 82 88 71 95 96",
+            "poly E 61 98 69 87 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 84 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 66 110 17 2"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 69 79 82 88 70 95 96",
+            "poly E 61 98 69 86 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 85 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 71 110 17 2"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 68 79 82 88 71 95 96",
+            "poly E 61 98 69 87 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 84 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 76 110 17 2"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 66 79 82 88 73 95 96",
+            "poly E 61 98 69 89 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 82 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 81 110 17 2"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "poly X 59 96 61 78 67 86 74 64 79 82 88 75 95 96",
+            "poly E 61 98 69 91 77 76 82 89 89 82 93 98",
+            "poly Y 65 98 74 87 81 80 89 98",
+            "rep 6 7 0 box N 58 76 3 26",
+            "rep 6 7 0 box R 59 76 1 22",
+            "box Y 86 110 17 2"
+          ]
+        }
+      }
+    },
+    "waage": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-waage": {
+          "1": [
+            "box - 0 0 160 144",
+            "line U 79 98 75 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Q 76 34 7 7",
+            "oval H 77 35 3 3"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "line U 79 98 76 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Q 76 34 7 7",
+            "oval H 77 35 3 3"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "line U 79 98 77 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Q 76 34 7 7",
+            "oval H 77 35 3 3"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "line U 79 98 78 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Q 76 34 7 7",
+            "oval H 77 35 3 3"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "line U 79 98 79 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Y 76 34 7 7",
+            "oval H 77 35 3 3"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "line U 79 98 80 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Y 76 34 7 7",
+            "oval H 77 35 3 3"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "line U 79 98 81 92",
+            "dot O 79 98",
+            "oval K 74 32 11 11",
+            "oval U 75 33 9 9",
+            "oval Y 76 34 7 7",
+            "oval H 77 35 3 3"
+          ]
+        }
+      }
+    },
+    "oszillator": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-oszillator": {
+          "1": [
+            "box - 0 0 160 144",
+            "line Q 43 75 56 75 61 64 66 85 73 58 76 77 118 77",
+            "box j 71 59 3 4",
+            "line i 54 56 54 89"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "line Q 43 75 61 75 66 64 71 85 78 58 81 77 118 77",
+            "box j 76 59 3 4",
+            "line i 63 56 63 89"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "line Q 43 75 66 75 71 64 76 85 83 58 86 77 118 77",
+            "box j 81 59 3 4",
+            "line i 72 56 72 89"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "line Q 43 75 71 75 76 64 81 85 88 58 91 77 118 77",
+            "box j 86 59 3 4",
+            "line i 81 56 81 89"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "line Q 43 75 76 75 81 64 86 85 93 58 96 77 118 77",
+            "box j 91 59 3 4",
+            "line i 90 56 90 89"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "line Q 43 75 81 75 86 64 91 85 98 58 101 77 118 77",
+            "box j 96 59 3 4",
+            "line i 99 56 99 89"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "line Q 43 75 86 75 91 64 96 85 103 58 106 77 118 77",
+            "box j 101 59 3 4",
+            "line i 108 56 108 89"
+          ]
+        }
+      }
+    },
+    "luefter": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {
+        "luefter-fluegel": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            26
+          ],
+          [
+            0,
+            0,
+            32
+          ],
+          [
+            0,
+            0,
+            39
+          ],
+          [
+            0,
+            0,
+            45
+          ]
+        ]
+      },
+      "cels": {},
+      "layerCels": {
+        "betrieb-luefter": {
+          "1": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval Q 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box Q 111 67 13 1"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval Q 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box Q 111 72 13 1"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval G 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box Q 111 77 13 1"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval G 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box G 111 82 13 1"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval G 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box G 111 87 13 1"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval G 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box G 111 92 13 1"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "oval K 112 43 11 11",
+            "oval U 113 44 9 9",
+            "oval G 114 45 7 7",
+            "oval H 115 46 3 3",
+            "box G 111 97 13 1"
+          ]
+        }
+      }
+    },
+    "akkus": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-akkus": {
+          "1": [
+            "box - 0 0 160 144",
+            "box J 37 71 14 17",
+            "box Z 38 71 12 2",
+            "box F 39 73 2 12",
+            "box i 72 59 14 29",
+            "box Z 73 59 12 2",
+            "box F 74 61 2 24",
+            "box O 107 47 14 41",
+            "box Z 108 47 12 2",
+            "box F 109 49 2 36"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "box J 37 67 14 21",
+            "box Z 38 67 12 2",
+            "box F 39 69 2 16",
+            "box i 72 55 14 33",
+            "box Z 73 55 12 2",
+            "box F 74 57 2 28",
+            "box O 107 75 14 13",
+            "box Z 108 75 12 2",
+            "box F 109 77 2 8"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "box J 37 63 14 25",
+            "box Z 38 63 12 2",
+            "box F 39 65 2 20",
+            "box i 72 51 14 37",
+            "box Z 73 51 12 2",
+            "box F 74 53 2 32",
+            "box O 107 71 14 17",
+            "box Z 108 71 12 2",
+            "box F 109 73 2 12"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "box J 37 59 14 29",
+            "box Z 38 59 12 2",
+            "box F 39 61 2 24",
+            "box i 72 47 14 41",
+            "box Z 73 47 12 2",
+            "box F 74 49 2 36",
+            "box O 107 67 14 21",
+            "box Z 108 67 12 2",
+            "box F 109 69 2 16"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "box J 37 55 14 33",
+            "box Z 38 55 12 2",
+            "box F 39 57 2 28",
+            "box i 72 75 14 13",
+            "box Z 73 75 12 2",
+            "box F 74 77 2 8",
+            "box O 107 63 14 25",
+            "box Z 108 63 12 2",
+            "box F 109 65 2 20"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "box J 37 51 14 37",
+            "box Z 38 51 12 2",
+            "box F 39 53 2 32",
+            "box i 72 71 14 17",
+            "box Z 73 71 12 2",
+            "box F 74 73 2 12",
+            "box O 107 59 14 29",
+            "box Z 108 59 12 2",
+            "box F 109 61 2 24"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "box J 37 47 14 41",
+            "box Z 38 47 12 2",
+            "box F 39 49 2 36",
+            "box i 72 67 14 21",
+            "box Z 73 67 12 2",
+            "box F 74 69 2 16",
+            "box O 107 55 14 33",
+            "box Z 108 55 12 2",
+            "box F 109 57 2 28"
+          ]
+        }
+      }
+    },
+    "prisma": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-prisma": {
+          "1": [
+            "box - 0 0 160 144",
+            "line j 42 70 68 56 117 70",
+            "line t 41 71 67 57 116 71",
+            "oval H 70 53 5 5"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "line j 42 70 70 56 117 70",
+            "line t 41 71 69 57 116 71",
+            "oval H 70 51 5 5"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "line j 42 70 72 56 117 70",
+            "line t 41 71 71 57 116 71",
+            "oval H 70 49 5 5"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "line j 42 70 73 56 117 70",
+            "line t 41 71 72 57 116 71",
+            "oval H 70 48 5 5"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "line j 42 70 72 56 117 70",
+            "line t 41 71 71 57 116 71",
+            "oval H 70 49 5 5"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "line j 42 70 70 56 117 70",
+            "line t 41 71 69 57 116 71",
+            "oval H 70 51 5 5"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "line j 42 70 68 56 117 70",
+            "line t 41 71 67 57 116 71",
+            "oval H 70 53 5 5"
+          ]
+        }
+      }
+    },
+    "verteiler": {
+      "durations": [
+        120,
+        130,
+        120,
+        130,
+        120,
+        130,
+        120,
+        130
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "betrieb-verteiler": {
+          "1": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 67 86 7 5",
+            "box H 68 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval a 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 131 119"
+          ],
+          "2": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 80 86 7 5",
+            "box H 81 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval a 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 132 119"
+          ],
+          "3": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 93 86 7 5",
+            "box H 94 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval a 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 133 119"
+          ],
+          "4": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 54 86 7 5",
+            "box H 55 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval O 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 134 119"
+          ],
+          "5": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 67 86 7 5",
+            "box H 68 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval O 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 135 119"
+          ],
+          "6": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 80 86 7 5",
+            "box H 81 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval O 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 136 119"
+          ],
+          "7": [
+            "box - 0 0 160 144",
+            "rep 4 13 0 box T 54 85 7 8",
+            "box Q 93 86 7 5",
+            "box H 94 87 5 2",
+            "oval K 103 42 11 11",
+            "oval U 104 43 9 9",
+            "oval O 105 44 7 7",
+            "oval H 106 45 3 3",
+            "dot y 137 119"
+          ]
+        }
+      }
+    }
+  }
+}
