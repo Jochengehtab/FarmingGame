@@ -327,6 +327,7 @@ private:
         }
     }
 
+    void drawMountainSnow(void* pixels,int pitch,double frame) const;
     void drawStreams(void* pixels,int pitch,double frame) const;
 
     void refreshWater(double frame) {
@@ -398,6 +399,7 @@ private:
         });
         drawSeaCrests(pixels, pitch, frame);
         drawInlets(pixels,pitch,seaPhase);
+        if (worldModel.singleMap) drawMountainSnow(pixels,pitch,frame);
         drawStreams(pixels,pitch,frame);
         SDL_UnlockTexture(waterTexture);
     }
