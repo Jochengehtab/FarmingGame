@@ -749,21 +749,44 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     advance(90);
     release(SDL_SCANCODE_D);
     const auto walk=menu.takeSounds();
-    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the pump");
-    const Sound stations[]{Sound::Steam,Sound::Bolt,Sound::Memory};
+    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the training pod");
+    const Sound stations[]{Sound::Bolt,Sound::Memory};
     for (int i=0;i<3;++i) {
-        if (i==1) {
+        if (i==0) {
+            key(menu,SDL_SCANCODE_RETURN);
+            advance(65);
+            const auto feed=draw();
+            const auto signals=menu.takeSounds();
+            require((signals & cue(Sound::Bolt)) && !(signals & (cue(Sound::Coin)|cue(Sound::Lift))),
+                    "The copy receives examples before grasping the nut");
+            key(menu,SDL_SCANCODE_SPACE);
+            advance(66);
+            const auto grip=menu.takeSounds();
+            require(draw()!=feed && (grip & cue(Sound::Coin)) && (grip & cue(Sound::Fixed)) && !(grip & cue(Sound::Lift)),
+                    "The first test succeeds without opening the crossing");
+            advance(200);
+            require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut until asked to walk");
+            click(menu,480,500,true);
+            advance(42);
+            const auto steps=menu.takeSounds();
+            require((steps & cue(Sound::Step)) && !(steps & (cue(Sound::Collapse)|cue(Sound::Lift))),
+                    "The second test starts with a step");
+            advance(20);
+            const auto crash=menu.takeSounds();
+            require((crash & cue(Sound::Collapse)) && !(crash & cue(Sound::Lift)),
+                    "The untrained copy falls apart before the bridge rises");
+        } else if (i==1) {
             click(menu,480,500,true);
             advance(100);
             draw();
-            require(!(menu.takeSounds() & cue(Sound::Lift)),"The press waits for the player's rating");
+            require(!(menu.takeSounds() & cue(Sound::Lift)),"The test bench waits for the player's rating");
             click(menu,624,500,true);
         }
         else key(menu,SDL_SCANCODE_RETURN);
         advance(65);
         draw();
         const auto cues=menu.takeSounds();
-        require((cues & cue(stations[i])) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
+        require((i==0 || (cues & cue(stations[i-1]))) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
         advance(38);
         require(!menu.loading(),"The escape waits for the next order");
         if (i==2) {
@@ -1395,6 +1418,12 @@ void checkPowerHouse() {
     auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
     require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
     SDL_DestroySurface(chamber);
+    auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
+    require(motor && motor->w==8*192 && motor->h==8*144,"Both tests and the wreck ship in one training sheet");
+    SDL_DestroySurface(motor);
+    auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
+    require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
+    SDL_DestroySurface(gestures);
     auto* vat=IMG_Load(getAssetPath("assets/story_foundry_vat.png").c_str());
     require(vat && vat->w==8*160 && vat->h==144,"The failed prototypes have eight frames in the damaged vats");
     SDL_DestroySurface(vat);
@@ -1427,7 +1456,8 @@ void checkPowerHouse() {
     const auto block=plant.walk(feet,0,-1,1.f);
     require(block.x==feet.x && block.y<feet.y && block.y>=-36,"The capsule has a solid base");
     const auto lane=plant.walk({feet.x,-1},1,0,4.5f);
-    require(lane.x>plant.project(plant.rooms[1]).x-2,"Small offsets from the aisle do not catch on the pump");
+    require(lane.x>plant.project(plant.rooms[1]).x-2,"Small offsets from the aisle do not catch on the pod");
+    require(!plant.clear({lane.x+78,-56}) && !plant.clear({lane.x-78,-56}),"The wider training pod blocks both edges");
     const auto edge=plant.walk(feet,1,0,20.f);
     require(edge.x>plant.project(plant.rooms[1]).x && edge.x<35*32,"Cannot walk through a retracted bridge");
     for (auto f:plant.prototypes)
