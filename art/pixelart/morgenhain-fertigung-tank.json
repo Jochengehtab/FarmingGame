@@ -4,6 +4,16 @@
   "width": 160,
   "height": 144,
   "palette": {
+    "0": "bc5534",
+    "1": "ffe89e",
+    "2": "ed8073",
+    "3": "854044",
+    "4": "281d38",
+    "5": "fa964a",
+    "6": "435267",
+    "7": "8496a1",
+    "8": "763343",
+    "9": "ffe684",
     "K": "16162e",
     "D": "282645",
     "B": "37395b",
@@ -53,7 +63,9 @@
     "v": "103243",
     "c": "a8e74a",
     "E": "fff2c4",
-    "P": "47d688"
+    "P": "47d688",
+    "Q": "18152d",
+    "Z": "16152d"
   },
   "layers": [
     {
@@ -430,92 +442,48 @@
     {
       "name": "Stiefel",
       "ops": [
-        "grid 71 106 .............KKKKKKKKKK/............KDyxxxxyyyK/..........KKDFyyxxxxxyK/.........KFDyDxyyyDDyyK/..KKKKK.KSyDDDyDDDDKKK./.KYOOOOKKxyDDDKKKKK..../.KOuuOOKxxyDDK........./.KRxxxxySIDDK........../.KxxyyyBBDDK.........../KyDyDDDDKKK............/KKKKKKKKK..............",
-        "grid 80 116 .................KKKKKK/............KKKKKyxxxyK/..........KKSFByyxxxyDK/.........KFSBBDxyyyDDDK/........KSSBDyyDyyDDKK./..KKKKKKSSBDxyyyyDKK.../.KYuuOOKFBBDyDDKKK...../KOuuuuRKFSBDDKK......../KuxxxxyBBBDDK........../KxyyyySyyDKK.........../KyDDDBDDDK............./KKKKKKKKK..............",
-        "line I 78 114 80 114 83 111",
-        "line S 78 115 81 115 85 111",
-        "line F 88 122 90 119 95 118",
-        "line D 89 123 92 126 95 125",
-        "line Y 74 111 75 111",
-        "line Y 82 123 85 123",
-        "grid 71 109 ..KKKKKK....../.KAYuuwKK...../KAYROuuKK....K/KYwROOOCWKKKBK/KuwwCCxxSISSFK/KCCCCWyyBSFFFK/.KxxxyyyBBSFK./..KKKKKKKKKK..",
-        "grid 79 121 ...KKKKKKK....../..KAuuuuuKBBBBSS/.KAYRwwOCSISIISS/KYOOOCCxxSFFFFSS/KwwwwxxxyBSFSSDD/KCxxyyyyBBBBDDK./.KKKKKKKKKKKKK..",
-        "line I 88 122 90 119 95 118",
-        "line F 89 122 92 126 95 124",
-        "line S 88 122 91 119 95 119",
-        "line F 89 122 92 120 94 120",
-        "line B 90 125 96 121",
-        "line I 83 112 86 110",
-        "line F 81 113 84 111",
-        "line A 82 122 87 122",
-        "dot L 74 110 83 122"
+        "grid 78 106 ....QQQ/...Q3w0Q......QQQQQ/...Q30wQ....QQyy4QQ/..Q33xxQ..QQ33y444Q/..Q3xQQQQQyxy444QQQ/.Q30uQ3xy44444QQ/.Q30xQ44444QQQ/..QQQQQQQQQ",
+        "grid 84 116 ...........QQQ/........QQQyyyQ/......QQyy4444Q/.....Qyy444QQQ/...QQQy44QQ/..Qw0Q34Q/.Qwu03QQ/.Q33xxQ/QQ33xQ/Q30w3Q/.QQQQ"
       ]
     },
     {
       "name": "Topf",
       "ops": [
-        "poly K 82 109 88 100 94 99 97 95 102 95 115 108 114 115 110 119 100 124 90 121 84 116",
-        "poly x 84 109 90 101 94 101 100 98 112 108 112 113 108 117 100 122 90 119 85 115",
-        "poly w 84 109 91 101 95 101 109 110 106 115 99 119 92 118 87 115",
-        "poly U 85 113 91 117 100 117 106 114 109 114 107 117 100 121 91 119 87 116",
-        "line u 85 109 90 103 95 103 96 107 93 111 96 114",
-        "line E 85 110 89 105 93 104",
-        "line K 89 101 94 96 102 94 114 104 115 111 112 116 108 116 90 104 89 101",
-        "poly x 90 101 95 97 102 95 113 105 114 110 111 115 108 115 91 103",
-        "poly w 90 101 95 97 102 95 113 105 113 110 111 112 108 111 94 102",
-        "line u 91 101 95 98 101 96 112 105",
-        "line Y 91 101 96 97 102 96",
-        "line E 93 100 97 97",
-        "line O 96 102 103 107 106 108",
-        "line C 99 99 106 105 110 112",
-        "line Y 98 100 105 104",
-        "line x 101 112 99 116 96 117 99 120",
-        "line K 102 112 100 116 97 117 100 120",
-        "dot A 93 109 96 110 107 107"
+        "grid 90 104 ........QQQQ/......QQu11Q/....QQwtu11Q/..QQwtwwu1uQQ/.QttwwwwwwuutQ/.Qutwwww0wwutQ/Qutwwwxx00wuuQQ/Qtwwwx1uux0wuuQ/.Qwwwwxutx0wwuQQ/.Qwwww0xxw0wwwwQ/..Qwww00xx00wwwQ/..Q0w0000000ww0Q/...Q0000000xx00Q/...Q00000xxxyQQ/....Q0xxxxyyQ/....QxxxyyQQ/.....QyyQQ/.....QQQ",
+        "grid 96 104 ..ZZZ/.Z597Z/Z75ZZ/Z68Z/.ZZ"
       ]
     },
     {
       "name": "Haende",
       "ops": [
-        "grid 76 95 ................KKKK/..............KKkmnK/....KKKK...KKKkmknKK/..KKicmmKKKcmknnnKK./.KccmkmkccmkknnvK.../KicmknkkmmknvvKK..../KcmnKnnnnnvKKK....../KmnKKKvKKKK........./KKK...K.............",
-        "grid 103 111 .....KKKKKK.../....KcmkmmnK../....KmkknnnK../....KkmnnvK.../...KckmnvvK.../...KkmnnvK..../..KcknnvK...../..KkmnnvKK..../.KckmmkkmnK.../KiccmkknnnK.../KcckmmkvvKK.../KmkknnnKK...../KKKKKKK.......",
-        "dot i 81 99 105 120"
+        "grid 86 100 ..........QQQQQ/.......QQQnnknQ/.....QQmkkkmknQ/..QQQmknnnnmnQQ/.QcmkQnnQQQnkQ/.QmknQQQ..QQ8Q/.QmnvQ/..QQQ",
+        "grid 95 114 ..........ZZZZ/.........Z8058Z/.........Z7ZZ8Z/........QZ6508Z/.......QkZ6ZZZ/.....QQknQZZQ/..QQQkknnQQ/.QcmkQnvQ/.QmknQvQ/.QnnvQQ/..QQQ"
       ]
     },
     {
       "name": "Gesicht",
       "ops": [
-        "poly K 95 92 100 86 110 84 121 91 124 100 117 107 111 111 104 109 97 104 94 99",
-        "poly n 96 92 103 86 110 86 120 91 122 100 116 106 111 109 105 108 98 103 96 98",
-        "poly d 96 93 101 87 111 88 120 96 116 103 111 107 105 107 98 102 95 99",
-        "poly E 96 93 101 87 111 88 119 96 115 102 111 106 105 106 98 102 95 99",
-        "poly h 96 93 101 87 111 89 118 96 115 101 109 105 102 104 96 99",
-        "line k 119 93 122 100 116 105 112 107",
-        "line m 119 97 115 103 111 107",
-        "line K 99 94 101 96 103 96",
-        "line K 108 100 110 102 112 102",
-        "line d 98 95 100 97 102 97",
-        "line d 107 101 109 103 111 103",
-        "line a 97 98 99 99",
-        "line a 106 103 108 104",
-        "dot b 99 100 98 99 110 104 105 103",
-        "dot x 102 101 103 101"
+        "grid 100 97 ........QQQQQ/......QQknnnnQ/....QQmmvnnnnnQ/...QnkkknnnkkmnQ/..QnmhhhknknkmnQ/.QkmhhhhhhhkknnQ/.QkhhhhhhhhhkknnQ/QkmhQhhhhhhhhknnQ/QmEhQQhhhhhhhkmnQ/.Qm22hhhhhhhhhknQ/.QmEhhhhhhhhhhknQ/..QmEdhhhQhhhkmnQ/...QmE3hhQQhhkmnQ/...QmE3hhhhhhmnQ/....QmdEh22hmnQ/.....QmdEhhmnvQ/......QmddmnvQ/.......QnnnvQ/........QQQQ"
       ]
     },
     {
       "name": "Rosenkopf",
       "ops": [
-        "grid 103 74 ...........fffffff......../........fffobbbqqef......./.......fobbhhbbqqqof....../.....ffebhhhbbqqqqeeff..../....foqhhbbqqqqeezzzeof.../...feqhbbqqqeezzzzzqqzof../...febbqqeezzzoozzeqqezf../..fqbqqeezzooffoozeeqqeof./..fqqqeezoofezzfozzeqqeof./.feqqezzofebqqzfozzzeqezf./.foeezzofoezzeofozzzeqezf./.foezoofooezzoofozzeqeeof./.fozzoffoooooofzozeeqqzof./.fozooofzoooozozzeqqqeeof./..fozooofoozzoozeqqeezof../...foozoofzoozeqqeezzof.../....ffooozozeeeezzooff..../......ffooozzzooffff....../........ffffffff..........",
-        "grid 94 81 ..KK......................../.KicK........K............../.KicmKK......KK............./.KccmmkKK...KcmK........K.../..KmmkmmkKKKikmkK......KcK../..KkknnmmkKcmmknKK....KccK../...KnvvnnmmkkmknknK..KcmK.../....KKKnknnnkmkmnknKKkmnK.../.......KKnnnnnknkmknkmnnK.../.........KKKvvnnknkmknnnKKK./............KKKvvnnkknnmmmcK/...............KKKvvnnkkkmcK/..................KKKvvnkkmK/.....................KKKnnKK/........................KK..",
-        "poly K 117 93 122 92 124 87 127 84 129 88 127 94 132 93 129 98 122 101 117 100",
-        "poly k 118 94 123 93 126 86 128 88 126 96 130 94 128 97 122 100 118 99",
-        "line m 119 95 123 94 126 88",
-        "line c 124 92 126 87",
-        "line n 120 98 124 97 128 96",
-        "line K 98 89 102 89 116 97 118 99",
-        "line n 99 88 103 88 116 96",
-        "line m 99 87 104 88 111 92",
-        "dot i 96 83 105 88 108 89 126 87"
+        "grid 109 91 ........ffff/......ffbqqbf/.....feqbhhhbf/....feqhhbqqqef/...fehhbqqeezof/...fhbqqeezoozof/..feqqeezoozeoof/.febqeezozzeqoof/feeeezoozzeqezf/feeezoozzeezeof/fezzoozeeezzof/.fooozeeqezof/.ffzeeqqezof/...foeezoff/....fffff",
+        "grid 101 94 QQ/QicQQ...QQ/QcmkmQQQicQ...QQ/.QmkkmmQcmQ..QcQ/..QnnkmkkmQQkcmQ/...QQnnkmknQcmQ/....QnvnkmkkmQ/.....QnvnnkmkQ/......QnvnkkQ/.......QnnkmQ..QQ/........QnkmQ.QcQ/.........QnkQQmkQ/..........QnkkmnQ/...........QkmnnQ/............QnnnQ/.............QQQ",
+        "line Z 121 105 127 101 131 98 136 97 140 100",
+        "line Z 121 106 127 102 131 99 136 98 140 101",
+        "line Z 121 107 127 103 131 100 136 99 140 102",
+        "line 5 124 104 129 101 132 99 136 98 139 100",
+        "line 9 131 99 134 98",
+        "dot O 140 101",
+        "line Z 117 111 120 114 125 114 131 109 134 109",
+        "line Z 117 112 120 115 125 115 131 110 134 110",
+        "line Z 117 113 120 116 125 116 131 111 134 111",
+        "line G 118 113 120 115 125 115 131 110 133 110",
+        "line M 126 114 128 112",
+        "dot 5 134 110",
+        "grid 115 100 .....ZZ/....Z88Z/...Z7ZZ6Z/..Z6ZZ7BZ/..Z6Z805Z/.Z88Z89OZ/.ZeZZ6Z8Z/Z8ZZ7ZZZ/Z7ZZ7Z6Z/Z659Z76Z/.Z8556Z/..ZZZZ"
       ]
     },
     {
