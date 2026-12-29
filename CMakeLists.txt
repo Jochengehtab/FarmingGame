@@ -361,6 +361,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_embers.png"
         "${ASSETS_DIR}/village_hall_impact.png"
         "${ASSETS_DIR}/terrain_stairs.png"
+        "${ASSETS_DIR}/terrain_ground.png"
         "${ASSETS_DIR}/terrain_ledge.png"
         "${ASSETS_DIR}/terrain_frost.png"
         "${ASSETS_DIR}/village_motion.png"

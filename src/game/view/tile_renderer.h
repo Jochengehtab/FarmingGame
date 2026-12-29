@@ -26,7 +26,7 @@ public:
                 style == Style::Shallow ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
         }
         foamTexture = WaterSurface::makeFoamTexture(renderer);
-        landTexture = TerrainArt::ground(renderer);
+        landTextures = TerrainArt::ground(renderer);
         stairArt=IMG_LoadTexture(renderer,getAssetPath("assets/terrain_stairs.png").c_str());
         if (stairArt) SDL_SetTextureScaleMode(stairArt,SDL_SCALEMODE_NEAREST);
         cliffsArt = {IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge.png").c_str()),
@@ -55,7 +55,7 @@ public:
     ~TileRenderer() {
         for (auto* texture : waterTextures) if (texture) SDL_DestroyTexture(texture);
         if (foamTexture) SDL_DestroyTexture(foamTexture);
-        if (landTexture) SDL_DestroyTexture(landTexture);
+        for (auto* texture : landTextures) if (texture) SDL_DestroyTexture(texture);
         if (stairArt) SDL_DestroyTexture(stairArt);
         if (trees) SDL_DestroyTexture(trees);
         for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
@@ -119,7 +119,7 @@ private:
     std::array<SDL_Texture*, 3> waterTextures{};
     SDL_Texture* foamTexture = nullptr;
     std::unordered_map<std::uint32_t, SDL_FPoint> riverVelocities;
-    SDL_Texture* landTexture = nullptr;
+    TerrainArt::GroundTextures landTextures{};
     enum CliffMaterial { Rock, Frost, RockSide, FrostSide, CliffCount };
     SDL_Texture* stairArt=nullptr;
     std::array<SDL_Texture*,CliffCount> cliffsArt{};

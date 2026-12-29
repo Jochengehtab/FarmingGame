@@ -19,6 +19,7 @@ struct GroundVertex {
     SDL_FPoint position{}, water{};
     float depth = 0.0f;
     float light = 1.0f, side = 0.0f, eastSlope = 0.0f;
+    SDL_FPoint groundUV{};
 };
 
 GroundVertex groundVertex(TileModel& model, int extent, Point corner);
@@ -60,17 +61,10 @@ inline constexpr Uint8 grain(int x,int y) {
     return tones[soil[y % 16][x % 32] - '0'];
 }
 
-inline SDL_Texture* ground(SDL_Renderer* renderer) {
-    using WaterSurface::rgba;
-    std::array<std::uint32_t, WaterSurface::size * WaterSurface::size> pixels;
-    for (int y = 0; y < WaterSurface::size; ++y) {
-        for (int x = 0; x < WaterSurface::size; ++x) {
-            const auto light = grain(x,y);
-            pixels[y * WaterSurface::size + x] = rgba({light,light,light,255});
-        }
-    }
-    return WaterSurface::makeTexture(renderer, pixels.data(), WaterSurface::size, SDL_BLENDMODE_NONE);
-}
+// The six MCP materials are in the same order as the land palettes above.
+inline constexpr int groundSize=128;
+using GroundTextures=std::array<SDL_Texture*,std::size(terraces)>;
+GroundTextures ground(SDL_Renderer* renderer);
 
 // Shared by the isometric ground, the title valley and village cinematics.
 namespace GroundCover {

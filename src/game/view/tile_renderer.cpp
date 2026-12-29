@@ -3,6 +3,27 @@
 #include "game/view/visible_texture.h"
 #include <bit>
 
+TerrainArt::GroundTextures TerrainArt::ground(SDL_Renderer* renderer) {
+    // Split the atlas once so geometry can wrap within a material at any zoom.
+    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
+    GroundTextures textures{};
+    Surface sheet(IMG_Load(getAssetPath("assets/terrain_ground.png").c_str()),SDL_DestroySurface);
+    if (!sheet || sheet->w!=3*groundSize || sheet->h!=2*groundSize) return textures;
+    Surface tile(SDL_CreateSurface(groundSize,groundSize,SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface);
+    if (!tile) return textures;
+    SDL_SetSurfaceBlendMode(sheet.get(),SDL_BLENDMODE_NONE);
+    for (int i=0;i<int(textures.size());++i) {
+        const SDL_Rect region{i%3*groundSize,i/3*groundSize,groundSize,groundSize};
+        if (!SDL_BlitSurface(sheet.get(),&region,tile.get(),nullptr)) continue;
+        if (auto* texture=SDL_CreateTextureFromSurface(renderer,tile.get())) {
+            SDL_SetTextureScaleMode(texture,SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_NONE);
+            textures[i]=texture;
+        }
+    }
+    return textures;
+}
+
 TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, Point corner) {
     // All four diamonds share one set of material weights, even at chunk seams.
     const int x = corner.x, y = corner.y;
@@ -58,7 +79,13 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
                         / std::sqrt(1.0f + slope);
     // Light rolls over convex lips and falls off at the foot of the same bank.
     const float curve = std::clamp((4 * surface.height - east - west - south - north) / TileModel::terraceRise, -1.0f, 1.0f);
-    const float shade = std::clamp(0.64f + diffuse * 0.46f + curve * 0.19f, 0.54f, 1.23f);
+    // Soft, shaded folds across the valley floor. Sampling shared world
+    // corners keeps the mountains and the playable terrain in phase.
+    const float u=position.x/65536, v=position.y/32768;
+    const float broad=WaterSurface::noise(u,v,191,191)-.5f;
+    const float fine=WaterSurface::noise(u,v,683,683)-.5f;
+    const float relief=(.38f*broad+.24f*fine)*(1-std::min(slope,1.f));
+    const float shade = std::clamp(0.64f + diffuse * 0.46f + curve * 0.19f + relief, 0.54f, 1.23f);
 
     const float weight = 1.0f / land;
     // Let a continuous rim finish around each contour, including at a dirt trail.
@@ -79,7 +106,12 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
     // At a snow line, let the shared ground colour join the two rock materials.
     const float rock = std::max(ledge, rockTiles * weight * 0.65f) * std::abs(1 - 2 * frost);
     const float eastSlope = (slopeX - slopeY) / std::sqrt(2 * (1 + slope));
-    return {surface.height, color, trail, rock, position, water, depth, shade, side, eastSlope};
+    // Break up straight rows of identical stones. Interpolating the same
+    // coordinates on adjacent triangles keeps the pattern continuous.
+    constexpr float span=groundSize*WaterSurface::worldPixelSize;
+    const SDL_FPoint uv{256+(position.x+.19f*position.y+48*broad)/span,
+                        32+(position.y-.085f*position.x+11*fine)/span};
+    return {surface.height, color, trail, rock, position, water, depth, shade, side, eastSlope, uv};
 }
 
 const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
@@ -716,7 +748,6 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 }
             }
             const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
-            constexpr float materialWidth = WaterSurface::size * WaterSurface::worldPixelSize;
             SDL_Vertex vertices[4];
             Cliff cliff;
             std::array<float, 4> sides{};
@@ -739,7 +770,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 slope.east[i]=info.eastSlope;
                 vertices[i].position = {world.x * cameraZoom + cameraOffsetX, y * cameraZoom + cameraOffsetY};
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
-                vertices[i].tex_coord = {128.0f + world.x / materialWidth, 1.0f + world.y / materialWidth};
+                vertices[i].tex_coord = info.groundUV;
                 if (textured) {
                     // The beach slopes below the first terrace without a cliff.
                     const float height = std::max(info.height, TileModel::lowland);
@@ -761,7 +792,17 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 if (!patch.page || (cx>=0 && cx<screenWidth && cy>=0 && cy<screenHeight))
                     patch.slopes.push_back(slope);
             }
-            queueQuad(textured ? landTexture : nullptr, vertices, !bank);
+            auto* material=textured ? landTextures[int(biome)-int(Biome::SAND)] : nullptr;
+            if (material) {
+                // The neutral texel is 224, leaving headroom for sunlit edges.
+                for (auto& vertex:vertices) {
+                    auto& c=vertex.color;
+                    c.r=std::min(1.f,c.r*(255.f/224));
+                    c.g=std::min(1.f,c.g*(255.f/224));
+                    c.b=std::min(1.f,c.b*(255.f/224));
+                }
+            }
+            queueQuad(material, vertices, !bank);
             if (textured && maxV > minV) {
                 // Project the grain once along the contour of the 2:1 diamond.
                 // Only the artwork cuts holes in the face, never a vertex fade.
@@ -792,7 +833,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     if (neighbor.x < 0 || neighbor.y < 0 || neighbor.x >= extent || neighbor.y >= extent ||
                         !TileModel::isWaterBiome(model.getBiome(neighbor.x, neighbor.y))) continue;
                     const auto j = (i + 1) % corners.size();
-                    const SDL_Vertex strip[]{vertices[i], vertices[j], shallows(j), shallows(i)};
+                    SDL_Vertex strip[]{vertices[i], vertices[j], shallows(j), shallows(i)};
+                    strip[0].color=lightingAt(corners[i]).color;
+                    strip[1].color=lightingAt(corners[j]).color;
                     queueQuad(nullptr, strip);
                 }
             }
