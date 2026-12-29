@@ -66,7 +66,7 @@ struct FourthBeat {
          "RAD FESTHALTEN"},
         {"DER DYNAMO", "Vier Draehte unter einem Stueck Blech. Das Blech hat die Form der Schulter, an der du den Marschall getroffen hast.",
          "STROM ANLEGEN"},
-        {"DAS BANDGERAET", "In Hunderten Briefen fehlt das letzte Wort. Vier Stimmen raten, was da stand. Nach jeder Antwort kratzt ein Stift.",
+        {"DAS BANDGERAET", "Eine Hand greift nach einer Mutter. Tausendmal. Dann hoere ich die vierte Stimme fragen, wie man einen Fuss vor den anderen setzt.",
          "BAND UMDREHEN"},
         {"WERK NULL   REAKTOR", "Vier Leitungen laufen hier zusammen. Jede Maschine birgt ein Stueck eurer gemeinsamen Erinnerung. Sucht die fehlenden Spuren.",
          "ZUR FEHLENDEN SPUR"}
@@ -162,7 +162,7 @@ struct FourthBeat {
             "Wir haben damals eine Bremse eingebaut. Nur wir vier zusammen koennen sie ziehen. Darum sollte ich euch die Herzen herausreissen.",
             "DEN FUNKRUF ANNEHMEN"};
         case Watch: return {"IDA   SCHLEUSENWACHE",
-            "Ich las dem Werk Briefe vor. Es sollte das naechste Wort erraten. Jetzt entwirft es in einer Stunde mehr Wehre, als wir im Leben pruefen koennen.",
+            "Ich zeigte dem Werk, wie ich eine Mutter greife. Jetzt entwirft es in einer Stunde mehr Wehre, als wir im Leben pruefen koennen.",
             "WER PRUEFT DIE PLAENE?"};
         case Flood: return {"IDA   SCHLEUSENWACHE",
             "Das Werk selbst. Jetzt will es Kuehlwasser. Ich habe den Schluessel abgezogen. Es hat sich ein zweites Schloss gebaut.",

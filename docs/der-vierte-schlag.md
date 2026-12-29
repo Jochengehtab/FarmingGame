@@ -1,5 +1,13 @@
 # Morgenhain · Der vierte Schlag
 
+## Im Prolog
+
+Nach dem Glasbruch folgst du den Leitungen zur Lernkapsel. Auf dem linken Monitor greift eine Hand nach einer goldenen Mutter. Mit jedem Durchlauf fließen Lichtimpulse in die Brust eines zweiten Blumenhelden. Beim ersten Versuch hebt er die Mutter sicher an. Die Anzeige leuchtet grün.
+
+Du startest den zweiten Test. Der Blumenheld soll einen Schritt vorwärts machen. Sein Fuß knickt weg. Die Mutter springt über die Plattform, der Topf zerschellt und zwischen den Scherben liegen lose Drähte. Auf den Aufnahmen war kein einziger Schritt zu sehen.
+
+„Wer hat es mir gezeigt?“
+
 ## Spuren im Dorf
 
 Im Dorfmenü kannst du die Geschichte einblenden. Der erste Draht liegt unter dem Rathaus. Klicke auf das Buch oder drücke Enter, um den Blumenhelden zu einem eigenen Gebäude zu schicken. Dort kannst du die Erinnerung lesen. Dabei ruht die Schlacht. Mit Esc kehrst du ins Dorf zurück.
@@ -65,7 +73,7 @@ Bevor sie das Werk verließen, bauten sie eine gemeinsame Notbremse ein. Jeder �
 
 ## Schleuse vier
 
-Ida meldet sich über Funk. Sie hat als Lehrling dem Schreibwerk Briefe vorgelesen. Nach jedem Wort hielt sie inne. Das Werk sollte das nächste erraten. Für einen Fehler reichte damals ein roter Stift.
+Ida meldet sich über Funk. Als Lehrling hat sie dem Werk gezeigt, wie sie eine Mutter greift. Die Hand auf dem Monitor in der Lernkapsel war ihre.
 
 Heute entwirft das Werk in einer Stunde mehr Wehre, als Ida und ihre Kollegen in ihrem ganzen Leben prüfen könnten.
 

@@ -709,14 +709,22 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     menu.takeSounds();
     require(menu.awakeningTime()==0,"A new visit starts at the first note");
-    advance(55);
+    advance(39);
     const auto awake=draw();
     require(awake!=intro && !menu.takeSounds(),"The first blink reveals the chamber without a generator tour");
+    advance(1);
+    require(menu.takeSounds()==cue(Sound::GlassCrack) && draw()!=awake,"Glass develops a first crack at two seconds");
+    advance(10);
+    require(menu.takeSounds()==cue(Sound::GlassCrack),"The fracture branches before the pressure seal gives way");
+    advance(5);
+    require(!menu.takeSounds(),"Each crack sounds only once");
     advance(10);
     const auto open=menu.takeSounds();
-    require((open & cue(Sound::Lift)) && (open & cue(Sound::Steam)) && draw()!=awake,
-            "The hatch opens and vents at the music cue");
-    advance(15);
+    require((open & cue(Sound::Lift)) && (open & cue(Sound::Steam)) && (open & cue(Sound::GlassBreak)) &&
+            !(open & cue(Sound::Splash)) && draw()!=awake,"The tank bursts before coolant reaches the floor");
+    advance(12);
+    require(!menu.takeSounds(),"Falling coolant has not reached the deck yet");
+    advance(3);
     const auto fall=menu.takeSounds();
     require((fall & cue(Sound::Splash)) && !(fall & cue(Sound::Land)),"Liquid drains before impact");
     advance(2);
@@ -741,21 +749,58 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     advance(90);
     release(SDL_SCANCODE_D);
     const auto walk=menu.takeSounds();
-    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the pump");
-    const Sound stations[]{Sound::Steam,Sound::Bolt,Sound::Memory};
+    require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the training pod");
+    const Sound stations[]{Sound::Bolt,Sound::Memory};
+    const auto prime=[&](int bay) {
+        advance(35);
+        const auto drive=draw();
+        const auto crank=menu.takeSounds();
+        require((crank & cue(Sound::Hammer)) && bool(crank & cue(Sound::Stomp))==(bay==2) &&
+                !(crank & (cue(Sound::Lift)|cue(Sound::Memory))),"The diesel fires on its compression stroke");
+        advance(20);
+        const auto flow=menu.takeSounds();
+        require(draw()!=drive && (flow & cue(bay ? Sound::Bolt : Sound::Steam)) &&
+                !(flow & (cue(Sound::Lift)|cue(Sound::Memory))),"A full turn sends power before the load moves");
+        advance(5);
+    };
     for (int i=0;i<3;++i) {
-        if (i==1) {
+        if (i==0) {
+            key(menu,SDL_SCANCODE_RETURN);
+            prime(i);
+            advance(65);
+            const auto feed=draw();
+            const auto signals=menu.takeSounds();
+            require((signals & cue(Sound::Bolt)) && !(signals & (cue(Sound::Coin)|cue(Sound::Lift))),
+                    "The copy receives examples before grasping the nut");
+            key(menu,SDL_SCANCODE_SPACE);
+            advance(66);
+            const auto grip=menu.takeSounds();
+            require(draw()!=feed && (grip & cue(Sound::Coin)) && (grip & cue(Sound::Fixed)) && !(grip & cue(Sound::Lift)),
+                    "The first test succeeds without opening the crossing");
+            advance(200);
+            require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut until asked to walk");
+            click(menu,480,500,true);
+            advance(42);
+            const auto steps=menu.takeSounds();
+            require((steps & cue(Sound::Step)) && !(steps & (cue(Sound::Collapse)|cue(Sound::Lift))),
+                    "The second test starts with a step");
+            advance(20);
+            const auto crash=menu.takeSounds();
+            require((crash & cue(Sound::Collapse)) && !(crash & cue(Sound::Lift)),
+                    "The untrained copy falls apart before the bridge rises");
+        } else if (i==1) {
             click(menu,480,500,true);
             advance(100);
             draw();
-            require(!(menu.takeSounds() & cue(Sound::Lift)),"The press waits for the player's rating");
+            require(!(menu.takeSounds() & cue(Sound::Lift)),"The test bench waits for the player's rating");
             click(menu,624,500,true);
         }
         else key(menu,SDL_SCANCODE_RETURN);
+        if (i) prime(i);
         advance(65);
         draw();
         const auto cues=menu.takeSounds();
-        require((cues & cue(stations[i])) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
+        require((i==0 || (cues & cue(stations[i-1]))) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
         advance(38);
         require(!menu.loading(),"The escape waits for the next order");
         if (i==2) {
@@ -1384,6 +1429,63 @@ void checkReadingFont(Screen& screen) {
 }
 
 void checkPowerHouse() {
+    auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
+    require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
+    SDL_DestroySurface(chamber);
+    auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
+    require(motor && motor->w==8*192 && motor->h==8*144,"Both tests and the wreck ship in one training sheet");
+    SDL_DestroySurface(motor);
+    auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
+    require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
+    SDL_DestroySurface(gestures);
+    auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
+    require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
+    SDL_DestroySurface(diesel);
+    auto* feeds=IMG_Load(getAssetPath("assets/story_plant_transmission.png").c_str());
+    require(feeds && feeds->w==3*240 && feeds->h==9*112,"Three feed lines have eight pulses and a closed valve");
+    SDL_DestroySurface(feeds);
+    auto* loads=IMG_Load(getAssetPath("assets/story_plant_actuators.png").c_str());
+    require(loads && loads->w==9*80 && loads->h==4*96,"Pressure, spark gap, work light and floor reflection");
+    SDL_DestroySurface(loads);
+    for (int fps:{10,30,60,144}) {
+        PowerHouse::Drive drive;
+        const auto run=[&](int frames,bool load) {
+            while (frames--) drive.advance(1./fps,load);
+        };
+        run(2*fps-1,false);
+        require(!drive.pumping() && !drive.ready(),"The shaft builds speed before opening the valve");
+        run(1,false);
+        require(drive.pumping() && drive.frame()==0 && !drive.ready(),"The outlet opens at top dead centre");
+        run(fps,false);
+        require(drive.ready() && drive.frame()==0,"First delivery arrives after another turn");
+        run(9*fps,false);
+        require(!drive.work,"Waiting for a command cannot raise the bridge");
+        run(2*fps,true);
+        require(std::abs(drive.lift(2))<.001f && drive.lift(0)<0,"The training bridge needs two more turns");
+        run(2*fps,true);
+        require(std::abs(drive.lift(0))<.001f,"Power, not render rate, determines the lift");
+    }
+    auto* vat=IMG_Load(getAssetPath("assets/story_foundry_vat.png").c_str());
+    require(vat && vat->w==8*160 && vat->h==144,"The failed prototypes have eight frames in the damaged vats");
+    SDL_DestroySurface(vat);
+    auto* lines=IMG_Load(getAssetPath("assets/story_broken_lines.png").c_str());
+    require(lines && lines->w==16*128 && lines->h==4*80,"Four sixteen-frame cable runs ship with the game");
+    std::set<unsigned> shapes;
+    for (int row=0;row<4;++row) {
+        std::set<unsigned> poses;
+        for (int frame:{0,10}) {
+            unsigned hash=0;
+            for (int y=0;y<80;++y) for (int x=0;x<128;++x) {
+                Uint8 r,g,b,a;
+                require(SDL_ReadSurfacePixel(lines,128*frame+x,80*row+y,&r,&g,&b,&a),"Read a cable pose");
+                if (a) hash=hash*31u+r+256u*g+65536u*b;
+                else hash*=31u;
+            }
+            require(hash && poses.insert(hash).second,"Every break has a visible resting and arcing pose");
+            if (!frame) require(shapes.insert(hash).second,"Each cable run has its own orientation");
+        }
+    }
+    SDL_DestroySurface(lines);
     PowerHouse plant;
     auto from=plant.start;
     const auto feet=plant.project(from);
@@ -1395,7 +1497,8 @@ void checkPowerHouse() {
     const auto block=plant.walk(feet,0,-1,1.f);
     require(block.x==feet.x && block.y<feet.y && block.y>=-36,"The capsule has a solid base");
     const auto lane=plant.walk({feet.x,-1},1,0,4.5f);
-    require(lane.x>plant.project(plant.rooms[1]).x-2,"Small offsets from the aisle do not catch on the pump");
+    require(lane.x>plant.project(plant.rooms[1]).x-2,"Small offsets from the aisle do not catch on the pod");
+    require(!plant.clear({lane.x+78,-56}) && !plant.clear({lane.x-78,-56}),"The wider training pod blocks both edges");
     const auto edge=plant.walk(feet,1,0,20.f);
     require(edge.x>plant.project(plant.rooms[1]).x && edge.x<35*32,"Cannot walk through a retracted bridge");
     for (auto f:plant.prototypes)
@@ -1869,11 +1972,11 @@ void checkLan() {
     require(!peer->combatMusic(),"The guest starts with village music");
     combat=true;
     server.queueSounds(cue(Sound::Magic)|cue(Sound::Rail));
-    server.queueSounds(cue(Sound::Order)|cue(Sound::Boulder));
+    server.queueSounds(cue(Sound::Order)|cue(Sound::Boulder)|cue(Sound::GlassBreak));
     wait([&]{return peer->combatMusic();},"The guest receives the attack cue even on an unchanged screen");
     require(peer->villageNight()==.5f && peer->takeSounds()==
             (cue(Sound::Magic)|cue(Sound::Order)|cue(Sound::Rail)|cue(Sound::Boulder)),
-            "A slower LAN frame retains both local sound cues and twilight");
+            "The shared LAN cues and twilight survive while the prologue effects stay local");
     combat=false;
     wait([&]{return !peer->combatMusic();},"The host can return the guest to village music");
     require(peer->villageNight()<0 && !peer->takeSounds(),"The next frame stops ambience without replaying effects");

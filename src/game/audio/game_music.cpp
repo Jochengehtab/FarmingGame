@@ -71,7 +71,8 @@ void MusicMix::trigger(SoundMask sounds,int elapsed) {
         {.40f,120}, {.47f,205}, {.46f,210}, {.23f,235}, {.33f,320}, {.47f,370}, {.40f,290}, {.20f,75}, // work
         {.33f,145}, {.35f,185}, {.34f,180}, {.32f,175}, {.37f,225}, {.34f,180}, {.36f,180}, {.42f,330}, // weapons
         {.29f,190}, {.35f,140}, {.47f,420}, {.29f,265}, {.48f,950}, {.51f,545}, {.20f,850}, {.26f,150}, // battle & trade
-        {.40f,600}, {.40f,500}, {.27f,260}, {.33f,500}, {.39f,620}, {.44f,900}, {.18f,750}, {.37f,225} // travel & story
+        {.40f,600}, {.40f,500}, {.27f,260}, {.33f,500}, {.39f,620}, {.44f,900}, {.18f,750}, {.37f,225}, // travel & story
+        {.38f,250}, {.57f,700} // hairline cracks, chamber rupture
     };
     static_assert(std::size(levels)==static_cast<int>(Sound::Count));
     for (std::size_t n=0;n<cues.size();++n) {
