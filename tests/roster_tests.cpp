@@ -1171,9 +1171,10 @@ static void checkBuildingOnTroops(SDL_Renderer* renderer, SDL_Surface* surface) 
         SDL_FPoint foot;
         require(std::istringstream(row)>>hp>>foot.x>>foot.y && hp>0,"Read the living soldier");
         if (fell) {
-            const auto hero=battle->find(" 10 0 5 0 ");
+            const auto initial=" 10 0 "+std::to_string(SkeletonEncounter::playerMaxHealth)+" 0 ";
+            const auto hero=battle->find(initial);
             require(hero!=std::string::npos,"Find the hero in the fresh village");
-            battle->replace(hero,10," 10 0 0 0 ");
+            battle->replace(hero,initial.size()," 10 0 0 0 ");
             row.replace(0,row.find(' '),"0");
             std::ofstream out(path);
             for (const auto& line:rows) out<<line<<'\n';

@@ -201,9 +201,9 @@ void levelCombatTests(SDL_Renderer* renderer) {
     siege.setFighterLevel(1,2);
     siege.strike(1,1,arena);
     for (int i=0;i<6;++i) siege.update(0.1,hero,arena);
-    check(siege.remainingPlayerHealth()==6 && siege.health()==12,"Hostile towers gain HP and damage");
+    check(siege.remainingPlayerHealth()==siege.playerHealthLimit()-1 && siege.health()==12,"Hostile towers gain HP and damage");
     siege.setPlayerLevel(3);
-    check(siege.remainingPlayerHealth()==8,"Leveling a wounded hero preserves damage");
+    check(siege.remainingPlayerHealth()==siege.playerHealthLimit()-1,"Leveling a wounded hero preserves damage");
     for (int i=0;i<600;++i) siege.update(0.1,hero,arena);
     check(hero.getFootPosition().x==home.x && !siege.remainingPlayerHealth() &&
           siege.fighters()[1].health==6,"Losing the hero neither respawns him nor resets wounded enemy posts");

@@ -568,7 +568,7 @@ void checkManualRecovery(SDL_Renderer* renderer) {
     const int price=supplies.economy().recruitPrice(0,VillageRoster::recruitKind(0));
     check(!levels.buy({VillageUpgrades::Squad,0}) && !supplies.recallHero(battle,hero,barracks) &&
           supplies.economy().ore(0)==ore,"No upgrading fallen heroes or charging for obstructed spawns");
-    check(supplies.recallHero(battle,hero,spawn) && battle.remainingPlayerHealth()==9 &&
+    check(supplies.recallHero(battle,hero,spawn) && battle.remainingPlayerHealth()==battle.playerHealthLimit() &&
           hero.getFootPosition().x==spawn.x && !supplies.recallHero(battle,hero,spawn) &&
           supplies.economy().ore(0)==ore-price,"A manual recall charges once and keeps the hero's level");
 }
