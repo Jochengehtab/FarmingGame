@@ -78,6 +78,106 @@ std::vector<SDL_FPoint> unload(TileModel& terrain,Point shore,std::size_t seats,
 }
 }
 
+struct TroopRoute::Search {
+    struct Visit { int parent,cost; bool closed=false; };
+    struct Candidate {
+        int id,score,left;
+        bool operator<(const Candidate& other) const {
+            return score!=other.score ? score>other.score : left>other.left;
+        }
+    };
+    std::priority_queue<Candidate> pending;
+    std::unordered_map<int,Visit> visited;
+    int start,best;
+    float remaining;
+};
+
+SDL_FPoint TroopRoute::next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget) {
+    const auto gap=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
+    const bool wet=terrain.isWaterAt(from);
+    const auto walk=[&](SDL_FPoint p) {
+        return !wet && !terrain.crossesLedge(from,p) && terrain.clearRay(from,p,false);
+    };
+    if (gap(destination,goal)>48) *this={};
+    while (!stops.empty() && gap(from,stops.back())<.05f) stops.pop_back();
+    if (stops.empty() && !search) {
+        if (gap(from,goal)<1600 && walk(goal)) return goal;
+        if (stranded) return from;
+        destination=goal;
+        search=std::make_shared<Search>();
+        search->best=search->start=key(nearest(from));
+        search->remaining=gap(from,goal);
+        search->pending.push({search->start,0,0});
+        search->visited.emplace(search->start,Search::Visit{-1,0});
+    }
+    if (search) {
+        // Budget is shared by the whole wave. A copied battle must be able to
+        // advance independently while a route is still being calculated.
+        if (search.use_count()>1) search=std::make_shared<Search>(*search);
+        auto& s=*search;
+        const auto end=nearest(destination);
+        bool reached=false;
+        while (!s.pending.empty() && s.visited.size()<65536) {
+            if (budget<=0) return from;
+            --budget;
+            const int id=s.pending.top().id;
+            s.pending.pop();
+            auto& current=s.visited.at(id);
+            if (current.closed) continue;
+            current.closed=true;
+            const auto p=tile(id);
+            const auto foot=id==s.start ? from : center(p);
+            const bool sailing=terrain.isWaterAt(foot);
+            const float distance=gap(foot,destination);
+            if (!sailing && distance<s.remaining) {
+                s.best=id;
+                s.remaining=distance;
+            }
+            if (!sailing && distance<=54 && !terrain.crossesLedge(foot,destination) &&
+                terrain.clearRay(foot,destination,false)) {
+                s.best=id;
+                reached=true;
+                break;
+            }
+            for (auto step:steps) {
+                const Point q{p.x+step.x,p.y+step.y};
+                const auto biome=terrain.getBiome(q.x,q.y);
+                if (biome==Biome::ROCK) continue;
+                const bool water=TileModel::isWaterBiome(biome);
+                // Boarding costs time. Prefer a nearby bridge or a short detour.
+                const int cost=current.cost+10+(water && !sailing ? 80 : 0);
+                const auto old=s.visited.find(key(q));
+                if (old!=s.visited.end() && (old->second.closed || old->second.cost<=cost)) continue;
+                if (id==s.start) {
+                    if (terrain.crossesLedge(from,center(q)) || !terrain.clearRay(from,center(q),water||sailing))
+                        continue;
+                } else if (!terrain.openStep(p.x,p.y,q.x,q.y,water||sailing)) continue;
+                const int left=std::abs(q.x-end.x)+std::abs(q.y-end.y);
+                s.visited[key(q)]={id,cost};
+                s.pending.push({key(q),cost+16*left,left});
+            }
+        }
+        // Approaching a closed perimeter lets the siege AI attack its walls.
+        if (reached) stops.push_back(destination);
+        for (int id=s.best;id!=s.start;id=s.visited.at(id).parent) stops.push_back(center(tile(id)));
+        search.reset();
+        if (stops.empty()) {
+            stranded=true;
+            return from;
+        }
+    }
+    // Smooth only dry runs. A ship follows each shared water edge, including
+    // both shore edges, so bends cannot cut across islands or a diagonal gap.
+    if (!wet && !terrain.isWaterAt(stops.back())) {
+        const auto n=stops.size();
+        std::size_t count=1;
+        while (count<n && count<18 && !terrain.isWaterAt(stops[n-1-count])) ++count;
+        while (count>1 && !walk(stops[n-count])) --count;
+        stops.resize(n-count+1);
+    }
+    return stops.back();
+}
+
 std::optional<WaterRoute::Berth> WaterRoute::berth(TileModel& terrain,SDL_FPoint hut) {
     if (terrain.isWaterAt(hut) || terrain.getBiomeAtWorld(hut.x,hut.y)==Biome::ROCK) return {};
     const Point origin=nearest(hut);
