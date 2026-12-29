@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <deque>
 #include <iosfwd>
+#include <memory>
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
@@ -30,11 +31,9 @@ public:
         return shoreDistanceSquared(x,y)<shoreRadius*shoreRadius;
     }
 
-    bool isRiverTile(int x, int y) {
-        if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return false;
-        const auto& chunk = getChunk(x / TILE_CHUNK_SIZE, y / TILE_CHUNK_SIZE);
-        return (chunk.riverRows[y % TILE_CHUNK_SIZE] & (1u << (x % TILE_CHUNK_SIZE))) != 0;
-    }
+    std::span<const Point> riverSprings() const;
+    std::optional<Point> riverStep(int x,int y) const;
+    bool isRiverTile(int x,int y) const { return riverStep(x,y).has_value(); }
 
     // A tile supplies a stable identity even when its tree is outside every cached view.
     struct Tree {
@@ -120,31 +119,8 @@ public:
 
     static constexpr float currentSpeed = 8.0f;
 
-    double riverNoiseAtTile(double x, double y) const {
-        return perlinNoise.normalizedOctave2D_01(x * 0.015 + 500, y * 0.015 + 500, 2, 0.5);
-    }
-
-    // Rivers follow the .5 contour of the river noise. Its rotated gradient
-    // gives a coherent tangent, with the same orientation along the whole bend.
-    // Coastal shallows and lakes have no river current.
-    SDL_FPoint getCurrentAtWorld(float x, float y) {
-        if (!isWaterBiome(getBiomeAtWorld(x, y))) return {0, 0};
-        const auto tile = worldToTile(x, y);
-        const double height = perlinNoise.normalizedOctave2D_01(tile.x * 0.004, tile.y * 0.004, 4, 0.5);
-        if (height < 0.25 || height >= 0.85) return {0, 0};
-        return riverVelocityAtTile(tile.x, tile.y);
-    }
-
-    // The same tangent extends to mesh corners on the bank, where the player
-    // current is masked out by the biome.
-    SDL_FPoint riverVelocityAtTile(float x, float y) const {
-        const float gx = static_cast<float>(riverNoiseAtTile(x + 0.5, y) - riverNoiseAtTile(x - 0.5, y));
-        const float gy = static_cast<float>(riverNoiseAtTile(x, y + 0.5) - riverNoiseAtTile(x, y - 0.5));
-        const auto tangent = tileToWorld(-gy, gx);
-        const float length = std::hypot(tangent.x, tangent.y);
-        if (length < 0.00001f) return {0, 0};
-        return {tangent.x / length * currentSpeed, tangent.y / length * currentSpeed};
-    }
+    SDL_FPoint getCurrentAtWorld(float x,float y) const;
+    SDL_FPoint riverVelocityAtTile(float x,float y) const;
 
     static constexpr float lowland = 4.0f;
     static constexpr float terraceRise = 14.0f;
@@ -251,6 +227,15 @@ private:
     std::vector<VillageSite> villages;
     Biome (*terrainOverride)(int, int);
     siv::PerlinNoise perlinNoise;
+    double baseHeight(int x,int y) const {
+        return perlinNoise.normalizedOctave2D_01(x*.004,y*.004,4,.5);
+    }
+    bool channelAt(int x,int y) const {
+        return std::abs(perlinNoise.normalizedOctave2D_01(x*.015+500,y*.015+500,2,.5)-.5)<.02;
+    }
+    struct Rivers;
+    mutable std::shared_ptr<const Rivers> rivers;
+    const Rivers& drainage() const;
     static constexpr int shoreRadius = 8;
     static_assert(TILE_CHUNK_SIZE >= 2 * shoreRadius && TILE_CHUNK_SIZE <= 32);
     static constexpr int chunkColumns = TILE_SIZE / TILE_CHUNK_SIZE + 1;
@@ -265,7 +250,6 @@ private:
         std::array<bool,chunkArea/(stairBlock*stairBlock)> stairBlocks{};
         std::array<Biome, chunkArea> biomes;
         std::array<std::uint32_t, TILE_CHUNK_SIZE> waterRows{};
-        std::array<std::uint32_t, TILE_CHUNK_SIZE> riverRows{};
         std::uint32_t waterColumns = 0;
     };
     // The grids store one-based indices. Chunk storage is allocated on demand.

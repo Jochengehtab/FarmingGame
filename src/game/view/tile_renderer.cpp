@@ -107,6 +107,29 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
         nearbyTrees=std::move(direct.canopy);
         drawTrees(zoom,ox,oy,true,-1);
     }
+    drawSprings(zoom,ox,oy,width,height);
+}
+
+void TileRenderer::drawSprings(float zoom,float ox,float oy,int width,int height) {
+    if (!springArt || extent!=TILE_SIZE) return;
+    // Both rows of the MCP sheet put the splash on the shared edge of
+    // mountain and water. On the near slopes the stream runs behind the rock.
+    const float pixel=WaterSurface::worldPixelSize*zoom;
+    for (const auto [x,y]:model.riverSprings()) {
+        const bool side=x==0 || x==extent-1;
+        const bool nearBank=(side ? x : y)==extent-1;
+        const bool flip=side==nearBank;
+        const float edge=nearBank ? .5f : -.5f;
+        const auto p=TileModel::tileToWorld(x+(side?edge:0),y+(side?0:edge));
+        const float anchor=nearBank ? 43.f : 37.f;
+        const SDL_FRect dst{std::round(p.x*zoom+ox-(flip?56-anchor:anchor)*pixel),
+                            std::round(p.y*zoom+oy-(nearBank?27:39)*pixel),
+                            std::round(56*pixel),std::round(48*pixel)};
+        if (dst.x+dst.w<0 || dst.x>=width || dst.y+dst.h<0 || dst.y>=height) continue;
+        const int phase=(int(std::fmod(waterTime*10,6))+x+3*y)%6;
+        const SDL_FRect src{56.f*(phase%3),96.f*(phase/3)+(nearBank?48.f:0.f),56,48};
+        SDL_RenderTextureRotated(renderer,springArt,&src,&dst,0,nullptr,flip?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+    }
 }
 
 float TileRenderer::prepareGround(float zoom,float ox,float oy,int width,int height) {
