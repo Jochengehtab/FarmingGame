@@ -751,9 +751,22 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto walk=menu.takeSounds();
     require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the training pod");
     const Sound stations[]{Sound::Bolt,Sound::Memory};
+    const auto prime=[&](int bay) {
+        advance(35);
+        const auto drive=draw();
+        const auto crank=menu.takeSounds();
+        require((crank & cue(Sound::Hammer)) && bool(crank & cue(Sound::Stomp))==(bay==2) &&
+                !(crank & (cue(Sound::Lift)|cue(Sound::Memory))),"The diesel fires on its compression stroke");
+        advance(20);
+        const auto flow=menu.takeSounds();
+        require(draw()!=drive && (flow & cue(bay ? Sound::Bolt : Sound::Steam)) &&
+                !(flow & (cue(Sound::Lift)|cue(Sound::Memory))),"A full turn sends power before the load moves");
+        advance(5);
+    };
     for (int i=0;i<3;++i) {
         if (i==0) {
             key(menu,SDL_SCANCODE_RETURN);
+            prime(i);
             advance(65);
             const auto feed=draw();
             const auto signals=menu.takeSounds();
@@ -783,6 +796,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             click(menu,624,500,true);
         }
         else key(menu,SDL_SCANCODE_RETURN);
+        if (i) prime(i);
         advance(65);
         draw();
         const auto cues=menu.takeSounds();
@@ -1424,6 +1438,33 @@ void checkPowerHouse() {
     auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
     require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
     SDL_DestroySurface(gestures);
+    auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
+    require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
+    SDL_DestroySurface(diesel);
+    auto* feeds=IMG_Load(getAssetPath("assets/story_plant_transmission.png").c_str());
+    require(feeds && feeds->w==3*240 && feeds->h==9*112,"Three feed lines have eight pulses and a closed valve");
+    SDL_DestroySurface(feeds);
+    auto* loads=IMG_Load(getAssetPath("assets/story_plant_actuators.png").c_str());
+    require(loads && loads->w==9*80 && loads->h==4*96,"Pressure, spark gap, work light and floor reflection");
+    SDL_DestroySurface(loads);
+    for (int fps:{10,30,60,144}) {
+        PowerHouse::Drive drive;
+        const auto run=[&](int frames,bool load) {
+            while (frames--) drive.advance(1./fps,load);
+        };
+        run(2*fps-1,false);
+        require(!drive.pumping() && !drive.ready(),"The shaft builds speed before opening the valve");
+        run(1,false);
+        require(drive.pumping() && drive.frame()==0 && !drive.ready(),"The outlet opens at top dead centre");
+        run(fps,false);
+        require(drive.ready() && drive.frame()==0,"First delivery arrives after another turn");
+        run(9*fps,false);
+        require(!drive.work,"Waiting for a command cannot raise the bridge");
+        run(2*fps,true);
+        require(std::abs(drive.lift(2))<.001f && drive.lift(0)<0,"The training bridge needs two more turns");
+        run(2*fps,true);
+        require(std::abs(drive.lift(0))<.001f,"Power, not render rate, determines the lift");
+    }
     auto* vat=IMG_Load(getAssetPath("assets/story_foundry_vat.png").c_str());
     require(vat && vat->w==8*160 && vat->h==144,"The failed prototypes have eight frames in the damaged vats");
     SDL_DestroySurface(vat);
