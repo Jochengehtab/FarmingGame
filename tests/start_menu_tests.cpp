@@ -1102,20 +1102,30 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
         wave.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
         wave.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
         for (int i=0;i<380;++i) wave.update(.25,player,land);
-        require(wave.fighters()[0].airborne,"A distant raid boards its transport");
+        const auto& first=wave.fighters()[0];
+        require(first.raiding && first.sailing==land.isWaterAt(first.position) &&
+                std::hypot(first.position.x-first.home.x,first.position.y-first.home.y)<700,
+                "A distant raider starts at its post without an airlift");
         std::stringstream save;
         wave.writeBattle(save,player,{});
         SkeletonEncounter restored;
         restored.defend(houses[0]);
         restored.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
         restored.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
-        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].airborne,
-                "Loading a raid preserves its air route");
-        for (int i=0;i<75;++i) restored.update(.25,player,land);
+        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].sailing==first.sailing,
+                "Loading a raid preserves its travel mode");
         const auto& raider=restored.fighters()[0];
-        require(!raider.airborne && raider.raiding && land.canOccupy(raider.position) &&
-                std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y)<1300,
-                "The raider finishes the approach on foot");
+        const auto remaining=[&]{return std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y);};
+        for (int i=0;i<6000 && remaining()>190 && raider.raiding;++i) {
+            const auto prior=raider.position;
+            restored.update(.25,player,land);
+            require(raider.sailing==land.isWaterAt(raider.position) &&
+                    std::hypot(raider.position.x-prior.x,raider.position.y-prior.y)<=31.3f &&
+                    !land.crossesLedge(prior,raider.position) && !land.crossesStructure(prior,raider.position),
+                    "Every approach step follows the terrain at walking or sailing speed");
+        }
+        require(!raider.sailing && raider.raiding && land.canOccupy(raider.position) && remaining()<=190,
+                "Each world-scale camp can reach the home village on foot and by boat");
     }
     const auto hud=VillagePanel::layout(960,540);
     const auto positions=[&] {

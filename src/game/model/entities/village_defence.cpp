@@ -61,7 +61,7 @@ void SkeletonEncounter::setFacilityLevel(C::Kind kind,int number,int next) {
 const SkeletonEncounter::Fighter* SkeletonEncounter::threatenedBuilding() const {
     const Fighter* urgent=nullptr;
     for (const auto& f:enemies) {
-        if (!f.health || !f.raiding || f.victim || f.airborne || f.siegeTarget==-1) continue;
+        if (!f.health || !f.raiding || f.victim || f.sailing || f.siegeTarget==-1) continue;
         const auto* site=f.siegeTarget>0 ? &walls.at(f.siegeTarget-1) :
                          f.siegeTarget<=-2 ? &friendlyTowers.at(-2-f.siegeTarget) :
                          f.raidSite>=0 ? &facilities.at(f.raidSite) : nullptr;
@@ -143,8 +143,8 @@ void SkeletonEncounter::setTruces(int count) {
         f.windup=f.strikeAnimation=f.shotTime=0;
         f.siegeTarget=-1;
         f.raidSite=-1;
-        if (f.airborne) f.position=f.home;
-        f.airborne=f.raiding=false;
+        f.raiding=false;
+        f.route={};
     }
 }
 
@@ -380,85 +380,11 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel&,Player& player,st
         auto& f=enemies[i];
         f.raidSite=saboteurs>0 ? mine : -1;
         if (saboteurs>0) --saboteurs;
-        const bool distant=distance(f.home,stronghold.position)>4000;
-        f.airborne=distant;
-        if (distant && target && &enemies[*target]==&f) cancelTarget();
         f.raiding=true;
         f.retreating=false;
-        f.marchTime=0;
+        f.route={};
     }
     sounds|=cue(Sound::Raid);
-}
-
-// A remote garrison flies to the outskirts, then uses ordinary siege AI.
-// The final approach remains outside the entire 640-unit building radius.
-void SkeletonEncounter::flyRaid(Fighter& f,TileModel& terrain,float elapsed) {
-    const auto hall=stronghold.position;
-    const float d=distance(f.position,hall);
-    const float speed=distance(f.home,hall)/18;
-    const float step=std::min(d,speed*elapsed);
-    if (d-step>1200) {
-        f.position={std::lerp(f.position.x,hall.x,step/d),std::lerp(f.position.y,hall.y,step/d)};
-        return;
-    }
-    const auto tile=TileModel::worldToTile(hall.x,hall.y);
-    float best=std::numeric_limits<float>::max();
-    SDL_FPoint landing{};
-    for (int y=-38;y<=38;++y) for (int x=-38;x<=38;++x) {
-        const auto p=TileModel::tileToWorld(tile.x+x,tile.y+y);
-        const float gap=distance(p,hall);
-        if (gap<700 || gap>1200) continue;
-        const float score=distance(p,f.position)+3*std::max(0.f,920-gap);
-        if (score>=best || !dry(terrain,p) || !terrain.fitsSurface(p,false) || terrain.treeIn(p,14,10)) continue;
-        if (std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& other){
-            return other.health>0 && !other.airborne && distance(p,other.position)<48;
-        })) continue;
-        best=score;
-        landing=p;
-    }
-    f.airborne=false;
-    if (best==std::numeric_limits<float>::max()) {
-        f.position=f.home;
-        f.raiding=false;
-        f.raidSite=-1;
-    } else f.position=landing;
-}
-
-// A raid spans several village widths. Search the connected region once per
-// waypoint, then walk to the farthest visible tile of that route.
-SDL_FPoint SkeletonEncounter::marchWaypoint(Fighter& f,TileModel& terrain,SDL_FPoint goal) {
-    if (f.marchTime>0 && distance(f.position,f.marchPoint)>2) return f.marchPoint;
-    if (clearPath(terrain,f.position,goal,true)) return goal;
-    // Throttle failed searches when an enclosed fighter cannot leave its tile.
-    if (f.marchTime>0 && distance(f.marchPoint,f.position)<.1f) return f.position;
-    f.marchTime=1.5f;
-    const auto tile=TileModel::worldToTile(f.position.x,f.position.y);
-    constexpr int radius=72,side=2*radius+1,center=side*radius+radius;
-    const int x0=int(std::round(tile.x))-radius,y0=int(std::round(tile.y))-radius;
-    const auto pos=[&](int i){return TileModel::tileToWorld(x0+i%side,y0+i/side);};
-    std::vector<int> parent(side*side,-1), queue{center};
-    parent[center]=center;
-    int best=center;
-    float remaining=distance(f.position,goal);
-    for (std::size_t i=0;i<queue.size();++i) {
-        const int at=queue[i];
-        const auto p=at==center?f.position:pos(at);
-        const float gap=distance(p,goal);
-        if (gap<remaining) { best=at;remaining=gap; }
-        if (gap<48 && clearPath(terrain,p,goal,true)) {best=at;break;}
-        if (at%side==0 || at%side==side-1 || at/side==0 || at/side==side-1) continue;
-        for (int next : {at+1,at-1,at+side,at-side}) {
-            if (parent[next]!=-1) continue;
-            if (at==center ? !clearPath(terrain,p,pos(next),true) :
-                !terrain.openStep(x0+at%side,y0+at/side,x0+next%side,y0+next/side,true)) continue;
-            parent[next]=at;
-            queue.push_back(next);
-        }
-    }
-    while (best!=center && !clearPath(terrain,f.position,pos(best),true)) best=parent[best];
-    f.marchPoint=best==center?movementWaypoint(terrain,f.position,goal,true):pos(best);
-    if (distance(f.position,f.marchPoint)<.1f) f.marchTime=.25f;
-    return f.marchPoint;
 }
 
 bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
@@ -474,7 +400,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
                 const auto& site=facilities[i];
                 if (!site.health) continue;
                 const float d=distance(f.position,site.position);
-                if (d>=best || !clearPath(terrain,f.position,attackPoint(site,f.position),true)) continue;
+                if (d>=best || !clearPath(terrain,f.position,attackPoint(site,f.position))) continue;
                 if (std::count_if(enemies.begin(),enemies.end(),[&](const Fighter& other){
                     return other.raiding && other.health>0 && other.raidSite==int(i);
                 })>=2) continue;
@@ -494,7 +420,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
             if (w.health<=0 || d>=nearest || gap<1) continue;
             const float x=(goal.x-f.position.x)/gap,y=(goal.y-f.position.y)/gap;
             if (dx*x+dy*y<0 || dx*x+dy*y>gap+12 || std::abs(dy*x-dx*y)>26) continue;
-            if (!clearPath(terrain,f.position,attackPoint(w,f.position),true)) continue;
+            if (!clearPath(terrain,f.position,attackPoint(w,f.position))) continue;
             nearest=d;
             f.siegeTarget=1+int(i);
         }
@@ -508,7 +434,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
                 const float d=distance(tower.position,f.position);
                 const float x=(goal.x-f.position.x)/gap,y=(goal.y-f.position.y)/gap;
                 if (!tower.health || d>tower.towerRange() || d>=nearest || dx*x+dy*y<0 || dx*x+dy*y>gap ||
-                    std::abs(dy*x-dx*y)>60 || !clearPath(terrain,f.position,attackPoint(tower,f.position),true))
+                    std::abs(dy*x-dx*y)>60 || !clearPath(terrain,f.position,attackPoint(tower,f.position)))
                     continue;
                 const int target=-2-int(i);
                 if (std::count_if(enemies.begin(),enemies.end(),[&](const Fighter& other){
@@ -518,7 +444,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
                 f.siegeTarget=target;
             }
         }
-        if (previous!=f.siegeTarget || objective!=f.raidSite) f.marchTime=0;
+        if (previous!=f.siegeTarget || objective!=f.raidSite) f.route={};
     }
     auto& building=f.siegeTarget>0 ? walls.at(f.siegeTarget-1) :
                    f.siegeTarget<=-2 ? friendlyTowers.at(-2-f.siegeTarget) :
@@ -642,9 +568,8 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
             f.health>f.maxHealth() || !valid(f.position)) return false;
         if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
         if (f.raidSite>=0 && (!f.raiding || !f.health)) return false;
-        // The airborne leg ends at 1200, so its saved position is sufficient to resume it.
-        f.airborne=f.raiding && distance(f.home,stronghold.position)>4000 &&
-                   distance(f.position,stronghold.position)>1200;
+        f.route={};
+        f.sailing=f.health>0 && !f.isBuilding() && terrain.isWaterAt(f.position);
     }
     saved.advanceCollapses(collapseDuration);
     *this=std::move(saved);

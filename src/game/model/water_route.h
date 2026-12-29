@@ -2,10 +2,25 @@
 
 #include <SDL3/SDL.h>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
 class TileModel;
+
+// Unlike a player order, an attacking troop knows its destination but
+// must find both banks, possibly across several stretches of water.
+class TroopRoute {
+public:
+    SDL_FPoint next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget);
+    bool blocked() const { return stranded; }
+private:
+    struct Search;
+    std::shared_ptr<Search> search;
+    std::vector<SDL_FPoint> stops;
+    SDL_FPoint destination{};
+    bool stranded=false;
+};
 
 struct WaterRoute {
     struct Berth {

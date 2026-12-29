@@ -695,7 +695,7 @@ void TileScene::updateAllies(float elapsed) {
         else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy) {
             const auto& target=skeleton.fighters()[*order.enemy];
-            if (target.airborne || skeleton.allied(target.base)) {
+            if (target.sailing || skeleton.allied(target.base)) {
                 order.enemy.reset();
                 order.followUp=false;
             } else if (target.health<=0 || (order.followUp &&
@@ -1270,7 +1270,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
     for (const auto& fighter : skeleton.fighters()) {
-        if (fighter.airborne || (fighter.health<=0 && !fighter.collapseLeft)) continue;
+        if (fighter.health<=0 && !fighter.collapseLeft) continue;
         if (!visible(fighter.position) && !fighter.windup && !fighter.strikeAnimation) continue;
         drawables.push_back({fighter.position.y,nullptr,&fighter});
         if (!fighter.health) falling(fighter,true);
@@ -1343,8 +1343,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             }
         }
         for (const auto& f:skeleton.fighters()) {
-            if (f.health<=0 || f.isBuilding() || !visible(f.position) ||
-                (!StrategyCampaign::flying(f.kind) && tileModel.isWaterAt(f.position))) continue;
+            if (f.health<=0 || f.isBuilding() || f.sailing || !visible(f.position)) continue;
             skeleton.renderEnemy(f,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,false,&light);
         }
         for (int i=0;i<3;++i) {
@@ -1448,6 +1447,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 }
             }
         } else if (drawable.fighter) {
+            if (drawable.fighter->sailing) {
+                const auto& f=*drawable.fighter;
+                ships.sail(renderer,workerFoot(f.position),camera.zoom*1.6f,f.heading.x<0,tradeClock,
+                           {f.base,std::min(f.level-1,ShipMenu::models-1)});
+                continue;
+            }
             if (drawable.collapse.texture) {
                 BuildingCollapses::draw(renderer,drawable.collapse);
                 continue;
