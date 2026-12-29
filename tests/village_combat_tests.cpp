@@ -105,7 +105,7 @@ void checkFollowUp(SDL_Renderer* renderer) {
 
 void checkRaids(SDL_Renderer* renderer) {
     using End=Battle::Ending;
-    const auto home=TileModel::tileToWorld(30,30);
+    const auto home=TileModel::tileToWorld(90,90);
     const SDL_FPoint wall{home.x+96,home.y};
     const SDL_FPoint post{home.x+164,home.y};
     TileModel land({},+[](int,int){return Biome::GRASS;});
@@ -305,6 +305,68 @@ void checkRaids(SDL_Renderer* renderer) {
     }
 }
 
+void checkRaidCrossings(SDL_Renderer* renderer) {
+    TileModel land({},+[](int x,int y){
+        if (x==24 && y<39) return Biome::ROCK;
+        if (x>=20 && x<=28) return Biome::DEEP_WATER;
+        return x>=40 && x<=44 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    const auto at=[](int x){return TileModel::tileToWorld(x,32);};
+    Player hero(renderer,&land);
+    check(hero.setFootPosition(at(72)),"Leave the landing clear");
+    const auto hall=at(57);
+    land.addStructureFootprint(hall,35);
+    for (auto kind:{C::Guard,C::Bee,C::Dragonfly}) {
+        Battle raid;
+        raid.defend(hall);
+        raid.addBuilding(at(6),C::Hall,35,1);
+        raid.addFighter(at(10),kind);
+        int launches=0;
+        for (int i=0;i<1950 && raid.hall().health==10;++i) {
+            const auto prior=raid.fighters()[1].position;
+            const bool sailing=raid.fighters()[1].sailing;
+            raid.update(.1,hero,land);
+            const auto& unit=raid.fighters()[1];
+            const auto p=unit.position;
+            check(land.canOccupy(p) && land.isWaterAt(p)==unit.sailing &&
+                  std::hypot(p.x-prior.x,p.y-prior.y)<12.6f,"Follow the banks around a rocky headland");
+            if (unit.sailing) check(!unit.walking && !unit.windup && !unit.strikeAnimation,
+                                    "Passengers cannot march or fight on the water");
+            if (sailing || !unit.sailing) continue;
+            ++launches;
+            if (launches!=1) continue;
+            auto peace=raid;
+            peace.setTruces(1);
+            check(peace.fighters()[1].sailing && !peace.raiders() && peace.fighters()[1].position.x==p.x,
+                  "A truce at sea does not teleport troops");
+            for (int j=0;j<320;++j) peace.update(.1,hero,land);
+            const auto& guard=peace.fighters()[1];
+            check(!guard.sailing && std::hypot(guard.position.x-guard.home.x,guard.position.y-guard.home.y)<2,
+                  "A withdrawing crew sails back and walks home");
+            std::stringstream save;
+            raid.writeBattle(save,hero,{});
+            check(raid.readBattle(save,hero,land,{}) && raid.fighters()[1].sailing && raid.raiders()==1,
+                  "Reloading on the river resumes the voyage");
+        }
+        check(launches==2 && !raid.fighters()[1].sailing && raid.hall().health<10,
+              "Cross both rivers by boat, march across the island and resume the siege on land");
+    }
+    TileModel enclosure({},+[](int x,int y){
+        return std::abs(x-10)+std::abs(y-32)==1 ? Biome::ROCK : Biome::GRASS;
+    });
+    Player safe(renderer,&enclosure);
+    check(safe.setFootPosition(at(72)),"Keep the hero outside the enclosure");
+    Battle trapped;
+    trapped.defend(hall);
+    trapped.addBuilding(at(6),C::Hall,35,1);
+    trapped.addFighter(at(10),C::Dragonfly);
+    for (int i=0;i<400;++i) trapped.update(.25,safe,enclosure);
+    const auto& unit=trapped.fighters()[1];
+    check((trapped.takeSounds() & cue(Sound::Raid)) && !trapped.raiders() && !unit.sailing &&
+          unit.position.x==at(10).x && unit.position.y==at(10).y && trapped.hall().health==10,
+          "A raid trapped by rock ends without flying out or leaving an active alert");
+}
+
 void checkRaidPacts(SDL_Renderer* renderer) {
     TileModel land({},+[](int,int){return Biome::GRASS;});
     const auto home=TileModel::tileToWorld(300,300);
@@ -382,7 +444,7 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     for (std::size_t i=0;i<restored.fighters().size();++i) {
         const auto& f=restored.fighters()[i];
         const bool sent=std::find(plan.party.begin(),plan.party.end(),i)!=plan.party.end();
-        check(f.raiding==sent && f.airborne==sent,"Only the announced fighters board the two transports");
+        check(f.raiding==sent && !f.sailing,"Both announced groups leave their posts on foot");
     }
     std::stringstream flight;
     restored.writeBattle(flight,hero,{});
@@ -390,7 +452,7 @@ void checkRaidPacts(SDL_Renderer* renderer) {
           RaidAlert::current(battle).partner==2,"Both halves of an active offensive survive loading");
     battle.setTruces(1);
     check(battle.raiders()==4 && RaidAlert::current(battle).base==2 && !RaidAlert::current(battle).partner,
-          "Only the new story ally withdraws its forces mid-flight");
+          "Only the new story ally withdraws its forces on the march");
     auto late=wave(12);
     late.setHallLevel(10);
     late.update(.25,hero,land);
@@ -398,8 +460,10 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     check(late.raiders()==Battle::maxRaiders && !late.approaching(),"Surviving waves share the attack cap");
     for (int i=0;i<100;++i) late.update(.25,hero,land);
     check(late.raiders()==Battle::maxRaiders &&
-          std::none_of(late.fighters().begin(),late.fighters().end(),[](const auto& f){return f.airborne;}),
-          "Both full transports can land and start the siege");
+          std::all_of(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
+              const float gap=std::hypot(f.position.x-home.x,f.position.y-home.y);
+              return !f.sailing && (!f.raiding || (gap>4700 && gap<6000));
+          }),"Both groups march at troop speed even on a long route");
     for (int base:VillageRoster::rivals)
         check(std::count_if(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
             return f.base==base && !f.isBuilding() && !f.raiding;
@@ -1038,6 +1102,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkWoodland(renderer);
     checkFollowUp(renderer);
     checkRaids(renderer);
+    checkRaidCrossings(renderer);
     checkRaidPacts(renderer);
     checkSorties(renderer);
     checkFacilityRaids(renderer);

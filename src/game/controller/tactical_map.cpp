@@ -81,7 +81,7 @@ bool TileScene::handleRaidAlert(const SDL_Event& event,int w,int h) {
     const auto& enemy=skeleton.fighters()[*lastRaidFocus];
     prepareMapFocus();
     auto aim=projectFoot(enemy.position);
-    aim.y-=enemy.airborne ? 136.f : 22.f;
+    aim.y-=22.f;
     camera.zoom=std::clamp(camera.zoom,1.f,2.f);
     camera.offsetX=w*.5f-aim.x*camera.zoom;
     camera.offsetY=h*.5f-aim.y*camera.zoom;

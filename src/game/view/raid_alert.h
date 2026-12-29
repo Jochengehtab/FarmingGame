@@ -47,9 +47,8 @@ struct RaidAlert {
             const auto& f=fighters[i];
             for (auto j:groups) {
                 const auto& other=fighters[j];
-                if (f.base!=other.base || f.airborne!=other.airborne) continue;
-                // Airborne units share one visible transport per village.
-                if (f.airborne || std::hypot(f.position.x-other.position.x,f.position.y-other.position.y)<160) return;
+                if (f.base!=other.base || f.sailing!=other.sailing) continue;
+                if (std::hypot(f.position.x-other.position.x,f.position.y-other.position.y)<160) return;
             }
             groups.push_back(i);
         };
