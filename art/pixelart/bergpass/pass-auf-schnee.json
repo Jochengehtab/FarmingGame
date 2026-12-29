@@ -41,10 +41,13 @@
     {
       "name": "stufen",
       "ops": [
-        "rep 4 4 1 grid 4 6 ............ac/..........cahh/........cahfrs/......achhss../....cchhss..../..achfrs....../cahhss......../hhss........../rs............",
-        "line r 17 17 31 10",
+        "rep 4 4 1 line a 4 12 18 5",
+        "rep 4 4 1 line h 4 13 18 6",
+        "rep 4 4 1 line s 4 14 18 7",
+        "line a 18 17 30 11",
         "line b 18 18 32 11",
-        "dot f 12 9 16 10 20 11 24 12"
+        "dot f 10 10 14 11 18 12 22 13 24 12",
+        "dot t 14 7 14 10 22 9"
       ]
     },
     {
@@ -59,27 +62,41 @@
     {
       "name": "trittkante",
       "ops": [
-        "rep 4 3 1 grid 6 13 atb./cbrk/.sk.",
-        "rep 3 3 1 grid 20 5 .cc/atb/.bs"
+        "dot b 11 10 16 11 24 10 24 15"
+      ]
+    },
+    {
+      "name": "handlauf",
+      "ops": [
+        "line k 17 2 32 7",
+        "line s 17 3 32 8",
+        "line a 17 4 32 9",
+        "line b 17 5 32 10",
+        "line k 4 10 17 14",
+        "line t 4 11 17 15",
+        "line c 4 12 17 16",
+        "line b 4 13 17 17",
+        "dot h 8 13 9 13 14 15 24 6",
+        "dot k 9 14 14 16 25 8"
       ]
     },
     {
       "name": "pfosten",
       "ops": [
-        "grid 15 2 .kkk./kfhck/kaabk/kbbsk/.ksk.",
-        "grid 30 7 .kkk./kfhck/kaabk/kbbsk/.ksk.",
-        "grid 1 10 .kkk./kchck/kaabk/kydsk/kudsk/kbssk/.kkk.",
-        "grid 15 14 .kkk./kchck/kaabk/kydsk/kudsk/kbssk/.kkk."
+        "grid 15 2 .kkk./khfak/kdtsk/kyduk/kbssk/.ksk.",
+        "grid 30 7 .kkk./khfak/kdtsk/kyduk/kbssk/.ksk.",
+        "grid 1 8 .kkk./khyak/kaabk/ksdsk/kyhdk/kdtuk/krbsk/kbssk/.kkk.",
+        "grid 15 13 .kkk./khyak/kaabk/ksdsk/kyhdk/kdtuk/krbsk/kbssk/.kkk."
       ]
     },
     {
       "name": "saum",
       "ops": [
         "grid 3 16 ggmg/mmlg",
-        "grid 17 19 gmmmg/.gll.",
+        "grid 16 21 gmggg/.gml.",
         "grid 30 11 .gmlg/mgg..",
-        "grid 1 10 .fff./ffllf/lmm..",
-        "grid 15 14 .fff./ffflf/lm..m",
+        "grid 1 8 .fff./ffllf/lmm..",
+        "grid 15 13 .fff./ffflf/lm..m",
         "grid 7 13 lffll/lm...",
         "grid 29 7 .fffl./.lllff",
         "grid 14 2 .ffff./.llllf",
