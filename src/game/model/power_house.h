@@ -37,12 +37,12 @@ struct PowerHouse {
         if (col>=75 && col<=77) return 3;
         return 0;
     }
-    enum Equipment { Press, Sorter, Wreck, Vat };
+    enum Equipment { GestureReader, Sorter, Wreck, Vat };
     struct Fixture { Equipment kind; int x,y; };
     // Both rows are in drawing order, from the rear wall to the railing.
     static constexpr std::array fixtures{
-        Fixture{Press,990,-85}, Fixture{Press,368,-82}, Fixture{Wreck,2304,-78},
-        Fixture{Press,624,-76}, Fixture{Sorter,1280,-76}, Fixture{Press,1664,-74},
+        Fixture{GestureReader,990,-85}, Fixture{GestureReader,368,-82}, Fixture{Wreck,2304,-78},
+        Fixture{GestureReader,624,-76}, Fixture{Sorter,1280,-76}, Fixture{GestureReader,1664,-74},
         Fixture{Wreck,2600,-74}, Fixture{Vat,1920,-71}, Fixture{Wreck,1344,139},
         Fixture{Sorter,1568,144}, Fixture{Vat,2890,146}, Fixture{Wreck,690,148},
         Fixture{Vat,2020,152}, Fixture{Vat,2200,152}, Fixture{Sorter,948,155},
@@ -74,7 +74,8 @@ struct PowerHouse {
         };
         for (auto room:rooms) {
             const auto q=project(room);
-            if (blocked(q.x,q.y-56,room==start ? 66.f : 51.f,20)) return false;
+            const float width=room==start ? 66.f : room==rooms[1] ? 88.f : 51.f;
+            if (blocked(q.x,q.y-56,width,20)) return false;
         }
         for (auto f:fixtures)
             if (blocked(float(f.x),float(f.y),68,24)) return false;

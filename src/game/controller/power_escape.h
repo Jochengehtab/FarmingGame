@@ -37,7 +37,7 @@ private:
     std::array<float,4> pressure{};
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
-    enum Phase { Wake, Explore, Decide, Engage, Witness, Leave, Done } phase=Wake;
+    enum Phase { Wake, Explore, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
     void change(Phase state);
     void approach(Point destination);
     void move(float seconds);
