@@ -48,9 +48,13 @@ private:
     std::unique_ptr<SceneManager> game;
     std::unique_ptr<LanSession> lan;
     using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
-    Texture art,logo,crest,worldArt,rateArt,volumeArt,speaker;
+    Texture art,logo,crest,worldArt,rateArt,volumeArt,speaker,returnArt;
     Sunrise landscape;
     ButtonSkin::Pointer buttons;
+    enum class ReturnChoice { Closed, Resume, Leave };
+    ReturnChoice returnChoice=ReturnChoice::Closed;
+    void handleReturnPrompt(const SDL_Event& event,int w,int h);
+    void drawReturnPrompt(int w,int h);
     Page page=Home;
     int focus=0, binding=-1;
     struct Drag { int index; bool touch; SDL_FingerID finger; };
@@ -83,4 +87,5 @@ private:
     std::vector<Item> items() const;
     void activate(Action action, int step=1);
     void backdrop(int w,int h);
+    void dimBackground();
 };

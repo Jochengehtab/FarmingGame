@@ -1852,6 +1852,17 @@ static void checkGroupOrders(SDL_Renderer* renderer, SDL_Surface* surface, bool 
     drag(456,506,464,508);
     require((scene.takeSounds() & cue(Sound::Order)) && scene.combatMusic(),
             "A slight drag on one enemy orders an attack instead of clearing the squad");
+    SDL_Event cancel{};
+    cancel.type=SDL_EVENT_KEY_DOWN;
+    cancel.key.scancode=SDL_SCANCODE_ESCAPE;
+    require(scene.handlesEscape(),"An enemy order takes priority over returning to the map");
+    scene.handleEvent(cancel);
+    scene.update(.05);
+    require(!scene.handlesEscape() && !scene.combatMusic(),"The guard stays deselected on the next tick");
+    clickVillage(scene,surface,hud.village(0),false);
+    drag(260,150,850,715);
+    clickVillage(scene,surface,hud.village(1),false);
+    drag(456,506,464,508);
     for (int i=0;i<110;++i) scene.update(.05);
     // The advancing blade now overlaps the lower left of that guard.
     const SDL_FRect overlap{404,520,0,0};
@@ -1928,6 +1939,7 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     auto formation=commandMarkers(surface);
     const auto squad=formation.size();
     require(squad==1+VillageRoster::home.size(),"The drag rectangle selects the full home squad");
+    require(scene.handlesEscape(),"A squad selection consumes Escape before leaving the village");
     SDL_SetModState(SDL_KMOD_SHIFT);
     click({hero.x,hero.y,0,0});
     SDL_SetModState(SDL_KMOD_NONE);
@@ -1976,10 +1988,33 @@ static void checkControls(SDL_Renderer* renderer, SDL_Surface* surface, const ch
     SDL_Event escape{};
     escape.type=SDL_EVENT_KEY_DOWN;
     escape.key.scancode=SDL_SCANCODE_ESCAPE;
+    escape.key.repeat=true;
+    scene.handleEvent(escape);
+    require(scene.combatMusic(),"A repeated Escape cannot cancel an order");
+    escape.key.repeat=false;
     scene.handleEvent(escape);
     frame("hero");
     require(commandMarkers(surface).size()==1,"Escape returns selection to the hero");
+    require(!scene.handlesEscape() && !scene.combatMusic(),"Escape cancels the squad's pursuit");
     click(hud.village(1));
+    const SDL_FRect hall{surface->w/2.0f,surface->h*0.48f-52,0,0};
+    frame("unmarked");
+    const int cleared=pixels(251,215,109);
+    click(hall);
+    frame("hero-target");
+    require(scene.handlesEscape() && pixels(251,215,109)>cleared,"A solo hero target consumes Escape");
+    scene.handleEvent(escape);
+    frame("hero-cancel");
+    require(!scene.handlesEscape() && !scene.combatMusic() && pixels(251,215,109)==cleared,
+            "Escape removes the enemy marker and ends pursuit without leaving the village");
+    // Reissue the cancelled attack explicitly for the casualty and replacement checks.
+    click(hud.village(0));
+    button(SDL_EVENT_MOUSE_BUTTON_DOWN,230,150);
+    drag.motion.x=1050;
+    scene.handleEvent(drag);
+    button(SDL_EVENT_MOUSE_BUTTON_UP,1050,715);
+    click(hud.village(1));
+    click(hall);
     for (int i=0;i<164;++i) scene.update(0.05);
     frame("siege");
     for (int i=0;i<160;++i) scene.update(0.05);
