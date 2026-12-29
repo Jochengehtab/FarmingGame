@@ -49,6 +49,21 @@ static void checkSoundtrack() {
         }
     }
 
+    // Keep an entire siege in the battle arrangements, including all three overlaps.
+    MusicMix siege;
+    check(siege.load(),"Load music for a long siege");
+    for (int second=0;second<195;++second) {
+        siege.render(clip,second<189,1);
+        if (second==64 || second==126 || second==188)
+            checkTheme(pairs[second==64?1:second==126?2:0][1],clip,2,.89f);
+        if (second>0 && second<189) {
+            double energy=0;
+            for (auto v:clip) energy+=double(v)*v;
+            check(energy>clip.size()*500.*500.,"No dropouts while a raid is active");
+        }
+    }
+    checkTheme(pairs[0][0],clip,8,.64f);
+
     MusicMix factory;
     check(factory.load(),"Load the Works Zero theme");
     factory.render(clip,false,1);
