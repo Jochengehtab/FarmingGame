@@ -694,11 +694,13 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
             constexpr float materialWidth = WaterSurface::size * WaterSurface::worldPixelSize;
             SDL_Vertex vertices[4];
-            Cliff front, side;
+            Cliff cliff;
+            std::array<float, 4> sides{};
             Slope slope;
             const auto frontMaterial = biome == Biome::SNOW ? Frost : Rock;
             const auto sideMaterial = biome == Biome::SNOW ? FrostSide : RockSide;
-            bool drawFront = false, drawSide = false, inclined = false;
+            bool inclined = false, padded = false;
+            float minV = TileModel::maxElevation / TileModel::terraceRise, maxV = 0;
             const bool textured = !water && cameraZoom > 0.25f;
             float rock = 0.0f, trail = 0.0f;
             bool bank = false;
@@ -715,16 +717,15 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
                 vertices[i].tex_coord = {128.0f + world.x / materialWidth, 1.0f + world.y / materialWidth};
                 if (textured) {
-                    // Across a side wall a terrace spans the long axis of the diamond.
-                    // The side sheets centre the same rock band in 44 rows instead of
-                    // 24. This narrows the band without clipping UVs at tile corners.
-                    const float v = 1.0f + (TileModel::maxElevation - info.height) / TileModel::terraceRise;
+                    // The beach slopes below the first terrace without a cliff.
+                    const float height = std::max(info.height, TileModel::lowland);
+                    const float v = (TileModel::maxElevation - height) / TileModel::terraceRise;
+                    minV = std::min(minV, v);
+                    maxV = std::max(maxV, v);
+                    sides[i] = info.side;
+                    padded |= info.side > 0;
                     const float light = std::min(1.0f, info.light);
-                    const float a = info.rock * (1 - info.side), b = info.rock * info.side;
-                    front.vertices[i] = {vertices[i].position, {light, light, light, a}, {320 + world.x / 128, v}};
-                    side.vertices[i] = {vertices[i].position, {light, light, light, b}, {world.y / 128, v}};
-                    drawFront |= a > 0;
-                    drawSide |= b > 0;
+                    cliff.vertices[i] = {vertices[i].position, {light, light, light, 1}, {world.y / 128, v}};
                     rock = std::max(rock, info.rock);
                     trail = std::max(trail, info.trail);
                 }
@@ -737,8 +738,24 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     patch.slopes.push_back(slope);
             }
             queueQuad(textured ? landTexture : nullptr, vertices, !bank);
-            if (drawFront) cliffs[frontMaterial].push_back(front);
-            if (drawSide) cliffs[sideMaterial].push_back(side);
+            if (textured && maxV > minV) {
+                // Project the grain once along the contour of the 2:1 diamond.
+                // Only the artwork cuts holes in the face, never a vertex fade.
+                const auto& p = cliff.vertices;
+                const bool across = 2 * std::abs(p[0].tex_coord.y - p[2].tex_coord.y) >=
+                                        std::abs(p[1].tex_coord.y - p[3].tex_coord.y);
+                const float band = std::floor(minV);
+                for (std::size_t i = 0; i < corners.size(); ++i) {
+                    auto& uv = cliff.vertices[i].tex_coord;
+                    if (across) uv.x = 320 + slope.position[i].x / 128;
+                    // Both sheets centre the same band in 24 or 44 rows. Adjust
+                    // its width at shared corners, keeping multi-step UVs periodic.
+                    if (padded && maxV <= band + 1)
+                        uv.y = 1.5f + (uv.y - band - .5f) * std::lerp(24.f / 44, 1.f, sides[i]);
+                    else uv.y += 1;
+                }
+                cliffs[padded ? sideMaterial : frontMaterial].push_back(cliff);
+            }
             if (bank && !water) {
                 const Point neighbors[]{{tx,ty-1}, {tx+1,ty}, {tx,ty+1}, {tx-1,ty}};
                 const auto shallows = [&](std::size_t i) {
@@ -780,7 +797,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     std::stable_sort(patch.decorations.begin(),patch.decorations.end(),[](const auto& a,const auto& b) {
         return a.bounds.y+a.bounds.h<b.bounds.y+b.bounds.h;
     });
-    // Keep front before side at bends, with one texture batch per material.
+    // One texture batch per material.
     for (std::size_t i = 0; i < cliffs.size(); ++i)
         if (cliffsArt[i])
             for (const auto& cliff : cliffs[i]) queueQuad(cliffsArt[i], cliff.vertices, true);
