@@ -886,7 +886,7 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     attack.addFighter({home.x-45,home.y},C::Shield,TroopLook::Standard,2);
     std::array allies{Battle::Defender{{home.x+140,home.y},4,4}};
     for (int i=0;i<20;++i) attack.update(0.05,hero,arena,allies);
-    check(allies[0].health==4 && attack.fighters()[2].health==5,"No long-range or inter-village damage");
+    check(allies[0].health==4 && attack.fighters()[2].health==7,"No long-range or inter-village damage");
 
     allies[0].position.x = home.x+100;
     attack.update(0.05,hero,arena,allies);
@@ -947,11 +947,11 @@ void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {
         check(boss.attackVariant==0 && boss.windup>0 && boss.health>Battle::enemyMaxHealth,"Boss prepares a stomp");
         check(boss.windup>1.6f && Battle::stompDuration>4.8f,"The stomp keeps the full heavy lift and recovery");
         for (int i=0;i<40 && boss.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
-        check(battle.remainingPlayerHealth()==5 && boss.windup>0,"No damage before sole contact");
+        check(battle.remainingPlayerHealth()==battle.playerHealthLimit() && boss.windup>0,"No damage before sole contact");
         check(!battle.takeSounds(),"No impact sound during the lift");
         check(hero.setFootPosition({home.x+endX,home.y}),"Stay, retreat or dodge behind the raised foot");
         battle.update(0.10,hero,arena,allies);
-        const int expected=endX==25?3:5;
+        const int expected=battle.playerHealthLimit()-(endX==25?2:0);
         check(battle.takeSounds()==(cue(Sound::Stomp)|(endX==25 ? cue(Sound::Hit) : 0)),
               "Foot lands audibly even on a miss, but only damage adds the hit sound");
         const auto frame=RosterSprites::brummfels.clips[5].frame(1-boss.strikeAnimation/Battle::stompDuration);
@@ -979,6 +979,7 @@ void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, S
         Battle battle;
         battle.addFighter(home,unit.kind,unit.look);
         const auto& enemy=battle.fighters().front();
+        const int hit=unit.kind==C::Dragonfly ? 2 : 1;
         std::array allies{Battle::Defender{{home.x+reach+1,home.y},8,8}};
         battle.update(0,hero,arena,allies);
         check(enemy.windup==0,"No windup outside the unit's own attack range");
@@ -991,14 +992,14 @@ void checkEnemyAttacks(SDL_Renderer* renderer, TileModel& arena, Player& hero, S
             check(length>=0.95f && enemy.windup==length*0.5f,"The full clip sets the enemy's windup");
             allies[0].position.x-=5;
             for (int i=0;i<40 && enemy.windup>0.05f;++i) battle.update(0.05,hero,arena,allies);
-            check(enemy.windup>0 && allies[0].health==8-variant,"No damage before contact");
+            check(enemy.windup>0 && allies[0].health==8-variant*hit,"No damage before contact");
             check(!battle.takeSounds(),"Do not sound a weapon while winding up");
             battle.update(0.05,hero,arena,allies);
             const auto weapon=Battle::attackSound(unit.kind,unit.look);
             check(battle.takeSounds()==(cue(weapon)|cue(Sound::Hit)),"Match the weapon and impact to the contact frame");
             const float aim=home.x+reach-(vines?0:5);
             check(enemy.strikeAnimation==length*0.5f && enemy.shotTime==0 && enemy.shotTarget.x==aim
-                  && allies[0].health==7-variant,"One hit on the aimed target, with vines fixed to the original ground");
+                  && allies[0].health==8-(variant+1)*hit,"One hit on the aimed target, with vines fixed to the original ground");
             if (ranged) {
                 SDL_SetRenderDrawColor(renderer,0,0,0,255);
                 SDL_RenderClear(renderer);
@@ -1054,13 +1055,13 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     const auto bank=TileModel::tileToWorld(19,20);
     sky.addFighter(bank,C::Bee,TroopLook::Standard,1);
     for (int i=0;i<20;++i) sky.update(0.05,across,channel);
-    check(sky.remainingPlayerHealth()==4 && sky.getPosition().x==bank.x,"Flying enemies can attack across water");
+    check(sky.remainingPlayerHealth()==sky.playerHealthLimit()-1 && sky.getPosition().x==bank.x,"Flying enemies can attack across water");
     sky.strike(0,100,channel);
     for (int i=0;i<60;++i) {
         sky.update(.25,across,channel);
         sky.treatWounded(.25f,bank,1,across.getFootPosition(),{});
     }
-    check(sky.remainingPlayerHealth()==5,"The flower hero recovers after leaving combat near the hut");
+    check(sky.remainingPlayerHealth()==sky.playerHealthLimit(),"The flower hero recovers after leaving combat near the hut");
 
     Battle siege;
     const auto distant=TileModel::tileToWorld(34,20);

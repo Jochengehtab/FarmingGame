@@ -94,9 +94,24 @@ public:
     static int attackVariants(Kind kind) {
         return kind==DarkMarshal ? 5 : kind==Bee ? 2 : kind==Dragonfly || kind==Scout ? 1 : 3;
     }
+    // Both maps use the same starting strengths. A campaign HP bar has
+    // sixteen subdivisions per village point. Only the original Blade is the hero.
+    static constexpr int flowerHealth=13;
+    static constexpr int troopHealth(Kind kind) {
+        switch (kind) {
+            case Shield: return 7;
+            case DarkMarshal: return 14;
+            case Bee: return 12;
+            case Dragonfly: return 13;
+            default: return 5;
+        }
+    }
     static int maxHealth(Kind kind) {
-        constexpr std::array<int, Dragonfly+1> health{220,105,85,125,80,38,74,112,62,45,38,165,74,62,62};
-        return health.at(kind);
+        constexpr std::array buildings{220,105,85,125,80};
+        return structure(kind) ? buildings.at(kind) : 16*troopHealth(kind);
+    }
+    static int maxHealth(const Entity& unit) {
+        return unit.id==heroId && unit.kind==Blade && !unit.enemy ? 16*flowerHealth : maxHealth(unit.kind);
     }
     static int buildPrice(Kind kind) {
         switch (kind) {
@@ -217,7 +232,10 @@ public:
                     if (!walkable(p) || occupied(p)) continue;
                     ore-=cost;
                     add(kind,p,false);
-                    if (recallHero) entities.back().id=heroId;
+                    if (recallHero) {
+                        entities.back().id=heroId;
+                        entities.back().hp=maxHealth(entities.back());
+                    }
                     return true;
                 }
             }
@@ -252,7 +270,7 @@ public:
             if (e->kind==Shield) {
                 for (auto& ally:entities)
                     if (!ally.enemy && ally.hp>0 && !structure(ally.kind) && distance(ally.x,ally.y,e->x,e->y)<=2)
-                        ally.hp=std::min(maxHealth(ally.kind),ally.hp+24);
+                        ally.hp=std::min(maxHealth(ally),ally.hp+24);
                 e->action=Idle;
             } else {
                 const float x=e->kind==Spark ? p.x : e->x, y=e->kind==Spark ? p.y : e->y;
@@ -441,7 +459,7 @@ public:
                 || e.x<0 || e.y<0 || e.x>=size || e.y>=size || e.progress<0 || e.progress>100) return false;
             e.kind=static_cast<Kind>(kind);
             e.action=static_cast<Action>(action);
-            if (e.hp>maxHealth(e.kind) || e.destination.x<0 || e.destination.x>=size || e.destination.y<0 || e.destination.y>=size) return false;
+            if (e.hp>maxHealth(e) || e.destination.x<0 || e.destination.x>=size || e.destination.y<0 || e.destination.y>=size) return false;
             loaded.entities.push_back(e);
         }
         const auto* hall=loaded.find(1);
@@ -469,7 +487,8 @@ private:
     int threat() const { return 1 + (tier-1) + record/2; }
     int add(Kind kind, Point p, bool enemy, int progress=100) {
         entities.push_back({nextId++,regionAt(p),kind,enemy,static_cast<float>(p.x),static_cast<float>(p.y),
-                            maxHealth(kind),progress});
+                            0,progress});
+        entities.back().hp=maxHealth(entities.back());
         return entities.back().id;
     }
     void removeDead() {
@@ -641,7 +660,7 @@ private:
                     e.spriteAttack=vineDuration;
                     e.cooldown=vineCooldown;
                 } else {
-                    damage(*target,(e.kind==Worker ? 3 : 9)+(e.enemy ? threat() : 0));
+                    damage(*target,(e.kind==Worker ? 8 : 9)+(e.enemy ? threat() : 0));
                     if (e.kind==Archer || e.kind==Spark) shots.push_back({e.x,e.y,target->x,target->y,0.27f});
                     e.cooldown=e.kind==Blade ? 0.58f : 0.95f;
                 }

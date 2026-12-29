@@ -21,8 +21,9 @@ namespace StrategySprites { class Atlas; }
 
 class SkeletonEncounter {
 public:
-    static constexpr int enemyMaxHealth = 5;
-    static constexpr int playerMaxHealth = 5;
+    static constexpr int enemyMaxHealth = StrategyCampaign::troopHealth(StrategyCampaign::Guard);
+    static constexpr int playerMaxHealth = StrategyCampaign::flowerHealth;
+    static constexpr int troopGrowth=2, heroGrowth=4;
     static constexpr float strikeRange = 34.0f;
     static float attackDuration(StrategyCampaign::Kind kind, int variant, bool enemy);
     static Sound attackSound(StrategyCampaign::Kind kind,TroopLook look=TroopLook::Standard);
@@ -62,6 +63,14 @@ public:
         bool isBuilding() const { return buildingHalfWidth > 0; }
         float towerRange() const { return float(BuildingLevels::towerRange(level)); }
         int siegeDamage() const { return level+(isGolem()?4:0); }
+        // Heavy attacks take longer to land. Keep their extra damage against
+        // units separate from the existing siege and tower rules.
+        int strikeDamage() const {
+            if (isGolem()) return 2*level;
+            if (kind==StrategyCampaign::Dragonfly) return level+(level+1)/2;
+            if (kind==StrategyCampaign::DarkMarshal) return level+level/2;
+            return level;
+        }
         bool isGolem() const { return look == TroopLook::Brummfels; }
         bool isLeader() const {
             return isGolem() || kind==StrategyCampaign::DarkMarshal ||
@@ -76,9 +85,8 @@ public:
         }
         int maxHealth() const {
             if (isBuilding()) return structureHealth(kind,level);
-            const int initial = isGolem() ? 10 :
-                                isLeader() ? 9 : enemyMaxHealth;
-            return initial + healthBonus(level);
+            const int initial=isGolem() ? 15 : StrategyCampaign::troopHealth(kind);
+            return initial+(level-1)*(isLeader() ? heroGrowth : troopGrowth);
         }
     };
 
@@ -88,9 +96,10 @@ public:
         float hitCooldown = 0;
         int level = 1;
         Infirmary::Treatment treatment{};
+        float towerHitCooldown = 0;
 
         static int startingHealth(StrategyCampaign::Kind kind) {
-            return (StrategyCampaign::maxHealth(kind)+15)/16;
+            return StrategyCampaign::troopHealth(kind);
         }
         void setLevel(int next) { maxHealth += changeLevel(level,health,next); }
     };
@@ -161,12 +170,12 @@ public:
         auto& guard=enemies.at(index);
         if (!guard.isBuilding()) guard.home=foot;
     }
-    void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next); }
+    void setPlayerLevel(int next) { changeLevel(heroLevel,playerHealth,next,FigureLevels::maximum,heroGrowth); }
     void setFighterLevel(std::size_t index, int next);
     void setFriendlyTowerLevel(std::size_t index, int next);
     [[nodiscard]] int friendlyTowerLevel(std::size_t index) const { return friendlyTowers.at(index).level; }
     [[nodiscard]] int playerLevel() const { return heroLevel; }
-    [[nodiscard]] int playerHealthLimit() const { return playerMaxHealth + healthBonus(heroLevel); }
+    [[nodiscard]] int playerHealthLimit() const { return playerMaxHealth + (heroLevel-1)*heroGrowth; }
     [[nodiscard]] const std::vector<Fighter>& fighters() const { return enemies; }
     [[nodiscard]] bool alive() const {
         return std::any_of(enemies.begin(),enemies.end(),[](const Fighter& e){return e.health>0;});
@@ -220,7 +229,7 @@ public:
 
 private:
     static constexpr int healthBonus(int level) { return 2*(level-1); }
-    static int changeLevel(int& level, int& health, int next, int maximum=FigureLevels::maximum);
+    static int changeLevel(int& level, int& health, int next, int maximum=FigureLevels::maximum, int growth=troopGrowth);
     enum class Attack { Slash, Spin };
     static constexpr float vineRange = 82.0f;
     static constexpr float vineHitRadius = 20.0f;

@@ -918,6 +918,9 @@ static void checkCampaign() {
     require(marshal != campaign.entities.end() && marshal->hp > Campaign::maxHealth(Campaign::Guard),
             "The western camp has a stronger enemy hero");
     const int marshalId = marshal->id;
+    const auto* leader=campaign.find(Campaign::heroId);
+    require(leader && leader->hp==Campaign::maxHealth(*leader) &&
+            leader->hp>=2*Campaign::maxHealth(Campaign::Blade),"The flower hero is stronger than a recruited blade");
     require(campaign.construct(Campaign::Mine, Campaign::deposits[0], {2, 3}), "Order two workers to build a mine");
     campaign.order({4}, {24, 15}, 0);
     for (int tick = 0; tick < 400; ++tick) require(campaign.tick(0.1f), "Campaign updates while workers and fighter act");
@@ -939,7 +942,7 @@ static void checkCampaign() {
     }
     for (int tick = 0; tick < 620; ++tick) {
         for (auto& ally : campaign.entities)
-            if (!ally.enemy) ally.hp = Campaign::maxHealth(ally.kind);
+            if (!ally.enemy) ally.hp = Campaign::maxHealth(ally);
         require(campaign.tick(0.1f), "Advance front defense");
     }
     require(campaign.victories == 3, "Holding front towers grants permanent ownership");
@@ -1226,7 +1229,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     std::array nearbyAlly{SkeletonEncounter::Defender{{start.x+25,start.y},3,3}};
     vineMarshal.update(0.05,player,arena,nearbyAlly);
     require(vineMarshal.fighters().front().victim==0, "The marshal prioritizes the nearby main hero");
-    require(vineMarshal.fighters().front().windup > 0 && vineMarshal.remainingPlayerHealth() == 5,
+    require(vineMarshal.fighters().front().windup > 0 && vineMarshal.remainingPlayerHealth() == vineMarshal.playerHealthLimit(),
             "The marshal telegraphs the vines before damage");
     require(vineMarshal.fighters().front().shotTarget.x == markedGround.x &&
             vineMarshal.fighters().front().shotTarget.y == markedGround.y,
@@ -1245,7 +1248,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     require(vinePixels > 20,"The vine warning is drawn at the target position");
     require(player.setFootPosition({markedGround.x,markedGround.y+35}), "Dodge the marked ground");
     for (int tick=0;tick<22;++tick) vineMarshal.update(0.05,player,arena);
-    require(vineMarshal.fighters().front().strikeAnimation>0 && vineMarshal.remainingPlayerHealth()==5,
+    require(vineMarshal.fighters().front().strikeAnimation>0 && vineMarshal.remainingPlayerHealth()==vineMarshal.playerHealthLimit(),
             "Leaving the marked ground avoids the vine strike");
 
     SkeletonEncounter vineHit;
@@ -1253,7 +1256,7 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     vineHit.setPlayerSpawn(start);
     require(player.setFootPosition(markedGround), "Stand within ranged vine attack distance");
     for (int tick=0;tick<22;++tick) vineHit.update(0.05,player,arena);
-    require(vineHit.getPosition().x==start.x && vineHit.remainingPlayerHealth()==4,
+    require(vineHit.getPosition().x==start.x && vineHit.remainingPlayerHealth()==vineHit.playerHealthLimit()-1,
             "A vine attack hits once from beyond melee range without moving the marshal");
     require(player.setFootPosition({start.x+230,start.y}), "Move the hero aside for the archer test");
 

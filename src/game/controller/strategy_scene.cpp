@@ -399,7 +399,7 @@ void StrategyScene::drawUnit(const Campaign::Entity& e,SDL_FPoint p) {
         text.drawText(bounds.x,p.y+10*s,i18n::tr(names[e.kind]),true,ink,3);
     using StrategySprites::HealthTone;
     const auto tone=mainHero ? HealthTone::Gold : e.enemy ? HealthTone::Hostile : HealthTone::Friendly;
-    spriteAtlas.drawHealth(renderer,{p.x,bounds.y-3*s},s,e.hp,Campaign::maxHealth(e.kind),tone);
+    spriteAtlas.drawHealth(renderer,{p.x,bounds.y-3*s},s,e.hp,Campaign::maxHealth(e),tone);
 }
 
 SDL_FRect StrategyScene::regionCard(int region) const {

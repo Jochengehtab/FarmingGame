@@ -15,6 +15,91 @@ void check(bool condition, const char* message) {
         std::exit(1);
     }
 }
+
+// The same flat field, direct orders and contact frames at three update rates.
+// A melee start and an approach from bow range exercise both kinds of regulars.
+void checkFieldBalance(Player& observer,TileModel& arena,SDL_FPoint home,float tick) {
+    constexpr int size=VillageRoster::home.size();
+    std::array<int,size> won{};
+    int battles=0;
+    for (int level=1;level<=FigureLevels::maximum;++level) {
+        const auto recruit=[&](int slot) {
+            const int hp=Battle::Defender::startingHealth(VillageRoster::home[slot].kind);
+            Battle::Defender unit{{home.x,home.y+30*slot},hp,hp};
+            unit.setLevel(level);
+            return unit;
+        };
+        const int standard=5+2*(level-1);
+        Battle leaders;
+        leaders.setPlayerLevel(level);
+        check(leaders.playerHealthLimit()>=2*standard,"Flower hero has at least twice a regular's HP");
+        for (const auto* company:VillageRoster::companies) {
+            const auto captain=company->front();
+            leaders.addFighter(home,captain.kind,captain.look);
+            leaders.setFighterLevel(leaders.fighters().size()-1,level);
+            const auto& boss=leaders.fighters().back();
+            check(boss.health>=2*standard && boss.health<=3*standard && boss.strikeDamage()<standard,
+                  "Leaders are sturdier without one-shotting equal-level troops");
+            for (int i=1;i<=VillageRoster::companySize;++i) for (float gap:{24.f,92.f}) {
+                const auto rival=company->at(i);
+                for (int slot=0;slot<size;++slot) {
+                    Battle duel;
+                    std::array allies{recruit(slot)};
+                    duel.addFighter({home.x+gap,allies[0].position.y},rival.kind,rival.look);
+                    duel.setFighterLevel(0,level);
+                    AllyAttack action;
+                    for (int step=0;step*tick<15 && duel.health() && allies[0].health;++step) {
+                        if (!action.engage(tick,VillageRoster::home[slot].kind,allies[0],0,duel,arena))
+                            allies[0].position.x+=74*tick;
+                        duel.update(tick,observer,arena,allies);
+                    }
+                    check(!duel.health() || !allies[0].health,"A duel finishes from melee or bow range");
+                    won[slot]+=!duel.health();
+                    check(duel.health()<=level && allies[0].health<=level+2,
+                          "A regular duel ends within a hit plus the shield's two bonus HP");
+                }
+                // Rotate every company through four adjacent posts and attack the nearest opponent.
+                Battle skirmish;
+                std::array squad{recruit(0),recruit(1),recruit(2),recruit(3)};
+                std::array<AllyAttack,size> attacks{};
+                for (int slot=0;slot<size;++slot) {
+                    const auto foe=company->at(1+(i-1+slot)%VillageRoster::companySize);
+                    skirmish.addFighter({home.x+gap,squad[slot].position.y},foe.kind,foe.look);
+                    skirmish.setFighterLevel(slot,level);
+                }
+                const auto defending=[&]{
+                    return std::any_of(squad.begin(),squad.end(),[](auto& unit){return unit.health>0;});
+                };
+                const auto& foes=skirmish.fighters();
+                for (int step=0;step*tick<30 && skirmish.alive() && defending();++step) {
+                    for (int slot=0;slot<size;++slot) {
+                        auto& unit=squad[slot];
+                        if (!unit.health) continue;
+                        const auto distance=[&](const auto& foe) {
+                            return foe.health ? std::hypot(foe.position.x-unit.position.x,foe.position.y-unit.position.y) : 1e6f;
+                        };
+                        const auto target=std::ranges::min_element(foes,{},distance);
+                        if (!target->health) break;
+                        if (attacks[slot].engage(tick,VillageRoster::home[slot].kind,unit,target-foes.begin(),skirmish,arena)) continue;
+                        const float fraction=74*tick/distance(*target);
+                        unit.position.x+=(target->position.x-unit.position.x)*fraction;
+                        unit.position.y+=(target->position.y-unit.position.y)*fraction;
+                    }
+                    skirmish.update(tick,observer,arena,squad);
+                }
+                check(!skirmish.alive() || !defending(),"A four-on-four exchange reaches a decision");
+                int hp=0;
+                for (const auto& unit:squad) hp+=unit.health;
+                for (const auto& foe:foes) hp+=foe.health;
+                battles+=defending();
+                check(hp<=2*standard,"Even the winning formation loses at least half its health");
+            }
+        }
+    }
+    constexpr int cases=2*VillageRoster::companySize*VillageRoster::rivals.size()*FigureLevels::maximum;
+    for (int wins:won) check(wins>=cases/4 && wins<=cases*3/4,"Each role wins and loses regular matchups");
+    check(battles>=cases/4 && battles<=cases*3/4,"Both armies can win equal-level group fights");
+}
 }
 
 void levelCombatTests(SDL_Renderer* renderer) {
@@ -44,7 +129,7 @@ void levelCombatTests(SDL_Renderer* renderer) {
         Battle battle;
         battle.setPlayerLevel(6);
         battle.setPlayerLevel(7);
-        check(battle.playerLevel()==6 && battle.playerHealthLimit()==15,"The hero stops at level six");
+        check(battle.playerLevel()==6 && battle.playerHealthLimit()==33,"The hero stops at level six");
         battle.addBuilding(at(60),C::Hall,35);
         battle.addBuilding(at(-76),C::Workshop,30);
         battle.setFighterLevel(0,2);
@@ -59,6 +144,7 @@ void levelCombatTests(SDL_Renderer* renderer) {
 
     Player hero(renderer,&arena);
     check(hero.setFootPosition(at(300)),"Keep the hero outside the encounter");
+    for (float tick:{1.f/30,1.f/60,1.f/120}) checkFieldBalance(hero,arena,home,tick);
     // Resolve real projectiles in both directions for every tower/training pair.
     for (int tower=1;tower<=BuildingLevels::maximum;++tower) {
         const auto fire=[&](Battle& battle,std::span<Battle::Defender> allies={}) {
@@ -137,8 +223,8 @@ void levelCombatTests(SDL_Renderer* renderer) {
                 return std::pair{battle.fighters()[0].maxHealth(),battle.health()};
             });
         };
-        for (auto unit:VillageRoster::marshal) checkRival(unit,1);
-        for (auto unit:VillageRoster::golem) checkRival(unit,2);
+        for (int base:VillageRoster::rivals)
+            for (auto unit:*VillageRoster::companies[base-1]) checkRival(unit,base);
     }
 
     Battle volley;
@@ -151,6 +237,15 @@ void levelCombatTests(SDL_Renderer* renderer) {
     check(volley.health()==2,"Simultaneous towers cannot erase a guard in one volley");
     for (int i=0;i<10;++i) volley.update(.1,hero,arena);
     check(volley.health()==0,"The next volley can finish a wounded guard");
+
+    Battle incoming;
+    for (int i=0;i<2;++i) {
+        incoming.addBuilding(at(i ? -80 : 80),C::Tower,25);
+        incoming.addFighter(at(i ? -30 : 30),C::Guard);
+    }
+    std::array target{Battle::Defender{home,5,5}};
+    for (int i=0;i<14;++i) incoming.update(.05,hero,arena,target);
+    check(target[0].health==2,"Both melee contacts count while simultaneous tower shots share one hit");
 
     Battle defense;
     for (float x : {0.0f,-240.0f}) {
@@ -180,10 +275,12 @@ void levelCombatTests(SDL_Renderer* renderer) {
         battle.strike(0,1,arena);
         battle.setFighterLevel(0,3);
         const auto& enemy=battle.fighters()[0];
-        check(enemy.health==base+3 && enemy.maxHealth()==base+4,"Fighter upgrades preserve wounds and base HP");
-        std::array allies{Battle::Defender{at(25),5,5}};
-        for (int i=0;i<80 && allies[0].health==5;++i) battle.update(0.05,hero,arena,allies);
-        check(allies[0].health==(enemy.isGolem()?1:2),"Enemy damage includes the heavy stomp bonus");
+        const int full=base+(enemy.isLeader()?8:4);
+        check(enemy.health==full-1 && enemy.maxHealth()==full,"Fighter upgrades preserve wounds and base HP");
+        std::array allies{Battle::Defender{at(25),9,9}};
+        for (int i=0;i<80 && allies[0].health==9;++i) battle.update(0.05,hero,arena,allies);
+        const int damage=enemy.isGolem()?6:unit.kind==C::Dragonfly?5:unit.kind==C::DarkMarshal?4:3;
+        check(allies[0].health==9-damage,"Slower leader attacks compensate for longer animations");
         battle.strike(0,enemy.health,arena);
         battle.revive(0);
         const bool boss=enemy.isGolem() || unit.kind==C::DarkMarshal || C::flying(unit.kind);

@@ -6,7 +6,17 @@
 // An order can change during the swing. Only its original victim can be hit.
 struct AllyAttack {
     static constexpr float contact = 0.5f;
-    static constexpr float rest = 0.2f;
+    static constexpr float rest(StrategyCampaign::Kind kind) {
+        // Compensate for different clip lengths without cutting a swing short.
+        // The shield trades attack frequency for its two extra hit points.
+        switch (kind) {
+            case StrategyCampaign::Worker: return .11f;
+            case StrategyCampaign::Blade: return .29f;
+            case StrategyCampaign::Shield: return .55f;
+            case StrategyCampaign::Spark: return .09f;
+            default: return .2f;
+        }
+    }
     float phase = 1, elapsed = 0, cooldown = 0;
     unsigned count = 0;
     std::optional<std::size_t> victim;
@@ -52,7 +62,7 @@ struct AllyAttack {
             }
             if (phase<1) return true;
             victim.reset();
-            cooldown=rest;
+            cooldown=rest(kind);
         }
         if (!order || !inReach(*order)) return false;
         if (cooldown==0) {
