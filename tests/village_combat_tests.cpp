@@ -305,6 +305,96 @@ void checkRaids(SDL_Renderer* renderer) {
     }
 }
 
+void checkRaidPacts(SDL_Renderer* renderer) {
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(300,300);
+    Player hero(renderer,&land);
+    check(hero.setFootPosition({home.x,home.y-280}),"Keep the hero outside the raid route");
+    Battle villages;
+    villages.defend(home);
+    const std::array<SDL_FPoint,4> camps{{{6000,0},{-6000,0},{0,6000},{0,-6000}}};
+    std::array<std::size_t,VillageRoster::villageCount> halls{};
+    for (int base:VillageRoster::rivals) {
+        const auto d=camps[base-1];
+        const SDL_FPoint camp{home.x+d.x,home.y+d.y};
+        halls[base]=villages.fighters().size();
+        villages.addBuilding(camp,C::Hall,35,base);
+        for (auto unit:*VillageRoster::companies[base-1]) villages.addFighter(camp,unit.kind,unit.look,base);
+    }
+    // Jump to a later offensive without replaying the intervening battles.
+    const auto wave=[&](int number){
+        auto battle=villages;
+        std::ostringstream out;
+        battle.writeBattle(out,hero,{});
+        std::istringstream in("DEFENCE2 "+std::to_string(number)+" 25.25"+out.str().substr(13));
+        check(battle.readBattle(in,hero,land,{}),"Start the countdown for a later wave");
+        return battle;
+    };
+    auto early=wave(2);
+    check(early.raidPlan().party.size()==3,"A lightly defended settlement gets solo patrols first");
+    early.addFriendlyTower({home.x+100,home.y});
+    check(early.raidPlan().orders.partner==4 && early.raidPlan().party.size()==6,
+          "A defended settlement invites a joint attack from opposite sides");
+    auto battle=wave(4);
+    const auto veteran=halls[1]+8;
+    battle.setFighterLevel(veteran,5);
+    battle.update(.25,hero,land);
+    const auto plan=battle.raidPlan();
+    const auto warning=RaidAlert::current(battle);
+    check(warning.seconds==25 && warning.base==1 && warning.partner==2 && warning.incoming==8 &&
+          !warning.attackers && plan.party.front()==veteran,"Announce a flanking pact led by a veteran");
+    const auto first=warning.target(battle);
+    const auto second=warning.target(battle,first);
+    check(first==veteran && second && battle.fighters()[*second].base==2 &&
+          warning.target(battle,second)==first,"Cycle through both promised armies");
+    check(std::any_of(plan.party.begin(),plan.party.end(),[&](auto i){return battle.fighters()[i].isGolem();}) &&
+          std::any_of(plan.party.begin(),plan.party.end(),[&](auto i){return battle.fighters()[i].kind==C::Archer;}),
+          "Send heavy troops with ranged support");
+    std::stringstream save;
+    battle.writeBattle(save,hero,{});
+    auto restored=villages;
+    restored.setFighterLevel(veteran,5);
+    check(restored.readBattle(save,hero,land,{}) && restored.raidPlan().party==plan.party,
+          "Keep the announced pact when loading a countdown");
+    auto disrupted=restored;
+    disrupted.strike(halls[2],100,land);
+    check(!disrupted.raidPlan().orders.partner && disrupted.raidPlan().party.size()==4,
+          "A fallen partner cannot bring in a substitute after the warning");
+    disrupted.setTruces(1);
+    for (int i=0;i<100;++i) {
+        disrupted.update(.25,hero,land);
+        restored.update(.25,hero,land);
+    }
+    check(!disrupted.raiders() && disrupted.nextRaid()==25 && disrupted.approaching()==3,
+          "Cancel a broken pact and warn before changing opponents");
+    check(restored.raiders()==8 && restored.nextRaid()>25,"Both sides depart together on a single clock");
+    for (std::size_t i=0;i<restored.fighters().size();++i) {
+        const auto& f=restored.fighters()[i];
+        const bool sent=std::find(plan.party.begin(),plan.party.end(),i)!=plan.party.end();
+        check(f.raiding==sent && f.airborne==sent,"Only the announced fighters board the two transports");
+    }
+    std::stringstream flight;
+    restored.writeBattle(flight,hero,{});
+    check(battle.readBattle(flight,hero,land,{}) && battle.raiders()==8 &&
+          RaidAlert::current(battle).partner==2,"Both halves of an active offensive survive loading");
+    battle.setTruces(1);
+    check(battle.raiders()==4 && RaidAlert::current(battle).base==2 && !RaidAlert::current(battle).partner,
+          "Only the new story ally withdraws its forces mid-flight");
+    auto late=wave(12);
+    late.setHallLevel(10);
+    late.update(.25,hero,land);
+    for (int i=0;i<100;++i) late.update(.25,hero,land);
+    check(late.raiders()==Battle::maxRaiders && !late.approaching(),"Surviving waves share the attack cap");
+    for (int base:VillageRoster::rivals)
+        check(std::count_if(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
+            return f.base==base && !f.isBuilding() && !f.raiding;
+        })>=2,"Even the largest pact retains a garrison at both villages");
+    auto solo=wave(13);
+    solo.setHallLevel(10);
+    check(!solo.raidPlan().orders.partner && solo.raidPlan().party.size()==7,
+          "A large solo wave separates late alliances");
+}
+
 void checkWoodland(SDL_Renderer* renderer) {
     const auto biome=+[](int x,int) {
         return x<48 ? Biome::SHALLOW_WATER : x<80 ? Biome::FOREST : Biome::SNOW;
@@ -662,6 +752,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkWoodland(renderer);
     checkFollowUp(renderer);
     checkRaids(renderer);
+    checkRaidPacts(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);

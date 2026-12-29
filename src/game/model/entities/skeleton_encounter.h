@@ -127,8 +127,16 @@ public:
     void setHallLevel(int next);
     void setTruces(int count);
     bool allied(int base) const { return base>0 && base<=truces; }
-    int approaching() const;
-    std::vector<std::size_t> raidParty(int base) const;
+    struct RaidOrders {
+        int base=0, partner=0, limit=0;
+    };
+    struct RaidPlan {
+        RaidOrders orders;
+        std::vector<std::size_t> party;
+    };
+    static constexpr int raidWarning=25, maxRaiders=12;
+    RaidPlan raidPlan() const;
+    int approaching() const { return raidPlan().orders.base; }
     float nextRaid() const { return waveClock; }
     int raiders() const;
     void treatWounded(float elapsed,SDL_FPoint hut,int level,SDL_FPoint hero,std::span<Defender> allies);
@@ -220,6 +228,8 @@ private:
     int truces=0;
     float waveClock=90, knockedOut=0;
     int wave=0;
+    RaidOrders announced;
+    std::vector<std::size_t> raidParty(int base,int limit,bool fortified) const;
     Ending outcome=Ending::None;
     void flyRaid(Fighter& f,TileModel& terrain,float elapsed);
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);

@@ -20,7 +20,11 @@ std::string status(const SkeletonEncounter& battle) {
     const auto seconds=[](float time) { return std::to_string(int(std::ceil(time)))+i18n::tr(" S"); };
     if (battle.downTime()>0) return i18n::format("HELD KEHRT IN {0} ZURUECK",{seconds(battle.downTime())});
     if (const int count=battle.raiders()) return i18n::format("ANGRIFF   /   {0} FEINDE UNTERWEGS",{std::to_string(count)});
-    if (const int base=battle.approaching()) return i18n::format("{0} GREIFT IN {1} AN",{i18n::tr(names[base]),seconds(battle.nextRaid())});
+    const auto plan=battle.raidPlan();
+    const auto& order=plan.orders;
+    if (order.partner) return i18n::format("PAKT   {0} + {1}   /   {2} FEINDE IN {3}",
+        {i18n::tr(names[order.base]),i18n::tr(names[order.partner]),std::to_string(plan.party.size()),seconds(battle.nextRaid())});
+    if (order.base) return i18n::format("{0} GREIFT IN {1} AN",{i18n::tr(names[order.base]),seconds(battle.nextRaid())});
     return i18n::tr("KEIN ANGRIFF IN SICHT");
 }
 }

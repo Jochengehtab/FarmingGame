@@ -101,37 +101,120 @@ void SkeletonEncounter::setTruces(int count) {
     }
 }
 
-int SkeletonEncounter::approaching() const {
-    for (std::size_t offset=0;offset<VillageRoster::rivals.size();++offset) {
-        const int base=VillageRoster::rivals[(wave+offset)%VillageRoster::rivals.size()];
-        if (allied(base)) continue;
-        bool hall=false,army=false;
-        for (const auto& f : enemies) {
-            if (f.base!=base || f.health<=0) continue;
-            if (f.kind==C::Hall) hall=true;
-            if (!f.isBuilding() && !f.raiding) army=true;
-        }
-        if (hall && army) return base;
-    }
-    return 0;
+namespace {
+bool ranged(const SkeletonEncounter::Fighter& f) {
+    return f.kind==C::Archer || f.kind==C::DarkMarshal || C::flying(f.kind);
 }
 
-// The countdown and the actual departure must identify the same patrol.
-std::vector<std::size_t> SkeletonEncounter::raidParty(int base) const {
+bool heavy(const SkeletonEncounter::Fighter& f) {
+    using L=TroopLook;
+    return f.isGolem() || f.look==L::Rosenschild || f.look==L::Dorndrache ||
+        f.look==L::Rammwidder || f.look==L::Koloss || f.look==L::Eisenmammut ||
+        f.look==L::Wabenwall || f.look==L::Sturmqualle ||
+        f.look==L::Taucherglocke || f.look==L::Schienenassel;
+}
+}
+
+std::vector<std::size_t> SkeletonEncounter::raidParty(int base,int limit,bool fortified) const {
     std::vector<std::size_t> party;
-    if (!base || allied(base)) return party;
-    const int limit=std::min(5,3+wave/static_cast<int>(VillageRoster::rivals.size()));
-    const bool patrol=wave==0 && std::any_of(enemies.begin(),enemies.end(),[base](const Fighter& f) {
-        return f.base==base && f.health>0 && !f.isBuilding() && !f.isLeader();
-    });
-    for (std::size_t i=0;i<enemies.size() && int(party.size())<limit;++i) {
+    if (!base || allied(base) || limit<=0) return party;
+    bool hall=false;
+    int garrison=0;
+    for (std::size_t i=0;i<enemies.size();++i) {
         const auto& f=enemies[i];
-        if (f.base!=base || f.isBuilding() || f.health<=0 || f.raiding) continue;
-        if (patrol && f.isLeader()) continue;
-        if (distance(f.home,stronghold.position)>4000 && (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0)) continue;
+        if (f.base!=base || f.health<=0 || f.raiding) continue;
+        if (f.kind==C::Hall) hall=true;
+        if (f.isBuilding() || distance(f.position,f.home)>175) continue;
+        ++garrison;
+        if (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0 || 3*f.health<f.maxHealth()) continue;
         party.push_back(i);
     }
+    if (!hall || party.empty()) return {};
+    if (!wave) {
+        // Keep the opening scouting patrol and leave the leader at home.
+        if (garrison>1) std::erase_if(party,[&](auto i){return enemies[i].isLeader();});
+    } else {
+        // Keep two posts manned in a full village and one in a depleted one.
+        limit=std::min(limit,garrison>=5 ? garrison-2 : std::max(1,garrison-1));
+        const auto strength=[&](const Fighter& f) {
+            return 6*f.level+f.health+(heavy(f) ? (fortified ? 6 : 3) : 0)+(f.isGolem() && fortified ? 4 : 0);
+        };
+        std::stable_sort(party.begin(),party.end(),[&](auto i,auto j){
+            return strength(enemies[i])>strength(enemies[j]);
+        });
+        // Pair the strongest fighter with a complementary escort.
+        const auto escort=std::find_if(party.begin()+1,party.end(),[&](auto i){
+            return ranged(enemies[i])!=ranged(enemies[party.front()]);
+        });
+        if (escort!=party.end()) std::rotate(party.begin()+1,escort,escort+1);
+    }
+    if (int(party.size())>limit) party.resize(limit);
     return party;
+}
+
+SkeletonEncounter::RaidPlan SkeletonEncounter::raidPlan() const {
+    const int room=maxRaiders-raiders();
+    if (room<=0 || !stronghold.health || outcome!=Ending::None) return {};
+    const auto standing=[](const auto& sites) {
+        return std::count_if(sites.begin(),sites.end(),[](const Fighter& f){return f.health>0;});
+    };
+    const auto towers=standing(friendlyTowers), barricades=standing(walls);
+    const int pressure=(stronghold.level>=4 || towers>=2 || barricades>=4)
+                      +(stronghold.level>=10 || towers>=4 || barricades>=10);
+    const bool fortified=barricades || towers;
+    RaidPlan plan;
+    // Once warned, a defeated signatory can drop out but no third village can
+    // take its place. Re-check the actual troops at departure, including truces.
+    if (announced.base) {
+        plan.orders=announced;
+        plan.party=raidParty(announced.base,std::min(room,announced.limit),fortified);
+        auto support=raidParty(announced.partner,std::min(room-int(plan.party.size()),announced.limit),fortified);
+        if (plan.party.empty()) plan.orders.base=announced.partner;
+        if (plan.party.empty() || support.empty()) plan.orders.partner=0;
+        plan.party.insert(plan.party.end(),support.begin(),support.end());
+        if (plan.party.empty()) return {};
+        return plan;
+    }
+    const int limit=std::min({room,7,3+wave/4+(wave ? pressure : 0)});
+    const auto& rivals=VillageRoster::rivals;
+    for (std::size_t offset=0;offset<rivals.size();++offset) {
+        const int base=rivals[(wave+offset)%rivals.size()];
+        plan.party=raidParty(base,limit,fortified);
+        if (plan.party.empty()) continue;
+        plan.orders={base,0,limit};
+        break;
+    }
+    // Alternate joint offensives with solo raids. Defences can bring the
+    // first pact forward, but the first two waves always come from one camp.
+    if (wave<2 || wave%2 || (wave<4 && !fortified && !pressure) || plan.party.size()<2) return plan;
+    const auto approach=[&](const Fighter& f){
+        const float d=std::max(1.f,distance(f.home,stronghold.position));
+        return SDL_FPoint{(f.home.x-stronghold.position.x)/d,(f.home.y-stronghold.position.y)/d};
+    };
+    const auto axis=approach(enemies[plan.party.front()]);
+    const int share=std::min(limit,room/2);
+    if (share<2) return plan;
+    float best=0;
+    std::vector<std::size_t> support;
+    for (int base:rivals) {
+        if (base==plan.orders.base) continue;
+        auto squad=raidParty(base,share,fortified);
+        if (squad.size()<2) continue;
+        // Prefer a second front over sending both squads down the same lane.
+        const auto flank=approach(enemies[squad.front()]);
+        float score=6*(1-axis.x*flank.x-axis.y*flank.y);
+        for (auto i:squad) score+=enemies[i].level+(barricades ? enemies[i].siegeDamage() : 1);
+        if (score<=best) continue;
+        best=score;
+        plan.orders.partner=base;
+        support=std::move(squad);
+    }
+    if (!support.empty()) {
+        plan.orders.limit=share;
+        if (int(plan.party.size())>share) plan.party.resize(share);
+        plan.party.insert(plan.party.end(),support.begin(),support.end());
+    }
+    return plan;
 }
 
 bool SkeletonEncounter::safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const {
@@ -184,19 +267,28 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
     stronghold.hitFlash=std::max(0.f,stronghold.hitFlash-elapsed);
     if (allied(VillageRoster::rivals.back())) return;
     waveClock=std::max(0.f,waveClock-elapsed);
-    if (waveClock>0) return;
-    const int base=approaching();
-    if (!base) return;
-    for (const auto i:raidParty(base)) {
+    if (waveClock>raidWarning || (waveClock>0 && announced.base)) return;
+    const auto plan=raidPlan();
+    if (plan.party.empty()) {
+        announced={};
+        waveClock=raidWarning;
+        return;
+    }
+    if (waveClock>0) {
+        announced=plan.orders;
+        return;
+    }
+    for (const auto i:plan.party) {
         auto& f=enemies[i];
         const bool distant=distance(f.home,stronghold.position)>4000;
         f.airborne=distant;
         if (distant && target && &enemies[*target]==&f) cancelTarget();
         f.raiding=true;
-        sounds|=cue(Sound::Raid);
         f.retreating=false;
         f.marchTime=0;
     }
+    sounds|=cue(Sound::Raid);
+    announced={};
     ++wave;
     waveClock=std::max(75.f,150.f-10.f*std::min(wave,8));
 }
@@ -258,7 +350,9 @@ SDL_FPoint SkeletonEncounter::marchWaypoint(Fighter& f,TileModel& terrain,SDL_FP
         if (gap<48 && clearPath(terrain,p,goal,true)) {best=at;break;}
         if (at%side==0 || at%side==side-1 || at/side==0 || at/side==side-1) continue;
         for (int next : {at+1,at-1,at+side,at-side}) {
-            if (parent[next]!=-1 || !clearPath(terrain,p,pos(next),true)) continue;
+            if (parent[next]!=-1) continue;
+            if (at==center ? !clearPath(terrain,p,pos(next),true) :
+                !terrain.openStep(x0+at%side,y0+at/side,x0+next%side,y0+next/side,true)) continue;
             parent[next]=at;
             queue.push_back(next);
         }
@@ -336,6 +430,7 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
     const auto p=hero.getFootPosition();
     out<<"DEFENCE2 "<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
        <<playerHealth<<' '<<knockedOut<<' '<<p.x<<' '<<p.y<<'\n';
+    if (announced.base) out<<"RAID1 "<<announced.base<<' '<<announced.partner<<' '<<announced.limit<<'\n';
     out<<friendlyTowers.size();
     for (const auto& t:friendlyTowers) out<<' '<<t.health;
     out<<'\n';
@@ -362,6 +457,14 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
         saved.playerHealth<0 || saved.playerHealth>playerHealthLimit() || !valid(point) ||
         !(saved.knockedOut>=0 && saved.knockedOut<=25) || (saved.playerHealth==0)!=(saved.knockedOut>0)) return false;
     saved.outcome=static_cast<Ending>(end);
+    auto& order=saved.announced;
+    order={};
+    if ((in>>std::ws).peek()=='R') {
+        if (!(in>>tag>>order.base>>order.partner>>order.limit) || tag!="RAID1" ||
+            saved.waveClock>raidWarning || order.base<1 || order.base>=VillageRoster::villageCount ||
+            order.partner<0 || order.partner>=VillageRoster::villageCount || order.partner==order.base ||
+            order.limit<1 || order.limit>(order.partner ? maxRaiders/2 : 7)) return false;
+    }
     std::size_t count;
     if (!(in>>count) || count!=saved.friendlyTowers.size()) return false;
     for (auto& tower:saved.friendlyTowers)

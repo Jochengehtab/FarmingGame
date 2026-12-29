@@ -184,6 +184,12 @@
     // tactical_map.cpp
     {"MARSCHALL", "MARSHAL"},
     {"BRUMMFELS", "BRUMMFELS"},
+    {"GOLEM", "GOLEM"},
+    {"BIENE", "BEE"},
+    {"LIBELLE", "DRAGONFLY"},
+    {"PAKT   {0} + {1}   /   {2} FEINDE IN {3}", "PACT   {0} + {1}   /   {2} ENEMIES IN {3}"},
+    {"{0} FEINDE IN {1} S", "{0} ENEMIES IN {1} S"},
+    {"ANGRIFF  /  {0} FEINDE", "RAID  /  {0} ENEMIES"},
     {" S", " S"},
     {"KEIN ANGRIFF IN SICHT", "NO RAID IN SIGHT"},
     {"ANGRIFF IN {0} S", "RAID IN {0} S"},
