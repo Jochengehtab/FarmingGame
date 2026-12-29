@@ -25,19 +25,22 @@ float MusicMix::Buffer::sample(int offset) const {
 }
 
 bool MusicMix::load(unsigned first,AssetPath resolve) {
-    song=first%songs;
+    battleIndex=first%battleSongs;
     bool complete=true;
     const auto read=[&](Buffer& buffer,const char* path,int channels,int length) {
         if (buffer.load(resolve(path).c_str(),channels,length)) return;
         SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Skipping %s: %s",path,SDL_GetError());
         complete=false;
     };
-    read(score[0].village,"assets/morgentau.wav",2,frames);
-    read(score[0].battle,"assets/glutwacht.wav",2,frames);
-    read(score[1].village,"assets/apfelmarkt.wav",2,frames);
-    read(score[1].battle,"assets/feldwacht.wav",2,frames);
-    read(score[2].village,"assets/gluehmoos.wav",2,frames);
-    read(score[2].battle,"assets/kesselfeuer.wav",2,frames);
+    read(village[0],"assets/morgentau.wav",2,frames);
+    read(village[1],"assets/apfelmarkt.wav",2,frames);
+    read(village[2],"assets/gluehmoos.wav",2,frames);
+    read(village[3],"assets/weidenpfad.wav",2,frames);
+    read(village[4],"assets/muehlrad.wav",2,frames);
+    read(village[5],"assets/sternfaehre.wav",2,frames);
+    read(battle[0],"assets/glutwacht.wav",2,frames);
+    read(battle[1],"assets/feldwacht.wav",2,frames);
+    read(battle[2],"assets/kesselfeuer.wav",2,frames);
     read(factory,"assets/werk_null.wav",2,frames);
     read(awakening,"assets/erwachen.wav",2,awakeningFrames);
     read(daytime,"assets/hainluft.wav",2,ambientFrames);
@@ -45,19 +48,35 @@ bool MusicMix::load(unsigned first,AssetPath resolve) {
     read(bank,"assets/dorfklaenge.wav",1,rate*variants*firstAction);
     read(actions,"assets/aktionsklaenge.wav",1,rate*variants*(int(cues.size())-firstAction));
 
-    // Resolve gaps once, before the audio callback. All themes share the same clock.
-    for (auto part:{&Pair::village,&Pair::battle}) {
-        for (int i=0;i<songs;++i) {
-            auto& track=score[i].*part;
-            for (int j=1;!track.bytes && j<songs;++j) track=score[(i+j)%songs].*part;
-        }
+    // Keep only installed village themes in the shuffle. A missing file
+    // must not give another theme two slots in the same round.
+    available=played=0;
+    shuffleSeed.seed(first);
+    for (int i=0;i<villageSongs;++i) {
+        const int index=(first%villageSongs+i)%villageSongs;
+        if (village[index].bytes) order[available++]=index;
     }
-    for (auto& pair:score) if (!pair.battle.bytes) pair.battle=pair.village;
+    if (available>1) std::shuffle(order.begin()+1,order.begin()+available,shuffleSeed);
+    current=following=nextVillage();
+    for (int i=0;i<battleSongs;++i) {
+        for (int j=1;!battle[i].bytes && j<battleSongs;++j)
+            battle[i]=battle[(i+j)%battleSongs];
+    }
     return complete;
 }
 
+int MusicMix::nextVillage() {
+    if (!available) return 0;
+    if (played==available) {
+        std::shuffle(order.begin(),order.begin()+available,shuffleSeed);
+        if (available>1 && order.front()==current) std::swap(order[0],order[1]);
+        played=0;
+    }
+    return order[played++];
+}
+
 bool MusicMix::playable() const {
-    return score[0].village.bytes || score[0].battle.bytes || bank.bytes || actions.bytes ||
+    return available || battle[0].bytes || bank.bytes || actions.bytes ||
            daytime.bytes || nighttime.bytes || factory.bytes || awakening.bytes;
 }
 
@@ -151,16 +170,18 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
         const float smooth=t*t*(3-2*t);
         const float calm=.64f*std::sqrt(1-smooth);
         const float action=.89f*std::sqrt(smooth);
-        // Overlap one full bar of the next pair, preserving both combat phase
-        // and tempo. Never restart the opening bar after the overlap.
+        // Pick once at the start of the overlap, even across audio callbacks.
+        // A siege keeps its own rotation without using up unheard village themes.
         const int into=cursor-(frames-fade);
+        if (into==0) following=blend==fade ? current : nextVillage();
         const float next=float(std::max(0,into))/fade;
         for (int ch=0;ch<2;++ch) {
-            const auto bar=[&](const Pair& pair,int pos) {
-                return calm*pair.village.sample(pos*2+ch)+action*pair.battle.sample(pos*2+ch);
+            const auto bar=[&](int theme,int fight,int pos) {
+                const auto& combat=battle[fight].bytes ? battle[fight] : village[theme];
+                return calm*village[theme].sample(pos*2+ch)+action*combat.sample(pos*2+ch);
             };
-            float music=bar(score[song],cursor);
-            if (into>=0) music=std::sqrt(1-next)*music+std::sqrt(next)*bar(score[(song+1)%songs],into);
+            float music=bar(current,battleIndex,cursor);
+            if (into>=0) music=std::sqrt(1-next)*music+std::sqrt(next)*bar(following,(battleIndex+1)%battleSongs,into);
             if (factoryGain>0) {
                 float hall=waking ? 0.f : (1-wakeGain)*factory.sample(factoryCursor*2+ch);
                 if (wakeGain>0 && wakeCursor<awakeningFrames)
@@ -179,7 +200,8 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
         if (wakeGain>0 && wakeCursor<awakeningFrames) ++wakeCursor;
         if (factoryGain>0 && !waking && ++factoryCursor==frames) factoryCursor=0;
         if (++cursor==frames) {
-            song=(song+1)%songs;
+            current=following;
+            battleIndex=(battleIndex+1)%battleSongs;
             cursor=fade;
         }
     }
@@ -217,7 +239,7 @@ bool GameMusic::refreshOutputs(const GameSettings& settings) {
         if (option.name==settings.audioDevice && option.occurrence==settings.audioOccurrence)
             wanted=option.id;
     }
-    if (!mix.playable()) mix.load(SDL_GetPerformanceCounter()%MusicMix::songs);
+    if (!mix.playable()) mix.load(static_cast<unsigned>(SDL_GetPerformanceCounter()));
     if (!mix.playable()) return SDL_SetError("No playable audio assets found");
     // Keep the preference while unplugged, and return to it on reconnect.
     if (activeOutput()<0 || (active==SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK && !name)) {
