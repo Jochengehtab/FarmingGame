@@ -490,6 +490,38 @@ static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float
     check(copyFrame(surface)==afternoon,"Changing quality restores the same angled light and reflections");
 }
 
+static void checkGroundMaterials(SDL_Renderer* renderer,SDL_Surface* surface) {
+    // Measure the floor alone, without trails, crowns or flowers.
+    TileModel field({},+[](int x,int) { return Biome(int(Biome::SAND)+(x/32)%6); });
+    std::array<SDL_FPoint,6> sites{};
+    for (int i=0;i<6;++i) sites[i]=TileModel::tileToWorld(208+32*i,256);
+    field.levelVillages(sites);
+    TileRenderer view(renderer,field);
+    for (auto p:sites) {
+        field.reserveTrees(p,300,300);
+        view.reserveGround({p.x-300,p.y-300,600,600});
+        const int cx=surface->w/2,cy=surface->h/2;
+        p.y-=field.getElevationAtWorld(p.x,p.y);
+        const auto draw=[&](float zoom) {
+            view.render(zoom,cx-p.x*zoom,cy-p.y*zoom,surface->w,surface->h);
+            SDL_RenderPresent(renderer);
+        };
+        draw(1);
+        const auto before=copyFrame(surface);
+        int detail=0;
+        for (int y=cy-40;y<cy+40;y+=2) for (int x=cx-80;x<cx+80;x+=2) {
+            const int i=y*surface->w+x;
+            const auto* a=reinterpret_cast<const Uint8*>(&before[i]);
+            const auto* b=reinterpret_cast<const Uint8*>(&before[i+2]);
+            detail+=std::abs(a[0]-b[0])+std::abs(a[1]-b[1])+std::abs(a[2]-b[2])>=14;
+        }
+        check(detail>250,"Each land material has fine relief on flat, cleared ground");
+        draw(.25f);
+        draw(1);
+        check(before==copyFrame(surface),"Zooming back preserves grain, shading and patch alignment");
+    }
+}
+
 static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     const int cx = surface->w / 2, cy = surface->h / 2;
     const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
@@ -1211,6 +1243,7 @@ int main() {
     checkStairRendering(renderer, surface);
     checkPanPrefetch();
     checkDistantPatches(renderer, surface);
+    checkGroundMaterials(renderer,surface);
     checkTileTransitions(renderer, surface);
     SDL_DestroyRenderer(renderer); SDL_DestroySurface(surface); SDL_Quit();
     std::printf("Main-map water: %d sea, %d river, %d lake cells; routing and animation checks passed.\n", sea, rivers, lakes);
