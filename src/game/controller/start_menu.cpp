@@ -10,6 +10,7 @@ constexpr SDL_Color ivory{255,248,213,255},gold{255,206,100,255},ink{12,23,39,25
 struct Layout {
     float x,y,scale;
     Layout(int w,int h) : x(w*.5f),y(h*.5f),scale(std::max(.1f,std::min(w/330.f,h/270.f))) {}
+    SDL_FRect returnButton(bool leave) const { return box(leave?57.f:-57.f,165,106,28); }
     SDL_FRect box(float cx,float cy,float width,float height) const {
         // Keep the nine-slice button edges together at fractional display scales.
         return {std::round(x+(cx-width/2)*scale),std::round(y+(cy-135-height/2)*scale),
@@ -69,7 +70,8 @@ StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm,GameMusic* player)
       worldArt(FigureAnimations::load(r,"assets/world_icons.png"),SDL_DestroyTexture),
       rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),
       volumeArt(FigureAnimations::load(r,"assets/volume_slider.png"),SDL_DestroyTexture),
-      speaker(FigureAnimations::load(r,"assets/audio_output.png"),SDL_DestroyTexture),landscape(r) {
+      speaker(FigureAnimations::load(r,"assets/audio_output.png"),SDL_DestroyTexture),
+      returnArt(FigureAnimations::load(r,"assets/return_menu.png"),SDL_DestroyTexture),landscape(r) {
     i18n::select(owner.settings.language);
 }
 
@@ -111,6 +113,7 @@ void StartMenu::change(Page next) {
 }
 
 void StartMenu::leave() {
+    returnChoice=ReturnChoice::Closed;
     const bool online=bool(lan);
     game.reset();
     lan.reset();
@@ -368,17 +371,59 @@ void StartMenu::finishValue(ValueExit how) {
     if (auto* window=SDL_GetRenderWindow(renderer)) SDL_StopTextInput(window);
 }
 
+void StartMenu::handleReturnPrompt(const SDL_Event& event,int w,int h) {
+    const auto choose=[&](ReturnChoice choice) {
+        playSound(Sound::Click);
+        buttons={};
+        returnChoice=ReturnChoice::Closed;
+        if (choice==ReturnChoice::Leave) leave();
+    };
+    if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+        buttons={};
+        switch (event.key.scancode) {
+        case SDL_SCANCODE_ESCAPE: return choose(ReturnChoice::Resume);
+        case SDL_SCANCODE_LEFT: returnChoice=ReturnChoice::Resume; break;
+        case SDL_SCANCODE_RIGHT: returnChoice=ReturnChoice::Leave; break;
+        case SDL_SCANCODE_TAB:
+            returnChoice=returnChoice==ReturnChoice::Resume ? ReturnChoice::Leave : ReturnChoice::Resume;
+            break;
+        case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_SPACE:
+            return choose(returnChoice);
+        default: break;
+        }
+        return;
+    }
+    // Both ends of the same gesture must land on the same button.
+    const auto down=buttons.down;
+    const bool mouse=event.type==SDL_EVENT_MOUSE_BUTTON_UP && event.button.which!=SDL_TOUCH_MOUSEID &&
+                     event.button.button==SDL_BUTTON_LEFT && !buttons.finger;
+    const bool tap=event.type==SDL_EVENT_FINGER_UP && buttons.finger==event.tfinger.fingerID;
+    buttons.update(event,w,h);
+    if (!down || (!mouse && !tap)) return;
+    const auto up=tap ? SDL_FPoint{event.tfinger.x*w,event.tfinger.y*h} : buttons.point;
+    for (auto choice:{ReturnChoice::Resume,ReturnChoice::Leave}) {
+        const auto box=Layout(w,h).returnButton(choice==ReturnChoice::Leave);
+        if (SDL_PointInRectFloat(&*down,&box) && SDL_PointInRectFloat(&up,&box)) return choose(choice);
+    }
+}
+
 void StartMenu::handleEvent(SDL_Event& event) {
     if ((event.type==SDL_EVENT_AUDIO_DEVICE_ADDED || event.type==SDL_EVENT_AUDIO_DEVICE_REMOVED) &&
         !event.adevice.recording) return refreshOutputs();
     const bool key=event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat;
     const auto code=key ? event.key.scancode : SDL_SCANCODE_UNKNOWN;
     const bool escape=code==SDL_SCANCODE_ESCAPE;
+    if (event.type==SDL_EVENT_KEY_DOWN && event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) return;
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
+    if (returnChoice!=ReturnChoice::Closed) return handleReturnPrompt(event,w,h);
     if (game) {
         if (escape && !game->handlesEscape()) {
-            if (!game->returnToPreviousAfterEvent()) return leave();
+            if (!game->returnToPreviousAfterEvent()) {
+                buttons={};
+                returnChoice=ReturnChoice::Resume;
+                return;
+            }
             SDL_Event back{};
             game->handleEvent(back);
         } else game->handleEvent(event);
@@ -608,6 +653,7 @@ void StartMenu::update(double dt) {
     }
     if (game) {
         if (game->menuRequested) return leave();
+        if (returnChoice!=ReturnChoice::Closed && !lan) return;
         game->update(dt);
         const auto actions=game->takeSounds();
         sounds|=actions;
@@ -619,21 +665,42 @@ void StartMenu::backdrop(int w,int h) {
     SDL_SetRenderDrawColor(renderer,12,23,39,255);
     SDL_RenderClear(renderer);
     landscape.render(renderer,w,h,clock,owner.settings.quality);
-    if (page==Home) return;
+    if (page!=Home) dimBackground();
+}
+
+void StartMenu::dimBackground() {
     const SDL_FRect shade{34,74,2,2};
     SDL_SetTextureAlphaMod(art.get(),161);
     SDL_RenderTexture(renderer,art.get(),&shade,nullptr);
     SDL_SetTextureAlphaMod(art.get(),255);
 }
 
+void StartMenu::drawReturnPrompt(int w,int h) {
+    const Layout layout(w,h);
+    dimBackground();
+    const auto card=layout.box(0,135,256,122);
+    SDL_RenderTexture(renderer,returnArt.get(),nullptr,&card);
+    const int size=std::max(1,int(std::round(2*layout.scale)));
+    ButtonSkin::label(renderer,layout.box(0,128,226,21),i18n::tr("ZURUECK ZUM HAUPTMENUE?"),ButtonSkin::Normal,size);
+    const int buttonSize=std::max(1,int(std::round(1.2f*layout.scale)));
+    for (auto choice:{ReturnChoice::Resume,ReturnChoice::Leave}) {
+        const bool exit=choice==ReturnChoice::Leave;
+        const auto box=layout.returnButton(exit);
+        const auto state=buttons.state(box,choice==returnChoice);
+        ButtonSkin::draw(renderer,box,state,layout.scale);
+        ButtonSkin::label(renderer,box,exit?i18n::tr("HAUPTMENUE"):i18n::tr("WEITERSPIELEN"),state,buttonSize);
+    }
+}
+
 void StartMenu::render(double fps) {
+    int w,h;
+    SDL_GetRenderOutputSize(renderer,&w,&h);
     if (game) {
         game->render(fps);
         if (lan) lan->publish(renderer,game->combatMusic(),game->villageNight());
+        if (returnChoice!=ReturnChoice::Closed) drawReturnPrompt(w,h);
         return;
     }
-    int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
     if (lan && lan->state()==LanSession::Playing) return lan->display(renderer,w,h);
     backdrop(w,h);
     Layout layout(w,h);

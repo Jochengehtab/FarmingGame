@@ -260,6 +260,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"
         "${ASSETS_DIR}/menu.png"
+        "${ASSETS_DIR}/return_menu.png"
         "${ASSETS_DIR}/buttons.png"
         "${ASSETS_DIR}/fps_slider.png"
         "${ASSETS_DIR}/volume_slider.png"
