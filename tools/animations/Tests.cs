@@ -164,6 +164,15 @@ namespace Morgenhain {
                     }
                 }
             }
+            foreach(string path in Directory.EnumerateFiles(Path.Combine(c.Root,"assets"),"*.png")) {
+                string sheet=Path.GetFileNameWithoutExtension(path);
+                if(System.Text.RegularExpressions.Regex.IsMatch(sheet,@"^(company_.+|roster_.+|village_trade|village_wake)_[123]$")&&!sheet.Contains("_shade_"))
+                    Check(positions.ContainsKey(sheet),sheet+" · fehlt in der Animationsansicht");
+            }
+            foreach(int rank in Enumerable.Range(1,6))foreach(string attack in new[]{"strike","sweep","rush"}) {
+                string sheet="roster_void_"+attack+"_"+rank;
+                Check(positions[sheet].Count==16,sheet+" · beide Ebenen");
+            }
             int transparent=0;
             foreach(var pair in positions) {
                 var img=pictures.Sheet(pair.Key);int empty=0;
