@@ -17,6 +17,11 @@ namespace Morgenhain {
         public const string Failed="Fehlgeschlagen", Unknown="Status unklar";
         public int Level, Direction, Position, Cut;
         public double PinX=-1,PinY=-1;
+        public Note AtFormerRank() {
+            var copy=(Note)MemberwiseClone();
+            copy.Level+=3;
+            return copy;
+        }
         public string Prompt(string root) {
             return "Bearbeite nur den folgenden neuen Kommentar im Spielprojekt \""+root+"\". Beachte dort AGENTS.md. "+
                 "Dies ist eine private Arbeitskopie. Arbeite nur darin, ohne Git. Ändere in gemeinsamen Spritesheets ausschließlich die Bilder der genannten Figur. "+

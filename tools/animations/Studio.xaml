@@ -139,8 +139,8 @@
             </DockPanel>
           </Border>
           <DockPanel Margin="0,0,0,13">
-            <ComboBox Name="Level" DockPanel.Dock="Right" VerticalAlignment="Center" Width="107" Margin="10,0,0,0"/>
-            <ComboBox Name="Angle" DockPanel.Dock="Right" VerticalAlignment="Center" Width="146"/>
+            <ComboBox Name="Level" DockPanel.Dock="Right" VerticalAlignment="Center" Width="185" Margin="8,0,0,0"/>
+            <ComboBox Name="Angle" DockPanel.Dock="Right" VerticalAlignment="Center" Width="130"/>
             <StackPanel>
               <TextBlock Name="Group" Foreground="#6CDDC2" FontSize="12" FontWeight="SemiBold"/>
               <TextBlock Name="Title" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -154,9 +154,15 @@
             <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Text="→" Foreground="#91ADBA"/>
             <ComboBox Name="Next" Grid.Column="2" ToolTip="Zweiten Clip direkt anschließen. Es werden keine Zwischenbilder ergänzt."/>
           </Grid>
+          <DockPanel Name="ReviewTools" Visibility="Collapsed" Margin="0,0,0,12">
+            <TextBlock DockPanel.Dock="Right" Text="1–6   Stufe wechseln" Foreground="#A2BDCB" FontSize="12"/>
+            <CheckBox Name="Compare" Content="Mit Stufe 4 vergleichen" Foreground="#79DFBD" HorizontalAlignment="Left"
+                      ToolTip="Links kommentieren, rechts die intakte Figur im selben Bild prüfen."/>
+          </DockPanel>
         </StackPanel>
         <Border Grid.Row="1" Name="Stage" CornerRadius="9" BorderBrush="#324957" BorderThickness="1" Background="#1B2F3D">
           <Grid ClipToBounds="True">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Name="ReferenceColumn" Width="0"/></Grid.ColumnDefinitions>
             <Canvas Name="Surface" ClipToBounds="True" Background="Transparent" Cursor="Cross">
               <Image Name="Sprite" IsHitTestVisible="False" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True"/>
               <Border Name="Pin" Visibility="Collapsed" IsHitTestVisible="False" CornerRadius="10" Width="18" Height="18" BorderThickness="3" BorderBrush="#FFCA6A" Background="#34131C26"/>
@@ -164,7 +170,17 @@
             <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Background="#CE101B24" CornerRadius="5" Padding="9,5" IsHitTestVisible="False">
               <TextBlock Name="Active" Foreground="#E4F0F6" FontSize="12"/>
             </Border>
-            <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Orientation="Horizontal" Margin="12">
+            <Border Name="ReferencePane" Grid.Column="1" Visibility="Collapsed" BorderThickness="1,0,0,0" BorderBrush="#506876">
+              <Grid>
+                <Canvas Name="ReferenceSurface" ClipToBounds="True" Background="Transparent" ToolTip="Zum Kommentieren der intakten Figur links Stufe 4 wählen.">
+                  <Image Name="ReferenceSprite" IsHitTestVisible="False" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True"/>
+                </Canvas>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Background="#CE101B24" CornerRadius="5" Padding="9,5" IsHitTestVisible="False">
+                  <TextBlock Text="Stufe 4 · Intakt" Foreground="#79DFBD" FontSize="12"/>
+                </Border>
+              </Grid>
+            </Border>
+            <StackPanel Grid.ColumnSpan="2" VerticalAlignment="Bottom" HorizontalAlignment="Right" Orientation="Horizontal" Margin="12">
               <Button Name="Background" Content="Hintergrund" ToolTip="Hintergrund wechseln" Margin="0,0,6,0"/>
               <Button Name="Minus" Content="−" FontSize="15"/>
               <Button Name="Fit" Content="Auto" Margin="3,0" ToolTip="Zoom anpassen"/>

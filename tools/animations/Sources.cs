@@ -256,9 +256,27 @@ namespace Morgenhain {
                             clips[Label(p.Key)]=frames;
                             offset+=times.Length;
                         }
+                        if(id=="Leerenpriester")PriestLayers(clips,l);
                         start+=offset;
                     }
                 }
+            }
+        }
+
+        // The game aims the eye and beam at a live target. Keep the two authored
+        // rows separately addressable so a comment points at the exact source cell.
+        void PriestLayers(Dictionary<string,Frame[]> clips,int rank) {
+            foreach(string attack in new[]{"strike","sweep","rush"}) {
+                string sheet="roster_void_"+attack+"_"+rank;
+                string name=Label(attack);
+                if(!Exists(sheet)||!clips.ContainsKey(name))continue;
+                var size=Size(sheet);
+                var times=clips[name].Select(f=>f.Ms).ToArray();
+                int n=times.Length;
+                if(size.Width%n!=0||size.Height%2!=0)throw new InvalidDataException(sheet+" · Raster");
+                int w=size.Width/n,h=size.Height/2;
+                clips[name+" · Körper"]=Cells(sheet,n,w,h,0,times,w/2,h*39/52);
+                clips[name+(attack=="rush"?" · Strahl":" · Auge")]=Cells(sheet,n,w,h,n,times,w/2,attack=="rush"?h*39/52:h/2);
             }
         }
 

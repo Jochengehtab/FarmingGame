@@ -56,6 +56,19 @@ namespace Morgenhain {
                 File.WriteAllText(json,original.Replace("\"start\":0","\"start\":4"));
                 AwaitChange(app,()=>warning.IsVisible&&warning.Text.Contains("Teiländerung bei A"),"partial change");
                 Check(warning.Text.Contains("B prüfen"),"other clip named in warning");
+                // Production constructs the studio before Application.Run.
+                var previous=System.Threading.SynchronizationContext.Current;
+                Studio startup;
+                try {
+                    System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+                    startup=new Studio(new Catalog(root),new Chat(),new Notebook(Path.Combine(tmp,"startup")));
+                } finally {System.Threading.SynchronizationContext.SetSynchronizationContext(previous);}
+                startup.View.ShowInTaskbar=false;startup.View.WindowStartupLocation=WindowStartupLocation.Manual;
+                startup.View.Left=-9000;startup.View.ShowActivated=false;
+                startup.View.Show();
+                try {
+                    AwaitChange(startup,()=>startup.UI<TextBlock>("ArtWarning").Text.Contains("Teiländerung bei A"),"cold startup warning");
+                } finally {startup.View.Close();}
                 File.WriteAllText(json,original);
                 AwaitChange(app,()=>!warning.IsVisible&&app.Capture("").Context.Contains("0,0 (48×96)"),"reference restored");
                 app.UI<ComboBox>("Next").SelectedIndex=2;
@@ -129,6 +142,62 @@ namespace Morgenhain {
             return BitConverter.GetBytes(ink.X-frame.X).Concat(BitConverter.GetBytes(ink.Y-frame.Y))
                 .Concat(BitConverter.GetBytes(ink.Width)).Concat(pixels).ToArray();
         }
+        static void CheckReview(Studio ui,Catalog c,Notebook book) {
+            var filter=ui.UI<ComboBox>("Filter");
+            var list=ui.UI<ListBox>("Library");
+            var level=ui.UI<ComboBox>("Level");
+            var angle=ui.UI<ComboBox>("Angle");
+            var compare=ui.UI<CheckBox>("Compare");
+            var reference=ui.UI<Image>("ReferenceSprite");
+            var clip=ui.UI<ComboBox>("Clip");
+            filter.SelectedIndex=2;
+            Check(list.Items.Count==55&&level.Items.Count==6,"six-stage roster");
+            clip.SelectedItem="Laufen";
+            ui.UI<Slider>("Seek").Value=3;
+            angle.SelectedIndex=6;
+            compare.IsChecked=true;
+            Act(ui);
+            var expected=new Pictures(c).Cell(c.All.First(f=>f.Id=="hero").Get(4,6)["Laufen"][3]);
+            var actual=(BitmapSource)reference.Source;
+            var a=new byte[expected.PixelWidth*expected.PixelHeight*4];var b=new byte[a.Length];
+            expected.CopyPixels(a,expected.PixelWidth*4,0);actual.CopyPixels(b,actual.PixelWidth*4,0);
+            Check(a.SequenceEqual(b),"mirrored reference at matching frame");
+            Screen(ui.View,"vergleich.png");
+            Click(ui,"Plus");
+            var zoom=ui.UI<Button>("Fit").Content;
+            for(int i=1;i<=6;i++) {
+                level.SelectedIndex=i-1;Act(ui);
+                var note=ui.Capture("Test");
+                Check(note.Level==i&&note.Direction==6&&note.Position==3&&note.Clip=="Laufen"&&
+                    note.Context.Contains("roster_flower_"+i+".png"),"active review target "+i);
+                Check((string)ui.UI<Button>("Play").Content=="Start"&&zoom.Equals(ui.UI<Button>("Fit").Content),"paused zoom");
+                Check(reference.IsVisible==(i!=4)&&(reference.Source!=null)==(i!=4),"reference visibility");
+            }
+            ui.UI<ComboBox>("Next").SelectedItem="Laufen";
+            Click(ui,"Cut");Click(ui,"Forward");Click(ui,"Forward");
+            level.SelectedIndex=1;
+            var follow=ui.Capture("Test");
+            Check(follow.Position==follow.Cut+1&&follow.Level==2&&follow.Next=="Laufen","follow frame");
+            var search=ui.UI<TextBox>("Search");
+            search.Text="Leerenpriester";
+            clip.SelectedItem="Angriff 3 · Vorstoß · Strahl";
+            ui.UI<Slider>("Seek").Value=4;
+            Check(ui.Capture("Test").Context.Contains("roster_void_rush_1.png · Ausschnitt 208,52"),"aimed attack source");
+            clip.SelectedItem="Laufen";
+            ui.UI<Slider>("Seek").Value=3;
+            var old=ui.Capture("Test");
+            old.Context="Leerenpriester · Stufe 1 · Rechts\nLaufen · Bild 4/8";
+            book.Notes.Add(old);
+            Click(ui,"Refresh");
+            var jump=ui.UI<StackPanel>("History").Children.OfType<Button>().Last();
+            jump.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(ui.Capture("Test").Level==4&&ui.Capture("Test").Position==3&&old.Level==1,"original three-rank history");
+            book.Notes.Remove(old);
+            search.Text="---";
+            Check(reference.Source==null,"empty comparison");
+            compare.IsChecked=false;
+            search.Clear();
+        }
         static void CheckImages(Catalog c) {
             int clips=0,frames=0;
             string[] ranks={"hero","worker","blade","shield","spark","guard","archer","enemy_worker",
@@ -163,6 +232,15 @@ namespace Morgenhain {
                         positions[f.Sheet].Add(f.Rect); frames++;
                     }
                 }
+            }
+            foreach(string path in Directory.EnumerateFiles(Path.Combine(c.Root,"assets"),"*.png")) {
+                string sheet=Path.GetFileNameWithoutExtension(path);
+                if(System.Text.RegularExpressions.Regex.IsMatch(sheet,@"^(company_.+|roster_.+|village_trade|village_wake)_[123]$")&&!sheet.Contains("_shade_"))
+                    Check(positions.ContainsKey(sheet),sheet+" · fehlt in der Animationsansicht");
+            }
+            foreach(int rank in Enumerable.Range(1,6))foreach(string attack in new[]{"strike","sweep","rush"}) {
+                string sheet="roster_void_"+attack+"_"+rank;
+                Check(positions[sheet].Count==16,sheet+" · beide Ebenen");
             }
             int transparent=0;
             foreach(var pair in positions) {
@@ -428,6 +506,7 @@ namespace Morgenhain {
                 w.Show();Act(ui);Screen(w,"start.png");
                 var list=ui.UI<ListBox>("Library");
                 Check(list.Items.Count==c.All.Count,"library");
+                CheckReview(ui,c,book);
                 ui.UI<ComboBox>("Filter").SelectedIndex=1;
                 Check(list.Items.Count==40,"companies");
                 ui.UI<TextBox>("Search").Text="spulenhirsch";

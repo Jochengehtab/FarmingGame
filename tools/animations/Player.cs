@@ -66,7 +66,8 @@ namespace Morgenhain {
         readonly ListBox library;
         readonly TextBox draft,search;
         readonly Canvas surface;
-        readonly Image sprite;
+        readonly Image sprite,referenceSprite;
+        readonly CheckBox compare;
         readonly Slider seek;
         readonly Button send;
         readonly Stopwatch watch=Stopwatch.StartNew();
@@ -74,11 +75,13 @@ namespace Morgenhain {
         readonly List<Button> cells=new List<Button>();
         readonly List<Frame> frames=new List<Frame>();
         readonly List<BitmapSource> images=new List<BitmapSource>();
+        readonly List<Frame> reference=new List<Frame>();
+        readonly List<BitmapSource> referenceImages=new List<BitmapSource>();
         Figure current;
         string first,second;
         int split,at,background;
         double elapsed,zoom,pinX=-1,pinY=-1;
-        Rect bounds;
+        Rect bounds,activeBounds;
         Note anchored;
         bool loading,playing,updating;
         static readonly double[] rates={.1,.25,.5,.75,1,1.5,2};
@@ -109,6 +112,7 @@ namespace Morgenhain {
             filter=Pick("Filter"); level=Pick("Level"); angle=Pick("Angle"); clip=Pick("Clip"); next=Pick("Next");
             speed=Pick("Speed");scope=Pick("Scope");library=UI<ListBox>("Library");draft=UI<TextBox>("Draft");
             search=UI<TextBox>("Search");surface=UI<Canvas>("Surface");sprite=UI<Image>("Sprite");
+            referenceSprite=UI<Image>("ReferenceSprite");compare=UI<CheckBox>("Compare");
             seek=UI<Slider>("Seek");send=Btn("Send");
             Groups();
             Set(speed,rates.Select(r=>r.ToString("0.##",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" ×"),4);
@@ -127,7 +131,9 @@ namespace Morgenhain {
                 var item=library.SelectedItem as ListBoxItem;
                 if(!loading && item!=null)Select((Figure)item.Tag);
             };
-            foreach(var b in new[]{angle,level})b.SelectionChanged+=(s,e)=>{if(!loading&&current!=null)Options(first,second);};
+            foreach(var b in new[]{angle,level})b.SelectionChanged+=(s,e)=>{if(!loading&&current!=null)ChangeView();};
+            compare.Checked+=ToggleComparison;
+            compare.Unchecked+=ToggleComparison;
             foreach(var b in new[]{clip,next})b.SelectionChanged+=(s,e)=>{if(!loading&&current!=null)LoadClips();};
             Btn("Play").Click+=(s,e)=>Play(!playing);
             Btn("Prev").Click+=(s,e)=>Step(-1);Btn("Forward").Click+=(s,e)=>Step(1);
@@ -138,6 +144,7 @@ namespace Morgenhain {
             seek.ValueChanged+=(s,e)=>{if(!updating)Jump((int)Math.Round(seek.Value));};
             surface.SizeChanged+=(s,e)=>Layout();
             surface.MouseWheel+=(s,e)=>Zoom(e.Delta>0?1:-1);
+            UI<Canvas>("ReferenceSurface").MouseWheel+=(s,e)=>Zoom(e.Delta>0?1:-1);
             surface.MouseLeftButtonDown+=(s,e)=>{
                 Play(false);Point p=e.GetPosition(sprite);
                 if(p.X<0||p.Y<0||p.X>=sprite.Width||p.Y>=sprite.Height)pinX=pinY=-1;
@@ -181,9 +188,11 @@ namespace Morgenhain {
             if(draft.IsKeyboardFocusWithin&&e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.Control) {
                 Submit();e.Handled=true;return;
             }
-            if(Keyboard.FocusedElement is TextBox || new[]{level,angle,filter,speed,next,scope,clip}.Any(b=>b.IsDropDownOpen))return;
+            if(Keyboard.FocusedElement is TextBox || new[]{level,angle,filter,speed,next,scope,clip,Pick("ForkPicker")}.Any(b=>b.IsDropDownOpen))return;
             if(current==null)return;
-            if(e.Key==Key.Space) Play(!playing);
+            int digit=e.Key>=Key.NumPad1&&e.Key<=Key.NumPad6?e.Key-Key.NumPad1:e.Key-Key.D1;
+            if(current.RepairStages&&Keyboard.Modifiers==ModifierKeys.None&&digit>=0&&digit<6)level.SelectedIndex=digit;
+            else if(e.Key==Key.Space) Play(!playing);
             else if(e.Key==Key.Left)Step(-1);
             else if(e.Key==Key.Right)Step(1);
             else return;
@@ -204,9 +213,10 @@ namespace Morgenhain {
         void Groups() {
             int index=filter.SelectedIndex;
             string group=(string)filter.SelectedItem;
-            var options=new[]{"Alle Gruppen",catalog.All.Count(f=>f.CompanyMember)+" Truppen"}.Concat(catalog.All.Select(f=>f.Group).Distinct()).ToArray();
+            var options=new[]{"Alle Gruppen",catalog.All.Count(f=>f.CompanyMember)+" Truppen",
+                catalog.All.Count(f=>f.RepairStages)+" Figuren · Stufen 1–6"}.Concat(catalog.All.Select(f=>f.Group).Distinct()).ToArray();
             loading=true;
-            Set(filter,options,index<=1?index:Array.IndexOf(options,group));
+            Set(filter,options,index<=2?index:Array.IndexOf(options,group));
             loading=false;
         }
         // Decode the new thumbnails before replacing the visible catalog. Only
@@ -295,6 +305,7 @@ namespace Morgenhain {
             Play(false);
             current=null;at=-1;first=second=null;pinX=pinY=-1;
             frames.Clear();images.Clear();cells.Clear();sprite.Source=null;
+            UpdateComparison();
             UI<Border>("Pin").Visibility=Visibility.Collapsed;
             UI<StackPanel>("Frames").Children.Clear();
             loading=true;
@@ -314,7 +325,8 @@ namespace Morgenhain {
             string term=Normal(search.Text.Trim());
             library.Items.Clear();
             foreach(var f in catalog.All) {
-                if(filter.SelectedIndex==1 ? !f.CompanyMember : filter.SelectedIndex>1&&f.Group!=(string)filter.SelectedItem)continue;
+                if(filter.SelectedIndex==1&&!f.CompanyMember || filter.SelectedIndex==2&&!f.RepairStages ||
+                    filter.SelectedIndex>2&&f.Group!=(string)filter.SelectedItem)continue;
                 if(!Normal(f.Name+" "+f.Group).Contains(term))continue;
                 if(!thumbs.ContainsKey(f.Id))thumbs[f.Id]=pics.Cell(f.Get(1,0).First().Value[0]);
                 var row=new DockPanel();
@@ -340,7 +352,8 @@ namespace Morgenhain {
             Text("Group").Text=f.Group.ToUpperInvariant();
             foreach(var b in new[]{"Prev","Forward","Plus","Minus"})Btn(b).IsEnabled=true;
             seek.IsEnabled=surface.IsEnabled=draft.IsEnabled=true;
-            Set(level,f.Ranks.Select(n=>"Stufe "+n),saved==null?0:Array.IndexOf(f.Ranks,saved.Level));
+            level.Width=f.RepairStages?185:107;
+            Set(level,f.Ranks.Select(f.RankName),saved==null?0:Array.IndexOf(f.Ranks,saved.Level));
             Set(angle,f.Angles,saved==null?0:saved.Direction);
             level.IsEnabled=f.Levels>1;angle.IsEnabled=f.Directions>1;
             Options(saved==null?null:saved.Clip,saved==null?null:saved.Next);
@@ -356,6 +369,21 @@ namespace Morgenhain {
             History();
         }
         int Rank {get{return current.Ranks[level.SelectedIndex];}}
+        void ChangeView() {
+            bool running=playing,after=at>=split;
+            int local=at-(after?split:0);
+            double savedZoom=zoom,phase=elapsed/frames[at].Ms;
+            string active=after?second:first;
+            Options(first,second);
+            if(current==null)return;
+            if(active==(after?second:first)) {
+                int start=after?split:0,length=after?frames.Count-split:split;
+                zoom=savedZoom;
+                Display(start+Math.Min(local,length-1));
+                elapsed=phase*frames[at].Ms;
+            }
+            Play(running);
+        }
         void Options(string preferred,string follow) {
             loading=true;
             var names=current.Get(level.SelectedIndex+1,angle.SelectedIndex).Keys.ToList();
@@ -379,14 +407,13 @@ namespace Morgenhain {
             if(second!=null)frames.AddRange(source[second]);
             Btn("Cut").Visibility=Show(second!=null);
             Btn("Play").IsEnabled=frames.Count>1;
-            images.Clear(); cells.Clear();bounds=Rect.Empty;
+            images.Clear(); cells.Clear();activeBounds=Rect.Empty;
             var row=UI<StackPanel>("Frames");
             row.Children.Clear();
             for(int i=0;i<frames.Count;i++) {
                 int position=i;
                 var frame=frames[i];var bmp=pics.Cell(frame);images.Add(bmp);
-                var ink=Pictures.Ink(bmp);
-                if(!ink.IsEmpty)bounds.Union(new Rect(ink.X-frame.X,ink.Y-frame.Y,ink.Width,ink.Height));
+                IncludeInk(ref activeBounds,frame,bmp);
                 var p=new StackPanel();p.Children.Add(Thumbnail(bmp,45));
                 p.Children.Add(new TextBlock{Text=(i<split?i+1:i-split+1).ToString("00"),HorizontalAlignment=HorizontalAlignment.Center,
                     FontFamily=new FontFamily("Consolas"),FontSize=11,Foreground=i==split?Gold:Subtle});
@@ -395,11 +422,43 @@ namespace Morgenhain {
                 b.Click+=(s,e)=>Jump(position);
                 row.Children.Add(b);cells.Add(b);
             }
-            if(bounds.IsEmpty)bounds=new Rect(-32,-32,64,64);
+            UpdateComparison();
             updating=true;seek.Maximum=frames.Count-1;updating=false;
             UI<ScrollViewer>("Film").ScrollToHome();
             pinX=pinY=-1;at=-1;zoom=0;elapsed=0;
             Display(0);Play(frames.Count>1);
+        }
+        static void IncludeInk(ref Rect area,Frame f,BitmapSource image) {
+            var ink=Pictures.Ink(image);
+            if(!ink.IsEmpty)area.Union(new Rect(ink.X-f.X,ink.Y-f.Y,ink.Width,ink.Height));
+        }
+        void ToggleComparison(object sender,RoutedEventArgs e) {
+            try {UpdateComparison();Layout();}
+            catch(Exception ex) {compare.IsChecked=false;SyncError(ex);}
+        }
+        void UpdateComparison() {
+            reference.Clear();referenceImages.Clear();referenceSprite.Source=null;
+            bounds=activeBounds;
+            bool staged=current!=null&&current.RepairStages;
+            UI<DockPanel>("ReviewTools").Visibility=Show(staged);
+            var source=staged&&Rank!=4?current.Get(4,angle.SelectedIndex):null;
+            compare.IsEnabled=source!=null&&source.ContainsKey(first)&&(second==null||source.ContainsKey(second));
+            if(compare.IsEnabled&&compare.IsChecked==true) {
+                AddReference(source[first],split);
+                if(second!=null)AddReference(source[second],frames.Count-split);
+            }
+            if(bounds.IsEmpty)bounds=new Rect(-32,-32,64,64);
+            UI<ColumnDefinition>("ReferenceColumn").Width=reference.Count==0?new GridLength(0):new GridLength(1,GridUnitType.Star);
+            UI<Border>("ReferencePane").Visibility=Show(reference.Count>0);
+        }
+        void AddReference(Frame[] take,int count) {
+            // Sync A and B independently, even when one rank has only a still.
+            var bitmaps=take.Select(pics.Cell).ToArray();
+            for(int i=0;i<count;i++) {
+                int j=i*take.Length/count;
+                reference.Add(take[j]);referenceImages.Add(bitmaps[j]);
+                IncludeInk(ref bounds,take[j],bitmaps[j]);
+            }
         }
     }
 }

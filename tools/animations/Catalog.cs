@@ -29,6 +29,11 @@ namespace Morgenhain {
         public readonly int Levels, Directions;
         public readonly int[] Ranks;
         public bool CompanyMember;
+        public readonly bool RepairStages;
+        static readonly string[] phases={"Defekt","Geflickt","Fast repariert","Intakt","Verbessert","Vollausbau"};
+        public string RankName(int rank) {
+            return "Stufe "+rank+(RepairStages?" · "+phases[rank-1]:"");
+        }
         public readonly List<string> Clips=new List<string>();
         public readonly Func<int,int,Dictionary<string,Frame[]>> Get;
         public string[] Angles {
@@ -46,7 +51,10 @@ namespace Morgenhain {
                 var clips=get(l,directions==8 ? (flip?8-d:d) : 0);
                 return flip?clips.ToDictionary(pair=>pair.Key,pair=>pair.Value.Select(f=>f.Flip()).ToArray()):clips;
             };
-            Clips.AddRange(Get(1,0).Keys);
+            var initial=Get(1,0);
+            Clips.AddRange(initial.Keys);
+            RepairStages=Ranks.SequenceEqual(Enumerable.Range(1,6))&&initial.Values.Any(clip=>clip.Length>0&&
+                (clip[0].Sheet.StartsWith("roster_")||clip[0].Sheet.StartsWith("company_")||clip[0].Sheet.StartsWith("village_trade_")));
         }
     }
 
