@@ -35,11 +35,14 @@ static void checkSoundtrack() {
     constexpr const char* pairs[][2]={
         {"assets/morgentau.wav","assets/glutwacht.wav"},
         {"assets/apfelmarkt.wav","assets/feldwacht.wav"},
-        {"assets/gluehmoos.wav","assets/kesselfeuer.wav"}
+        {"assets/gluehmoos.wav","assets/kesselfeuer.wav"},
+        {"assets/weidenpfad.wav","assets/glutwacht.wav"},
+        {"assets/muehlrad.wav","assets/feldwacht.wav"},
+        {"assets/sternfaehre.wav","assets/kesselfeuer.wav"}
     };
-    static_assert(std::size(pairs)==MusicMix::songs);
+    static_assert(std::size(pairs)==MusicMix::villageSongs);
     std::vector<Sint16> clip(2*MusicMix::rate);
-    for (int i=0;i<MusicMix::songs;++i) {
+    for (int i=0;i<MusicMix::villageSongs;++i) {
         MusicMix mix;
         check(mix.load(i) && mix.playable(),"Load each opening arrangement");
         for (int second=0;second<=10;++second) {
@@ -66,6 +69,8 @@ static void checkSoundtrack() {
 
     MusicMix factory;
     check(factory.load(),"Load the Works Zero theme");
+    auto outside=factory;
+    auto villageClip=clip;
     factory.render(clip,false,1);
     for (int second=0;second<66;++second) {
         factory.render(clip,false,1,0,0,-1,true);
@@ -73,7 +78,9 @@ static void checkSoundtrack() {
     }
     factory.render(clip,false,1);
     factory.render(clip,false,1);
-    checkTheme(pairs[1][0],clip,6,.64f);
+    for (int second=0;second<69;++second) outside.render(villageClip,false,1);
+    check(std::equal(clip.begin(),clip.end(),villageClip.begin(),[](int a,int b){return std::abs(a-b)<=1;}),
+          "Leaving the factory rejoins the shuffled village music in phase");
     factory.render(clip,false,1,0,0,-1,true);
     factory.render(clip,false,1,0,0,-1,true);
     checkTheme("assets/werk_null.wav",clip,25,.76f);
@@ -138,10 +145,59 @@ static void checkSoundtrack() {
           "A completely missing package leaves no stale audio");
 }
 
+static void checkVillagePlaylist() {
+    // Identify each theme by its actual stereo samples just after the opening bar.
+    constexpr int count=MusicMix::villageSongs;
+    std::array<std::vector<Sint16>,count> themes;
+    std::vector<Sint16> clip(2*MusicMix::rate);
+    for (int i=0;i<count;++i) {
+        MusicMix solo;
+        check(solo.load(i),"Load village theme");
+        for (int s=0;s<3;++s) solo.render(clip,false,1);
+        themes[i]=clip;
+    }
+    MusicMix radio;
+    check(radio.load(27),"Start a shuffled village session");
+    std::array<bool,count> heard{};
+    int last=-1;
+    for (int second=0;second<=2+62*(2*count-1);++second) {
+        radio.render(clip,false,1);
+        const int phase=second%62;
+        if (phase<2 && second>=62) {
+            check(std::any_of(clip.begin(),clip.end(),[](int v){return std::abs(v)>100;}) &&
+                  std::all_of(clip.begin(),clip.end(),[](int v){return std::abs(v)<32767;}),
+                  "Every one-bar overlap is audible without clipping");
+        }
+        if (phase!=2) continue;
+        const int id=int(std::find(themes.begin(),themes.end(),clip)-themes.begin());
+        if ((second/62)%count==0) heard.fill(false);
+        check(id<count && !heard[id] && id!=last,"Play every theme once and never repeat at the boundary");
+        heard[id]=true;
+        last=id;
+    }
+
+    MusicMix siege;
+    check(siege.load(4),"Load an extended village theme before a raid");
+    for (int second=0;second<=68;++second) {
+        siege.render(clip,second>=58 && second<63,1);
+        if (second==64) checkTheme("assets/kesselfeuer.wav",clip,2,.89f);
+    }
+    checkTheme("assets/muehlrad.wav",clip,6,.64f);
+    MusicMix limited;
+    check(!limited.load(0,[](const std::string& path){
+        return path=="assets/weidenpfad.wav" || path=="assets/sternfaehre.wav" ? getAssetPath(path) : std::string{};
+    }) && limited.playable(),"Keep a partial installation playable");
+    for (int second=0;second<=126;++second) {
+        limited.render(clip,false,1);
+        if (second%62==2) check(clip==themes[second==64?5:3],"Skip missing music without duplicating fallback tracks");
+    }
+}
+
 int main(int argc,char** argv) {
     SDL_SetHint(SDL_HINT_AUDIO_DRIVER,"dummy");
     check(SDL_Init(SDL_INIT_AUDIO),"Initialize headless audio");
     checkSoundtrack();
+    checkVillagePlaylist();
     GameSettings settings;
     settings.volume={50,40,0};
     check(settings.musicVolume()==.2f && settings.effectsVolume()==0,"Master and music multiply independently of effects");
@@ -205,25 +261,13 @@ int main(int argc,char** argv) {
             check(out.good(),"Write the optional stereo listening sample");
         }
 
-        // Each new score overlaps the preceding one for one bar.
-        MusicMix next;
-        check(next.load(1),"Select a different opening theme");
-        std::vector<Sint16> part(samples),reference(3*samples);
-        next.render(reference,false,1);
-        for (int second=17;second<189;++second) {
+        std::vector<Sint16> part(samples);
+        for (int second=17;second<=64;++second) {
             village.render(part,false,1);
-            live.render(std::span(actual).first(samples),
-                        second==18 || second==23,1);
-            if (second==64) {
-                check(std::equal(part.begin(),part.end(),reference.begin()+2*samples),
-                      "Play the second theme past its opening bar");
-                check(matches(part,0,samples),"Re-entering combat does not shift the playback clock");
-            }
-            if (second==126)
-                check(!std::equal(part.begin(),part.end(),quiet.begin()+2*samples) &&
-                      !std::equal(part.begin(),part.end(),reference.begin()+2*samples),"Distinct third theme");
-            if (second==188)
-                check(std::equal(part.begin(),part.end(),quiet.begin()+2*samples),"Return to the first theme in phase");
+            for (int offset=0;offset<samples;offset+=1024)
+                live.render(std::span(actual).subspan(offset,std::min(1024,samples-offset)),
+                            second==18 || second==23,1);
+            if (second>=62) check(matches(part,0,samples),"Changing callback sizes preserves the shuffled overlap");
         }
         live.render(part,false,0);
         check(std::all_of(part.begin()+2400,part.end(),[](Sint16 v){return v==0;}),"Mute ramps to digital silence");
