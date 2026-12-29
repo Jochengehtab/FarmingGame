@@ -64,6 +64,32 @@ void levelCombatTests(SDL_Renderer* renderer) {
         const auto fire=[&](Battle& battle,std::span<Battle::Defender> allies={}) {
             for (int i=0;i<6;++i) battle.update(.1,hero,arena,allies);
         };
+        const float radius=125.f+4*(tower-1);
+        for (float x : {radius,radius+1}) {
+            Battle defence;
+            defence.addFriendlyTower(home);
+            defence.setFriendlyTowerLevel(0,tower);
+            defence.addFighter(at(-x),C::Guard);
+            fire(defence);
+            check((defence.health()<Battle::enemyMaxHealth)==(x==radius),"Home tower respects its range boundary");
+
+            Battle rival;
+            rival.addBuilding(home,C::Tower,25);
+            rival.setFighterLevel(0,tower);
+            check(rival.threatened(at(x))==(x==radius),"Danger checks match the rival tower's actual reach");
+            std::array target{Battle::Defender{at(x),10,10}};
+            fire(rival,target);
+            check((target[0].health<10)==(x==radius),"Rival tower respects its range boundary");
+        }
+        Battle escape;
+        escape.addBuilding(home,C::Tower,25);
+        escape.setFighterLevel(0,tower);
+        std::array runner{Battle::Defender{at(radius),10,10}};
+        escape.update(.1,hero,arena,runner);
+        check(escape.fighters()[0].shotTime>0,"Tower launches at the edge");
+        runner[0].position=at(radius+1);
+        fire(escape,runner);
+        check(runner[0].health==10,"Leaving range during projectile flight avoids the hit");
         const auto checkHits=[&](const auto& shoot) {
             int previous=0;
             for (int rank=1;rank<=FigureLevels::maximum;++rank) {

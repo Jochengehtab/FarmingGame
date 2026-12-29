@@ -167,7 +167,9 @@ VillageBuilder::Result VillageBuilder::update(float dt,const VillageUpgrades& vi
     }
     left=tree ? position.x>tree->foot.x : red;
     start(tree ? Chopping : Hammering);
-    const int level=village.level({VillageUpgrades::Village,hutSlot});
+    // The crew can rebuild its own hut, but loses the workshop speed bonus.
+    const VillageUpgrades::Target hut{VillageUpgrades::Village,hutSlot};
+    const int level=village.health(hut).first ? village.level(hut) : 1;
     const float prior=phase;
     const float progress=phase+dt*(1+.1f*(level-1))/1.12f;
     phase=std::fmod(progress,1.f);

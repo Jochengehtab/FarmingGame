@@ -305,6 +305,354 @@ void checkRaids(SDL_Renderer* renderer) {
     }
 }
 
+void checkRaidPacts(SDL_Renderer* renderer) {
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(300,300);
+    Player hero(renderer,&land);
+    check(hero.setFootPosition({home.x,home.y-280}),"Keep the hero outside the raid route");
+    Battle villages;
+    villages.defend(home);
+    const std::array<SDL_FPoint,4> camps{{{6000,0},{-6000,0},{0,6000},{0,-6000}}};
+    std::array<std::size_t,VillageRoster::villageCount> halls{};
+    for (int base:VillageRoster::rivals) {
+        const auto d=camps[base-1];
+        const SDL_FPoint camp{home.x+d.x,home.y+d.y};
+        halls[base]=villages.fighters().size();
+        villages.addBuilding(camp,C::Hall,35,base);
+        for (auto unit:*VillageRoster::companies[base-1]) villages.addFighter(camp,unit.kind,unit.look,base);
+    }
+    // Jump to a later offensive without replaying the intervening battles.
+    const auto wave=[&](int number){
+        auto battle=villages;
+        std::ostringstream out;
+        battle.writeBattle(out,hero,{});
+        auto state=out.str();
+        const std::string start="DEFENCE2 0 90";
+        check(state.starts_with(start),"Find the initial battle clock");
+        state.replace(0,start.size(),"DEFENCE2 "+std::to_string(number)+" 25.25");
+        std::istringstream in(state);
+        check(battle.readBattle(in,hero,land,{}),"Start the countdown for a later wave");
+        return battle;
+    };
+    auto early=wave(2);
+    check(early.raidPlan().party.size()==3,"A lightly defended settlement gets solo patrols first");
+    early.addFriendlyTower({home.x+100,home.y});
+    check(early.raidPlan().orders.partner==4 && early.raidPlan().party.size()==6,
+          "A defended settlement invites a joint attack from opposite sides");
+    auto battle=wave(4);
+    const auto veteran=halls[1]+8;
+    battle.setFighterLevel(veteran,5);
+    battle.update(.25,hero,land);
+    const auto plan=battle.raidPlan();
+    const auto warning=RaidAlert::current(battle);
+    check(warning.seconds==25 && warning.base==1 && warning.partner==2 && warning.incoming==8 &&
+          !warning.attackers && plan.party.front()==veteran,"Announce a flanking pact led by a veteran");
+    const auto first=warning.target(battle);
+    const auto second=warning.target(battle,first);
+    check(first==veteran && second && battle.fighters()[*second].base==2 &&
+          warning.target(battle,second)==first,"Cycle through both promised armies");
+    check(std::any_of(plan.party.begin(),plan.party.end(),[&](auto i){return battle.fighters()[i].isGolem();}) &&
+          std::any_of(plan.party.begin(),plan.party.end(),[&](auto i){return battle.fighters()[i].kind==C::Archer;}),
+          "Send heavy troops with ranged support");
+    std::stringstream save;
+    battle.writeBattle(save,hero,{});
+    auto invalid=save.str();
+    const auto pact=invalid.find("RAID1 1 2 4");
+    check(pact!=std::string::npos,"Persist the two announced villages and the squad limit");
+    invalid.replace(pact,11,"RAID1 1 1 4");
+    std::istringstream duplicate(invalid);
+    check(!battle.readBattle(duplicate,hero,land,{}) && battle.raidPlan().party==plan.party,
+          "Reject a village trying to send both squads without changing the pending attack");
+    auto restored=villages;
+    restored.setFighterLevel(veteran,5);
+    check(restored.readBattle(save,hero,land,{}) && restored.raidPlan().party==plan.party,
+          "Keep the announced pact when loading a countdown");
+    auto disrupted=restored;
+    disrupted.strike(halls[2],100,land);
+    check(!disrupted.raidPlan().orders.partner && disrupted.raidPlan().party.size()==4,
+          "A fallen partner cannot bring in a substitute after the warning");
+    disrupted.setTruces(1);
+    for (int i=0;i<100;++i) {
+        disrupted.update(.25,hero,land);
+        restored.update(.25,hero,land);
+    }
+    check(!disrupted.raiders() && disrupted.nextRaid()==25 && disrupted.approaching()==3,
+          "Cancel a broken pact and warn before changing opponents");
+    check(restored.raiders()==8 && restored.nextRaid()>25,"Both sides depart together on a single clock");
+    for (std::size_t i=0;i<restored.fighters().size();++i) {
+        const auto& f=restored.fighters()[i];
+        const bool sent=std::find(plan.party.begin(),plan.party.end(),i)!=plan.party.end();
+        check(f.raiding==sent && f.airborne==sent,"Only the announced fighters board the two transports");
+    }
+    std::stringstream flight;
+    restored.writeBattle(flight,hero,{});
+    check(battle.readBattle(flight,hero,land,{}) && battle.raiders()==8 &&
+          RaidAlert::current(battle).partner==2,"Both halves of an active offensive survive loading");
+    battle.setTruces(1);
+    check(battle.raiders()==4 && RaidAlert::current(battle).base==2 && !RaidAlert::current(battle).partner,
+          "Only the new story ally withdraws its forces mid-flight");
+    auto late=wave(12);
+    late.setHallLevel(10);
+    late.update(.25,hero,land);
+    for (int i=0;i<100;++i) late.update(.25,hero,land);
+    check(late.raiders()==Battle::maxRaiders && !late.approaching(),"Surviving waves share the attack cap");
+    for (int i=0;i<100;++i) late.update(.25,hero,land);
+    check(late.raiders()==Battle::maxRaiders &&
+          std::none_of(late.fighters().begin(),late.fighters().end(),[](const auto& f){return f.airborne;}),
+          "Both full transports can land and start the siege");
+    for (int base:VillageRoster::rivals)
+        check(std::count_if(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
+            return f.base==base && !f.isBuilding() && !f.raiding;
+        })>=2,"Even the largest pact retains a garrison at both villages");
+    auto solo=wave(13);
+    solo.setHallLevel(10);
+    check(!solo.raidPlan().orders.partner && solo.raidPlan().party.size()==7,
+          "A large solo wave separates late alliances");
+
+    // Both armies reach the same defended road. A single hero must not
+    // distract the whole formation while the hall stays untouched.
+    Battle road;
+    road.defend(home);
+    std::array<Battle::Defender,1> guard{{{{home.x+100,home.y},5,5}}};
+    std::stringstream state;
+    state<<"DEFENCE2 5 100 10 0 5 0 "<<home.x+115<<' '<<home.y<<"\n0\n"
+         <<"5 "<<home.x+100<<' '<<home.y<<"\n";
+    for (int i=0;i<6;++i) {
+        const SDL_FPoint post{home.x+150,home.y+i};
+        road.addFighter(post,C::Guard,TroopLook::Standard,1+i%2);
+        state<<"5 "<<post.x<<' '<<post.y<<" 1\n";
+    }
+    check(road.readBattle(state,hero,land,guard),"Load the mixed assault group");
+    road.update(.1,hero,land,guard);
+    std::array<int,3> assignments{};
+    for (const auto& f:road.fighters()) {
+        if (f.victim) ++assignments[*f.victim];
+        else if (f.siegeTarget==0) ++assignments[2];
+    }
+    check(assignments==std::array{2,2,2},"Share defenders across villages and keep a pair on the hall");
+}
+
+void checkSorties(SDL_Renderer* renderer) {
+    using Cause=Battle::RaidCause;
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(120,120);
+    Player hero(renderer,&land);
+    check(hero.setFootPosition(home),"Start the expedition at home");
+    Battle villages;
+    villages.defend(home);
+    std::array<std::size_t,3> hall{};
+    for (int base:{1,2}) {
+        const SDL_FPoint camp{home.x+(base==1 ? -1800 : 1800),home.y};
+        hall[base]=villages.fighters().size();
+        villages.addBuilding(camp,C::Hall,35,base);
+        villages.addBuilding(camp,C::Mine,25,base);
+        for (auto unit:*VillageRoster::companies[base-1]) villages.addFighter(camp,unit.kind,unit.look,base);
+    }
+
+    auto raid=villages;
+    const SDL_FPoint mine{home.x+480,home.y};
+    raid.mineBuilt(mine);
+    const auto warning=RaidAlert::current(raid);
+    check(warning.cause==Cause::Expansion && warning.seconds==25 && warning.base==2 &&
+          warning.incoming==2 && !warning.partner,"The closer village reacts to the new mine with a small patrol");
+    for (int i=0;i<20;++i) raid.update(.25,hero,land);
+    raid.mineBuilt({home.x-480,home.y});
+    raid.strike(hall[1]+1,100,land);
+    check(raid.approaching()==2 && raid.nextRaid()==20 && raid.raidCause()==Cause::Expansion,
+          "Neither construction nor retaliation can replace an announced patrol");
+    std::stringstream save;
+    raid.writeBattle(save,hero,{});
+    auto invalid=save.str();
+    const auto event=invalid.find("SORTIE1 ");
+    check(event!=std::string::npos && event<invalid.find('\n') && invalid.find("\n0\n")==invalid.find('\n'),
+          "Keep the warning in the header and the tower count on the following line");
+    invalid.replace(event,invalid.find('\n',event)-event,"SORTIE1 2 0 0 1");
+    std::istringstream malformed(invalid);
+    check(!raid.readBattle(malformed,hero,land,{}) && raid.nextRaid()==20,
+          "A corrupted return clock cannot launch a surprise wave");
+    auto restored=villages;
+    check(restored.readBattle(save,hero,land,{}) && restored.raidCause()==Cause::Expansion &&
+          restored.nextRaid()==20 && restored.approaching()==2,"Keep the cause and countdown on reload");
+    for (int i=0;i<80;++i) restored.update(.25,hero,land);
+    check(restored.raiders()==2 && restored.nextRaid()==65 && restored.approaching()==1,
+          "The scheduled opening wave keeps its original time and village");
+    auto assault=restored;
+    for (int i=0;i<240 && assault.remainingPlayerHealth()==Battle::playerMaxHealth;++i)
+        assault.update(.25,hero,land);
+    check(assault.remainingPlayerHealth()<Battle::playerMaxHealth,
+          "The mine response actually reaches and attacks the defending hero");
+    for (std::size_t i=0;i<restored.fighters().size();++i) if (restored.fighters()[i].raiding) {
+        check(!restored.fighters()[i].isLeader(),"A quick response never commits a boss");
+        restored.strike(i,100,land);
+    }
+    std::stringstream quiet;
+    restored.writeBattle(quiet,hero,{});
+    check(raid.readBattle(quiet,hero,land,{}),"Load the interval between a sortie and the next wave");
+    raid.mineBuilt(mine);
+    check(!raid.raiders() && raid.nextRaid()==65,"Only one sortie is allowed per wave interval, even after loading");
+    for (int i=0;i<260;++i) raid.update(.25,hero,land);
+    check(raid.raiders()==3 && raid.nextRaid()==140,"Resume the regular patrol sequence after the detachment");
+    for (int i=0;i<84;++i) raid.update(.25,hero,land);
+    raid.mineBuilt(mine);
+    check(raid.raidCause()==Cause::Regular && raid.nextRaid()==119,
+          "An active main wave prevents another sortie");
+
+    auto revenge=villages;
+    revenge.strike(hall[2]+3,100,land);
+    check(revenge.nextRaid()==90,"Losing a regular guard does not provoke retaliation");
+    revenge.strike(hall[2]+1,100,land);
+    check(revenge.raidCause()==Cause::Retaliation && revenge.approaching()==2,
+          "Only the village that lost a building counterattacks");
+    revenge.strike(hall[2],100,land);
+    for (int i=0;i<100;++i) revenge.update(.25,hero,land);
+    check(!revenge.raiders() && revenge.nextRaid()==65,"A destroyed hall cancels retaliation without a substitute");
+    auto truce=villages;
+    truce.strike(hall[1]+2,100,land);
+    check(truce.raidCause()==Cause::Retaliation && truce.approaching()==1,"A fallen leader can provoke a counterattack");
+    truce.setTruces(1);
+    for (int i=0;i<100;++i) truce.update(.25,hero,land);
+    check(!truce.raiders() && truce.approaching()==2,"No retaliation after a story truce");
+
+    auto expedition=villages;
+    const SDL_FPoint field{home.x,home.y+760};
+    std::array<Battle::Defender,4> squad{{{field,4,4},{field,4,4},{home,4,4},{home,4,4}}};
+    check(hero.setFootPosition(field),"Take the hero outside the village");
+    for (int i=0;i<64;++i) expedition.update(.25,hero,land,squad);
+    check(expedition.raidCause()==Cause::Regular,"Half the squad at home deters an opportunistic attack");
+    squad[2].position=field;
+    for (int i=0;i<59;++i) expedition.update(.25,hero,land,squad);
+    check(expedition.raidCause()==Cause::Regular,"A brief absence is safe");
+    std::stringstream journey;
+    expedition.writeBattle(journey,hero,squad);
+    auto loaded=villages;
+    check(loaded.readBattle(journey,hero,land,squad),"Resume a scouting trip");
+    loaded.update(.25,hero,land,squad);
+    check(loaded.raidCause()==Cause::Exposed && loaded.nextRaid()==25,
+          "The hero and most guards away for fifteen seconds expose the village");
+}
+
+void checkFacilityRaids(SDL_Renderer* renderer) {
+    using U=VillageUpgrades;
+    const auto hall=TileModel::tileToWorld(120,120);
+    const SDL_FPoint site{hall.x+256,hall.y}, camp{hall.x+520,hall.y};
+    for (auto kind:{C::Workshop,C::Mine,C::Depot,C::Infirmary,C::BuilderHut,C::Boathouse}) {
+        TileModel land({},+[](int,int){return Biome::GRASS;});
+        Player hero(renderer,&land);
+        check(hero.setFootPosition({hall.x-270,hall.y}),"Leave the building approach clear");
+        Battle raid;
+        raid.defend(hall);
+        raid.addBuilding(camp,C::Hall,35,1);
+        raid.addFighter({site.x+56,site.y},C::Guard);
+        raid.setFighterLevel(1,4);
+        VillageSupplies supplies;
+        std::vector<Battle::Defender> guards;
+        U levels(supplies,raid,guards);
+        const IsoBases::Placement building{kind,site,false};
+        land.addStructureFootprint(site,building.buildingHalfWidth());
+        const bool extra=kind==C::BuilderHut || kind==C::Boathouse;
+        if (extra) levels.addSite(building);
+        else raid.addHomeBuilding(site,kind,building.buildingHalfWidth());
+        const U::Target target{U::Village,extra ? U::foundingSites : kind==C::Infirmary ? U::infirmarySlot : int(kind)};
+        const auto capacity=levels.health(target).second;
+        for (int i=0;i<420 && levels.health(target).first==capacity;++i) raid.update(.25,hero,land);
+        check(levels.health(target).first==capacity-4 && raid.hall().health==raid.hall().maxHealth() &&
+              raid.threatenedBuilding()==levels.defence(target.slot) &&
+              !raid.lethalHallHitIn(1),"Raiders hit each accessible outbuilding before the distant hall");
+        for (int i=0;i<60 && levels.health(target).first;++i) raid.update(.25,hero,land);
+        check(!levels.health(target).first && levels.defence(target.slot)->collapseLeft>0 &&
+              !levels.blocked(target).empty() && land.canOccupy(site) && raid.ending()==Battle::Ending::None,
+              "Ruins stop upgrades, open the foundation and do not end the game");
+        check(!raid.repair(kind,0,land,hero.getFootPosition(),{}),"A raider prevents immediate reconstruction");
+        raid.strike(1,100,land);
+        std::stringstream save;
+        raid.writeBattle(save,hero,{});
+        land.addStructureFootprint(site,building.buildingHalfWidth());
+        check(raid.readBattle(save,hero,land,{}) && !levels.health(target).first && land.canOccupy(site) &&
+              !levels.defence(target.slot)->collapseLeft,"Load a ruin without replaying its collapse");
+        IsoBases bases;
+        for (auto role:{C::Hall,C::Workshop,C::Mine,C::Depot}) bases.buildings.push_back({role,hall,false});
+        supplies.update(60,bases,raid);
+        if (kind==C::Depot || kind==C::Mine)
+            check(!supplies.economy().running(0) && !supplies.economy().ore(0),"Ruined terminals stop ore deliveries");
+        bases.allies.push_back({C::Worker,hall,false});
+        guards.push_back({site,0,5});
+        if (kind==C::Workshop) check(!supplies.replace(0,bases,guards),"A ruined barracks cannot replace troops");
+        if (kind==C::Infirmary) {
+            guards[0].health=1;
+            raid.treatWounded(15,site,1,hall,guards);
+            check(guards[0].health==1,"A ruined infirmary cannot heal");
+        }
+        guards[0].position=hall;
+        if (kind==C::BuilderHut) {
+            VillageBuilder worker(target.slot,site,false);
+            check(worker.assign(target.slot,levels,land),"A surviving builder can restore the hut");
+            for (int i=0;i<200 && levels.health(target).first<capacity;++i)
+                worker.update(.1,levels,raid,land,hero.getFootPosition(),guards);
+            check(levels.health(target).first==capacity,"Builder restores all HP of its own hut");
+        } else {
+            for (int i=0;i<239;++i) raid.update(.25,hero,land,guards);
+            check(!levels.health(target).first,"Emergency reconstruction waits a full minute");
+            raid.update(.25,hero,land,guards);
+            check(levels.health(target).first==1,"A village can recover one HP without a builder");
+        }
+        check(!land.canOccupy(site),"Repair restores the solid foundation");
+        supplies.update(12,bases,raid);
+        check(supplies.economy().running(0) && supplies.economy().ore(0)>0,"Ore deliveries resume after repair");
+        if (kind==C::Workshop) check(supplies.replace(0,bases,guards),"Repair enables recruitment again");
+    }
+}
+
+void checkMineSabotage(SDL_Renderer* renderer) {
+    using U=VillageUpgrades;
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(120,120);
+    const SDL_FPoint camp{home.x+1000,home.y},first{home.x+152,home.y},second{home.x+450,home.y+248};
+    Player hero(renderer,&land);
+    check(hero.setFootPosition({home.x-256,home.y}),"Keep the hero away from the mine");
+    Battle raid;
+    raid.defend(home);
+    raid.addHomeBuilding(first,C::Mine,28);
+    land.addStructureFootprint(first,28);
+    raid.addBuilding(camp,C::Hall,35,1);
+    for (int i=0;i<5;++i) raid.addFighter(camp,C::Guard);
+    VillageSupplies supplies;
+    std::vector<Battle::Defender> guards;
+    U levels(supplies,raid,guards);
+    IsoBases bases;
+    for (auto k:{C::Hall,C::Workshop,C::Depot}) bases.buildings.push_back({k,home,false});
+    bases.buildings.push_back({C::Mine,first,false});
+    supplies.update(100,bases,raid);
+    check(supplies.construct(C::Mine,192),"Pay for a second mine");
+    bases.buildings.push_back({C::Mine,second,false});
+    levels.addSite(bases.buildings.back());
+    land.addStructureFootprint(second,28);
+    supplies.update(8,bases,raid);
+    const U::Target target{U::Village,U::foundingSites};
+    check(levels.buy(target) && levels.health(target)==std::pair{8,8},"Upgrading a new mine increases its actual durability");
+    raid.mineBuilt(second);
+    const auto reload=[&] {
+        std::stringstream save;
+        raid.writeBattle(save,hero,{});
+        check(raid.readBattle(save,hero,land,{}),"Save and reload the mine objective");
+    };
+    reload();
+    for (int i=0;i<100;++i) raid.update(.25,hero,land);
+    check(raid.threatenedBuilding()==raid.facility(C::Mine,1),"Select the construction site even far off the hall approach");
+    reload();
+    for (int i=0;i<160 && levels.health(target).first;++i) raid.update(.25,hero,land);
+    supplies.update(0,bases,raid);
+    const auto& economy=supplies.economy();
+    const auto line=economy.mineLine(0,1);
+    check(!levels.health(target).first && levels.health({U::Village,C::Mine}).first==6 &&
+          economy.running(0) && !economy.running(line) && economy.orePerSecond(0)==2.5,
+          "Destroy only the newly built mine and stop only its production");
+    for (std::size_t i=0;i<raid.fighters().size();++i) if (raid.fighters()[i].raiding) raid.strike(i,100,land);
+    check(raid.repair(C::Mine,1,land,hero.getFootPosition(),{}),"Rebuild the second mine by its own site number");
+    supplies.update(0,bases,raid);
+    check(economy.running(line) && economy.orePerSecond(0)>5 && levels.health(target)==std::pair{1,8},
+          "Restore its cart and upgraded output without granting full health");
+}
+
 void checkWoodland(SDL_Renderer* renderer) {
     const auto biome=+[](int x,int) {
         return x<48 ? Biome::SHALLOW_WATER : x<80 ? Biome::FOREST : Biome::SNOW;
@@ -384,6 +732,21 @@ void checkBuilders(SDL_Renderer* renderer) {
             {C::Hall,hall,false},{C::Tower,tower,false},{C::BuilderHut,hut,false}}})
         land.addStructureFootprint(building.foot,building.buildingHalfWidth());
     Player hero(renderer,&land);
+    for (int rank : {1,20}) {
+        Battle approach;
+        approach.defend(hall);
+        approach.addFriendlyTower(tower);
+        approach.setFriendlyTowerLevel(0,rank);
+        const SDL_FPoint p{tower.x+165,tower.y};
+        approach.addFighter(p,C::Guard);
+        std::stringstream state;
+        state<<"DEFENCE2 1 50 9 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n1 "
+             <<approach.friendlyTower(0).health<<"\n5 "<<p.x<<' '<<p.y<<" 1\n";
+        check(approach.readBattle(state,hero,land,{}),"Place an incoming guard between the two tower radii");
+        approach.update(.05,hero,land);
+        check(approach.fighters()[0].siegeTarget==(rank==1?0:-2),
+              "Raiders divert early only when the upgraded tower can reach them");
+    }
     Battle raid;
     raid.defend(hall);
     raid.addFriendlyTower(tower);
@@ -675,6 +1038,10 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkWoodland(renderer);
     checkFollowUp(renderer);
     checkRaids(renderer);
+    checkRaidPacts(renderer);
+    checkSorties(renderer);
+    checkFacilityRaids(renderer);
+    checkMineSabotage(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);

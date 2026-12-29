@@ -5,14 +5,27 @@
 
 using U=VillageUpgrades;
 
-void TileScene::drawHealingRange() {
-    const U::Target hut{U::Village,U::infirmarySlot};
-    if (!initialBuildings || flight || reading || fallFrame>0 ||
-        (panel.upgrading!=hut && (!hovered || hovered->slot!=hut.slot || panel.active()))) return;
+void TileScene::drawTowerRange(SDL_FPoint center,int level) {
+    if (!towerRangeArt) towerRangeArt.reset(FigureAnimations::load(renderer,"assets/tower_range.png"));
+    if (!towerRangeArt) return;
+    const float r=BuildingLevels::towerRange(level)*camera.zoom;
+    const SDL_FRect area{center.x-r,center.y-r,2*r,2*r};
+    SDL_RenderTexture(renderer,towerRangeArt.get(),nullptr,&area);
+}
+
+void TileScene::drawBuildingRange() {
+    if (!initialBuildings || flight || reading || fallFrame>0) return;
+    int slot=-1;
+    if (panel.upgrading && panel.upgrading->tab==U::Village) slot=panel.upgrading->slot;
+    else if (hovered && !panel.active()) slot=hovered->slot;
+    const auto* site=upgrades.defence(slot);
+    if (!site || !site->health) return;
+    if (site->kind==StrategyCampaign::Tower) return drawTowerRange(workerFoot(site->position),site->level);
+    if (site->kind!=StrategyCampaign::Infirmary) return;
     if (!healingRange) healingRange.reset(FigureAnimations::load(renderer,"assets/healing_range.png"));
     if (!healingRange) return;
     const auto p=workerFoot(infirmary);
-    const float r=Infirmary::radius(upgrades.level(hut))*camera.zoom;
+    const float r=Infirmary::radius(site->level)*camera.zoom;
     const SDL_FRect area{p.x-r,p.y-r,2*r,2*r};
     SDL_RenderTexture(renderer,healingRange.get(),nullptr,&area);
 }
@@ -54,8 +67,7 @@ std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen,
         const bool current=keepHover && hovered && hovered->slot==slot;
         const bool underPointer=building.foot.y>=depth && SDL_PointInRectFloat(&screen,&box);
         if (!underPointer && !current) continue;
-        if ((building.kind==StrategyCampaign::Wall || building.kind==StrategyCampaign::Tower) &&
-            !upgrades.health({U::Village,slot}).first) continue;
+        if (!upgrades.health({U::Village,slot}).first) continue;
         const BuildingHover target{slot,hud.actions(box,w,h,camera.zoom)};
         // At low zoom a button is wider than the roof. Leave a path for diagonal pointer motion.
         if (current && target.actions.contains(screen,std::min(box.h*.55f,target.actions.info.h))) return target;

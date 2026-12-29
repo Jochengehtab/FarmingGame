@@ -133,8 +133,10 @@ private:
     SDL_FPoint infirmary{};
     decltype(actionIcons) healingArt{nullptr,SDL_DestroyTexture};
     decltype(actionIcons) healingRange{nullptr,SDL_DestroyTexture};
+    decltype(actionIcons) towerRangeArt{nullptr,SDL_DestroyTexture};
     void drawHealing();
-    void drawHealingRange();
+    void drawBuildingRange();
+    void drawTowerRange(SDL_FPoint center,int level);
     std::vector<std::size_t> rivalSites; // Global building indices skipped by the home upgrade menu.
     static constexpr int rivalLimit=2; // per village and building kind, including destroyed sites
     static constexpr int searchRadius=10;

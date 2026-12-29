@@ -7,6 +7,7 @@
 #include <span>
 #include <vector>
 #include "engine/view/roster_timing.h"
+#include "game/model/building_levels.h"
 #include "game/model/village_roster.h"
 #include "game/model/figure_levels.h"
 #include "game/model/infirmary.h"
@@ -23,7 +24,6 @@ public:
     static constexpr int enemyMaxHealth = 5;
     static constexpr int playerMaxHealth = 5;
     static constexpr float strikeRange = 34.0f;
-    static constexpr float towerRange = 125.0f;
     static float attackDuration(StrategyCampaign::Kind kind, int variant, bool enemy);
     static Sound attackSound(StrategyCampaign::Kind kind,TroopLook look=TroopLook::Standard);
     static constexpr float stompDuration = RosterSprites::brummfels.clips[5].duration()/1000.0f;
@@ -55,10 +55,12 @@ public:
 
         float collapseLeft = 0; // Transient, never persisted with the ruin.
         bool raiding = false, airborne = false;
-        int siegeTarget = -1; // -1 idle, 0 hall, 1+i wall, -2-i tower
+        int raidSite = -1; // Facility index, or -1 for the town hall.
+        int siegeTarget = -1; // -1 idle, 0 raid objective, 1+i wall, -2-i tower
         SDL_FPoint marchPoint{};
         float marchTime = 0;
         bool isBuilding() const { return buildingHalfWidth > 0; }
+        float towerRange() const { return float(BuildingLevels::towerRange(level)); }
         int siegeDamage() const { return level+(isGolem()?4:0); }
         bool isGolem() const { return look == TroopLook::Brummfels; }
         bool isLeader() const {
@@ -117,6 +119,10 @@ public:
     }
     enum class Ending { None, Escape, Awakening, Pardon };
     void defend(SDL_FPoint hall);
+    void addHomeBuilding(SDL_FPoint foot,StrategyCampaign::Kind kind,float halfWidth);
+    const Fighter* facility(StrategyCampaign::Kind kind,int number=0) const;
+    const Fighter* threatenedBuilding() const;
+    void setFacilityLevel(StrategyCampaign::Kind kind,int number,int next);
     void addWall(SDL_FPoint foot);
     void setWallLevel(int index,int next);
     const Fighter& wall(int index) const { return walls.at(index); }
@@ -127,8 +133,19 @@ public:
     void setHallLevel(int next);
     void setTruces(int count);
     bool allied(int base) const { return base>0 && base<=truces; }
-    int approaching() const;
-    std::vector<std::size_t> raidParty(int base) const;
+    enum class RaidCause { Regular, Retaliation, Expansion, Exposed };
+    void mineBuilt(SDL_FPoint site) { trySortie(RaidCause::Expansion,site); }
+    RaidCause raidCause() const { return sortie.cause; }
+    struct RaidOrders {
+        int base=0, partner=0, limit=0;
+    };
+    struct RaidPlan {
+        RaidOrders orders;
+        std::vector<std::size_t> party;
+    };
+    static constexpr int raidWarning=25, maxRaiders=12;
+    RaidPlan raidPlan() const;
+    int approaching() const { return raidPlan().orders.base; }
     float nextRaid() const { return waveClock; }
     int raiders() const;
     void treatWounded(float elapsed,SDL_FPoint hut,int level,SDL_FPoint hero,std::span<Defender> allies);
@@ -165,7 +182,7 @@ public:
     [[nodiscard]] bool threatened(SDL_FPoint foot) const {
         return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& enemy) {
             if (allied(enemy.base) || enemy.airborne || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
-            const float range=enemy.isBuilding() ? towerRange : detectionRange(enemy.kind);
+            const float range=enemy.isBuilding() ? enemy.towerRange() : detectionRange(enemy.kind);
             return distance(enemy.position,foot)<=range;
         });
     }
@@ -215,11 +232,24 @@ private:
     SDL_FPoint playerSpawn{};
     std::vector<Fighter> enemies;
     std::vector<Fighter> friendlyTowers;
+    std::vector<Fighter> facilities;
+    int facilityIndex(StrategyCampaign::Kind kind,int number) const;
     std::vector<Fighter> walls;
     Fighter stronghold{};
     int truces=0;
     float waveClock=90, knockedOut=0;
     int wave=0;
+    RaidOrders announced;
+    struct {
+        RaidCause cause=RaidCause::Regular;
+        int mine=-1;
+        float resume=0, away=0;
+        bool used=false;
+    } sortie;
+    static constexpr float exposureTime=15;
+    float waveInterval() const { return std::max(75.f,150.f-10.f*std::min(wave,8)); }
+    void trySortie(RaidCause cause,SDL_FPoint site,int rival=0);
+    std::vector<std::size_t> raidParty(int base,int limit,bool fortified,bool regularsOnly=false) const;
     Ending outcome=Ending::None;
     void flyRaid(Fighter& f,TileModel& terrain,float elapsed);
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
@@ -247,8 +277,8 @@ private:
     bool updateTower(Fighter& tower, float elapsed, SDL_FPoint hero, bool heroAvailable,
                      std::span<const Defender> allies);
 
-    static std::optional<std::size_t> chooseVictim(const Fighter& enemy, SDL_FPoint hero,
-                                                   bool heroAvailable, std::span<const Defender> allies);
+    std::optional<std::size_t> chooseVictim(const Fighter& enemy, SDL_FPoint hero,
+                                            bool heroAvailable, std::span<const Defender> allies) const;
     bool updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoint foot, bool grounded, bool canPursue, float elapsed);
 
     static SDL_FPoint nextDryWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint to,

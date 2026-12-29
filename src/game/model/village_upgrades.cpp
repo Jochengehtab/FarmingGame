@@ -25,7 +25,7 @@ const SkeletonEncounter::Fighter* VillageUpgrades::defence(int slot) const {
     if (site.kind==C::Hall && battle.hall().isBuilding()) return &battle.hall();
     if (site.kind==C::Wall) return &battle.wall(site.number);
     if (site.kind==C::Tower) return &battle.friendlyTower(site.number);
-    return nullptr;
+    return battle.facility(site.kind,site.number);
 }
 
 std::pair<int,int> VillageUpgrades::health(Target t) const {
@@ -117,7 +117,8 @@ std::string VillageUpgrades::effect(Target t) const {
         case C::Workshop: return progression(BuildingLevels::discount)+i18n::tr(" ERZ RABATT AUF ERSATZ");
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+i18n::tr(" LP");
         case C::Mine: return change(stocks.deliveryYield(stocks.mineLine(0,site.number)),2)+i18n::tr(" ERZ JE LADUNG");
-        default: return i18n::tr("MAX. ")+progression(BuildingLevels::damage)+i18n::tr(" SCHADEN   ")+
+        default: return i18n::tr("REICHWEITE ")+progression(BuildingLevels::towerRange)+"   "+
+                        i18n::tr("MAX. ")+progression(BuildingLevels::damage)+i18n::tr(" SCHADEN   ")+
                         progression(BuildingLevels::cooldownMs)+i18n::tr(" MS");
     }
 }
@@ -137,7 +138,7 @@ std::string VillageUpgrades::blocked(Target t) const {
         if (trainingLimit==4) return i18n::tr("BUENDNIS MIT DEM MARSCHALL");
         return i18n::tr("BUENDNIS MIT BRUMMFELS");
     }
-    if (t.tab==Village && kind(t.slot)==C::Tower && !health(t).first) return i18n::tr("ERST REPARIEREN");
+    if (t.tab==Village && !health(t).first) return i18n::tr("ERST REPARIEREN");
     if (t.tab==Village && kind(t.slot)==C::Mine && stocks.trackProgress(stocks.mineLine(0,sites[t.slot].number))<1)
         return i18n::tr("GLEIS NOCH IM BAU");
     return {};
@@ -173,6 +174,7 @@ void VillageUpgrades::apply(Target t, int next) {
                  site.kind==C::Infirmary) sites[i].localLevel=next;
         else if (site.kind==C::Wall) battle.setWallLevel(site.number,next);
         else applyBuilding(0,site.kind,site.number,next);
+        battle.setFacilityLevel(site.kind,site.number,next);
     }
 }
 

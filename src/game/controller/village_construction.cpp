@@ -149,6 +149,9 @@ void TileScene::removeBrokenRails() {
     const auto previous=railRemovals.size();
     for (std::size_t i=0;i<rails.size();++i) {
         if (rails[i].alignment().points.empty() || supplies.economy().hasTrack(i)) continue;
+        // A home line is hidden while its mine or depot is in ruins. Keep its
+        // surveyed path and switches reserved so repairs can resume delivery.
+        if (supplies.economy().village(i)==0) continue;
         railRemovals.emplace_back(bases.buildings.size()-initialBuildings,i);
         MineRail::retire(rails,i,tileModel);
     }
@@ -587,6 +590,7 @@ bool TileScene::construct(Proposal& plan) {
         supplies.appendRail(line.trafficPath());
         rails.push_back(std::move(line));
         supplies.syncRails();
+        if (!plan.site.base) skeleton.mineBuilt(plan.site.foot);
     }
     if (changed) planCrossings();
     return true;
@@ -608,6 +612,7 @@ void TileScene::drawSurvey(const std::string& notice) {
         if (proposal->blocker) markTree(*proposal->blocker);
         return;
     }
+    if (site.kind==C::Tower) drawTowerRange(center,1);
     if (valid && proposal->berth) {
         drawPier(*proposal->berth);
         ships.sail(renderer,screen(proposal->berth->water),camera.zoom*1.6f,false,tradeClock);

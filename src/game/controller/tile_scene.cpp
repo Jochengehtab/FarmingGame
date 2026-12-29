@@ -77,7 +77,7 @@ void TileScene::populateVillage() {
             const auto [kind,foot,enemy,base]=building;
             registerBuilding(building);
             if (enemy) upgrades.addSite(building);
-            if (!enemy && kind==StrategyCampaign::Tower) skeleton.addFriendlyTower(foot);
+            if (!enemy) skeleton.addHomeBuilding(foot,kind,building.buildingHalfWidth());
             if (kind==StrategyCampaign::Mine) mines[base]=foot;
             if (kind==StrategyCampaign::Workshop) barracks[base]=foot;
             if (kind==StrategyCampaign::Infirmary) infirmary=foot;
@@ -570,6 +570,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
 
     if (!forceOrder && !enemy) {
         for (int i=0;i<int(piers.size());++i) {
+            if (!upgrades.health({VillageUpgrades::Village,piers[i].slot}).first) continue;
             const auto anchor=projectFoot(piers[i].position());
             if (std::abs(click.x-anchor.x)<43 && std::abs(click.y-anchor.y+18)<25)
                 return chooseShip(i);
@@ -1166,7 +1167,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     if (!warmIndex) {
         light.sky=dayCycle.light();
         tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
-        drawHealingRange();
+        drawBuildingRange();
         campArt.deferHealth();
     }
     // Even at sunset a tall roof, its projected shadow and its reflection
@@ -1194,6 +1195,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     for (int i=0;i<int(piers.size());++i) {
         if (flight && flight->pier==i) continue;
         const auto& pier=piers[i];
+        if (!upgrades.health({VillageUpgrades::Village,pier.slot}).first) continue;
         const auto p=pier.position();
         if (!visible(p)) continue;
         drawables.push_back({p.y,nullptr,nullptr});
@@ -1222,7 +1224,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
         MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
         drawCrossings(true);
-        for (const auto& pier:piers) if (visible(pier.berth.shore)) drawPier(pier.berth);
+        for (const auto& pier:piers)
+            if (visible(pier.berth.shore) && upgrades.health({VillageUpgrades::Village,pier.slot}).first) drawPier(pier.berth);
     }
     collapses.beginFrame();
     const auto falling=[&](const SkeletonEncounter::Fighter& site,bool enemy) {
@@ -1406,8 +1409,9 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 const auto* defence=upgrades.defence(sprite.id);
                 if (defence && !defence->health) {
                     // Reveal the repairable ruin beneath the dust as the last pieces settle.
-                    if (placement.kind!=StrategyCampaign::Hall &&
-                        defence->collapseLeft<=SkeletonEncounter::collapseDuration*.5f) {
+                    if (placement.kind!=StrategyCampaign::Hall && (!drawable.collapse.texture ||
+                        defence->collapseLeft<=SkeletonEncounter::collapseDuration*.5f)) {
+                        sprite.kind=StrategyCampaign::Wall; // Shared rubble cell used for repairable ruins.
                         appearance.level=0;
                         campArt.draw(renderer,sprite,foot,2*camera.zoom,{255,255,255,255},appearance);
                     }

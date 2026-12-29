@@ -412,6 +412,10 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     works.update(1,villages);
     requireRail(!works.running(5) && works.running(6) && works.deliveryProgress(6)>trip,
                 "Losing the original mine keeps shared track open to the depot");
+    requireRail(works.trackProgress(5)==1,"A working branch keeps the shared trunk visible during repairs");
+    works.setMineIntact(0,1,true);
+    works.update(0,villages);
+    requireRail(works.running(5) && works.running(6),"Repair restores the original mine without rebuilding the switch");
 
     const auto station=TileModel::tileToWorld(70,64);
     MineRail first,extra;

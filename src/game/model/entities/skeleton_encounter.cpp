@@ -158,6 +158,8 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
         enemy.collapseLeft=collapseDuration;
         terrain.removeStructureFootprint(enemy.position);
     } else sounds|=cue(enemy.isLeader() ? Sound::BossFall : Sound::Fallen);
+    if (!enemy.raiding && (enemy.isLeader() || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Hall)))
+        trySortie(RaidCause::Retaliation,enemy.home,enemy.base);
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.
@@ -212,7 +214,7 @@ void SkeletonEncounter::assist(Player& player, TileModel* terrain) const {
 }
 
 std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy, SDL_FPoint hero,
-                                                           bool heroAvailable, std::span<const Defender> allies) {
+                                                           bool heroAvailable, std::span<const Defender> allies) const {
     const auto available = [&](std::size_t index) {
         if (index == 0) return heroAvailable ||
             ((enemy.kind == StrategyCampaign::DarkMarshal || enemy.isGolem()) && enemy.windup > 0 && enemy.victim == 0);
@@ -225,7 +227,7 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
         return std::nullopt;
     }
     if (enemy.retreating) return std::nullopt;
-    if (enemy.kind == StrategyCampaign::DarkMarshal && heroAvailable
+    if (!enemy.raiding && enemy.kind == StrategyCampaign::DarkMarshal && heroAvailable
         && distance(enemy.position,hero) < detectionRange(enemy.kind) && distance(enemy.home,hero) <= 175.0f)
         return 0;
     std::optional<std::size_t> closest;
@@ -235,6 +237,11 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
         const auto point = position(i);
         const float gap = distance(enemy.position,point);
         if (gap >= nearest || (!enemy.raiding && distance(enemy.home,point) > 175.0f)) continue;
+        // A pair screens each defender. Reinforcements from either village
+        // can then pick another target or continue the siege past a decoy.
+        if (enemy.raiding && std::count_if(enemies.begin(),enemies.end(),[&](const Fighter& other){
+            return &other!=&enemy && other.raiding && other.health>0 && other.victim==i;
+        })>=2) continue;
         closest = i;
         nearest = gap;
     }
@@ -262,13 +269,13 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
             return false;
         }
         const auto aim = position(*tower.victim);
-        if (distance(tower.position,aim) > towerRange) return false;
+        if (distance(tower.position,aim) > tower.towerRange()) return false;
         tower.shotTarget = aim;
         return tower.shotTime == 0;
     }
     if (tower.cooldown > 0) return false;
     tower.victim.reset();
-    float reach = towerRange;
+    float reach = tower.towerRange();
     const std::size_t count = friendly ? enemies.size() : allies.size()+1;
     for (std::size_t i=0; i<count; ++i) {
         if (!available(i)) continue;
@@ -336,8 +343,9 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             if (enemy.raiding) {
                 if (enemy.victim && enemy.windup<=0 && enemy.strikeAnimation<=0) {
                     const auto point=*enemy.victim ? allies[*enemy.victim-1].position : foot;
-                    // Do not chase a decoy away from the hall or fight through a wall.
-                    if (distance(point,stronghold.position)>distance(enemy.position,stronghold.position)+55 ||
+                    // Do not chase a decoy away from the objective or fight through a wall.
+                    const auto goal=enemy.raidSite<0 ? stronghold.position : facilities[enemy.raidSite].position;
+                    if (distance(point,goal)>distance(enemy.position,goal)+55 ||
                         !clearPath(terrain,enemy.position,point,true)) enemy.victim.reset();
                     else enemy.siegeTarget=-1;
                 }

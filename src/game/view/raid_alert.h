@@ -4,7 +4,9 @@
 #include "game/view/village_panel.h"
 
 struct RaidAlert {
-    int base=0, attackers=0, seconds=0;
+    using Cause=SkeletonEncounter::RaidCause;
+    int base=0, attackers=0, seconds=0, partner=0, incoming=0;
+    Cause cause=Cause::Regular;
 
     static RaidAlert current(const SkeletonEncounter& battle) {
         RaidAlert alert;
@@ -12,15 +14,23 @@ struct RaidAlert {
         for (const auto& enemy:battle.fighters()) {
             if (!enemy.raiding || enemy.health<=0 || battle.allied(enemy.base)) continue;
             if (!alert.attackers) alert.base=enemy.base;
-            else if (alert.base!=enemy.base) alert.base=0;
+            else if (alert.base && alert.base!=enemy.base) {
+                if (!alert.partner) alert.partner=enemy.base;
+                else if (enemy.base!=alert.partner) alert.base=alert.partner=0;
+            }
             ++alert.attackers;
         }
         // A new wave can depart while the previous patrol is still fighting.
-        if (battle.nextRaid()<=25)
-            if (const int next=battle.approaching()) {
-                alert.base=next;
+        if (battle.nextRaid()<=SkeletonEncounter::raidWarning) {
+            const auto plan=battle.raidPlan();
+            if (plan.orders.base) {
+                alert.base=plan.orders.base;
+                alert.partner=plan.orders.partner;
+                alert.incoming=int(plan.party.size());
+                alert.cause=battle.raidCause();
                 alert.seconds=std::max(1,int(std::ceil(battle.nextRaid())));
             }
+        }
         return alert;
     }
 
@@ -43,16 +53,7 @@ struct RaidAlert {
             }
             groups.push_back(i);
         };
-        if (seconds) {
-            for (auto i:battle.raidParty(base)) include(i);
-            // A distant patrol may still be fighting at home and unable to board.
-            if (groups.empty()) {
-                for (std::size_t i=0;i<fighters.size();++i) {
-                    const auto& f=fighters[i];
-                    if (f.base==base && !f.raiding && !f.isBuilding() && f.health>0) include(i);
-                }
-            }
-        }
+        if (seconds) for (auto i:battle.raidPlan().party) include(i);
         for (std::size_t i=0;i<fighters.size();++i) {
             const auto& f=fighters[i];
             if (f.raiding && f.health>0 && !battle.allied(f.base)) include(i);
@@ -96,11 +97,19 @@ struct RaidAlert {
     void draw(SDL_Renderer* renderer,SDL_Texture* art,SDL_FRect box) const {
         const float s=box.w/148;
         if (art) SDL_RenderTexture(renderer,art,nullptr,&box);
-        const auto title=seconds ? i18n::format("ANGRIFF IN {0} S",{std::to_string(seconds)}) :
-                                  std::string(i18n::tr("DORF UNTER ANGRIFF"));
+        const char* warning="ANGRIFF IN {0} S";
+        if (cause==Cause::Retaliation) warning="GEGENANGRIFF IN {0} S";
+        if (cause==Cause::Expansion) warning="NEUE MINE / ANGRIFF IN {0} S";
+        if (cause==Cause::Exposed) warning="DORF OFFEN / ANGRIFF IN {0} S";
+        auto title=seconds ? i18n::format(warning,{std::to_string(seconds)}) : std::string(i18n::tr("DORF UNTER ANGRIFF"));
         std::string detail=base ? i18n::tr(VillageRoster::names[base]) : i18n::tr("MEHRERE DOERFER");
-        if (!seconds) detail+=attackers==1 ? i18n::tr("  /  1 FEIND") :
-            i18n::format("  /  {0} FEINDE",{std::to_string(attackers)});
+        const int count=seconds ? incoming : attackers;
+        if (partner) {
+            constexpr std::array names{"HEIMAT","MARSCHALL","BRUMMFELS","BIENE","LIBELLE"};
+            title=seconds ? i18n::format("{0} FEINDE IN {1} S",{std::to_string(count),std::to_string(seconds)}) :
+                            i18n::format("ANGRIFF  /  {0} FEINDE",{std::to_string(count)});
+            detail=std::string(i18n::tr(names[base]))+" + "+i18n::tr(names[partner]);
+        } else detail+=count==1 ? i18n::tr("  /  1 FEIND") : i18n::format("  /  {0} FEINDE",{std::to_string(count)});
         const auto line=[&](const std::string& value,float center,SDL_Color color) {
             Text text(2,color,1,renderer);
             text.fitLabel(value,106*s,10*s,int(s));

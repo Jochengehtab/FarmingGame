@@ -300,6 +300,7 @@ def village():
     pulse = atlas("healing_pulse", (192, 24))
     check_distinct("healing pulse", [extract(pulse, i*24, 0, 24, 24) for i in range(8)])
     check_distinct("treatment radius", [atlas("healing_range", (192, 192))[2]])
+    check_distinct("tower range", [atlas("tower_range", (320, 320))[2]])
     clocks = atlas("village_clock", (60*17, 48*17))
     for bank in range(4):
         border = 1 if bank < 2 else 0

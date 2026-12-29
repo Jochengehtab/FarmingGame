@@ -40,8 +40,7 @@ public:
             battle.addBuilding(building.foot,kind,building.buildingHalfWidth(),building.base);
             return;
         }
-        if (kind==C::Tower) battle.addFriendlyTower(building.foot);
-        if (kind==C::Wall) battle.addWall(building.foot);
+        battle.addHomeBuilding(building.foot,kind,building.buildingHalfWidth());
         const auto n=std::count_if(sites.begin(),sites.end(),[&](Site site){return site.kind==kind;});
         sites.push_back({kind,static_cast<int>(n)});
     }
