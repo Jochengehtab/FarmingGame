@@ -1506,7 +1506,7 @@ void TileScene::render(const double fps) {
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
-                         sceneManager.singleMap(),airship.get(),shipIcon.get());
+                         sceneManager.singleMap(),airship.get(),shipIcon.get(),tileRenderer.stairTexture());
         if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock,panel.pier>=0);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);

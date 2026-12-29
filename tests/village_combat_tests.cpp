@@ -170,7 +170,7 @@ void checkRaids(SDL_Renderer* renderer) {
         for (int i=0;i<9;++i) clear(ui.entry(i));
         panel.close();
         panel.building=true;
-        for (int i=0;i<4;++i) clear(ui.option(i));
+        for (int i=0;i<int(VillagePanel::choices.size());++i) clear(ui.option(i));
         panel.close();
         panel.trading=true;
         clear(ui.ledger(0,225));

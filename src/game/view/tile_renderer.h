@@ -77,14 +77,21 @@ public:
         constexpr float span=TileModel::Tree::Large;
         invalidateFoliage({root.x-span/2-6,root.y-span-6,span+12,span+14});
     }
-    void invalidateFoliage(SDL_FRect area) {
+    void invalidateFoliage(SDL_FRect area,bool includeBareGround=false) {
         cachedView={};
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
-            if (entry.second.decorations.empty() && entry.second.canopy.empty() && entry.second.plants.empty()) return false;
+            if (!includeBareGround && entry.second.decorations.empty() && entry.second.canopy.empty() && entry.second.plants.empty()) return false;
             const SDL_FRect bounds{float(x*span-40),float(y*span-40),float(span+80),float(span+80)};
             return SDL_HasRectIntersectionFloat(&area, &bounds);
         });
+    }
+
+    SDL_Texture* stairTexture() const { return stairArt; }
+    void previewStair(TileModel::Stair stair,float zoom,float ox,float oy,bool valid);
+    void invalidateStair(SDL_FPoint center) {
+        center.y-=model.getElevationAtWorld(center.x,center.y);
+        invalidateFoliage({center.x-72,center.y-72,144,144},true);
     }
 
     void render(float zoom, float ox, float oy, int width, int height);
@@ -247,7 +254,7 @@ private:
         patch.plants.push_back({bounds,TerrainArt::GroundCover::variant(biome,hash),phase});
     }
 
-    void placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy);
+    GroundPatch::Stair stairSprite(TileModel::Stair stair,float zoom,float ox,float oy);
 
     void drawDecorations(const GroundPatch& patch) {
         for (const auto& prop : patch.decorations)
