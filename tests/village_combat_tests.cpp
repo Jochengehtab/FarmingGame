@@ -326,7 +326,11 @@ void checkRaidPacts(SDL_Renderer* renderer) {
         auto battle=villages;
         std::ostringstream out;
         battle.writeBattle(out,hero,{});
-        std::istringstream in("DEFENCE2 "+std::to_string(number)+" 25.25"+out.str().substr(13));
+        auto state=out.str();
+        const std::string start="DEFENCE2 0 90";
+        check(state.starts_with(start),"Find the initial battle clock");
+        state.replace(0,start.size(),"DEFENCE2 "+std::to_string(number)+" 25.25");
+        std::istringstream in(state);
         check(battle.readBattle(in,hero,land,{}),"Start the countdown for a later wave");
         return battle;
     };
@@ -352,6 +356,13 @@ void checkRaidPacts(SDL_Renderer* renderer) {
           "Send heavy troops with ranged support");
     std::stringstream save;
     battle.writeBattle(save,hero,{});
+    auto invalid=save.str();
+    const auto pact=invalid.find("RAID1 1 2 4");
+    check(pact!=std::string::npos,"Persist the two announced villages and the squad limit");
+    invalid.replace(pact,11,"RAID1 1 1 4");
+    std::istringstream duplicate(invalid);
+    check(!battle.readBattle(duplicate,hero,land,{}) && battle.raidPlan().party==plan.party,
+          "Reject a village trying to send both squads without changing the pending attack");
     auto restored=villages;
     restored.setFighterLevel(veteran,5);
     check(restored.readBattle(save,hero,land,{}) && restored.raidPlan().party==plan.party,
@@ -385,6 +396,10 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     late.update(.25,hero,land);
     for (int i=0;i<100;++i) late.update(.25,hero,land);
     check(late.raiders()==Battle::maxRaiders && !late.approaching(),"Surviving waves share the attack cap");
+    for (int i=0;i<100;++i) late.update(.25,hero,land);
+    check(late.raiders()==Battle::maxRaiders &&
+          std::none_of(late.fighters().begin(),late.fighters().end(),[](const auto& f){return f.airborne;}),
+          "Both full transports can land and start the siege");
     for (int base:VillageRoster::rivals)
         check(std::count_if(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
             return f.base==base && !f.isBuilding() && !f.raiding;
@@ -393,6 +408,28 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     solo.setHallLevel(10);
     check(!solo.raidPlan().orders.partner && solo.raidPlan().party.size()==7,
           "A large solo wave separates late alliances");
+
+    // Both armies reach the same defended road. A single hero must not
+    // distract the whole formation while the hall stays untouched.
+    Battle road;
+    road.defend(home);
+    std::array<Battle::Defender,1> guard{{{{home.x+100,home.y},5,5}}};
+    std::stringstream state;
+    state<<"DEFENCE2 5 100 10 0 5 0 "<<home.x+115<<' '<<home.y<<"\n0\n"
+         <<"5 "<<home.x+100<<' '<<home.y<<"\n";
+    for (int i=0;i<6;++i) {
+        const SDL_FPoint post{home.x+150,home.y+i};
+        road.addFighter(post,C::Guard,TroopLook::Standard,1+i%2);
+        state<<"5 "<<post.x<<' '<<post.y<<" 1\n";
+    }
+    check(road.readBattle(state,hero,land,guard),"Load the mixed assault group");
+    road.update(.1,hero,land,guard);
+    std::array<int,3> assignments{};
+    for (const auto& f:road.fighters()) {
+        if (f.victim) ++assignments[*f.victim];
+        else if (f.siegeTarget==0) ++assignments[2];
+    }
+    check(assignments==std::array{2,2,2},"Share defenders across villages and keep a pair on the hall");
 }
 
 void checkWoodland(SDL_Renderer* renderer) {

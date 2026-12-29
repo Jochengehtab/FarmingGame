@@ -257,8 +257,8 @@ private:
     bool updateTower(Fighter& tower, float elapsed, SDL_FPoint hero, bool heroAvailable,
                      std::span<const Defender> allies);
 
-    static std::optional<std::size_t> chooseVictim(const Fighter& enemy, SDL_FPoint hero,
-                                                   bool heroAvailable, std::span<const Defender> allies);
+    std::optional<std::size_t> chooseVictim(const Fighter& enemy, SDL_FPoint hero,
+                                            bool heroAvailable, std::span<const Defender> allies) const;
     bool updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoint foot, bool grounded, bool canPursue, float elapsed);
 
     static SDL_FPoint nextDryWaypoint(TileModel& terrain, SDL_FPoint from, SDL_FPoint to,

@@ -212,7 +212,7 @@ void SkeletonEncounter::assist(Player& player, TileModel* terrain) const {
 }
 
 std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy, SDL_FPoint hero,
-                                                           bool heroAvailable, std::span<const Defender> allies) {
+                                                           bool heroAvailable, std::span<const Defender> allies) const {
     const auto available = [&](std::size_t index) {
         if (index == 0) return heroAvailable ||
             ((enemy.kind == StrategyCampaign::DarkMarshal || enemy.isGolem()) && enemy.windup > 0 && enemy.victim == 0);
@@ -225,7 +225,7 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
         return std::nullopt;
     }
     if (enemy.retreating) return std::nullopt;
-    if (enemy.kind == StrategyCampaign::DarkMarshal && heroAvailable
+    if (!enemy.raiding && enemy.kind == StrategyCampaign::DarkMarshal && heroAvailable
         && distance(enemy.position,hero) < detectionRange(enemy.kind) && distance(enemy.home,hero) <= 175.0f)
         return 0;
     std::optional<std::size_t> closest;
@@ -235,6 +235,11 @@ std::optional<std::size_t> SkeletonEncounter::chooseVictim(const Fighter& enemy,
         const auto point = position(i);
         const float gap = distance(enemy.position,point);
         if (gap >= nearest || (!enemy.raiding && distance(enemy.home,point) > 175.0f)) continue;
+        // A pair screens each defender. Reinforcements from either village
+        // can then pick another target or continue the siege past a decoy.
+        if (enemy.raiding && std::count_if(enemies.begin(),enemies.end(),[&](const Fighter& other){
+            return &other!=&enemy && other.raiding && other.health>0 && other.victim==i;
+        })>=2) continue;
         closest = i;
         nearest = gap;
     }

@@ -97,13 +97,13 @@ struct RaidAlert {
         auto title=seconds ? i18n::format("ANGRIFF IN {0} S",{std::to_string(seconds)}) :
                              std::string(i18n::tr("DORF UNTER ANGRIFF"));
         std::string detail=base ? i18n::tr(VillageRoster::names[base]) : i18n::tr("MEHRERE DOERFER");
-        const auto count=std::to_string(seconds ? incoming : attackers);
+        const int count=seconds ? incoming : attackers;
         if (partner) {
-            constexpr std::array names{"","MARSCHALL","GOLEM","BIENE","LIBELLE"};
-            title=seconds ? i18n::format("{0} FEINDE IN {1} S",{count,std::to_string(seconds)}) :
-                            i18n::format("ANGRIFF  /  {0} FEINDE",{count});
+            constexpr std::array names{"HEIMAT","MARSCHALL","BRUMMFELS","BIENE","LIBELLE"};
+            title=seconds ? i18n::format("{0} FEINDE IN {1} S",{std::to_string(count),std::to_string(seconds)}) :
+                            i18n::format("ANGRIFF  /  {0} FEINDE",{std::to_string(count)});
             detail=std::string(i18n::tr(names[base]))+" + "+i18n::tr(names[partner]);
-        } else detail+=count=="1" ? i18n::tr("  /  1 FEIND") : i18n::format("  /  {0} FEINDE",{count});
+        } else detail+=count==1 ? i18n::tr("  /  1 FEIND") : i18n::format("  /  {0} FEINDE",{std::to_string(count)});
         const auto line=[&](const std::string& value,float center,SDL_Color color) {
             Text text(2,color,1,renderer);
             text.fitLabel(value,106*s,10*s,int(s));
