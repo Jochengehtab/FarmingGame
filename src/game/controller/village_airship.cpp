@@ -276,7 +276,7 @@ void TileScene::drawPier(const WaterRoute::Berth& berth) {
 }
 
 void TileScene::drawAirships(VillageLight* shadows) {
-    const auto draw=[&](SDL_FPoint ground,SDL_FPoint anchor,bool left,bool hostile) {
+    const auto draw=[&](SDL_FPoint ground,SDL_FPoint anchor,bool left) {
         if (!airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!airship) return;
         const int frame=int(std::fmod(flight?flight->elapsed:tradeClock,.64)/.08);
@@ -291,15 +291,8 @@ void TileScene::drawAirships(VillageLight* shadows) {
             constexpr int indices[]{0,1,2,0,2,3};
             SDL_RenderGeometry(renderer,airship.get(),quad,4,indices,6);
         } else FigureAnimations::drawCell(renderer,airship.get(),frame,3,72,48,{36,45},anchor,
-            camera.zoom*2,flip,hostile?SDL_Color{255,142,136,255}:SDL_Color{255,255,255,255});
+            camera.zoom*2,flip,{255,255,255,255});
     };
-    std::array<bool,VillageRoster::villageCount> shown{};
-    for (const auto& f:skeleton.fighters()) if (f.airborne && !shown[f.base]) {
-        shown[f.base]=true;
-        auto anchor=workerFoot(f.position);
-        anchor.y-=94*camera.zoom;
-        draw(f.position,anchor,f.position.x>houses[0].x,true);
-    }
     if (flight) {
         const auto p=flight->anchor;
         if (!flight->voyage.channel.empty()) {
@@ -309,6 +302,6 @@ void TileScene::drawAirships(VillageLight* shadows) {
             return;
         }
         draw(flight->ground,{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY},
-             flight->to.x<flight->from.x,false);
+             flight->to.x<flight->from.x);
     }
 }

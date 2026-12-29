@@ -105,7 +105,7 @@ void checkFollowUp(SDL_Renderer* renderer) {
 
 void checkRaids(SDL_Renderer* renderer) {
     using End=Battle::Ending;
-    const auto home=TileModel::tileToWorld(30,30);
+    const auto home=TileModel::tileToWorld(90,90);
     const SDL_FPoint wall{home.x+96,home.y};
     const SDL_FPoint post{home.x+164,home.y};
     TileModel land({},+[](int,int){return Biome::GRASS;});
@@ -246,14 +246,13 @@ void checkRaids(SDL_Renderer* renderer) {
     breach.strike(0,100,land);
     check(!RaidAlert::current(breach).visible(),"The last raider falling dismisses the notice");
     check(breach.repair(C::Wall,0,land,hero.getFootPosition(),{}) && breach.wall(0).health==1 && !land.canOccupy(wall),
-          "A safe breach can be rebuilt with one hammer hit before the original cooldown");
+          "A safe breach can be rebuilt with one hammer hit");
     land.removeStructureFootprint(wall);
     restored.strike(0,100,land);
     restored.strike(1,100,land);
     for (int i=0;i<400;++i) restored.update(.25,hero,land);
-    check(!restored.raiders() && !restored.approaching() && !land.canOccupy(wall) && restored.wall(0).health==10,
-          "Ruins recover once safe and a destroyed rival hall cannot send another wave");
-    land.removeStructureFootprint(wall);
+    check(!restored.raiders() && !restored.approaching() && land.canOccupy(wall) && !restored.wall(0).health,
+          "After the last wave a safe breach stays open until a builder repairs it");
     const SDL_FPoint corner{home.x+134.4f,home.y+38.4f};
     land.addStructureFootprint({home.x+96,home.y+48},30);
     check(land.crossesStructure(corner,{home.x+36,home.y+13}),
@@ -300,9 +299,71 @@ void checkRaids(SDL_Renderer* renderer) {
                   "Repairing above lethal damage cancels the camera cue");
         }
         for (int i=0;i<40;++i) attack.update(.25,hero,land);
-        check(attack.ending()==(base==2?End::Awakening:End::Pardon) && attack.downTime()>0,
+        check(attack.ending()==(base==2?End::Awakening:End::Pardon) && !attack.remainingPlayerHealth(),
               "The winning force determines the fallen hero's ending");
     }
+}
+
+void checkRaidCrossings(SDL_Renderer* renderer) {
+    TileModel land({},+[](int x,int y){
+        if (x==24 && y<39) return Biome::ROCK;
+        if (x>=20 && x<=28) return Biome::DEEP_WATER;
+        return x>=40 && x<=44 ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    const auto at=[](int x){return TileModel::tileToWorld(x,32);};
+    Player hero(renderer,&land);
+    check(hero.setFootPosition(at(72)),"Leave the landing clear");
+    const auto hall=at(57);
+    land.addStructureFootprint(hall,35);
+    for (auto kind:{C::Guard,C::Bee,C::Dragonfly}) {
+        Battle raid;
+        raid.defend(hall);
+        raid.addBuilding(at(6),C::Hall,35,1);
+        raid.addFighter(at(10),kind);
+        int launches=0;
+        for (int i=0;i<1950 && raid.hall().health==10;++i) {
+            const auto prior=raid.fighters()[1].position;
+            const bool sailing=raid.fighters()[1].sailing;
+            raid.update(.1,hero,land);
+            const auto& unit=raid.fighters()[1];
+            const auto p=unit.position;
+            check(land.canOccupy(p) && land.isWaterAt(p)==unit.sailing &&
+                  std::hypot(p.x-prior.x,p.y-prior.y)<12.6f,"Follow the banks around a rocky headland");
+            if (unit.sailing) check(!unit.walking && !unit.windup && !unit.strikeAnimation,
+                                    "Passengers cannot march or fight on the water");
+            if (sailing || !unit.sailing) continue;
+            ++launches;
+            if (launches!=1) continue;
+            auto peace=raid;
+            peace.setTruces(1);
+            check(peace.fighters()[1].sailing && !peace.raiders() && peace.fighters()[1].position.x==p.x,
+                  "A truce at sea does not teleport troops");
+            for (int j=0;j<320;++j) peace.update(.1,hero,land);
+            const auto& guard=peace.fighters()[1];
+            check(!guard.sailing && std::hypot(guard.position.x-guard.home.x,guard.position.y-guard.home.y)<2,
+                  "A withdrawing crew sails back and walks home");
+            std::stringstream save;
+            raid.writeBattle(save,hero,{});
+            check(raid.readBattle(save,hero,land,{}) && raid.fighters()[1].sailing && raid.raiders()==1,
+                  "Reloading on the river resumes the voyage");
+        }
+        check(launches==2 && !raid.fighters()[1].sailing && raid.hall().health<10,
+              "Cross both rivers by boat, march across the island and resume the siege on land");
+    }
+    TileModel enclosure({},+[](int x,int y){
+        return std::abs(x-10)+std::abs(y-32)==1 ? Biome::ROCK : Biome::GRASS;
+    });
+    Player safe(renderer,&enclosure);
+    check(safe.setFootPosition(at(72)),"Keep the hero outside the enclosure");
+    Battle trapped;
+    trapped.defend(hall);
+    trapped.addBuilding(at(6),C::Hall,35,1);
+    trapped.addFighter(at(10),C::Dragonfly);
+    for (int i=0;i<400;++i) trapped.update(.25,safe,enclosure);
+    const auto& unit=trapped.fighters()[1];
+    check((trapped.takeSounds() & cue(Sound::Raid)) && !trapped.raiders() && !unit.sailing &&
+          unit.position.x==at(10).x && unit.position.y==at(10).y && trapped.hall().health==10,
+          "A raid trapped by rock ends without flying out or leaving an active alert");
 }
 
 void checkRaidPacts(SDL_Renderer* renderer) {
@@ -382,7 +443,7 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     for (std::size_t i=0;i<restored.fighters().size();++i) {
         const auto& f=restored.fighters()[i];
         const bool sent=std::find(plan.party.begin(),plan.party.end(),i)!=plan.party.end();
-        check(f.raiding==sent && f.airborne==sent,"Only the announced fighters board the two transports");
+        check(f.raiding==sent && !f.sailing,"Both announced groups leave their posts on foot");
     }
     std::stringstream flight;
     restored.writeBattle(flight,hero,{});
@@ -390,7 +451,7 @@ void checkRaidPacts(SDL_Renderer* renderer) {
           RaidAlert::current(battle).partner==2,"Both halves of an active offensive survive loading");
     battle.setTruces(1);
     check(battle.raiders()==4 && RaidAlert::current(battle).base==2 && !RaidAlert::current(battle).partner,
-          "Only the new story ally withdraws its forces mid-flight");
+          "Only the new story ally withdraws its forces on the march");
     auto late=wave(12);
     late.setHallLevel(10);
     late.update(.25,hero,land);
@@ -398,8 +459,10 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     check(late.raiders()==Battle::maxRaiders && !late.approaching(),"Surviving waves share the attack cap");
     for (int i=0;i<100;++i) late.update(.25,hero,land);
     check(late.raiders()==Battle::maxRaiders &&
-          std::none_of(late.fighters().begin(),late.fighters().end(),[](const auto& f){return f.airborne;}),
-          "Both full transports can land and start the siege");
+          std::all_of(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
+              const float gap=std::hypot(f.position.x-home.x,f.position.y-home.y);
+              return !f.sailing && (!f.raiding || (gap>4700 && gap<6000));
+          }),"Both groups march at troop speed even on a long route");
     for (int base:VillageRoster::rivals)
         check(std::count_if(late.fighters().begin(),late.fighters().end(),[&](const auto& f){
             return f.base==base && !f.isBuilding() && !f.raiding;
@@ -531,6 +594,49 @@ void checkSorties(SDL_Renderer* renderer) {
           "The hero and most guards away for fifteen seconds expose the village");
 }
 
+void checkManualRecovery(SDL_Renderer* renderer) {
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    Player hero(renderer,&land);
+    const auto hall=TileModel::tileToWorld(120,120);
+    const SDL_FPoint barracks{hall.x+160,hall.y}, wall{hall.x+300,hall.y}, spawn{hall.x-150,hall.y};
+    Battle battle;
+    battle.defend(hall);
+    battle.addHomeBuilding(barracks,C::Workshop,25);
+    battle.addWall(wall);
+    battle.setPlayerLevel(3);
+    std::stringstream legacy;
+    legacy<<"DEFENCE2 0 90 9 0 0 5 "<<barracks.x<<' '<<barracks.y<<"\n0 SITES1 1 0 8 -1 -1\n0 4\n";
+    check(battle.readBattle(legacy,hero,land,{}),"Read a fallen hero and ruins with old countdowns");
+    for (int i=0;i<360;++i) {
+        battle.update(.25,hero,land);
+        battle.treatWounded(.25,barracks,20,hero.getFootPosition(),{});
+    }
+    check(!battle.remainingPlayerHealth() && !battle.facility(C::Workshop)->health &&
+          !battle.wall(0).health && battle.hall().health==9,"Neither waiting nor healing resumes old countdowns");
+    std::stringstream save;
+    battle.writeBattle(save,hero,{});
+    check(battle.readBattle(save,hero,land,{}) &&
+          !battle.remainingPlayerHealth(),"The fallen hero survives a save round trip without a timer");
+    VillageSupplies supplies;
+    std::vector<Battle::Defender> guards;
+    VillageUpgrades levels(supplies,battle,guards);
+    IsoBases bases;
+    for (auto role:{C::Hall,C::Workshop,C::Mine,C::Depot}) bases.buildings.push_back({role,hall,false});
+    supplies.update(60,bases,battle);
+    check(!supplies.recallHero(battle,hero,spawn),"The ruined barracks cannot recall a hero");
+    check(supplies.construct(C::BuilderHut,0) && !supplies.construct(C::BuilderHut,0),
+          "A lost barracks does not block the first repair crew or unlock further construction");
+    check(battle.repair(C::Workshop,0,land,hero.getFootPosition(),{}),"A fallen hero cannot block repair of a ruin");
+    supplies.update(0,bases,battle);
+    const int ore=supplies.economy().ore(0);
+    const int price=supplies.economy().recruitPrice(0,VillageRoster::recruitKind(0));
+    check(!levels.buy({VillageUpgrades::Squad,0}) && !supplies.recallHero(battle,hero,barracks) &&
+          supplies.economy().ore(0)==ore,"No upgrading fallen heroes or charging for obstructed spawns");
+    check(supplies.recallHero(battle,hero,spawn) && battle.remainingPlayerHealth()==battle.playerHealthLimit() &&
+          hero.getFootPosition().x==spawn.x && !supplies.recallHero(battle,hero,spawn) &&
+          supplies.economy().ore(0)==ore-price,"A manual recall charges once and keeps the hero's level");
+}
+
 void checkFacilityRaids(SDL_Renderer* renderer) {
     using U=VillageUpgrades;
     const auto hall=TileModel::tileToWorld(120,120);
@@ -572,8 +678,15 @@ void checkFacilityRaids(SDL_Renderer* renderer) {
         IsoBases bases;
         for (auto role:{C::Hall,C::Workshop,C::Mine,C::Depot}) bases.buildings.push_back({role,hall,false});
         supplies.update(60,bases,raid);
-        if (kind==C::Depot || kind==C::Mine)
+        if (kind==C::Depot || kind==C::Mine) {
             check(!supplies.economy().running(0) && !supplies.economy().ore(0),"Ruined terminals stop ore deliveries");
+            check(!supplies.economy().constructionPrice(C::BuilderHut) && supplies.construct(C::BuilderHut,0),
+                  "Without income the player can still place the first hut by hand");
+            bases.buildings.push_back({C::BuilderHut,hall,false});
+            supplies.update(0,bases,raid);
+            check(!supplies.construct(C::BuilderHut,0) && !levels.health(target).first,
+                  "The emergency crew is unique and must still be ordered to repair");
+        }
         bases.allies.push_back({C::Worker,hall,false});
         guards.push_back({site,0,5});
         if (kind==C::Workshop) check(!supplies.replace(0,bases,guards),"A ruined barracks cannot replace troops");
@@ -583,6 +696,8 @@ void checkFacilityRaids(SDL_Renderer* renderer) {
             check(guards[0].health==1,"A ruined infirmary cannot heal");
         }
         guards[0].position=hall;
+        for (int i=0;i<360;++i) raid.update(.25,hero,land,guards);
+        check(!levels.health(target).first && land.canOccupy(site),"A safe ruin stays open without a repair order");
         if (kind==C::BuilderHut) {
             VillageBuilder worker(target.slot,site,false);
             check(worker.assign(target.slot,levels,land),"A surviving builder can restore the hut");
@@ -590,10 +705,8 @@ void checkFacilityRaids(SDL_Renderer* renderer) {
                 worker.update(.1,levels,raid,land,hero.getFootPosition(),guards);
             check(levels.health(target).first==capacity,"Builder restores all HP of its own hut");
         } else {
-            for (int i=0;i<239;++i) raid.update(.25,hero,land,guards);
-            check(!levels.health(target).first,"Emergency reconstruction waits a full minute");
-            raid.update(.25,hero,land,guards);
-            check(levels.health(target).first==1,"A village can recover one HP without a builder");
+            check(raid.repair(kind,0,land,hero.getFootPosition(),guards) && levels.health(target).first==1,
+                  "Only the first hammer hit reopens the facility");
         }
         check(!land.canOccupy(site),"Repair restores the solid foundation");
         supplies.update(12,bases,raid);
@@ -788,6 +901,8 @@ void checkBuilders(SDL_Renderer* renderer) {
     check(!restored.friendlyTower(0).shotTime && !restored.repair(C::Tower,0,land,hero.getFootPosition(),{}),
           "A ruin cannot fire, and reconstruction waits for the raiders to leave");
     for (int i=0;i<3;++i) restored.strike(i,100,land);
+    for (int i=0;i<360;++i) restored.update(.25,hero,land);
+    check(!restored.friendlyTower(0).health && land.canOccupy(tower),"A fallen tower stays down after combat");
 
     VillageSupplies supplies;
     std::vector<Battle::Defender> allies;
@@ -1039,10 +1154,12 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkWoodland(renderer);
     checkFollowUp(renderer);
     checkRaids(renderer);
+    checkRaidCrossings(renderer);
     checkRaidPacts(renderer);
     checkSorties(renderer);
     checkFacilityRaids(renderer);
     checkMineSabotage(renderer);
+    checkManualRecovery(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);

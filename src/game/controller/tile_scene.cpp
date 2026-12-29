@@ -240,13 +240,25 @@ void TileScene::handleEvent(SDL_Event& event) {
             draggingSelection=false;
             break;
         case SDL_EVENT_KEY_DOWN:
-            if (event.key.scancode==SDL_SCANCODE_ESCAPE) {
+            if (event.key.scancode==SDL_SCANCODE_ESCAPE && !event.key.repeat) {
                 if (panel.active()) {
                     panel.close();
                     proposal.reset();
                     break;
                 }
                 noticeTime=0;
+                dragStart.reset();
+                panStart.reset();
+                pressedFighter.reset();
+                draggingSelection=false;
+                skeleton.cancelTarget();
+                // Disengage the selected fighters without revoking other squads' orders.
+                for (auto id:selected) if (id && id<firstBuilder()) {
+                    auto& order=allyOrders[id-1];
+                    order.enemy.reset();
+                    order.followUp=false;
+                    order.approachOffset={};
+                }
                 selected={0};
             }
             break;
@@ -683,7 +695,7 @@ void TileScene::updateAllies(float elapsed) {
         else if (order.motion.idleSeconds>=0) order.motion.idleSeconds+=elapsed;
         if (order.enemy) {
             const auto& target=skeleton.fighters()[*order.enemy];
-            if (target.airborne || skeleton.allied(target.base)) {
+            if (target.sailing || skeleton.allied(target.base)) {
                 order.enemy.reset();
                 order.followUp=false;
             } else if (target.health<=0 || (order.followUp &&
@@ -754,8 +766,8 @@ void TileScene::updateAllies(float elapsed) {
                 drift=std::clamp(drift,-1.0f,1.0f)*gap*fraction;
                 const SDL_FPoint spaced{step.x+side.x*drift,step.y+side.y*drift};
                 // A sidestep around a teammate must not lose the approach to a stair or corner.
-                if (drift!=0 && tileModel.canOccupy(spaced) && !tileModel.crossesLedge(ally.position,spaced) &&
-                    (!order.enemy || SkeletonEncounter::clearPath(tileModel,spaced,next,true))) step=spaced;
+                if (drift!=0 && SkeletonEncounter::clearPath(tileModel,ally.position,spaced,true) &&
+                    SkeletonEncounter::clearPath(tileModel,spaced,next,true)) step=spaced;
             }
             if (!tileModel.canOccupy(step) || tileModel.crossesLedge(ally.position,step)) {
                 order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;
@@ -905,6 +917,13 @@ void TileScene::drawUnitMarkers() {
 
 bool TileScene::combatMusic() const {
     if (finished()) return false;
+    // A raid continues through travel, retargeting and paused story scenes.
+    // Local guards can also pursue a target for several beats between blows.
+    for (const auto& foe:skeleton.fighters()) {
+        if (foe.health<=0 || skeleton.allied(foe.base)) continue;
+        if (foe.raiding || (foe.victim && !foe.retreating) || foe.windup>0 ||
+            foe.strikeAnimation>0 || foe.shotTime>0 || foe.hitFlash>0) return true;
+    }
     if (reading) return (tale->step>=FourthBeat::Order && tale->step<=FourthBeat::Clash) ||
         tale->step==FourthBeat::Stomp || tale->step==FourthBeat::Rattle ||
         (tale->step>=FourthBeat::Wheel && tale->step<=FourthBeat::Loop) || tale->step==FourthBeat::Latch;
@@ -914,9 +933,6 @@ bool TileScene::combatMusic() const {
         if (defenders[i].health>0 && (order.enemy || order.attack.phase<1 || defenders[i].hitCooldown>0))
             return true;
     }
-    for (const auto& foe:skeleton.fighters())
-        if (foe.health>0 && (foe.raiding || foe.windup>0 || foe.strikeAnimation>0 ||
-            foe.shotTime>0 || foe.hitFlash>0)) return true;
     return false;
 }
 
@@ -1254,7 +1270,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
     for (const auto& fighter : skeleton.fighters()) {
-        if (fighter.airborne || (fighter.health<=0 && !fighter.collapseLeft)) continue;
+        if (fighter.health<=0 && !fighter.collapseLeft) continue;
         if (!visible(fighter.position) && !fighter.windup && !fighter.strikeAnimation) continue;
         drawables.push_back({fighter.position.y,nullptr,&fighter});
         if (!fighter.health) falling(fighter,true);
@@ -1327,8 +1343,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
             }
         }
         for (const auto& f:skeleton.fighters()) {
-            if (f.health<=0 || f.isBuilding() || !visible(f.position) ||
-                (!StrategyCampaign::flying(f.kind) && tileModel.isWaterAt(f.position))) continue;
+            if (f.health<=0 || f.isBuilding() || f.sailing || !visible(f.position)) continue;
             skeleton.renderEnemy(f,renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY,false,&light);
         }
         for (int i=0;i<3;++i) {
@@ -1432,6 +1447,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 }
             }
         } else if (drawable.fighter) {
+            if (drawable.fighter->sailing) {
+                const auto& f=*drawable.fighter;
+                ships.sail(renderer,workerFoot(f.position),camera.zoom*1.6f,f.heading.x<0,tradeClock,
+                           {f.base,std::min(f.level-1,ShipMenu::models-1)});
+                continue;
+            }
             if (drawable.collapse.texture) {
                 BuildingCollapses::draw(renderer,drawable.collapse);
                 continue;

@@ -18,7 +18,7 @@
 class VillageEconomy {
 public:
     struct Buildings {
-        bool hall = false, mine = false, workshop = false, depot = false;
+        bool hall = false, mine = false, workshop = false, depot = false, builderHut = false;
 
         bool canDeliver() const { return hall && mine && depot; }
     };
@@ -85,7 +85,12 @@ public:
             return StrategyCampaign::buildPrice(kind)-discount+300*extra*extra;
         }
         if (base) return StrategyCampaign::buildPrice(kind);
-        if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) return market.level()>=3 ? 40 : 50;
+        if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) {
+            const int cost=market.level()>=3 ? 40 : 50;
+            // Without a crew or ore income the first hut is the only way to repair a terminal.
+            if (kind==StrategyCampaign::BuilderHut && firstHut && !stocks[0].hasTerminals && ore(0)<cost) return 0;
+            return cost;
+        }
         if (kind==StrategyCampaign::Wall || kind==StrategyCampaign::Stairs) return market.level()>=3 ? 9 : 12;
         return std::max(0,StrategyCampaign::buildPrice(kind)-discount);
     }
@@ -101,6 +106,7 @@ public:
     // Report an actual unloading at the home depot, independent of production credits.
     bool update(float elapsed, const std::array<Buildings,VillageRoster::villageCount>& buildings) {
         bool unloaded=false;
+        firstHut=buildings[0].hall && !buildings[0].builderHut;
         for (std::size_t i=0; i<stocks.size(); ++i) {
             stocks[i].canHire = buildings[i].hall && buildings[i].workshop;
             stocks[i].hasTerminals = buildings[i].mine && buildings[i].depot;
@@ -198,12 +204,14 @@ public:
         const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut || kind==C::Boathouse || kind==C::Stairs);
         if (kind!=C::Mine && kind!=C::Tower && !homeOnly) return false;
         const int cost=constructionPrice(kind,base);
-        if (!valid(base) || !stocks[base].canHire || stocks[base].amount<cost) return false;
+        const bool startCrew=!base && kind==C::BuilderHut && firstHut;
+        if (!valid(base) || (!stocks[base].canHire && !startCrew) || stocks[base].amount<cost) return false;
         if (kind == C::Mine) {
             if (!std::isfinite(length) || length <= 0) return false;
             addMine(length,base);
         }
         stocks[base].amount -= cost;
+        if (startCrew) firstHut=false;
         return true;
     }
 
@@ -385,6 +393,7 @@ private:
     std::array<Stock,VillageRoster::villageCount> stocks{};
     VillageTrade market;
     bool villageLeader=false;
+    bool firstHut=false;
     RailTraffic signals;
     std::vector<RailCrossing> crossings;
     std::array<bool,3> waitingAtRail{};

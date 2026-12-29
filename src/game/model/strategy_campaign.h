@@ -521,7 +521,9 @@ private:
     }
 
     void walk(Entity& e, Point goal, float dt) {
-        if (!traversable(goal)) return;
+        // This map has fixed land crossings and no ships.
+        const auto passable=e.enemy ? walkable : traversable;
+        if (!passable(goal)) return;
         const Point start=tile(e);
         const float speed=(e.kind==Shield ? 2.2f : e.kind==Blade ? 3.4f : 2.8f)
             * (e.enemy && e.skill>0 ? 0.55f : 1.0f) * (swimming(e) ? 0.55f : 1.0f);
@@ -545,7 +547,7 @@ private:
                 const int cell=queue[head];
                 for (const auto d:directions) {
                     const Point p{cell%size+d.x,cell/size+d.y};
-                    if (!traversable(p)) continue;
+                    if (!passable(p)) continue;
                     const int next=p.y*size+p.x;
                     if (previous[next]>=0) continue;
                     previous[next]=cell;
@@ -610,16 +612,6 @@ private:
                 }));
                 reinforce[e.region]=count<std::min(4,1+threat());
             }
-            if (e.kind==Worker && e.action==Idle) {
-                for (const auto& building:entities) {
-                    if (building.enemy && building.region==e.region && building.hp>0
-                        && structure(building.kind) && building.hp<maxHealth(building.kind)) {
-                        e.action=Repair;
-                        e.target=building.id;
-                        break;
-                    }
-                }
-            }
         }
         for (int i=1;i<5;++i) {
             const auto p=regions[i].center;
@@ -667,7 +659,7 @@ private:
             }
             return;
         }
-        if (!target || e.action==Idle) { e.action=Idle; return; }
+        if (!target || e.action==Idle || (e.enemy && e.action==Repair)) { e.action=Idle; return; }
         if (e.action==Gather && e.cargo>0) {
             Entity* depot=find(1);
             float gap=std::numeric_limits<float>::infinity();
@@ -697,9 +689,9 @@ private:
                 e.action=target->kind==Mine ? Gather : Idle;
                 return;
             }
-            if (e.enemy || ore>0) {
+            if (ore>0) {
                 target->hp=std::min(maxHealth(target->kind),target->hp+7);
-                if (!e.enemy) --ore;
+                --ore;
             }
         }
     }

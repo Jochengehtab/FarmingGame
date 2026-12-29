@@ -25,6 +25,7 @@ public:
             if (kind==C::Workshop) site.workshop=true;
             if (kind==C::Mine) site.mine=true;
             if (kind==C::Depot) site.depot=true;
+            if (kind==C::BuilderHut) site.builderHut=true; // The crew survives a destroyed hut.
         };
         int homeMine=0;
         for (const auto& building : bases.buildings) {
@@ -85,6 +86,12 @@ public:
 
     bool construct(C::Kind kind, float railLength, int base=0) {
         return stocks.construct(kind,railLength,base);
+    }
+
+    bool recallHero(SkeletonEncounter& battle,Player& player,SDL_FPoint spawn) {
+        constexpr auto kind=VillageRoster::recruitKind(0);
+        if (!stocks.canRecruit(0,kind) || !battle.recallPlayer(player,spawn)) return false;
+        return stocks.recruit(0,kind);
     }
 
     bool replace(std::size_t slot, const IsoBases& bases, std::span<Defender> allies) {

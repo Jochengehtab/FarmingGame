@@ -128,15 +128,17 @@ bool TileModel::readTrees(std::istream& in) {
 }
 
 bool TileModel::crossesStructure(SDL_FPoint from, SDL_FPoint to) const {
-    // A long ray sampled at regular intervals can miss the corner that
-    // blocks the very next movement step. Test the entire open footprint.
+    // Match canOccupy exactly. Touching a wall is allowed, but even a
+    // shallow cut through a corner can block the next individual step.
+    const double dx=double(to.x)-from.x, dy=double(to.y)-from.y;
     for (const auto& base : structures) {
-        const float dx=base.halfWidth-.01f, dy=structureHalfHeight-.01f;
-        if (std::max(from.x,to.x)<base.foot.x-dx || std::min(from.x,to.x)>base.foot.x+dx ||
-            std::max(from.y,to.y)<base.foot.y-dy || std::min(from.y,to.y)>base.foot.y+dy) continue;
-        const SDL_FRect bounds{base.foot.x-dx,base.foot.y-dy,2*dx,2*dy};
-        auto a=from,b=to;
-        if (SDL_GetRectAndLineIntersectionFloat(&bounds,&a.x,&a.y,&b.x,&b.y)) return true;
+        if (std::max(from.x,to.x)<=base.foot.x-base.halfWidth || std::min(from.x,to.x)>=base.foot.x+base.halfWidth ||
+            std::max(from.y,to.y)<=base.foot.y-structureHalfHeight || std::min(from.y,to.y)>=base.foot.y+structureHalfHeight) continue;
+        // The segment and box overlap on X and Y. The remaining separating
+        // axis is perpendicular to the segment.
+        const double offset=(double(base.foot.x)-from.x)*dy-(double(base.foot.y)-from.y)*dx;
+        if ((dx==0 && dy==0) || std::abs(offset)<base.halfWidth*std::abs(dy)+structureHalfHeight*std::abs(dx))
+            return true;
     }
     return false;
 }

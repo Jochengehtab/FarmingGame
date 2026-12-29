@@ -7,4 +7,4 @@
 
 Die Pixelschrift zeigt druckbare ASCII-Zeichen und setzt Buchstaben in Großbuchstaben. Verwende etwa `UE` für `Ü`. Weitere Zeichensätze erfordern eine Erweiterung der Schrift und der Zeichenprüfung.
 
-Neue Spieltexte kommen als `i18n::tr("KASERNE")` oder `i18n::format("HELD KEHRT IN {0} ZURUECK",{zeit})` in den Code und in jeden Katalog. Übersetze Tabelleneinträge beim Anzeigen, vor der Breitenmessung und vor dem Zeilenumbruch. Dateinamen, Spielstandkennungen, Tastennamen und eingegebene Adressen bleiben unverändert.
+Neue Spieltexte kommen als `i18n::tr("KASERNE")` oder `i18n::format("ANGRIFF IN {0} S",{zeit})` in den Code und in jeden Katalog. Übersetze Tabelleneinträge beim Anzeigen, vor der Breitenmessung und vor dem Zeilenumbruch. Dateinamen, Spielstandkennungen, Tastennamen und eingegebene Adressen bleiben unverändert.

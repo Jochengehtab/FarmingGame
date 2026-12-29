@@ -632,8 +632,38 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     draw();
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
+    const auto map=draw();
     key(menu,SDL_SCANCODE_ESCAPE);
-    require(!menu.handlesEscape(),"Escape goes from roster to village to map to menu");
+    const auto prompt=draw();
+    require(menu.handlesEscape() && prompt!=map,"Escape on the map asks before leaving");
+    SDL_Event repeat{};
+    repeat.type=SDL_EVENT_KEY_DOWN;
+    repeat.key.scancode=SDL_SCANCODE_ESCAPE;
+    repeat.key.repeat=true;
+    menu.handleEvent(repeat);
+    menu.update(.2);
+    require(draw()==prompt,"Holding Escape cannot advance through the prompt or the map");
+    SDL_Event releaseOnly{};
+    releaseOnly.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    releaseOnly.button.button=SDL_BUTTON_LEFT;
+    releaseOnly.button.x=594;
+    releaseOnly.button.y=330;
+    menu.handleEvent(releaseOnly);
+    require(menu.handlesEscape(),"A mouse release from the map cannot confirm leaving");
+    click(menu,410,270);
+    require(!menu.loading() && draw()==prompt,"A map click cannot enter a village through the prompt");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(draw()==map,"Another Escape resumes the very same map");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_RETURN);
+    require(draw()==map,"Resume is the safe default");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    click(menu,366,330,true);
+    require(draw()==map,"Touch can resume play");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    key(menu,SDL_SCANCODE_RIGHT);
+    key(menu,SDL_SCANCODE_RETURN);
+    require(!menu.handlesEscape(),"The confirmed choice returns to the main menu");
     const auto villages=[](const std::filesystem::path& folder) {
         std::set<std::filesystem::path> saves;
         for (const auto& file:std::filesystem::directory_iterator(folder))
@@ -670,7 +700,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     finishVisit();
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
-    key(menu,SDL_SCANCODE_ESCAPE);
+    click(menu,594,330);
     require(!menu.handlesEscape() && villages(slot)==savedVillages,"Reopening the saved village reuses the same region");
     require(contents(*savedVillages.begin()).starts_with(original.substr(0,original.find('\n'))),
             "Reopening a pin reconstructs the saved terrain seed");
@@ -688,7 +718,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(draw()!=west,"A different first click on the same seed opens a different location");
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
-    key(menu,SDL_SCANCODE_ESCAPE);
+    click(menu,594,330,true);
+    require(!menu.handlesEscape(),"Touch can confirm leaving a second world");
     const auto twinVillages=villages(dir/twin.front().folder());
     require(twinVillages.size()==1 && twinVillages.begin()->filename()==savedVillages.begin()->filename() &&
             contents(*twinVillages.begin()).starts_with(original.substr(0,original.find('\n'))),
@@ -835,6 +866,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
+    click(menu,594,330);
+    require(!menu.handlesEscape(),"The story map also asks before leaving");
     const auto storySaves=villages(dir/"worlds"/"story");
     require(storySaves.size()==1 && contents(*savedVillages.begin())==beforeStory,
             "Fixed story does not modify a custom solo world");
@@ -880,6 +913,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(menu.loading(),"The existing story village is immediately accessible");
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
+    click(menu,594,330);
     std::set<unsigned> worlds;
     const char* demos[]{"demo-mira","demo-finn","demo-noa"};
     for (int i=0;i<3;++i) {
@@ -889,6 +923,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         worlds.insert(draw());
         require(std::filesystem::is_directory(dir/"worlds"/demos[i]),"Each test world owns its saves");
         key(menu,SDL_SCANCODE_ESCAPE);
+        click(menu,594,330);
+        require(!menu.handlesEscape(),"A demo map returns home after confirmation");
     }
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
 }
@@ -1066,20 +1102,30 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
         wave.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
         wave.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
         for (int i=0;i<380;++i) wave.update(.25,player,land);
-        require(wave.fighters()[0].airborne,"A distant raid boards its transport");
+        const auto& first=wave.fighters()[0];
+        require(first.raiding && first.sailing==land.isWaterAt(first.position) &&
+                std::hypot(first.position.x-first.home.x,first.position.y-first.home.y)<700,
+                "A distant raider starts at its post without an airlift");
         std::stringstream save;
         wave.writeBattle(save,player,{});
         SkeletonEncounter restored;
         restored.defend(houses[0]);
         restored.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
         restored.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
-        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].airborne,
-                "Loading a raid preserves its air route");
-        for (int i=0;i<75;++i) restored.update(.25,player,land);
+        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].sailing==first.sailing,
+                "Loading a raid preserves its travel mode");
         const auto& raider=restored.fighters()[0];
-        require(!raider.airborne && raider.raiding && land.canOccupy(raider.position) &&
-                std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y)<1300,
-                "The raider finishes the approach on foot");
+        const auto remaining=[&]{return std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y);};
+        for (int i=0;i<6000 && remaining()>190 && raider.raiding;++i) {
+            const auto prior=raider.position;
+            restored.update(.25,player,land);
+            require(raider.sailing==land.isWaterAt(raider.position) &&
+                    std::hypot(raider.position.x-prior.x,raider.position.y-prior.y)<=31.3f &&
+                    !land.crossesLedge(prior,raider.position) && !land.crossesStructure(prior,raider.position),
+                    "Every approach step follows the terrain at walking or sailing speed");
+        }
+        require(!raider.sailing && raider.raiding && land.canOccupy(raider.position) && remaining()<=190,
+                "Each world-scale camp can reach the home village on foot and by boat");
     }
     const auto hud=VillagePanel::layout(960,540);
     const auto positions=[&] {
@@ -1156,8 +1202,10 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     village->render(60);
     require(village->handlesEscape() && screen.sample()!=lift,"The camera follows the airship");
     for (int i=0;i<55;++i) village->update(.1);
-    require(!village->handlesEscape(),"The airship lands within six seconds");
-    require(village->takeSounds() & cue(Sound::Dock),"The landing cue follows disembarkation");
+    require(village->takeSounds() & cue(Sound::Dock),"The airship lands within six seconds");
+    require(village->handlesEscape(),"The squad remains selected after landing");
+    key(*village,SDL_SCANCODE_ESCAPE);
+    require(!village->handlesEscape(),"Escape clears the landed squad before leaving the village");
     const auto arrived=save();
     require(distance(houses[1],arrived[0])<500,"The airship uses the correct world flag");
     for (std::size_t i=0;i<before.size();++i) {
@@ -1590,9 +1638,9 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         for (int i=0;i<count;++i) village->update(.05);
     };
     const auto reach=[&] {
-        if (!village->handlesEscape()) advance();
-        for (int i=0;i<1000 && !village->handlesEscape();++i) tick(1);
-        require(village->handlesEscape(),"The village pathfinder reaches the next clue");
+        if (!village->readingStory()) advance();
+        for (int i=0;i<1000 && !village->readingStory();++i) tick(1);
+        require(village->readingStory(),"The village pathfinder reaches the next clue");
     };
     const auto knock=[&](bool touch=false) {
         tick(53);
@@ -1648,6 +1696,32 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(!village->handlesEscape() && draw()!=opening,"Escape closes the dialogue in the village");
     village.reset();
     require(read()==paused,"Reading freezes the village clock, orders and combat");
+    // Load the same quiet dialogue with two attackers, the last survivor and no attackers.
+    for (int alive:{2,1,0}) {
+        std::string raid=paused;
+        auto line=raid.find("DEFENCE2 ");
+        require(line!=std::string::npos,"Find the saved battle");
+        // Header, tower row, home party and the Marshal precede his first two guards.
+        for (std::size_t n=0;n<3+VillageRoster::home.size();++n) line=raid.find('\n',line)+1;
+        for (int i=0;i<2;++i) {
+            const auto end=raid.find('\n',line);
+            require(end!=std::string::npos && raid[end-1]=='0',"Find a resting enemy guard");
+            if (i<alive) raid[end-1]='1';
+            else raid[line]='0';
+            line=end+1;
+        }
+        std::ofstream(path)<<raid;
+        visit();
+        require(village->combatMusic()==(alive>0),"Restoring a raid keeps music until the last raider falls");
+        advance();
+        require(village->handlesEscape(),"Open a quiet story beat during the attack");
+        for (int frame=0;frame<100;++frame) {
+            tick(1);
+            require(village->combatMusic()==(alive>0),"A story pause cannot interrupt a live raid");
+        }
+        village.reset();
+    }
+    std::ofstream(path)<<paused;
     sm.chronicle=SceneManager::Hidden;
     visit();
     village.reset();
@@ -1736,10 +1810,10 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     village->handleEvent(drag);
     const auto meetBoss=[&] {
         advance();
-        require(!village->handlesEscape(),"Scouting cannot skip a boss encounter");
+        require(!village->readingStory(),"Scouting cannot skip a boss encounter");
         click(*village,480,249);
-        for (int i=0;i<1200 && !village->handlesEscape();++i) tick(1);
-        require(village->handlesEscape(),"A squad approaching the boss unlocks its memory");
+        for (int i=0;i<1200 && !village->readingStory();++i) tick(1);
+        require(village->readingStory(),"A squad approaching the boss unlocks its memory");
     };
     meetBoss();
     require(village->combatMusic(),"The beam brings in combat music");
@@ -1759,7 +1833,7 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(state(T::Truce).allies()==1,"The Marshal lays down his arms");
     require(village->takeSounds() & cue(Sound::Alliance),"The truce has its own confirmation");
     advance();
-    require(!village->handlesEscape(),"Return to the map to find Brummfels");
+    require(!village->readingStory(),"Return to the map to find Brummfels");
     meetBoss();
     advance();
     advance(1);

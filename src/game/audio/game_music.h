@@ -4,6 +4,7 @@
 #include <array>
 #include <atomic>
 #include <memory>
+#include <random>
 #include <span>
 #include <vector>
 #include "sound_events.h"
@@ -15,7 +16,7 @@ public:
     static constexpr int rate=24000;
     static constexpr int frames=64*rate;
     static constexpr int beat=rate/2; // 120 BPM
-    static constexpr int songs=3;
+    static constexpr int villageSongs=6,battleSongs=3;
 
     // Keep package validation strict even when a partial installation can play.
     using AssetPath=std::string (*)(const std::string&);
@@ -30,8 +31,12 @@ private:
         bool load(const char* path,int channels,int length);
         float sample(int offset) const;
     };
-    struct Pair { Buffer village,battle; };
-    std::array<Pair,songs> score;
+    std::array<Buffer,villageSongs> village;
+    std::array<Buffer,battleSongs> battle;
+    std::minstd_rand shuffleSeed;
+    std::array<int,villageSongs> order{};
+    int available=0,played=0,current=0,following=0;
+    int nextVillage();
     Buffer bank,actions,daytime,nighttime,factory,awakening;
     static constexpr int awakeningFrames=15*rate;
     int wakeCursor=0,lastWake=-1;
@@ -39,7 +44,7 @@ private:
     int factoryCursor=0;
     float factoryGain=0;
     bool factoryActive=false;
-    int song=0,cursor=0,hold=0,blend=0;
+    int battleIndex=0,cursor=0,hold=0,blend=0;
     bool attack=false;
     float gain=0,fxGain=0,dayGain=0,nightGain=0;
     int outside=0;

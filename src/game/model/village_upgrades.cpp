@@ -128,7 +128,7 @@ std::string VillageUpgrades::blocked(Target t) const {
     const int rank=level(t);
     if (!rank) return i18n::tr("NICHT VERFUEGBAR");
     if (rank>=maximum(t)) return i18n::tr("HOECHSTSTUFE");
-    if (t.tab==Squad && t.slot && allies[t.slot-1].health<=0) return i18n::tr("ERST IN KASERNE ERSETZEN");
+    if (t.tab==Squad && !health(t).first) return i18n::tr("ERST IN KASERNE ERSETZEN");
     if (t.tab==Trade) {
         const auto& trade=stocks.trade();
         if (!trade.merchant(t.slot/2).length) return i18n::tr("KEIN LANDWEG");

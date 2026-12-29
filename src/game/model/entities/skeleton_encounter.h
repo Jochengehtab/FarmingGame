@@ -11,6 +11,7 @@
 #include "game/model/village_roster.h"
 #include "game/model/figure_levels.h"
 #include "game/model/infirmary.h"
+#include "game/model/water_route.h"
 #include "game/audio/sound_events.h"
 #include <utility>
 
@@ -55,11 +56,10 @@ public:
         int level = 1;
 
         float collapseLeft = 0; // Transient, never persisted with the ruin.
-        bool raiding = false, airborne = false;
+        bool raiding = false, sailing = false;
         int raidSite = -1; // Facility index, or -1 for the town hall.
         int siegeTarget = -1; // -1 idle, 0 raid objective, 1+i wall, -2-i tower
-        SDL_FPoint marchPoint{};
-        float marchTime = 0;
+        TroopRoute route;
         bool isBuilding() const { return buildingHalfWidth > 0; }
         float towerRange() const { return float(BuildingLevels::towerRange(level)); }
         int siegeDamage() const { return level+(isGolem()?4:0); }
@@ -162,10 +162,10 @@ public:
     float lethalHallHitIn(float horizon) const;
     void finishHallStrike(float seconds);
     Ending ending() const { return outcome; }
-    float downTime() const { return knockedOut; }
     void writeBattle(std::ostream& out,const Player& hero,std::span<const Defender> allies) const;
     bool readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies);
     void revive(std::size_t fighterIndex);
+    bool recallPlayer(Player& player,SDL_FPoint spawn);
     void setGuardPost(std::size_t index,SDL_FPoint foot) {
         auto& guard=enemies.at(index);
         if (!guard.isBuilding()) guard.home=foot;
@@ -190,7 +190,7 @@ public:
     }
     [[nodiscard]] bool threatened(SDL_FPoint foot) const {
         return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& enemy) {
-            if (allied(enemy.base) || enemy.airborne || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
+            if (allied(enemy.base) || enemy.sailing || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
             const float range=enemy.isBuilding() ? enemy.towerRange() : detectionRange(enemy.kind);
             return distance(enemy.position,foot)<=range;
         });
@@ -246,7 +246,7 @@ private:
     std::vector<Fighter> walls;
     Fighter stronghold{};
     int truces=0;
-    float waveClock=90, knockedOut=0;
+    float waveClock=90;
     int wave=0;
     RaidOrders announced;
     struct {
@@ -260,11 +260,10 @@ private:
     void trySortie(RaidCause cause,SDL_FPoint site,int rival=0);
     std::vector<std::size_t> raidParty(int base,int limit,bool fortified,bool regularsOnly=false) const;
     Ending outcome=Ending::None;
-    void flyRaid(Fighter& f,TileModel& terrain,float elapsed);
+    int routeBudget=0;
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
     bool safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const;
     bool siege(Fighter& enemy,TileModel& terrain,float elapsed);
-    SDL_FPoint marchWaypoint(Fighter& enemy,TileModel& terrain,SDL_FPoint goal);
     static constexpr float towerFlight = 0.3f;
     static constexpr float hitRecovery = 0.5f;
     int playerHealth = playerMaxHealth, heroLevel = 1;

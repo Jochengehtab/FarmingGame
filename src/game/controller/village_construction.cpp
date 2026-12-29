@@ -467,7 +467,7 @@ std::optional<SDL_FPoint> TileScene::troopSpot(SDL_FPoint origin,const Proposal*
             const auto& site=plan->site;
             if (std::abs(p.x-site.foot.x)<site.buildingHalfWidth()+8 &&
                 std::abs(p.y-site.foot.y)<TileModel::structureHalfHeight+8) return false;
-            if (close(player->getFootPosition())) return false;
+            if (skeleton.remainingPlayerHealth() && close(player->getFootPosition())) return false;
             for (const auto& worker:builders) if (close(worker.position)) return false;
             for (const auto& ally:defenders) if (ally.health>0 && close(ally.position)) return false;
             for (const auto& move:plan->sidesteps) if (close(move.second)) return false;
@@ -513,7 +513,8 @@ std::string TileScene::occupancy(Proposal& plan) {
         plan.obstruction=f;
         return true;
     };
-    if (occupied(player->getFootPosition()) || occupied(heroSpawn)) return i18n::tr("HELDENPLATZ FREIHALTEN");
+    if ((skeleton.remainingPlayerHealth() && occupied(player->getFootPosition())) || occupied(heroSpawn))
+        return i18n::tr("HELDENPLATZ FREIHALTEN");
     for (const auto& worker : builders)
         if (occupied(worker.position)) return i18n::tr("BAUARBEITER IM WEG");
     for (const auto& foe : skeleton.fighters())

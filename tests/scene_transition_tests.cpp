@@ -910,6 +910,27 @@ static void checkSkeletonCombat(SDL_Renderer* renderer) {
 
 static void checkCampaign() {
     using Campaign = StrategyCampaign;
+    {
+        Campaign siege;
+        siege.reset();
+        int tower=0;
+        for (auto& e:siege.entities) {
+            if (e.region!=1 || !e.enemy) continue;
+            if (e.kind==Campaign::Tower) { tower=e.id; e.hp-=24; }
+        }
+        require(tower!=0,"Find a damaged campaign tower");
+        for (auto& e:siege.entities) if (e.enemy && e.region==1 && e.kind==Campaign::Worker) {
+            e.action=Campaign::Repair;
+            e.target=tower;
+        }
+        for (int i=0;i<80;++i) siege.tick(.1f);
+        require(siege.find(tower)->hp==Campaign::maxHealth(Campaign::Tower)-24,
+                "Enemy workers neither resume old repairs nor automatically choose wounded towers");
+        siege.find(1)->hp-=24;
+        siege.order({2},{24,24},1);
+        for (int i=0;i<80;++i) siege.tick(.1f);
+        require(siege.find(1)->hp==Campaign::maxHealth(Campaign::Hall),"Player-ordered repairs still work");
+    }
     Campaign campaign;
     campaign.reset();
     const auto marshal = std::find_if(campaign.entities.begin(), campaign.entities.end(), [](const auto& unit) {
@@ -1064,6 +1085,31 @@ static void checkNewFighters(SDL_Renderer* renderer) {
     }
 }
 
+static void checkCampaignCrossing() {
+    using Campaign = StrategyCampaign;
+    Campaign campaign;
+    campaign.reset();
+    auto* hero=campaign.find(Campaign::heroId);
+    hero->x=19;
+    hero->y=18;
+    auto guard=std::find_if(campaign.entities.begin(),campaign.entities.end(),[](const auto& unit){
+        return unit.enemy && unit.kind==Campaign::Guard;
+    });
+    require(guard!=campaign.entities.end(),"Guard for the river crossing");
+    const int id=guard->id;
+    guard->x=14;
+    guard->y=18;
+    guard->action=Campaign::Attack;
+    guard->target=hero->id;
+    for (int i=0;i<100;++i) {
+        campaign.tick(.1f);
+        const auto* unit=campaign.find(id);
+        require(unit && !Campaign::swimming(*unit),"Guards use the land crossing on the campaign map");
+        if (unit->x>=18) return;
+    }
+    require(false,"Guard reaches the other bank");
+}
+
 static void checkCampaignVines() {
     using Campaign = StrategyCampaign;
     const auto encounter = [] {
@@ -1194,17 +1240,19 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     const auto oppositeBank = TileModel::tileToWorld(21,20);
     Player across(renderer,&channel);
     require(across.setFootPosition(oppositeBank), "Place the hero on the opposite bank");
-    SkeletonEncounter swimmer;
-    swimmer.setPlayerSpawn(oppositeBank);
-    swimmer.addFighter(bank,StrategyCampaign::Guard);
+    SkeletonEncounter patrol;
+    patrol.setPlayerSpawn(oppositeBank);
+    patrol.addFighter(bank,StrategyCampaign::Guard);
     bool entered = false, emerged = false;
     for (int tick = 0; tick < 100; ++tick) {
-        swimmer.update(0.05,across,channel);
-        const auto foot = swimmer.getPosition();
+        patrol.update(0.05,across,channel);
+        const auto foot = patrol.getPosition();
+        require(patrol.fighters()[0].sailing==channel.isWaterAt(foot),"A pursuing guard never swims");
         entered |= channel.isWaterAt(foot);
         emerged |= entered && !channel.isWaterAt(foot);
     }
-    require(entered && emerged, "A pursuing guard swims across a channel and emerges on the other bank");
+    require(entered && emerged && TileModel::worldToTile(patrol.getPosition().x,patrol.getPosition().y).x>20.5f,
+            "A pursuing guard boards a ship and disembarks on the other bank");
 
     require(player.setFootPosition({start.x+230,start.y}), "Keep the hero beyond the guard's detection range");
     SkeletonEncounter campGuard;
@@ -1536,6 +1584,7 @@ int main() {
     checkIsoBasesAndEnemyAI(renderer);
     checkCampaign();
     checkNewFighters(renderer);
+    checkCampaignCrossing();
     checkCampaignVines();
     checkExploration(renderer, surface);
     SDL_DestroyRenderer(renderer);

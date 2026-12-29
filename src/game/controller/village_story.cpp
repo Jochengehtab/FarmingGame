@@ -570,7 +570,7 @@ void TileScene::drawStory(int w,int h) {
         if (tale && tale->hoist()) text=i18n::tr("SCHICHT AUS DER MINE RETTEN");
         if (tale && tale->alarm()) text=i18n::tr("WACHTURM   GLOCKE REPARIEREN");
         if (tale && tale->step==Tale::Handover) text=i18n::tr("SIEGEL IM RATHAUS ABHOLEN");
-        if (!skeleton.remainingPlayerHealth()) text=i18n::tr("WARTE AUF DEN HELDEN");
+        if (!skeleton.remainingPlayerHealth()) text=i18n::tr("HELD IN KASERNE ZURUECKHOLEN");
         if (tale && tale->ended()) text=i18n::tr("ZUM EPILOG");
         const std::string hint=storySaveFailed?i18n::tr("SPEICHERN FEHLGESCHLAGEN"):
             tale && tale->council() && !tale->leadsVillage()?
