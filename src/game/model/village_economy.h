@@ -217,11 +217,13 @@ public:
         return routes.size();
     }
 
-    void destroyMine(int base, int number) {
+    void setMineIntact(int base, int number,bool intact) {
         auto& route=routes.at(mineLine(base,number));
-        route.intact=false;
-        route.active=false;
+        route.intact=intact;
+        if (!intact) route.active=false;
     }
+
+    void destroyMine(int base, int number) { setMineIntact(base,number,false); }
 
     bool running(std::size_t line) const { return routes.at(line).active; }
 
@@ -291,7 +293,16 @@ public:
 
     bool hasTrack(std::size_t line) const {
         const auto& route=routes.at(line);
-        return route.connected && route.intact && stocks[route.base].hasTerminals;
+        if (!route.connected || !stocks[route.base].hasTerminals) return false;
+        if (route.intact) return true;
+        // Home paths stay reserved for repair. Keep a shared trunk visible
+        // while a surviving mine still sends its cart over that section.
+        if (!route.base) for (std::size_t i=line+1;i<routes.size();++i) {
+            if (routes[i].base || !routes[i].intact || !routes[i].connected) continue;
+            for (auto j=i;signals.parent(j)<j;j=signals.parent(j))
+                if (signals.parent(j)==line) return true;
+        }
+        return false;
     }
 
     float trackProgress(std::size_t line) const {

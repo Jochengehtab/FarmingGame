@@ -16,6 +16,7 @@ void SkeletonEncounter::advanceCollapses(float seconds) {
     advance(stronghold);
     for (auto& site:walls) advance(site);
     for (auto& site:friendlyTowers) advance(site);
+    for (auto& site:facilities) advance(site);
     for (auto& site:enemies) advance(site);
 }
 
@@ -28,6 +29,46 @@ void SkeletonEncounter::defend(SDL_FPoint hall) {
 
 void SkeletonEncounter::setHallLevel(int next) {
     changeLevel(stronghold.level,stronghold.health,next,BuildingLevels::maximum);
+}
+
+void SkeletonEncounter::addHomeBuilding(SDL_FPoint foot,C::Kind kind,float halfWidth) {
+    if (kind==C::Wall) return addWall(foot);
+    if (kind==C::Tower) return addFriendlyTower(foot);
+    if (kind!=C::Workshop && kind!=C::Depot && kind!=C::Mine && kind!=C::Infirmary &&
+        kind!=C::BuilderHut && kind!=C::Boathouse) return;
+    auto& site=facilities.emplace_back(foot,foot,kind);
+    site.base=0;
+    site.buildingHalfWidth=halfWidth;
+    site.health=site.maxHealth();
+}
+
+int SkeletonEncounter::facilityIndex(C::Kind kind,int number) const {
+    for (std::size_t i=0;i<facilities.size();++i)
+        if (facilities[i].kind==kind && number--==0) return int(i);
+    return -1;
+}
+
+const SkeletonEncounter::Fighter* SkeletonEncounter::facility(C::Kind kind,int number) const {
+    const int i=facilityIndex(kind,number);
+    return i<0 ? nullptr : &facilities[i];
+}
+
+void SkeletonEncounter::setFacilityLevel(C::Kind kind,int number,int next) {
+    const int i=facilityIndex(kind,number);
+    if (i>=0) changeLevel(facilities[i].level,facilities[i].health,next,BuildingLevels::maximum);
+}
+
+const SkeletonEncounter::Fighter* SkeletonEncounter::threatenedBuilding() const {
+    const Fighter* urgent=nullptr;
+    for (const auto& f:enemies) {
+        if (!f.health || !f.raiding || f.victim || f.airborne || f.siegeTarget==-1) continue;
+        const auto* site=f.siegeTarget>0 ? &walls.at(f.siegeTarget-1) :
+                         f.siegeTarget<=-2 ? &friendlyTowers.at(-2-f.siegeTarget) :
+                         f.raidSite>=0 ? &facilities.at(f.raidSite) : nullptr;
+        if (site && site->health && (!urgent || site->health*urgent->maxHealth()<urgent->health*site->maxHealth()))
+            urgent=site;
+    }
+    return urgent;
 }
 
 void SkeletonEncounter::addWall(SDL_FPoint foot) {
@@ -47,6 +88,11 @@ void SkeletonEncounter::setWallLevel(int index,int next) {
 }
 
 void SkeletonEncounter::treatWounded(float elapsed,SDL_FPoint hut,int level,SDL_FPoint hero,std::span<Defender> allies) {
+    if (const auto* site=facility(C::Infirmary); site && !site->health) {
+        heroTreatment={};
+        for (auto& ally:allies) ally.treatment={};
+        return;
+    }
     const bool raid=raiders()>0;
     heroTreatment.update(elapsed,hut,level,raid,hero,playerHealth,playerHealthLimit(),playerHitCooldown);
     for (auto& ally:allies)
@@ -64,7 +110,7 @@ int SkeletonEncounter::raiders() const {
 float SkeletonEncounter::lethalHallHitIn(float horizon) const {
     if (!stronghold.isBuilding() || stronghold.health<=0) return 0;
     const auto attacking=[](const Fighter& f) {
-        return f.health>0 && f.raiding && f.siegeTarget==0 && !f.victim && f.windup>0;
+        return f.health>0 && f.raiding && f.raidSite<0 && f.siegeTarget==0 && !f.victim && f.windup>0;
     };
     float first=0;
     for (const auto& hit:enemies) {
@@ -96,6 +142,7 @@ void SkeletonEncounter::setTruces(int count) {
         f.victim.reset();
         f.windup=f.strikeAnimation=f.shotTime=0;
         f.siegeTarget=-1;
+        f.raidSite=-1;
         if (f.airborne) f.position=f.home;
         f.airborne=f.raiding=false;
     }
@@ -136,6 +183,12 @@ void SkeletonEncounter::trySortie(RaidCause cause,SDL_FPoint site,int rival) {
     if (!chosen) return;
     announced={chosen,0,limit};
     sortie.cause=cause;
+    if (cause==RaidCause::Expansion) {
+        for (std::size_t i=0;i<facilities.size();++i) {
+            const auto& mine=facilities[i];
+            if (mine.kind==C::Mine && distance(mine.position,site)<1) sortie.mine=int(i);
+        }
+    }
     sortie.used=true;
     sortie.resume=std::max(60.f,waveClock-raidWarning);
     waveClock=raidWarning;
@@ -265,6 +318,7 @@ bool SkeletonEncounter::repair(C::Kind kind, int index, TileModel& terrain, SDL_
     if (kind==C::Hall && !index && stronghold.isBuilding() && stronghold.health>0) site=&stronghold;
     if (kind==C::Wall && std::size_t(index)<walls.size()) site=&walls[index];
     if (kind==C::Tower && std::size_t(index)<friendlyTowers.size()) site=&friendlyTowers[index];
+    if (const int i=facilityIndex(kind,index); i>=0) site=&facilities[i];
     if (!site || site->health>=site->maxHealth()) return false;
     if (!site->health) {
         if (!safeToRebuild(*site,hero,allies)) return false;
@@ -287,6 +341,16 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         terrain.addStructureFootprint(w.position,w.buildingHalfWidth);
     }
     if (!stronghold.isBuilding()) return;
+    for (auto& site:facilities) {
+        site.hitFlash=std::max(0.f,site.hitFlash-elapsed);
+        if (site.health>0) continue;
+        // A village without builders must be able to recover its ore supply.
+        // Builders can restore a ruin immediately and repair all remaining HP.
+        site.cooldown=std::max(0.f,site.cooldown-elapsed);
+        if (site.cooldown>0 || !safeToRebuild(site,foot,allies)) continue;
+        site.health=1;
+        terrain.addStructureFootprint(site.position,site.buildingHalfWidth);
+    }
     if (knockedOut>0) {
         knockedOut=std::max(0.f,knockedOut-elapsed);
         if (!knockedOut) {
@@ -318,6 +382,8 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         return;
     }
     announced={};
+    const int mine=sortie.mine;
+    sortie.mine=-1;
     // A sortie neither consumes a scheduled wave nor speeds up progression.
     // Even a cancelled sortie must not silently switch to a different camp.
     if (sortie.cause!=RaidCause::Regular) {
@@ -333,8 +399,11 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         ++wave;
         waveClock=waveInterval();
     }
+    int saboteurs=mine>=0 ? 2 : 0;
     for (const auto i:plan.party) {
         auto& f=enemies[i];
+        f.raidSite=saboteurs>0 ? mine : -1;
+        if (saboteurs>0) --saboteurs;
         const bool distant=distance(f.home,stronghold.position)>4000;
         f.airborne=distant;
         if (distant && target && &enemies[*target]==&f) cancelTarget();
@@ -375,6 +444,7 @@ void SkeletonEncounter::flyRaid(Fighter& f,TileModel& terrain,float elapsed) {
     if (best==std::numeric_limits<float>::max()) {
         f.position=f.home;
         f.raiding=false;
+        f.raidSite=-1;
     } else f.position=landing;
 }
 
@@ -418,9 +488,27 @@ SDL_FPoint SkeletonEncounter::marchWaypoint(Fighter& f,TileModel& terrain,SDL_FP
 bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
     if (f.windup<=0 && f.strikeAnimation<=0) {
         const int previous=f.siegeTarget;
+        const int objective=f.raidSite;
+        if (f.raidSite>=0 && !facilities[f.raidSite].health) f.raidSite=-1;
+        // A pair can break off to raid an accessible building along the route.
+        // Keep the objective through fights with defenders and tower attacks.
+        if (f.raidSite<0 && distance(f.position,attackPoint(stronghold,f.position))>strikeRange) {
+            float best=180;
+            for (std::size_t i=0;i<facilities.size();++i) {
+                const auto& site=facilities[i];
+                if (!site.health) continue;
+                const float d=distance(f.position,site.position);
+                if (d>=best || !clearPath(terrain,f.position,attackPoint(site,f.position),true)) continue;
+                if (std::count_if(enemies.begin(),enemies.end(),[&](const Fighter& other){
+                    return other.raiding && other.health>0 && other.raidSite==int(i);
+                })>=2) continue;
+                best=d;
+                f.raidSite=int(i);
+            }
+        }
         f.siegeTarget=0;
         // Breach the first segment blocking the approach. Ignore walls behind the attacker.
-        const auto goal=attackPoint(stronghold,f.position);
+        const auto goal=attackPoint(f.raidSite<0 ? stronghold : facilities[f.raidSite],f.position);
         const float gap=distance(goal,f.position);
         float nearest=100;
         for (std::size_t i=0;i<walls.size();++i) {
@@ -454,10 +542,11 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
                 f.siegeTarget=target;
             }
         }
-        if (previous!=f.siegeTarget) f.marchTime=0;
+        if (previous!=f.siegeTarget || objective!=f.raidSite) f.marchTime=0;
     }
     auto& building=f.siegeTarget>0 ? walls.at(f.siegeTarget-1) :
-                   f.siegeTarget<=-2 ? friendlyTowers.at(-2-f.siegeTarget) : stronghold;
+                   f.siegeTarget<=-2 ? friendlyTowers.at(-2-f.siegeTarget) :
+                   f.raidSite>=0 ? facilities.at(f.raidSite) : stronghold;
     const auto p=attackPoint(building,f.position);
     if (!updateEnemy(f,terrain,p,building.health>0,true,elapsed) || building.health<=0) return false;
     sounds|=cue(Sound::StoneHit);
@@ -470,7 +559,7 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
         terrain.removeStructureFootprint(building.position);
         building.shotTime=0;
         building.victim.reset();
-        building.cooldown=building.kind==C::Wall ? 60.f : 0.f;
+        building.cooldown=building.kind==C::Tower ? 0.f : 60.f;
         return false;
     }
     outcome=playerHealth>0 ? Ending::Escape : f.base==2 ? Ending::Awakening : Ending::Pardon;
@@ -488,6 +577,16 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
         out<<" SORTIE1 "<<int(sortie.cause)<<' '<<sortie.resume<<' '<<sortie.away<<' '<<sortie.used;
     out<<'\n'<<friendlyTowers.size();
     for (const auto& t:friendlyTowers) out<<' '<<t.health;
+    if (!facilities.empty()) {
+        out<<" SITES1 "<<facilities.size();
+        for (const auto& site:facilities) out<<' '<<site.health<<' '<<site.cooldown;
+        out<<' '<<sortie.mine;
+        for (std::size_t i=0;i<enemies.size();++i) {
+            const auto& f=enemies[i];
+            if (f.health>0 && f.raiding && f.raidSite>=0) out<<' '<<i<<' '<<f.raidSite;
+        }
+        out<<" -1";
+    }
     out<<'\n';
     for (const auto& w:walls) out<<w.health<<' '<<w.cooldown<<'\n';
     for (const auto& a:allies) out<<a.health<<' '<<a.position.x<<' '<<a.position.y<<'\n';
@@ -536,6 +635,24 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
     if (!(in>>count) || count!=saved.friendlyTowers.size()) return false;
     for (auto& tower:saved.friendlyTowers)
         if (!(in>>tower.health) || tower.health<0 || tower.health>tower.maxHealth()) return false;
+    for (auto& f:saved.enemies) f.raidSite=-1;
+    if ((in>>std::ws).peek()=='S') {
+        auto& sites=saved.facilities;
+        if (!(in>>tag>>count) || tag!="SITES1" || count!=sites.size()) return false;
+        for (auto& site:sites)
+            if (!(in>>site.health>>site.cooldown) || site.health<0 || site.health>site.maxHealth() ||
+                !(site.cooldown>=0 && site.cooldown<=60) || (site.health && site.cooldown)) return false;
+        if (!(in>>response.mine) || response.mine< -1 || response.mine>=int(count)) return false;
+        if (response.mine>=0 && (response.cause!=RaidCause::Expansion || sites[response.mine].kind!=C::Mine)) return false;
+        for (;;) {
+            int i,goal;
+            if (!(in>>i)) return false;
+            if (i==-1) break;
+            if (i<0 || i>=int(saved.enemies.size()) || saved.enemies[i].raidSite>=0 ||
+                !(in>>goal) || goal<0 || goal>=int(count)) return false;
+            saved.enemies[i].raidSite=goal;
+        }
+    }
     for (auto& w:saved.walls)
         if (!(in>>w.health>>w.cooldown) || w.health<0 || w.health>w.maxHealth() ||
             !(w.cooldown>=0 && w.cooldown<=60)) return false;
@@ -545,6 +662,7 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
         if (!(in>>f.health>>f.position.x>>f.position.y>>f.raiding) || f.health<0 ||
             f.health>f.maxHealth() || !valid(f.position)) return false;
         if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
+        if (f.raidSite>=0 && (!f.raiding || !f.health)) return false;
         // The airborne leg ends at 1200, so its saved position is sufficient to resume it.
         f.airborne=f.raiding && distance(f.home,stronghold.position)>4000 &&
                    distance(f.position,stronghold.position)>1200;
@@ -553,6 +671,7 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());
     for (const auto& t:friendlyTowers) if (!t.health) terrain.removeStructureFootprint(t.position);
+    for (const auto& site:facilities) if (!site.health) terrain.removeStructureFootprint(site.position);
     for (const auto& w:walls) if (!w.health) terrain.removeStructureFootprint(w.position);
     for (const auto& f:enemies) if (f.isBuilding() && !f.health) terrain.removeStructureFootprint(f.home);
     if (!hero.setFootPosition(point)) hero.setFootPosition(playerSpawn);

@@ -531,6 +531,128 @@ void checkSorties(SDL_Renderer* renderer) {
           "The hero and most guards away for fifteen seconds expose the village");
 }
 
+void checkFacilityRaids(SDL_Renderer* renderer) {
+    using U=VillageUpgrades;
+    const auto hall=TileModel::tileToWorld(120,120);
+    const SDL_FPoint site{hall.x+256,hall.y}, camp{hall.x+520,hall.y};
+    for (auto kind:{C::Workshop,C::Mine,C::Depot,C::Infirmary,C::BuilderHut,C::Boathouse}) {
+        TileModel land({},+[](int,int){return Biome::GRASS;});
+        Player hero(renderer,&land);
+        check(hero.setFootPosition({hall.x-270,hall.y}),"Leave the building approach clear");
+        Battle raid;
+        raid.defend(hall);
+        raid.addBuilding(camp,C::Hall,35,1);
+        raid.addFighter({site.x+56,site.y},C::Guard);
+        raid.setFighterLevel(1,4);
+        VillageSupplies supplies;
+        std::vector<Battle::Defender> guards;
+        U levels(supplies,raid,guards);
+        const IsoBases::Placement building{kind,site,false};
+        land.addStructureFootprint(site,building.buildingHalfWidth());
+        const bool extra=kind==C::BuilderHut || kind==C::Boathouse;
+        if (extra) levels.addSite(building);
+        else raid.addHomeBuilding(site,kind,building.buildingHalfWidth());
+        const U::Target target{U::Village,extra ? U::foundingSites : kind==C::Infirmary ? U::infirmarySlot : int(kind)};
+        const auto capacity=levels.health(target).second;
+        for (int i=0;i<420 && levels.health(target).first==capacity;++i) raid.update(.25,hero,land);
+        check(levels.health(target).first==capacity-4 && raid.hall().health==raid.hall().maxHealth() &&
+              raid.threatenedBuilding()==levels.defence(target.slot) &&
+              !raid.lethalHallHitIn(1),"Raiders hit each accessible outbuilding before the distant hall");
+        for (int i=0;i<60 && levels.health(target).first;++i) raid.update(.25,hero,land);
+        check(!levels.health(target).first && levels.defence(target.slot)->collapseLeft>0 &&
+              !levels.blocked(target).empty() && land.canOccupy(site) && raid.ending()==Battle::Ending::None,
+              "Ruins stop upgrades, open the foundation and do not end the game");
+        check(!raid.repair(kind,0,land,hero.getFootPosition(),{}),"A raider prevents immediate reconstruction");
+        raid.strike(1,100,land);
+        std::stringstream save;
+        raid.writeBattle(save,hero,{});
+        land.addStructureFootprint(site,building.buildingHalfWidth());
+        check(raid.readBattle(save,hero,land,{}) && !levels.health(target).first && land.canOccupy(site) &&
+              !levels.defence(target.slot)->collapseLeft,"Load a ruin without replaying its collapse");
+        IsoBases bases;
+        for (auto role:{C::Hall,C::Workshop,C::Mine,C::Depot}) bases.buildings.push_back({role,hall,false});
+        supplies.update(60,bases,raid);
+        if (kind==C::Depot || kind==C::Mine)
+            check(!supplies.economy().running(0) && !supplies.economy().ore(0),"Ruined terminals stop ore deliveries");
+        bases.allies.push_back({C::Worker,hall,false});
+        guards.push_back({site,0,5});
+        if (kind==C::Workshop) check(!supplies.replace(0,bases,guards),"A ruined barracks cannot replace troops");
+        if (kind==C::Infirmary) {
+            guards[0].health=1;
+            raid.treatWounded(15,site,1,hall,guards);
+            check(guards[0].health==1,"A ruined infirmary cannot heal");
+        }
+        guards[0].position=hall;
+        if (kind==C::BuilderHut) {
+            VillageBuilder worker(target.slot,site,false);
+            check(worker.assign(target.slot,levels,land),"A surviving builder can restore the hut");
+            for (int i=0;i<200 && levels.health(target).first<capacity;++i)
+                worker.update(.1,levels,raid,land,hero.getFootPosition(),guards);
+            check(levels.health(target).first==capacity,"Builder restores all HP of its own hut");
+        } else {
+            for (int i=0;i<239;++i) raid.update(.25,hero,land,guards);
+            check(!levels.health(target).first,"Emergency reconstruction waits a full minute");
+            raid.update(.25,hero,land,guards);
+            check(levels.health(target).first==1,"A village can recover one HP without a builder");
+        }
+        check(!land.canOccupy(site),"Repair restores the solid foundation");
+        supplies.update(12,bases,raid);
+        check(supplies.economy().running(0) && supplies.economy().ore(0)>0,"Ore deliveries resume after repair");
+        if (kind==C::Workshop) check(supplies.replace(0,bases,guards),"Repair enables recruitment again");
+    }
+}
+
+void checkMineSabotage(SDL_Renderer* renderer) {
+    using U=VillageUpgrades;
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(120,120);
+    const SDL_FPoint camp{home.x+1000,home.y},first{home.x+152,home.y},second{home.x+450,home.y+248};
+    Player hero(renderer,&land);
+    check(hero.setFootPosition({home.x-256,home.y}),"Keep the hero away from the mine");
+    Battle raid;
+    raid.defend(home);
+    raid.addHomeBuilding(first,C::Mine,28);
+    land.addStructureFootprint(first,28);
+    raid.addBuilding(camp,C::Hall,35,1);
+    for (int i=0;i<5;++i) raid.addFighter(camp,C::Guard);
+    VillageSupplies supplies;
+    std::vector<Battle::Defender> guards;
+    U levels(supplies,raid,guards);
+    IsoBases bases;
+    for (auto k:{C::Hall,C::Workshop,C::Depot}) bases.buildings.push_back({k,home,false});
+    bases.buildings.push_back({C::Mine,first,false});
+    supplies.update(100,bases,raid);
+    check(supplies.construct(C::Mine,192),"Pay for a second mine");
+    bases.buildings.push_back({C::Mine,second,false});
+    levels.addSite(bases.buildings.back());
+    land.addStructureFootprint(second,28);
+    supplies.update(8,bases,raid);
+    const U::Target target{U::Village,U::foundingSites};
+    check(levels.buy(target) && levels.health(target)==std::pair{8,8},"Upgrading a new mine increases its actual durability");
+    raid.mineBuilt(second);
+    const auto reload=[&] {
+        std::stringstream save;
+        raid.writeBattle(save,hero,{});
+        check(raid.readBattle(save,hero,land,{}),"Save and reload the mine objective");
+    };
+    reload();
+    for (int i=0;i<100;++i) raid.update(.25,hero,land);
+    check(raid.threatenedBuilding()==raid.facility(C::Mine,1),"Select the construction site even far off the hall approach");
+    reload();
+    for (int i=0;i<160 && levels.health(target).first;++i) raid.update(.25,hero,land);
+    supplies.update(0,bases,raid);
+    const auto& economy=supplies.economy();
+    const auto line=economy.mineLine(0,1);
+    check(!levels.health(target).first && levels.health({U::Village,C::Mine}).first==6 &&
+          economy.running(0) && !economy.running(line) && economy.orePerSecond(0)==2.5,
+          "Destroy only the newly built mine and stop only its production");
+    for (std::size_t i=0;i<raid.fighters().size();++i) if (raid.fighters()[i].raiding) raid.strike(i,100,land);
+    check(raid.repair(C::Mine,1,land,hero.getFootPosition(),{}),"Rebuild the second mine by its own site number");
+    supplies.update(0,bases,raid);
+    check(economy.running(line) && economy.orePerSecond(0)>5 && levels.health(target)==std::pair{1,8},
+          "Restore its cart and upgraded output without granting full health");
+}
+
 void checkWoodland(SDL_Renderer* renderer) {
     const auto biome=+[](int x,int) {
         return x<48 ? Biome::SHALLOW_WATER : x<80 ? Biome::FOREST : Biome::SNOW;
@@ -890,6 +1012,8 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkRaids(renderer);
     checkRaidPacts(renderer);
     checkSorties(renderer);
+    checkFacilityRaids(renderer);
+    checkMineSabotage(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);

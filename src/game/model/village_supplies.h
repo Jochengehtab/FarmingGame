@@ -26,8 +26,22 @@ public:
             if (kind==C::Mine) site.mine=true;
             if (kind==C::Depot) site.depot=true;
         };
-        for (const auto& building : bases.buildings)
-            if (!building.enemy) mark(0,building.kind);
+        int homeMine=0;
+        for (const auto& building : bases.buildings) {
+            if (building.enemy) continue;
+            const auto kind=building.kind;
+            if (kind==C::Hall && battle.hall().isBuilding() && !battle.hall().health) continue;
+            if (kind==C::Mine) {
+                const int number=homeMine++;
+                if (const auto* mine=battle.facility(kind,number)) {
+                    stocks.setMineIntact(0,number,mine->health>0);
+                    if (!mine->health) continue;
+                }
+            } else if (kind==C::Workshop || kind==C::Depot) {
+                if (const auto* site=battle.facility(kind); site && !site->health) continue;
+            }
+            mark(0,kind);
+        }
         const auto& foes = battle.fighters();
         std::array<int,VillageRoster::villageCount> mines{};
         for (const auto& foe : foes) {

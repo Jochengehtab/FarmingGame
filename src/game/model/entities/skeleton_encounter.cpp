@@ -343,8 +343,9 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             if (enemy.raiding) {
                 if (enemy.victim && enemy.windup<=0 && enemy.strikeAnimation<=0) {
                     const auto point=*enemy.victim ? allies[*enemy.victim-1].position : foot;
-                    // Do not chase a decoy away from the hall or fight through a wall.
-                    if (distance(point,stronghold.position)>distance(enemy.position,stronghold.position)+55 ||
+                    // Do not chase a decoy away from the objective or fight through a wall.
+                    const auto goal=enemy.raidSite<0 ? stronghold.position : facilities[enemy.raidSite].position;
+                    if (distance(point,goal)>distance(enemy.position,goal)+55 ||
                         !clearPath(terrain,enemy.position,point,true)) enemy.victim.reset();
                     else enemy.siegeTarget=-1;
                 }

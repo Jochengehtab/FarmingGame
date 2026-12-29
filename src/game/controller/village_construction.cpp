@@ -126,6 +126,9 @@ void TileScene::removeBrokenRails() {
     const auto previous=railRemovals.size();
     for (std::size_t i=0;i<rails.size();++i) {
         if (rails[i].alignment().points.empty() || supplies.economy().hasTrack(i)) continue;
+        // A home line is hidden while its mine or depot is in ruins. Keep its
+        // surveyed path and switches reserved so repairs can resume delivery.
+        if (supplies.economy().village(i)==0) continue;
         railRemovals.emplace_back(bases.buildings.size()-initialBuildings,i);
         MineRail::retire(rails,i,tileModel);
     }

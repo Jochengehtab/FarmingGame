@@ -55,7 +55,8 @@ public:
 
         float collapseLeft = 0; // Transient, never persisted with the ruin.
         bool raiding = false, airborne = false;
-        int siegeTarget = -1; // -1 idle, 0 hall, 1+i wall, -2-i tower
+        int raidSite = -1; // Facility index, or -1 for the town hall.
+        int siegeTarget = -1; // -1 idle, 0 raid objective, 1+i wall, -2-i tower
         SDL_FPoint marchPoint{};
         float marchTime = 0;
         bool isBuilding() const { return buildingHalfWidth > 0; }
@@ -117,6 +118,10 @@ public:
     }
     enum class Ending { None, Escape, Awakening, Pardon };
     void defend(SDL_FPoint hall);
+    void addHomeBuilding(SDL_FPoint foot,StrategyCampaign::Kind kind,float halfWidth);
+    const Fighter* facility(StrategyCampaign::Kind kind,int number=0) const;
+    const Fighter* threatenedBuilding() const;
+    void setFacilityLevel(StrategyCampaign::Kind kind,int number,int next);
     void addWall(SDL_FPoint foot);
     void setWallLevel(int index,int next);
     const Fighter& wall(int index) const { return walls.at(index); }
@@ -226,6 +231,8 @@ private:
     SDL_FPoint playerSpawn{};
     std::vector<Fighter> enemies;
     std::vector<Fighter> friendlyTowers;
+    std::vector<Fighter> facilities;
+    int facilityIndex(StrategyCampaign::Kind kind,int number) const;
     std::vector<Fighter> walls;
     Fighter stronghold{};
     int truces=0;
@@ -234,6 +241,7 @@ private:
     RaidOrders announced;
     struct {
         RaidCause cause=RaidCause::Regular;
+        int mine=-1;
         float resume=0, away=0;
         bool used=false;
     } sortie;
