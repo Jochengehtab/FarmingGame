@@ -481,11 +481,12 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
     if (!stronghold.isBuilding()) return;
     const auto p=hero.getFootPosition();
     out<<"DEFENCE2 "<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
-       <<playerHealth<<' '<<knockedOut<<' '<<p.x<<' '<<p.y<<'\n';
-    if (announced.base) out<<"RAID1 "<<announced.base<<' '<<announced.partner<<' '<<announced.limit<<'\n';
+       <<playerHealth<<' '<<knockedOut<<' '<<p.x<<' '<<p.y;
+    // Keep the tower and troop rows at fixed offsets during a warning or expedition.
+    if (announced.base) out<<" RAID1 "<<announced.base<<' '<<announced.partner<<' '<<announced.limit;
     if (sortie.used || sortie.away>0)
-        out<<"SORTIE1 "<<int(sortie.cause)<<' '<<sortie.resume<<' '<<sortie.away<<' '<<sortie.used<<'\n';
-    out<<friendlyTowers.size();
+        out<<" SORTIE1 "<<int(sortie.cause)<<' '<<sortie.resume<<' '<<sortie.away<<' '<<sortie.used;
+    out<<'\n'<<friendlyTowers.size();
     for (const auto& t:friendlyTowers) out<<' '<<t.health;
     out<<'\n';
     for (const auto& w:walls) out<<w.health<<' '<<w.cooldown<<'\n';

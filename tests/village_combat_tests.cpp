@@ -464,7 +464,8 @@ void checkSorties(SDL_Renderer* renderer) {
     raid.writeBattle(save,hero,{});
     auto invalid=save.str();
     const auto event=invalid.find("SORTIE1 ");
-    check(event!=std::string::npos,"Record the unscheduled patrol");
+    check(event!=std::string::npos && event<invalid.find('\n') && invalid.find("\n0\n")==invalid.find('\n'),
+          "Keep the warning in the header and the tower count on the following line");
     invalid.replace(event,invalid.find('\n',event)-event,"SORTIE1 2 0 0 1");
     std::istringstream malformed(invalid);
     check(!raid.readBattle(malformed,hero,land,{}) && raid.nextRaid()==20,
