@@ -14,6 +14,8 @@ Die Bibliothek aktualisiert sich automatisch, sobald die Dateien stabil sind. Be
 
 **Leertaste** pausiert, **←** und **→** blättern. Mit einem Folgeclip und **Schnitt** springst du zum letzten Bild vor dem Wechsel. Fahrt, Treffer, Tiefenbewegung und andere im Spiel berechnete Effekte hängen von der Szene ab.
 
+Der Filter **Figuren · Stufen 1–6** zeigt alle reparierbaren Figuren. Die Tasten **1–6** wechseln die Stufe und behalten Bild, Pause und Zoom bei. **Mit Stufe 4 vergleichen** zeigt rechts die intakte Figur in derselben Blickrichtung. Markiere und kommentiere links. Für Kommentare aus der Zeit vor den Reparaturstufen öffnet **Original auf Stufe … ansehen** die heutige Stufe 4, 5 oder 6.
+
 ## Neue Figuren und Animationen
 
 - Das Studio liest die Spieltabellen, die Truppenliste und die zugehörigen Projektdateien bei Änderungen neu ein.

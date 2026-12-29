@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "morgenhain-felsstufe",
+  "width": 64,
+  "height": 24,
+  "palette": {
+    "a": "e8eb9a",
+    "b": "b7d65e",
+    "c": "7fb445",
+    "d": "456d38",
+    "e": "382e43",
+    "f": "d59d68",
+    "g": "f7cf8e",
+    "h": "ad7956",
+    "i": "866050",
+    "j": "66505b"
+  },
+  "layers": [
+    {
+      "name": "gestein",
+      "ops": [
+        "grid 0 4 ..a.bb..a....bba....a..abb..a....aba...a...bbb.a...abb..b.a...a./babbaabbabbbabbbbbaabbabbbabbbbbbbbabbbaabbbabbbbabbbbbabbbabbba/ccccbbcdddccccbbcccccdcbbbccddccccbccbbccddccbccddccddcbbbccccdc/dcccdcdeeeddcccbcddddeccbcdeeedddccdccdccedecdcdedddeeddccdddded/eddedeffggeeedccdeggffeccedggffgeedddgffeeefggeeeffgeggfeeeffgee/geeeghffffffheedefffhffdehffffhhffeggfhhhhhfhheefffhhhfhheffhheg/fffehffhhhhhhfeefhhhhhefeffhhhhihhhfhhhhhhiihejhfhhhihhhhefhhhff/hhhefhhhhhiihhefhhhhhieehhhhiiiiihhhiihhhiiiejhhfhhhhhiihehhhhhh/iiehhiiiiieeeffhhiiiiefhhiiiieejjiiiiiiiiejjjfhhiiiiieffehhiiiii/iieeiiijjefffhhfiiiiehhhiijejffhhhhiijjeeffhhhhiiiiijffhehiiiiii/jegfeejeffhhhhhgejiiehiieeeffhhhhhieeffhhhhhhiiiijjehhhieeiiiejj/gfffffefhhhhhhheggeeiiefffhhhiiieeeffhhiihhhhiieehfhhhiegfeeefff/hiiiiehhhiiijiehhhhhiehiiiiiiejjefhiiiiijjiiiehhhhiiiefhhhhhhiih/jiijeiijjeeeiijiiijjejeeeiiiehhhiijjjeeeiijjejiiijjjefhiiiijjjji/eeeeejjjeejjjeejeeeejjjjeejjeejjejeeejjeeejjeeeeeeeejeejjeejjeee/.eee..ee....eee..ee...eee..ee.....ee....eee..ee.ee..ee...e..ee..",
+        "grid 0 4 ..b.ab..-....bab....-..bb...b....ba....-...bba.-...ba...b.-...b./..b..bb.....bb.b..b....bb..b......b..bb.......b....b..b....bb.../..cdbb....cc..bbb.....d...cc..cc...d...cc...cbb.....dd....ccc.../eeddddeeeeddccdddeeeedccddeeedddeedddcddeeeeddddeeeeddccdddeeeee/...e.....gg..e..e.....e..e.....g...e......e.....g.....e..e.....g/......f..f.......f.......h.......f..g...........f.......f......./................................................................/................................................................/................................................................/................................................................/................................................................/................................................................/................................................................/......j.....i........e.......i..........e..........e......j...../eeejjeeeejjeejeeejeeeejeeejjjeeeeejjeeeejjeeeeejeejeeejjeeeejjee/.-e...e.....-e...ee...-ee..e-.....-e....ee-..-e..e..e-...-..ee-."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    }
+  }
+}

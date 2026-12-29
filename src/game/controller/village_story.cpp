@@ -275,8 +275,10 @@ TileScene::Objective TileScene::objective() const {
     };
     const auto foot=site(place);
     // The usual story radius can include all three sites in a compact village.
-    // Rescue work and the vote happen at the actual entrance used for orders.
-    const bool atDoor=progress.hoist() || progress.alarm() || progress.step==Tale::Handover;
+    // Reach the door for the descent too. A new stair can bring the hero
+    // into the mine's radius while still closer to another puzzle station.
+    const bool atDoor=progress.hoist() || progress.alarm() || progress.step==Tale::Handover ||
+                      progress.step==Tale::Descent;
     const bool arrived=atDoor ? gap({foot.x,foot.y+22})<=20 : gap(foot)<=74 || progress.ended();
     Objective next{place,foot,progress.station,arrived};
     if (progress.exploring() && progress.memories!=Tale::complete) {

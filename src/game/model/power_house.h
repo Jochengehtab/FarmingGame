@@ -58,21 +58,26 @@ struct PowerHouse {
         if (col>=75 && col<=77) return 3;
         return 0;
     }
-    enum Equipment { GestureReader, Sorter, Wreck, Vat };
+    // The additional devices follow the row order of story_unique_devices.
+    enum Equipment {
+        GestureReader, Sorter, Wreck, Vat,
+        Lens, Condenser, MemoryRack, Spool, Dish, Still, Furnace, Balance,
+        Oscilloscope, Fan, Batteries, Prism, Switchboard
+    };
     struct Fixture { Equipment kind; int x,y; };
     // Both rows are in drawing order, from the rear wall to the railing.
     static constexpr std::array fixtures{
-        Fixture{GestureReader,990,-85}, Fixture{GestureReader,368,-82}, Fixture{Wreck,2304,-78},
-        Fixture{GestureReader,624,-76}, Fixture{Sorter,1280,-76}, Fixture{Wreck,2600,-74},
-        Fixture{Vat,1920,-71}, Fixture{GestureReader,1664,-38}, Fixture{Wreck,1344,139},
-        Fixture{Sorter,1568,144}, Fixture{Vat,2890,146}, Fixture{Wreck,690,148},
-        Fixture{Vat,2020,152}, Fixture{Vat,2200,152}, Fixture{Sorter,948,155},
-        Fixture{Wreck,64,161}, Fixture{Vat,364,170}
+        Fixture{GestureReader,990,-85}, Fixture{Lens,368,-82}, Fixture{Wreck,2304,-78},
+        Fixture{MemoryRack,624,-76}, Fixture{Sorter,1280,-76}, Fixture{Furnace,2600,-74},
+        Fixture{Vat,1920,-71}, Fixture{Oscilloscope,1664,-38}, Fixture{Batteries,1344,139},
+        Fixture{Dish,1568,144}, Fixture{Switchboard,2890,146}, Fixture{Balance,690,148},
+        Fixture{Spool,2020,152}, Fixture{Condenser,2200,152}, Fixture{Fan,948,155},
+        Fixture{Prism,64,161}, Fixture{Still,364,170}
     };
     struct Prototype { int kind,x,y; };
     static constexpr std::array prototypes{
         Prototype{0,100,34}, Prototype{1,286,34}, Prototype{2,2142,52},
-        Prototype{2,548,78}, Prototype{1,1440,98}, Prototype{0,2360,112}
+        Prototype{3,548,78}, Prototype{4,1440,98}, Prototype{5,2360,112}
     };
     int opened=0;
     Tile goal() const { return rooms[opened+1]; }

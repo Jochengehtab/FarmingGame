@@ -755,7 +755,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         advance(35);
         const auto drive=draw();
         const auto crank=menu.takeSounds();
-        require((crank & cue(Sound::Hammer)) && bool(crank & cue(Sound::Stomp))==(bay==2) &&
+        require((crank & cue(Sound::Hammer)) && bool(crank & cue(Sound::Engine))==(bay==2) &&
                 !(crank & (cue(Sound::Lift)|cue(Sound::Memory))),"The diesel fires on its compression stroke");
         advance(20);
         const auto flow=menu.takeSounds();
@@ -770,12 +770,19 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             advance(65);
             const auto feed=draw();
             const auto signals=menu.takeSounds();
-            require((signals & cue(Sound::Bolt)) && !(signals & (cue(Sound::Coin)|cue(Sound::Lift))),
+            require((signals & cue(Sound::Scan)) && !(signals & (cue(Sound::Grasp)|cue(Sound::Lift))),
                     "The copy receives examples before grasping the nut");
             key(menu,SDL_SCANCODE_SPACE);
-            advance(66);
+            for (int attempt=0;attempt<3;++attempt) {
+                advance(32);
+                const auto trial=menu.takeSounds();
+                require((trial & cue(Sound::Servo)) && bool(trial & cue(Sound::Reject))==(attempt<2) &&
+                        !(trial & cue(Sound::Grasp)), "Two missed rehearsals then a successful reach");
+                if (attempt==2) require(trial & cue(Sound::Seal),"The pod opens after calibration");
+            }
+            advance(80);
             const auto grip=menu.takeSounds();
-            require(draw()!=feed && (grip & cue(Sound::Coin)) && (grip & cue(Sound::Fixed)) && !(grip & cue(Sound::Lift)),
+            require(draw()!=feed && (grip & cue(Sound::Grasp)) && (grip & cue(Sound::Fixed)) && !(grip & cue(Sound::Lift)),
                     "The first test succeeds without opening the crossing");
             advance(200);
             require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut until asked to walk");
@@ -784,9 +791,10 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             const auto steps=menu.takeSounds();
             require((steps & cue(Sound::Step)) && !(steps & (cue(Sound::Collapse)|cue(Sound::Lift))),
                     "The second test starts with a step");
-            advance(20);
+            advance(30);
             const auto crash=menu.takeSounds();
-            require((crash & cue(Sound::Collapse)) && !(crash & cue(Sound::Lift)),
+            require((crash & cue(Sound::Buckle)) && (crash & cue(Sound::NutRoll)) &&
+                    (crash & cue(Sound::Collapse)) && !(crash & cue(Sound::Lift)),
                     "The untrained copy falls apart before the bridge rises");
         } else if (i==1) {
             click(menu,480,500,true);
@@ -801,7 +809,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         draw();
         const auto cues=menu.takeSounds();
         require((i==0 || (cues & cue(stations[i-1]))) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
-        advance(38);
+        if (i) require(cues & cue(i==1 ? Sound::Discharge : Sound::TapeStart),"The machines have distinct cues");
+        advance(i==0 ? 38 : 75);
         require(!menu.loading(),"The escape waits for the next order");
         if (i==2) {
             draw();
@@ -1433,8 +1442,27 @@ void checkPowerHouse() {
     require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
     SDL_DestroySurface(chamber);
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
-    require(motor && motor->w==8*192 && motor->h==8*144,"Both tests and the wreck ship in one training sheet");
+    require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
     SDL_DestroySurface(motor);
+    auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
+    require(devices && devices->w==8*160 && devices->h==13*144,"Thirteen individual workshop machines");
+    SDL_DestroySurface(devices);
+    auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
+    require(specimens && specimens->w==8*96 && specimens->h==3*88,"Three additional failed specimens");
+    SDL_DestroySurface(specimens);
+    auto* backwall=IMG_Load(getAssetPath("assets/story_backwall.png").c_str());
+    require(backwall && backwall->w==8*256 && backwall->h==6*224,"Six distinct sections of the rear wall");
+    SDL_DestroySurface(backwall);
+    auto* panels=IMG_Load(getAssetPath("assets/story_service_units.png").c_str());
+    require(panels && panels->w==9*80 && panels->h==3*96,"Pressure gauge, meter and floodlight");
+    SDL_DestroySurface(panels);
+    std::set<int> machines,copies;
+    for (auto f:PowerHouse::fixtures)
+        require(f.kind>=0 && f.kind<=PowerHouse::Switchboard && machines.insert(f.kind).second,
+                "Each prop has a different machine model");
+    for (auto p:PowerHouse::prototypes)
+        require(p.kind>=0 && p.kind<6 && copies.insert(p.kind).second,"No duplicate prototype in the hall");
+    require(machines.size()==17 && copies.size()==6,"Keep all workshop stations and specimens");
     auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
     require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
     SDL_DestroySurface(gestures);

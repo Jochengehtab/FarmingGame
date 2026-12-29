@@ -101,9 +101,13 @@ namespace Morgenhain {
                 if(request!=artRequest||closed)return;
                 result=await Task.Run(()=>ArtCheck.Check(source,figure));
             } catch(Exception) {result="Grafikprüfung fehlgeschlagen. Bitte die Dateien prüfen und neu laden.";}
-            if(request!=artRequest||closed||current!=figure||catalog!=source)return;
-            label.Text=result;
-            label.Visibility=result.Length==0?Visibility.Collapsed:Visibility.Visible;
+            // The first selection happens before Application.Run installs the
+            // dispatcher context. Its continuation can be on a pool thread.
+            label.Dispatcher.Invoke(()=>{
+                if(request!=artRequest||closed||current!=figure||catalog!=source)return;
+                label.Text=result;
+                label.Visibility=result.Length==0?Visibility.Collapsed:Visibility.Visible;
+            });
         }
     }
 }

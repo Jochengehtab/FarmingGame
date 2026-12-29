@@ -422,6 +422,21 @@ static SDL_FRect treeSource(const TileModel::Tree& tree) {
     return {(tree.art%6)*side,top+(tree.art/6)*side,side,float(tree.height())};
 }
 
+// Neighbouring crowns feel the same gust as the shrubs underneath. Keep a
+// small species delay so a grove doesn't bend in perfect unison.
+static float treePhase(const TileModel::Tree& tree) {
+    return TerrainArt::GroundCover::phaseAt(tree.foot)+.025f*(tree.art%6);
+}
+
+SDL_FRect TileRenderer::treePose(SDL_FRect src,float phase,const TerrainArt::GroundCover::Breeze& breeze) const {
+    // Each of the 16 poses retains the original atlas layout. Rebase cached
+    // source coordinates on the neutral cell before selecting the next pose.
+    const int frame=animatedTrees && quality!=GameSettings::Economy && mirror.zoom>=.25f ? breeze.frame(phase) : 0;
+    src.x=float(int(src.x)%treeWidth+(frame%4)*treeWidth);
+    src.y=float(int(src.y)%treeHeight+(frame/4)*treeHeight);
+    return src;
+}
+
 static SDL_FRect treeBounds(SDL_FPoint root,SDL_FRect source,float zoom) {
     const float w=std::round(source.w*zoom),h=std::round(source.h*zoom);
     return {std::floor(root.x-w/2+.5f),root.y-h,w,h};
@@ -537,14 +552,18 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
         for (const auto& tree:nearbyTrees) {
             const float cx=tree.foot.x*zoom+ox,cy=tree.foot.y*zoom+oy;
             if (margin<0 || (cx>=-margin && cx<=mirror.width+margin && cy>=-margin && cy<=mirror.height+margin))
-                visibleTrees.push_back({{screenPixel(cx),screenPixel(cy)},tree.source,tree.depth,tree.reflective});
+                visibleTrees.push_back({{screenPixel(cx),screenPixel(cy)},tree.source,tree.depth,tree.phase,tree.reflective});
         }
     }
     if (visibleTrees.empty()) return;
     SDL_Vertex quad[4];
-    // A dry footprint stays dry until the projection changes.
-    for (auto& tree:visibleTrees) if (tree.reflective)
-        tree.reflective=reflect(tree.depth,trees,tree.source,treeBounds(tree.foot,tree.source,zoom),SDL_FLIP_NONE);
+    const TerrainArt::GroundCover::Breeze breeze(windSeconds());
+    for (auto& tree:visibleTrees) {
+        tree.source=treePose(tree.source,tree.phase,breeze);
+        // A dry footprint stays dry until the projection changes.
+        if (tree.reflective)
+            tree.reflective=reflect(tree.depth,trees,tree.source,treeBounds(tree.foot,tree.source,zoom),SDL_FLIP_NONE);
+    }
     if (light.sky.strength>.02f) {
         for (const auto& tree:visibleTrees) {
             const auto src=tree.source;
@@ -584,6 +603,7 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
 // Hit-test the original MCP texels, including the spaces between branches.
 std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     if (!trees) return {};
+    const TerrainArt::GroundCover::Breeze breeze(windSeconds());
     const auto tile=TileModel::worldToTile(projected.x,projected.y);
     std::optional<TileModel::Tree> hit;
     SDL_FPoint front{};
@@ -593,7 +613,7 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
             if (!t) continue;
             const auto p=treeRoot(model,t->foot);
             if (hit && (p.y<front.y || (p.y==front.y && p.x<front.x))) continue;
-            const auto src=treeSource(*t);
+            const auto src=treePose(treeSource(*t),treePhase(*t),breeze);
             const int u=int(std::floor(projected.x-p.x+src.w/2));
             const int v=int(std::floor(projected.y-p.y+src.h));
             if (u<0 || v<0 || u>=src.w || v>=src.h) continue;
@@ -606,21 +626,25 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     return hit;
 }
 
-void TileRenderer::placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy) {
-    const auto mask=model.stairsAt(x,y);
-    for (int bit : {1,2}) {
-        if (!(mask&bit)) continue;
-        const int dx=bit==1, dy=bit==2;
-        const bool uphill=model.terrace(x,y)<model.terrace(x+dx,y+dy);
-        const bool snow=model.getBiome(x,y)==Biome::SNOW || model.getBiome(x+dx,y+dy)==Biome::SNOW;
-        const auto mid=TileModel::tileToWorld(x+dx*.5f,y+dy*.5f);
-        const float h=model.getElevationAtWorld(mid.x,mid.y);
-        const float w=std::round(72*zoom), height=std::round(48*zoom);
-        const SDL_FRect dst{std::floor(mid.x*zoom+ox-w*.5f+.5f),
-                            std::floor((mid.y-h)*zoom+oy-height*.5f+.5f),w,height};
-        patch.stairs.push_back({{float((2*snow+uphill)*36),0,36,24},dst,
-                                dy ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE});
-    }
+TileRenderer::GroundPatch::Stair TileRenderer::stairSprite(TileModel::Stair s,float zoom,float ox,float oy) {
+    const bool uphill=model.terrace(s.x,s.y)<model.terrace(s.nextX(),s.nextY());
+    const bool snow=model.getBiome(s.x,s.y)==Biome::SNOW || model.getBiome(s.nextX(),s.nextY())==Biome::SNOW;
+    const auto mid=s.center();
+    const float h=model.getElevationAtWorld(mid.x,mid.y);
+    const float w=std::round(72*zoom), height=std::round(48*zoom);
+    const SDL_FRect dst{std::floor(mid.x*zoom+ox-w*.5f+.5f),
+                        std::floor((mid.y-h)*zoom+oy-height*.5f+.5f),w,height};
+    return {{float((2*snow+uphill)*36),0,36,24},dst,s.bit==2 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE};
+}
+
+void TileRenderer::previewStair(TileModel::Stair s,float zoom,float ox,float oy,bool valid) {
+    if (!stairArt) return;
+    const auto sprite=stairSprite(s,zoom,ox,oy);
+    SDL_SetTextureColorMod(stairArt,valid?150:255,valid?255:105,valid?195:100);
+    SDL_SetTextureAlphaMod(stairArt,205);
+    SDL_RenderTextureRotated(renderer,stairArt,&sprite.src,&sprite.dst,0,nullptr,sprite.flip);
+    SDL_SetTextureColorMod(stairArt,255,255,255);
+    SDL_SetTextureAlphaMod(stairArt,255);
 }
 
 void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float cameraOffsetX, float cameraOffsetY,
@@ -694,11 +718,13 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             const std::array<Point, 4> corners{{{tx, ty}, {tx + 1, ty}, {tx + 1, ty + 1}, {tx, ty + 1}}};
             constexpr float materialWidth = WaterSurface::size * WaterSurface::worldPixelSize;
             SDL_Vertex vertices[4];
-            Cliff front, side;
+            Cliff cliff;
+            std::array<float, 4> sides{};
             Slope slope;
             const auto frontMaterial = biome == Biome::SNOW ? Frost : Rock;
             const auto sideMaterial = biome == Biome::SNOW ? FrostSide : RockSide;
-            bool drawFront = false, drawSide = false, inclined = false;
+            bool inclined = false, padded = false;
+            float minV = TileModel::maxElevation / TileModel::terraceRise, maxV = 0;
             const bool textured = !water && cameraZoom > 0.25f;
             float rock = 0.0f, trail = 0.0f;
             bool bank = false;
@@ -715,16 +741,15 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
                 vertices[i].tex_coord = {128.0f + world.x / materialWidth, 1.0f + world.y / materialWidth};
                 if (textured) {
-                    // Across a side wall a terrace spans the long axis of the diamond.
-                    // The side sheets centre the same rock band in 44 rows instead of
-                    // 24. This narrows the band without clipping UVs at tile corners.
-                    const float v = 1.0f + (TileModel::maxElevation - info.height) / TileModel::terraceRise;
+                    // The beach slopes below the first terrace without a cliff.
+                    const float height = std::max(info.height, TileModel::lowland);
+                    const float v = (TileModel::maxElevation - height) / TileModel::terraceRise;
+                    minV = std::min(minV, v);
+                    maxV = std::max(maxV, v);
+                    sides[i] = info.side;
+                    padded |= info.side > 0;
                     const float light = std::min(1.0f, info.light);
-                    const float a = info.rock * (1 - info.side), b = info.rock * info.side;
-                    front.vertices[i] = {vertices[i].position, {light, light, light, a}, {320 + world.x / 128, v}};
-                    side.vertices[i] = {vertices[i].position, {light, light, light, b}, {world.y / 128, v}};
-                    drawFront |= a > 0;
-                    drawSide |= b > 0;
+                    cliff.vertices[i] = {vertices[i].position, {light, light, light, 1}, {world.y / 128, v}};
                     rock = std::max(rock, info.rock);
                     trail = std::max(trail, info.trail);
                 }
@@ -737,8 +762,24 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     patch.slopes.push_back(slope);
             }
             queueQuad(textured ? landTexture : nullptr, vertices, !bank);
-            if (drawFront) cliffs[frontMaterial].push_back(front);
-            if (drawSide) cliffs[sideMaterial].push_back(side);
+            if (textured && maxV > minV) {
+                // Project the grain once along the contour of the 2:1 diamond.
+                // Only the artwork cuts holes in the face, never a vertex fade.
+                const auto& p = cliff.vertices;
+                const bool across = 2 * std::abs(p[0].tex_coord.y - p[2].tex_coord.y) >=
+                                        std::abs(p[1].tex_coord.y - p[3].tex_coord.y);
+                const float band = std::floor(minV);
+                for (std::size_t i = 0; i < corners.size(); ++i) {
+                    auto& uv = cliff.vertices[i].tex_coord;
+                    if (across) uv.x = 320 + slope.position[i].x / 128;
+                    // Both sheets centre the same band in 24 or 44 rows. Adjust
+                    // its width at shared corners, keeping multi-step UVs periodic.
+                    if (padded && maxV <= band + 1)
+                        uv.y = 1.5f + (uv.y - band - .5f) * std::lerp(24.f / 44, 1.f, sides[i]);
+                    else uv.y += 1;
+                }
+                cliffs[padded ? sideMaterial : frontMaterial].push_back(cliff);
+            }
             if (bank && !water) {
                 const Point neighbors[]{{tx,ty-1}, {tx+1,ty}, {tx,ty+1}, {tx-1,ty}};
                 const auto shallows = [&](std::size_t i) {
@@ -755,9 +796,10 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     queueQuad(nullptr, strip);
                 }
             }
-            if (stairArt && !water && model.stairsAt(tx,ty))
-                placeStairs(patch,tx,ty,cameraZoom,cameraOffsetX,cameraOffsetY);
-            else if (const auto tree=model.tree(ty*TILE_SIZE+tx)) {
+            if (const auto mask=stairArt && !water ? model.stairsAt(tx,ty) : 0) {
+                for (int bit:{1,2}) if (mask&bit)
+                    patch.stairs.push_back(stairSprite({tx,ty,bit},cameraZoom,cameraOffsetX,cameraOffsetY));
+            } else if (const auto tree=model.tree(ty*TILE_SIZE+tx)) {
                 if (!trees) continue;
                 const auto p=treeRoot(model,tree->foot);
                 // Only the patch containing the root owns a dynamic tree.
@@ -767,7 +809,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     if (!patch.page || (u>=0 && u<screenWidth && v>=0 && v<screenHeight))
                         // The reflected crown reaches at most 60 + 64 world units
                         // downwards. The eight-tile shore query covers that footprint.
-                        patch.canopy.push_back({p,treeSource(*tree),tree->foot.y,model.nearWater(tx,ty)});
+                        patch.canopy.push_back({p,treeSource(*tree),tree->foot.y,treePhase(*tree),model.nearWater(tx,ty)});
                     continue;
                 }
                 const auto src=treeSource(*tree);
@@ -780,7 +822,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     std::stable_sort(patch.decorations.begin(),patch.decorations.end(),[](const auto& a,const auto& b) {
         return a.bounds.y+a.bounds.h<b.bounds.y+b.bounds.h;
     });
-    // Keep front before side at bends, with one texture batch per material.
+    // One texture batch per material.
     for (std::size_t i = 0; i < cliffs.size(); ++i)
         if (cliffsArt[i])
             for (const auto& cliff : cliffs[i]) queueQuad(cliffsArt[i], cliff.vertices, true);

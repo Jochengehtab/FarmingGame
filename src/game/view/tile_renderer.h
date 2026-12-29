@@ -38,7 +38,9 @@ public:
             SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
         }
-        treePixels.reset(IMG_Load(getAssetPath("assets/village_trees.png").c_str()));
+        treePixels.reset(IMG_Load(getAssetPath("assets/village_tree_wind.png").c_str()));
+        animatedTrees=treePixels && treePixels->w==treeWidth*4 && treePixels->h==treeHeight*4;
+        if (!animatedTrees) treePixels.reset(IMG_Load(getAssetPath("assets/village_trees.png").c_str()));
         if (treePixels) {
             trees=SDL_CreateTextureFromSurface(renderer,treePixels.get());
             if (trees) SDL_SetTextureScaleMode(trees,SDL_SCALEMODE_NEAREST);
@@ -77,14 +79,21 @@ public:
         constexpr float span=TileModel::Tree::Large;
         invalidateFoliage({root.x-span/2-6,root.y-span-6,span+12,span+14});
     }
-    void invalidateFoliage(SDL_FRect area) {
+    void invalidateFoliage(SDL_FRect area,bool includeBareGround=false) {
         cachedView={};
         std::erase_if(patches, [&](const auto& entry) {
             const auto [x,y,span] = entry.first;
-            if (entry.second.decorations.empty() && entry.second.canopy.empty() && entry.second.plants.empty()) return false;
+            if (!includeBareGround && entry.second.decorations.empty() && entry.second.canopy.empty() && entry.second.plants.empty()) return false;
             const SDL_FRect bounds{float(x*span-40),float(y*span-40),float(span+80),float(span+80)};
             return SDL_HasRectIntersectionFloat(&area, &bounds);
         });
+    }
+
+    SDL_Texture* stairTexture() const { return stairArt; }
+    void previewStair(TileModel::Stair stair,float zoom,float ox,float oy,bool valid);
+    void invalidateStair(SDL_FPoint center) {
+        center.y-=model.getElevationAtWorld(center.x,center.y);
+        invalidateFoliage({center.x-72,center.y-72,144,144},true);
     }
 
     void render(float zoom, float ox, float oy, int width, int height);
@@ -136,7 +145,10 @@ private:
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
-    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; bool reflective=true; };
+    static constexpr int treeWidth=384,treeHeight=288;
+    bool animatedTrees=false;
+    SDL_FRect treePose(SDL_FRect src,float phase,const TerrainArt::GroundCover::Breeze& breeze) const;
+    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth,phase; bool reflective=true; };
     struct Plant { SDL_FRect bounds; int variant; float phase; };
     std::vector<Plant> visiblePlants;
     void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
@@ -243,11 +255,11 @@ private:
         for (const auto& area : clearings)
             if (SDL_HasRectIntersectionFloat(&area,&bounds)) return;
         if (model.coversStairs(foot,w/2)) return;
-        const float phase=-foot.x/460.f+foot.y/830.f+(hash&255)/1600.f;
+        const float phase=TerrainArt::GroundCover::phaseAt(foot)+(hash&255)/1600.f;
         patch.plants.push_back({bounds,TerrainArt::GroundCover::variant(biome,hash),phase});
     }
 
-    void placeStairs(GroundPatch& patch,int x,int y,float zoom,float ox,float oy);
+    GroundPatch::Stair stairSprite(TileModel::Stair stair,float zoom,float ox,float oy);
 
     void drawDecorations(const GroundPatch& patch) {
         for (const auto& prop : patch.decorations)

@@ -16,10 +16,11 @@ float gap(SDL_FPoint a, SDL_FPoint b) {
 // True when the same tile is chosen again, so a second tap can confirm it.
 bool TileScene::survey(SDL_FPoint screen) {
     const auto kind=*panel.placement;
-    const auto ground=tileModel.groundAtProjection({(screen.x-camera.offsetX)/camera.zoom,
-                                                   (screen.y-camera.offsetY)/camera.zoom});
+    const SDL_FPoint projected{(screen.x-camera.offsetX)/camera.zoom,(screen.y-camera.offsetY)/camera.zoom};
+    const auto stair=kind==C::Stairs ? tileModel.stairNear(projected) : std::nullopt;
+    const auto ground=tileModel.groundAtProjection(projected);
     const auto tile=TileModel::worldToTile(ground.x,ground.y);
-    const auto foot=TileModel::tileToWorld(std::round(tile.x),std::round(tile.y));
+    const auto foot=stair ? stair->center() : TileModel::tileToWorld(std::round(tile.x),std::round(tile.y));
     if (proposal && proposal->site.kind==kind && proposal->site.foot.x==foot.x && proposal->site.foot.y==foot.y)
         return true;
 
@@ -27,6 +28,7 @@ bool TileScene::survey(SDL_FPoint screen) {
     // Moving units and the treasury are checked separately, including on click.
     auto& plan=proposal.emplace();
     plan.site={kind,foot,false,0};
+    plan.stair=stair;
     std::vector<const MineRoute*> tracks;
     for (const auto& track : rails) tracks.push_back(&track.alignment());
     checkGround(plan,tracks);
@@ -35,11 +37,32 @@ bool TileScene::survey(SDL_FPoint screen) {
 
 void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tracks) {
     const auto foot=plan.site.foot;
+    if (plan.site.kind==C::Stairs) {
+        if (!plan.stair) plan.problem=i18n::tr("HOEHENKANTE WAEHLEN");
+        else if (tileModel.coversStairs(foot,10)) plan.problem=i18n::tr("TREPPE ZU NAH");
+        else if ((plan.blocker=tileModel.treeIn(foot,32,24))) plan.problem=i18n::tr("ZUERST BAUM AM BAUPLATZ FAELLEN");
+        else if (!tileModel.canBuildStair(*plan.stair)) plan.problem=i18n::tr("GEBAEUDE IM WEG");
+        if (!plan.problem.empty()) return;
+        for (const auto& building:bases.buildings) {
+            if (building.enemy && gap(building.foot,foot)<170) plan.problem=i18n::tr("ZU NAH AM FEIND");
+            if (std::abs(building.foot.x-foot.x)<building.buildingHalfWidth()+24 &&
+                foot.y>building.foot.y-54 && foot.y<building.foot.y+28) plan.problem=i18n::tr("GEBAEUDE IM WEG");
+        }
+        for (const auto* track:tracks)
+            if (track->crosses(plan.site)) plan.problem=i18n::tr("GLEIS FREIHALTEN");
+        return;
+    }
     plan.problem=tileModel.coversStairs(foot,plan.site.buildingHalfWidth())
         ? i18n::tr("TREPPE FREIHALTEN") : planSite(plan,bases,tracks,roads);
     // New construction needs a cleared site. Saved foundations and pre-existing
     // tracks instead reserve their original corridors during world generation.
     if (plan.problem.empty()) {
+        for (auto s:tileModel.builtStairs()) {
+            if (plan.route.crosses({C::Stairs,s.center(),false})) {
+                plan.problem=i18n::tr("TREPPE FREIHALTEN");
+                return;
+            }
+        }
         plan.blocker=tileModel.treeIn(foot,plan.site.buildingHalfWidth()+8,24);
         if (plan.berth) for (auto p:plan.berth->walkway) {
             if (plan.blocker) break;
@@ -141,7 +164,9 @@ void TileScene::removeBrokenRails() {
     supplies.syncRails();
     if (proposal) {
         const auto site=proposal->site;
+        const auto stair=proposal->stair;
         proposal.emplace().site=site;
+        proposal->stair=stair;
         std::vector<const MineRoute*> tracks;
         for (const auto& line : rails) tracks.push_back(&line.alignment());
         checkGround(*proposal,tracks);
@@ -271,6 +296,7 @@ bool TileScene::saveVillage() {
     dayCycle.write(out);
     if (tale) tale->write(out);
     tileModel.writeTrees(out);
+    tileModel.writeStairs(out);
     out.close();
     std::error_code error;
     if (out) std::filesystem::rename(temp,villageSave,error);
@@ -418,12 +444,13 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         if (!progress.read(in)) return false;
         tale=progress;
     }
-    return tileModel.readTrees(in) && (in>>std::ws).eof() && !in.bad();
+    return tileModel.readTrees(in) && tileModel.readStairs(in);
 }
 
 std::string TileScene::buildNotice() {
     if (!panel.placement) return {};
-    if (bases.buildings.size()-initialBuildings-rivalSites.size()>=512) return i18n::tr("BAUGRENZE ERREICHT");
+    if (bases.buildings.size()-initialBuildings-rivalSites.size()+tileModel.builtStairs().size()>=512)
+        return i18n::tr("BAUGRENZE ERREICHT");
     if (supplies.economy().ore(0)<supplies.economy().constructionPrice(*panel.placement)) return i18n::tr("ZU WENIG ERZ");
     if (!proposal) return {};
     if (!proposal->problem.empty()) return proposal->problem;
@@ -473,11 +500,13 @@ std::string TileScene::occupancy(Proposal& plan) {
     const auto p=plan.site.foot;
     // Not every home village has a coast. Allow a scouted shore outpost
     // without depending on troop positions when replaying the save.
-    if (plan.berth && gap(p,houses[0])>MineRoute::reach &&
+    if ((plan.berth || plan.stair) && gap(p,houses[0])>MineRoute::reach &&
         !(skeleton.remainingPlayerHealth() && gap(p,player->getFootPosition())<320) &&
         std::none_of(defenders.begin(),defenders.end(),[&](const auto& d){return d.health>0 && gap(p,d.position)<320;}) &&
         std::none_of(builders.begin(),builders.end(),[&](const auto& b){return gap(p,b.position)<320;}))
-        return i18n::tr("TRUPPEN ZUM UFER SCHICKEN");
+        return plan.stair ? i18n::tr("TRUPPEN ZUR KANTE SCHICKEN") : i18n::tr("TRUPPEN ZUM UFER SCHICKEN");
+    // A crossing opens ground, so units already at the edge can stay there.
+    if (plan.stair) return {};
     const auto occupied=[&](SDL_FPoint f) {
         const bool wall=plan.site.kind==C::Wall;
         if (std::abs(p.x-f.x)>=(wall?26:54) || std::abs(p.y-f.y)>=(wall?18:40)) return false;
@@ -505,7 +534,7 @@ std::string TileScene::occupancy(Proposal& plan) {
 
 void TileScene::buildAtSurvey() {
     if (!proposal || !buildNotice().empty()) return playSound(Sound::Denied);
-    const bool repeat=proposal->site.kind==C::Wall;
+    const bool repeat=proposal->site.kind==C::Wall || proposal->stair.has_value();
     if (!construct(*proposal)) return playSound(Sound::Denied);
     if (proposal->site.kind==C::BuilderHut) showRepairNotice(i18n::tr("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN"));
     if (proposal->berth) showRepairNotice(i18n::tr("TRUPPEN WAEHLEN UND SCHIFF ANKLICKEN"));
@@ -515,6 +544,13 @@ void TileScene::buildAtSurvey() {
 }
 
 bool TileScene::construct(Proposal& plan) {
+    if (plan.site.kind==C::Stairs) {
+        if (!plan.stair || !tileModel.canBuildStair(*plan.stair) || !supplies.construct(C::Stairs,0)) return false;
+        tileModel.buildStair(*plan.stair);
+        tileRenderer.invalidateStair(plan.site.foot);
+        playSound(Sound::Build);
+        return true;
+    }
     const bool mine=plan.site.kind==C::Mine;
     const float length=plan.route.length;
     MineRail line;
@@ -570,6 +606,12 @@ void TileScene::drawSurvey(const std::string& notice) {
                           std::round(foot.y*camera.zoom+camera.offsetY)};
     };
     const auto center=screen(site.foot);
+    if (site.kind==C::Stairs) {
+        if (proposal->stair)
+            tileRenderer.previewStair(*proposal->stair,camera.zoom,camera.offsetX,camera.offsetY,valid);
+        if (proposal->blocker) markTree(*proposal->blocker);
+        return;
+    }
     if (site.kind==C::Tower) drawTowerRange(center,1);
     if (valid && proposal->berth) {
         drawPier(*proposal->berth);

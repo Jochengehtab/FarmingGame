@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "id": "waldwind-eiche-schnee-64",
+  "width": 64,
+  "height": 64,
+  "palette": {
+    "a": "102e3a",
+    "b": "cae6ef",
+    "c": "80b5c9",
+    "d": "5796a7",
+    "e": "a1d9e2",
+    "f": "35677c",
+    "g": "673a32",
+    "h": "35273a",
+    "i": "a85135",
+    "j": "e09248",
+    "k": "ffca72",
+    "l": "e6faff",
+    "m": "faffff",
+    "n": "263f58"
+  },
+  "layers": [
+    {
+      "name": "stamm",
+      "ops": [
+        "grid 0 36 ....abbcdecdeebedaeeeceececbbeaaceecceecddccffaceecddccffa....../....aeceecceecddcabbcdecdeebeddafdccdccdfcdffacdccdfcdffa......./.....afdccdccdfcdaeceecceecddccfafdfddffffaaadfddffffaaa......../......afdfddffffaaafdccdccdfcdffaaaafffaaa.aaaafffaaa.........../.......aaafffaaa..aafdfddffffaaaagghaaa...agigaaaa............../..........aaa......aaaafffaaaa..aigh....aggiiga................./....................aijaaagagghagiiga.agiijiga................../......................aagjiggighgiigaagijigaa.................../........................aijiggiiggiiggijiga...................../.........................aijigggiiiiijiga......................./..........................aijjigiiiijiga......................../...........................aijiiijiigga........................./...........................ajjiiijigga........................../............................akjiiggiga........................../............................ajjiigiiga........................../............................aijiggiigh........................../...........................akjiggiiggh........................../...........................ajjigijigiga........................./..........................aijiigiiggiiga......................../.........................ajjiggiiijigiiga......................./........................ajjjiggijijiggiigaa...................../...................ll.aijjiighgijiiihggiiigall................../.................lmmbljiigha.aiiigaggaagiilmmbl................./................mmblleggaa..aiigga.aaga.ammbllea................/...............mbbedcdn....aggga........mbbedcdn................/................dfnnn......aaaa..........dfnnnaa................/................................................................/................................................................"
+      ]
+    },
+    {
+      "name": "gabel",
+      "ops": [
+        "grid 0 30 ..abeceeebeeeddfalbbbcbbecceblbecedcdcaecdcebeeccededfedfffa..../..aceddcceccfffacccaecbcdcdeeecddccdffadcdeccedcddfdfafefaa...../...afddddffafaaccdccadlbclccdddcddffefafdfdfdlbflfdfaffaada...../....affaafaaaafdfddfablbebddcffffdcdaacaaafdblbebdaaaaadcea...../.....aaaaaabccaaafffebccedffadddffffacecbbaebccececbbecdcda...../....aeeeceececbbeaaabcddaacdeaffaaaacdeebeddcddcdeebedddfa......"
+      ]
+    },
+    {
+      "name": "aeste",
+      "ops": [
+        "grid 0 22 .........aebblebdffaecdamllllblbmbdfddffffaaacbbecdcmmmam......./.......aaeeeceeceaaddcddbbccbbcbcaaafffaaablbeeedddmmlbmlla...../.....aammmmcmecdeeafffdffcddbffcfaeeaaaellbeblbeecflbbbcbea...../....ammmmlbmllceecddaaafacaffaaaaecedaflecbeeceledddcblceca...../...albmlbbbcbcdccdfcdffalecaadeeeebeecabecdecdcelbemlmlbceba..../...albbbclecdfddffffaaaeebbbeceecblecmmmemddfecfbecbebecblba..../..aellblbeebabfffammmemecleeedccbbecmmlbmllafffaleelbeecceea..../..aleelbceblebaaammlbmlllbeccbececcdlbbbcbeeaaebecdbecddcddfa..."
+      ]
+    },
+    {
+      "name": "krone",
+      "ops": [
+        "grid 0 16 .............mmlbmlllbbllbleecebleecbcfflblbmmmllllem.........../...........aalbbbcbbleebelceceebebeceffblbemllllblbmb.........../..........ammlcllcbeebceeecbeeeccecddddeceebbccbbcbcca........../..........albleblecebeedceeecedeecddcdedddfacfabelceda........../.........amlbeeebecdeccdfdcmmmmcddecceecadacffaeececda........../.........albelblccedcdfddmmmllllfmccdccdfcdffadeecdcea.........."
+      ]
+    },
+    {
+      "name": "wipfel",
+      "ops": [
+        "grid 0 10 .....................mmmambcbcelbbccbblbcdaaa.................../....................mmlbmllcbelbcedbelemmmlmba................../....................lbbbcblbelcdebeeecmmlbmllea................./...................aacmlcdebblebccdeeclbbbcblea................./..................alblbldeeemlbcecbeecdcddcblbcaaaa............./..............mmm.mmmbbedllbblbdelbeeddfdblleemmmmba............"
+      ]
+    },
+    {
+      "name": "trieb",
+      "ops": [
+        "grid 0 0 ................................................................/................................................................/................................................................/................................................................/................................................................/................................................................/...............................mmmmdddd........................./.............................mmmlllllmbd......................../...........................mmllllblbmbeed......................./..........................mmbbccbbcbceled......................."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "wind": {
+      "durations": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "tracks": {
+        "gabel": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "aeste": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "krone": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wipfel": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "trieb": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}

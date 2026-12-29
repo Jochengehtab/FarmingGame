@@ -214,7 +214,8 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
         const auto center = TileModel::tileToWorld(tile.x, tile.y);
         const float ox = surface->w * 0.5f - center.x * zoom;
         const float oy = surface->h * 0.5f - center.y * zoom;
-        // Isolate water motion from the finer animated grasses along the bank.
+        // Keep the bank and its overhanging branches still while the water ticks.
+        view.light.sky.windSeconds=0;
         view.reserveGround({-ox/zoom,-oy/zoom,surface->w/zoom,surface->h/zoom});
         auto snapshot = [&] {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
@@ -559,6 +560,31 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(face.side > .9f && face.rock > .75f, "The fixture samples an exposed side wall");
     auto corner = TileModel::tileToWorld(251.5f,199.5f);
     corner.y -= face.height;
+    // At this back-facing bend the two cliff projections used to fade into
+    // the soil. Only the ground outside the rock should change with the biome.
+    {
+        TileModel soil({}, +[](int,int){return Biome::DIRT;});
+        TileRenderer grass(renderer,meadow), dirt(renderer,soil);
+        const auto center=TileModel::tileToWorld(64,64);
+        for (float zoom:{1.25f,2.5f}) {
+            const SDL_FPoint focus{center.x+168,center.y-145};
+            render(grass,focus,zoom);
+            const auto green=copyFrame(surface);
+            render(dirt,focus,zoom);
+            const auto brown=copyFrame(surface);
+            int solid=0;
+            for (int dx=-32;dx<32;++dx) {
+                int run=0;
+                const int x=cx+int(dx*zoom);
+                for (int y=cy-int(30*zoom);y<cy+int(30*zoom);++y) {
+                    const int pixel=y*surface->w+x;
+                    run=green[pixel]==brown[pixel] ? run+1 : 0;
+                    if (run>=6*zoom) { ++solid; break; }
+                }
+            }
+            check(solid>=60,"The rock band stays opaque across a turn at fractional zoom");
+        }
+    }
     for (const int zoom : {1,2}) {
         render(cliffs, corner, static_cast<float>(zoom));
         int widest = 0;
@@ -687,6 +713,37 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(draw(view,wide,0)==start,"A round trip preserves trees, reflections and angled slope lighting");
 }
 
+static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
+    for (auto biome:{+[](int,int){return Biome::GRASS;},+[](int,int){return Biome::SNOW;}}) {
+        TileModel land({},biome);
+        std::optional<TileModel::Stair> site;
+        for (int y=60;y<96 && !site;++y) for (int x=60;x<96 && !site;++x) {
+            const TileModel::Stair edge{x,y,1};
+            const bool uphill=land.terrace(x,y)<land.terrace(x+1,y);
+            if (uphill==(biome(x,y)==Biome::SNOW) && land.canBuildStair(edge) &&
+                !land.treeIn(edge.center(),56,64)) site=edge;
+        }
+        check(site.has_value(),"Find a bare ledge for the stair preview");
+        auto p=site->center();
+        p.y-=land.getElevationAtWorld(p.x,p.y);
+        const auto draw=[&](TileRenderer& view,bool preview=false) {
+            const float ox=surface->w/2-2*p.x,oy=surface->h/2-2*p.y;
+            view.render(2,ox,oy,surface->w,surface->h);
+            if (preview) view.previewStair(*site,2,ox,oy,true);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        TileRenderer view(renderer,land);
+        const auto before=draw(view);
+        check(draw(view,true)!=before && draw(view)==before,"Stair preview leaves the ground unchanged");
+        check(land.buildStair(*site),"Build on the previewed edge");
+        view.invalidateStair(site->center());
+        const auto after=draw(view);
+        TileRenderer fresh(renderer,land);
+        check(after!=before && after==draw(fresh),"A built stair immediately replaces cached terrain without tint or seams");
+    }
+}
+
 static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel forest(Selection{}, +[](int, int) { return Biome::FOREST; });
     const auto center = TileModel::tileToWorld(128, 128);
@@ -716,6 +773,41 @@ static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) 
     TileRenderer fresh(renderer, forest);
     fresh.reserveGround(clearing);
     check(after == draw(fresh), "Building across a patch boundary removes the entire tree crown");
+}
+
+static void checkCanopyWind(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel forest(Selection{}, +[](int, int) { return Biome::FOREST; });
+    TileRenderer view(renderer, forest);
+    const auto center=TileModel::tileToWorld(64,64);
+    const float ox=surface->w/2-center.x,oy=surface->h/2-center.y;
+    // Exclude the smaller plants so they can't satisfy the tree motion test.
+    view.reserveGround({-ox-64,-oy-64,float(surface->w+128),float(surface->h+128)});
+    const auto snapshot=[&](double wind) {
+        view.light.sky.windSeconds=wind;
+        view.render(1.f,ox,oy,surface->w,surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto first=snapshot(0);
+    g_tilesRendered=0;
+    const auto gust=snapshot(1);
+    check(first!=gust && first==snapshot(60) && !g_tilesRendered,
+          "Tree wind loops without repainting the forest floor");
+    bool movingEdge=false,movingShadow=false;
+    for (int i=0;i<surface->w*surface->h && !(movingEdge && movingShadow);++i) {
+        if (first[i]==gust[i]) continue;
+        const SDL_FPoint point{i%surface->w+.5f-ox,i/surface->w+.5f-oy};
+        view.light.sky.windSeconds=0;
+        const auto a=view.treeAt(point);
+        view.light.sky.windSeconds=1;
+        const auto b=view.treeAt(point);
+        if (bool(a)!=bool(b)) movingEdge=true;
+        if (!a && !b) movingShadow=true;
+    }
+    check(movingEdge && movingShadow,"Crown selection and cast shadows follow the swaying branches");
+    view.setQuality(GameSettings::Economy);
+    const auto low=snapshot(0);
+    check(low==snapshot(1),"Economy keeps the forest still");
 }
 
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -854,6 +946,31 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         for (int y=0;y<9;++y) for (int x=0;x<9;++x)
             changes+=first[y*surface->w+x]!=second[y*surface->w+x];
         check(changes>=2,"The animated rock spring survives composition with map lighting");
+
+        const auto overview=[&] {
+            view.render(.5f,0,0);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const auto ridge=sample(ox,0),smallRidge=overview();
+        view.update(.4);
+        const auto snow=sample(ox,0),smallSnow=overview();
+        int changesOnRock=0,visibleAtHalfZoom=0;
+        for (int y=0;y<surface->h;++y) for (int x=0;x<surface->w;++x) {
+            const int p=y*surface->w+x,i=idx(ox+x,y);
+            if (ridge[p]==snow[p] || kind(i)!=Kind::None) continue;
+            check(!WorldModel::tileAt({ox+x+.5f,y+.5f}) && height(i)>36,
+                  "Snow stays on the high ridges outside the playable village");
+            ++changesOnRock;
+            // Compare movement, not the backend's blend rounding at different scales.
+            const int reduced=y/2*surface->w+(ox+x)/2;
+            if (smallSnow[reduced]!=smallRidge[reduced]) ++visibleAtHalfZoom;
+        }
+        check(changesOnRock>12 && changesOnRock<surface->w*surface->h/400,
+              "The ridge has a sparse, moving layer of snow");
+        check(visibleAtHalfZoom>changesOnRock*9/10,"Snow stays aligned with the relief at half zoom");
+        sample(ox+100,0);
+        check(sample(ox,0)==snow,"Zooming and panning back preserve the snow at the same map coordinates");
     }
 }
 
@@ -1088,8 +1205,10 @@ int main() {
     checkWaveCache(renderer,surface);
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
+    checkCanopyWind(renderer, surface);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
+    checkStairRendering(renderer, surface);
     checkPanPrefetch();
     checkDistantPatches(renderer, surface);
     checkTileTransitions(renderer, surface);

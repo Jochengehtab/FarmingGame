@@ -221,6 +221,7 @@ private:
 
     struct Proposal {
         IsoBases::Placement site;
+        std::optional<TileModel::Stair> stair;
         std::optional<WaterRoute::Berth> berth;
         MineRoute route;
         std::array<TradeRoad,3> detours;
