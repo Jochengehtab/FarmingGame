@@ -13,6 +13,38 @@ static void checkHeight(bool condition, const char* message) {
     if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
 }
 
+static void checkFoundationDetours() {
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto hall=TileModel::tileToWorld(64,64);
+    const auto at=[&](float x,float y){return SDL_FPoint{hall.x+x,hall.y+y};};
+    land.addStructureFootprint(hall,35);
+    // A formation slot can line up exactly with the side of a building.
+    checkHeight(!land.crossesStructure(at(35,-20),at(35,20)) &&
+                !land.crossesStructure(at(34,-13),at(36,-11)),
+                "A walk along a wall or tangent to its corner stays open");
+    checkHeight(land.crossesStructure(at(34.995f,-20),at(35,20)) &&
+                land.crossesStructure(at(35,20),at(34.995f,-20)),
+                "A shallow cut across a foundation is blocked in both directions");
+    // The nearest tile center is behind the corner. March in small steps
+    // as in the game so a lost order cannot hide behind waypoint jumps.
+    for (float side : {-1.f,1.f}) for (float dt : {1.f/60,.05f}) {
+        auto p=at(38*side,-4);
+        checkHeight(land.crossesStructure(p,at(32*side,-16)),"The start center is inaccessible");
+        for (auto goal : {at(11*side,-36),at(-40*side,26),at(38*side,-4)}) {
+            for (int step=0;step<4/dt && std::hypot(p.x-goal.x,p.y-goal.y)>1;++step) {
+                const auto next=SkeletonEncounter::movementWaypoint(land,p,goal,true);
+                const float dx=next.x-p.x,dy=next.y-p.y,gap=std::hypot(dx,dy);
+                checkHeight(gap>.01f && SkeletonEncounter::clearPath(land,p,next,true),
+                            "Every turn around the hall is reachable from the unit's feet");
+                const float fraction=std::min(1.f,74*dt/gap);
+                p={p.x+dx*fraction,p.y+dy*fraction};
+                checkHeight(land.canOccupy(p),"A unit cannot walk inside the hall");
+            }
+            checkHeight(std::hypot(p.x-goal.x,p.y-goal.y)<=1,"A unit reaches both sides without oscillating");
+        }
+    }
+}
+
 static void checkBuiltStairs() {
     TileModel land({}),restored({});
     std::array<bool,4> orientations{};
@@ -172,6 +204,7 @@ static void checkStairs(SDL_Renderer* renderer) {
 }
 
 void checkTerrainHeights(SDL_Renderer* renderer) {
+    checkFoundationDetours();
     checkStairs(renderer);
     checkBuiltStairs();
     TileModel world(Selection{}), repeated(Selection{});
