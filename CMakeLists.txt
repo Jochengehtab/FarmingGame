@@ -312,6 +312,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_plant_water.png"
         "${ASSETS_DIR}/story_plant_steam.png"
         "${ASSETS_DIR}/story_plant_induction.png"
+        "${ASSETS_DIR}/story_plant_diesel.png"
+        "${ASSETS_DIR}/story_plant_transmission.png"
         "${ASSETS_DIR}/story_plant_atomic.png"
         "${ASSETS_DIR}/story_plant_bus.png"
         "${ASSETS_DIR}/story_plant_feeder.png"
