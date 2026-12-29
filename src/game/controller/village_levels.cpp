@@ -7,7 +7,7 @@ using U=VillageUpgrades;
 
 void TileScene::drawHealingRange() {
     const U::Target hut{U::Village,U::infirmarySlot};
-    if (!initialBuildings || flight || reading || fallFrame>0 ||
+    if (!initialBuildings || flight || reading || fallFrame>0 || !upgrades.health(hut).first ||
         (panel.upgrading!=hut && (!hovered || hovered->slot!=hut.slot || panel.active()))) return;
     if (!healingRange) healingRange.reset(FigureAnimations::load(renderer,"assets/healing_range.png"));
     if (!healingRange) return;
@@ -54,8 +54,7 @@ std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen,
         const bool current=keepHover && hovered && hovered->slot==slot;
         const bool underPointer=building.foot.y>=depth && SDL_PointInRectFloat(&screen,&box);
         if (!underPointer && !current) continue;
-        if ((building.kind==StrategyCampaign::Wall || building.kind==StrategyCampaign::Tower) &&
-            !upgrades.health({U::Village,slot}).first) continue;
+        if (!upgrades.health({U::Village,slot}).first) continue;
         const BuildingHover target{slot,hud.actions(box,w,h,camera.zoom)};
         // At low zoom a button is wider than the roof. Leave a path for diagonal pointer motion.
         if (current && target.actions.contains(screen,std::min(box.h*.55f,target.actions.info.h))) return target;

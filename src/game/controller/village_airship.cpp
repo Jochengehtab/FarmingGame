@@ -46,6 +46,8 @@ void TileScene::boardShip() {
     if (selected.empty() || (selected.contains(0) && !skeleton.remainingPlayerHealth()))
         return deny(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
     if (pier>=0) {
+        if (!upgrades.health({VillageUpgrades::Village,piers[pier].slot}).first)
+            return deny(i18n::tr("ERST REPARIEREN"));
         const auto& berth=piers[pier].berth;
         for (auto id:selected) {
             if (!readyToTravel(id)) return deny(i18n::tr("KEIN START IM KAMPF"));
@@ -73,6 +75,8 @@ void TileScene::startTransport(SDL_FPoint target,int base) {
         return deny(i18n::tr("ZUERST TRUPPEN AUSWAEHLEN"));
 
     Flight trip;
+    if (pier>=0 && !upgrades.health({VillageUpgrades::Village,piers[pier].slot}).first)
+        return deny(i18n::tr("ERST REPARIEREN"));
     trip.pier=pier;
     for (auto id:selected) {
         const auto p=passengerFoot(id);

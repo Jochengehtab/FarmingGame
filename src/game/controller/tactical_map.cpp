@@ -183,8 +183,16 @@ void TileScene::renderWarning(int w,int h) {
     if (alert.visible()) alert.draw(renderer,raidAlertArt.get(),RaidAlert::bounds(w,h,&panel));
     if (!skeleton.downTime() && !alert.attackers) return;
     Text text(2,gold,1,renderer);
-    const auto prefix=skeleton.downTime() || alert.seconds ? status(skeleton)+i18n::tr("   /   RATHAUS ") :
-                                                            std::string(i18n::tr("RATHAUS"))+" ";
+    std::string detail;
+    if (skeleton.downTime() || alert.seconds) detail=status(skeleton);
+    else if (const auto* site=skeleton.threatenedBuilding()) {
+        for (int i=0;i<upgrades.count(VillageUpgrades::Village);++i) if (upgrades.defence(i)==site) {
+            detail=upgrades.name({VillageUpgrades::Village,i})+" "+std::to_string(site->health)+"/"+
+                   std::to_string(site->maxHealth())+i18n::tr(" LP");
+            break;
+        }
+    }
+    const auto prefix=detail.empty() ? std::string(i18n::tr("RATHAUS"))+" " : detail+i18n::tr("   /   RATHAUS ");
     const auto warning=prefix+std::to_string(skeleton.hall().health)+i18n::tr(" LP");
     text.fitLabel(warning,w-38,16,2);
     text.drawText(19,h-32,warning,true,ink,9);
