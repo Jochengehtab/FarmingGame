@@ -719,6 +719,21 @@ void checkBuilders(SDL_Renderer* renderer) {
             {C::Hall,hall,false},{C::Tower,tower,false},{C::BuilderHut,hut,false}}})
         land.addStructureFootprint(building.foot,building.buildingHalfWidth());
     Player hero(renderer,&land);
+    for (int rank : {1,20}) {
+        Battle approach;
+        approach.defend(hall);
+        approach.addFriendlyTower(tower);
+        approach.setFriendlyTowerLevel(0,rank);
+        const SDL_FPoint p{tower.x+165,tower.y};
+        approach.addFighter(p,C::Guard);
+        std::stringstream state;
+        state<<"DEFENCE2 1 50 9 0 5 0 "<<hall.x-230<<' '<<hall.y<<"\n1 "
+             <<approach.friendlyTower(0).health<<"\n5 "<<p.x<<' '<<p.y<<" 1\n";
+        check(approach.readBattle(state,hero,land,{}),"Place an incoming guard between the two tower radii");
+        approach.update(.05,hero,land);
+        check(approach.fighters()[0].siegeTarget==(rank==1?0:-2),
+              "Raiders divert early only when the upgraded tower can reach them");
+    }
     Battle raid;
     raid.defend(hall);
     raid.addFriendlyTower(tower);

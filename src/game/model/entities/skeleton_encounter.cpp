@@ -269,13 +269,13 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
             return false;
         }
         const auto aim = position(*tower.victim);
-        if (distance(tower.position,aim) > towerRange) return false;
+        if (distance(tower.position,aim) > tower.towerRange()) return false;
         tower.shotTarget = aim;
         return tower.shotTime == 0;
     }
     if (tower.cooldown > 0) return false;
     tower.victim.reset();
-    float reach = towerRange;
+    float reach = tower.towerRange();
     const std::size_t count = friendly ? enemies.size() : allies.size()+1;
     for (std::size_t i=0; i<count; ++i) {
         if (!available(i)) continue;

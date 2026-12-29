@@ -525,13 +525,13 @@ bool SkeletonEncounter::siege(Fighter& f,TileModel& terrain,float elapsed) {
         // Split off at most two attackers for a threat on the approach.
         // Keep walls and a hall already within striking distance as priorities.
         if (f.siegeTarget==0 && gap>strikeRange) {
-            nearest=towerRange;
+            nearest=std::numeric_limits<float>::max();
             for (std::size_t i=0;i<friendlyTowers.size();++i) {
                 const auto& tower=friendlyTowers[i];
                 const float dx=tower.position.x-f.position.x,dy=tower.position.y-f.position.y;
                 const float d=distance(tower.position,f.position);
                 const float x=(goal.x-f.position.x)/gap,y=(goal.y-f.position.y)/gap;
-                if (!tower.health || d>=nearest || dx*x+dy*y<0 || dx*x+dy*y>gap ||
+                if (!tower.health || d>tower.towerRange() || d>=nearest || dx*x+dy*y<0 || dx*x+dy*y>gap ||
                     std::abs(dy*x-dx*y)>60 || !clearPath(terrain,f.position,attackPoint(tower,f.position),true))
                     continue;
                 const int target=-2-int(i);

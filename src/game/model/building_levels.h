@@ -10,6 +10,7 @@ constexpr int discount(int rank) { return 3*(std::min(rank,3)-1)+std::max(rank-3
 
 // Faster volleys between damage milestones keep all twenty upgrades useful.
 constexpr int damage(int rank) { return 1+(rank>=2)+(rank>=10)+(rank>=18); }
+constexpr int towerRange(int rank) { return 125+4*(rank-1); }
 constexpr int cooldownMs(int rank) { return 1150-20*std::max(rank-2,0); }
 constexpr int towerProtection(int training) { return std::min(damage(maximum)-1,training-1); }
 

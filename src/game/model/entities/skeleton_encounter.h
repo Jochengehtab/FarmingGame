@@ -7,6 +7,7 @@
 #include <span>
 #include <vector>
 #include "engine/view/roster_timing.h"
+#include "game/model/building_levels.h"
 #include "game/model/village_roster.h"
 #include "game/model/figure_levels.h"
 #include "game/model/infirmary.h"
@@ -23,7 +24,6 @@ public:
     static constexpr int enemyMaxHealth = 5;
     static constexpr int playerMaxHealth = 5;
     static constexpr float strikeRange = 34.0f;
-    static constexpr float towerRange = 125.0f;
     static float attackDuration(StrategyCampaign::Kind kind, int variant, bool enemy);
     static Sound attackSound(StrategyCampaign::Kind kind,TroopLook look=TroopLook::Standard);
     static constexpr float stompDuration = RosterSprites::brummfels.clips[5].duration()/1000.0f;
@@ -60,6 +60,7 @@ public:
         SDL_FPoint marchPoint{};
         float marchTime = 0;
         bool isBuilding() const { return buildingHalfWidth > 0; }
+        float towerRange() const { return float(BuildingLevels::towerRange(level)); }
         int siegeDamage() const { return level+(isGolem()?4:0); }
         bool isGolem() const { return look == TroopLook::Brummfels; }
         bool isLeader() const {
@@ -181,7 +182,7 @@ public:
     [[nodiscard]] bool threatened(SDL_FPoint foot) const {
         return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& enemy) {
             if (allied(enemy.base) || enemy.airborne || enemy.health<=0 || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Tower)) return false;
-            const float range=enemy.isBuilding() ? towerRange : detectionRange(enemy.kind);
+            const float range=enemy.isBuilding() ? enemy.towerRange() : detectionRange(enemy.kind);
             return distance(enemy.position,foot)<=range;
         });
     }
