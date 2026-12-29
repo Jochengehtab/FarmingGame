@@ -1686,6 +1686,32 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(!village->handlesEscape() && draw()!=opening,"Escape closes the dialogue in the village");
     village.reset();
     require(read()==paused,"Reading freezes the village clock, orders and combat");
+    // Load the same quiet dialogue with two attackers, the last survivor and no attackers.
+    for (int alive:{2,1,0}) {
+        std::string raid=paused;
+        auto line=raid.find("DEFENCE2 ");
+        require(line!=std::string::npos,"Find the saved battle");
+        // Header, tower row, home party and the Marshal precede his first two guards.
+        for (std::size_t n=0;n<3+VillageRoster::home.size();++n) line=raid.find('\n',line)+1;
+        for (int i=0;i<2;++i) {
+            const auto end=raid.find('\n',line);
+            require(end!=std::string::npos && raid[end-1]=='0',"Find a resting enemy guard");
+            if (i<alive) raid[end-1]='1';
+            else raid[line]='0';
+            line=end+1;
+        }
+        std::ofstream(path)<<raid;
+        visit();
+        require(village->combatMusic()==(alive>0),"Restoring a raid keeps music until the last raider falls");
+        advance();
+        require(village->handlesEscape(),"Open a quiet story beat during the attack");
+        for (int frame=0;frame<100;++frame) {
+            tick(1);
+            require(village->combatMusic()==(alive>0),"A story pause cannot interrupt a live raid");
+        }
+        village.reset();
+    }
+    std::ofstream(path)<<paused;
     sm.chronicle=SceneManager::Hidden;
     visit();
     village.reset();

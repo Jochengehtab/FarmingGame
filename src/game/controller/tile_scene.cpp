@@ -917,6 +917,13 @@ void TileScene::drawUnitMarkers() {
 
 bool TileScene::combatMusic() const {
     if (finished()) return false;
+    // A raid continues through travel, retargeting and paused story scenes.
+    // Local guards can also pursue a target for several beats between blows.
+    for (const auto& foe:skeleton.fighters()) {
+        if (foe.health<=0 || skeleton.allied(foe.base)) continue;
+        if (foe.raiding || (foe.victim && !foe.retreating) || foe.windup>0 ||
+            foe.strikeAnimation>0 || foe.shotTime>0 || foe.hitFlash>0) return true;
+    }
     if (reading) return (tale->step>=FourthBeat::Order && tale->step<=FourthBeat::Clash) ||
         tale->step==FourthBeat::Stomp || tale->step==FourthBeat::Rattle ||
         (tale->step>=FourthBeat::Wheel && tale->step<=FourthBeat::Loop) || tale->step==FourthBeat::Latch;
@@ -926,9 +933,6 @@ bool TileScene::combatMusic() const {
         if (defenders[i].health>0 && (order.enemy || order.attack.phase<1 || defenders[i].hitCooldown>0))
             return true;
     }
-    for (const auto& foe:skeleton.fighters())
-        if (foe.health>0 && (foe.raiding || foe.windup>0 || foe.strikeAnimation>0 ||
-            foe.shotTime>0 || foe.hitFlash>0)) return true;
     return false;
 }
 
