@@ -263,7 +263,9 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         }
         stepDistance-=distance;
     } else stepDistance=0;
-    hero.update(dt,dx,dy,distance);
+    // The chamber clip owns the hero until the handoff. Starting a hidden
+    // idle gesture here would replace the last pose midway through a gesture.
+    if (phase!=Wake) hero.update(dt,dx,dy,distance);
     return phase==Done;
 }
 
@@ -293,8 +295,9 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         const float fit=std::max(1.f,std::min(w/1.35f,float(h)));
         struct Shot { float time; SDL_FPoint focus; float field; };
         const Shot shots[]{
-            {0,{192,-105},86}, {2.35f,{192,-96},121},
-            {3.45f,{192,-69},175}, {4.15f,{192,-26},134},
+            {0,{192,-111},74}, {1.6f,{192,-106},103},
+            {2.85f,{192,-94},169}, {3.45f,{192,-75},201},
+            {4.15f,{192,-26},134},
             {5.4f,{192,-19},107}, {6.45f,{192,-23},119},
             {7.25f,{141,-16},151}, {8.45f,{142,-16},144},
             {9.7f,{243,-16},154}, {10.9f,{241,-16},152},
