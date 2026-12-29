@@ -119,6 +119,7 @@ void StartMenu::leave() {
     lan.reset();
     if (online) return change(Multiplayer);
     if (page==Outputs) return change(Settings);
+    if (page==WorldDeletion) return change(WorldForm);
     if (page==WorldForm) return change(Worlds);
     if (page==Settings && !owner.villageDirectory.empty() && !owner.settings.save(owner.villageDirectory)) {
         change(Home);
@@ -186,7 +187,11 @@ std::vector<StartMenu::Item> StartMenu::items() const {
             add(Paste,124,i18n::tr("EINFUEGEN"),83,68,26);
         }
         add(Confirm,191,editing<0?i18n::tr("ERSTELLEN UND SPIELEN"):i18n::tr("SPEICHERN"),0,234,26);
-        add(Back,230,i18n::tr("ABBRECHEN"),0,116);
+        add(Back,230,i18n::tr("ABBRECHEN"),editing<0?0.f:-59.f,116);
+        if (editing>=0) add(DeleteWorld,230,i18n::tr("WELT LOESCHEN"),61,112);
+    } else if (page==WorldDeletion) {
+        add(Back,191,i18n::tr("ABBRECHEN"),-61,112,26);
+        add(ConfirmDelete,191,i18n::tr("LOESCHEN"),61,112,26);
     } else if (page==Multiplayer) {
         add(Demo1,68,i18n::tr("MIRAS BLUETENTAL"),0,196);
         add(Demo2,92,i18n::tr("FINNS FELSENHAIN"),0,196);
@@ -243,6 +248,7 @@ void StartMenu::activate(Action action,int step) {
     status.clear();
     switch (action) {
     case Solo: case OpenWorld: case NewWorld: case EditWorld: case CopySeed:
+    case DeleteWorld: case ConfirmDelete:
     case Next: case Previous: case WorldName: case Seed: case Roll: case Paste: case Confirm:
         return worldAction(action);
     case Story: start("worlds/story",storySeed,SceneManager::Following); break;
@@ -458,6 +464,8 @@ void StartMenu::handleEvent(SDL_Event& event) {
         return leave();
     }
     if (lan && lan->state()==LanSession::Playing) return lan->control(event,w,h,owner.settings);
+    const auto pressed=buttons.down;
+    const auto finger=buttons.finger;
     buttons.update(event,w,h);
     if (key) buttons={};
     if (binding!=-1 && key) {
@@ -600,7 +608,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
         if (!down || SDL_PointInRectFloat(&point,&entries[focus].valueBox)) return;
         finishValue(ValueExit::Blur);
     }
-    if ((touch || page==WorldForm) && !down && !up) return;
+    if ((touch || page==WorldForm || page==WorldDeletion) && !down && !up) return;
     const auto lastTap=valueTap;
     if (down) valueTap.reset();
     for (int i=0;i<count;++i) {
@@ -619,6 +627,8 @@ void StartMenu::handleEvent(SDL_Event& event) {
             return;
         }
         if (!SDL_PointInRectFloat(&point,&item.bounds)) continue;
+        if (page==WorldDeletion && up && (!pressed || !SDL_PointInRectFloat(&*pressed,&item.bounds) ||
+            (touch ? finger!=event.tfinger.fingerID : finger || event.button.button!=SDL_BUTTON_LEFT))) return;
         if (down) {
             if (!item.isSlider() || (!touch && event.button.button!=SDL_BUTTON_LEFT)) return;
             slider=Drag{i,touch,touch ? event.tfinger.fingerID : 0};
@@ -752,16 +762,23 @@ void StartMenu::render(double fps) {
                     label(std::to_string(firstWorld/pageSize+1)+" / "+
                           std::to_string((worlds.size()+pageSize-1)/pageSize),0,188,1,ivory);
                 if (status.empty() && entries[focus].action==EditWorld)
-                    label(i18n::tr("UMBENENNEN"),0,208,1,gold);
+                    label(i18n::tr("UMBENENNEN ODER LOESCHEN"),0,208,1,gold);
             }
         } else if (page==WorldForm) {
-            label(editing<0 ? i18n::tr("NEUE WELT") : i18n::tr("UMBENENNEN"),0,25,2,gold);
+            label(editing<0 ? i18n::tr("NEUE WELT") : i18n::tr("WELT BEARBEITEN"),0,25,2,gold);
             label(i18n::tr("NAME DER WELT"),0,51,1,ivory);
             if (editing<0) {
                 label("SEED",-54,102,1,ivory);
                 label(i18n::tr("ZUFALL"),29,102,1,ivory);
                 if (status.empty()) label(i18n::tr("GLEICHER SEED   GLEICHE KARTE"),0,155,1,gold);
             } else label("SEED   "+seedText,0,120,1,ivory);
+        } else if (page==WorldDeletion) {
+            const auto& world=worlds[editing];
+            label(i18n::tr("WELT LOESCHEN?"),0,36,2,gold);
+            label(SoloWorld::display(world.name),0,78,2,ivory,244);
+            label("SEED   "+std::to_string(world.seed),0,99,1,ivory);
+            label(i18n::tr("ALLE DOERFER UND SICHERUNGEN"),0,134,1.25f,gold);
+            label(i18n::tr("GEHEN DAUERHAFT VERLOREN."),0,149,1.25f,gold);
         } else if (page==Outputs) {
             const int active=audio ? audio->activeOutput() : -1;
             label(i18n::tr("TONAUSGABE"),0,20,2,gold);
