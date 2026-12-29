@@ -168,6 +168,7 @@ void TileModel::levelVillages(std::span<const SDL_FPoint> halls) {
         sites.push_back({x,y,terrace(x,y),sites.empty()});
     }
     villages=std::move(sites);
+    additions.clear();
     ++routeRevision;
     elevationSlots.fill(0);
     elevationCache.clear();
@@ -311,6 +312,79 @@ Uint8 TileModel::stairsAt(int x,int y) {
     return chunk.stairs[(y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+x%TILE_CHUNK_SIZE];
 }
 
+bool TileModel::stairEdge(Stair s) {
+    if ((s.bit!=1 && s.bit!=2) || s.x<0 || s.y<0 || s.x>=TILE_SIZE || s.y>=TILE_SIZE ||
+        s.nextX()>=TILE_SIZE || s.nextY()>=TILE_SIZE) return false;
+    const auto dry=[](Biome b){return b!=Biome::ROCK && !isWaterBiome(b);};
+    return dry(getBiome(s.x,s.y)) && dry(getBiome(s.nextX(),s.nextY())) &&
+           std::abs(terrace(s.x,s.y)-terrace(s.nextX(),s.nextY()))==1;
+}
+
+std::optional<TileModel::Stair> TileModel::stairNear(SDL_FPoint projected) {
+    const auto ground=groundAtProjection(projected);
+    const auto tile=worldToTile(ground.x,ground.y);
+    float best=1;
+    std::optional<Stair> result;
+    // Snap to the closest visible edge, not the centre of either diamond.
+    for (int y=int(tile.y)-2;y<=int(tile.y)+2;++y) for (int x=int(tile.x)-2;x<=int(tile.x)+2;++x)
+        for (int bit:{1,2}) {
+            const Stair s{x,y,bit};
+            if (!stairEdge(s)) continue;
+            const auto p=s.center();
+            const float dx=(projected.x-p.x)/36,dy=(projected.y-p.y+getElevationAtWorld(p.x,p.y))/24;
+            const float distance=dx*dx+dy*dy;
+            if (distance<best) {
+                best=distance;
+                result=s;
+            }
+        }
+    return result;
+}
+
+bool TileModel::canBuildStair(Stair s) {
+    if (!stairEdge(s) || coversStairs(s.center(),10)) return false;
+    const auto a=tileToWorld(s.x,s.y), b=tileToWorld(s.nextX(),s.nextY());
+    return clearRay(a,b,false) && !treeIn(s.center(),32,24);
+}
+
+bool TileModel::buildStair(Stair s) {
+    if (!canBuildStair(s)) return false;
+    // coversStairs has already populated the generated edges for this block.
+    auto& chunk=getChunk(s.x/TILE_CHUNK_SIZE,s.y/TILE_CHUNK_SIZE);
+    chunk.stairs[(s.y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+s.x%TILE_CHUNK_SIZE]|=s.bit;
+    additions.push_back(s);
+    ++routeRevision;
+    return true;
+}
+
+void TileModel::writeStairs(std::ostream& out) const {
+    if (additions.empty()) return;
+    out<<"STAIRS1 "<<additions.size()<<'\n';
+    for (auto s:additions) out<<s.x<<' '<<s.y<<' '<<s.bit<<'\n';
+}
+
+bool TileModel::readStairs(std::istream& in) {
+    if ((in>>std::ws).eof()) return !in.bad();
+    std::string tag;
+    int count;
+    if (!(in>>tag>>count) || tag!="STAIRS1" || count<1 || count>512 || additions.size()+count>512) return false;
+    const auto start=additions.size();
+    for (int i=0;i<count;++i) {
+        Stair s{};
+        if (in>>s.x>>s.y>>s.bit && buildStair(s) &&
+            (i+1<count || ((in>>std::ws).eof() && !in.bad()))) continue;
+        // Never open a partial route on a corrupt or duplicate record.
+        while (additions.size()>start) {
+            const auto last=additions.back();
+            auto& chunk=getChunk(last.x/TILE_CHUNK_SIZE,last.y/TILE_CHUNK_SIZE);
+            chunk.stairs[(last.y%TILE_CHUNK_SIZE)*TILE_CHUNK_SIZE+last.x%TILE_CHUNK_SIZE]&=~last.bit;
+            additions.pop_back();
+        }
+        return false;
+    }
+    return true;
+}
+
 bool TileModel::coversStairs(SDL_FPoint foot,float halfWidth) {
     const auto tile=worldToTile(foot.x,foot.y);
     // Keep both landings free, including the first step behind a roof.
@@ -318,7 +392,7 @@ bool TileModel::coversStairs(SDL_FPoint foot,float halfWidth) {
         const auto mask=stairsAt(x,y);
         for (int bit : {1,2}) {
             if (!(mask&bit)) continue;
-            const auto stair=tileToWorld(x+(bit==1?.5f:0),y+(bit==2?.5f:0));
+            const auto stair=Stair{x,y,bit}.center();
             if (std::abs(stair.x-foot.x)<halfWidth+24 && stair.y>foot.y-54 && stair.y<foot.y+28)
                 return true;
         }
