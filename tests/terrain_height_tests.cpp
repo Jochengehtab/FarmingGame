@@ -43,7 +43,7 @@ static void checkStairs(SDL_Renderer* renderer) {
     checkHeight(!step(),"Construction immediately blocks cached routes");
     road.removeStructureFootprint(foundation);
     checkHeight(step(),"Demolition immediately reopens cached routes");
-    int open=0, closed=0, detours=0;
+    int open=0, closed=0, detours=0, clustered=0, remote=0;
     bool walked=false, jumped=false;
     for (int y=8;y<=103;++y) for (int x=8;x<=103;++x) {
         const auto mask=terrain.stairsAt(x,y);
@@ -65,6 +65,20 @@ static void checkStairs(SDL_Renderer* renderer) {
             checkHeight(terrain.crossesLedge(a,b)==blocked && terrain.crossesLedge(b,a)==blocked,
                         "Only rendered crossings admit movement in both directions");
             if (!delta) continue;
+            // Count nearby stairs along the same height transition, including
+            // those on the other side of a generation block or around a bend.
+            int nearest=1000;
+            for (int j=y-8;j<=y+8;++j) for (int i=x-8;i<=x+8;++i) {
+                const int nearby=terrain.stairsAt(i,j);
+                for (int d:{1,2}) {
+                    if (!(nearby&d) || (x==i && y==j && bit==d)) continue;
+                    if (2*terrain.terrace(x,y)+delta!=terrain.terrace(i,j)+terrain.terrace(i+(d==1),j+(d==2))) continue;
+                    const int u=2*(x-i)+dx-(d==1),v=2*(y-j)+dy-(d==2);
+                    nearest=std::min(nearest,u*u+v*v);
+                }
+            }
+            if (stairs) clustered+=nearest<=36;
+            else remote+=nearest>256;
             const auto corner=TileModel::tileToWorld(x+1,y+1);
             checkHeight(terrain.crossesLedge(a,corner) && terrain.crossesLedge(corner,a),
                         "A diagonal across the very end of a ledge cannot skip a stair");
@@ -109,6 +123,8 @@ static void checkStairs(SDL_Renderer* renderer) {
     }
     checkHeight(open>20 && closed>open*3 && walked && jumped && detours==20,
                 "Stairs are selective and tested on a range of actual ledges");
+    checkHeight(clustered*20<open && remote*10<closed,
+                "Stairs spread along ledges without bunching or leaving long stretches inaccessible");
 }
 
 void checkTerrainHeights(SDL_Renderer* renderer) {
