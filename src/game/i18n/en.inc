@@ -292,6 +292,7 @@
     {"BAUHUETTE", "BUILDER HUT"},
     {"HEILHUETTE", "INFIRMARY"},
     {"RADIUS ", "RADIUS "},
+    {"REICHWEITE ", "RANGE "},
     {"   +1 LP / 12 S   ANGRIFF 24 S", "   +1 HP / 12 S   RAID 24 S"},
     {"BOOTSHUETTE", "BOATHOUSE"},
     {"BOOTSHUETTE ", "BOATHOUSE "},

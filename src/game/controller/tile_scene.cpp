@@ -1163,7 +1163,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
     if (!warmIndex) {
         light.sky=dayCycle.light();
         tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
-        drawHealingRange();
+        drawBuildingRange();
         campArt.deferHealth();
     }
     // Even at sunset a tall roof, its projected shadow and its reflection

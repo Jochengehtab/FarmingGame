@@ -161,8 +161,9 @@ void checkVillageUpgrades() {
     auto& levels=home.levels;
     const auto& economy=home.supplies.economy();
     check(levels.effect({U::Squad,0}).find("0 > 1 TURMSCHUTZ")!=std::string::npos &&
+          levels.effect({U::Village,3}).find("REICHWEITE 125 > 129")!=std::string::npos &&
           levels.effect({U::Village,3}).find("MAX. 1 > 2 SCHADEN")!=std::string::npos,
-          "The upgrade menu distinguishes tower protection from maximum shot damage");
+          "The upgrade menu distinguishes tower protection, range and maximum shot damage");
     check(!levels.buy({U::Squad,0}) && levels.level({U::Squad,0})==1,"No upgrades on credit");
     home.supplies.update(2000,home.bases,home.battle);
     levels.updateRivals(1000);
@@ -258,7 +259,8 @@ void checkVillageUpgrades() {
                     check(foe.level==(foe.kind==C::Hall?4:3),"Advanced rival upgrades follow the same building type");
             }
             if (tab==U::Village && i==3)
-                check(home.battle.friendlyTowerLevel(1)==3 && economy.mineLevel(5)==3,
+                check(home.battle.friendlyTowerLevel(1)==3 && home.battle.friendlyTower(1).towerRange()==133 &&
+                      home.battle.friendlyTower(0).towerRange()==201 && economy.mineLevel(5)==3,
                       "New sites keep their own ranks past the original cap");
         }
     }
@@ -275,7 +277,8 @@ void checkVillageUpgrades() {
     check(levels.level({U::Village,boatSlot})==20 && levels.effect({U::Village,boatSlot})=="220% FAHRTEMPO",
           "The sailing bonus reaches its final value at level twenty");
     check(levels.effect({U::Squad,1}).find("2 > 3 TURMSCHUTZ")!=std::string::npos &&
-          levels.effect({U::Village,3})=="MAX. 4 SCHADEN   790 MS","Show final protection, damage and firing interval");
+          levels.effect({U::Village,3})=="REICHWEITE 201   MAX. 4 SCHADEN   790 MS",
+          "Show final protection, range, damage and firing interval");
     const auto finalState=home.save();
     Village resumed;
     for (int row : {0,1,2,3}) {
@@ -290,7 +293,8 @@ void checkVillageUpgrades() {
               "Invalid structure and rival ranks cannot partially overwrite the current game");
     }
     std::istringstream full(finalState);
-    check(resumed.levels.read(full,lengths,buildings) && resumed.save()==finalState,
+    check(resumed.levels.read(full,lengths,buildings) && resumed.save()==finalState &&
+          resumed.battle.friendlyTower(0).towerRange()==201 && resumed.battle.friendlyTower(1).towerRange()==201,
           "All buildings at level twenty survive a save and reload");
     home.supplies.update(6000,home.bases,home.battle);
     levels.setStoryProgress(false,0);

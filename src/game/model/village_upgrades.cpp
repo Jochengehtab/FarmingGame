@@ -117,7 +117,8 @@ std::string VillageUpgrades::effect(Target t) const {
         case C::Workshop: return progression(BuildingLevels::discount)+i18n::tr(" ERZ RABATT AUF ERSATZ");
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+i18n::tr(" LP");
         case C::Mine: return change(stocks.deliveryYield(stocks.mineLine(0,site.number)),2)+i18n::tr(" ERZ JE LADUNG");
-        default: return i18n::tr("MAX. ")+progression(BuildingLevels::damage)+i18n::tr(" SCHADEN   ")+
+        default: return i18n::tr("REICHWEITE ")+progression(BuildingLevels::towerRange)+"   "+
+                        i18n::tr("MAX. ")+progression(BuildingLevels::damage)+i18n::tr(" SCHADEN   ")+
                         progression(BuildingLevels::cooldownMs)+i18n::tr(" MS");
     }
 }

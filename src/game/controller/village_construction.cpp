@@ -570,6 +570,7 @@ void TileScene::drawSurvey(const std::string& notice) {
                           std::round(foot.y*camera.zoom+camera.offsetY)};
     };
     const auto center=screen(site.foot);
+    if (site.kind==C::Tower) drawTowerRange(center,1);
     if (valid && proposal->berth) {
         drawPier(*proposal->berth);
         ships.sail(renderer,screen(proposal->berth->water),camera.zoom*1.6f,false,tradeClock);
