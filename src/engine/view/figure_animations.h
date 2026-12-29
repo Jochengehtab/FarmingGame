@@ -68,7 +68,8 @@ inline void drawCell(SDL_Renderer* renderer, SDL_Texture* texture, int index, in
     SDL_RenderTextureRotated(renderer,texture,&source,&target,0,nullptr,flip);
 }
 
-// The original four rows precede three new impacts and three new blooms.
+// The sheet stores frost and crown first. Play the repair effects before
+// those two equipment upgrades, preserving the original flower variants.
 class LevelImpact {
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
 public:
@@ -76,7 +77,9 @@ public:
         if (level<2 || !FigureLevels::valid(level) || progress<0 || progress>1) return false;
         if (!texture) texture.reset(load(renderer,"assets/roster_hits.png"));
         if (!texture) return false;
-        const int row=level<=3 ? (flower ? 2 : 0)+level-2 : level+(flower ? 3 : 0);
+        // Level 2 through 6: wire, gear, core, frost, crown.
+        constexpr int rows[2][FigureLevels::maximum-1]={{4,5,6,0,1},{7,8,9,2,3}};
+        const int row=rows[flower][level-2];
         const int frame=std::min(5,static_cast<int>(progress*6));
         drawCell(renderer,texture.get(),row*6+frame,6,32,32,{16,16},point,scale,SDL_FLIP_NONE);
         return true;

@@ -12,7 +12,7 @@ struct Sample {
     bool wire = false, gear = false, core = false;
     int artwork = 0;
     bool ranked(int level) const {
-        return level==2 ? frost : level==3 ? crown : level==4 ? wire : level==5 ? gear : core;
+        return level==2 ? wire : level==3 ? gear : level==4 ? core : level==5 ? frost : crown;
     }
 };
 
