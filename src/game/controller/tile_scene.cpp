@@ -754,8 +754,8 @@ void TileScene::updateAllies(float elapsed) {
                 drift=std::clamp(drift,-1.0f,1.0f)*gap*fraction;
                 const SDL_FPoint spaced{step.x+side.x*drift,step.y+side.y*drift};
                 // A sidestep around a teammate must not lose the approach to a stair or corner.
-                if (drift!=0 && tileModel.canOccupy(spaced) && !tileModel.crossesLedge(ally.position,spaced) &&
-                    (!order.enemy || SkeletonEncounter::clearPath(tileModel,spaced,next,true))) step=spaced;
+                if (drift!=0 && SkeletonEncounter::clearPath(tileModel,ally.position,spaced,true) &&
+                    SkeletonEncounter::clearPath(tileModel,spaced,next,true)) step=spaced;
             }
             if (!tileModel.canOccupy(step) || tileModel.crossesLedge(ally.position,step)) {
                 order.motion.clip = wasSwimming ? UnitClip::SwimIdle : UnitClip::Idle;
