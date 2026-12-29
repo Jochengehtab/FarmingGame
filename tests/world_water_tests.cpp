@@ -559,6 +559,31 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(face.side > .9f && face.rock > .75f, "The fixture samples an exposed side wall");
     auto corner = TileModel::tileToWorld(251.5f,199.5f);
     corner.y -= face.height;
+    // At this back-facing bend the two cliff projections used to fade into
+    // the soil. Only the ground outside the rock should change with the biome.
+    {
+        TileModel soil({}, +[](int,int){return Biome::DIRT;});
+        TileRenderer grass(renderer,meadow), dirt(renderer,soil);
+        const auto center=TileModel::tileToWorld(64,64);
+        for (float zoom:{1.25f,2.5f}) {
+            const SDL_FPoint focus{center.x+168,center.y-145};
+            render(grass,focus,zoom);
+            const auto green=copyFrame(surface);
+            render(dirt,focus,zoom);
+            const auto brown=copyFrame(surface);
+            int solid=0;
+            for (int dx=-32;dx<32;++dx) {
+                int run=0;
+                const int x=cx+int(dx*zoom);
+                for (int y=cy-int(30*zoom);y<cy+int(30*zoom);++y) {
+                    const int pixel=y*surface->w+x;
+                    run=green[pixel]==brown[pixel] ? run+1 : 0;
+                    if (run>=6*zoom) { ++solid; break; }
+                }
+            }
+            check(solid>=60,"The rock band stays opaque across a turn at fractional zoom");
+        }
+    }
     for (const int zoom : {1,2}) {
         render(cliffs, corner, static_cast<float>(zoom));
         int widest = 0;
