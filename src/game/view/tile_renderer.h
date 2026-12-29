@@ -38,7 +38,9 @@ public:
             SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
         }
-        treePixels.reset(IMG_Load(getAssetPath("assets/village_trees.png").c_str()));
+        treePixels.reset(IMG_Load(getAssetPath("assets/village_tree_wind.png").c_str()));
+        animatedTrees=treePixels && treePixels->w==treeWidth*4 && treePixels->h==treeHeight*4;
+        if (!animatedTrees) treePixels.reset(IMG_Load(getAssetPath("assets/village_trees.png").c_str()));
         if (treePixels) {
             trees=SDL_CreateTextureFromSurface(renderer,treePixels.get());
             if (trees) SDL_SetTextureScaleMode(trees,SDL_SCALEMODE_NEAREST);
@@ -136,7 +138,10 @@ private:
     struct Cliff { SDL_Vertex vertices[4]; };
     std::array<std::vector<Cliff>,CliffCount> cliffs;
 
-    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth; bool reflective=true; };
+    static constexpr int treeWidth=384,treeHeight=288;
+    bool animatedTrees=false;
+    SDL_FRect treePose(SDL_FRect src,float phase,const TerrainArt::GroundCover::Breeze& breeze) const;
+    struct TreeStamp { SDL_FPoint foot; SDL_FRect source; float depth,phase; bool reflective=true; };
     struct Plant { SDL_FRect bounds; int variant; float phase; };
     std::vector<Plant> visiblePlants;
     void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
@@ -243,7 +248,7 @@ private:
         for (const auto& area : clearings)
             if (SDL_HasRectIntersectionFloat(&area,&bounds)) return;
         if (model.coversStairs(foot,w/2)) return;
-        const float phase=-foot.x/460.f+foot.y/830.f+(hash&255)/1600.f;
+        const float phase=TerrainArt::GroundCover::phaseAt(foot)+(hash&255)/1600.f;
         patch.plants.push_back({bounds,TerrainArt::GroundCover::variant(biome,hash),phase});
     }
 

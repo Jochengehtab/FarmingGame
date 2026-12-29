@@ -40,10 +40,13 @@ std::optional<TileModel::Tree> TileModel::tree(int id) {
     hash=(hash^(hash>>16))*0x7feb352du;
     hash=(hash^(hash>>15))*0x846ca68bu;
     hash^=hash>>16;
-    // Continuous patches cross chunk boundaries. A separate roll leaves gaps inside a stand.
+    // Dense interiors and open clearings, with a narrow mixed fringe between
+    // them. Sample world coordinates so a stand can cross a chunk boundary.
     const double grove=perlinNoise.noise2D(x*.108+19.7,y*.108-31.3);
-    const double cover=biome==Biome::FOREST ? .56 : biome==Biome::SNOW ? .29 : .08;
-    if ((hash&1023)/1024.0>=std::clamp(cover+grove*1.25,.025,.84) ||
+    // In forest biomes keep some timber accessible on the lighter fringe.
+    const double cover=biome==Biome::FOREST ? .64+grove*2 : (biome==Biome::SNOW ? .14 : -.27)+grove*3.25;
+    const double density=std::clamp(cover,0.,.985);
+    if ((hash&1023)/1024.0>=density ||
         clearings.contains(id) || felled(id)) return {};
     auto foot=tileToWorld(x,y);
     foot.x+=int((hash>>10)%13)-6;
@@ -67,11 +70,17 @@ std::optional<TileModel::Tree> TileModel::tree(int id) {
         const auto v=terrainAtVertex(x+i,y+j);
         if (v.trail>.29f || v.height<=0 || std::abs(v.height-h)>3.f) return {};
     }
-    // Keep tree IDs, species and root positions independent of size. Tall trees
-    // are a little more common inside a stand, saplings along its edges.
-    const double growth=((hash*0x9e3779b9u)>>24)/256.0+grove*.24;
-    const auto size=growth<.28 ? Tree::Small : growth<.78 ? Tree::Medium : Tree::Large;
-    return Tree{id,int((hash>>20)%6)+(biome==Biome::SNOW?6:0),foot,size};
+    // A grove has a local dominant species. Mix in related neighbours rather
+    // than rolling independently for every trunk, especially for orange maple.
+    const double habitat=perlinNoise.noise2D(x*.052-14.3,y*.052+85.8);
+    const int dominant=habitat<-.25 ? 3 : habitat<-.10 ? 0 : habitat<.05 ? 4 :
+                       habitat<.18 ? 1 : habitat<.29 ? 2 : 5;
+    constexpr int companion[6][2]={{3,2},{4,2},{1,5},{0,0},{1,3},{4,2}};
+    const int species=(hash>>24)<65 ? companion[dominant][(hash>>20)&1] : dominant;
+    // Let young trees fill the margins even in sparse grassland.
+    const double growth=((hash*0x9e3779b9u)>>24)/256.0+(density-.75)*.32;
+    const auto size=growth<.24 ? Tree::Small : growth<.71 ? Tree::Medium : Tree::Large;
+    return Tree{id,species+(biome==Biome::SNOW?6:0),foot,size};
 }
 
 std::optional<TileModel::Tree> TileModel::treeIn(SDL_FPoint center,float halfWidth,float halfHeight) {

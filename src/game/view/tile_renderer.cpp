@@ -422,6 +422,21 @@ static SDL_FRect treeSource(const TileModel::Tree& tree) {
     return {(tree.art%6)*side,top+(tree.art/6)*side,side,float(tree.height())};
 }
 
+// Neighbouring crowns feel the same gust as the shrubs underneath. Keep a
+// small species delay so a grove doesn't bend in perfect unison.
+static float treePhase(const TileModel::Tree& tree) {
+    return TerrainArt::GroundCover::phaseAt(tree.foot)+.025f*(tree.art%6);
+}
+
+SDL_FRect TileRenderer::treePose(SDL_FRect src,float phase,const TerrainArt::GroundCover::Breeze& breeze) const {
+    // Each of the 16 poses retains the original atlas layout. Rebase cached
+    // source coordinates on the neutral cell before selecting the next pose.
+    const int frame=animatedTrees && quality!=GameSettings::Economy && mirror.zoom>=.25f ? breeze.frame(phase) : 0;
+    src.x=float(int(src.x)%treeWidth+(frame%4)*treeWidth);
+    src.y=float(int(src.y)%treeHeight+(frame/4)*treeHeight);
+    return src;
+}
+
 static SDL_FRect treeBounds(SDL_FPoint root,SDL_FRect source,float zoom) {
     const float w=std::round(source.w*zoom),h=std::round(source.h*zoom);
     return {std::floor(root.x-w/2+.5f),root.y-h,w,h};
@@ -537,14 +552,18 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
         for (const auto& tree:nearbyTrees) {
             const float cx=tree.foot.x*zoom+ox,cy=tree.foot.y*zoom+oy;
             if (margin<0 || (cx>=-margin && cx<=mirror.width+margin && cy>=-margin && cy<=mirror.height+margin))
-                visibleTrees.push_back({{screenPixel(cx),screenPixel(cy)},tree.source,tree.depth,tree.reflective});
+                visibleTrees.push_back({{screenPixel(cx),screenPixel(cy)},tree.source,tree.depth,tree.phase,tree.reflective});
         }
     }
     if (visibleTrees.empty()) return;
     SDL_Vertex quad[4];
-    // A dry footprint stays dry until the projection changes.
-    for (auto& tree:visibleTrees) if (tree.reflective)
-        tree.reflective=reflect(tree.depth,trees,tree.source,treeBounds(tree.foot,tree.source,zoom),SDL_FLIP_NONE);
+    const TerrainArt::GroundCover::Breeze breeze(windSeconds());
+    for (auto& tree:visibleTrees) {
+        tree.source=treePose(tree.source,tree.phase,breeze);
+        // A dry footprint stays dry until the projection changes.
+        if (tree.reflective)
+            tree.reflective=reflect(tree.depth,trees,tree.source,treeBounds(tree.foot,tree.source,zoom),SDL_FLIP_NONE);
+    }
     if (light.sky.strength>.02f) {
         for (const auto& tree:visibleTrees) {
             const auto src=tree.source;
@@ -584,6 +603,7 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
 // Hit-test the original MCP texels, including the spaces between branches.
 std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     if (!trees) return {};
+    const TerrainArt::GroundCover::Breeze breeze(windSeconds());
     const auto tile=TileModel::worldToTile(projected.x,projected.y);
     std::optional<TileModel::Tree> hit;
     SDL_FPoint front{};
@@ -593,7 +613,7 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
             if (!t) continue;
             const auto p=treeRoot(model,t->foot);
             if (hit && (p.y<front.y || (p.y==front.y && p.x<front.x))) continue;
-            const auto src=treeSource(*t);
+            const auto src=treePose(treeSource(*t),treePhase(*t),breeze);
             const int u=int(std::floor(projected.x-p.x+src.w/2));
             const int v=int(std::floor(projected.y-p.y+src.h));
             if (u<0 || v<0 || u>=src.w || v>=src.h) continue;
@@ -767,7 +787,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     if (!patch.page || (u>=0 && u<screenWidth && v>=0 && v<screenHeight))
                         // The reflected crown reaches at most 60 + 64 world units
                         // downwards. The eight-tile shore query covers that footprint.
-                        patch.canopy.push_back({p,treeSource(*tree),tree->foot.y,model.nearWater(tx,ty)});
+                        patch.canopy.push_back({p,treeSource(*tree),tree->foot.y,treePhase(*tree),model.nearWater(tx,ty)});
                     continue;
                 }
                 const auto src=treeSource(*tree);

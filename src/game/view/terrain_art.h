@@ -80,6 +80,10 @@ inline constexpr SDL_Rect source(int i,int frame=0) {
     return {frame*width,i*height,width,height};
 }
 
+inline float phaseAt(SDL_FPoint foot) {
+    return -foot.x/460.f+foot.y/830.f;
+}
+
 // Each half of a clip goes from rest to a bent pose and back. Advance
 // gusts in world space with the flags, relaxing the stems at each turn.
 struct Breeze {
