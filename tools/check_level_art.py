@@ -253,6 +253,7 @@ def check_upgrade_steps(label, levels):
 
 def check_trees():
     trees = atlas("village_trees", (384, 288))
+    canopy = atlas("village_tree_wind", (4*384, 4*288))
     wind = atlas("sunrise_wind", (288, 96))
     for side, top in ((48, 0), (32, 96), (64, 160)):
         cells = [extract(trees, i % 6 * side, top + i // 6 * side, side, side) for i in range(12)]
@@ -262,6 +263,13 @@ def check_trees():
             foot = side - (4 if side == 48 and i % 6 == 4 else 2)
             if not any(cell[foot-1][3::4]) or any(b"".join(cell[foot:])[3::4]):
                 raise ValueError(f"Misaligned roots for {side}px tree {i}")
+            gust = [extract(canopy, f%4*384 + i%6*side, f//4*288 + top + i//6*side,
+                            side, side) for f in range(16)]
+            if gust[0] != cell or gust[8] != cell:
+                raise ValueError(f"Tree {i} at {side}px must return to rest at both wind reversals")
+            check_distinct(f"{side}px tree {i} in both wind directions", [cell, gust[4], gust[12]])
+            if any(frame[-side//4:] != cell[-side//4:] for frame in gust):
+                raise ValueError(f"Moving roots for {side}px tree {i}")
             if side == 48 and i < 6:
                 poses = [extract(wind, i*48, y, 48, 48) for y in (0, 48)]
                 check_distinct(f"wind poses for tree {i}", [cell, *poses])
