@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "pass-auf-schnee",
+  "width": 36,
+  "height": 24,
+  "palette": {
+    "k": "26283e",
+    "s": "35405b",
+    "b": "52607b",
+    "r": "576687",
+    "t": "8ca2b4",
+    "a": "abc7cf",
+    "c": "cadddf",
+    "h": "e3f6f7",
+    "f": "ffffff",
+    "g": "657a97",
+    "m": "9ebed6",
+    "l": "e0f6ff",
+    "u": "66412c",
+    "d": "b8773e",
+    "y": "ffd673"
+  },
+  "layers": [
+    {
+      "name": "fundament",
+      "ops": [
+        "poly k 1 12 17 4 32 8 34 10 19 19 16 19 1 15",
+        "poly s 2 12 17 5 32 9 32 10 18 18 2 15",
+        "line b 4 15 17 18"
+      ]
+    },
+    {
+      "name": "wange-oben",
+      "ops": [
+        "rep 5 3 1 grid 15 4 .ccha/hcatb/tbbs./ss...",
+        "dot g 22 4 23 4 24 5",
+        "dot m 23 4 22 5 24 6",
+        "dot l 24 5"
+      ]
+    },
+    {
+      "name": "stufen",
+      "ops": [
+        "rep 4 4 1 grid 4 6 ............ac/..........cahh/........cahfrs/......achhss../....cchhss..../..achfrs....../cahhss......../hhss........../rs............",
+        "line r 17 17 31 10",
+        "line b 18 18 32 11",
+        "dot f 12 9 16 10 20 11 24 12"
+      ]
+    },
+    {
+      "name": "wange-unten",
+      "ops": [
+        "rep 5 3 1 grid 2 12 .chb./hcabk/trrsk/.bss.",
+        "dot g 7 17 8 17 9 17 10 18 11 18",
+        "dot m 7 16 9 16 10 17",
+        "dot l 8 16"
+      ]
+    },
+    {
+      "name": "trittkante",
+      "ops": [
+        "rep 4 3 1 grid 6 13 atb./cbrk/.sk.",
+        "rep 3 3 1 grid 20 5 .cc/atb/.bs"
+      ]
+    },
+    {
+      "name": "pfosten",
+      "ops": [
+        "grid 15 2 .kkk./kfhck/kaabk/kbbsk/.ksk.",
+        "grid 30 7 .kkk./kfhck/kaabk/kbbsk/.ksk.",
+        "grid 1 10 .kkk./kchck/kaabk/kydsk/kudsk/kbssk/.kkk.",
+        "grid 15 14 .kkk./kchck/kaabk/kydsk/kudsk/kbssk/.kkk."
+      ]
+    },
+    {
+      "name": "saum",
+      "ops": [
+        "grid 3 16 ggmg/mmlg",
+        "grid 17 19 gmmmg/.gll.",
+        "grid 30 11 .gmlg/mgg..",
+        "grid 1 10 .fff./ffllf/lmm..",
+        "grid 15 14 .fff./ffflf/lm..m",
+        "grid 7 13 lffll/lm...",
+        "grid 29 7 .fffl./.lllff",
+        "grid 14 2 .ffff./.llllf",
+        "grid 21 5 .ffflf/lll..m"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "steg": {
+      "durations": [
+        200
+      ],
+      "tracks": {
+        "pfosten": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}
