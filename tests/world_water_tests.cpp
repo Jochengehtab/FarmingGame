@@ -214,7 +214,8 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
         const auto center = TileModel::tileToWorld(tile.x, tile.y);
         const float ox = surface->w * 0.5f - center.x * zoom;
         const float oy = surface->h * 0.5f - center.y * zoom;
-        // Isolate water motion from the finer animated grasses along the bank.
+        // Keep the bank and its overhanging branches still while the water ticks.
+        view.light.sky.windSeconds=0;
         view.reserveGround({-ox/zoom,-oy/zoom,surface->w/zoom,surface->h/zoom});
         auto snapshot = [&] {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
@@ -743,6 +744,41 @@ static void checkBuildingClearing(SDL_Renderer* renderer, SDL_Surface* surface) 
     check(after == draw(fresh), "Building across a patch boundary removes the entire tree crown");
 }
 
+static void checkCanopyWind(SDL_Renderer* renderer, SDL_Surface* surface) {
+    TileModel forest(Selection{}, +[](int, int) { return Biome::FOREST; });
+    TileRenderer view(renderer, forest);
+    const auto center=TileModel::tileToWorld(64,64);
+    const float ox=surface->w/2-center.x,oy=surface->h/2-center.y;
+    // Exclude the smaller plants so they can't satisfy the tree motion test.
+    view.reserveGround({-ox-64,-oy-64,float(surface->w+128),float(surface->h+128)});
+    const auto snapshot=[&](double wind) {
+        view.light.sky.windSeconds=wind;
+        view.render(1.f,ox,oy,surface->w,surface->h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto first=snapshot(0);
+    g_tilesRendered=0;
+    const auto gust=snapshot(1);
+    check(first!=gust && first==snapshot(60) && !g_tilesRendered,
+          "Tree wind loops without repainting the forest floor");
+    bool movingEdge=false,movingShadow=false;
+    for (int i=0;i<surface->w*surface->h && !(movingEdge && movingShadow);++i) {
+        if (first[i]==gust[i]) continue;
+        const SDL_FPoint point{i%surface->w+.5f-ox,i/surface->w+.5f-oy};
+        view.light.sky.windSeconds=0;
+        const auto a=view.treeAt(point);
+        view.light.sky.windSeconds=1;
+        const auto b=view.treeAt(point);
+        if (bool(a)!=bool(b)) movingEdge=true;
+        if (!a && !b) movingShadow=true;
+    }
+    check(movingEdge && movingShadow,"Crown selection and cast shadows follow the swaying branches");
+    view.setQuality(GameSettings::Economy);
+    const auto low=snapshot(0);
+    check(low==snapshot(1),"Economy keeps the forest still");
+}
+
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{}, +[](int, int) { return Biome::GRASS; });
     TileRenderer view(renderer, world);
@@ -1138,6 +1174,7 @@ int main() {
     checkWaveCache(renderer,surface);
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
+    checkCanopyWind(renderer, surface);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
     checkPanPrefetch();

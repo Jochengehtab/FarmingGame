@@ -314,12 +314,23 @@ void checkWoodland(SDL_Renderer* renderer) {
     TileModel sample({},biome);
     TileRenderer view(renderer,sample);
     bool grove=false;
+    int adjacent=0,matching=0,trees=0,isolated=0;
     for (int y=48;y<88;++y) for (int x=40;x<120;++x) {
         const int id=y*TILE_SIZE+x;
         const auto tree=land.tree(id);
         const auto copy=again.tree(id);
         check(bool(tree)==bool(copy),"The same region always produces the same woodland");
         if (!tree) continue;
+        ++trees;
+        bool neighbour=false;
+        for (const int step:{1,-1,TILE_SIZE,-TILE_SIZE}) {
+            if (const auto next=land.tree(id+step)) {
+                neighbour=true;
+                ++adjacent;
+                if (next->art==tree->art) ++matching;
+            }
+        }
+        if (!neighbour) ++isolated;
         check(x>=48 && !land.stairsAt(x,y) && !land.isWaterAt(tree->foot),
               "Trunks stay clear of water and stairs");
         check(tree->art>=0 && tree->art<12 && (tree->art>=6)==(x>=80) &&
@@ -340,6 +351,8 @@ void checkWoodland(SDL_Renderer* renderer) {
         if (x<79 && land.tree(id+1) && land.tree(id+TILE_SIZE) && land.tree(id+TILE_SIZE+1))
             grove=true;
     }
+    check(isolated*10<trees && matching*3>adjacent,
+          "Forest and snow form connected groves with locally dominant species");
     check(grove && std::all_of(seen.begin(),seen.end(),[](const auto& sizes){return sizes.size()==3;}),
           "All six summer and winter species grow in three sizes in contiguous stands");
     const auto tree=land.treeIn(TileModel::tileToWorld(64,64),160,160);

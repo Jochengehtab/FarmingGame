@@ -66,9 +66,11 @@ int main() {
         check(snapshot(different, ridge, 1.0f) != first, "Changing the world seed changes the range");
 
         const auto corner = TileModel::tileToWorld(lo, lo);
-        // Keep the valley still for the weather mask check. Ground cover
-        // has its own wind animation tested on the dry camera fixture.
-        const SDL_FRect clearing{corner.x-width,corner.y-height,2.f*width,2.f*height};
+        // Isolate mountain weather from swaying plants and crowns. Include
+        // trees rooted just below the viewport on raised terrain.
+        constexpr float rx=width+TileModel::Tree::Large,ry=height+2*TileModel::Tree::Large;
+        const SDL_FRect clearing{corner.x-rx,corner.y-ry,2*rx,2*ry};
+        world.reserveTrees(corner,rx,ry);
         view.reserveGround(clearing);
         const auto before = snapshot(view, corner, 0.5f);
         view.update(1.25);
