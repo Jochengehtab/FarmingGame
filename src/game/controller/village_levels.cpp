@@ -138,9 +138,8 @@ void TileScene::drawBuildingHover(int w, int h) {
 
 SDL_FPoint TileScene::upgradeFoot(U::Target t) {
     if (t.tab==U::Squad) {
-        if (!t.slot) return player->getVisualFootPosition();
-        if (defenders[t.slot-1].health>0) return allyVisualFoot(t.slot-1);
-        return projectFoot(barracks[0]);
+        if (!upgrades.health(t).first) return projectFoot(barracks[0]);
+        return t.slot ? allyVisualFoot(t.slot-1) : player->getVisualFootPosition();
     }
     if (t.tab==U::Village) {
         for (const auto& building : bases.buildings)
@@ -181,7 +180,12 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
         return;
     }
     if (hit(menu.buy())) {
-        if (focus.tab==U::Squad && focus.slot && upgrades.health(focus).first<=0) {
+        if (focus.tab==U::Squad && !upgrades.health(focus).first) {
+            if (!focus.slot) {
+                const auto spawn=troopSpot(heroSpawn);
+                playSound(spawn && supplies.recallHero(skeleton,*player,*spawn) ? Sound::Recruit : Sound::Denied);
+                return;
+            }
             const auto spawn=troopSpot(bases.allies[focus.slot-1].foot);
             if (spawn && supplies.replace(focus.slot-1,bases,defenders)) {
                 defenders[focus.slot-1].position=*spawn;

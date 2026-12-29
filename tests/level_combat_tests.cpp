@@ -204,7 +204,10 @@ void levelCombatTests(SDL_Renderer* renderer) {
     check(siege.remainingPlayerHealth()==6 && siege.health()==12,"Hostile towers gain HP and damage");
     siege.setPlayerLevel(3);
     check(siege.remainingPlayerHealth()==8,"Leveling a wounded hero preserves damage");
-    for (int i=0;i<120;++i) siege.update(0.1,hero,arena);
-    check(hero.getFootPosition().x==at(300).x && siege.remainingPlayerHealth()==9 &&
-          siege.fighters()[1].health==7,"Respawning restores hero and enemy posts at their current level");
+    for (int i=0;i<600;++i) siege.update(0.1,hero,arena);
+    check(hero.getFootPosition().x==home.x && !siege.remainingPlayerHealth() &&
+          siege.fighters()[1].health==6,"Losing the hero neither respawns him nor resets wounded enemy posts");
+    siege.strike(0,3,arena);
+    siege.setFighterLevel(0,4);
+    check(siege.health()==9 && siege.fighters()[0].maxHealth()==14,"Upgrading a damaged rival tower cannot heal it");
 }

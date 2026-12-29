@@ -1171,6 +1171,9 @@ static void checkBuildingOnTroops(SDL_Renderer* renderer, SDL_Surface* surface) 
         SDL_FPoint foot;
         require(std::istringstream(row)>>hp>>foot.x>>foot.y && hp>0,"Read the living soldier");
         if (fell) {
+            const auto hero=battle->find(" 10 0 5 0 ");
+            require(hero!=std::string::npos,"Find the hero in the fresh village");
+            battle->replace(hero,10," 10 0 0 0 ");
             row.replace(0,row.find(' '),"0");
             std::ofstream out(path);
             for (const auto& line:rows) out<<line<<'\n';
@@ -1202,6 +1205,10 @@ static void checkBuildingOnTroops(SDL_Renderer* renderer, SDL_Surface* surface) 
     const UpgradeMenu team(surface->w,surface->h,1+VillageRoster::home.size());
     tap(hud.menu());
     tap(hud.workshop());
+    tap(team.item(0));
+    scene->render(60);
+    tap(team.buy());
+    require(scene->takeSounds() & cue(Sound::Recruit),"Manually recall the fallen hero from the barracks");
     tap(team.item(1));
     tap(team.buy());
     require(scene->takeSounds() & cue(Sound::Recruit),"Replace the soldier after reloading");

@@ -18,7 +18,7 @@ void centered(Text& text,float x,float y,const std::string& line) {
 
 std::string status(const SkeletonEncounter& battle) {
     const auto seconds=[](float time) { return std::to_string(int(std::ceil(time)))+i18n::tr(" S"); };
-    if (battle.downTime()>0) return i18n::format("HELD KEHRT IN {0} ZURUECK",{seconds(battle.downTime())});
+    if (!battle.remainingPlayerHealth()) return i18n::tr("HELD GEFALLEN   /   IN DER KASERNE ZURUECKHOLEN");
     if (const int count=battle.raiders()) return i18n::format("ANGRIFF   /   {0} FEINDE UNTERWEGS",{std::to_string(count)});
     const auto plan=battle.raidPlan();
     const auto& order=plan.orders;
@@ -171,7 +171,7 @@ void TileScene::renderOverview(int w,int h,double fps) {
     };
     const auto title=sceneManager.singleMap() ? sceneManager.worldName :
         i18n::tr("GEBIET ")+std::to_string(region.x/PIXEL_SIZE)+" / "+std::to_string(region.y/PIXEL_SIZE);
-    row(left,top,alert.visible() && !skeleton.downTime()?title:title+"    "+status(skeleton),gold,
+    row(left,top,alert.visible() && skeleton.remainingPlayerHealth()?title:title+"    "+status(skeleton),gold,
         std::min(width,std::max(510,w-150)-(left-18)));
     row(left,top+27,i18n::tr("GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER"),paper,width);
     row(18,h-29,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),paper,w-140);
@@ -181,10 +181,10 @@ void TileScene::renderOverview(int w,int h,double fps) {
 void TileScene::renderWarning(int w,int h) {
     const auto alert=RaidAlert::current(skeleton);
     if (alert.visible()) alert.draw(renderer,raidAlertArt.get(),RaidAlert::bounds(w,h,&panel));
-    if (!skeleton.downTime() && !alert.attackers) return;
+    if (skeleton.remainingPlayerHealth() && !alert.attackers) return;
     Text text(2,gold,1,renderer);
     std::string detail;
-    if (skeleton.downTime() || alert.seconds) detail=status(skeleton);
+    if (!alert.attackers || alert.seconds) detail=status(skeleton);
     else if (const auto* site=skeleton.threatenedBuilding()) {
         for (int i=0;i<upgrades.count(VillageUpgrades::Village);++i) if (upgrades.defence(i)==site) {
             detail=upgrades.name({VillageUpgrades::Village,i})+" "+std::to_string(site->health)+"/"+
