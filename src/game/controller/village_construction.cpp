@@ -551,6 +551,7 @@ bool TileScene::construct(Proposal& plan) {
         supplies.appendRail(line.trafficPath());
         rails.push_back(std::move(line));
         supplies.syncRails();
+        if (!plan.site.base) skeleton.mineBuilt(plan.site.foot);
     }
     if (changed) planCrossings();
     return true;

@@ -432,6 +432,104 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     check(assignments==std::array{2,2,2},"Share defenders across villages and keep a pair on the hall");
 }
 
+void checkSorties(SDL_Renderer* renderer) {
+    using Cause=Battle::RaidCause;
+    TileModel land({},+[](int,int){return Biome::GRASS;});
+    const auto home=TileModel::tileToWorld(120,120);
+    Player hero(renderer,&land);
+    check(hero.setFootPosition(home),"Start the expedition at home");
+    Battle villages;
+    villages.defend(home);
+    std::array<std::size_t,3> hall{};
+    for (int base:{1,2}) {
+        const SDL_FPoint camp{home.x+(base==1 ? -1800 : 1800),home.y};
+        hall[base]=villages.fighters().size();
+        villages.addBuilding(camp,C::Hall,35,base);
+        villages.addBuilding(camp,C::Mine,25,base);
+        for (auto unit:*VillageRoster::companies[base-1]) villages.addFighter(camp,unit.kind,unit.look,base);
+    }
+
+    auto raid=villages;
+    const SDL_FPoint mine{home.x+480,home.y};
+    raid.mineBuilt(mine);
+    const auto warning=RaidAlert::current(raid);
+    check(warning.cause==Cause::Expansion && warning.seconds==25 && warning.base==2 &&
+          warning.incoming==2 && !warning.partner,"The closer village reacts to the new mine with a small patrol");
+    for (int i=0;i<20;++i) raid.update(.25,hero,land);
+    raid.mineBuilt({home.x-480,home.y});
+    raid.strike(hall[1]+1,100,land);
+    check(raid.approaching()==2 && raid.nextRaid()==20 && raid.raidCause()==Cause::Expansion,
+          "Neither construction nor retaliation can replace an announced patrol");
+    std::stringstream save;
+    raid.writeBattle(save,hero,{});
+    auto invalid=save.str();
+    const auto event=invalid.find("SORTIE1 ");
+    check(event!=std::string::npos,"Record the unscheduled patrol");
+    invalid.replace(event,invalid.find('\n',event)-event,"SORTIE1 2 0 0 1");
+    std::istringstream malformed(invalid);
+    check(!raid.readBattle(malformed,hero,land,{}) && raid.nextRaid()==20,
+          "A corrupted return clock cannot launch a surprise wave");
+    auto restored=villages;
+    check(restored.readBattle(save,hero,land,{}) && restored.raidCause()==Cause::Expansion &&
+          restored.nextRaid()==20 && restored.approaching()==2,"Keep the cause and countdown on reload");
+    for (int i=0;i<80;++i) restored.update(.25,hero,land);
+    check(restored.raiders()==2 && restored.nextRaid()==65 && restored.approaching()==1,
+          "The scheduled opening wave keeps its original time and village");
+    auto assault=restored;
+    for (int i=0;i<240 && assault.remainingPlayerHealth()==Battle::playerMaxHealth;++i)
+        assault.update(.25,hero,land);
+    check(assault.remainingPlayerHealth()<Battle::playerMaxHealth,
+          "The mine response actually reaches and attacks the defending hero");
+    for (std::size_t i=0;i<restored.fighters().size();++i) if (restored.fighters()[i].raiding) {
+        check(!restored.fighters()[i].isLeader(),"A quick response never commits a boss");
+        restored.strike(i,100,land);
+    }
+    std::stringstream quiet;
+    restored.writeBattle(quiet,hero,{});
+    check(raid.readBattle(quiet,hero,land,{}),"Load the interval between a sortie and the next wave");
+    raid.mineBuilt(mine);
+    check(!raid.raiders() && raid.nextRaid()==65,"Only one sortie is allowed per wave interval, even after loading");
+    for (int i=0;i<260;++i) raid.update(.25,hero,land);
+    check(raid.raiders()==3 && raid.nextRaid()==140,"Resume the regular patrol sequence after the detachment");
+    for (int i=0;i<84;++i) raid.update(.25,hero,land);
+    raid.mineBuilt(mine);
+    check(raid.raidCause()==Cause::Regular && raid.nextRaid()==119,
+          "An active main wave prevents another sortie");
+
+    auto revenge=villages;
+    revenge.strike(hall[2]+3,100,land);
+    check(revenge.nextRaid()==90,"Losing a regular guard does not provoke retaliation");
+    revenge.strike(hall[2]+1,100,land);
+    check(revenge.raidCause()==Cause::Retaliation && revenge.approaching()==2,
+          "Only the village that lost a building counterattacks");
+    revenge.strike(hall[2],100,land);
+    for (int i=0;i<100;++i) revenge.update(.25,hero,land);
+    check(!revenge.raiders() && revenge.nextRaid()==65,"A destroyed hall cancels retaliation without a substitute");
+    auto truce=villages;
+    truce.strike(hall[1]+2,100,land);
+    check(truce.raidCause()==Cause::Retaliation && truce.approaching()==1,"A fallen leader can provoke a counterattack");
+    truce.setTruces(1);
+    for (int i=0;i<100;++i) truce.update(.25,hero,land);
+    check(!truce.raiders() && truce.approaching()==2,"No retaliation after a story truce");
+
+    auto expedition=villages;
+    const SDL_FPoint field{home.x,home.y+760};
+    std::array<Battle::Defender,4> squad{{{field,4,4},{field,4,4},{home,4,4},{home,4,4}}};
+    check(hero.setFootPosition(field),"Take the hero outside the village");
+    for (int i=0;i<64;++i) expedition.update(.25,hero,land,squad);
+    check(expedition.raidCause()==Cause::Regular,"Half the squad at home deters an opportunistic attack");
+    squad[2].position=field;
+    for (int i=0;i<59;++i) expedition.update(.25,hero,land,squad);
+    check(expedition.raidCause()==Cause::Regular,"A brief absence is safe");
+    std::stringstream journey;
+    expedition.writeBattle(journey,hero,squad);
+    auto loaded=villages;
+    check(loaded.readBattle(journey,hero,land,squad),"Resume a scouting trip");
+    loaded.update(.25,hero,land,squad);
+    check(loaded.raidCause()==Cause::Exposed && loaded.nextRaid()==25,
+          "The hero and most guards away for fifteen seconds expose the village");
+}
+
 void checkWoodland(SDL_Renderer* renderer) {
     const auto biome=+[](int x,int) {
         return x<48 ? Biome::SHALLOW_WATER : x<80 ? Biome::FOREST : Biome::SNOW;
@@ -790,6 +888,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkFollowUp(renderer);
     checkRaids(renderer);
     checkRaidPacts(renderer);
+    checkSorties(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);

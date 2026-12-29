@@ -158,6 +158,8 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
         enemy.collapseLeft=collapseDuration;
         terrain.removeStructureFootprint(enemy.position);
     } else sounds|=cue(enemy.isLeader() ? Sound::BossFall : Sound::Fallen);
+    if (!enemy.raiding && (enemy.isLeader() || (enemy.isBuilding() && enemy.kind!=StrategyCampaign::Hall)))
+        trySortie(RaidCause::Retaliation,enemy.home,enemy.base);
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.

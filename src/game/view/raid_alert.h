@@ -4,7 +4,9 @@
 #include "game/view/village_panel.h"
 
 struct RaidAlert {
+    using Cause=SkeletonEncounter::RaidCause;
     int base=0, attackers=0, seconds=0, partner=0, incoming=0;
+    Cause cause=Cause::Regular;
 
     static RaidAlert current(const SkeletonEncounter& battle) {
         RaidAlert alert;
@@ -25,6 +27,7 @@ struct RaidAlert {
                 alert.base=plan.orders.base;
                 alert.partner=plan.orders.partner;
                 alert.incoming=int(plan.party.size());
+                alert.cause=battle.raidCause();
                 alert.seconds=std::max(1,int(std::ceil(battle.nextRaid())));
             }
         }
@@ -94,8 +97,11 @@ struct RaidAlert {
     void draw(SDL_Renderer* renderer,SDL_Texture* art,SDL_FRect box) const {
         const float s=box.w/148;
         if (art) SDL_RenderTexture(renderer,art,nullptr,&box);
-        auto title=seconds ? i18n::format("ANGRIFF IN {0} S",{std::to_string(seconds)}) :
-                             std::string(i18n::tr("DORF UNTER ANGRIFF"));
+        const char* warning="ANGRIFF IN {0} S";
+        if (cause==Cause::Retaliation) warning="GEGENANGRIFF IN {0} S";
+        if (cause==Cause::Expansion) warning="NEUE MINE / ANGRIFF IN {0} S";
+        if (cause==Cause::Exposed) warning="DORF OFFEN / ANGRIFF IN {0} S";
+        auto title=seconds ? i18n::format(warning,{std::to_string(seconds)}) : std::string(i18n::tr("DORF UNTER ANGRIFF"));
         std::string detail=base ? i18n::tr(VillageRoster::names[base]) : i18n::tr("MEHRERE DOERFER");
         const int count=seconds ? incoming : attackers;
         if (partner) {

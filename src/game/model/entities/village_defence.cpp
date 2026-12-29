@@ -115,7 +115,33 @@ bool heavy(const SkeletonEncounter::Fighter& f) {
 }
 }
 
-std::vector<std::size_t> SkeletonEncounter::raidParty(int base,int limit,bool fortified) const {
+// A responding village sends a small detachment between scheduled waves.
+// Retaliation belongs to the injured village, other opportunities go to
+// the closest camp that can spare a patrol.
+void SkeletonEncounter::trySortie(RaidCause cause,SDL_FPoint site,int rival) {
+    if (!stronghold.isBuilding() || outcome!=Ending::None || !playerHealth || sortie.used ||
+        announced.base || waveClock<=raidWarning+10 || (wave && waveClock>waveInterval()-20) || raiders()) return;
+    const int limit=std::min(4,2+wave/4);
+    int chosen=0;
+    float nearest=std::numeric_limits<float>::max();
+    for (int base:VillageRoster::rivals) {
+        if (rival && rival!=base) continue;
+        const auto group=raidParty(base,limit,false,true);
+        if (group.empty()) continue;
+        const float gap=distance(enemies[group.front()].home,site);
+        if (gap>=nearest) continue;
+        chosen=base;
+        nearest=gap;
+    }
+    if (!chosen) return;
+    announced={chosen,0,limit};
+    sortie.cause=cause;
+    sortie.used=true;
+    sortie.resume=std::max(60.f,waveClock-raidWarning);
+    waveClock=raidWarning;
+}
+
+std::vector<std::size_t> SkeletonEncounter::raidParty(int base,int limit,bool fortified,bool regularsOnly) const {
     std::vector<std::size_t> party;
     if (!base || allied(base) || limit<=0) return party;
     bool hall=false;
@@ -126,11 +152,16 @@ std::vector<std::size_t> SkeletonEncounter::raidParty(int base,int limit,bool fo
         if (f.kind==C::Hall) hall=true;
         if (f.isBuilding() || distance(f.position,f.home)>175) continue;
         ++garrison;
+        if (regularsOnly && f.isLeader()) continue;
         if (f.victim || f.windup>0 || f.strikeAnimation>0 || f.hitFlash>0 || 3*f.health<f.maxHealth()) continue;
         party.push_back(i);
     }
     if (!hall || party.empty()) return {};
-    if (!wave) {
+    if (regularsOnly) {
+        limit=std::min(limit,garrison-2);
+        if (limit<2 || party.size()<2) return {};
+    }
+    if (!wave && !regularsOnly) {
         // Keep the opening scouting patrol and leave the leader at home.
         if (garrison>1) std::erase_if(party,[&](auto i){return enemies[i].isLeader();});
     } else {
@@ -167,7 +198,7 @@ SkeletonEncounter::RaidPlan SkeletonEncounter::raidPlan() const {
     // take its place. Re-check the actual troops at departure, including truces.
     if (announced.base) {
         plan.orders=announced;
-        plan.party=raidParty(announced.base,std::min(room,announced.limit),fortified);
+        plan.party=raidParty(announced.base,std::min(room,announced.limit),fortified,sortie.cause!=RaidCause::Regular);
         auto support=raidParty(announced.partner,std::min(room-int(plan.party.size()),announced.limit),fortified);
         if (plan.party.empty()) plan.orders.base=announced.partner;
         if (plan.party.empty() || support.empty()) plan.orders.partner=0;
@@ -267,16 +298,40 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
     stronghold.hitFlash=std::max(0.f,stronghold.hitFlash-elapsed);
     if (allied(VillageRoster::rivals.back())) return;
     waveClock=std::max(0.f,waveClock-elapsed);
+    // Only a sustained expedition counts. Casualties and a hero scouting
+    // alone do not expose the village. Re-arm on the party's return.
+    constexpr float villageRadius=640;
+    const bool away=playerHealth>0 && distance(foot,stronghold.position)>villageRadius &&
+        std::count_if(allies.begin(),allies.end(),[&](const Defender& d){
+            return d.health>0 && distance(d.position,stronghold.position)>villageRadius;
+        })>int(allies.size()/2);
+    if (!away) sortie.away=0;
+    else if (sortie.away<exposureTime) {
+        sortie.away=std::min(exposureTime,sortie.away+elapsed);
+        if (sortie.away==exposureTime) trySortie(RaidCause::Exposed,stronghold.position);
+    }
     if (waveClock>raidWarning || (waveClock>0 && announced.base)) return;
     const auto plan=raidPlan();
-    if (plan.party.empty()) {
-        announced={};
-        waveClock=raidWarning;
-        return;
-    }
     if (waveClock>0) {
         announced=plan.orders;
+        if (plan.party.empty()) waveClock=raidWarning;
         return;
+    }
+    announced={};
+    // A sortie neither consumes a scheduled wave nor speeds up progression.
+    // Even a cancelled sortie must not silently switch to a different camp.
+    if (sortie.cause!=RaidCause::Regular) {
+        waveClock=sortie.resume;
+        sortie.resume=0;
+        sortie.cause=RaidCause::Regular;
+        if (plan.party.empty()) return;
+    } else if (plan.party.empty()) {
+        waveClock=raidWarning;
+        return;
+    } else {
+        sortie.used=false;
+        ++wave;
+        waveClock=waveInterval();
     }
     for (const auto i:plan.party) {
         auto& f=enemies[i];
@@ -288,9 +343,6 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel& terrain,Player& p
         f.marchTime=0;
     }
     sounds|=cue(Sound::Raid);
-    announced={};
-    ++wave;
-    waveClock=std::max(75.f,150.f-10.f*std::min(wave,8));
 }
 
 // A remote garrison flies to the outskirts, then uses ordinary siege AI.
@@ -431,6 +483,8 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
     out<<"DEFENCE2 "<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
        <<playerHealth<<' '<<knockedOut<<' '<<p.x<<' '<<p.y<<'\n';
     if (announced.base) out<<"RAID1 "<<announced.base<<' '<<announced.partner<<' '<<announced.limit<<'\n';
+    if (sortie.used || sortie.away>0)
+        out<<"SORTIE1 "<<int(sortie.cause)<<' '<<sortie.resume<<' '<<sortie.away<<' '<<sortie.used<<'\n';
     out<<friendlyTowers.size();
     for (const auto& t:friendlyTowers) out<<' '<<t.health;
     out<<'\n';
@@ -464,6 +518,18 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
             saved.waveClock>raidWarning || order.base<1 || order.base>=VillageRoster::villageCount ||
             order.partner<0 || order.partner>=VillageRoster::villageCount || order.partner==order.base ||
             order.limit<1 || order.limit>(order.partner ? maxRaiders/2 : 7)) return false;
+    }
+    auto& response=saved.sortie;
+    response={};
+    if ((in>>std::ws).peek()=='S') {
+        int cause;
+        if (!(in>>tag>>cause>>response.resume>>response.away>>response.used) || tag!="SORTIE1" ||
+            cause<0 || cause>int(RaidCause::Exposed) || !(response.away>=0 && response.away<=exposureTime)) return false;
+        response.cause=static_cast<RaidCause>(cause);
+        if (response.cause==RaidCause::Regular) {
+            if (response.resume!=0) return false;
+        } else if (!response.used || !order.base || order.partner || order.limit<2 || order.limit>4 ||
+                   !(response.resume>=60 && response.resume<=150-raidWarning)) return false;
     }
     std::size_t count;
     if (!(in>>count) || count!=saved.friendlyTowers.size()) return false;

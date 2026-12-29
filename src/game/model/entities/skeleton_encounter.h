@@ -127,6 +127,9 @@ public:
     void setHallLevel(int next);
     void setTruces(int count);
     bool allied(int base) const { return base>0 && base<=truces; }
+    enum class RaidCause { Regular, Retaliation, Expansion, Exposed };
+    void mineBuilt(SDL_FPoint site) { trySortie(RaidCause::Expansion,site); }
+    RaidCause raidCause() const { return sortie.cause; }
     struct RaidOrders {
         int base=0, partner=0, limit=0;
     };
@@ -229,7 +232,15 @@ private:
     float waveClock=90, knockedOut=0;
     int wave=0;
     RaidOrders announced;
-    std::vector<std::size_t> raidParty(int base,int limit,bool fortified) const;
+    struct {
+        RaidCause cause=RaidCause::Regular;
+        float resume=0, away=0;
+        bool used=false;
+    } sortie;
+    static constexpr float exposureTime=15;
+    float waveInterval() const { return std::max(75.f,150.f-10.f*std::min(wave,8)); }
+    void trySortie(RaidCause cause,SDL_FPoint site,int rival=0);
+    std::vector<std::size_t> raidParty(int base,int limit,bool fortified,bool regularsOnly=false) const;
     Ending outcome=Ending::None;
     void flyRaid(Fighter& f,TileModel& terrain,float elapsed);
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
