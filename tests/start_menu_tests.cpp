@@ -1444,6 +1444,25 @@ void checkPowerHouse() {
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
     require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
     SDL_DestroySurface(motor);
+    auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
+    require(devices && devices->w==8*160 && devices->h==13*144,"Thirteen individual workshop machines");
+    SDL_DestroySurface(devices);
+    auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
+    require(specimens && specimens->w==8*96 && specimens->h==3*88,"Three additional failed specimens");
+    SDL_DestroySurface(specimens);
+    auto* backwall=IMG_Load(getAssetPath("assets/story_backwall.png").c_str());
+    require(backwall && backwall->w==8*256 && backwall->h==6*224,"Six distinct sections of the rear wall");
+    SDL_DestroySurface(backwall);
+    auto* panels=IMG_Load(getAssetPath("assets/story_service_units.png").c_str());
+    require(panels && panels->w==9*80 && panels->h==3*96,"Pressure gauge, meter and floodlight");
+    SDL_DestroySurface(panels);
+    std::set<int> machines,copies;
+    for (auto f:PowerHouse::fixtures)
+        require(f.kind>=0 && f.kind<=PowerHouse::Switchboard && machines.insert(f.kind).second,
+                "Each prop has a different machine model");
+    for (auto p:PowerHouse::prototypes)
+        require(p.kind>=0 && p.kind<6 && copies.insert(p.kind).second,"No duplicate prototype in the hall");
+    require(machines.size()==17 && copies.size()==6,"Keep all workshop stations and specimens");
     auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
     require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
     SDL_DestroySurface(gestures);

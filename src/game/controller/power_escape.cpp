@@ -60,6 +60,8 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
       conveyor(load("assets/story_foundry_conveyor.png")),scraps(load("assets/story_foundry_scraps.png")),
       prototypes(load("assets/story_prototypes.png")),transmission(load("assets/story_plant_transmission.png")),
       actuators(load("assets/story_plant_actuators.png")),
+      devices(load("assets/story_unique_devices.png")),specimens(load("assets/story_unique_specimens.png")),
+      backwall(load("assets/story_backwall.png")),serviceUnits(load("assets/story_service_units.png")),
       fixtures{load("assets/story_foundry_gestures.png"),load("assets/story_foundry_sorter.png"),
                load("assets/story_foundry_wreck.png"),load("assets/story_foundry_vat.png")},
       generators{load("assets/story_plant_water.png"),load("assets/story_plant_steam.png"),
@@ -451,7 +453,14 @@ void PowerEscape::drawHall(const View& camera) {
         if (i==sources[bay]) {
             camera.stamp(hall,ambient,x,top,256,224);
             camera.stamp(generators[bay],output,x,top,256,224);
-        } else camera.stamp(archive,(ambient+3*i+8)%8,x,top,256,224);
+        } else if (i==2) {
+            camera.stamp(archive,ambient,x,top,256,224);
+        } else {
+            constexpr int sections[]{1,4,5,7,10,11};
+            const auto part=std::find(std::begin(sections),std::end(sections),i);
+            if (part==std::end(sections)) camera.stamp(hall,ambient,x,top,256,224);
+            else camera.stamp(backwall,8*int(part-std::begin(sections))+ambient,x,top,256,224,8);
+        }
         camera.stamp(joint,output,x-16,top+170,32,48);
         for (int j=0;j<4;++j) camera.stamp(bus,output,x+64*j,rail,64,40);
     }
@@ -464,7 +473,7 @@ void PowerEscape::drawHall(const View& camera) {
     nearView.x+=(camera.x-camera.w*.5f)*.24f;
     nearView.y+=(camera.y-camera.h*.5f)*.24f;
     for (int i=0;i<=12;++i) {
-        nearView.stamp(crane,ambient,i*256.f-48,top-66,96,144);
+        if (i==6) nearView.stamp(crane,ambient,i*256.f-48,top-66,96,144);
         nearView.stamp(rafters,ambient,i*256.f-128,top-108,256,96);
     }
 }
@@ -582,8 +591,10 @@ void PowerEscape::drawDeck(const View& camera) {
     const auto equipment=[&](bool front) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>0)!=front) continue;
-            stamp(fixtures[device.kind],(int(clock*8)+device.x/32)%8,device.x-80.f,device.y-119.f,
-                  160,144,before(float(device.x),float(device.y),65));
+            const bool extra=device.kind>=PowerHouse::Lens;
+            const int row=extra ? device.kind-PowerHouse::Lens : 0;
+            stamp(extra ? devices : fixtures[device.kind],row*8+(int(clock*8)+device.x/32)%8,
+                  device.x-80.f,device.y-119.f,160,144,before(float(device.x),float(device.y),65),8);
         }
     };
     equipment(false);
@@ -593,7 +604,7 @@ void PowerEscape::drawDeck(const View& camera) {
         const float x=project(PowerHouse::rooms[bay]).x;
         const int frame=driving(bay) && drive.ready() ? drive.frame() : 8;
         for (int offset:{-113,113}) {
-            camera.stamp(actuators,9*(bay-1)+frame,x+offset-40,-109,80,96,9);
+            camera.stamp(offset<0 ? actuators : serviceUnits,9*(bay-1)+frame,x+offset-40,-109,80,96,9);
             if (bay==3 && frame<8 && actuators) {
                 SDL_SetTextureBlendMode(actuators.get(),SDL_BLENDMODE_ADD);
                 camera.stamp(actuators,27+frame,x+offset-40,-109,80,96,9);
@@ -619,7 +630,7 @@ void PowerEscape::drawDeck(const View& camera) {
         }
     }
     for (const auto& d:PowerHouse::prototypes)
-        stamp(prototypes,8*d.kind+int(clock*(d.kind==1 ? 4 : 8))%8,d.x-48.f,d.y-70.f,
+        stamp(d.kind<3 ? prototypes : specimens,8*(d.kind%3)+int(clock*(d.kind==1 ? 4 : 8))%8,d.x-48.f,d.y-70.f,
               96,88,before(float(d.x),float(d.y),44,d.kind==2 ? 31.f : 62.f));
     equipment(true);
     if (!drawn) drawHero();
