@@ -910,6 +910,27 @@ static void checkSkeletonCombat(SDL_Renderer* renderer) {
 
 static void checkCampaign() {
     using Campaign = StrategyCampaign;
+    {
+        Campaign siege;
+        siege.reset();
+        int tower=0;
+        for (auto& e:siege.entities) {
+            if (e.region!=1 || !e.enemy) continue;
+            if (e.kind==Campaign::Tower) { tower=e.id; e.hp-=24; }
+        }
+        require(tower!=0,"Find a damaged campaign tower");
+        for (auto& e:siege.entities) if (e.enemy && e.region==1 && e.kind==Campaign::Worker) {
+            e.action=Campaign::Repair;
+            e.target=tower;
+        }
+        for (int i=0;i<80;++i) siege.tick(.1f);
+        require(siege.find(tower)->hp==Campaign::maxHealth(Campaign::Tower)-24,
+                "Enemy workers neither resume old repairs nor automatically choose wounded towers");
+        siege.find(1)->hp-=24;
+        siege.order({2},{24,24},1);
+        for (int i=0;i<80;++i) siege.tick(.1f);
+        require(siege.find(1)->hp==Campaign::maxHealth(Campaign::Hall),"Player-ordered repairs still work");
+    }
     Campaign campaign;
     campaign.reset();
     const auto marshal = std::find_if(campaign.entities.begin(), campaign.entities.end(), [](const auto& unit) {
