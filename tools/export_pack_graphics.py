@@ -321,7 +321,7 @@ def build_animations():
     laser_frames,laser_times=sheet_frames(PACK/"dampflibelle"/"rubinstrahl"/"doppellaser")
     outputs["dragonfly_laser.png"]=packed(laser_frames,224,112,8)
     laser=read_json(PACK/"dampflibelle"/"clips.json")["rubinstrahl/doppellaser"]
-    outputs["dragonfly_clips.json"]=(json.dumps({"cell":[64,64],"pivot":[32,32],"columns":8,
+    outputs["dragonfly_clips.json"]=(json.dumps({"level":4,"cell":[64,64],"pivot":[32,32],"columns":8,
                                                "clips":dragonfly_times,
                                                "laser":{"texture":"dragonfly_laser.png","cell":[224,112],
                                                         "columns":8,"durations":laser_times,

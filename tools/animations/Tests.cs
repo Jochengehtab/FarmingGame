@@ -139,11 +139,13 @@ namespace Morgenhain {
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
                 var takes=figure.Get(l,d);
-                if(figure.Id=="shield"&&l==1&&d==0) {
+                if(figure.Id=="dragonfly")
+                    Check(takes.ContainsKey("Laser")==(l==4),"The original laser demonstration belongs to the repaired dragonfly");
+                if(figure.Id=="shield"&&l<=4&&d==0) {
                     var floating=takes["Im Wasser"];
-                    Check(floating.Length==12&&floating.All(f=>f.Sheet=="roster_shield_float_1"&&f.Ms==160)
+                    Check(floating.Length==12&&floating.All(f=>f.Sheet=="roster_shield_float_"+l&&f.Ms==160)
                         &&floating.Select(f=>f.Rect).Distinct().Count()==12,"Shield knight floating loop");
-                    Check(takes["Schwimmen"].Length==6&&takes["Schwimmen"].All(f=>f.Sheet=="roster_swim_1"),
+                    Check(takes["Schwimmen"].Length==6&&takes["Schwimmen"].All(f=>f.Sheet=="roster_swim_"+l),
                         "Swimming keeps its own frames");
                     var greeting=takes["Interaktion · Posen"];
                     Check(greeting.Length==22&&greeting.First().Rect==greeting.Last().Rect,"Greeting returns to rest");
