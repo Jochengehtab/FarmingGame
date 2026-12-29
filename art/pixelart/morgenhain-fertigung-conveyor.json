@@ -25,7 +25,18 @@
     "G": "28747c",
     "X": "319c9f",
     "M": "59ecd5",
-    "N": "b3ffde"
+    "N": "b3ffde",
+    "h": "e8ffff",
+    "u": "61edff",
+    "t": "27bfd8",
+    "n": "1872a3",
+    "v": "14365b",
+    "k": "100e24",
+    "g": "28747c",
+    "m": "fca843",
+    "y": "ffdf89",
+    "o": "ff7850",
+    "w": "823f39"
   },
   "layers": [
     {
@@ -35,48 +46,108 @@
         "line B 0 4 95 4",
         "line F 0 5 95 5",
         "line S 0 6 95 6",
-        "box D 0 9 96 12",
-        "rep 12 8 0 box B 1 9 6 11",
-        "rep 12 8 0 line S 1 10 1 19",
-        "rep 12 8 0 line K 7 9 7 20",
-        "line T 0 21 95 21",
-        "box B 0 24 96 4",
+        "box D 0 7 96 16",
+        "line K 0 8 95 8",
+        "box k 0 10 96 12",
+        "box v 0 12 96 5",
+        "line n 0 14 95 14",
+        "line G 0 15 95 15",
+        "line T 0 18 95 18",
+        "line G 0 19 95 19",
+        "line B 0 22 95 22",
+        "line K 0 23 95 23",
         "line S 0 24 95 24",
-        "line D 0 27 95 27",
+        "line B 0 25 95 25",
+        "line D 0 26 95 26",
+        "line K 0 27 95 27",
         "rep 6 16 0 box D 4 24 5 5",
         "rep 6 16 0 dot I 5 25 6 25",
-        "line K 0 29 95 29"
+        "line K 0 29 95 29",
+        "rep 6 16 0 box K 4 4 5 5",
+        "rep 6 16 0 line F 5 5 7 5",
+        "rep 6 16 0 dot S 6 7",
+        "rep 5 16 0 line S 13 8 17 8",
+        "rep 5 16 0 line B 13 21 17 21",
+        "rep 5 16 0 line g 16 12 19 14 16 16",
+        "rep 5 16 0 dot t 19 14"
       ]
     },
     {
-      "name": "post",
+      "name": "Datenstrom",
       "ops": [
-        "box K 0 12 19 10",
-        "box F 0 9 18 11",
-        "box I 1 10 16 9",
-        "line L 1 9 16 9",
-        "line H 1 10 1 14",
-        "line D 4 13 13 13",
-        "line S 4 15 9 15",
-        "dot U 12 16 13 17 12 17 13 16",
-        "dot W 12 17",
-        "dot L 1 17 2 17"
+        "line n 0 13 13 13",
+        "line t 4 14 14 14",
+        "line n 3 15 13 15",
+        "line u 8 13 13 13",
+        "line h 10 14 13 14",
+        "grid 13 12 ..t./.uut/uhhu/.uut/..t."
       ]
     },
     {
-      "name": "scanner",
+      "name": "Echo",
       "ops": [
-        "rep 2 81 0 box K 0 0 15 32",
-        "rep 2 81 0 box D 2 2 11 28",
-        "rep 2 81 0 box B 4 3 7 24",
-        "rep 2 81 0 line S 4 3 4 26",
-        "rep 2 81 0 box W 3 9 9 13",
-        "rep 2 81 0 box C 4 10 7 10",
-        "rep 2 81 0 box V 5 11 5 8",
-        "rep 2 81 0 line G 6 12 6 17",
-        "rep 2 81 0 dot Y 5 10 6 10",
+        "line n 0 13 13 13",
+        "line t 4 14 14 14",
+        "line n 3 15 13 15",
+        "line u 8 13 13 13",
+        "line h 10 14 13 14",
+        "grid 13 12 ..t./.uut/uhhu/.uut/..t."
+      ]
+    },
+    {
+      "name": "Rueckkanal",
+      "ops": [
+        "line n 0 19 9 19",
+        "line t 2 19 8 19",
+        "line u 6 19 9 19",
+        "dot h 8 19"
+      ]
+    },
+    {
+      "name": "Rueckkanal-Zwei",
+      "ops": [
+        "line n 0 19 9 19",
+        "line t 2 19 8 19",
+        "line u 6 19 9 19",
+        "dot h 8 19"
+      ]
+    },
+    {
+      "name": "Klammern",
+      "ops": [
+        "rep 2 32 0 grid 29 6 .KKKKKKK./KBSSSSSBK/KFSBDBSFK/.BFIIIFB./..KSSSK../...KKK...",
+        "rep 2 32 0 grid 29 17 ...KKK.../..KTTTK../.KTTTTTK./KFSBDBSFK/KBSSSSSBK/.KKKKKKK.",
+        "rep 2 32 0 line N 31 11 35 11",
+        "rep 2 32 0 dot X 33 17 34 17"
+      ]
+    },
+    {
+      "name": "Anschluesse",
+      "ops": [
+        "rep 2 81 0 box K 0 1 15 30",
+        "rep 2 81 0 box D 1 3 13 26",
+        "rep 2 81 0 box B 3 4 8 23",
+        "rep 2 81 0 line S 3 4 3 26",
+        "rep 2 81 0 line k 10 6 10 25",
+        "rep 2 81 0 box K 1 8 13 15",
+        "rep 2 81 0 box U 2 9 11 13",
+        "rep 2 81 0 line C 3 9 11 9",
+        "rep 2 81 0 box V 3 10 9 11",
+        "rep 2 81 0 line R 3 10 3 20",
+        "rep 2 81 0 line Y 4 10 6 10",
+        "rep 2 81 0 box K 4 11 7 9",
+        "rep 2 81 0 line G 5 13 10 13",
+        "rep 2 81 0 line G 5 16 10 16",
         "rep 2 81 0 dot I 7 5 7 25",
         "rep 2 81 0 dot K 7 6 7 26"
+      ]
+    },
+    {
+      "name": "Abtastung",
+      "ops": [
+        "line h 5 13 10 13",
+        "line t 5 16 10 16",
+        "line n 86 13 91 13"
       ]
     }
   ],
@@ -100,13 +171,13 @@
         130
       ],
       "tracks": {
-        "post": [
+        "Datenstrom": [
           [
-            0,
+            4,
             0
           ],
           [
-            11,
+            13,
             0
           ],
           [
@@ -114,15 +185,63 @@
             0
           ],
           [
-            33,
+            31,
             0
           ],
           [
-            44,
+            40,
             0
           ],
           [
-            55,
+            49,
+            0
+          ],
+          [
+            58,
+            0
+          ],
+          [
+            67,
+            0
+          ]
+        ],
+        "Echo": [
+          [
+            40,
+            0
+          ],
+          [
+            49,
+            0
+          ],
+          [
+            58,
+            0
+          ],
+          [
+            67,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            22,
+            0
+          ],
+          [
+            31,
+            0
+          ]
+        ],
+        "Rueckkanal": [
+          [
+            75,
             0
           ],
           [
@@ -130,31 +249,113 @@
             0
           ],
           [
-            77,
+            57,
+            0
+          ],
+          [
+            48,
+            0
+          ],
+          [
+            39,
+            0
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            12,
+            0
+          ]
+        ],
+        "Rueckkanal-Zwei": [
+          [
+            39,
+            0
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            75,
+            0
+          ],
+          [
+            66,
+            0
+          ],
+          [
+            57,
+            0
+          ],
+          [
+            48,
             0
           ]
         ]
       },
       "cels": {},
       "layerCels": {
-        "scanner": {
-          "0": [
-            "line N 6 12 6 16"
-          ],
+        "Abtastung": {
           "1": [
-            "line M 6 13 6 17"
+            "box - 0 0 96 32",
+            "line t 5 13 10 13",
+            "line u 5 16 10 16",
+            "line n 86 16 91 16"
           ],
           "2": [
-            "line X 6 12 6 16"
+            "box - 0 0 96 32",
+            "line u 31 11 35 11",
+            "line h 32 17 34 17",
+            "line u 63 11 67 11",
+            "line h 64 17 66 17"
+          ],
+          "3": [
+            "box - 0 0 96 32",
+            "line u 86 13 91 13",
+            "line t 86 16 91 16"
+          ],
+          "4": [
+            "box - 0 0 96 32",
+            "line h 5 13 10 13",
+            "line t 5 16 10 16",
+            "line n 86 13 91 13",
+            "dot R 83 21 84 21"
           ],
           "5": [
-            "line X 87 12 87 16"
+            "box - 0 0 96 32",
+            "line t 5 13 10 13",
+            "line u 5 16 10 16",
+            "line n 86 16 91 16",
+            "dot Y 83 21 84 21"
           ],
           "6": [
-            "line M 87 12 87 17"
+            "box - 0 0 96 32",
+            "line u 31 11 35 11",
+            "line h 32 17 34 17",
+            "line u 63 11 67 11",
+            "line h 64 17 66 17",
+            "dot R 83 21 84 21"
           ],
           "7": [
-            "line N 87 12 87 17"
+            "box - 0 0 96 32",
+            "line u 86 13 91 13",
+            "line t 86 16 91 16",
+            "dot R 83 21 84 21"
           ]
         }
       }
