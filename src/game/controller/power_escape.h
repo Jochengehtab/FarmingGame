@@ -23,13 +23,15 @@ private:
     Texture load(const char* name);
     Texture wall,floor,lift,vent,brokenLines;
     Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
+    Texture transmission,actuators;
     std::array<Texture,4> fixtures;
-    std::array<Texture,4> generators;
+    std::array<Texture,5> generators;
     std::array<Texture,5> machines;
     CharacterAnimation hero;
     ButtonSkin::Pointer pointer;
 
     PowerHouse plant;
+    PowerHouse::Drive drive;
     using Point=PowerHouse::Point;
     Point feet=PowerHouse::project(PowerHouse::start);
     std::vector<Point> path;
@@ -37,7 +39,8 @@ private:
     std::array<float,4> pressure{};
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
-    enum Phase { Wake, Explore, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
+    enum Phase { Wake, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
+    bool driving(int bay) const;
     void change(Phase state);
     void approach(Point destination);
     void move(float seconds);

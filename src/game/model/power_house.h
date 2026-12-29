@@ -22,6 +22,27 @@ struct PowerHouse {
     static constexpr std::array<Tile,5> rooms{{{3,3},{13,13},{23,23},{33,33},{43,43}}};
     static constexpr Tile start=rooms.front();
     static constexpr Tile exit=rooms.back();
+    // The flywheel makes its first turn while accelerating, the second
+    // fills the line. Only turns delivered under load raise a crossing.
+    struct Drive {
+        double seconds=0,work=0;
+        static constexpr double spinUp=2,connected=3;
+        double turns() const {
+            return seconds<spinUp ? seconds*seconds/4 : seconds-1;
+        }
+        bool pumping() const { return seconds+1e-6>=spinUp; }
+        bool ready() const { return seconds+1e-6>=connected; }
+        int frame() const { return int(std::fmod(turns()+1e-6,1.)*8); }
+        void advance(double dt,bool loaded) {
+            const double before=turns();
+            seconds+=dt;
+            if (loaded) work+=std::max(0.,turns()-std::max(2.,before));
+        }
+        float lift(int bay) const {
+            // Hold the first crossing shut until the walking test is over.
+            return float(work)-(bay==0 ? 4.f : 2.f);
+        }
+    };
     static constexpr int index(Tile p) { return (p.u+8)*(side+8)+p.v+8; }
     static int distance(Tile a,Tile b) { return std::abs(a.u-b.u)+std::abs(a.v-b.v); }
     static bool deck(Tile p) {
@@ -42,8 +63,8 @@ struct PowerHouse {
     // Both rows are in drawing order, from the rear wall to the railing.
     static constexpr std::array fixtures{
         Fixture{GestureReader,990,-85}, Fixture{GestureReader,368,-82}, Fixture{Wreck,2304,-78},
-        Fixture{GestureReader,624,-76}, Fixture{Sorter,1280,-76}, Fixture{GestureReader,1664,-74},
-        Fixture{Wreck,2600,-74}, Fixture{Vat,1920,-71}, Fixture{Wreck,1344,139},
+        Fixture{GestureReader,624,-76}, Fixture{Sorter,1280,-76}, Fixture{Wreck,2600,-74},
+        Fixture{Vat,1920,-71}, Fixture{GestureReader,1664,-38}, Fixture{Wreck,1344,139},
         Fixture{Sorter,1568,144}, Fixture{Vat,2890,146}, Fixture{Wreck,690,148},
         Fixture{Vat,2020,152}, Fixture{Vat,2200,152}, Fixture{Sorter,948,155},
         Fixture{Wreck,64,161}, Fixture{Vat,364,170}

@@ -18,7 +18,6 @@ constexpr int grip[]{0,200,400,600,800,1000,1200,1400,1600,1800,2000,2200,2400,2
 constexpr int stumble[]{0,180,360,540,720,840,960,1080,1200,1320,1440,1560,1680,1800,1920,2040,
     2160,2280,2400,2520,2640,2740,2840,2940,3040,3140,3240,3340,3440,3600,3760,3920};
 constexpr float gripTime=6.4f, walkTime=6.6f;
-constexpr float liftTime(int opened) { return opened==0 ? 4.f : 2.f; }
 template<size_t N> int frameAt(const int (&starts)[N],float seconds) {
     return int(std::upper_bound(starts,starts+N,int(seconds*1000+.5f))-starts)-1;
 }
@@ -37,6 +36,8 @@ SDL_FPoint mix(SDL_FPoint a,SDL_FPoint b,float t) {
     return {std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)};
 }
 constexpr Sound noise[]{Sound::Steam,Sound::Bolt,Sound::Memory,Sound::Greeting};
+// Back-wall bays for water, steam, induction, diesel and the reactor.
+constexpr int sources[]{0,3,6,8,9};
 constexpr PowerHouse::Tile grates[]{{9,9},{19,19},{29,29},{39,39}};
 }
 
@@ -54,11 +55,13 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
       light(load("assets/story_wake_light.png")),structure(load("assets/story_foundry_structure.png")),
       archive(load("assets/story_foundry_archive.png")),
       conveyor(load("assets/story_foundry_conveyor.png")),scraps(load("assets/story_foundry_scraps.png")),
-      prototypes(load("assets/story_prototypes.png")),
+      prototypes(load("assets/story_prototypes.png")),transmission(load("assets/story_plant_transmission.png")),
+      actuators(load("assets/story_plant_actuators.png")),
       fixtures{load("assets/story_foundry_gestures.png"),load("assets/story_foundry_sorter.png"),
                load("assets/story_foundry_wreck.png"),load("assets/story_foundry_vat.png")},
       generators{load("assets/story_plant_water.png"),load("assets/story_plant_steam.png"),
-                 load("assets/story_plant_induction.png"),load("assets/story_plant_atomic.png")},
+                 load("assets/story_plant_induction.png"),load("assets/story_plant_diesel.png"),
+                 load("assets/story_plant_atomic.png")},
       machines{load("assets/story_awakening.png"),load("assets/story_motor_learning.png"),
                load("assets/story_escape_dynamo.png"),load("assets/story_escape_tape.png"),
                load("assets/story_escape_gate.png")},hero(r) {
@@ -68,10 +71,16 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
 }
 
 void PowerEscape::change(Phase state) {
+    if (state==Prime) drive={};
     phase=state;
     elapsed=0;
     held={};
     path.clear();
+}
+
+bool PowerEscape::driving(int bay) const {
+    return bay==plant.opened+1 &&
+        (phase==Prime || phase==LearnGrip || phase==GripHeld || phase==Engage);
 }
 
 bool PowerEscape::atSwitch() const {
@@ -139,12 +148,11 @@ void PowerEscape::interact() {
     else if (phase==Explore && atSwitch()) {
         second=false;
         if (plant.goal()==PowerHouse::exit) change(Leave);
-        else if (plant.opened==0) change(LearnGrip);
         else if (plant.opened==1) change(Decide);
-        else change(Engage);
+        else change(Prime);
     } else if (phase==Decide) {
         rewardDoubt=second;
-        change(Engage);
+        change(Prime);
     } else if (phase==Witness) {
         silenced=second;
         ++plant.opened;
@@ -230,6 +238,18 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     const auto crossed=[&](int at) {
         return std::lround(elapsed*1000)<at && std::lround((elapsed+step)*1000)>=at;
     };
+    if (driving(plant.opened+1)) {
+        const auto liftBefore=drive.lift(plant.opened);
+        const auto previous=drive.turns();
+        drive.advance(step,phase==Engage);
+        if (phase==Prime) {
+            const auto passes=[&](double turn) { return previous<turn && drive.turns()>=turn; };
+            if (passes(.25)) sounds|=cue(Sound::Hammer);
+            if (passes(.5) && plant.opened==2) sounds|=cue(Sound::Stomp);
+            if (passes(1)) sounds|=cue(plant.opened ? Sound::Bolt : Sound::Steam);
+        }
+        if (liftBefore<0 && drive.lift(plant.opened)>=0) sounds|=cue(Sound::Lift);
+    }
     if (phase==Wake) {
         if (crossed(poses[5]) || crossed(poses[6])) sounds|=cue(Sound::GlassCrack);
         if (crossed(poses[7])) sounds|=cue(Sound::Lift);
@@ -251,11 +271,10 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     elapsed+=step;
     clock=std::fmod(clock+step,2.f);
     if (phase==Wake && elapsed+.0001f>=wakeTime) change(Explore);
+    if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
     if (phase==LearnGrip && elapsed+.0001f>=gripTime) change(GripHeld);
     if (phase==Engage) {
-        const float liftAt=liftTime(plant.opened);
-        if (elapsed-step<liftAt && elapsed>=liftAt) sounds|=cue(Sound::Lift);
-        if (elapsed+.0001f>=(plant.opened==0 ? walkTime : machineTime)) {
+        if (drive.lift(plant.opened)>=1.36f && elapsed+.0001f>=(plant.opened==0 ? walkTime : machineTime)) {
             if (plant.opened==2) change(Witness);
             else {
                 ++plant.opened;
@@ -315,7 +334,8 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
     float zoom=scale;
     const bool training=phase==LearnGrip || phase==GripHeld || (phase==Engage && !plant.opened);
     // On narrow screens the result display must fit next to the copy.
-    const float fit=std::max(1.f,std::min(w/(training ? 1.6f : 1.35f),float(h)));
+    const bool pod=training || (phase==Prime && plant.opened==0);
+    const float fit=std::max(1.f,std::min(w/(pod ? 1.6f : 1.35f),float(h)));
     struct Shot { float time; SDL_FPoint focus; float field; };
     const auto follow=[&](const auto& shots,float time) {
         for (std::size_t i=1;i<std::size(shots);++i) {
@@ -341,12 +361,21 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
             {12.4f,{195,-37},235}, {wakeTime,focus,fit/scale}
         };
         follow(shots,elapsed);
+    } else if (phase==Prime) {
+        const auto station=project(plant.goal());
+        const float generator=sources[plant.opened+1]*256.f+128;
+        const Shot shots[]{
+            {0,focus,fit/scale}, {.8f,{generator,-285},290},
+            {1.8f,{generator,-280},266}, {2.3f,{generator,-208},234},
+            {2.7f,{station.x,-152},218}, {float(PowerHouse::Drive::connected),{station.x,-106},204}
+        };
+        follow(shots,elapsed);
     } else if (training) {
         // Follow the signal from the example to the copy, then the falling nut.
         const auto station=project(plant.goal());
         const auto local=[&](float x,float y) { return SDL_FPoint{station.x-96+x,station.y-166+y}; };
         const Shot shots[]{
-            {0,focus,fit/scale}, {1.f,local(65,70),108}, {2.7f,local(73,73),102},
+            {0,{station.x,-106},204}, {1.f,local(65,70),108}, {2.7f,local(73,73),102},
             {4.f,local(97,89),68}, {5.4f,local(105,87),75}, {gripTime,local(114,86),78},
             {gripTime+1.4f,local(114,86),78}, {gripTime+2.6f,local(129,89),72},
             {gripTime+4.f,local(125,86),78}, {gripTime+5.5f,{station.x+256,-8},fit/(scale*.8f)},
@@ -355,12 +384,14 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         follow(shots,phase==LearnGrip ? elapsed : phase==GripHeld ? gripTime : gripTime+elapsed);
     } else if (phase==Engage) {
         const auto panel=project(plant.goal());
-        const float detail=focusTrack(elapsed/.8f)-focusTrack((elapsed-1.7f)/1.5f);
-        const float reveal=focusTrack((elapsed-1.7f)/1.5f)-focusTrack((elapsed-3.6f)/1.2f);
         const SDL_FPoint source=plant.opened==2 ? SDL_FPoint{2142,28} : SDL_FPoint{panel.x,panel.y-70};
-        focus=mix(focus,source,detail);
-        focus=mix(focus,{panel.x+256,-8},reveal);
-        zoom*=1+.35f*detail-.22f*reveal;
+        const Shot shots[]{
+            {0,{panel.x,-106},204}, {.6f,{panel.x,-80},220},
+            {1.55f,source,fit/(scale*1.35f)}, {1.85f,source,fit/(scale*1.35f)},
+            {3.15f,{panel.x+256,-8},fit/(scale*.78f)},
+            {3.6f,{panel.x+256,-8},fit/(scale*.78f)}, {machineTime,focus,fit/scale}
+        };
+        follow(shots,elapsed);
     } else if (phase==Leave) {
         const float t=smooth(elapsed/exitTime);
         focus.y=std::lerp(foot.y-50,project(PowerHouse::exit).y-73,t);
@@ -392,19 +423,25 @@ void PowerEscape::drawHall(const View& camera) {
     const int frame=int(clock*8)%8;
     constexpr float top=-405, rail=top+224;
     const int ambient=settings.quality==GameSettings::Economy ? 0 : frame;
-    // Each bay is part of the same retaining wall. Space the four power
-    // sources along the production line, with records stored in between.
+    // The flywheel and its downstream equipment share a mechanical phase.
+    // Power transfer remains visible at low graphics quality.
     for (int i=-2;i<14;++i) {
         const float x=i*256.f;
         if (camera.screen({x+256,0}).x<0 || camera.screen({x,0}).x>=camera.w) continue;
-        if (i>=0 && i<=9 && i%3==0) {
+        // Even at idle, a generator feeds the relay and distribution rail
+        // of its own section. The branch to the workstation has a valve.
+        const int bay=std::max(0,int(std::upper_bound(std::begin(sources),std::end(sources),i)-std::begin(sources))-1);
+        const bool coupled=bay>0 && bay<4;
+        const int idle=settings.quality==GameSettings::Economy ? 0 : int(clock*4)%8;
+        const int output=driving(bay) ? drive.frame() : coupled ? idle : ambient;
+        if (i==sources[bay]) {
             camera.stamp(hall,ambient,x,top,256,224);
-            camera.stamp(generators[i/3],ambient,x,top,256,224);
+            camera.stamp(generators[bay],output,x,top,256,224);
         } else camera.stamp(archive,(ambient+3*i+8)%8,x,top,256,224);
-        camera.stamp(joint,frame,x-16,top+170,32,48);
-        for (int j=0;j<4;++j) camera.stamp(bus,frame,x+64*j,rail,64,40);
+        camera.stamp(joint,output,x-16,top+170,32,48);
+        for (int j=0;j<4;++j) camera.stamp(bus,output,x+64*j,rail,64,40);
     }
-    for (auto room:PowerHouse::rooms)
+    for (auto room:{PowerHouse::start,PowerHouse::exit})
         camera.stamp(joint,frame,project(room).x-16,rail+2,32,48);
 
     // Nearer hoists pass faster than the turbine floor.
@@ -433,7 +470,7 @@ void PowerEscape::drawDeck(const View& camera) {
             if (bridge && !PowerHouse::deck(p)) continue;
             if (bridge>plant.opened && phase!=Witness) {
                 if (phase==Engage && bridge==plant.opened+1) {
-                    const float t=elapsed-liftTime(plant.opened)-.18f*(PowerHouse::distance(plant.goal(),p)-9);
+                    const float t=drive.lift(plant.opened)-.18f*(PowerHouse::distance(plant.goal(),p)-9);
                     if (t>=0) camera.stamp(lift,std::min(7,int(t*8)),x-32,y-16,64,72);
                 }
                 continue;
@@ -465,17 +502,22 @@ void PowerEscape::drawDeck(const View& camera) {
     }
     for (int x=-384;x<3456;x+=128)
         camera.stamp(structure,0,float(x),-158,128,80);
-    for (auto room:PowerHouse::rooms)
+    for (auto room:{PowerHouse::start,PowerHouse::exit})
         camera.stamp(feeder,int(clock*8)%8,project(room).x-16,-126,32,64);
     for (int y=-196;y<=230;y+=80) {
         camera.stamp(structure,4,-78,float(y),128,80);
         camera.stamp(structure,4,3022,float(y),128,80);
     }
-    // Recessed belts pass behind the switches. The last one has jammed.
+    // Each feed is drawn from its generator outlet down to the local machine.
+    // Pose 8 is the closed valve. The belts wait for the first full delivery.
     for (int bay=1;bay<4;++bay) {
         const auto station=project(PowerHouse::rooms[bay]);
+        const bool active=driving(bay);
+        const int feed=active && drive.pumping() ? drive.frame() : 8;
+        camera.stamp(transmission,(bay-1)*9+feed,station.x-24,-231,240,112,3);
+        const int frame=active && drive.ready() ? drive.frame() : 0;
+        camera.stamp(feeder,frame,station.x-16,-126,32,64);
         for (int j=-2;j<2;++j) {
-            const int frame=bay==3 ? 5 : (int(clock*8)+bay)%8;
             camera.stamp(conveyor,frame,station.x+96*j,-60,96,32);
         }
     }
@@ -531,6 +573,20 @@ void PowerEscape::drawDeck(const View& camera) {
         }
     };
     equipment(false);
+    // The local safety valves, spark gaps and work lamps sit on the belts.
+    // Their first stroke coincides with the arriving pulse, including on mobile.
+    for (int bay=1;bay<=3;++bay) {
+        const float x=project(PowerHouse::rooms[bay]).x;
+        const int frame=driving(bay) && drive.ready() ? drive.frame() : 8;
+        for (int offset:{-113,113}) {
+            camera.stamp(actuators,9*(bay-1)+frame,x+offset-40,-109,80,96,9);
+            if (bay==3 && frame<8 && actuators) {
+                SDL_SetTextureBlendMode(actuators.get(),SDL_BLENDMODE_ADD);
+                camera.stamp(actuators,27+frame,x+offset-40,-109,80,96,9);
+                SDL_SetTextureBlendMode(actuators.get(),SDL_BLENDMODE_BLEND);
+            }
+        }
+    }
     for (int i=0;i<5;++i) {
         auto [x,y]=project(PowerHouse::rooms[i]);
         y-=56;
@@ -541,9 +597,12 @@ void PowerEscape::drawDeck(const View& camera) {
             const int frame=plant.opened ? 63 : phase==LearnGrip ? frameAt(grip,elapsed) :
                 phase==GripHeld ? 31 : phase==Engage ? 32+frameAt(stumble,elapsed) : 0;
             stamp(machines[1],frame,x-96,y-110,192,144,before(x,y,90),8);
-        } else
-            stamp(machines[i],i==3 && silenced ? 0 : int(clock*8)%8,x-64,y-101,
+        } else {
+            const int motion=driving(i) && drive.ready() ? drive.frame() : 0;
+            const bool freeRunning=i==4 || (i==3 && !silenced && (phase==Witness || plant.opened==3));
+            stamp(machines[i],freeRunning ? int(clock*8)%8 : motion,x-64,y-101,
                   128,128,before(x,y,64));
+        }
     }
     for (const auto& d:PowerHouse::prototypes)
         stamp(prototypes,8*d.kind+int(clock*(d.kind==1 ? 4 : 8))%8,d.x-48.f,d.y-70.f,
