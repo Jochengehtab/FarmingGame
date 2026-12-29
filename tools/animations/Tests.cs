@@ -56,6 +56,19 @@ namespace Morgenhain {
                 File.WriteAllText(json,original.Replace("\"start\":0","\"start\":4"));
                 AwaitChange(app,()=>warning.IsVisible&&warning.Text.Contains("Teiländerung bei A"),"partial change");
                 Check(warning.Text.Contains("B prüfen"),"other clip named in warning");
+                // Production constructs the studio before Application.Run.
+                var previous=System.Threading.SynchronizationContext.Current;
+                Studio startup;
+                try {
+                    System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+                    startup=new Studio(new Catalog(root),new Chat(),new Notebook(Path.Combine(tmp,"startup")));
+                } finally {System.Threading.SynchronizationContext.SetSynchronizationContext(previous);}
+                startup.View.ShowInTaskbar=false;startup.View.WindowStartupLocation=WindowStartupLocation.Manual;
+                startup.View.Left=-9000;startup.View.ShowActivated=false;
+                startup.View.Show();
+                try {
+                    AwaitChange(startup,()=>startup.UI<TextBlock>("ArtWarning").Text.Contains("Teiländerung bei A"),"cold startup warning");
+                } finally {startup.View.Close();}
                 File.WriteAllText(json,original);
                 AwaitChange(app,()=>!warning.IsVisible&&app.Capture("").Context.Contains("0,0 (48×96)"),"reference restored");
                 app.UI<ComboBox>("Next").SelectedIndex=2;
