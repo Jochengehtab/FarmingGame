@@ -240,13 +240,25 @@ void TileScene::handleEvent(SDL_Event& event) {
             draggingSelection=false;
             break;
         case SDL_EVENT_KEY_DOWN:
-            if (event.key.scancode==SDL_SCANCODE_ESCAPE) {
+            if (event.key.scancode==SDL_SCANCODE_ESCAPE && !event.key.repeat) {
                 if (panel.active()) {
                     panel.close();
                     proposal.reset();
                     break;
                 }
                 noticeTime=0;
+                dragStart.reset();
+                panStart.reset();
+                pressedFighter.reset();
+                draggingSelection=false;
+                skeleton.cancelTarget();
+                // Disengage the selected fighters without revoking other squads' orders.
+                for (auto id:selected) if (id && id<firstBuilder()) {
+                    auto& order=allyOrders[id-1];
+                    order.enemy.reset();
+                    order.followUp=false;
+                    order.approachOffset={};
+                }
                 selected={0};
             }
             break;

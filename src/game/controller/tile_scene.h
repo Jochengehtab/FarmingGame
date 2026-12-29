@@ -42,7 +42,11 @@ public:
     TileScene(SDL_Renderer* renderer, SceneManager& sceneManager, const Selection &selection,
               StrategySprites::Atlas::Preparation* prepared=nullptr);
     ~TileScene() override;
-    bool handlesEscape() const override { return flight || reading || overview || fallFrame>0 || finished() || panel.active() || builderSelected(); }
+    bool readingStory() const { return reading; }
+    bool handlesEscape() const override {
+        return flight || readingStory() || overview || fallFrame>0 || finished() || panel.active() ||
+               dragStart || skeleton.hasTarget() || (!selected.empty() && *selected.rbegin()!=0);
+    }
 
     float villageNight() const override { return dayCycle.light().night; }
     bool combatMusic() const override;
