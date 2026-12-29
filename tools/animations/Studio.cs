@@ -47,7 +47,7 @@ namespace Morgenhain {
             Layout();UpdateTarget();
         }
         double FitScale() {
-            double scale=Math.Min((surface.ActualWidth-48)/bounds.Width,(surface.ActualHeight-46)/bounds.Height);
+            double scale=Math.Min((surface.ActualWidth-48)/bounds.Width,(surface.ActualHeight-110)/bounds.Height);
             return Math.Min(14,Math.Max(.25,scale<1?scale:Math.Floor(scale)));
         }
         void Zoom(int delta) {
@@ -60,16 +60,22 @@ namespace Morgenhain {
             Btn("Fit").Content=s.ToString("0.#")+"×";
             double x=surface.ActualWidth*.5-(bounds.Left+bounds.Width*.5)*s;
             double y=surface.ActualHeight*.5-(bounds.Top+bounds.Height*.5)*s;
-            double left=Math.Round(x-f.X*s),top=Math.Round(y-f.Y*s);
-            sprite.Width=f.Rect.Width*s;sprite.Height=f.Rect.Height*s;
-            Canvas.SetLeft(sprite,left);Canvas.SetTop(sprite,top);
+            Place(sprite,f,x,y,s);
+            if(reference.Count>0) {
+                referenceSprite.Source=referenceImages[at];
+                Place(referenceSprite,reference[at],x,y,s);
+            }
             Border pin=UI<Border>("Pin");pin.Visibility=Show(pinX>=0);
-            Canvas.SetLeft(pin,left+pinX*s-9);Canvas.SetTop(pin,top+pinY*s-9);
+            Canvas.SetLeft(pin,Canvas.GetLeft(sprite)+pinX*s-9);Canvas.SetTop(pin,Canvas.GetTop(sprite)+pinY*s-9);
+        }
+        static void Place(Image image,Frame frame,double x,double y,double scale) {
+            image.Width=frame.Rect.Width*scale;image.Height=frame.Rect.Height*scale;
+            Canvas.SetLeft(image,Math.Round(x-frame.X*scale));Canvas.SetTop(image,Math.Round(y-frame.Y*scale));
         }
         void ClearPin(){pinX=pinY=-1;UI<Border>("Pin").Visibility=Visibility.Collapsed;UpdateTarget();}
         string Description() {
             if(current==null||at<0)return "";
-            string label=current.Name+" · Stufe "+Rank;
+            string label=current.Name+" · "+current.RankName(Rank);
             if(scope.SelectedIndex==2)return label;
             if(angle.IsEnabled)label+=" · "+angle.SelectedItem;
             label+="\n"+first+(second==null?"":" → "+second);
@@ -283,6 +289,21 @@ namespace Morgenhain {
                 var card=new Button{Content=stack,Background=Plain,HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip="Zur Stelle springen",Margin=new Thickness(0,0,4,8)};
                 card.Click+=(s,e)=>OpenNote(note);
                 panel.Children.Add(card);
+                // Earlier studios didn't distinguish the three original ranks
+                // from the new damaged ranks. Never rewrite a saved comment.
+                if(n.Level>=1&&n.Level<=3) {
+                    var actor=catalog.All.FirstOrDefault(f=>f.Id==n.Figure&&f.RepairStages);
+                    if(actor!=null&&!parts[0].Contains(actor.RankName(n.Level))) {
+                        var original=n.AtFormerRank();
+                        if(Available(original)) {
+                            var jump=new Button{Content="Original auf Stufe "+original.Level+" ansehen",
+                                ToolTip="Für Kommentare aus der Zeit vor den Reparaturstufen",
+                                Foreground=AccentText,FontSize=12,Margin=new Thickness(0,0,4,8)};
+                            jump.Click+=(s,e)=>OpenNote(original);
+                            panel.Children.Add(jump);
+                        }
+                    }
+                }
                 if(n.Updates.Count>0 && n.Status!=Note.Working) {
                     var details=new Expander {
                         Header=n.Updates.Count+(n.Updates.Count==1?" Zwischenmeldung":" Zwischenmeldungen"),
