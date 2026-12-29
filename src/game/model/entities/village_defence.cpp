@@ -330,7 +330,7 @@ bool SkeletonEncounter::repair(C::Kind kind, int index, TileModel& terrain, SDL_
     return true;
 }
 
-void SkeletonEncounter::updateDefence(float elapsed,const Player& player,std::span<const Defender> allies) {
+void SkeletonEncounter::updateDefence(float elapsed,TileModel&,Player& player,std::span<Defender> allies) {
     const auto foot=player.getFootPosition();
     for (auto& w:walls) w.hitFlash=std::max(0.f,w.hitFlash-elapsed);
     if (!stronghold.isBuilding()) return;

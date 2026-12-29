@@ -1089,11 +1089,11 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     checkWoodland(renderer);
     checkFollowUp(renderer);
     checkRaids(renderer);
-    checkManualRecovery(renderer);
     checkRaidPacts(renderer);
     checkSorties(renderer);
     checkFacilityRaids(renderer);
     checkMineSabotage(renderer);
+    checkManualRecovery(renderer);
     checkBuilders(renderer);
     checkTowers(renderer,arena,hero,home);
     checkStomp(arena,hero,home);

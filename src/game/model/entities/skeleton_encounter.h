@@ -252,7 +252,7 @@ private:
     std::vector<std::size_t> raidParty(int base,int limit,bool fortified,bool regularsOnly=false) const;
     Ending outcome=Ending::None;
     void flyRaid(Fighter& f,TileModel& terrain,float elapsed);
-    void updateDefence(float elapsed,const Player& player,std::span<const Defender> allies);
+    void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
     bool safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const;
     bool siege(Fighter& enemy,TileModel& terrain,float elapsed);
     SDL_FPoint marchWaypoint(Fighter& enemy,TileModel& terrain,SDL_FPoint goal);

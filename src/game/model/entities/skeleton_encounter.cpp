@@ -309,7 +309,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     const float elapsed = static_cast<float>(std::clamp(dt, 0.0, 0.25));
     if (outcome!=Ending::None) return;
     advanceCollapses(elapsed);
-    updateDefence(elapsed,player,allies);
+    updateDefence(elapsed,terrain,player,allies);
     const auto foot = player.getFootPosition();
     const bool grounded = playerHealth>0 && !player.isSwimming() && !player.isJumping() && dry(terrain, foot);
     attackTime = std::max(0.0f, attackTime - elapsed);
