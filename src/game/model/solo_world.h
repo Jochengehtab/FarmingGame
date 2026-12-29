@@ -18,5 +18,6 @@ struct SoloWorld {
     static std::vector<SoloWorld> list(const std::filesystem::path& root);
     static std::optional<SoloWorld> create(const std::filesystem::path& root,std::string name,std::uint32_t seed);
     bool rename(const std::filesystem::path& root,std::string name);
+    bool erase(const std::filesystem::path& root) const;
     std::filesystem::path folder() const;
 };

@@ -1444,6 +1444,75 @@ void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
             "A new world never overwrites an incompatible slot");
 }
 
+void checkWorldDeletion(Screen& screen,const std::filesystem::path& dir) {
+    namespace fs=std::filesystem;
+    const auto first=SoloWorld::create(dir,"Twin",0);
+    const auto twin=SoloWorld::create(dir,"Twin",0);
+    require(first && twin,"Create two identical worlds in different slots");
+    const auto slot=dir/first->folder();
+    std::ofstream(slot/"village-0.sav")<<"village";
+    std::ofstream(slot/"village-0.sav.defeated-1.bak")<<"backup";
+    for (auto profile:{"story","coop","demo-noa"}) {
+        fs::create_directory(dir/"worlds"/profile);
+        std::ofstream(dir/"worlds"/profile/"village-0.sav")<<"other";
+    }
+    for (unsigned i=1;i<=3;++i)
+        require(bool(SoloWorld::create(dir,"Hills",i)),"Fill the first page");
+    SceneManager sm;
+    sm.villageDirectory=dir;
+    StartMenu menu(screen.renderer,sm);
+    click(menu,480,230);
+    click(menu,618,376);
+    click(menu,710,122);
+    typeText(menu,"Unsaved name");
+    click(menu,602,460);
+    menu.render(60);
+    key(menu,SDL_SCANCODE_RETURN);
+    click(menu,602,460);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(SoloWorld::list(dir).back().name=="Twin" && fs::exists(slot/"village-0.sav"),
+            "Enter defaults to cancel and Escape leaves the saved name and village intact");
+    click(menu,602,460,true);
+    SDL_Event e{};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.x=358; e.button.y=382;
+    menu.handleEvent(e);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    e.button.x=602;
+    menu.handleEvent(e);
+    require(fs::exists(slot/"world.txt"),"Dragging from Cancel to Delete cannot confirm");
+    click(menu,602,382,true);
+    menu.render(60);
+    require(!fs::exists(slot) && SoloWorld::list(dir).size()==4 && fs::exists(dir/twin->folder()/"world.txt"),
+            "Touch deletes the selected slot with its villages and backups, preserving its twin");
+    for (auto profile:{"story","coop","demo-noa"})
+        require(fs::exists(dir/"worlds"/profile/"village-0.sav"),"Keep story, LAN and demo saves");
+    click(menu,594,122);
+    char* copied=SDL_GetClipboardText();
+    require(copied && std::string(copied)=="3","Deleting the last row returns to the previous page");
+    SDL_free(copied);
+
+    click(menu,710,122);
+    click(menu,602,460);
+    auto latest=SoloWorld::list(dir).front();
+    require(latest.rename(dir,"Changed"),"Simulate a changed slot while the prompt is open");
+    click(menu,602,382);
+    require(SoloWorld::list(dir).front().name=="Changed","Reject stale confirmation");
+    for (int count=4;count>0;--count) {
+        click(menu,710,122);
+        key(menu,SDL_SCANCODE_UP);
+        key(menu,SDL_SCANCODE_RETURN);
+        key(menu,SDL_SCANCODE_RIGHT);
+        key(menu,SDL_SCANCODE_RETURN);
+        require(int(SoloWorld::list(dir).size())==count-1,"Keyboard deletes one confirmed world");
+    }
+    menu.render(60);
+    key(menu,SDL_SCANCODE_RETURN);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(menu.handlesEscape(),"The empty list still offers world creation");
+}
+
 void checkReadingFont(Screen& screen) {
     Text text(2,{255,255,255,255},1,screen.renderer,Text::Reading);
     const auto sample=[&](const std::string& value) {
@@ -2154,6 +2223,7 @@ int main() {
         checkMenu(screen,dir);
         checkOutputs(screen,dir/"audio");
         checkWorldPages(screen,dir);
+        checkWorldDeletion(screen,dir/"deletion");
         checkProjection(screen);
         checkWaterRoutes();
         checkBoathouse(screen,dir);

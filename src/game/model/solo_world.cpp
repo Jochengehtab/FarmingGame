@@ -17,6 +17,19 @@ bool valid(const std::string& name) {
     return !label.empty() && label.size()<=SoloWorld::maxName && trim(name)==name;
 }
 
+std::optional<SoloWorld> readWorld(const fs::path& dir,unsigned id) {
+    std::error_code error;
+    if (!fs::is_directory(fs::symlink_status(dir,error)) ||
+        !fs::is_regular_file(fs::symlink_status(dir/"world.txt",error))) return {};
+    std::ifstream in(dir/"world.txt");
+    std::string header,name;
+    if (!std::getline(in,header) || !header.starts_with(headerTag) ||
+        !std::getline(in,name) || !valid(name)) return {};
+    const auto seed=SoloWorld::parseSeed(std::string_view(header).substr(headerTag.size()));
+    if (!seed) return {};
+    return SoloWorld{id,name,*seed};
+}
+
 bool store(const fs::path& dir,const SoloWorld& world) {
     const auto file=dir/"world.txt";
     const auto pending=dir/"world.tmp";
@@ -70,14 +83,7 @@ std::vector<SoloWorld> SoloWorld::list(const fs::path& root) {
         const auto file=it->path().filename().u8string();
         const auto id=parseSeed(std::string(file.begin(),file.end()));
         if (!id || !*id || file.size()!=std::to_string(*id).size()) continue;
-        std::error_code ec;
-        if (!fs::is_directory(it->symlink_status(ec))) continue;
-        std::ifstream in(it->path()/"world.txt");
-        std::string header,name;
-        if (!std::getline(in,header) || !header.starts_with(headerTag) ||
-            !std::getline(in,name) || !valid(name)) continue;
-        const auto seed=parseSeed(std::string_view(header).substr(headerTag.size()));
-        if (seed) worlds.push_back({*id,name,*seed});
+        if (auto world=readWorld(it->path(),*id)) worlds.push_back(*world);
     }
     std::sort(worlds.begin(),worlds.end(),[](const auto& a,const auto& b){return a.id>b.id;});
     return worlds;
@@ -108,4 +114,15 @@ bool SoloWorld::rename(const fs::path& root,std::string next) {
     if (!id || root.empty() || !valid(next) || !store(root/folder(),{id,next,seed})) return false;
     name=next;
     return true;
+}
+
+bool SoloWorld::erase(const fs::path& root) const {
+    if (root.empty() || !id) return false;
+    std::error_code error;
+    const auto dir=root/folder();
+    if (!fs::is_directory(fs::symlink_status(dir.parent_path(),error))) return false;
+    // A numeric slot may have changed since the confirmation screen opened.
+    const auto current=readWorld(dir,id);
+    if (!current || current->name!=name || current->seed!=seed) return false;
+    return fs::remove_all(dir,error)>0 && !error;
 }

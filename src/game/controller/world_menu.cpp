@@ -1,5 +1,6 @@
 #include "start_menu.h"
 #include "game/i18n/language.h"
+#include <algorithm>
 
 void StartMenu::openWorld(const SoloWorld& world) {
     change(Worlds);
@@ -81,6 +82,16 @@ void StartMenu::worldAction(Action action) {
         name=worlds[editing].name;
         seedText=std::to_string(worlds[editing].seed);
         return change(WorldForm);
+    case DeleteWorld: return change(WorldDeletion);
+    case ConfirmDelete: {
+        const bool erased=worlds[editing].erase(root);
+        worlds=SoloWorld::list(root);
+        firstWorld=std::min(firstWorld,std::max(0,int(worlds.size())-1)/pageSize*pageSize);
+        editing=-1;
+        change(Worlds);
+        status=erased ? i18n::tr("WELT GELOESCHT") : i18n::tr("WELT KONNTE NICHT GELOESCHT WERDEN");
+        return;
+    }
     case WorldName: return selectInput(0);
     case Seed: return selectInput(1);
     case Roll:
