@@ -38,7 +38,7 @@ void checkAttackCycle(C::Kind kind, TileModel& terrain, SDL_FPoint foot) {
         requireAllyAttack(attack.phase>0.95f && attack.phase<1 && attack.victim==0,
                           "The attack remains visible through the last part of recovery");
         tick(duration*0.03f);
-        tick(AllyAttack::rest-0.01f);
+        tick(AllyAttack::rest(kind)-0.01f);
         requireAllyAttack(attack.phase==1 && !attack.victim && attack.cooldown>0 && foes.health()==before-1,
                           "Recovery cannot hit twice or shorten the role's cooldown");
     }

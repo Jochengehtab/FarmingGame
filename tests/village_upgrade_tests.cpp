@@ -173,7 +173,9 @@ void checkVillageUpgrades() {
         check(home.supplies.upgradeMarket(),"Reach the next trading route");
         home.supplies.update(100,home.bases,home.battle);
     }
-    check(levels.health({U::Squad,0})==std::pair{5,5} && levels.health({U::Village,0})==std::pair{10,10} &&
+    check(levels.effect({U::Squad,0}).starts_with("13 > 17 LP") && levels.effect({U::Squad,1}).starts_with("5 > 7 LP"),
+          "Training previews use the separate hero and troop gains");
+    check(levels.health({U::Squad,0})==std::pair{13,13} && levels.health({U::Village,0})==std::pair{10,10} &&
           levels.health({U::Village,1})==std::pair{7,7} && levels.health({U::Village,2})==std::pair{6,6} &&
           levels.health({U::Village,3})==std::pair{8,8},"Hero and building capacities match the combat model");
     const std::array<IsoBases::Placement,6> buildings{{

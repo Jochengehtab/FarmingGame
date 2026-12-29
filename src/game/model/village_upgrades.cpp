@@ -99,7 +99,8 @@ std::string VillageUpgrades::effect(Target t) const {
     };
     if (t.tab==Squad) {
         const int life=i ? allies[i-1].maxHealth : battle.playerHealthLimit();
-        return change(life,2)+i18n::tr(" LP   ")+change(rank,1)+i18n::tr(" SCHADEN   ")+
+        return change(life,i ? SkeletonEncounter::troopGrowth : SkeletonEncounter::heroGrowth)+
+               i18n::tr(" LP   ")+change(rank,1)+i18n::tr(" SCHADEN   ")+
                progression(BuildingLevels::towerProtection)+i18n::tr(" TURMSCHUTZ");
     }
     if (t.tab==Trade) {

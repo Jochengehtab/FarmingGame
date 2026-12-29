@@ -163,9 +163,9 @@ void SkeletonEncounter::strike(std::size_t index, int damage, TileModel& terrain
 }
 
 // Preserve existing wounds. A fallen post can only be filled by recruitment.
-int SkeletonEncounter::changeLevel(int& level, int& health, int next, int maximum) {
+int SkeletonEncounter::changeLevel(int& level, int& health, int next, int maximum, int growth) {
     if (next<1 || next>maximum) return 0;
-    const int delta = healthBonus(next)-healthBonus(level);
+    const int delta = growth*(next-level);
     if (health>0) health = std::max(1,health+delta);
     level = next;
     return delta;
@@ -316,7 +316,10 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     const bool grounded = playerHealth>0 && !player.isSwimming() && !player.isJumping() && dry(terrain, foot);
     attackTime = std::max(0.0f, attackTime - elapsed);
     playerHitCooldown = std::max(0.0f, playerHitCooldown - elapsed);
-    for (auto& ally : allies) ally.hitCooldown = std::max(0.0f,ally.hitCooldown-elapsed);
+    for (auto& ally : allies) {
+        ally.hitCooldown=std::max(0.f,ally.hitCooldown-elapsed);
+        ally.towerHitCooldown=std::max(0.f,ally.towerHitCooldown-elapsed);
+    }
     if (!grounded) pendingStrike.reset();
     if (contactAt>=0) updateStrike(terrain,foot,grounded);
     if (followUp && (!target || !canStrike(*target,foot,terrain))) {
@@ -373,9 +376,12 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         if (!enemy.isBuilding() && !updateEnemy(enemy,terrain,destination,canHit,enemy.victim.has_value(),elapsed)) continue;
         const int damage = enemy.kind==StrategyCampaign::Tower
             ? BuildingLevels::towerHit(enemy.level,ally ? ally->level : heroLevel,ally ? ally->maxHealth : playerHealthLimit())
-            : enemy.level + (enemy.isGolem() ? 1 : 0);
+            : enemy.strikeDamage();
         if (ally) {
-            if (ally->hitCooldown == 0) {
+            // Both armies can concentrate regular attacks. Only overlapping
+            // tower volleys share a damage window on a normal troop.
+            if (enemy.kind!=StrategyCampaign::Tower || ally->towerHitCooldown==0) {
+                if (enemy.kind==StrategyCampaign::Tower) ally->towerHitCooldown=hitRecovery;
                 sounds|=cue(Sound::Hit);
                 ally->health = std::max(0,ally->health-damage);
                 if (!ally->health) sounds|=cue(Sound::Fallen);
@@ -632,8 +638,11 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         if (enemy.windup > 0) return false;
         sounds|=cue(attackSound(enemy.kind,enemy.look));
         enemy.strikeAnimation = attackDuration(enemy.kind,enemy.attackVariant,true)*0.5f;
-        const float cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.25f : 0.85f;
-        enemy.cooldown = std::max(cooldown,enemy.strikeAnimation+0.2f);
+        // The worker has the longest regular melee swings. Shorten only
+        // the pause after a complete swing, preserving every contact frame.
+        const float cooldown = marshal ? StrategyCampaign::vineCooldown : enemy.kind == StrategyCampaign::Archer ? 1.04f : 0.83f;
+        enemy.cooldown = enemy.kind==StrategyCampaign::Worker ? enemy.strikeAnimation+.01f :
+                         std::max(cooldown,enemy.strikeAnimation+.2f);
         return canHit && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius
             && canHitAcross() : reachable);
     }
