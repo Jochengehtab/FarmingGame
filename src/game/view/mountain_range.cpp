@@ -96,8 +96,9 @@ struct Range {
             p.granite=std::max(p.granite,outer);
             p.shoulder=std::max(p.shoulder,outer);
             // Continue the wet bank under the lip and exclude pines from the
-            // spillway, even where an adjacent tile happens to be grass.
-            if (bed>0 || (source.nearBank && d<length+80 && across<104))
+            // spillway. On the near bank leave one pine height of clearance
+            // beyond the rocks so their foreground edge cannot cut off a crown.
+            if (bed>0 || (source.nearBank && d<length+80 && across<140))
                 p.edge=Biome::SHALLOW_WATER;
             if (bed>0) {
                 const float wet=bed*(1-ramp((d-12)/54));
