@@ -204,8 +204,13 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
 }
 
 const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
-    auto& chunk = lighting[(corner.y / TILE_CHUNK_SIZE) * lightColumns + corner.x / TILE_CHUNK_SIZE];
-    if (!chunk) chunk = std::make_unique<LightChunk>();
+    const auto index=(corner.y / TILE_CHUNK_SIZE) * lightColumns + corner.x / TILE_CHUNK_SIZE;
+    auto& chunk = lighting[index];
+    if (!chunk) {
+        chunk = std::make_unique<LightChunk>();
+        ++lightCount;
+    }
+    if (handheld) lightUsed[index]=frame;
     auto& cached = (*chunk)[(corner.y % TILE_CHUNK_SIZE) * TILE_CHUNK_SIZE + corner.x % TILE_CHUNK_SIZE];
     if (cached.height < 0.0f) cached = TerrainArt::groundVertex(model, extent, corner);
     return cached;
@@ -286,10 +291,11 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     const int size = software ? 96 : 256;
     const auto format = software ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGBA8888;
     float raster = 1.0f / WaterSurface::worldPixelSize;
-    if (software && zoom <= 0.125f) raster = 0.1f;
-    else if (zoom <= 0.16f) raster = 0.16f;
-    else if (zoom <= 0.25f) raster = 0.25f;
-    else if (software && zoom <= 0.4f) raster = 0.32f;
+    const bool compact=handheld && quality!=GameSettings::High;
+    if ((software || compact) && zoom <= 0.125f) raster = 0.1f;
+    else if (zoom <= (compact ? 0.2f : 0.16f)) raster = 0.16f;
+    else if (zoom <= (compact ? 0.32f : 0.25f)) raster = 0.25f;
+    else if ((software || compact) && zoom <= 0.4f) raster = 0.32f;
     if (quality==GameSettings::Economy) raster=std::min(raster,0.32f);
     if (quality==GameSettings::Balanced) raster=std::min(raster,0.4f);
     const int span = static_cast<int>(std::round(size / raster));
@@ -307,6 +313,21 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     SDL_Color color;
     SDL_GetRenderDrawColor(renderer, &color.r, &color.g, &color.b, &color.a);
     ++frame;
+    // Drop old lighting only between passes. Patches retain their baked
+    // colours and can regenerate discarded corners on the next visit.
+    constexpr std::size_t limit=18u*1024*1024/sizeof(LightChunk);
+    if (handheld && lightCount>limit) {
+        auto ages=lightUsed;
+        const auto cutoff=ages.end()-limit-1;
+        std::nth_element(ages.begin(),cutoff,ages.end());
+        for (std::size_t i=0;i<lighting.size() && lightCount>limit;++i) {
+            if (lighting[i] && lightUsed[i]<=*cutoff) {
+                lighting[i].reset();
+                lightUsed[i]=0;
+                --lightCount;
+            }
+        }
+    }
     const float half = extent * TILE_HEIGHT * 0.5f;
     // Include the elevated lip of a spring even on a patch without tiles.
     constexpr float overhang=std::max(156.f,TileModel::maxElevation+float(TileModel::Tree::Large));
@@ -439,7 +460,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     }
     // Use spare frames between water updates. Never compete with a visible
     // rebuild, change the zoom limit or evict part of the current window.
-    constexpr std::size_t bytes = 48u * 1024 * 1024;
+    const std::size_t bytes = (handheld ? 24u : 48u) * 1024 * 1024;
     const std::size_t budget = bytes / (size * size * 4);
     if (rebuild && !updated && !software && zoom<=.625f && cachedView.zoom==zoom &&
         (right-left+1)*(bottom-top+1)<=int(budget)) {
@@ -480,7 +501,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     treeWindow=window;
     cachedView=mirror;
 
-    // Limit live patches to 48 MiB or one viewport, rounded to whole pages.
+    // Keep at least one viewport, even on a high-density phone.
     if (patches.size() > budget && patches.size() > visible.size()) {
         std::vector<Uint64> ages;
         for (const auto& [key, patch] : patches) ages.push_back(patch.used);

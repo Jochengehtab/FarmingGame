@@ -10,7 +10,12 @@ struct GameSettings {
     // This order also identifies the five village commands on the LAN.
     enum Shortcut { Build, Barracks, Village, Trade, Map, ShortcutCount };
     std::string language="de";
-    Quality quality=High;
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+    static constexpr bool mobile=true;
+#else
+    static constexpr bool mobile=false;
+#endif
+    Quality quality=mobile ? Balanced : High;
     static constexpr int minFps=30, maxFps=500;
     int fps=60; // Zero keeps existing unlimited profiles uncapped.
     std::array<int,3> volume{80,60,80}; // Master, music, effects
