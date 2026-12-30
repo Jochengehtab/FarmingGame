@@ -63,7 +63,11 @@ public:
         {{24,24}, "HEIMAT", Owned, true}, {{24,8},"NORD"},
         {{40,24},"OST"}, {{24,40},"SUED"}, {{8,24},"WEST"}
     }};
-    struct Shot { float x, y, targetX, targetY, remaining; };
+    struct Shot {
+        float x, y, targetX, targetY, remaining;
+        int towerLevel=0; // Zero for ranged units.
+        bool enemy=false;
+    };
     struct VineStrike { int caster, target; float x, y, remaining; };
     std::vector<Entity> entities;
     std::vector<Shot> shots;
@@ -595,7 +599,7 @@ private:
         if (e.cooldown>0) return;
         if (auto* target=nearestEnemy(e,range)) {
             damage(*target,damageAmount+(e.enemy ? threat()-1 : 0));
-            shots.push_back({e.x,e.y,target->x,target->y,0.27f});
+            shots.push_back({e.x,e.y,target->x,target->y,0.27f,1+e.upgrade,e.enemy});
             if (e.upgrade==1) target->skill=1.65f;
             e.cooldown=1.15f;
         }

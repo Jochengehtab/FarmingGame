@@ -117,6 +117,18 @@ void checkVillageEconomy() {
     require(missing.ore(0)==0 && missing.trackProgress(0)==0 && missing.ore(1)==24,
             "An unconnected starting mine cannot deliver invisible cargo");
 
+    Economy harbours;
+    harbours.update(0,sites);
+    require(!harbours.construct(C::Boathouse,0,1),"No rival boathouse on credit");
+    harbours.update(48,sites);
+    const auto homeOre=harbours.ore(0);
+    for (int base:VillageRoster::rivals) {
+        const auto before=harbours.ore(base);
+        require(harbours.construct(C::Boathouse,0,base) && harbours.ore(base)==before-50 &&
+                harbours.ore(0)==homeOre && harbours.routeCount()==5,
+                "Pay the full harbour cost locally without touching the player's stock or mine routes");
+    }
+
     Economy extension;
     extension.update(0,sites);
     require(!extension.construct(C::Mine,192) && extension.routeCount()==5,"No construction on credit");

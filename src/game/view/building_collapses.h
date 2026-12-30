@@ -25,6 +25,7 @@ public:
     static constexpr int site(C::Kind kind,bool rival) {
         if (kind>=C::Hall && kind<=C::Depot) return int(kind)+(rival ? 5 : 0);
         if (kind==C::Infirmary && !rival) return 15;
+        if (kind==C::Boathouse) return 16;
         return kind==C::Wall ? 10 : kind==C::BuilderHut ? 11 : -1;
     }
     static constexpr int post(int index) { return index>=0 && index<3 ? 12+index : -1; }
@@ -37,7 +38,7 @@ public:
     Cell frame(SDL_Renderer* renderer,int building,int level,float left,SDL_FPoint foot,float zoom) {
         constexpr const char* names[]{"hall","barracks","mine","tower","depot",
             "rival_hall","rival_barracks","rival_mine","rival_tower","rival_depot",
-            "wall","hut","post1","post2","post3","infirmary"};
+            "wall","hut","post1","post2","post3","infirmary","boathouse"};
         if (left<=0 || !BuildingLevels::valid(level) || building<0 || building>=int(std::size(names))) return {};
         const int index=(level-1)/5;
         auto page=std::find_if(pages.begin(),pages.end(),[&](const Page& p) {

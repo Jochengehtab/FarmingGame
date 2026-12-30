@@ -216,6 +216,20 @@ def roster(sheet):
 
 
 def bee_shots():
+    volley = atlas("wabenfunken", (4*24, 6*4*16))
+    check_distinct("electric company shots", [extract(volley, f*24, row*16, 24, 16)
+                                               for row in range(24) for f in range(4)])
+    for level in range(1, 7):
+        sheet = atlas(f"company_volt_{level}", (24*52, 20*52))
+        for slot in range(10):
+            poses = [extract(sheet, frame%24*52, (slot*2+frame//24)*52, 52, 52) for frame in range(48)]
+            for clip in range(6):
+                # Attack clips deliberately return to their starting pose.
+                frames = {b"".join(frame) for frame in poses[clip*8:(clip+1)*8]}
+                if len(frames) < 4 or not all(any(frame[3::4]) for frame in frames):
+                    raise ValueError(f"Missing animation at level {level}, slot {slot}, clip {clip}")
+            check_distinct(f"electric company attacks {level}/{slot}", [poses[i] for i in (20, 28, 36)])
+
     # At full recoil the lens touches the projectile cut. Test the same small
     # region relative to both pivots, independent of atlas packing and padding.
     for sheet, first in (("bee", 6), ("volley", 2)):
@@ -302,6 +316,9 @@ def village():
     check_distinct("healing pulse", [extract(pulse, i*24, 0, 24, 24) for i in range(8)])
     check_distinct("treatment radius", [atlas("healing_range", (192, 192))[2]])
     check_distinct("tower range", [atlas("tower_range", (320, 320))[2]])
+    shots = atlas("tower_shots", (6*40, 40*24))
+    check_distinct("tower projectiles", [extract(shots, f*40, row*24, 40, 24)
+                                         for row in range(40) for f in range(6)])
     clocks = atlas("village_clock", (60*17, 48*17))
     for bank in range(4):
         border = 1 if bank < 2 else 0
@@ -335,10 +352,11 @@ def village():
     check_distinct("builder hut", huts)
     check_upgrade_steps("builder hut", huts[::8])
     check_collapse("hut", huts[::8])
-    boathouse = atlas("village_boathouse", (72, 1200))
-    levels = [extract(boathouse, 0, rank*60, 72, 60) for rank in range(20)]
+    boathouse = atlas("village_boathouse", (576, 1200))
+    levels = [extract(boathouse, frame*72, rank*60, 72, 60) for rank in range(20) for frame in range(8)]
     check_distinct("boathouse", levels)
-    check_upgrade_steps("boathouse", levels)
+    check_upgrade_steps("boathouse", levels[::8])
+    check_collapse("boathouse", levels[::8])
     check_distinct("pier", [atlas("village_pier", (49, 33))[2]])
     pins = atlas("tactical_pins", (108, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(9)])

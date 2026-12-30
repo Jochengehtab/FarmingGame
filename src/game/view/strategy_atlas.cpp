@@ -158,19 +158,45 @@ static SDL_FPoint priestEye(SDL_FPoint foot, SDL_FPoint target, float scale, flo
             std::lerp(y,target.y,reach)+(returning?4.f:sweep?-3.f:-8.f)*scale*4*t*(1-t)};
 }
 
-static void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPoint foot, float scale, int variant) {
+void Atlas::drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPoint foot, float scale, int variant) const {
     if (!motion.attackTarget || motion.phase<0.3f || motion.phase>0.5f) return;
     const auto target=*motion.attackTarget;
     const float travel=(motion.phase-0.3f)*5;
-    const SDL_FPoint start{foot.x,foot.y-16*scale};
+    // The four electric weapons share the normal volley timing and impact.
+    // Origins are measured from the foot pivot in the 52 px company cells.
+    int weapon=-1;
+    SDL_FPoint start{foot.x,foot.y-16*scale};
+    switch (motion.look) {
+        case TroopLook::Blitzlanze: weapon=0; break;
+        case TroopLook::Leuchtlot: weapon=1; break;
+        case TroopLook::Donnerfalter: weapon=2; break;
+        case TroopLook::Bogenstrom: weapon=3; break;
+        default: break;
+    }
+    if (weapon>=0 && FigureLevels::valid(motion.level)) {
+        if (!voltShots) voltShots.reset(FigureAnimations::load(renderer,"assets/wabenfunken.png"));
+        constexpr SDL_FPoint origins[]{{15,-9},{3,-9},{6,-17},{13,-16}};
+        const float unit=scale*2*SpriteSequence::unitSpriteScale;
+        start={foot.x+origins[weapon].x*(motion.heading.x<0 ? -unit : unit),foot.y+origins[weapon].y*unit};
+    } else weapon=-1;
     const float dx=target.x-start.x,dy=target.y-start.y;
     const float length=std::max(1.0f,std::hypot(dx,dy));
     const float arc=4*travel*(1-travel)*scale;
     const int spread=variant==0?0:1;
+    const float spacing=weapon>=0 ? 13.f : 9.f;
     for (int i=-spread;i<=spread;++i) {
-        const float side=i*9*arc, height=variant==2 ? 31*arc : 0;
+        const float side=i*spacing*arc, height=variant==2 ? 31*arc : 0;
         const SDL_FPoint head{start.x+travel*dx-side*dy/length,start.y+travel*dy+side*dx/length-height};
         const float vx=dx, vy=dy+(variant==2 ? 124*(2*travel-1)*scale : 0);
+        if (weapon>=0 && voltShots) {
+            const float tangent=4*spacing*i*(1-2*travel)*scale/length;
+            const float angle=std::atan2(vy+tangent*dx,vx-tangent*dy);
+            const SDL_FRect src{24.f*std::clamp(int(4*travel),0,3),16.f*(4*(motion.level-1)+weapon),24,16};
+            const SDL_FPoint pivot{16.5f*scale,8.5f*scale};
+            const SDL_FRect dst{std::round(head.x-pivot.x),std::round(head.y-pivot.y),src.w*scale,src.h*scale};
+            SDL_RenderTextureRotated(renderer,voltShots.get(),&src,&dst,angle*180/SDL_PI_F,&pivot,SDL_FLIP_NONE);
+            continue;
+        }
         const float size=10*scale/std::max(1.0f,std::hypot(vx,vy));
         const SDL_FPoint tail{head.x-vx*size,head.y-vy*size};
         SDL_SetRenderDrawColor(renderer,52,35,49,255);
@@ -280,6 +306,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
         }
     }
     if (builderHut.at(0)) hutSmoke.reset(FigureAnimations::load(renderer,"assets/village_hut_smoke.png"));
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Tower)
+        towerShots.reset(FigureAnimations::load(renderer,"assets/tower_shots.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Boathouse)
         boathouse.reset(FigureAnimations::load(renderer,"assets/village_boathouse.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
@@ -308,6 +336,24 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
             textures[faction][kind] = bake(renderer, design(unitKind, faction != 0), accents[unitKind], faction != 0);
         }
     }
+}
+
+void Atlas::drawTowerShot(SDL_Renderer* renderer, SDL_FPoint muzzle, SDL_FPoint target, float zoom,
+                          float phase, int level, bool enemy) const {
+    if (!towerShots || !BuildingLevels::valid(level) || zoom<=0) return;
+    // The six MCP frames face right. The pivot sits inside the head, so
+    // the tail follows the tangent even on the way down to a lower terrace.
+    const float t=std::clamp(phase,0.f,1.f);
+    const float arc=36*zoom;
+    const float x=std::lerp(muzzle.x,target.x,t);
+    const float y=std::lerp(muzzle.y,target.y,t)-arc*t*(1-t);
+    const float angle=std::atan2(target.y-muzzle.y-arc*(1-2*t),target.x-muzzle.x);
+    const float scale=std::max(.625f,zoom);
+    const SDL_FPoint pivot{30.5f*scale,12.5f*scale};
+    const int row=level-1+(enemy ? BuildingLevels::maximum : 0);
+    const SDL_FRect src{40.f*std::min(5,int(t*6)),24.f*row,40,24};
+    const SDL_FRect dst{std::round(x-pivot.x),std::round(y-pivot.y),src.w*scale,src.h*scale};
+    SDL_RenderTextureRotated(renderer,towerShots.get(),&src,&dst,angle*180/SDL_PI_F,&pivot,SDL_FLIP_NONE);
 }
 
 Atlas::~Atlas() {
@@ -480,7 +526,8 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
         return infirmary;
     }
     if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) {
-        source={0,60.f*(rank-1),72,60};
+        const int frame=kind==StrategyCampaign::Boathouse ? VillageLevelsArt::frame(idleClock) : 0;
+        source={72.f*frame,60.f*(rank-1),72,60};
         return kind==StrategyCampaign::Boathouse ? boathouse.get() : villageFrame(kind,enemy,rank);
     }
     if (kind==StrategyCampaign::Wall) {
@@ -619,9 +666,10 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
             drawHutSmoke(renderer,hutSmoke.get(),frame,motion.level,foot,pixelSize/2,tint);
         }
-        auto* hut=entity.kind==StrategyCampaign::Boathouse ? boathouse.get() : villageFrame(entity.kind,false,motion.level);
-        if (hut) FigureAnimations::drawCell(renderer,hut,
-            motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
+        SDL_FRect source{};
+        if (auto* hut=buildingArt(entity.kind,entity.enemy,motion.level,source))
+            FigureAnimations::drawCell(renderer,hut,int(source.x)/72,8,72,60,{36,60},foot,pixelSize/2,
+                                       SDL_FLIP_NONE,tint,int(source.y));
         return;
     }
     if (entity.kind==StrategyCampaign::Wall || (entity.kind==StrategyCampaign::Tower && !motion.level)) {

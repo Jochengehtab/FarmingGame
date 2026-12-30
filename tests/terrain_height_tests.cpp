@@ -211,8 +211,9 @@ void checkTerrainHeights(SDL_Renderer* renderer) {
     float minimum = TileModel::maxElevation, maximum = 0.0f;
     bool sampledWater = false, sampledLand = false, sampledRaisedSeam = false, sampledLedge = false;
     std::array<bool, 5> plateaus{};
-    for (int y = 0; y <= 96; y += 3) {
-        for (int x = 0; x <= 96; x += 3) {
+    // Sample both banks of the new river as well as the high ground beyond.
+    for (int y = 0; y <= 192; y += 3) {
+        for (int x = 0; x <= 192; x += 3) {
             const float h = world.getElevationAtVertex(x, y);
             minimum = std::min(minimum, h);
             maximum = std::max(maximum, h);

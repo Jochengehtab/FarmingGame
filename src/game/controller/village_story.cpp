@@ -371,9 +371,14 @@ void TileScene::followStory(int w,int h) {
 }
 
 void TileScene::applyStoryProgress() {
-    skeleton.setTruces(tale->allies());
-    supplies.setVillageLeader(tale->leadsVillage());
-    upgrades.setStoryProgress(tale->leadsVillage(),tale->allies());
+    const bool leader=tale && tale->leadsVillage();
+    const int alliances=tale ? tale->allies() : 0;
+    if (tale) {
+        skeleton.setTruces(alliances);
+        supplies.setVillageLeader(leader);
+    }
+    // Named solo worlds can open the chronicle without opting into story training limits.
+    if (!sceneManager.singleMap()) upgrades.setStoryProgress(leader,alliances);
 }
 
 void TileScene::respond(int answer) {

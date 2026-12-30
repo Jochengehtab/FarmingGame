@@ -57,9 +57,11 @@ public:
 
         float collapseLeft = 0; // Transient, never persisted with the ruin.
         bool raiding = false, sailing = false;
+        float shoreWait=0; // A blocked raiding party can request one forward harbour.
         int raidSite = -1; // Facility index, or -1 for the town hall.
         int siegeTarget = -1; // -1 idle, 0 raid objective, 1+i wall, -2-i tower
         TroopRoute route;
+        int shotLevel = 1; // A mid-flight upgrade only changes the next projectile's art.
         bool isBuilding() const { return buildingHalfWidth > 0; }
         float towerRange() const { return float(BuildingLevels::towerRange(level)); }
         int siegeDamage() const { return level+(isGolem()?4:0); }
@@ -158,6 +160,22 @@ public:
     int approaching() const { return raidPlan().orders.base; }
     float nextRaid() const { return waveClock; }
     int raiders() const;
+    struct Ferry {
+        WaterRoute::Berth pier;
+        int base=0,level=1;
+        bool active=false;
+        enum Phase { Docked, Planning, Boarding, Outbound, Returning } phase=Docked;
+        std::vector<std::size_t> crew;
+        TroopRoute planner;
+        WaterRoute trip;
+        float progress=0,wait=0;
+        bool atSea() const { return phase==Outbound || phase==Returning; }
+        SDL_FPoint position() const { return atSea() ? trip.sample(progress) : pier.water; }
+    };
+    static constexpr int forwardPort(int base) { return VillageRoster::villageCount+base; }
+    const Ferry& ferry(int slot) const { return fleet.at(slot); }
+    std::span<const Ferry> ferries() const { return fleet; }
+    std::optional<SDL_FPoint> forwardRequest(int base) const;
     void treatWounded(float elapsed,SDL_FPoint hut,int level,SDL_FPoint hero,std::span<Defender> allies);
     float healingPulse() const { return heroTreatment.pulse; }
     float lethalHallHitIn(float horizon) const;
@@ -224,7 +242,8 @@ public:
 
     void renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                            float zoom, float ox, float oy) const;
-    void renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const;
+    void renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
+                          float zoom, float ox, float oy) const;
     void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, const StrategySprites::Atlas& atlas,
                              float zoom, float ox, float oy) const;
 
@@ -262,6 +281,12 @@ private:
     std::vector<std::size_t> raidParty(int base,int limit,bool fortified,bool regularsOnly=false) const;
     Ending outcome=Ending::None;
     int routeBudget=0;
+    std::array<Ferry,2*VillageRoster::villageCount> fleet;
+    const Ferry* transport(const Fighter& f) const;
+    void refreshPiers(TileModel& terrain);
+    void updateFleet(float elapsed,TileModel& terrain);
+    void writeFleet(std::ostream& out) const;
+    bool readFleet(std::istream& in,TileModel& terrain);
     void updateDefence(float elapsed,TileModel& terrain,Player& player,std::span<Defender> allies);
     bool safeToRebuild(const Fighter& site, SDL_FPoint hero, std::span<const Defender> allies) const;
     bool siege(Fighter& enemy,TileModel& terrain,float elapsed);

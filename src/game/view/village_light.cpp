@@ -133,7 +133,7 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,i
     using C=StrategyCampaign;
     if (!texture || sky.night<.01f || kind==C::Wall) return;
     // Socket offsets in native pixels relative to the foot of the building.
-    float x=0,y=-17;
+    float x=0,y=-17,glowSize=zoom;
     switch (kind) {
         case C::Tower: x=9; y=-43; break;
         case C::Hall:
@@ -142,7 +142,20 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,i
             lights.push_back({{foot.x-x*zoom,foot.y+y*zoom},zoom,false});
             break;
         case C::BuilderHut: x=-12; break;
-        case C::Boathouse: x=8; y=-21; break;
+        case C::Boathouse:
+            x=13;
+            y=-20;
+            if (level>=6) lights.push_back({{foot.x-x*zoom,foot.y+y*zoom},zoom,false});
+            // Harbour beacons rise above the gate, first on the right, then on both sides.
+            if (level>=7) {
+                const auto beacon=[&](int side,bool tall) {
+                    const float height=level>=19 ? 40.5f : level>=17 ? 41.5f : tall ? 44.5f : 43.5f;
+                    lights.push_back({{foot.x+side*24*zoom,foot.y-height*zoom},zoom,false});
+                };
+                beacon(1,level>=13);
+                if (level>=8) beacon(-1,level>=14);
+            }
+            break;
         case C::Workshop: x=25; break;
         case C::Infirmary:
             // The greenhouse displaces the lantern. The stone portal adds a matching pair.
@@ -154,13 +167,22 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,i
                 if (level>=10) lights.push_back({{foot.x-x*zoom,foot.y+y*zoom},zoom,false});
             }
             break;
-        case C::Depot: x=-18; y=-16; break;
+        case C::Depot:
+            x=-18;
+            y=-16;
+            // A furnace opens to the right of the tracks at level 15, then to the left.
+            if (level>=15) lights.push_back({{foot.x+28.5f*zoom,foot.y-16.5f*zoom},.85f*zoom,false});
+            if (level>=16) {
+                lights.push_back({{foot.x-27.5f*zoom,foot.y-16.5f*zoom},.85f*zoom,false});
+                glowSize=.5f*zoom; // Keep the adjacent lantern distinct from the furnace.
+            }
+            break;
         case C::Mine: x=-16; y=-16; break;
         default: break;
     }
-    lights.push_back({{foot.x+x*zoom,foot.y+y*zoom},zoom,false});
+    lights.push_back({{foot.x+x*zoom,foot.y+y*zoom},glowSize,false});
     if (kind!=C::Tower)
-        lights.push_back({{foot.x+(kind==C::Hall || kind==C::Infirmary ? 0.f:x*.5f*zoom),foot.y+4*zoom},zoom,true});
+        lights.push_back({{foot.x+(kind==C::Hall || kind==C::Infirmary || kind==C::Boathouse ? 0.f:x*.5f*zoom),foot.y+4*zoom},zoom,true});
 }
 
 void VillageLight::headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPoint target,float zoom) const {

@@ -194,8 +194,8 @@ void checkVillageUpgrades() {
     check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,hutSlot})==std::pair{8,8} &&
           buildings[4].buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
     check(economy.constructionPrice(C::Boathouse)==40 && levels.health({U::Village,boatSlot})==std::pair{8,8} &&
-          buildings.back().buildingHalfWidth()==28 && !home.supplies.construct(C::Boathouse,0,1),
-          "Only the player may build a boathouse with the home market discount");
+          buildings.back().buildingHalfWidth()==28 && economy.constructionPrice(C::Boathouse,1)==50,
+          "Only the player's boathouse receives the home market discount");
     check(!levels.buy({U::Village,U::foundingSites+1}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {

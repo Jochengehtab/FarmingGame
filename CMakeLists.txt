@@ -129,6 +129,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
         src/game/model/entities/village_defence.cpp
+        src/game/model/entities/village_ferry.cpp
         src/game/model/village_upgrades.cpp
         src/game/model/rail_traffic.cpp
         src/game/model/rail_crossing.cpp
@@ -262,6 +263,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_infirmary.png"
         "${ASSETS_DIR}/healing_range.png"
         "${ASSETS_DIR}/tower_range.png"
+        "${ASSETS_DIR}/tower_shots.png"
         "${ASSETS_DIR}/healing_pulse.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"
@@ -279,6 +281,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/map_snow.png"
         "${ASSETS_DIR}/map_springs.png"
         "${ASSETS_DIR}/river_spring.png"
+        "${ASSETS_DIR}/river_outlet.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/das_kraftwerk.png"
         "${ASSETS_DIR}/morgenhain_crest.png"
@@ -384,6 +387,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/marshal_vines.png"
         "${ASSETS_DIR}/electric_bee.png"
         "${ASSETS_DIR}/bee_specials.png"
+        "${ASSETS_DIR}/wabenfunken.png"
         "${ASSETS_DIR}/dragonfly_sprites.png"
         "${ASSETS_DIR}/dragonfly_laser.png"
         "${ASSETS_DIR}/dragonfly_clips.json"
@@ -396,7 +400,7 @@ foreach(level RANGE 1 20)
     list(APPEND GAME_ASSETS "${ASSETS_DIR}/mine_cart_${level}.png")
 endforeach()
 
-foreach(site hall barracks mine tower depot rival_hall rival_barracks rival_mine rival_tower rival_depot wall hut post1 post2 post3 infirmary)
+foreach(site hall barracks mine tower depot rival_hall rival_barracks rival_mine rival_tower rival_depot wall hut post1 post2 post3 infirmary boathouse)
     foreach(page RANGE 1 4)
         list(APPEND GAME_ASSETS "${ASSETS_DIR}/collapse_${site}_${page}.png")
     endforeach()

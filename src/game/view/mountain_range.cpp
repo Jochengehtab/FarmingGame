@@ -7,6 +7,7 @@
 #include "game/view/visible_texture.h"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <mutex>
 #include <unordered_map>
@@ -96,8 +97,9 @@ struct Range {
             p.granite=std::max(p.granite,outer);
             p.shoulder=std::max(p.shoulder,outer);
             // Continue the wet bank under the lip and exclude pines from the
-            // spillway, even where an adjacent tile happens to be grass.
-            if (bed>0 || (source.nearBank && d<length+80 && across<104))
+            // spillway. On the near bank leave one pine height of clearance
+            // beyond the rocks so their foreground edge cannot cut off a crown.
+            if (bed>0 || (source.nearBank && d<length+80 && across<140))
                 p.edge=Biome::SHALLOW_WATER;
             if (bed>0) {
                 const float wet=bed*(1-ramp((d-12)/54));
@@ -461,6 +463,11 @@ struct View {
 };
 } // namespace
 
+struct MountainRange::Prepared {
+    Patch patch;
+    std::unique_ptr<Picture> pixels;
+};
+
 void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent, float zoom,
                            float ox, float oy, int width, int height, double seconds) {
     const auto outside=[&](float x,float y,float w,float h) {
@@ -513,9 +520,21 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int right=int(std::ceil((width+16*margin-ox)/(span*zoom)));
     const int bottom=int(std::ceil((height+60*margin-oy)/(span*zoom)));
     int visible=0;
+    const auto finish=[&] {
+        auto data=pending.get();
+        auto& patch=patches[pendingKey];
+        patch=std::move(data->patch);
+        patch.relief.reset(upload(renderer,data->pixels->data(),size,size));
+        patch.used=frame-1;
+    };
+    // A turn or zoom must never wait for an offscreen prediction. Only
+    // join a busy worker if its exact patch has become visible.
+    if (pending.valid() && pending.wait_for(std::chrono::seconds(0))!=std::future_status::timeout)
+        finish();
     for (int y=top;y<bottom;++y) {
         for (int x=left;x<right;++x) {
             if (!outside(float(x*span),float(y*span),float(span),float(span))) continue;
+            if (pending.valid() && pendingKey==std::array{x,y,step}) finish();
             auto& patch=patches[{x,y,step}];
             ++visible;
             patch.used=frame;
@@ -523,10 +542,12 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         }
     }
     constexpr std::size_t budget=128;
+    const bool lookAhead=batch.jobs.empty();
     if (panning && batch.jobs.empty() && visible+(right-left)+(bottom-top)+1<=int(budget)) {
         const float gapX=dx<0 ? -110*margin-ox-left*span*zoom : right*span*zoom+ox-width-16*margin;
         const float gapY=dy<0 ? -16*margin-oy-top*span*zoom : bottom*span*zoom+oy-height-60*margin;
         prefetchAhead(left,top,right,bottom,dx,dy,span*zoom,gapX,gapY,[&](int x,int y) {
+            if (pending.valid()) return true;
             if (!outside(float(x*span),float(y*span),float(span),float(span))) return false;
             auto& patch=patches[{x,y,step}];
             patch.used=frame-1; // keep warm without drawing off-screen peaks or snow
@@ -538,13 +559,37 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     if (!batch.jobs.empty()) {
         // Resolve drainage before starting workers. Include the sampling halo
         // and any ridges that can project into a patch from below it.
-        if (extent==TILE_SIZE) for (auto [x,y]:model.riverSprings()) {
-            const auto s=MountainSpring::at(x,y);
+        const auto addPass=[&](Point p) {
+            const auto s=MountainSpring::at(p.x,p.y);
             if (std::any_of(batch.jobs.begin(),batch.jobs.end(),[&](const Job& job) {
                 return s.mouth.x>=job.left-720 && s.mouth.x<=job.left+span+720 &&
                        s.mouth.y>=job.top-440 && s.mouth.y<=job.top+span+maxHeight+440;
             })) range.springs.push_back(s);
+        };
+        if (extent==TILE_SIZE) {
+            if (const auto gate=model.riverOutlet()) addPass(*gate);
+            for (auto p:model.riverSprings()) addPass(p);
         }
+        // Keep at most one speculative patch. All SDL texture operations
+        // stay on this thread, even when the camera leaves the range.
+        if (lookAhead && SDL_GetNumLogicalCPUCores()>1) {
+            const int x=batch.jobs.front().left,y=batch.jobs.front().top;
+            pendingKey={x/span,y/span,step};
+            pending=std::async(std::launch::async|std::launch::deferred,
+                [terrain=model.terrainSnapshot(),extent,px=range.phaseX,py=range.phaseY,
+                 springs=std::move(range.springs),step,x,y]() mutable {
+                    Range local{*terrain,extent,px,py,{},{},std::move(springs)};
+                    auto data=std::make_shared<Prepared>();
+                    Batch work{local,step,{}};
+                    work.jobs.push_back({&data->patch,x,y,{}});
+                    Batch::bake(&work);
+                    data->pixels=std::move(work.jobs.front().pixels);
+                    return data;
+                });
+            batch.jobs.clear();
+        }
+    }
+    if (!batch.jobs.empty()) {
         std::array<SDL_Thread*,3> workers{};
         const int threads=std::min(SDL_GetNumLogicalCPUCores(),static_cast<int>(batch.jobs.size()));
         for (int i=0;i<threads-1 && i<static_cast<int>(workers.size());++i)

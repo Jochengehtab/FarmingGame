@@ -490,7 +490,10 @@ void StrategyScene::render(double) {
         for (const auto& shot:game.shots) {
             const auto a=project(shot.x,shot.y), b=project(shot.targetX,shot.targetY);
             const float t=1.0f-shot.remaining/0.27f;
-            rect(std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)-17*camera.zoom,6*camera.zoom,3*camera.zoom,gold);
+            if (shot.towerLevel)
+                spriteAtlas.drawTowerShot(renderer,{a.x,a.y-54*camera.zoom},{b.x,b.y-17*camera.zoom},
+                                          camera.zoom,t,shot.towerLevel,shot.enemy);
+            else rect(std::lerp(a.x,b.x,t),std::lerp(a.y,b.y,t)-17*camera.zoom,6*camera.zoom,3*camera.zoom,gold);
         }
         ground.light.finish();
         spriteAtlas.flushHealth(renderer);
