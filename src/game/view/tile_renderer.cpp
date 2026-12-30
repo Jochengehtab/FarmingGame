@@ -224,16 +224,6 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
 void TileRenderer::drawSprings(float zoom,float ox,float oy,int width,int height) {
     if (extent!=TILE_SIZE) return;
     const float pixel=WaterSurface::worldPixelSize*zoom;
-    if (wellArt) for (const auto [x,y]:model.valleySprings()) {
-        const auto p=TileModel::tileToWorld(x,y);
-        const SDL_FRect dst{std::round(p.x*zoom+ox-20*pixel),std::round(p.y*zoom+oy-16*pixel),
-                            std::round(40*pixel),std::round(24*pixel)};
-        if (dst.x+dst.w<0 || dst.x>=width || dst.y+dst.h<0 || dst.y>=height) continue;
-        const int phase=(int(std::fmod(waterTime*10,6))+x+3*y)%6;
-        const SDL_FRect src{float(phase*40),0,40,24};
-        const auto flow=model.riverVelocityAtTile(x,y);
-        SDL_RenderTextureRotated(renderer,wellArt,&src,&dst,0,nullptr,flow.x<0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
-    }
     if (!springArt) return;
     // Both views of the spring end at the same wet edge as the river mesh.
     // Mirror across the crest, never along the flow.

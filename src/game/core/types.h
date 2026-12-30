@@ -20,7 +20,9 @@ struct Selection {
     Color selectionColor = {0, 0, 0, 0};
 
     std::uint32_t worldSeed=0;
-    bool compactVillages=false; // VILLAGE8 sites, independent of the terrain seed.
+    bool compactVillages=false;
+    bool contourWater=false;
+    bool legacyWater() const { return compactVillages || contourWater; }
 
     // Save names encode a reversible map pin, independently of the terrain generator.
     std::uint64_t regionId() const {

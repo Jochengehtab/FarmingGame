@@ -32,7 +32,6 @@ public:
     }
 
     std::span<const Point> riverSprings() const;
-    std::span<const Point> valleySprings() const;
     std::optional<Point> riverStep(int x,int y) const;
     bool isRiverTile(int x,int y) const { return riverStep(x,y).has_value(); }
 
@@ -235,6 +234,7 @@ private:
         return std::abs(perlinNoise.normalizedOctave2D_01(x*.015+500,y*.015+500,2,.5)-.5)<.02;
     }
     struct Rivers;
+    bool carvedAt(int x,int y) const;
     mutable std::shared_ptr<const Rivers> rivers;
     const Rivers& drainage() const;
     static constexpr int shoreRadius = 8;

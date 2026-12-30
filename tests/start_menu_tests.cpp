@@ -1306,7 +1306,18 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
     require(count==2,"A map click in a solo world cannot add a village");
 
-    // A VILLAGE8 save replays compact foundations, even on a fresh scene.
+    // Keep the original shoreline under a pre-mountain village on reload.
+    auto contours=centre;
+    contours.contourWater=true;
+    std::filesystem::remove(current);
+    { TileScene old(screen.renderer,sm,contours); }
+    const auto previousTerrain=contents();
+    require(previousTerrain.starts_with(SceneManager::contourFormat),"Preserve a VILLAGE11 shoreline");
+    { TileScene reopened(screen.renderer,sm,centre); reopened.update(.1); }
+    require(contents().starts_with(SceneManager::contourFormat) && contents()!=previousTerrain,
+            "Reopen the original river layout even from a new map selection");
+
+    // A compact save replays its foundations, even on a fresh scene.
     auto compact=centre;
     compact.compactVillages=true;
     std::filesystem::remove(current);

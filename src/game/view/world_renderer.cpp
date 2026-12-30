@@ -219,7 +219,7 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
     for (int i:worldModel.getSprings()) {
         const int x=i%MAP_WIDTH,y=i/MAP_WIDTH;
         const int cel=(int(std::fmod(frame,6.))+x+3*y)%6;
-        if (!worldModel.singleMap || WorldModel::tileAt({x+.5f,y+.5f})) {
+        if (!worldModel.singleMap) {
             // The rock face is already part of the coarse relief. Only its
             // central spout moves, so neighbouring terrain cells stay still.
             const auto c=atlas[(cel/3*9+5)*32+cel%3*9+4];

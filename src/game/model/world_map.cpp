@@ -278,7 +278,7 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
     const auto height=[&](int i)->Uint8& { return relief[(i/W/2)*reliefWidth+(i%W)/2]; };
     std::vector<int> inlets;
     std::vector<bool> mouth(pixels.size());
-    const auto project=[&](Point source,bool mountain) {
+    const auto project=[&](Point source) {
         const auto pixel=[](Point p) {
             const auto v=mapPoint({float(p.x),float(p.y)});
             return idx(int(v.x),int(v.y));
@@ -290,7 +290,7 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
         for (int dy=-2;dy<=2;++dy) for (int dx=-2;dx<=2;++dx) {
             const int i=centerPixel+dy*W+dx,d=dx*dx+dy*dy;
             if (d>=best || waterKinds[i]!=WaterKind::River) continue;
-            if (mountain ? edge(i)<-1 : edge(i)>=-1) continue;
+            if (edge(i)<-1) continue;
             best=d;
             inlet=i;
         }
@@ -299,9 +299,7 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
         while (const auto next=terrain.riverStep(source.x,source.y)) source=*next;
         mouth[pixel(source)]=true;
     };
-    for (auto source:terrain.riverSprings()) project(source,true);
-    const auto mountainCount=inlets.size();
-    for (auto source:terrain.valleySprings()) project(source,false);
+    for (auto source:terrain.riverSprings()) project(source);
 
     // Distance to dry land biases drainage towards the centre of a channel.
     // The playable diamond is inset, so all eight neighbours are in bounds.
@@ -383,21 +381,19 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
     }
     for (auto& kind:waterKinds) if (kind==WaterKind::River) kind=WaterKind::Lake;
 
-    for (size_t j=0;j<inlets.size();++j) {
-        const int inlet=inlets[j];
-        const bool mountain=j<mountainCount;
+    for (int inlet:inlets) {
         // A winding bank can cross the edge twice within a handful of pixels.
         // Feed that channel once instead of placing two neighbouring spouts.
         int reach=0;
         for (int i=inlet;downstream[i]>=0 && waterKinds[i]!=WaterKind::River && reach<12;i=downstream[i])
             ++reach;
-        if (reach<(mountain ? 12 : 3)) continue;
+        if (reach<12) continue;
         // Search the unplayable foothills for the nearest exposed rock face.
         // Penalize climbs in the downstream direction and avoid existing beds.
         std::priority_queue<Node,std::vector<Node>,std::greater<>> frontier;
-        if (mountain) frontier.emplace(0,inlet);
+        frontier.emplace(0,inlet);
         queue.clear();
-        int source=mountain ? -1 : inlet;
+        int source=-1;
         while (!frontier.empty()) {
             const auto [distance,i]=frontier.top();
             frontier.pop();
@@ -424,7 +420,7 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
         springs.push_back(source);
         // Outside the diamond use the bank mask for spring clearance. Leave
         // room for the 9x9 source art and keep the next brook off its rocks.
-        if (mountain) for (int y=-12;y<=12;++y) for (int x=-12;x<=12;++x) {
+        for (int y=-12;y<=12;++y) for (int x=-12;x<=12;++x) {
             const int n=source+y*W+x;
             if (edge(n)>=0) width[n]=std::max<Uint8>(width[n],std::max(std::abs(x),std::abs(y))<=5 ? 2 : 1);
         }

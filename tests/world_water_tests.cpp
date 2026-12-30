@@ -961,12 +961,7 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             visit(x,y);
         }
         check(!queue.empty(),"A generated village has mountain-fed rivers");
-        check(!valley.valleySprings().empty(),"Long inland tributaries have their own springs");
-        for (auto [x,y]:valley.valleySprings()) {
-            check(x>0 && y>0 && x<w-1 && y<w-1 && valley.isRiverTile(x,y),
-                  "Valley springs start inside the wet bed");
-            visit(x,y);
-        }
+        bool inland=false;
         for (int i:queue) {
             Point p{i%w,i/w};
             for (int j=0;j<4;++j) {
@@ -977,7 +972,15 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             const auto v=valley.riverVelocityAtTile(float(i%w),float(i/w));
             const auto axis=TileModel::tileToWorld(p.x-i%w,p.y-i/w);
             check(v.x*axis.x+v.y*axis.y>0,"The spring current moves towards the outlet");
+            check(std::min({p.x,p.y,w-1-p.x,w-1-p.y})>0,"Each spring flows away from the mountain");
+            for (int n=0;n<4*w;++n) {
+                inland|=std::min({p.x,p.y,w-1-p.x,w-1-p.y})>w/4;
+                const auto next=valley.riverStep(p.x,p.y);
+                if (!next) break;
+                p=*next;
+            }
         }
+        check(inland,"Mountain rivers carve a continuous route deep into the valley");
         for (size_t j=0;j<queue.size();++j) {
             const int x=queue[j]%w,y=queue[j]/w;
             visit(x-1,y); visit(x+1,y); visit(x,y-1); visit(x,y+1);
@@ -1016,10 +1019,14 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
         check(lakes>0,"The valley has receiving pools");
         if (!seed) {
             checkSpringViews(renderer,surface,valley);
+            Selection old;
+            old.contourWater=true;
+            TileModel saved(old);
+            checkSpringViews(renderer,surface,saved);
             // This lake used to end in a straight 17-tile cut along the
             // northeast edge. Both ends must return to the playable shore.
             const auto reach=[&](int x) {
-                const auto p=TerrainArt::groundVertex(valley,w,{x,0}).water;
+                const auto p=TerrainArt::groundVertex(saved,w,{x,0}).water;
                 return -.5f-TileModel::worldToTile(p.x,p.y).y;
             };
             check(reach(192)>1 && reach(192)>reach(185) && reach(192)>reach(200),
@@ -1027,12 +1034,12 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             // Keep the banks either side of the cascade behind its lip.
             // A flat or overextended bank draws a foam line midstream.
             const auto cascade=[&](int y) {
-                const auto p=TerrainArt::groundVertex(valley,w,{0,y}).water;
+                const auto p=TerrainArt::groundVertex(saved,w,{0,y}).water;
                 return -.5f-TileModel::worldToTile(p.x,p.y).x;
             };
             check(cascade(71)>cascade(77)+.5f && cascade(77)<1.1f,
                   "The bank curves around the waterfall without crossing the pool");
-            TileRenderer view(renderer,valley);
+            TileRenderer view(renderer,saved);
             const auto p=TileModel::tileToWorld(192,-1);
             const auto frame=[&](int pan) {
                 view.render(.5f,surface->w*.5f-p.x*.5f+pan,surface->h*.5f-p.y*.5f,surface->w,surface->h);
@@ -1066,24 +1073,20 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
             check(std::abs(std::hypot(v.x,v.y)-1)<.0001f,"Every stream pixel has a direction");
             return i+int(std::round(v.x))+MAP_WIDTH*int(std::round(v.y));
         };
-        check(!map.getSprings().empty(),"Projected map contains mountain springs");
+        check(!map.getSprings().empty() && map.getSprings().size()==TileModel(site).riverSprings().size(),
+              "The overview preserves every mountain source in the valley");
         std::vector<int> distance(MAP_WIDTH*MAP_HEIGHT);
         for (auto [i,d]:map.getStreams()) {
             check(kind(i)==Kind::River && !distance[i],"A confluence shares one downstream current");
             distance[i]=d;
         }
         size_t visited=0;
-        int inland=0;
         for (int spring:map.getSprings()) {
-            if (WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f})) {
-                check(height(spring)==0,"A valley spring sits at water level");
-                ++inland;
-            } else {
-                check(height(spring)>=56,"Headwater flows from high rock outside the playable tiles");
-                for (int other:map.getSprings()) if (other!=spring)
-                    check(std::abs(spring%MAP_WIDTH-other%MAP_WIDTH)>=9 || std::abs(spring/MAP_WIDTH-other/MAP_WIDTH)>=9,
-                          "Spring sprites do not overlap");
-            }
+            check(!WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f}) && height(spring)>=56,
+                  "Every source is high in the mountain rock, never in the valley");
+            for (int other:map.getSprings()) if (other!=spring)
+                check(std::abs(spring%MAP_WIDTH-other%MAP_WIDTH)>=9 || std::abs(spring/MAP_WIDTH-other/MAP_WIDTH)>=9,
+                      "Spring sprites do not overlap");
             int i=spring;
             while (kind(i)==Kind::River && distance[i]>0) {
                 const int n=next(i);
@@ -1096,7 +1099,7 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
             check(distance[i]<0 || (kind(i)==Kind::Lake && height(i)==0),
                   "Every source reaches another stream or an inland basin without a gap");
         }
-        check(inland>0 && visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
+        check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
         // Negative distances now mark the centreline. Every other moving
         // pixel must reach it without crossing a bank or reversing course.
         for (auto [i,d,band]:map.getStreamMargins()) {
@@ -1110,7 +1113,6 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                   "The sides of a channel drain downhill without loops");
         }
         for (int spring:map.getSprings()) {
-            if (WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f})) continue;
             int wet=0;
             for (int dy=-1;dy<=1;++dy) for (int dx=-1;dx<=1;++dx)
                 wet+=kind(spring+dy*MAP_WIDTH+dx)==Kind::River;
