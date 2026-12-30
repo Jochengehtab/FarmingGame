@@ -133,7 +133,7 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,i
     using C=StrategyCampaign;
     if (!texture || sky.night<.01f || kind==C::Wall) return;
     // Socket offsets in native pixels relative to the foot of the building.
-    float x=0,y=-17;
+    float x=0,y=-17,glowSize=zoom;
     switch (kind) {
         case C::Tower: x=9; y=-43; break;
         case C::Hall:
@@ -167,11 +167,20 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,i
                 if (level>=10) lights.push_back({{foot.x-x*zoom,foot.y+y*zoom},zoom,false});
             }
             break;
-        case C::Depot: x=-18; y=-16; break;
+        case C::Depot:
+            x=-18;
+            y=-16;
+            // A furnace opens to the right of the tracks at level 15, then to the left.
+            if (level>=15) lights.push_back({{foot.x+28.5f*zoom,foot.y-16.5f*zoom},.85f*zoom,false});
+            if (level>=16) {
+                lights.push_back({{foot.x-27.5f*zoom,foot.y-16.5f*zoom},.85f*zoom,false});
+                glowSize=.5f*zoom; // Keep the adjacent lantern distinct from the furnace.
+            }
+            break;
         case C::Mine: x=-16; y=-16; break;
         default: break;
     }
-    lights.push_back({{foot.x+x*zoom,foot.y+y*zoom},zoom,false});
+    lights.push_back({{foot.x+x*zoom,foot.y+y*zoom},glowSize,false});
     if (kind!=C::Tower)
         lights.push_back({{foot.x+(kind==C::Hall || kind==C::Infirmary || kind==C::Boathouse ? 0.f:x*.5f*zoom),foot.y+4*zoom},zoom,true});
 }
