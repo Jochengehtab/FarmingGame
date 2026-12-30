@@ -95,7 +95,7 @@ struct Range {
             p.height=std::lerp(p.height+ridge*(source.nearBank ? 86 : 114),floor,bed);
             p.granite=std::max(p.granite,outer);
             p.shoulder=std::max(p.shoulder,outer);
-            // Continue the wet bank under the lip and exclude pines from the
+            // Continue the wet bank under the lip and exclude trees from the
             // spillway, even where an adjacent tile happens to be grass.
             if (bed>0 || (source.nearBank && d<length+80 && across<104))
                 p.edge=Biome::SHALLOW_WATER;
@@ -280,30 +280,29 @@ SDL_Texture* upload(SDL_Renderer* renderer, void* pixels, int width, int height)
     return texture;
 }
 
-// Sample the same tree line on both sides of every texture boundary.
-void treeLine(Picture& pixels, const Depth& depth, const Range& range, int left, int top, int step) {
-    if (step>4) return;
+// Keep just the roots in the terrain cache. The patch under each projected
+// root owns the whole crown, including branches that sway over a seam.
+void treeLine(std::vector<MountainRange::Tree>& trees, const Depth& depth, const Range& range,
+              int left, int top, int step) {
+    trees.clear();
     const int span=size*step;
-    for (int y=top;y<top+span+176;y+=16) for (int x=left-32;x<left+span+32;x+=32) {
+    for (int y=top;y<top+span+128;y+=16) for (int x=left;x<left+span;x+=32) {
         const auto h=WaterSprites::hashCell(x,y);
-        const int wx=x+static_cast<int>(h%31), wy=y+static_cast<int>((h>>6)%15);
+        const int wx=x+2*static_cast<int>(h%16), wy=y+2*static_cast<int>((h>>6)%8);
         const float d=border(float(wx),float(wy),range.extent);
-        if (d<10 || d>320 || wx<left-18 || wx>left+span+18) continue;
+        if (d<18 || d>320) continue;
         const auto p=range.sample(float(wx),float(wy));
-        if (p.height>126 || p.trail>.3f || TileModel::isWaterBiome(p.edge) || p.edge==Biome::SAND) continue;
-        const float density=(p.edge==Biome::FOREST ? .36f : .17f)+noise(wx/151.f,wy/79.f)*.44f;
+        // Full-size branches also need clearance from the rocks around a waterfall.
+        if (p.height>126 || p.trail>.3f || p.granite>0 || TileModel::isWaterBiome(p.edge) || p.edge==Biome::SAND) continue;
+        const float density=(p.edge==Biome::FOREST ? .28f : .12f)+noise(wx/151.f,wy/79.f)*.35f;
         if ((h>>24)/255.f > density*ramp((126-p.height)/53)) continue;
-        const int height=(24+static_cast<int>((h>>16)%13))/step, width=height*15/17;
-        const int u=static_cast<int>(std::floor(float(wx)/step))-left/step-width/2;
-        const int v=static_cast<int>(std::floor((wy-p.height)/step))-top/step-height;
-        for (int j=0;j<height;++j) for (int i=0;i<width;++i) {
-            if (i+u<0 || i+u>=size || j+v<0 || j+v>=size) continue;
-            if (top+depth[v+j][u+i]*step>wy+6) continue;
-            const char ink=TerrainArt::pine[j*17/height][i*15/width];
-            if (ink=='.') continue;
-            const auto c=TerrainArt::paint(ink,p.edge==Biome::SNOW);
-            pixels[v+j][u+i]=pack({float(c.r),float(c.g),float(c.b)},1-p.height*.002f);
-        }
+        const int root=wy-2*int(std::round(p.height*.5f));
+        if (root<top || root>=top+span || border(float(wx),float(root),range.extent)<12) continue;
+        // A nearer ridge can hide this site completely.
+        if (top+depth[(root-top)/step][(wx-left)/step]*step>wy+std::max(6,step)) continue;
+        const auto hash=WaterSprites::hashCell(wx,wy+1);
+        auto tree=range.model.groveTree(-1,{float(wx),float(wy)},p.edge,hash,density);
+        trees.push_back({tree,{float(wx),float(root)}});
     }
 }
 
@@ -311,7 +310,7 @@ void treeLine(Picture& pixels, const Depth& depth, const Range& range, int left,
 // each column. Adjacent patches sample the same lattice, including the halo
 // needed for the light normals and peaks whose bases lie below the patch.
 void landscape(Picture& pixels, const Range& range, int left, int top, int step,
-               std::array<SDL_FPoint,4>& peaks) {
+               std::array<SDL_FPoint,4>& peaks, std::vector<MountainRange::Tree>& trees) {
     // At coarser mountain resolutions a single grass pixel would become
     // an oversized speck. Keep only the broader landforms on these patches.
     const auto* sheet=TerrainArt::groundSheet(step==2);
@@ -355,7 +354,7 @@ void landscape(Picture& pixels, const Range& range, int left, int top, int step,
             horizon[i]=first;
         }
     }
-    treeLine(pixels,depth,range,left,top,step);
+    treeLine(trees,depth,range,left,top,step);
 }
 
 // The cloud layers share a periodic noise field. Composite the two wind speeds
@@ -462,7 +461,7 @@ struct View {
 } // namespace
 
 void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent, float zoom,
-                           float ox, float oy, int width, int height, double seconds) {
+                           float ox, float oy, int width, int height, double seconds, const DrawForest& drawForest) {
     const auto outside=[&](float x,float y,float w,float h) {
         return std::max({border(x,y,extent),border(x+w,y,extent),
                          border(x,y+h,extent),border(x+w,y+h,extent)})>-edgePadding;
@@ -502,16 +501,17 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
                 if (i>=batch.jobs.size()) return 0;
                 auto& job=batch.jobs[i];
                 job.pixels=std::make_unique<Picture>();
-                landscape(*job.pixels,batch.range,job.left,job.top,batch.step,job.patch->peaks);
+                landscape(*job.pixels,batch.range,job.left,job.top,batch.step,job.patch->peaks,job.patch->trees);
             }
         }
     } batch{range,step,{}};
-    // Include upwind ridges just outside the image while their snow is visible.
-    const float margin=zoom>.35f ? zoom : 0;
-    const int left=static_cast<int>(std::floor((-ox-110*margin)/(span*zoom)));
-    const int top=static_cast<int>(std::floor((-oy-16*margin)/(span*zoom)));
-    const int right=int(std::ceil((width+16*margin-ox)/(span*zoom)));
-    const int bottom=int(std::ceil((height+60*margin-oy)/(span*zoom)));
+    // Include offscreen roots while their crowns and shadows are visible.
+    const float grove=TileModel::Tree::Large*zoom;
+    const float side=zoom>=.25f ? 2*grove : grove;
+    const int left=static_cast<int>(std::floor((-ox-side)/(span*zoom)));
+    const int top=static_cast<int>(std::floor((-oy-grove)/(span*zoom)));
+    const int right=int(std::ceil((width+side-ox)/(span*zoom)));
+    const int bottom=int(std::ceil((height+grove-oy)/(span*zoom)));
     int visible=0;
     for (int y=top;y<bottom;++y) {
         for (int x=left;x<right;++x) {
@@ -524,8 +524,8 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     }
     constexpr std::size_t budget=128;
     if (panning && batch.jobs.empty() && visible+(right-left)+(bottom-top)+1<=int(budget)) {
-        const float gapX=dx<0 ? -110*margin-ox-left*span*zoom : right*span*zoom+ox-width-16*margin;
-        const float gapY=dy<0 ? -16*margin-oy-top*span*zoom : bottom*span*zoom+oy-height-60*margin;
+        const float gapX=dx<0 ? -side-ox-left*span*zoom : right*span*zoom+ox-width-side;
+        const float gapY=dy<0 ? -grove-oy-top*span*zoom : bottom*span*zoom+oy-height-grove;
         prefetchAhead(left,top,right,bottom,dx,dy,span*zoom,gapX,gapY,[&](int x,int y) {
             if (!outside(float(x*span),float(y*span),float(span),float(span))) return false;
             auto& patch=patches[{x,y,step}];
@@ -555,6 +555,7 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         for (auto& job : batch.jobs)
             job.patch->relief.reset(upload(renderer,job.pixels->data(),size,size));
     }
+    forest.clear();
     for (const auto& [coords,patch] : patches) {
         if (patch.used!=frame || !patch.relief) continue;
         const int x=coords[0], y=coords[1];
@@ -563,7 +564,13 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         if (dst.w>width || dst.h>height)
             drawVisible(renderer,patch.relief.get(),dst,{0,0,float(width),float(height)});
         else SDL_RenderTexture(renderer,patch.relief.get(),nullptr,&dst);
+        for (const auto& tree:patch.trees) {
+            const float cx=tree.root.x*zoom+ox,cy=tree.root.y*zoom+oy;
+            if (cx>=-side && cx<=width+side && cy>=-grove && cy<=height+grove)
+                forest.push_back(tree);
+        }
     }
+    if (!forest.empty()) drawForest(forest);
     const int scale=std::max(3,static_cast<int>(zoom*3));
     // Leave room for two 15 Hz ticks of camera travel. The next frame is
     // sampled in world coordinates, so a pan changes only the destination.

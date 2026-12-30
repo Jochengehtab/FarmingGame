@@ -212,7 +212,8 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
 void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
     mirror={zoom,ox,oy,width,height};
     // The playable terrain masks the backdrop, including the near slopes.
-    mountains.render(renderer, model, extent, zoom, ox, oy, width, height, windSeconds());
+    mountains.render(renderer, model, extent, zoom, ox, oy, width, height, windSeconds(),
+                     [this](const auto& forest){ drawMountainTrees(forest); });
     if (!renderCachedGround(zoom, ox, oy, width, height)) {
         GroundPatch direct;
         renderGround(direct, zoom, ox, oy, width, height);
@@ -698,17 +699,36 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
                 visibleTrees.push_back({{screenPixel(cx),screenPixel(cy)},tree.source,tree.depth,tree.phase,tree.reflective});
         }
     }
-    if (visibleTrees.empty()) return;
+    drawTreeLayer(zoom,visibleTrees);
+}
+
+void TileRenderer::drawMountainTrees(const std::vector<MountainRange::Tree>& forest) {
+    if (!trees) return;
+    if (cachedView!=mirror) {
+        mountainTrees.clear();
+        for (const auto& [tree,root]:forest) {
+            const SDL_FPoint p{screenPixel(root.x*mirror.zoom+mirror.ox),screenPixel(root.y*mirror.zoom+mirror.oy)};
+            mountainTrees.push_back({p,treeSource(tree),tree.foot.y,treePhase(tree),false});
+        }
+        std::sort(mountainTrees.begin(),mountainTrees.end(),[](const auto& a,const auto& b) {
+            return a.depth==b.depth ? a.foot.x<b.foot.x : a.depth<b.depth;
+        });
+    }
+    drawTreeLayer(mirror.zoom,mountainTrees);
+}
+
+void TileRenderer::drawTreeLayer(float zoom,std::vector<TreeStamp>& layer) {
+    if (layer.empty()) return;
     SDL_Vertex quad[4];
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
-    for (auto& tree:visibleTrees) {
+    for (auto& tree:layer) {
         tree.source=treePose(tree.source,tree.phase,breeze);
         // A dry footprint stays dry until the projection changes.
         if (tree.reflective)
             tree.reflective=reflect(tree.depth,trees,tree.source,treeBounds(tree.foot,tree.source,zoom),SDL_FLIP_NONE);
     }
-    if (light.sky.strength>.02f) {
-        for (const auto& tree:visibleTrees) {
+    if (zoom>=.25f && light.sky.strength>.02f) {
+        for (const auto& tree:layer) {
             const auto src=tree.source;
             const SDL_FRect uv{src.x/trees->w,src.y/trees->h,src.w/trees->w,src.h/trees->h};
             VillageLight::projection(quad,uv,tree.foot,src.w*zoom,src.h*zoom,light.sky,.36f);
@@ -724,7 +744,7 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
     // Submit whole runs from the same atlas in depth order. Software SDL
     // has a fast blitter for individual sprites, so retain that path there.
     const bool batch=zoom<=.625f && SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER)!=0;
-    for (const auto& tree:visibleTrees) {
+    for (const auto& tree:layer) {
         const auto dst=treeBounds(tree.foot,tree.source,zoom);
         if (!batch) {
             SDL_RenderTexture(renderer,trees,&tree.source,&dst);

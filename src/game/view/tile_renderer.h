@@ -159,13 +159,15 @@ private:
     std::vector<Plant> visiblePlants;
     void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
     void drawPlants(bool sort);
-    std::vector<TreeStamp> nearbyTrees, visibleTrees;
+    std::vector<TreeStamp> nearbyTrees, visibleTrees, mountainTrees;
     std::array<int,4> treeWindow{};
     struct Slope { SDL_FPoint position[4]; float east[4]; };
     std::vector<Slope> visibleSlopes;
     void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
     void drawRelief();
     void drawTrees(float zoom,float ox,float oy,bool sort,int margin);
+    void drawMountainTrees(const std::vector<MountainRange::Tree>& forest);
+    void drawTreeLayer(float zoom,std::vector<TreeStamp>& layer);
     // A hardware page packs 4 x 4 independent patches. Occupancy is tied
     // to the cache entries so invalidation and eviction free their slots.
     struct GroundPage {

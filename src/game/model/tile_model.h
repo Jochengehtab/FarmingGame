@@ -47,6 +47,7 @@ public:
     };
     static constexpr int treeHits=3;
     std::optional<Tree> tree(int id);
+    Tree groveTree(int id,SDL_FPoint foot,Biome biome,Uint32 hash,double density) const;
     std::optional<Tree> treeIn(SDL_FPoint center,float halfWidth,float halfHeight);
     void reserveTrees(SDL_FPoint center,float halfWidth,float halfHeight);
     bool felled(int id) const;

@@ -123,6 +123,36 @@ int main() {
         }
     }
     {
+        TileModel world({},+[](int,int){return Biome::FOREST;});
+        const auto corner=TileModel::tileToWorld(-.5f,-.5f);
+        TileRenderer view(renderer,world);
+        // Isolate the mountain canopy. Hide shrubs, harvestable trees and
+        // shadows, and sample each gust twice within one 15 Hz cloud tick.
+        world.reserveTrees(corner,800,600);
+        view.reserveGround({corner.x-800,corner.y-600,1600,1200});
+        view.light.sky.strength=0;
+        const auto wind=[&](double seconds) {
+            view.light.sky.windSeconds=seconds;
+            return snapshot(view,corner,1);
+        };
+        const auto first=wind(0);
+        g_tilesRendered=0;
+        const auto east=wind(.06),west=wind(12),later=wind(12.06);
+        int eastward=0,westward=0;
+        for (int y=0;y<height;++y) for (int x=0;x<width;++x) {
+            const float distance=std::abs(x-width/2)*.5f-(y-height/2);
+            if (distance<12 || distance>190) continue;
+            const int i=y*width+x;
+            eastward+=first[i]!=east[i];
+            westward+=west[i]!=later[i];
+        }
+        check(eastward>20 && westward>20,"Both wind directions move the foothill crowns");
+        check(!g_tilesRendered,"Mountain tree wind reuses cached terrain");
+        check(first==wind(VillageWind::period),"Mountain trees follow the same wind cycle as valley trees");
+        view.setQuality(GameSettings::Economy);
+        check(wind(0)==wind(12),"Economy keeps the mountain canopy still");
+    }
+    {
         // A wide river leaves the snowy valley between two distant banks.
         TileModel winter({}, +[](int, int y) {
             return y>=119 && y<133 ? Biome::SHALLOW_WATER : Biome::SNOW;
