@@ -783,6 +783,7 @@ void TileRenderer::prepareTrees(float zoom,float ox,float oy,bool sort,int margi
 void TileRenderer::drawTreesBefore(float depth) {
     if (nextTree==visibleTrees.size() || visibleTrees[nextTree].depth>=depth) return;
     const float zoom=mirror.zoom;
+    FoliageBatch crowns{renderer,trees,batchVertices};
     // Submit whole runs from the same atlas in depth order. Software SDL
     // has a fast blitter for individual sprites, so retain that path there.
     const bool batch=zoom<=.625f && SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER)!=0;
