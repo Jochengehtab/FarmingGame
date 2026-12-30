@@ -79,6 +79,89 @@ void click(Scene& menu,float x,float y,bool touch=false,Uint8 clicks=1) {
     menu.handleEvent(e);
 }
 
+void checkMobileLayout() {
+    // Simulate a camera cutout, a bottom gesture area and asymmetric insets.
+    Screen screen(2520,1560);
+    auto* r=screen.renderer;
+    UIManager controls(r,true);
+    int chosen=-1;
+    for (int i=0;i<4;++i)
+        controls.addButton(i==3?"PROLOG SPIELEN":"TUTORIAL",[&,i]{ chosen=i; });
+    const auto finger=[&](Uint32 type,int x,int y) {
+        SDL_Event e{};
+        e.type=type;
+        e.tfinger.x=float(x)/screen.image->w;
+        e.tfinger.y=float(y)/screen.image->h;
+        e.tfinger.fingerID=3;
+        return e;
+    };
+    for (SDL_Rect area: {SDL_Rect{76,0,2400,1080}, {24,32,1280,720}, {0,20,800,360},
+                         {15,5,320,240}, {12,32,360,760}, {32,12,1080,1500}}) {
+        require(SDL_SetRenderViewport(r,&area),"Simulate mobile viewport");
+        int w,h;
+        require(Display::size(r,&w,&h) && w==area.w && h==area.h,"Use the safe area at native resolution");
+        const auto fits=[&](SDL_FRect box) {
+            return box.x>=0 && box.y>=0 && box.w>0 && box.h>0 && box.x+box.w<=w && box.y+box.h<=h;
+        };
+        const auto ui=VillagePanel::layout(w,h,true);
+        const UpgradeMenu upgrades(w,h,18,true);
+        require(fits(ui.dock()) && fits(ui.village(4)) && fits(ui.chronicle()) && fits(ui.ships()) &&
+                fits(ui.option(5)) && fits(ui.upgrade()) && fits(upgrades.bounds()) && fits(upgrades.buy()) &&
+                fits(ShipMenu::Layout(w,h).bounds()),"Village menus and ship and upgrade cards fit the viewport");
+
+        SDL_SetRenderDrawColor(r,0,0,0,255);
+        SDL_RenderClear(r);
+        controls.render(60,w);
+        SDL_RenderPresent(r);
+        // Detect the actual four painted buttons, without reusing their layout formula.
+        const int x=area.x+w-int(35*Display::controlScale(w,h,true));
+        int start=-1,expected=3;
+        for (int y=area.y;y<area.y+h;++y) {
+            SDL_Color c{};
+            require(SDL_ReadSurfacePixel(screen.image,x,y,&c.r,&c.g,&c.b,&c.a),"Read button column");
+            if (c.r || c.g || c.b) {
+                if (start<0) start=y;
+            } else if (start>=0) {
+                chosen=-1;
+                for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
+                    auto e=finger(type,x,(start+y)/2);
+                    require(Display::mapEvent(r,e) && controls.handleEvent(e,w,h),"Touch follows visible button");
+                }
+                require(expected>=0 && chosen==expected--,"Only the intended menu entry fires");
+                start=-1;
+            }
+        }
+        require(expected==-1 && start<0,"Four complete, separated buttons survive a resize");
+        auto edge=finger(SDL_EVENT_FINGER_DOWN,area.x+w/2,area.y+h+2);
+        require(!Display::mapEvent(r,edge),"System gesture margin cannot start a game action");
+        edge.type=SDL_EVENT_FINGER_UP;
+        require(Display::mapEvent(r,edge) && edge.type==SDL_EVENT_FINGER_CANCELED,"Releasing outside cancels a tap");
+    }
+
+    SDL_Rect safe{116,19,960,540};
+    SDL_SetRenderViewport(r,&safe);
+    SceneManager sm;
+    StartMenu menu(r,sm);
+    for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
+        auto e=finger(type,safe.x+480,safe.y+418);
+        require(Display::mapEvent(r,e),"Convert inset title screen tap");
+        menu.handleEvent(e);
+    }
+    require(menu.handlesEscape(),"Tap opens settings on an inset title screen");
+    safe={20,36,380,800};
+    SDL_SetRenderViewport(r,&safe);
+    sm.settings.volume[1]=80;
+    for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
+        auto e=finger(type,safe.x+184,safe.y+329);
+        require(Display::mapEvent(r,e),"Convert portrait slider movement");
+        menu.handleEvent(e);
+    }
+    require(std::abs(sm.settings.volume[1]-50)<=1,"Expanded portrait slider and touch target agree");
+    Display::fitWindow(r);
+    int w,h;
+    require(Display::size(r,&w,&h) && w==screen.image->w && h==screen.image->h,"Clearing insets restores full output");
+}
+
 void checkOutputs(Screen& screen,const std::filesystem::path& dir) {
     std::filesystem::create_directory(dir);
     SceneManager sm;
@@ -2475,6 +2558,7 @@ int main() {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
     SDL_SetHint(SDL_HINT_AUDIO_DRIVER,"dummy");
     require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
+    checkMobileLayout();
     const auto dir=std::filesystem::temp_directory_path()/("morgenhain-menu-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(dir),"Isolate all test profiles");
     {
