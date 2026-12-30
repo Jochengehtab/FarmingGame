@@ -867,6 +867,59 @@ static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(low==snapshot(4),"Economy keeps the meadow still");
 }
 
+static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileModel& valley) {
+    TileRenderer view(renderer,valley);
+    const int w=surface->w,h=surface->h;
+    const auto white=SDL_MapSurfaceRGBA(surface,241,255,240,255);
+    bool seen[4]{};
+    for (const auto [x,y]:valley.riverSprings()) {
+        const int edge=x==0 ? 0 : y==0 ? 1 : x==TILE_SIZE-1 ? 2 : 3;
+        if (seen[edge]) continue;
+        seen[edge]=true;
+        const auto p=TileModel::tileToWorld(x,y);
+        const auto frame=[&] {
+            view.render(1,w*.5f-p.x,h*.5f-p.y,w,h);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const auto before=frame();
+        view.update(.2);
+        const auto after=frame();
+        const bool front=edge>=2;
+        const int sign=edge==0 || edge==3 ? -1 : 1;
+        const int sx=w/2+sign*(front ? 256 : 212);
+        const int sy=h/2+(front ? 84 : -202);
+        int movingFoam=0,sourceFoam=0;
+        for (int j=0;j<h;++j) for (int i=0;i<w;++i) {
+            const int id=j*w+i;
+            if (before[id]!=white || after[id]==white) continue;
+            if (std::abs(i-w/2)<64 && std::abs(j-h/2)<40) ++movingFoam;
+            if (std::abs(i-sx)<46 && std::abs(j-sy)<72) ++sourceFoam;
+        }
+        check(movingFoam>=8 && sourceFoam>=8,"Foam moves in the mountain cleft and at the river inlet");
+
+        // A detached waterfall or a reflected sprite facing away from the
+        // valley must fail even when both ends have animated white pixels.
+        std::vector<Uint8> reached(w*h);
+        std::vector<int> queue;
+        const auto visit=[&](int i,int j) {
+            if (i<0 || j<0 || i>=w || j>=h || reached[j*w+i]) return;
+            const auto* rgb=reinterpret_cast<const Uint8*>(&before[j*w+i]);
+            if ((rgb[2]>rgb[0]+38 && rgb[1]>rgb[0]+24 && rgb[2]>105) || before[j*w+i]==white) {
+                reached[j*w+i]=1;
+                queue.push_back(j*w+i);
+            }
+        };
+        visit(w/2,h/2);
+        for (size_t n=0;n<queue.size() && !reached[sy*w+sx];++n) {
+            const int i=queue[n]%w,j=queue[n]/w;
+            visit(i+1,j);visit(i-1,j);visit(i,j+1);visit(i,j-1);
+        }
+        check(reached[sy*w+sx],"Water connects the actual river tile to the opening on the mountain");
+    }
+    check(std::all_of(std::begin(seen),std::end(seen),[](bool v){return v;}),"Exercise all four isometric banks");
+}
+
 static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
     constexpr int w=TILE_SIZE;
     for (unsigned seed:{0u,1u,315u,739u,0xffffffffu}) {
@@ -917,27 +970,7 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             for (int tile:queue) reached[tile]=3;
         }
         check(lakes>0,"The valley has receiving pools");
-        if (seed) continue;
-        TileRenderer view(renderer,valley);
-        const auto spring=valley.riverSprings().front();
-        const auto p=TileModel::tileToWorld(spring.x,spring.y);
-        const auto frame=[&] {
-            view.render(1,surface->w*.5f-p.x,surface->h*.5f-p.y,surface->w,surface->h);
-            SDL_RenderPresent(renderer);
-            return copyFrame(surface);
-        };
-        const auto before=frame();
-        view.update(.2);
-        const auto after=frame();
-        const auto white=SDL_MapSurfaceRGBA(surface,241,255,240,255);
-        int movingFoam=0;
-        for (int y=surface->h/2-60;y<surface->h/2+40;++y)
-            for (int x=surface->w/2-64;x<surface->w/2+64;++x) {
-                const int i=y*surface->w+x;
-                if (before[i]==white && after[i]!=white) ++movingFoam;
-            }
-        check(movingFoam>=8,
-              "The rock spring is visible and animated at its inlet");
+        if (!seed) checkSpringViews(renderer,surface,valley);
     }
 }
 

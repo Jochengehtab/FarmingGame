@@ -9,6 +9,15 @@
 
 class TileModel;
 
+// Shared by the height field and the animated headwater. The origin is the
+// midpoint of the wet edge, and the signs point out of the playable diamond.
+struct MountainSpring {
+    SDL_FPoint mouth;
+    float outward;
+    bool nearBank;
+    static MountainSpring at(int x,int y);
+};
+
 // A non-playable continuation of the isometric world. Cache projected patches
 // independently of the ground so water and weather never regenerate the relief.
 class MountainRange {

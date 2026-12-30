@@ -1,4 +1,5 @@
 #include "tile_renderer.h"
+#include "engine/view/water_sprites.h"
 #include "patch_prefetch.h"
 #include "game/view/visible_texture.h"
 #include <bit>
@@ -53,8 +54,18 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
 
     auto position = TileModel::tileToWorld(x - 0.5f, y - 0.5f);
     const float depth = deep ? static_cast<float>(deep) / (4 - land) : 0.0f;
-    if (!land) return {0, {}, 0, 0, position, position, depth};
     auto water = position;
+    if (!land) {
+        // Continue the moving surface into the foothills. Shared corners use
+        // the same reach on either side of a ground patch. Leave banks fixed.
+        if (extent==TILE_SIZE && (!x || !y || x==extent || y==extent) &&
+            (model.isRiverTile(left,top) || model.isRiverTile(right,bottom))) {
+            const float reach=.22f+(WaterSprites::hashCell(x,y)%29)*.01f;
+            water=TileModel::tileToWorld(x-.5f+reach*((x==extent)-(x==0)),
+                                         y-.5f+reach*((y==extent)-(y==0)));
+        }
+        return {0, {}, 0, 0, position, water, depth};
+    }
     if (land < 4) {
         // Round both sides of each bend around a shallow, still margin. The
         // animated edge always stays on the wet side of the collision boundary.
@@ -144,22 +155,20 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
 
 void TileRenderer::drawSprings(float zoom,float ox,float oy,int width,int height) {
     if (!springArt || extent!=TILE_SIZE) return;
-    // Both rows of the MCP sheet put the splash on the shared edge of
-    // mountain and water. On the near slopes the stream runs behind the rock.
+    // Both views of the spring end at the same wet edge as the river mesh.
+    // Mirror across the crest, never along the flow.
+    constexpr int frameWidth=176, farHeight=152, nearHeight=88;
     const float pixel=WaterSurface::worldPixelSize*zoom;
     for (const auto [x,y]:model.riverSprings()) {
-        const bool side=x==0 || x==extent-1;
-        const bool nearBank=(side ? x : y)==extent-1;
-        const bool flip=side==nearBank;
-        const float edge=nearBank ? .5f : -.5f;
-        const auto p=TileModel::tileToWorld(x+(side?edge:0),y+(side?0:edge));
-        const float anchor=nearBank ? 43.f : 37.f;
-        const SDL_FRect dst{std::round(p.x*zoom+ox-(flip?56-anchor:anchor)*pixel),
-                            std::round(p.y*zoom+oy-(nearBank?27:39)*pixel),
-                            std::round(56*pixel),std::round(48*pixel)};
+        const auto [p,outward,nearBank]=MountainSpring::at(x,y);
+        const bool flip=outward>0;
+        const float h=static_cast<float>(nearBank ? nearHeight : farHeight);
+        const SDL_FRect dst{std::round(p.x*zoom+ox-(flip?frameWidth-144:144)*pixel),
+                            std::round(p.y*zoom+oy-(nearBank?21:124)*pixel),
+                            std::round(frameWidth*pixel),std::round(h*pixel)};
         if (dst.x+dst.w<0 || dst.x>=width || dst.y+dst.h<0 || dst.y>=height) continue;
         const int phase=(int(std::fmod(waterTime*10,6))+x+3*y)%6;
-        const SDL_FRect src{56.f*(phase%3),96.f*(phase/3)+(nearBank?48.f:0.f),56,48};
+        const SDL_FRect src{float(frameWidth*(phase%3)),float((farHeight+nearHeight)*(phase/3)+(nearBank?farHeight:0)),frameWidth,h};
         SDL_RenderTextureRotated(renderer,springArt,&src,&dst,0,nullptr,flip?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
     }
 }
