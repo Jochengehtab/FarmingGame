@@ -538,12 +538,16 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     if (!batch.jobs.empty()) {
         // Resolve drainage before starting workers. Include the sampling halo
         // and any ridges that can project into a patch from below it.
-        if (extent==TILE_SIZE) for (auto [x,y]:model.riverSprings()) {
-            const auto s=MountainSpring::at(x,y);
+        const auto addPass=[&](Point p) {
+            const auto s=MountainSpring::at(p.x,p.y);
             if (std::any_of(batch.jobs.begin(),batch.jobs.end(),[&](const Job& job) {
                 return s.mouth.x>=job.left-720 && s.mouth.x<=job.left+span+720 &&
                        s.mouth.y>=job.top-440 && s.mouth.y<=job.top+span+maxHeight+440;
             })) range.springs.push_back(s);
+        };
+        if (extent==TILE_SIZE) {
+            if (const auto gate=model.riverOutlet()) addPass(*gate);
+            for (auto p:model.riverSprings()) addPass(p);
         }
         std::array<SDL_Thread*,3> workers{};
         const int threads=std::min(SDL_GetNumLogicalCPUCores(),static_cast<int>(batch.jobs.size()));

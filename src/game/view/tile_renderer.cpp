@@ -29,6 +29,8 @@ float outerBank(TileModel& model,int x,int y) {
     // Leave room for the splash pool and blend into the lake bank
     // over the next few tiles to keep the shore clear of the cascade.
     float room=1;
+    if (const auto p=model.riverOutlet();p && (side ? p->x : p->y)==edge &&
+        std::abs(along-(side ? p->y : p->x))<=10) room=.22f;
     for (const auto p:model.riverSprings()) {
         if ((side ? p.x : p.y)!=edge) continue;
         const float delta=std::abs(along-.5f-(side ? p.y : p.x));
@@ -232,6 +234,14 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
 void TileRenderer::drawSprings(float zoom,float ox,float oy,int width,int height) {
     if (extent!=TILE_SIZE) return;
     const float pixel=WaterSurface::worldPixelSize*zoom;
+    if (const auto gate=model.riverOutlet();outletArt && gate) {
+        const auto [p,sign,front]=MountainSpring::at(gate->x,gate->y);
+        const int phase=int(std::fmod(waterTime*10,6));
+        const SDL_FRect src{float(phase%3*112),float(phase/3*86),112,86};
+        const SDL_FRect dst{std::round((p.x+sign*238)*zoom+ox-56*pixel),
+                            std::round((p.y+119)*zoom+oy-54*pixel),std::round(112*pixel),std::round(86*pixel)};
+        SDL_RenderTextureRotated(renderer,outletArt,&src,&dst,0,nullptr,sign<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+    }
     if (!springArt) return;
     // Both views of the spring end at the same wet edge as the river mesh.
     // Mirror across the crest, never along the flow.
@@ -1020,7 +1030,11 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
     // and still side arms. Only build this mesh when baking an edge patch.
     constexpr int reach=12;
     constexpr float margin=(reach+1)*TILE_WIDTH*.5f;
-    for (const auto [x,y]:model.riverSprings()) {
+    const auto springs=model.riverSprings();
+    const auto gate=model.riverOutlet();
+    for (size_t index=0;index<springs.size()+gate.has_value();++index) {
+        const bool exits=index==springs.size();
+        const auto [x,y]=exits ? *gate : springs[index];
         const auto [mouth,outward,front]=MountainSpring::at(x,y);
         const float u=mouth.x*zoom+ox,v=mouth.y*zoom+oy;
         if (u+margin*zoom<0 || u-margin*zoom>width ||
@@ -1037,12 +1051,13 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
         // Interpolate across the channel as well as along it so that even an
         // off-centre spring shares every corner and velocity with the river.
         const float span=(hi-lo)*TILE_WIDTH*.25f;
-        const float radius=std::max(212.f,(std::max(-lo,hi)+1)*TILE_WIDTH*.5f);
+        const float radius=std::max(exits ? 310.f : 212.f,(std::max(-lo,hi)+1)*TILE_WIDTH*.5f);
         if (u+radius*zoom<0 || u-radius*zoom>width ||
             v+radius*.6f*zoom<0 || v-radius*.6f*zoom>height) continue;
         const int stride=hi-lo+1;
         const int base=static_cast<int>(mesh.samples.size());
-        const SDL_FPoint lip{outward*(front ? 148.f : 110.f),front ? 47.f : -91.f};
+        const SDL_FPoint lip=exits ? SDL_FPoint{outward*238,119} :
+                                    SDL_FPoint{outward*(front ? 148.f : 110.f),front ? 47.f : -91.f};
         const int sections=10+(hi-lo)/2;
         const float fan=std::clamp((span-96)/192.f,0.f,1.f);
         for (int j=0;j<=sections;++j) {
@@ -1073,8 +1088,8 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
                     mouth.x+lip.x*run+(edge.x-mouth.x)*(1-taper)+(side ? -offset : offset)-outward*inset,
                     mouth.y+lip.y*run+(edge.y-mouth.y)*(1-taper)+.5f*offset-rise};
                 const auto current=j ? mesh.samples[start].velocity : riverVelocityAtVertex(corner);
-                const SDL_FPoint velocity{std::lerp(current.x,-outward*7.f,t),
-                                           std::lerp(current.y,front ? -3.f : 5.f,t)};
+                const SDL_FPoint velocity{std::lerp(current.x,outward*(exits ? 7.f : -7.f),t),
+                                           std::lerp(current.y,exits ? 3.5f : front ? -3.f : 5.f,t)};
                 mesh.samples.push_back({{p.x*zoom+ox,p.y*zoom+oy},p,velocity,0});
                 if (!j || i==lo) continue;
                 const int b=row+i-lo,a=b-stride;
