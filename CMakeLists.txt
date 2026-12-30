@@ -305,6 +305,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/bee_shadows.png"
         "${ASSETS_DIR}/story_works.png"
         "${ASSETS_DIR}/story_awakening.png"
+        "${ASSETS_DIR}/story_first_sight.png"
         "${ASSETS_DIR}/story_broken_lines.png"
         "${ASSETS_DIR}/story_prototypes.png"
         "${ASSETS_DIR}/story_unique_devices.png"
