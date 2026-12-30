@@ -5,6 +5,13 @@
 
 namespace {
 constexpr float wakeTime=14.f, machineTime=6.8f, exitTime=2.2f;
+// The return pan past the open shutters switches from 10 to 20 fps.
+constexpr int glimpseMs=14000;
+constexpr float glimpseW=192,glimpseH=112;
+int glimpseFrame(float seconds) {
+    const int ms=std::clamp(int(std::lround(seconds*1000)),0,glimpseMs-1);
+    return ms<10000 ? ms/100 : 100+(ms-10000)/50;
+}
 // Frame starts in the two Pixelart clips. Frame 39 contains the empty
 // chamber, so the walking actor replaces the last standing pose just once.
 constexpr int poses[]{0,650,1100,1350,1600,2000,2500,2850,3200,3300,3400,3500,3600,
@@ -52,6 +59,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
     : renderer(r),settings(options),wall(load("assets/story_escape_wall.png")),
       floor(load("assets/story_escape_floor.png")),lift(load("assets/story_escape_lift.png")),
       vent(load("assets/story_escape_vent.png")),brokenLines(load("assets/story_broken_lines.png")),
+      firstSight(load("assets/story_first_sight.png")),
       hall(load("assets/story_plant_hall.png")),bus(load("assets/story_plant_bus.png")),
       feeder(load("assets/story_plant_feeder.png")),joint(load("assets/story_plant_joint.png")),
       crane(load("assets/story_plant_crane.png")),rafters(load("assets/story_plant_rafters.png")),
@@ -76,6 +84,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
 }
 
 void PowerEscape::change(Phase state) {
+    if (opening() && state!=FirstSight) firstSight.reset();
     if (state==Prime) drive={};
     phase=state;
     elapsed=0;
@@ -148,7 +157,7 @@ void PowerEscape::move(float seconds) {
 }
 
 void PowerEscape::interact() {
-    if (phase==Wake) change(Explore);
+    if (opening()) change(Explore);
     else if (phase==GripHeld) change(Engage);
     else if (phase==Explore && atSwitch()) {
         second=false;
@@ -199,7 +208,7 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
         change(Done);
         return;
     }
-    if ((phase==Wake || phase==GripHeld) && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
+    if ((opening() || phase==GripHeld) && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
         interact();
         return;
     }
@@ -243,6 +252,17 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     const auto crossed=[&](int at) {
         return std::lround(elapsed*1000)<at && std::lround((elapsed+step)*1000)>=at;
     };
+    if (phase==FirstSight) {
+        if (crossed(1900)) sounds|=cue(Sound::Discharge);
+        if (crossed(4100)) sounds|=cue(Sound::Steam);
+        if (crossed(7100)) sounds|=cue(Sound::Engine);
+        if (crossed(8500)) sounds|=cue(Sound::Memory);
+        if (crossed(10000)) sounds|=cue(Sound::Lift);
+        if (crossed(12600) || crossed(12900) || crossed(13400)) sounds|=cue(Sound::Hammer);
+        if (crossed(glimpseMs)) change(Explore);
+        else elapsed+=step;
+        return false;
+    }
     if (driving(plant.opened+1)) {
         const auto liftBefore=drive.lift(plant.opened);
         const auto previous=drive.turns();
@@ -285,7 +305,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     }
     elapsed+=step;
     clock=std::fmod(clock+step,2.f);
-    if (phase==Wake && elapsed+.0001f>=wakeTime) change(Explore);
+    if (phase==Wake && elapsed+.0001f>=wakeTime) change(firstSight ? FirstSight : Explore);
     if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
     if (phase==LearnGrip && elapsed+.0001f>=gripTime) change(GripHeld);
     if (phase==Engage) {
@@ -323,7 +343,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     } else stepDistance=0;
     // The chamber clip owns the hero until the handoff. Starting a hidden
     // idle gesture here would replace the last pose midway through a gesture.
-    if (phase!=Wake) hero.update(dt,dx,dy,distance);
+    if (!opening()) hero.update(dt,dx,dy,distance);
     return phase==Done;
 }
 
@@ -417,7 +437,7 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
     const float width=std::min(w-16.f,302*ui);
     View camera{renderer,w,h,zoom,w*.5f-zoom*focus.x,h*.5f-zoom*focus.y,
             {(w-width)/2,h-55*ui,width,44*ui},{w-142*ui,8*ui,134*ui,34*ui}};
-    if (phase==Wake) {
+    if (opening()) {
         camera.action=camera.skip;
         camera.action.y=h-42*ui;
     }
@@ -655,8 +675,18 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     constexpr const char* actions[]{"TRAINING STARTEN","ANTWORT WERTEN","BAND ABSPIELEN","INS DORF FLIEHEN"};
     constexpr const char* goals[]{"ZUR LERNKAPSEL","ZUM DYNAMO","ZUM TONBAND","ZUM TALTOR"};
     button(camera.skip,i18n::tr("ZUM DORF"),false);
-    if (phase==Wake) {
+    if (opening()) {
         button(camera.action,i18n::tr("LOSLAUFEN"),false);
+        if (phase==FirstSight) {
+            const char* line=elapsed<2.6f ? "VOR DEM ERSTEN RISS IM GLAS ..." :
+                             elapsed<5.8f ? "ICH DACHTE, ICH WAERE ALLEIN." :
+                             elapsed<10.f ? "DANN HOERTE ICH VIER ANDERE HERZEN." :
+                             elapsed<12.4f ? "KENNST DU MICH?" : "NEIN. UND DU MICH?";
+            const float belowFilm=(h+w*glimpseH/glimpseW)*.5f+14*ui;
+            caption(i18n::tr(line),elapsed>=12.4f ? ButtonSkin::gold : ButtonSkin::ivory,
+                    -1,std::min(camera.action.y-30*ui,belowFilm),w-28*ui);
+            return;
+        }
         const char* thought=nullptr;
         if (elapsed>=11.4f) thought="WELCHER VON UNS HAT DAS GEDACHT?";
         else if (elapsed>=9.05f) thought="ICH KENNE DIESE HAND. DAS IST MEINE.";
@@ -730,6 +760,16 @@ void PowerEscape::render() {
     auto camera=view(w,h);
     SDL_SetRenderDrawColor(renderer,16,16,36,255);
     SDL_RenderClear(renderer);
+    if (phase==FirstSight) {
+        // Keep both neighbours in frame even on portrait displays.
+        const int frame=glimpseFrame(elapsed);
+        const SDL_FRect src{frame%10*glimpseW,frame/10*glimpseH,glimpseW,glimpseH};
+        const float scale=std::min(w/src.w,h/src.h);
+        const SDL_FRect dst{(w-src.w*scale)*.5f,(h-src.h*scale)*.5f,src.w*scale,src.h*scale};
+        SDL_RenderTexture(renderer,firstSight.get(),&src,&dst);
+        drawHud(camera,w,h);
+        return;
+    }
     if (wall) {
         const float side=std::ceil(192*camera.zoom*.8f);
         const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*(int(clock*8)%8),0,192,192};

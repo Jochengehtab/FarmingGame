@@ -21,7 +21,7 @@ private:
     SDL_Renderer* renderer;
     const GameSettings& settings;
     Texture load(const char* name);
-    Texture wall,floor,lift,vent,brokenLines;
+    Texture wall,floor,lift,vent,brokenLines,firstSight;
     Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
     Texture transmission,actuators,devices,specimens,backwall,serviceUnits;
     std::array<Texture,4> fixtures;
@@ -39,7 +39,8 @@ private:
     std::array<float,4> pressure{};
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
-    enum Phase { Wake, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
+    enum Phase { Wake, FirstSight, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
+    bool opening() const { return phase==Wake || phase==FirstSight; }
     bool driving(int bay) const;
     void change(Phase state);
     void approach(Point destination);
