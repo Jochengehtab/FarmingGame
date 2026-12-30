@@ -7,6 +7,7 @@
 #include "game/model/world_model.h"
 #include "game/view/tile_renderer.h"
 #include "game/view/patch_prefetch.h"
+#include "game/view/render_bands.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
 #include "game/view/village_levels_art.h"
@@ -15,6 +16,24 @@ uint32_t g_tilesRendered = 0;
 
 static void check(bool condition, const char* message) {
     if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
+}
+
+static void checkRenderBands() {
+    std::array<int,97> visits{};
+    for (int count:{0,1,2,3,7,97,36,97}) {
+        visits.fill(0);
+        renderBands(count,[&](int row) { renderBands(2,[&](int){ ++visits.at(row); }); });
+        for (int i=0;i<int(visits.size());++i)
+            check(visits[i]==(i<count ? 2 : 0),"Each nested render band completes exactly once");
+    }
+    for (int fail:{0,96}) {
+        bool caught=false;
+        try { renderBands(97,[&](int i){ if (i==fail) throw i; }); }
+        catch (int i) { caught=i==fail; }
+        check(caught,"Render bands propagate both caller and worker failures");
+    }
+    renderBands(97,[&](int i){ visits.at(i)=i; });
+    for (int i=0;i<97;++i) check(visits[i]==i,"Workers are reusable after a failed frame");
 }
 
 static std::vector<uint32_t> copyFrame(const SDL_Surface* surface) {
@@ -1391,6 +1410,7 @@ static void checkSeeds() {
 int main() {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     check(SDL_Init(SDL_INIT_VIDEO), "Initialize headless world-water renderer");
+    checkRenderBands();
     checkSeeds();
     WorldModel world;
     const auto story=world.selectionAt(100,300);
