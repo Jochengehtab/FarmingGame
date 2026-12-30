@@ -12,6 +12,13 @@
 #include <unordered_map>
 #include <vector>
 
+MountainSpring MountainSpring::at(int x,int y) {
+    const bool side=x==0 || x==TILE_SIZE-1;
+    const bool front=(side ? x : y)==TILE_SIZE-1;
+    const float edge=front ? .5f : -.5f;
+    return {TileModel::tileToWorld(x+(side?edge:0),y+(side?0:edge)),side==front ? 1.f : -1.f,front};
+}
+
 namespace {
 constexpr int size=192, maxHeight=384;
 constexpr float edgePadding=TileModel::maxElevation+4;
@@ -55,6 +62,7 @@ struct Sample {
     float height, distance, shoulder, trail;
     Biome edge;
     RGB ground{};
+    float granite=0;
 };
 
 struct Range {
@@ -63,6 +71,41 @@ struct Range {
     float phaseX, phaseY;
     mutable std::unordered_map<int,RGB> colors;
     mutable std::mutex terrain;
+    std::vector<MountainSpring> springs;
+
+    // Measure upstream distance and distance across the bed in the same
+    // isometric basis as tileToWorld. Keep the two lips of the far cascade
+    // under the artwork. The near bank has a gentler, foreshortened run.
+    void channel(Sample& p,float x,float y,float bend) const {
+        if (p.distance<=0 || p.distance>430) return;
+        for (const auto& source:springs) {
+            const float dx=(x-source.mouth.x)*source.outward;
+            const float dy=(y-source.mouth.y)*(source.nearBank ? 1.f : -1.f);
+            const float d=dx*.5f+dy;
+            const float across=std::abs(dx-d+11*bend);
+            if (d<=0 || d>430 || across>202) continue;
+            const float length=source.nearBank ? 248.f : 200.f;
+            const float end=ramp((d-length)/160);
+            const float outer=ramp((174-across+28*bend)/116)*ramp(d/82)*(1-end);
+            const float width=std::lerp(34.f,22.f,unit(d/length));
+            const float bed=ramp((width+32-across)/44)*(1-ramp((d-length)/42));
+            const float floor=source.nearBank ? .19f*d :
+                .12f*d+25*ramp((d-96)/16)+53*ramp((d-176)/20);
+            const float ridge=outer*(1-bed)*(.72f+.28f*bend);
+            p.height=std::lerp(p.height+ridge*(source.nearBank ? 86 : 114),floor,bed);
+            p.granite=std::max(p.granite,outer);
+            p.shoulder=std::max(p.shoulder,outer);
+            // Continue the wet bank under the lip and exclude pines from the
+            // spillway, even where an adjacent tile happens to be grass.
+            if (bed>0 || (source.nearBank && d<length+80 && across<104))
+                p.edge=Biome::SHALLOW_WATER;
+            if (bed>0) {
+                const float wet=bed*(1-ramp((d-12)/54));
+                p.ground=mix(p.ground,{24,106,154},wet);
+                p.shoulder*=1-wet;
+            }
+        }
+    }
 
     // Project the same shaded terrain along the foot of the mountains. Several
     // height samples share a tile corner, including across patch boundaries.
@@ -151,7 +194,10 @@ struct Range {
         const float mountain=ramp((distance-64-75*nearSide+42*bend)/(270+162*nearSide));
         const float height=base*(1-shoulder)+shoulder*(39+29*bend+relief*.10f)
                          +mountain*(24+relief+70*noise(u/680,v/680));
-        return {std::clamp(height,0.0f,static_cast<float>(maxHeight)),distance,shoulder,trail,edge,ground};
+        Sample result{height,distance,shoulder,trail,edge,ground};
+        channel(result,x,y,bend);
+        result.height=std::clamp(result.height,0.f,float(maxHeight));
+        return result;
     }
 };
 
@@ -183,6 +229,7 @@ struct HeightField {
         };
         p.height=interpolate(cell[0].height,cell[1].height,cell[columns].height,cell[columns+1].height);
         p.shoulder=interpolate(cell[0].shoulder,cell[1].shoulder,cell[columns].shoulder,cell[columns+1].shoulder);
+        p.granite=interpolate(cell[0].granite,cell[1].granite,cell[columns].granite,cell[columns+1].granite);
         if (p.shoulder<1) {
             p.ground=mix(mix(cell[0].ground,cell[1].ground,u),
                         mix(cell[columns].ground,cell[columns+1].ground,u),v);
@@ -200,7 +247,7 @@ Uint32 shade(const Sample& p, float dx, float dy, float grain) {
     const float sun=(TerrainArt::sunX*dx+TerrainArt::sunY*dy+TerrainArt::sunZ)/std::sqrt(1+slope);
     const float light=std::floor(unit((sun+.06f)*1.05f+grain*.08f)*7)/7;
     const float snow=snowCover(p.height,slope,grain);
-    const float rock=ramp((p.height-69+grain*8+std::min(46.0f,slope*21))/60);
+    const float rock=std::max(p.granite,ramp((p.height-69+grain*8+std::min(46.0f,slope*21))/60));
     const auto meadow=mix({21,56,54},{79,137,76},light);
     const auto stone=mix({46,62,86},{177,163,137},light);
     const auto ice=mix({99,140,181},{245,248,235},light);
@@ -415,7 +462,7 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int span=size*step;
     const auto key=model.terrainSeed();
     const auto seed=WaterSprites::hashCell(static_cast<int>(key),static_cast<int>(key>>32));
-    const Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191),{},{}};
+    Range range{model,extent,static_cast<float>(seed&8191),static_cast<float>((seed>>16)&8191),{},{},{}};
     const View view{extent,width,height,zoom,ox,oy};
     ++frame;
 
@@ -473,6 +520,15 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
         });
     }
     if (!batch.jobs.empty()) {
+        // Resolve drainage before starting workers. Include the sampling halo
+        // and any ridges that can project into a patch from below it.
+        if (extent==TILE_SIZE) for (auto [x,y]:model.riverSprings()) {
+            const auto s=MountainSpring::at(x,y);
+            if (std::any_of(batch.jobs.begin(),batch.jobs.end(),[&](const Job& job) {
+                return s.mouth.x>=job.left-720 && s.mouth.x<=job.left+span+720 &&
+                       s.mouth.y>=job.top-440 && s.mouth.y<=job.top+span+maxHeight+440;
+            })) range.springs.push_back(s);
+        }
         std::array<SDL_Thread*,3> workers{};
         const int threads=std::min(SDL_GetNumLogicalCPUCores(),static_cast<int>(batch.jobs.size()));
         for (int i=0;i<threads-1 && i<static_cast<int>(workers.size());++i)
