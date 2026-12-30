@@ -129,10 +129,10 @@ void VillageLight::cartShadow(SDL_FPoint foot,float zoom,float height,float widt
     SDL_RenderGeometry(renderer,texture.get(),quad,4,indices,6);
 }
 
-void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind) {
+void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,int level) {
     using C=StrategyCampaign;
     if (!texture || sky.night<.01f || kind==C::Wall) return;
-    // Use fixed sockets on the lower storey, shared across construction ranks.
+    // Socket offsets in native pixels relative to the foot of the building.
     float x=0,y=-17;
     switch (kind) {
         case C::Tower: x=9; y=-43; break;
@@ -144,14 +144,23 @@ void VillageLight::lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind) 
         case C::BuilderHut: x=-12; break;
         case C::Boathouse: x=8; y=-21; break;
         case C::Workshop: x=25; break;
-        case C::Infirmary: x=0; y=-33; break;
+        case C::Infirmary:
+            // The greenhouse displaces the lantern. The stone portal adds a matching pair.
+            if (level<=5) { x=18.5f; y=-25; }
+            else if (level==6) { x=-17.5f; y=-24; }
+            else {
+                x=-11.5f;
+                y=-28;
+                if (level>=10) lights.push_back({{foot.x-x*zoom,foot.y+y*zoom},zoom,false});
+            }
+            break;
         case C::Depot: x=-18; y=-16; break;
         case C::Mine: x=-16; y=-16; break;
         default: break;
     }
     lights.push_back({{foot.x+x*zoom,foot.y+y*zoom},zoom,false});
     if (kind!=C::Tower)
-        lights.push_back({{foot.x+(kind==C::Hall ? 0.f:x*.5f*zoom),foot.y+4*zoom},zoom,true});
+        lights.push_back({{foot.x+(kind==C::Hall || kind==C::Infirmary ? 0.f:x*.5f*zoom),foot.y+4*zoom},zoom,true});
 }
 
 void VillageLight::headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPoint target,float zoom) const {

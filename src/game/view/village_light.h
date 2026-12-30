@@ -23,7 +23,7 @@ public:
     static void projection(SDL_Vertex* quad,SDL_FRect uv,SDL_FPoint foot,float width,
                            float height,const Daylight& sky,float opacity,float lift=0);
     void cartShadow(SDL_FPoint foot,float zoom,float height,float width) const;
-    void lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind);
+    void lamp(SDL_FPoint foot,float zoom,StrategyCampaign::Kind kind,int level=1);
     static void grade(SDL_Renderer* renderer,const Daylight& sky);
     void finish();
     void headlamp(const VillageBuilder& worker,SDL_FPoint foot,SDL_FPoint target,float zoom) const;
