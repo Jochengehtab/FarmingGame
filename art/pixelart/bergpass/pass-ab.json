@@ -4,100 +4,64 @@
   "width": 36,
   "height": 24,
   "palette": {
-    "k": "302535",
-    "s": "402d37",
-    "b": "60434a",
-    "r": "805046",
-    "t": "b8825a",
-    "a": "cea176",
-    "c": "e6c399",
-    "h": "ffe4b2",
-    "f": "fff2cb",
-    "g": "4c5229",
-    "m": "889339",
-    "l": "c2c658",
-    "u": "623921",
-    "d": "be7028",
-    "y": "f6b94a"
+    "s": "392e32",
+    "b": "554033",
+    "r": "785538",
+    "t": "876f51",
+    "a": "b39367",
+    "c": "d8be8b",
+    "h": "e8d39e",
+    "g": "3f4828",
+    "m": "657333",
+    "l": "94a345"
   },
   "layers": [
     {
-      "name": "fundament",
+      "name": "bett",
       "ops": [
-        "poly k 1 8 17 1 34 12 34 14 18 23 14 21 1 11",
-        "poly b 2 9 17 2 33 12 33 14 18 22 3 12",
-        "poly s 3 11 18 20 32 13 32 14 18 22"
-      ]
-    },
-    {
-      "name": "wange-oben",
-      "ops": [
-        "poly s 14 3 18 1 33 11 31 14",
-        "rep 5 3 2 grid 15 1 ..cc./.hatb/ctbrs/.bss.",
-        "dot m 21 4 22 4 29 9",
-        "dot f 19 3 26 7"
+        "poly b 4 9 15 3 19 4 28 11 31 16 21 21 17 21 5 12",
+        "poly s 6 11 17 18 30 14 29 17 19 22 17 21 8 15",
+        "grid 14 2 ..mlm../.mgtrg./trrrbbg/..brssb",
+        "grid 20 5 .m..../gtarm./brtrbg/.bsbrb/..sssb",
+        "grid 25 9 ..m.../gtarg./brrtrg/.bbbrb/..sssb",
+        "grid 28 13 .arg../trrrgg/.bgmbg/..gg.."
       ]
     },
     {
       "name": "stufen",
       "ops": [
-        "rep 4 4 2 line a 4 9 18 2",
-        "rep 4 4 2 line h 4 10 18 3",
-        "rep 4 4 2 line t 4 11 18 4",
-        "rep 4 4 2 line s 4 12 18 5",
-        "line a 18 19 30 13",
-        "line h 18 20 30 14",
-        "line b 18 21 30 15",
-        "dot f 9 7 15 8 20 10 21 9 23 12 23 17",
-        "dot r 10 8 22 10 18 15"
+        "rep 6 3 2 grid 5 3 ..........aa/........aacc/......aaccbr/....aaccbrss/..aaccbrss../aaccbrss..../ccbrss....../brss......../ss.........."
       ]
     },
     {
-      "name": "wange-unten",
+      "name": "fugen",
       "ops": [
-        "rep 5 3 2 grid 2 8 ..chb./.chabk/ctrrsk/.bbsk./..ss..",
-        "dot c 7 11 8 11 15 17",
-        "dot g 8 15 9 15 10 16 11 17 12 17 12 18",
-        "dot m 8 14 9 14 10 15 11 16",
-        "dot l 9 13"
+        "dot t 9 6 10 7 15 7 16 8 13 11 14 12 20 11 21 12 21 14 22 15 28 14 29 15",
+        "dot h 11 6 12 6 12 9 17 10 18 10 19 13 20 12 24 14 25 17 26 16",
+        "dot a 9 7 15 9 17 10 15 14 23 13 21 17 26 18 29 15"
       ]
     },
     {
-      "name": "trittkante",
+      "name": "antritt",
       "ops": [
-        "dot a 8 7 17 6 22 11"
+        "grid 4 3 ......tt./..mt.atrg/.tgtaab../.btrr..../gmrg.....",
+        "grid 23 17 .......gt./.....trbg./....arm.../..ratg..../.mgb......",
+        "dot a 10 3 6 5 4 6 8 4 30 18 26 20 24 21 29 19",
+        "dot r 7 4 12 3 8 3 5 6 28 20 29 20 31 18 26 21",
+        "dot m 7 3 10 4 13 2 31 16 27 21 23 21"
       ]
     },
     {
-      "name": "handlauf",
+      "name": "geroell",
       "ops": [
-        "line k 17 0 32 10",
-        "line t 17 1 32 11",
-        "line c 17 2 32 12",
-        "line s 17 3 32 13",
-        "line k 3 5 17 16",
-        "line c 3 6 17 17",
-        "line r 3 7 17 18",
-        "line b 3 8 17 19",
-        "dot k 8 12 9 12 14 16 24 7 25 8",
-        "dot h 8 10 13 14 24 6"
-      ]
-    },
-    {
-      "name": "pfosten",
-      "ops": [
-        "grid 15 0 .kkk./khfak/kdtsk/kyduk/kbssk/.ksk.",
-        "grid 30 10 .kkk./khfak/kdtsk/kyduk/kbssk/.ksk.",
-        "grid 1 4 .kkk./khyak/kaabk/ksdsk/kyhdk/kdtuk/krbsk/kbssk/.kkk.",
-        "grid 15 15 .kkk./khyak/kaabk/ksdsk/kyhdk/kdtuk/krbsk/kbssk/.kkk."
-      ]
-    },
-    {
-      "name": "saum",
-      "ops": [
-        "grid 1 12 ggmg/mmlg",
-        "grid 12 20 gmgm./.mmgg",
-        "grid 30 14 .gmlg/mgg.."
+        "grid 2 7 ..m.g./.mag../gmtrb./gbbrtb/.gsbsb",
+        "grid 6 11 .tarm./trrtrb/.rbbb./.bsbg./..gg..",
+        "grid 10 14 .tarm./trrtrb/grbbb./.gssbb/..gg..",
+        "grid 14 17 .trg../arttrb/brbrbb/.gbsg./..gg..",
+        "grid 18 20 .tr./gbbg/.g..",
+        "dot m 7 13 11 15 13 18 16 20 21 5 24 7 29 12 30 16 24 20 20 22 6 7 11 4",
+        "dot l 3 8 9 11 12 15 15 17 16 2 23 6 28 10 30 14",
+        "dot g 2 10 9 15 13 19 15 21 24 8 28 13 32 15 22 22 7 7 14 3"
       ]
     }
   ],
@@ -114,7 +78,7 @@
         200
       ],
       "tracks": {
-        "pfosten": [
+        "stufen": [
           [
             0,
             0
