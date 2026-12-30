@@ -187,7 +187,16 @@ private:
             if (step<=0 || remaining-step==remaining) break;
             for (std::size_t i=0;i<routes.size();++i) {
                 auto& route=routes[i];
-                if (route.active && !route.stoppedAtCrossing && !signals.waiting(i) && advanceClock(route.seconds,step,route.period)>0) {
+                if (!route.active || route.stoppedAtCrossing) continue;
+                if (signals.waiting(i)) {
+                    // While queued at the mine, fill at the production rate
+                    // up to a full tub. Stops elsewhere freeze travel as before.
+                    const double depart=RailTraffic::departure(route.firstTrip)*route.period;
+                    if ((route.firstTrip || route.seconds>=.40*route.period) && route.seconds<depart)
+                        route.seconds=std::min(depart,route.seconds+step*RailTraffic::loading);
+                    continue;
+                }
+                if (advanceClock(route.seconds,step,route.period)>0) {
                     route.firstTrip=false;
                     unloaded|=route.base==0;
                 }
@@ -355,8 +364,9 @@ public:
         const bool first = routes[line].firstTrip;
         if (!first && t < 0.06f) return {1, 1 - t / 0.06f};
         if (!first && t < 0.40f) return {1 - travel((t - 0.06f) / 0.34f), 0};
-        const float departure = first ? 0.10f : 0.50f;
-        if (t < departure) return {0, (t - (departure - 0.10f)) / 0.10f};
+        const float departure = static_cast<float>(RailTraffic::departure(first));
+        constexpr float loading = static_cast<float>(RailTraffic::loading);
+        if (t < departure) return {0, (t - (departure - loading)) / loading};
         return {travel((t - departure) / (1 - departure)), 1};
     }
 
