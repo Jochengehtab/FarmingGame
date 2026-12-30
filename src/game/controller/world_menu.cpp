@@ -2,9 +2,9 @@
 #include "game/i18n/language.h"
 #include <algorithm>
 
-void StartMenu::openWorld(const SoloWorld& world) {
+void StartMenu::openWorld(const SoloWorld& world,bool creating) {
     change(Worlds);
-    start(world.folder(),world.seed,SceneManager::Hidden,SoloWorld::display(world.name));
+    start(world.folder(),world.seed,SceneManager::Hidden,SoloWorld::display(world.name),creating);
 }
 
 void StartMenu::selectInput(int index) {
@@ -111,7 +111,7 @@ void StartMenu::worldAction(Action action) {
                 status=i18n::tr("SEED VON 0 BIS 4294967295 EINGEBEN");
                 return selectInput(1);
             }
-            if (auto created=SoloWorld::create(root,name,*seed)) return openWorld(*created);
+            if (auto created=SoloWorld::create(root,name,*seed)) return openWorld(*created,true);
         }
         status=i18n::tr("SPEICHERORT NICHT VERFUEGBAR");
         return;

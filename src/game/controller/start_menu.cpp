@@ -2,7 +2,8 @@
 #include "engine/ui/display.h"
 #include "game/audio/game_music.h"
 #include "game/i18n/language.h"
-#include "scene_factory.h"
+#include "world_scene.h"
+#include <future>
 #include "engine/ui/text.h"
 #include "engine/view/figure_animations.h"
 
@@ -70,6 +71,19 @@ std::string outputLabel(const GameMusic::Output& output,bool compact=false) {
 }
 }
 
+struct StartMenu::Loading {
+    explicit Loading(SDL_Renderer* renderer,bool boot)
+        : art(FigureAnimations::load(renderer,boot ? "assets/boot_dynamo.png" : "assets/journey.png"),SDL_DestroyTexture) {}
+    Texture art;
+    double elapsed=0;
+    bool painted=false,creating=false,cancel=false,openAudio=false;
+    // Futures are joined before destroying the session they read.
+    std::unique_ptr<SceneManager> session;
+    std::unique_ptr<WorldScene> scene;
+    std::future<std::unique_ptr<WorldPreparation>> world;
+    std::future<std::unique_ptr<Sunrise>> panorama;
+};
+
 StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm,GameMusic* player)
     : renderer(r),owner(sm),audio(player),art(FigureAnimations::load(r,"assets/menu.png"),SDL_DestroyTexture),
       logo(FigureAnimations::load(r,"assets/das_kraftwerk.png"),SDL_DestroyTexture),
@@ -78,8 +92,14 @@ StartMenu::StartMenu(SDL_Renderer* r,SceneManager& sm,GameMusic* player)
       rateArt(FigureAnimations::load(r,"assets/fps_slider.png"),SDL_DestroyTexture),
       volumeArt(FigureAnimations::load(r,"assets/volume_slider.png"),SDL_DestroyTexture),
       speaker(FigureAnimations::load(r,"assets/audio_output.png"),SDL_DestroyTexture),
-      returnArt(FigureAnimations::load(r,"assets/return_menu.png"),SDL_DestroyTexture),landscape(r) {
+      returnArt(FigureAnimations::load(r,"assets/return_menu.png"),SDL_DestroyTexture) {
     i18n::select(owner.settings.language);
+    pending=std::make_unique<Loading>(r,true);
+    pending->openAudio=audio && audio->outputs().empty();
+    pending->panorama=std::async(std::launch::async,[sound=pending->openAudio ? audio : nullptr] {
+        if (sound) sound->prepare();
+        return std::make_unique<Sunrise>(nullptr);
+    });
 }
 
 StartMenu::~StartMenu() {
@@ -88,7 +108,7 @@ StartMenu::~StartMenu() {
     }
 }
 
-bool StartMenu::handlesEscape() const { return page!=Home || game!=nullptr; }
+bool StartMenu::handlesEscape() const { return pending || page!=Home || game!=nullptr; }
 
 int StartMenu::outputCount() const {
     return audio ? int(audio->outputs().size()) : 0;
@@ -137,7 +157,7 @@ void StartMenu::leave() {
 }
 
 void StartMenu::start(const std::filesystem::path& profile,unsigned seed,
-                      SceneManager::Chronicle mode,std::string title) {
+                      SceneManager::Chronicle mode,std::string title,bool creating) {
     auto session=std::make_unique<SceneManager>();
     session->worldSeed=seed;
     session->menuEnabled=true;
@@ -155,8 +175,69 @@ void StartMenu::start(const std::filesystem::path& profile,unsigned seed,
     }
     session->chronicle=mode;
     session->worldName=std::move(title);
-    session->setScene(makeWorldScene(renderer,*session));
-    game=std::move(session);
+    pending=std::make_unique<Loading>(renderer,false);
+    pending->creating=creating;
+    pending->session=std::move(session);
+    pending->world=std::async(std::launch::async,[source=pending->session.get()] {
+        return std::make_unique<WorldPreparation>(*source);
+    });
+}
+
+void StartMenu::advanceLoading(double dt) {
+    auto& p=*pending;
+    p.elapsed+=std::max(0.,dt);
+    if (!p.painted) return;
+    constexpr auto poll=std::chrono::seconds(0);
+    try {
+        if (p.session) {
+            if (!p.scene && p.world.wait_for(poll)!=std::future_status::ready) return;
+            if (p.cancel) {
+                pending.reset();
+                return leave();
+            }
+            if (!p.scene) {
+                p.scene=std::make_unique<WorldScene>(renderer,*p.session,p.world.get());
+                return;
+            }
+            if (!p.scene->prepareOpening()) return;
+            p.session->setScene(std::move(p.scene));
+            game=std::move(p.session);
+        } else {
+            if (p.panorama.wait_for(poll)!=std::future_status::ready) return;
+            landscape=p.panorama.get();
+            landscape->attach(renderer);
+            if (p.openAudio && !audio->start(owner.settings))
+                SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Audio unavailable: %s",SDL_GetError());
+        }
+    } catch (const std::exception& error) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,"Load failed: %s",error.what());
+        leave();
+        status=i18n::tr("WELT KONNTE NICHT GELADEN WERDEN");
+    }
+    pending.reset();
+}
+
+void StartMenu::drawLoading(int w,int h) {
+    auto& p=*pending;
+    const bool boot=!p.session;
+    SDL_SetRenderDrawColor(renderer,16,28,52,255);
+    SDL_RenderClear(renderer);
+    const float scale=std::max(.5f,std::floor(std::min(w/200.f,h/132.f)));
+    const float x=std::floor(w*.5f),y=std::floor(h*.5f);
+    if (p.art) {
+        const int frame=boot ? int(std::fmod(p.elapsed,1.44)/.06)%24 : int(std::fmod(p.elapsed,1.12)/.07)%16;
+        const SDL_FRect src{float(frame%4*112),float(frame/4*58),112,58};
+        const SDL_FRect dst{x-56*scale,y-40*scale,112*scale,58*scale};
+        SDL_RenderTexture(renderer,p.art.get(),&src,&dst);
+    }
+    const auto label=[&](const std::string& value,float offset,SDL_Color color) {
+        Text text(std::max(1,int(scale)),color,1,renderer);
+        text.drawText(std::round(x-text.measureTextWidth(value)*.5f),y+offset*scale,value,false);
+    };
+    label(boot ? i18n::tr("KRAFTWERK STARTET") :
+          p.creating ? i18n::tr("WELT ENTSTEHT") : i18n::tr("WELT WIRD GELADEN"),23,gold);
+    if (!boot && !p.session->worldName.empty()) label(p.session->worldName,36,ivory);
+    p.painted=true;
 }
 
 std::vector<StartMenu::Item> StartMenu::items() const {
@@ -421,6 +502,11 @@ void StartMenu::handleReturnPrompt(const SDL_Event& event,int w,int h) {
 }
 
 void StartMenu::handleEvent(SDL_Event& event) {
+    if (pending) {
+        if (pending->session && event.type==SDL_EVENT_KEY_DOWN && event.key.scancode==SDL_SCANCODE_ESCAPE)
+            pending->cancel=true;
+        return;
+    }
     if ((event.type==SDL_EVENT_AUDIO_DEVICE_ADDED || event.type==SDL_EVENT_AUDIO_DEVICE_REMOVED) &&
         !event.adevice.recording) return refreshOutputs();
     const bool key=event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat;
@@ -657,6 +743,15 @@ void StartMenu::handleEvent(SDL_Event& event) {
 }
 
 void StartMenu::update(double dt) {
+    if (pending) {
+        if (lan) {
+            int w,h;
+            Display::size(renderer,&w,&h);
+            lan->poll(nullptr,w,h);
+            if (lan->state()==LanSession::Failed) pending->cancel=true;
+        }
+        return advanceLoading(dt);
+    }
     if (!game) clock+=dt;
     if (lan) {
         int w,h;
@@ -681,7 +776,7 @@ void StartMenu::update(double dt) {
 void StartMenu::backdrop(int w,int h) {
     SDL_SetRenderDrawColor(renderer,12,23,39,255);
     SDL_RenderClear(renderer);
-    landscape.render(renderer,w,h,clock,owner.settings.quality);
+    if (landscape) landscape->render(renderer,w,h,clock,owner.settings.quality);
     if (page!=Home) dimBackground();
 }
 
@@ -712,6 +807,11 @@ void StartMenu::drawReturnPrompt(int w,int h) {
 void StartMenu::render(double fps) {
     int w,h;
     Display::size(renderer,&w,&h);
+    if (pending) {
+        drawLoading(w,h);
+        if (lan) lan->publish(renderer,false,-1);
+        return;
+    }
     if (game) {
         game->render(fps);
         if (lan) lan->publish(renderer,game->combatMusic(),game->villageNight());

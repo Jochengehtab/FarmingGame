@@ -21,6 +21,8 @@ struct VillageFilm {
 class Sunrise {
 public:
     explicit Sunrise(SDL_Renderer* renderer, unsigned seed=0);
+    // A panorama prepared without a renderer can be bound on the video thread.
+    void attach(SDL_Renderer* renderer);
     Sunrise(SDL_Renderer* renderer,const VillageFilm& village);
     ~Sunrise();
     // The title clock follows local system time unless a minute of the day is supplied.

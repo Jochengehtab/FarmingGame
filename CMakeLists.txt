@@ -283,6 +283,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/river_spring.png"
         "${ASSETS_DIR}/river_outlet.png"
         "${ASSETS_DIR}/journey.png"
+        "${ASSETS_DIR}/boot_dynamo.png"
         "${ASSETS_DIR}/das_kraftwerk.png"
         "${ASSETS_DIR}/morgenhain_crest.png"
         "${ASSETS_DIR}/morgenhain_icon.png"

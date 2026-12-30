@@ -87,35 +87,101 @@ constexpr PowerHouse::Tile grates[]{{9,9},{19,19},{29,29},{39,39}};
 }
 
 PowerEscape::Texture PowerEscape::load(const char* name) {
-    return {FigureAnimations::load(renderer,name),SDL_DestroyTexture};
+    return Texture(FigureAnimations::load(renderer,name));
 }
 
-PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options)
-    : renderer(r),settings(options),wall(load("assets/story_escape_wall.png")),
-      floor(load("assets/story_escape_floor.png")),lift(load("assets/story_escape_lift.png")),
-      vent(load("assets/story_escape_vent.png")),brokenLines(load("assets/story_broken_lines.png")),
-      memorySheet(load("assets/story_first_sight.png")),flight(nullptr,SDL_DestroyTexture),
-      hall(load("assets/story_plant_hall.png")),bus(load("assets/story_plant_bus.png")),
-      feeder(load("assets/story_plant_feeder.png")),joint(load("assets/story_plant_joint.png")),
-      crane(load("assets/story_plant_crane.png")),rafters(load("assets/story_plant_rafters.png")),
-      light(load("assets/story_wake_light.png")),structure(load("assets/story_foundry_structure.png")),
-      archive(load("assets/story_foundry_archive.png")),
-      conveyor(load("assets/story_foundry_conveyor.png")),scraps(load("assets/story_foundry_scraps.png")),
-      prototypes(load("assets/story_prototypes.png")),transmission(load("assets/story_plant_transmission.png")),
-      actuators(load("assets/story_plant_actuators.png")),
-      devices(load("assets/story_unique_devices.png")),specimens(load("assets/story_unique_specimens.png")),
-      backwall(load("assets/story_backwall.png")),serviceUnits(load("assets/story_service_units.png")),
-      fixtures{load("assets/story_foundry_gestures.png"),load("assets/story_foundry_sorter.png"),
-               load("assets/story_foundry_wreck.png"),load("assets/story_foundry_vat.png")},
-      generators{load("assets/story_plant_water.png"),load("assets/story_plant_steam.png"),
-                 load("assets/story_plant_induction.png"),load("assets/story_plant_diesel.png"),
-                 load("assets/story_plant_atomic.png")},
-      machines{load("assets/story_awakening.png"),load("assets/story_motor_learning.png"),
-               load("assets/story_escape_dynamo.png"),load("assets/story_escape_tape.png"),
-               load("assets/story_tunnel.png")},hero(r) {
+PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged)
+    : renderer(r),settings(options),hero(r) {
     hero.faceWhileIdle(1);
+    queue={
+        {&wall,"assets/story_escape_wall.png"},
+        {&floor,"assets/story_escape_floor.png"},
+        {&lift,"assets/story_escape_lift.png"},
+        {&vent,"assets/story_escape_vent.png"},
+        {&brokenLines,"assets/story_broken_lines.png"},
+        {&memorySheet,"assets/story_first_sight.png"},
+        {&hall,"assets/story_plant_hall.png"},
+        {&bus,"assets/story_plant_bus.png"},
+        {&feeder,"assets/story_plant_feeder.png"},
+        {&joint,"assets/story_plant_joint.png"},
+        {&crane,"assets/story_plant_crane.png"},
+        {&rafters,"assets/story_plant_rafters.png"},
+        {&light,"assets/story_wake_light.png"},
+        {&structure,"assets/story_foundry_structure.png"},
+        {&archive,"assets/story_foundry_archive.png"},
+        {&conveyor,"assets/story_foundry_conveyor.png"},
+        {&scraps,"assets/story_foundry_scraps.png"},
+        {&prototypes,"assets/story_prototypes.png"},
+        {&transmission,"assets/story_plant_transmission.png"},
+        {&actuators,"assets/story_plant_actuators.png"},
+        {&devices,"assets/story_unique_devices.png"},
+        {&specimens,"assets/story_unique_specimens.png"},
+        {&backwall,"assets/story_backwall.png"},
+        {&serviceUnits,"assets/story_service_units.png"},
+        {&fixtures[0],"assets/story_foundry_gestures.png"},
+        {&fixtures[1],"assets/story_foundry_sorter.png"},
+        {&fixtures[2],"assets/story_foundry_wreck.png"},
+        {&fixtures[3],"assets/story_foundry_vat.png"},
+        {&generators[0],"assets/story_plant_water.png"},
+        {&generators[1],"assets/story_plant_steam.png"},
+        {&generators[2],"assets/story_plant_induction.png"},
+        {&generators[3],"assets/story_plant_diesel.png"},
+        {&generators[4],"assets/story_plant_atomic.png"},
+        {&machines[0],"assets/story_awakening.png"},
+        {&machines[1],"assets/story_motor_learning.png"},
+        {&machines[2],"assets/story_escape_dynamo.png"},
+        {&machines[3],"assets/story_escape_tape.png"},
+        {&machines[4],"assets/story_tunnel.png"}
+    };
+    if (!staged) {
+        for (auto [target,file]:queue) *target=load(file);
+        queue.clear();
+        prepare();
+    }
+}
+
+bool PowerEscape::prepare() {
+    // At most one decoded sheet is held alongside the GPU textures.
+    // Even the largest prologue atlases transfer in small row batches.
+    if (!queue.empty() && (decoding.valid() || uploadSheet)) {
+        auto [target,file]=queue.back();
+        if (!uploadSheet) {
+            if (decoding.wait_for(std::chrono::seconds(0))!=std::future_status::ready) return false;
+            uploadSheet=decoding.get();
+            if (uploadSheet) target->reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,
+                                          SDL_TEXTUREACCESS_STATIC,uploadSheet->w,uploadSheet->h));
+            if (*target) {
+                SDL_SetTextureBlendMode(target->get(),SDL_BLENDMODE_BLEND);
+                SDL_SetTextureScaleMode(target->get(),SDL_SCALEMODE_NEAREST);
+                uploadRow=0;
+            } else SDL_Log("Could not prepare %s",file);
+        }
+        if (*target) {
+            const int rows=std::min(uploadSheet->h-uploadRow,std::max(1,2*1024*1024/uploadSheet->pitch));
+            const SDL_Rect area{0,uploadRow,uploadSheet->w,rows};
+            const auto* start=static_cast<Uint8*>(uploadSheet->pixels)+uploadRow*uploadSheet->pitch;
+            if (!SDL_UpdateTexture(target->get(),&area,start,uploadSheet->pitch)) {
+                SDL_Log("Could not upload %s: %s",file,SDL_GetError());
+                target->reset();
+            }
+            uploadRow+=rows;
+            if (*target && uploadRow<uploadSheet->h) return false;
+        }
+        uploadSheet.reset();
+        queue.pop_back();
+    }
+    if (!queue.empty()) {
+        decoding=std::async(std::launch::async,[file=getAssetPath(queue.back().path)] {
+            Surface image(IMG_Load(file.c_str()),SDL_DestroySurface);
+            if (image && image->format!=SDL_PIXELFORMAT_RGBA32)
+                image.reset(SDL_ConvertSurface(image.get(),SDL_PIXELFORMAT_RGBA32));
+            return image;
+        });
+        return false;
+    }
     if (light) SDL_SetTextureBlendMode(light.get(),SDL_BLENDMODE_MOD);
     if (structure) SDL_SetTextureBlendMode(structure.get(),SDL_BLENDMODE_BLEND);
+    return true;
 }
 
 void PowerEscape::change(Phase state) {

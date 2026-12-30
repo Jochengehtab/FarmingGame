@@ -72,9 +72,8 @@ bool Application::init() {
     }
     sceneManager.settings.load(sceneManager.villageDirectory);
     music=std::make_unique<GameMusic>();
-    if (!music->start(sceneManager.settings))
-        SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO,"Audio unavailable: %s",SDL_GetError());
     sceneManager.setScene(std::make_unique<StartMenu>(renderer,sceneManager,music.get()));
+    prevCounter=SDL_GetPerformanceCounter();
     if (windowFlags == SDL_WINDOW_RESIZABLE) SDL_RaiseWindow(window);
 
     running = true;

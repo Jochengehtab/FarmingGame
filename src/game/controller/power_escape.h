@@ -5,11 +5,13 @@
 #include "game/audio/sound_events.h"
 #include "game/model/game_settings.h"
 #include "game/model/power_house.h"
+#include <future>
 
 // A first-visit area of the story world. The village owns the durable story.
 class PowerEscape {
 public:
-    PowerEscape(SDL_Renderer* renderer,const GameSettings& settings);
+    PowerEscape(SDL_Renderer* renderer,const GameSettings& settings,bool staged=false);
+    bool prepare();
     void handleEvent(const SDL_Event& event);
     bool update(double dt,SoundMask& sounds);
     void render();
@@ -17,7 +19,8 @@ public:
 
 private:
     using Tile=PowerHouse::Tile;
-    using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
+    struct Release { void operator()(SDL_Texture* p) const { SDL_DestroyTexture(p); } };
+    using Texture=std::unique_ptr<SDL_Texture,Release>;
     SDL_Renderer* renderer;
     const GameSettings& settings;
     Texture load(const char* name);
@@ -27,6 +30,12 @@ private:
     std::array<Texture,4> fixtures;
     std::array<Texture,5> generators;
     std::array<Texture,5> machines;
+    struct Sheet { Texture* target; const char* path; };
+    std::vector<Sheet> queue;
+    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
+    std::future<Surface> decoding;
+    Surface uploadSheet{nullptr,SDL_DestroySurface};
+    int uploadRow=0;
     CharacterAnimation hero;
     ButtonSkin::Pointer pointer;
 

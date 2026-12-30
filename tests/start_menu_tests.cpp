@@ -79,6 +79,8 @@ void click(Scene& menu,float x,float y,bool touch=false,Uint8 clicks=1) {
     menu.handleEvent(e);
 }
 
+void finishOpening(StartMenu& menu,Screen& screen);
+
 void checkMobileLayout() {
     // Simulate a camera cutout, a bottom gesture area and asymmetric insets.
     Screen screen(2520,1560);
@@ -142,6 +144,7 @@ void checkMobileLayout() {
     SDL_SetRenderViewport(r,&safe);
     SceneManager sm;
     StartMenu menu(r,sm);
+    finishOpening(menu,screen);
     for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
         auto e=finger(type,safe.x+480,safe.y+418);
         require(Display::mapEvent(r,e),"Convert inset title screen tap");
@@ -162,13 +165,31 @@ void checkMobileLayout() {
     require(Display::size(r,&w,&h) && w==screen.image->w && h==screen.image->h,"Clearing insets restores full output");
 }
 
+void finishOpening(StartMenu& menu,Screen& screen) {
+    require(menu.loading() && menu.handlesEscape(),"Loading captures input until a first frame is shown");
+    const auto start=SDL_GetTicks();
+    menu.render(60);
+    const auto first=screen.sample();
+    bool animated=false;
+    while (menu.loading() && SDL_GetTicks()-start<20000) {
+        menu.update(.09);
+        if (!menu.loading()) break;
+        menu.render(60);
+        animated|=screen.sample()!=first;
+        SDL_Delay(2);
+    }
+    require(!menu.loading(),"The menu or map finishes without blocking the event loop");
+    require(animated || SDL_GetTicks()-start<500,"Loading art keeps moving during long preparations");
+}
+
 void checkOutputs(Screen& screen,const std::filesystem::path& dir) {
     std::filesystem::create_directory(dir);
     SceneManager sm;
     sm.villageDirectory=dir;
     GameMusic audio;
-    require(audio.start(sm.settings) && audio.outputs().size()>1,"Open the test speaker");
     StartMenu menu(screen.renderer,sm,&audio);
+    finishOpening(menu,screen);
+    require(audio.outputs().size()>1,"Open the test speaker during startup");
     click(menu,480,418);
     click(menu,480,466);
     menu.render(60);
@@ -481,6 +502,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     sm.villageDirectory=dir;
     StartMenu menu(screen.renderer,sm);
     const auto draw=[&] { menu.render(60); return screen.sample(); };
+    click(menu,480,418,true);
+    finishOpening(menu,screen);
     require(!menu.handlesEscape(),"Home lets the application handle quit");
     const auto home=draw();
     const auto sample=[&](int x,int y) {
@@ -658,6 +681,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         require(reopened.settings.load(dir),"Load saved language on restart");
         i18n::select("de");
         StartMenu restored(screen.renderer,reopened);
+        finishOpening(restored,screen);
         require(std::string_view(i18n::tr("SPRACHE"))=="LANGUAGE","The menu starts in the saved language");
         click(restored,480,418);
         key(restored,SDL_SCANCODE_DOWN);
@@ -685,6 +709,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto created=SoloWorld::list(dir);
     require(created.size()==1 && created.front().name=="Blue Hills" && created.front().seed==4294967295u,
             "The named world and its seed persist before visiting any village");
+    click(menu,910,490,true);
+    finishOpening(menu,screen);
     const auto single=draw();
     const auto slot=dir/created.front().folder();
     const auto finishVisit=[&] {
@@ -779,6 +805,13 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(renamed.size()==1 && renamed.front().name=="New Name" && renamed.front().seed==created.front().seed &&
             renamed.front().folder()==created.front().folder(),"Rename keeps seed and save path");
     click(menu,366,122,true);
+    key(menu,SDL_SCANCODE_ESCAPE);
+    finishOpening(menu,screen);
+    require(!menu.handlesEscape() && contents(*savedVillages.begin())==original,
+            "Cancelling a background load returns home without changing the saved village");
+    click(menu,480,230);
+    click(menu,366,122,true);
+    finishOpening(menu,screen);
     draw();
     click(menu,910,490,true); // Zum Dorf
     finishVisit();
@@ -796,6 +829,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto twin=SoloWorld::list(dir);
     require(twin.size()==2 && twin.front().seed==created.front().seed && twin.front().id!=created.front().id,
             "Pasting a seed creates a separate world");
+    finishOpening(menu,screen);
     draw();
     click(menu,607,251,true);
     finishVisit();
@@ -811,6 +845,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto beforeStory=contents(*savedVillages.begin());
     sm.worldSeed=17;
     click(menu,480,346);
+    finishOpening(menu,screen);
     const auto intro=draw();
     require(menu.factoryMusic() && !menu.combatMusic() && !menu.loading(),"Works Zero has its own theme");
     click(menu,875,28,true); // Skip and cancel before the village exists.
@@ -819,6 +854,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.handlesEscape() && villages(dir/"worlds"/"story").empty(),"Cancellation creates no save");
     click(menu,480,346);
+    finishOpening(menu,screen);
     const auto advance=[&](int ticks) {
         for (int i=0;i<ticks;++i) menu.update(.05);
     };
@@ -1069,6 +1105,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
     click(menu,480,346);
+    finishOpening(menu,screen);
     draw();
     require(!menu.factoryMusic(),"A saved story returns to the world map without replaying the escape");
     click(menu,910,360,true);
@@ -1121,6 +1158,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         click(menu,480,288);
         draw();
         click(menu,480,136.f+48*i);
+        finishOpening(menu,screen);
         worlds.insert(draw());
         require(std::filesystem::is_directory(dir/"worlds"/demos[i]),"Each test world owns its saves");
         key(menu,SDL_SCANCODE_ESCAPE);
@@ -1712,6 +1750,7 @@ void checkWorldPages(Screen& screen,const std::filesystem::path& root) {
     SceneManager sm;
     sm.villageDirectory=dir;
     StartMenu menu(screen.renderer,sm);
+    finishOpening(menu,screen);
     click(menu,480,230);
     menu.render(60);
     click(menu,618,376,true);
@@ -1756,6 +1795,7 @@ void checkWorldDeletion(Screen& screen,const std::filesystem::path& dir) {
     SceneManager sm;
     sm.villageDirectory=dir;
     StartMenu menu(screen.renderer,sm);
+    finishOpening(menu,screen);
     click(menu,480,230);
     click(menu,618,376);
     click(menu,710,122);

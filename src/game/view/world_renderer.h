@@ -20,10 +20,44 @@
 class WorldRenderer {
 public:
     WorldLight light;
-    WorldRenderer(SDL_Renderer* renderer, WorldModel& worldModel)
-        : light(renderer,worldModel), renderer(renderer),
-          worldModel(worldModel)
-    {
+    explicit WorldRenderer(WorldModel& model)
+        : light(nullptr,model), renderer(nullptr),worldModel(model),texture(nullptr),waterTexture(nullptr) {
+        cacheWaterCells();
+    }
+    WorldRenderer(SDL_Renderer* r,WorldModel& model) : WorldRenderer(model) { attach(r); }
+
+    void prepareOpening(Daylight sky) {
+        light.prepare(sky);
+        const auto& base=worldModel.getPixels();
+        opaque=std::all_of(base.begin(),base.end(),[](Uint32 pixel){ return (pixel&255)==255; });
+        refreshWater(0,{0,0,MAP_WIDTH,MAP_HEIGHT});
+    }
+
+    // Both layers are ready in CPU memory. Keep each transfer below 2 MiB.
+    bool uploadOpening() {
+        const int end=MAP_HEIGHT+MAP_HEIGHT/waterStep;
+        if (uploadRow>=end) return true;
+        const bool water=uploadRow>=MAP_HEIGHT;
+        const int row=water ? uploadRow-MAP_HEIGHT : uploadRow;
+        const int stride=water ? MAP_WIDTH/waterStep : MAP_WIDTH;
+        const int remaining=(water ? end : MAP_HEIGHT)-uploadRow;
+        const SDL_Rect area{0,row,stride,std::min(2*1024*1024/(4*stride),remaining)};
+        const auto* pixels=water ? waterBuffer.data() : worldModel.getPixels().data();
+        auto* layer=water ? waterTexture : texture;
+        if (!layer || !SDL_UpdateTexture(layer,&area,pixels+row*stride,stride*sizeof(Uint32))) {
+            // Let the regular render path retry a failed upload.
+            waterFrame=-1;
+            uploadRow=end;
+            return true;
+        }
+        uploadRow+=area.h;
+        if (uploadRow==MAP_HEIGHT) worldModel.clearDirty();
+        return uploadRow==end;
+    }
+
+    void attach(SDL_Renderer* r) {
+        renderer=r;
+        light.attach(r);
         texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
                                     SDL_TEXTUREACCESS_STATIC, MAP_WIDTH, MAP_HEIGHT);
         SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
@@ -37,7 +71,6 @@ public:
         if (waterTexture) {
             SDL_SetTextureScaleMode(waterTexture, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(waterTexture, SDL_BLENDMODE_BLEND);
-            cacheWaterCells();
         }
     }
 
@@ -90,6 +123,7 @@ public:
 
 private:
     double waterTime = 0.0;
+    int uploadRow=0;
     SDL_Renderer* renderer;
     WorldModel& worldModel;
     SDL_Texture* texture;
@@ -450,7 +484,7 @@ private:
         drawSeaCrests(pixels, pitch, frame);
         if (worldModel.singleMap) drawMountainSnow(pixels,pitch,frame);
         drawStreams(pixels,pitch,frame);
-        if (!SDL_UpdateTexture(waterTexture,&upload,pixels,pitch)) waterArea={};
+        if (renderer && !SDL_UpdateTexture(waterTexture,&upload,pixels,pitch)) waterArea={};
     }
 
     void renderSelection(const float zoom, const float offX, const float offY) const {
