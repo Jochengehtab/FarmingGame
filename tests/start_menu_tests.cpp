@@ -766,9 +766,33 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(prone!=left && (menu.takeSounds() & cue(Sound::Bolt)),"Look left toward the broken terminal");
     advance(48);
     require(draw()!=left && menu.awakeningTime()>9 && !menu.loading(),"Look right toward the workbench");
-    advance(84);
+    advance(83);
     require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading(),
-            "At fourteen seconds the score gives way to the playable hall");
+            "The original fourteen-second awakening hands off to the memory on the factory score");
+    const auto shutters=draw();
+    menu.takeSounds();
+    std::set<unsigned> glimpses;
+    for (auto [ticks,sound]:std::array{
+            std::pair{38,Sound::Discharge},std::pair{44,Sound::Steam},
+            std::pair{60,Sound::Engine},std::pair{28,Sound::Memory},std::pair{30,Sound::Lift}}) {
+        advance(ticks-1);
+        require(!menu.takeSounds(),"Each assembly has a single cue at its own contact");
+        advance(1);
+        require(menu.takeSounds()==cue(sound),"Power reaches each chamber before the shutters open");
+        glimpses.insert(draw());
+    }
+    require(glimpses.size()==5 && !glimpses.contains(shutters),"Four distinct assemblies and the return pan");
+    std::set<unsigned> pairs;
+    for (int ticks:{8,14,14,14}) {
+        advance(ticks);
+        pairs.insert(draw());
+    }
+    require(pairs.size()==4 && !menu.takeSounds(),"Four different fleeting encounters on the return pan");
+    for (int ticks:{2,6,10}) {
+        advance(ticks);
+        require(menu.takeSounds()==cue(Sound::Hammer),"The flower taps twice in quick succession, then once more");
+    }
+    advance(12);
     menu.takeSounds();
     const auto release=[&](SDL_Scancode code) {
         SDL_Event e{};
@@ -897,6 +921,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(!(menu.takeSounds() & cue(Sound::Step)),"Releasing the key stops mid-tile");
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
+    click(menu,910,360);
+    advance(320);
+    menu.takeSounds();
+    click(menu,875,510,true);
+    key(menu,SDL_SCANCODE_D);
+    advance(4);
+    release(SDL_SCANCODE_D);
+    require((menu.takeSounds() & cue(Sound::Step)) && !menu.loading(),
+            "Touch can skip the memory directly to the playable deck");
+    key(menu,SDL_SCANCODE_ESCAPE);
+    require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Skipping the memory preserves the save");
     click(menu,910,360);
     key(menu,SDL_SCANCODE_SPACE);
     menu.takeSounds();
@@ -1558,6 +1593,9 @@ void checkPowerHouse() {
     auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
     require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
     SDL_DestroySurface(chamber);
+    auto* memory=IMG_Load(getAssetPath("assets/story_first_sight.png").c_str());
+    require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
+    SDL_DestroySurface(memory);
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
     require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
     SDL_DestroySurface(motor);
