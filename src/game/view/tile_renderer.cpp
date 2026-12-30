@@ -148,10 +148,18 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
                         (1 - 0.55f * std::clamp(facing * 1.4f, 0.0f, 1.0f));
     const float scree=foothill*std::clamp(.24f+.46f*fine+.42f*std::abs(facingSun),0.f,.62f)
                       *(1-trail)*(1-frost)*(land==4);
+    // Let different outcrops sink into the foothills at different distances.
+    // Keep a strip of exposed stone in the shared mountain and valley colour
+    // wherever a terrace is still halfway up the slope at the map boundary.
+    const float run=std::clamp(2.8f+2.6f*broad+1.4f*fine,2.f,5.f);
+    const float rim=std::min(1.f,inset/run);
+    const float opacity=rim*rim*(3-2*rim);
+    const float outcrop=(1-opacity)*4*blend*(1-blend)*surface.exposure;
     const auto channel = [&](float sum, float soil, float ice, float rock, float granite, float stone) {
         const float base = std::lerp(sum * weight, std::lerp(soil, ice, frost), trail);
         const float bank=std::lerp(base, std::lerp(rock, granite, frost), ledge * 0.42f);
-        return std::min(1.0f,std::lerp(bank,stone,scree)*shade/255.0f);
+        const float slopeColor=std::lerp(std::lerp(bank,stone,scree),std::lerp(rock,granite,frost),.66f*outcrop);
+        return std::min(1.0f,slopeColor*shade/255.0f);
     };
     color = {channel(color.r,162,138,151,119,112), channel(color.g,119,163,123,151,120),
              channel(color.b,83,177,113,180,118), 1.0f};
@@ -162,7 +170,7 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
     // coordinates on adjacent triangles keeps the pattern continuous.
     const float warp=std::min(1.f,inset*.2f);
     const auto uv=groundUV(position.x+warp*64*broad,position.y+warp*19*fine);
-    return {surface.height, color, trail, rock, position, water, depth, shade, side, eastSlope, uv};
+    return {surface.height, color, trail, rock, position, water, depth, shade, side, eastSlope, uv, opacity};
 }
 
 const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
@@ -738,7 +746,10 @@ TileRenderer::GroundPatch::Stair TileRenderer::stairSprite(TileModel::Stair s,fl
     const float w=std::round(72*zoom), height=std::round(48*zoom);
     const SDL_FRect dst{std::floor(mid.x*zoom+ox-w*.5f+.5f),
                         std::floor((mid.y-h)*zoom+oy-height*.5f+.5f),w,height};
-    return {{float((2*snow+uphill)*36),0,36,24},dst,s.bit==2 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE};
+    // The two corners along the crossing carry the light of the rock face.
+    const float shade=(lightingAt({s.nextX(),s.nextY()}).light+lightingAt({s.x+1,s.y+1}).light)*.5f;
+    return {{float((2*snow+uphill)*36),0,36,24},dst,s.bit==2 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE,
+            std::lerp(.5f,1.f,std::min(shade,1.f))};
 }
 
 void TileRenderer::previewStair(TileModel::Stair s,float zoom,float ox,float oy,bool valid) {
@@ -843,6 +854,12 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 slope.east[i]=info.eastSlope;
                 vertices[i].position = {world.x * cameraZoom + cameraOffsetX, y * cameraZoom + cameraOffsetY};
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
+                // The mountain pass samples the same dry ground beneath the
+                // outer row. Blend away its straight texture boundary when
+                // compositing the cached page, keeping the shoreline opaque.
+                if (patch.page && patch.edge && !water && info.height>=TileModel::lowland &&
+                    (!corner.x || !corner.y || corner.x==extent || corner.y==extent))
+                    vertices[i].color.a=0;
                 vertices[i].tex_coord = info.groundUV;
                 if (ledges) {
                     // The beach slopes below the first terrace without a cliff.
@@ -853,7 +870,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     sides[i] = info.side;
                     padded |= info.side > 0;
                     const float light = std::min(1.0f, info.light);
-                    cliff.vertices[i] = {vertices[i].position, {light, light, light, 1}, {world.y / 128, v}};
+                    cliff.vertices[i] = {vertices[i].position, {light, light, light, info.cliffOpacity}, {world.y / 128, v}};
                     rock = std::max(rock, info.rock);
                     trail = std::max(trail, info.trail);
                 }
@@ -880,7 +897,6 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             queueQuad(material, vertices, !bank);
             if (ledges && maxV > minV) {
                 // Project the grain once along the contour of the 2:1 diamond.
-                // Only the artwork cuts holes in the face, never a vertex fade.
                 const auto& p = cliff.vertices;
                 const bool across = 2 * std::abs(p[0].tex_coord.y - p[2].tex_coord.y) >=
                                         std::abs(p[1].tex_coord.y - p[3].tex_coord.y);

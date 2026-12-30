@@ -113,8 +113,7 @@ struct Range {
         auto [it,inserted]=colors.try_emplace(y*(extent+1)+x);
         if (inserted) {
             const auto v=TerrainArt::groundVertex(model,extent,{x,y});
-            const float light=255*(1-0.18f*v.rock);
-            it->second={v.color.r*light,v.color.g*light,v.color.b*light};
+            it->second={v.color.r*255,v.color.g*255,v.color.b*255};
         }
         return it->second;
     }
@@ -269,7 +268,7 @@ Uint32 shade(const Sample& p, float dx, float dy, float grain, int x, int y, con
     }
     const float haze=0.52f*ramp((p.distance-220)/1550)+0.33f*ramp((p.distance-1100)/4200);
     color=mix(color,{166,198,217},haze);
-    return pack(color,1+grain*.045f);
+    return pack(color,1+grain*.045f*p.shoulder);
 }
 
 SDL_Texture* upload(SDL_Renderer* renderer, void* pixels, int width, int height) {

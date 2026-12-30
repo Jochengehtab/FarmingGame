@@ -758,13 +758,15 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
 }
 
 static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
-    for (auto biome:{+[](int,int){return Biome::GRASS;},+[](int,int){return Biome::SNOW;}}) {
+    const auto grass=+[](int,int){return Biome::GRASS;};
+    const auto snow=+[](int,int){return Biome::SNOW;};
+    for (auto biome:{grass,snow}) for (int bit:{1,2}) for (bool ascending:{false,true}) {
         TileModel land({},biome);
         std::optional<TileModel::Stair> site;
-        for (int y=60;y<96 && !site;++y) for (int x=60;x<96 && !site;++x) {
-            const TileModel::Stair edge{x,y,1};
-            const bool uphill=land.terrace(x,y)<land.terrace(x+1,y);
-            if (uphill==(biome(x,y)==Biome::SNOW) && land.canBuildStair(edge) &&
+        for (int y=16;y<160 && !site;++y) for (int x=16;x<160 && !site;++x) {
+            const TileModel::Stair edge{x,y,bit};
+            const bool uphill=land.terrace(x,y)<land.terrace(edge.nextX(),edge.nextY());
+            if (uphill==ascending && land.canBuildStair(edge) &&
                 !land.treeIn(edge.center(),56,64)) site=edge;
         }
         check(site.has_value(),"Find a bare ledge for the stair preview");
@@ -783,6 +785,14 @@ static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
         check(land.buildStair(*site),"Build on the previewed edge");
         view.invalidateStair(site->center());
         const auto after=draw(view);
+        Uint8 r=0,g=0,b=0;
+        check(SDL_GetTextureColorMod(view.stairTexture(),&r,&g,&b) && r==255 && g==255 && b==255,
+              "Slope lighting does not tint the stair in the build menu");
+        const auto start=TileModel::tileToWorld(site->x,site->y);
+        const auto end=TileModel::tileToWorld(site->nextX(),site->nextY());
+        const int center=(surface->h/2)*surface->w+surface->w/2;
+        check(before[center]!=after[center] && !land.crossesLedge(start,end) && !land.crossesLedge(end,start),
+              "The stone treads cover the traversable crossing in both directions");
         TileRenderer fresh(renderer,land);
         check(after!=before && after==draw(fresh),"A built stair immediately replaces cached terrain without tint or seams");
     }
