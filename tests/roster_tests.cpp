@@ -1407,7 +1407,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     const auto click=[&](SDL_FRect box, bool touch=false) { clickVillage(*scene,surface,box,touch); };
-    struct View { int right=0, left=0, rim=0, cargo=0, valid=0, blocked=0; };
+    struct View { int right=0, left=0, rim=0, cargo=0, cargoOnTrack=0, valid=0, blocked=0; };
     const auto view=[&](int ticks) {
         for (int i=0;i<ticks;++i) scene->update(1.0/60);
         scene->render(60);
@@ -1424,7 +1424,10 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
             if (x<690) continue;
             v.right+=steel;
             v.rim+=r==219 && g==204 && b==176;
-            v.cargo+=r==255 && g==246 && b==177;
+            if (r==255 && g==246 && b==177) {
+                ++v.cargo;
+                v.cargoOnTrack+=x<780; // Clear of the eastern mine entrance.
+            }
         }
         return v;
     };
@@ -1450,8 +1453,12 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(scene->takeSounds() & cue(Sound::Rail),"An accepted mine starts the rail sound");
     const auto laying=view(65);
     require(laying.right>100 && !laying.rim,"Sleepers extend from the new mine before the first cart");
-    const auto first=view(150);
-    require(first.right>laying.right+75 && first.rim>=10 && first.cargo>=6,"The new mine dispatches its own loaded cart");
+    const auto loading=view(150);
+    require(loading.right>laying.right+75 && loading.rim>=10 && loading.cargo && !loading.cargoOnTrack,
+            "The new cart loads at the mine while the shared approach is in use");
+    auto first=loading;
+    for (int i=0;i<12 && first.cargoOnTrack<6;++i) first=view(15);
+    require(first.rim>=10 && first.cargoOnTrack>=6,"The new mine dispatches its own loaded cart after clearance");
     // Fund the third mine and tower without shifting the daylight used for pixel checks.
     scene->update(DayCycle::period);
     click(hud.menu(),true);
@@ -1465,7 +1472,8 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(west,true);
     require(scene->takeSounds()==cue(Sound::Rail),"Confirming on touch triggers the rail sound exactly once");
     const auto both=view(120);
-    require(!scene->handlesEscape() && both.left>250 && both.right>250,
+    // The returning cart can cover part of the eastern rail.
+    require(!scene->handlesEscape() && both.left>250 && both.right+both.rim>250,
             "Second tap lays the western track without removing the eastern line");
     click(hud.menu());
     click(hud.build());
