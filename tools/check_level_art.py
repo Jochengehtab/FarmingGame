@@ -216,6 +216,20 @@ def roster(sheet):
 
 
 def bee_shots():
+    volley = atlas("wabenfunken", (4*24, 6*4*16))
+    check_distinct("electric company shots", [extract(volley, f*24, row*16, 24, 16)
+                                               for row in range(24) for f in range(4)])
+    for level in range(1, 7):
+        sheet = atlas(f"company_volt_{level}", (24*52, 20*52))
+        for slot in range(10):
+            poses = [extract(sheet, frame%24*52, (slot*2+frame//24)*52, 52, 52) for frame in range(48)]
+            for clip in range(6):
+                # Attack clips deliberately return to their starting pose.
+                frames = {b"".join(frame) for frame in poses[clip*8:(clip+1)*8]}
+                if len(frames) < 4 or not all(any(frame[3::4]) for frame in frames):
+                    raise ValueError(f"Missing animation at level {level}, slot {slot}, clip {clip}")
+            check_distinct(f"electric company attacks {level}/{slot}", [poses[i] for i in (20, 28, 36)])
+
     # At full recoil the lens touches the projectile cut. Test the same small
     # region relative to both pivots, independent of atlas packing and padding.
     for sheet, first in (("bee", 6), ("volley", 2)):

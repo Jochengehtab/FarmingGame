@@ -383,6 +383,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/marshal_vines.png"
         "${ASSETS_DIR}/electric_bee.png"
         "${ASSETS_DIR}/bee_specials.png"
+        "${ASSETS_DIR}/wabenfunken.png"
         "${ASSETS_DIR}/dragonfly_sprites.png"
         "${ASSETS_DIR}/dragonfly_laser.png"
         "${ASSETS_DIR}/dragonfly_clips.json"
