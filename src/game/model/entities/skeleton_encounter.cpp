@@ -666,6 +666,9 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     }
     const auto destination = engaging ? foot : enemy.home;
     if (distance(enemy.position,destination)<.1f || enemy.hitFlash>0) return false;
+    // A long, blocked march must not consume every search step of a
+    // different squad gathering at its pier. Reserve some work per unit.
+    routeBudget=std::max(routeBudget,transport(enemy) ? 96 : 24);
     const auto waypoint=enemy.route.next(terrain,enemy.position,destination,routeBudget);
     if (enemy.route.blocked()) {
         // A second, disconnected river needs a new, paid launch near the

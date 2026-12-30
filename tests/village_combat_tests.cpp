@@ -442,6 +442,23 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
               "Sail around the headland, resume the siege on foot and return the empty hull");
         land.removeStructureFootprint(at(17));
     }
+    // The first guard searches the entire wrong bank for a dry return
+    // path. The next village must be able to march to its own pier meanwhile.
+    Battle concurrent;
+    concurrent.defend(hall);
+    concurrent.addFighter(at(5),C::Guard,TroopLook::Standard,2);
+    concurrent.addBuilding(at(6),C::Hall,35,1);
+    concurrent.addFighter(at(10),C::Guard);
+    concurrent.addFighter(at(11),C::Blade);
+    concurrent.addBuilding(at(17),C::Boathouse,28);
+    land.addStructureFootprint(at(17),28);
+    for (int tick=0;tick<359;++tick) concurrent.update(.25,hero,land);
+    concurrent.setGuardPost(0,at(38));
+    for (int tick=0;tick<60 && !concurrent.ferry(1).atSea();++tick) concurrent.update(.25,hero,land);
+    check(concurrent.ferry(1).atSea() && concurrent.ferry(1).crew.size()==2,
+          "A blocked patrol cannot starve the next squad's route to its ship");
+    land.removeStructureFootprint(at(17));
+
     TileModel narrow({},+[](int x,int){return x==20 ? Biome::SHALLOW_WATER : Biome::GRASS;});
     Player watcher(renderer,&narrow);
     check(watcher.setFootPosition(at(72)),"Leave the narrow crossing clear");

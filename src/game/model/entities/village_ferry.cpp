@@ -95,7 +95,14 @@ void SkeletonEncounter::updateFleet(float elapsed,TileModel& terrain) {
             if (!std::any_of(crew.begin(),crew.end(),ready)) continue;
             ship.wait+=elapsed;
             if (ship.wait<8 && !std::all_of(crew.begin(),crew.end(),ready)) continue;
-            std::erase_if(crew,[&](auto i){return !ready(i);});
+            std::erase_if(crew,[&](auto i) {
+                if (ready(i)) return false;
+                auto& f=enemies[i];
+                f.raiding=false;
+                f.siegeTarget=f.raidSite=-1;
+                f.route={};
+                return true;
+            });
             for (auto i:crew) {
                 auto& f=enemies[i];
                 if (target==i) cancelTarget();
