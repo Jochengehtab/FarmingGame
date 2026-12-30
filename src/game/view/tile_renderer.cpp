@@ -289,7 +289,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // texel. Keep its outermost level at native resolution on the overview.
     const bool software = SDL_strcmp(SDL_GetRendererName(renderer), SDL_SOFTWARE_RENDERER) == 0;
     const int size = software ? 96 : 256;
-    constexpr auto format = SDL_PIXELFORMAT_RGBA32;
+    const auto format = software ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGBA8888;
     float raster = 1.0f / WaterSurface::worldPixelSize;
     const bool compact=handheld && quality!=GameSettings::High;
     if ((software || compact) && zoom <= 0.125f) raster = 0.1f;
@@ -467,15 +467,20 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // the cache. Retain up to one more atlas page for the incoming strip.
     if (handheld && !software && quality==GameSettings::High)
         budget=std::max(budget,visible.size()+16);
-    const float dx=cachedView.ox-mirror.ox,dy=cachedView.oy-mirror.oy;
-    const int incoming=(dx!=0 ? bottom-top : 0)+(dy!=0 ? right-left : 0)+(dx!=0 && dy!=0);
-    if (rebuild && !updated && !software && zoom<=.625f && cachedView.zoom==zoom &&
-        visible.size()+incoming<=budget) {
+    if (rebuild && !updated && !software && zoom<=.625f && cachedView.zoom==zoom) {
+        float dx=cachedView.ox-mirror.ox,dy=cachedView.oy-mirror.oy;
         const float gapX=dx<0 ? -margin-ox-left*step : right*step+ox-width-margin;
         const float gapY=dy<0 ? -margin-oy-top*step : bottom*step+oy-height-margin;
+        if (handheld) {
+            if (!approachingStrip(gapX,dx,bottom-top)) dx=0;
+            if (!approachingStrip(gapY,dy,right-left)) dy=0;
+        }
+        std::size_t spare=budget>visible.size() ? budget-visible.size() : 0;
         prefetchAhead(left,top,right,bottom,dx,dy,step,gapX,gapY,[&](int x,int y) {
+            if (!spare) return true;
             const float distance=std::abs((x+.5f)*span)*.5f+std::abs((y+.5f)*span-half+TILE_HEIGHT*.5f);
             if (distance>half+span*.75f+overhang) return false;
+            --spare;
             const std::array key{x,y,span};
             auto& patch=patches[key];
             patch.used=frame;

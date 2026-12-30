@@ -719,6 +719,10 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
 }
 
 static void checkPanPrefetch() {
+    check(!approachingStrip(100,2,10) && !approachingStrip(0,0,10),
+          "Short or stationary drags defer distant terrain");
+    check(approachingStrip(10,-2,10) && approachingStrip(100,8,10),
+          "A nearby seam or fast camera schedules the incoming strip");
     std::vector<std::array<int,2>> ready;
     const auto pan=[&](float dx,float dy) {
         prefetchAhead(-1,0,1,2,dx,dy,100,30,10,[&](int x,int y) {
