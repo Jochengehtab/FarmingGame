@@ -961,6 +961,23 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             visit(x,y);
         }
         check(!queue.empty(),"A generated village has mountain-fed rivers");
+        check(!valley.valleySprings().empty(),"Long inland tributaries have their own springs");
+        for (auto [x,y]:valley.valleySprings()) {
+            check(x>0 && y>0 && x<w-1 && y<w-1 && valley.isRiverTile(x,y),
+                  "Valley springs start inside the wet bed");
+            visit(x,y);
+        }
+        for (int i:queue) {
+            Point p{i%w,i/w};
+            for (int j=0;j<4;++j) {
+                const auto next=valley.riverStep(p.x,p.y);
+                check(next.has_value(),"A source cannot terminate in its own pool");
+                p=*next;
+            }
+            const auto v=valley.riverVelocityAtTile(float(i%w),float(i/w));
+            const auto axis=TileModel::tileToWorld(p.x-i%w,p.y-i/w);
+            check(v.x*axis.x+v.y*axis.y>0,"The spring current moves towards the outlet");
+        }
         for (size_t j=0;j<queue.size();++j) {
             const int x=queue[j]%w,y=queue[j]/w;
             visit(x-1,y); visit(x+1,y); visit(x,y-1); visit(x,y+1);
@@ -977,7 +994,10 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
                 continue;
             }
             check(reached[i] && TileModel::isWaterBiome(valley.getBiome(x,y)),
-                  "Only wet tiles connected to a mountain spring carry a current");
+                  "Only wet tiles connected to a spring carry a current");
+            const auto velocity=valley.riverVelocityAtTile(float(x),float(y));
+            check(std::abs(std::hypot(velocity.x,velocity.y)-TileModel::currentSpeed)<.001f,
+                  "Every river tile has a nonzero current at swimming speed");
             if (reached[i]==3) continue;
             queue.clear();
             int j=i;
@@ -994,7 +1014,35 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             for (int tile:queue) reached[tile]=3;
         }
         check(lakes>0,"The valley has receiving pools");
-        if (!seed) checkSpringViews(renderer,surface,valley);
+        if (!seed) {
+            checkSpringViews(renderer,surface,valley);
+            // This lake used to end in a straight 17-tile cut along the
+            // northeast edge. Both ends must return to the playable shore.
+            const auto reach=[&](int x) {
+                const auto p=TerrainArt::groundVertex(valley,w,{x,0}).water;
+                return -.5f-TileModel::worldToTile(p.x,p.y).y;
+            };
+            check(reach(192)>1 && reach(192)>reach(185) && reach(192)>reach(200),
+                  "The outside lake bank curves round the water at both ends");
+            TileRenderer view(renderer,valley);
+            const auto p=TileModel::tileToWorld(192,-1);
+            const auto frame=[&](int pan) {
+                view.render(.5f,surface->w*.5f-p.x*.5f+pan,surface->h*.5f-p.y*.5f,surface->w,surface->h);
+                SDL_RenderPresent(renderer);
+                return copyFrame(surface);
+            };
+            const auto first=frame(0);
+            const auto moved=frame(80);
+            view.update(.7);
+            const auto later=frame(0);
+            int animated=0;
+            for (int dy=-4;dy<=4;++dy) for (int dx=-4;dx<=4;++dx) {
+                const int i=(surface->h/2+dy)*surface->w+surface->w/2+dx;
+                check(first[i]==moved[i+80],"The extended water edge stays fixed across a pan");
+                animated+=first[i]!=later[i];
+            }
+            check(animated>5,"The lake surface continues to move outside the old cut");
+        }
     }
 }
 
@@ -1017,12 +1065,17 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
             distance[i]=d;
         }
         size_t visited=0;
+        int inland=0;
         for (int spring:map.getSprings()) {
-            check(height(spring)>=56 && !WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f}),
-                  "Headwater flows from high rock outside the playable tiles");
-            for (int other:map.getSprings()) if (other!=spring)
-                check(std::abs(spring%MAP_WIDTH-other%MAP_WIDTH)>=9 || std::abs(spring/MAP_WIDTH-other/MAP_WIDTH)>=9,
-                      "Spring sprites do not overlap");
+            if (WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f})) {
+                check(height(spring)==0,"A valley spring sits at water level");
+                ++inland;
+            } else {
+                check(height(spring)>=56,"Headwater flows from high rock outside the playable tiles");
+                for (int other:map.getSprings()) if (other!=spring)
+                    check(std::abs(spring%MAP_WIDTH-other%MAP_WIDTH)>=9 || std::abs(spring/MAP_WIDTH-other/MAP_WIDTH)>=9,
+                          "Spring sprites do not overlap");
+            }
             int i=spring;
             while (kind(i)==Kind::River && distance[i]>0) {
                 const int n=next(i);
@@ -1035,7 +1088,7 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
             check(distance[i]<0 || (kind(i)==Kind::Lake && height(i)==0),
                   "Every source reaches another stream or an inland basin without a gap");
         }
-        check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
+        check(inland>0 && visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
         // Negative distances now mark the centreline. Every other moving
         // pixel must reach it without crossing a bank or reversing course.
         for (auto [i,d,band]:map.getStreamMargins()) {
@@ -1049,6 +1102,7 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                   "The sides of a channel drain downhill without loops");
         }
         for (int spring:map.getSprings()) {
+            if (WorldModel::tileAt({spring%MAP_WIDTH+.5f,spring/MAP_WIDTH+.5f})) continue;
             int wet=0;
             for (int dy=-1;dy<=1;++dy) for (int dx=-1;dx<=1;++dx)
                 wet+=kind(spring+dy*MAP_WIDTH+dx)==Kind::River;
