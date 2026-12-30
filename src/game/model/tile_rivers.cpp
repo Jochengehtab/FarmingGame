@@ -19,13 +19,12 @@ void adjacent(int i,Visit visit) {
 
 struct TileModel::Rivers {
     std::uint64_t seed;
-    std::vector<Point> springs;
-    std::vector<Uint8> flow;
+    std::vector<Point> springs,wells;
+    std::vector<Uint8> flow,tangent;
 
-    explicit Rivers(const TileModel& terrain) : seed(terrain.terrainSeed()),flow(area) {
+    explicit Rivers(const TileModel& terrain) : seed(terrain.terrainSeed()),flow(area),tangent(area) {
         constexpr int w=TILE_SIZE;
-        // Discover only beds touching the mountain range. Unfed loops stay
-        // lakes. Sample the same field as generateChunk without loading chunks.
+        // Sample the same field as generateChunk without loading chunks.
         constexpr Uint8 dry=255,lake=254,bed=253,interior=252;
         std::vector<Uint8> width(area);
         const auto water=[&](int i) {
@@ -49,8 +48,8 @@ struct TileModel::Rivers {
         constexpr int infinity=1<<28;
         std::vector<int> cost(area,infinity),cells,queue;
         std::vector<Uint8> toward(area);
-        for (int inlet:inlets) {
-            if (width[inlet]!=bed) continue;
+        const auto drain=[&](int inlet) {
+            if (width[inlet]!=bed) return;
             // Find the banks and any natural lake outlets of this component.
             cells.assign(1,inlet);
             width[inlet]=interior;
@@ -68,7 +67,7 @@ struct TileModel::Rivers {
                         cells.push_back(n);
                     } else if (width[n]==dry) {
                         bank=true;
-                    } else if (width[n]==lake && cost[n]) {
+                    } else if (width[n]==lake) {
                         cost[n]=0;
                         front.emplace(0,n);
                     }
@@ -116,24 +115,50 @@ struct TileModel::Rivers {
                     front.emplace(next,n);
                 });
             }
-        }
+        };
+        for (int inlet:inlets) drain(inlet);
+        // Closed contours and beds cut off by a lake have no edge inlet.
+        // Test the cheaper channel field first and only flood each bed once.
+        for (int i=0;i<area;++i)
+            if (!width[i] && terrain.channelAt(i%w,i/w) && water(i)==bed) drain(i);
 
-        // A meander that just grazes the boundary is not a second spring.
         queue.clear();
-        for (int inlet:inlets) {
+        const auto trace=[&](int inlet,int minimum,std::vector<Point>& sources) {
             int length=0;
-            for (int i=inlet;toward[i] && !flow[i] && length<12;i+=step[toward[i]]) ++length;
-            if (length<12) continue;
-            springs.push_back({inlet%w,inlet/w});
+            for (int i=inlet;toward[i] && !flow[i] && length<minimum;i+=step[toward[i]]) ++length;
+            if (length<minimum) return;
+            sources.push_back({inlet%w,inlet/w});
             for (int i=inlet;toward[i] && !flow[i];i+=step[toward[i]]) {
                 flow[i]=toward[i];
                 queue.push_back(i);
             }
+        };
+        for (int inlet:inlets) trace(inlet,12,springs);
+
+        // Work from the longest unfed arms back towards the mouth. The
+        // minimum is measured *before* any confluence, not to the final lake.
+        // Small pools and short pockets beside a meander stay still.
+        cells.clear();
+        for (int i=0;i<area;++i) {
+            if (!toward[i] || flow[i]) continue;
+            const int x=i%w,y=i/w;
+            if (std::min({x,y,w-1-x,w-1-y})>=3) cells.push_back(i);
         }
+        std::sort(cells.begin(),cells.end(),[&](int a,int b) {
+            return cost[a]!=cost[b] ? cost[a]>cost[b] : a<b;
+        });
+        for (int i:cells) trace(i,24,wells);
+
         // Spread the moving surface across each cross-section, stopping
         // at still backwaters. Never extend a current up a blind side arm.
         std::vector<Uint8> reach(area);
-        for (int i:queue) reach[i]=Uint8(std::min(24,2*width[i]+1));
+        for (int i:queue) {
+            reach[i]=Uint8(std::min(24,2*width[i]+1));
+            int n=i;
+            for (int j=0;j<4 && flow[n];++j) n+=step[flow[n]];
+            // Four steps fit in two four-bit fields biased by four.
+            tangent[i]=Uint8((n%w-i%w+4)*16+(n/w-i/w+4));
+        }
         for (size_t j=0;j<queue.size();++j) {
             const int i=queue[j];
             if (!reach[i]) continue;
@@ -141,10 +166,34 @@ struct TileModel::Rivers {
                 if (flow[n] || !toward[n]) return;
                 const int next=n+step[toward[n]];
                 flow[n]=flow[next] || !cost[next] ? toward[n] : Uint8(back);
+                // A lateral drainage link points towards the middle. Ripples
+                // and swimmers travel along the channel, not across the bank.
+                tangent[n]=tangent[i];
                 reach[n]=reach[i]-1;
                 queue.push_back(n);
             });
         }
+
+        // A divide on a loop can feed two arms. Give those arms one visible
+        // spout when the starts share a small pool. A dry ridge still separates
+        // neighbours, even if they project to nearby screen positions.
+        std::fill(reach.begin(),reach.end(),0);
+        std::erase_if(wells,[&](Point p) {
+            const int start=p.y*w+p.x;
+            if (reach[start]) return true;
+            reach[start]=6;
+            queue.assign(1,start);
+            for (size_t j=0;j<queue.size();++j) {
+                const int i=queue[j];
+                adjacent(i,[&](int n,int) {
+                    if (flow[n] && reach[n]+1<reach[i]) {
+                        reach[n]=reach[i]-1;
+                        queue.push_back(n);
+                    }
+                });
+            }
+            return false;
+        });
     }
 };
 
@@ -165,6 +214,11 @@ std::span<const Point> TileModel::riverSprings() const {
     return drainage().springs;
 }
 
+std::span<const Point> TileModel::valleySprings() const {
+    if (terrainOverride) return {};
+    return drainage().wells;
+}
+
 std::optional<Point> TileModel::riverStep(int x,int y) const {
     constexpr int w=TILE_SIZE;
     if (terrainOverride || x<0 || y<0 || x>=w || y>=w) return {};
@@ -181,20 +235,18 @@ SDL_FPoint TileModel::getCurrentAtWorld(float x,float y) const {
 }
 
 SDL_FPoint TileModel::riverVelocityAtTile(float x,float y) const {
-    // Average several downstream steps to smooth the grid staircase. Mesh
-    // corners blend all adjoining channels, including at a confluence.
+    if (terrainOverride) return {};
+    const auto& direction=drainage().tangent;
+    // Mesh corners blend the local channel tangents at a confluence.
     SDL_FPoint sum{};
     for (int v=int(std::floor(y));v<=int(std::ceil(y));++v)
         for (int u=int(std::floor(x));u<=int(std::ceil(x));++u) {
-            Point p{u,v};
-            for (int j=0;j<4;++j) {
-                const auto next=riverStep(p.x,p.y);
-                if (!next) break;
-                p=*next;
-            }
+            if (u<0 || v<0 || u>=TILE_SIZE || v>=TILE_SIZE) continue;
+            const int d=direction[v*TILE_SIZE+u];
+            if (!d) continue;
             const float weight=(1-std::abs(u-x))*(1-std::abs(v-y));
-            sum.x+=(p.x-u)*weight;
-            sum.y+=(p.y-v)*weight;
+            sum.x+=(d/16-4)*weight;
+            sum.y+=(d%16-4)*weight;
         }
     const auto tangent=tileToWorld(sum.x,sum.y);
     const float length=std::hypot(tangent.x,tangent.y);

@@ -13,6 +13,7 @@
 #include "game/core/types.h"
 #include "engine/utils/PerlinNoise.hpp"
 
+class TileModel;
 class WorldModel {
 public:
     enum class WaterKind : std::uint8_t { None, Sea, Lake, River };
@@ -158,7 +159,7 @@ private:
     siv::PerlinNoise perlin;
 
     void projectVillage(const Selection& site);
-    void routeMountainStreams();
+    void routeMountainStreams(const TileModel& terrain);
     void feedHeadwaters(const std::vector<int>& order);
     void generatePixelArtTerrain(std::vector<double>& heights) {
         constexpr int gridW = MAP_WIDTH / PIXEL_SIZE;

@@ -32,6 +32,7 @@ public:
     }
 
     std::span<const Point> riverSprings() const;
+    std::span<const Point> valleySprings() const;
     std::optional<Point> riverStep(int x,int y) const;
     bool isRiverTile(int x,int y) const { return riverStep(x,y).has_value(); }
 
