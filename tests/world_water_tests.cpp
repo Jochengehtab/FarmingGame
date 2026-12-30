@@ -1375,7 +1375,54 @@ static void checkSeeds() {
     check(false,"Expected matching biomes");
 }
 
+// Opt in on machines with a GPU. The normal headless run uses SDL's software
+// renderer, which deliberately skips the hardware relief mask.
+static void checkReliefMask(const char* driver) {
+    check(SDL_Init(SDL_INIT_VIDEO),"Initialize the requested video backend");
+    constexpr int w=960,h=540;
+    auto* window=SDL_CreateWindow("Relief",w,h,SDL_WINDOW_HIDDEN);
+    auto* renderer=window ? SDL_CreateRenderer(window,driver) : nullptr;
+    check(renderer && SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER),"Hardware renderer required");
+    {
+        TileModel world({true,MAP_WIDTH/2,MAP_HEIGHT/2,{},315u},+[](int,int){return Biome::GRASS;});
+        TileRenderer cached(renderer,world),direct(renderer,world);
+        // High has the same terrain density on both paths. Handheld mode
+        // keeps the original per-frame triangles to conserve GPU memory.
+        direct.setQuality(GameSettings::High,true);
+        const auto center=TileModel::tileToWorld(580,580);
+        const auto capture=[&](TileRenderer& view,float zoom,float pan) {
+            SDL_RenderClear(renderer);
+            view.render(zoom,w/2-center.x*zoom+pan,h/2-center.y*zoom-pan,w,h);
+            auto* frame=SDL_RenderReadPixels(renderer,nullptr);
+            check(frame && SDL_BYTESPERPIXEL(frame->format)==4,"Read back the hardware frame");
+            auto result=copyFrame(frame);
+            SDL_DestroySurface(frame);
+            return result;
+        };
+        for (float zoom:{.375f,.421875f,.5625f}) {
+            for (auto [pan,time]:{std::pair{0.f,0.}, {0.f,110.}, {7.f,110.}, {7.f,120.},
+                                  {47.f,120.}, {97.f,120.}, {-17.f,605.}, {-17.5f,605.}}) {
+                DayCycle clock;
+                clock.advance(time);
+                cached.light.sky=direct.light.sky=clock.light();
+                const auto a=capture(cached,zoom,pan),b=capture(direct,zoom,pan);
+                for (std::size_t i=0;i<a.size();++i)
+                    for (int shift:{0,8,16,24})
+                        check(std::abs(int(Uint8(a[i]>>shift))-int(Uint8(b[i]>>shift)))<=1,
+                              "Panned relief agrees with direct lighting to one channel step");
+            }
+        }
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
+
 int main() {
+    if (const auto* driver=SDL_getenv("FARM_TEST_RENDERER")) {
+        checkReliefMask(driver);
+        return 0;
+    }
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     check(SDL_Init(SDL_INIT_VIDEO), "Initialize headless world-water renderer");
     checkSeeds();
