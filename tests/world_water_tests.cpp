@@ -942,6 +942,35 @@ static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileMod
         check(springConnected(frame(zoom),w,h,smallX,smallY,white,1),"The spring stays connected when zoomed out");
     }
     check(std::all_of(std::begin(seen),std::end(seen),[](bool v){return v;}),"Exercise all four isometric banks");
+
+    // At this wide inlet the old sprite connected the centreline but left
+    // two wedges of dry hillside between the waterfall and the riverbanks.
+    const auto springs=valley.riverSprings();
+    const auto wide=std::find_if(springs.begin(),springs.end(),[&](Point p) {
+        return p.y==0 && valley.isRiverTile(p.x-4,0) && valley.isRiverTile(p.x+4,0);
+    });
+    check(wide!=springs.end(),"The test valley has a broad mountain inlet");
+    const auto mouth=TileModel::tileToWorld(wide->x,-.5f);
+    const auto basin=[&](int pan) {
+        view.render(1,w*.5f-mouth.x+pan,h*.5f-mouth.y,w,h);
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    const auto first=basin(0);
+    view.update(.4);
+    const auto next=basin(0);
+    const auto shifted=basin(31);
+    for (int bank:{-1,1}) {
+        const int px=w/2+40+bank*62,py=h/2-34+bank*31;
+        check(springConnected(first,w,h,px,py,white),"Both banks widen into the animated channel");
+        int moving=0;
+        for (int y=py-6;y<=py+6;++y) for (int x=px-6;x<=px+6;++x) {
+            const int i=y*w+x;
+            moving+=first[i]!=next[i];
+            check(next[i]==shifted[i+31],"Basin currents stick to the world during a pan");
+        }
+        check(moving>8,"River motion reaches both sides of the waterfall");
+    }
 }
 
 static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {

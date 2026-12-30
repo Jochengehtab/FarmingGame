@@ -145,6 +145,7 @@ private:
     std::vector<int> waterIndices;
     void addWater(WaterMesh& mesh, int tx, int ty, bool river, float zoom, float ox, float oy,
                   int index, int stride);
+    void addSpringBasins(WaterMesh& mesh, float zoom, float ox, float oy, int width, int height);
     void drawWater(const WaterMesh& mesh, float zoom);
     struct Decoration { SDL_Texture* texture; SDL_FRect bounds; SDL_FRect source{}; };
     struct Cliff { SDL_Vertex vertices[4]; };

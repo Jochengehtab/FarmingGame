@@ -259,6 +259,8 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     SDL_GetRenderDrawColor(renderer, &color.r, &color.g, &color.b, &color.a);
     ++frame;
     const float half = extent * TILE_HEIGHT * 0.5f;
+    // Include the elevated lip of a spring even on a patch without tiles.
+    constexpr float overhang=std::max(156.f,TileModel::maxElevation+float(TileModel::Tree::Large));
     const auto fail=[&] {
         SDL_SetRenderTarget(renderer,previous);
         SDL_SetRenderDrawColor(renderer,color.r,color.g,color.b,color.a);
@@ -357,7 +359,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         for (int x = left; x < right; ++x) {
             const float dx = std::abs((x+0.5f)*span);
             const float distance = dx*0.5f + dy;
-            if (distance > half + span*0.75f + TileModel::maxElevation + float(TileModel::Tree::Large)) continue;
+            if (distance > half + span*0.75f + overhang) continue;
             auto& patch = patches[{x,y,span}];
             if (progress) {
                 ++total;
@@ -397,7 +399,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         const float gapY=dy<0 ? -margin-oy-top*step : bottom*step+oy-height-margin;
         prefetchAhead(left,top,right,bottom,dx,dy,step,gapX,gapY,[&](int x,int y) {
             const float distance=std::abs((x+.5f)*span)*.5f+std::abs((y+.5f)*span-half+TILE_HEIGHT*.5f);
-            if (distance>half+span*.75f+TileModel::maxElevation+float(TileModel::Tree::Large)) return false;
+            if (distance>half+span*.75f+overhang) return false;
             const std::array key{x,y,span};
             auto& patch=patches[key];
             patch.used=frame;
@@ -781,7 +783,12 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     minY = std::max(minY - 1, 0);
     maxY = std::min(maxY + 1, extent - 1);
 
-    if (minX > maxX || minY > maxY) return;
+    if (extent==TILE_SIZE && (!patch.page || patch.edge))
+        addSpringBasins(patch.water,cameraZoom,cameraOffsetX,cameraOffsetY,screenWidth,screenHeight);
+    if (minX > maxX || minY > maxY) {
+        if (patch.water.tileCount) refreshWater(patch,cameraZoom);
+        return;
+    }
 
     // Untextured shores and distant ground must write opaque pixels even if
     // the previous scene left the renderer in additive blending mode.
@@ -959,6 +966,80 @@ void TileRenderer::refreshWater(const GroundPatch& patch, float zoom) {
     drawWater(patch.water, zoom);
     SDL_SetRenderTextureAddressMode(renderer, previousU, previousV);
     drawDecorations(patch);
+}
+
+void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,int width,int height) {
+    // Follow the moving channel along the boundary, stopping before lakes
+    // and still side arms. Only build this mesh when baking an edge patch.
+    constexpr int reach=12;
+    constexpr float margin=(reach+1)*TILE_WIDTH*.5f;
+    for (const auto [x,y]:model.riverSprings()) {
+        const auto [mouth,outward,front]=MountainSpring::at(x,y);
+        const float u=mouth.x*zoom+ox,v=mouth.y*zoom+oy;
+        if (u+margin*zoom<0 || u-margin*zoom>width ||
+            v+margin*.5f*zoom<0 || v-margin*.5f*zoom>height) continue;
+        const bool side=x==0 || x==extent-1;
+        const auto flowing=[&](int i) {
+            return model.isRiverTile(x+(side?0:i),y+(side?i:0));
+        };
+        int lo=0,hi=1;
+        while (lo>-reach && flowing(lo-1)) --lo;
+        while (hi<reach && flowing(hi)) ++hi;
+
+        // The narrow end sits underneath the last cascade or the rock arch.
+        // Interpolate across the channel as well as along it so that even an
+        // off-centre spring shares every corner and velocity with the river.
+        const float span=(hi-lo)*TILE_WIDTH*.25f;
+        const float radius=std::max(212.f,(std::max(-lo,hi)+1)*TILE_WIDTH*.5f);
+        if (u+radius*zoom<0 || u-radius*zoom>width ||
+            v+radius*.6f*zoom<0 || v-radius*.6f*zoom>height) continue;
+        const int stride=hi-lo+1;
+        const int base=static_cast<int>(mesh.samples.size());
+        const SDL_FPoint lip{outward*(front ? 148.f : 110.f),front ? 47.f : -91.f};
+        const int sections=10+(hi-lo)/2;
+        const float fan=std::clamp((span-96)/192.f,0.f,1.f);
+        for (int j=0;j<=sections;++j) {
+            const float t=float(j)/sections;
+            // Let the two banks curve independently. Broad inlets follow
+            // the foot of the mountain before turning up into the ravine.
+            const float bend=t*(1-t);
+            const float taper=t-bend*(.8f-1.6f*t);
+            const auto variation=[&](int bank) {
+                return (int(WaterSprites::hashCell(x+bank,y+j)>>24)-128)/128.f;
+            };
+            const float low=variation(lo),high=variation(hi);
+            const int row=base+j*stride;
+            for (int i=lo;i<=hi;++i) {
+                const Point corner{side ? x+front : x+i,side ? y+i : y+front};
+                const int start=base+i-lo;
+                const auto edge=j ? mesh.samples[start].world : lightingAt(corner).water;
+                const float f=float(i-lo)/(hi-lo)-.5f;
+                const float ripple=std::lerp(low,high,f+.5f)*bend;
+                const float run=t-bend*fan*.85f+ripple*.13f;
+                const float offset=f*t*(front ? 22.f : 30.f)+bend*(36*t-14)+ripple*19;
+                // The high bank wraps around the plunge pool. Keep the low
+                // bank inside the projected ridge on the opposite side.
+                const float arc=bend*std::clamp((span-36)/100.f,0.f,1.f);
+                const float rise=front ? 0.f : arc*(.5f-f)*104;
+                const float inset=arc*(.5f+f)*38;
+                const SDL_FPoint p{
+                    mouth.x+lip.x*run+(edge.x-mouth.x)*(1-taper)+(side ? -offset : offset)-outward*inset,
+                    mouth.y+lip.y*run+(edge.y-mouth.y)*(1-taper)+.5f*offset-rise};
+                const auto current=j ? mesh.samples[start].velocity : riverVelocityAtVertex(corner);
+                const SDL_FPoint velocity{std::lerp(current.x,-outward*7.f,t),
+                                           std::lerp(current.y,front ? -3.f : 5.f,t)};
+                mesh.samples.push_back({{p.x*zoom+ox,p.y*zoom+oy},p,velocity,0});
+                if (!j || i==lo) continue;
+                const int b=row+i-lo,a=b-stride;
+                mesh.river.insert(mesh.river.end(),{a-1,a,b,a-1,b,b-1});
+            }
+            if (j && foamTexture && zoom>.16f) {
+                mesh.banks.push_back({row-stride,row,mesh.samples[row+1].position});
+                mesh.banks.push_back({row-1,row+stride-1,mesh.samples[row+stride-2].position});
+            }
+        }
+        ++mesh.tileCount;
+    }
 }
 
 void TileRenderer::addWater(WaterMesh& mesh, int tx, int ty, bool river, float zoom, float ox, float oy,
