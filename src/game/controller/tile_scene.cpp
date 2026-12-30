@@ -145,7 +145,7 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
     const auto box=campArt.spriteBounds(kind,enemy,anchor,2);
     tileRenderer.reserveGround({box.x,anchor.y-12,box.w,12+box.h*0.36f});
     if (initialBuildings && enemy) rivalSites.push_back(&building-bases.buildings.data());
-    if (kind==StrategyCampaign::Boathouse) {
+    if (!enemy && kind==StrategyCampaign::Boathouse) {
         if (const auto berth=WaterRoute::berth(tileModel,foot)) {
             piers.push_back({buildingSlot(building),*berth,{}});
             auto& pier=piers.back();

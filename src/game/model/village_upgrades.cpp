@@ -201,10 +201,10 @@ void VillageUpgrades::updateRivals(float elapsed) {
     // let rivals invest in the same kind of site without raising troop levels.
     int trained=battle.playerLevel();
     for (const auto& unit : allies) trained=std::max(trained,unit.level);
-    std::array<int,foundingSites> limits;
+    std::array<int,C::Boathouse+1> limits;
     limits.fill(trained);
     for (int i=0;i<count(Village);++i)
-        if (kind(i)<=C::Depot) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
+        if (kind(i)<=C::Depot || kind(i)==C::Boathouse) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
     const auto& foes=battle.fighters();
     for (int base : VillageRoster::rivals) {
         int lowest=BuildingLevels::maximum;
@@ -219,7 +219,7 @@ void VillageUpgrades::updateRivals(float elapsed) {
         }
         if (chosen==foes.size()) continue;
         const auto& foe=foes[chosen];
-        const int cost=foe.isBuilding() ? buildingCost(buildingPrice[foe.kind],lowest) :
+        const int cost=foe.isBuilding() ? buildingCost(foe.kind==C::Boathouse ? 25 : buildingPrice[foe.kind],lowest) :
             trainingCost(foe.isLeader() ? heroPrice : guardPrice,lowest);
         if (stocks.ore(base)>=cost+guardPrice && stocks.payForUpgrade(base,cost)) applyRival(chosen,lowest+1);
     }

@@ -78,6 +78,64 @@ std::vector<SDL_FPoint> unload(TileModel& terrain,Point shore,std::size_t seats,
 }
 }
 
+struct HarbourSearch::Frontier {
+    struct Step {
+        Point p;
+        int cost,score;
+        bool operator<(const Step& other) const { return score>other.score; }
+    };
+    std::priority_queue<Step> pending;
+    std::unordered_set<int> seen,plots;
+};
+
+bool HarbourSearch::survey(TileModel& terrain,SDL_FPoint post,SDL_FPoint goal,
+                           const std::function<bool(SDL_FPoint)>& build) {
+    if (done) return false;
+    if (!frontier) {
+        frontier=std::make_shared<Frontier>();
+        frontier->pending.push({nearest(post),0,0});
+        frontier->seen.insert(key(nearest(post)));
+    }
+    auto& s=*frontier;
+    const auto target=nearest(goal);
+    int probes=0;
+    for (int i=0;i<256 && !s.pending.empty() && s.seen.size()<65536;++i) {
+        const auto current=s.pending.top();
+        s.pending.pop();
+        const auto p=current.p;
+        for (auto d:steps) {
+            const Point q{p.x+d.x,p.y+d.y};
+            if (terrain.isWaterAt(center(q))) {
+                // Leave the actual bank clear for boarding. Don't let a
+                // coastal ridge or the hut itself cut off the approach.
+                if (terrain.crossesLedge(center(p),center(q))) continue;
+                for (int back:{1,2}) {
+                    const Point site{p.x-back*d.x,p.y-back*d.y};
+                    const auto foot=center(site);
+                    if (terrain.crossesLedge(center(p),foot) || !terrain.clearRay(center(p),foot,false) ||
+                        !s.plots.insert(key(site)).second) continue;
+                    ++probes;
+                    if (build(foot)) {
+                        done=true;
+                        frontier.reset();
+                        return true;
+                    }
+                }
+            } else if (!s.seen.contains(key(q)) && terrain.openStep(p.x,p.y,q.x,q.y,false)) {
+                s.seen.insert(key(q));
+                const int left=std::abs(q.x-target.x)+std::abs(q.y-target.y);
+                s.pending.push({q,current.cost+1,10*(current.cost+1)+9*left});
+            }
+        }
+        if (probes>=8) break;
+    }
+    if (s.pending.empty() || s.seen.size()>=65536) {
+        done=true;
+        frontier.reset();
+    }
+    return false;
+}
+
 struct TroopRoute::Search {
     struct Visit { int parent,cost; bool closed=false; };
     struct Candidate {

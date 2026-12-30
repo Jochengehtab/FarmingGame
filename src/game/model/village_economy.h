@@ -84,7 +84,7 @@ public:
                 [base](const auto& route){return route.base==base;}));
             return StrategyCampaign::buildPrice(kind)-discount+300*extra*extra;
         }
-        if (base) return StrategyCampaign::buildPrice(kind);
+        if (base) return kind==StrategyCampaign::Boathouse ? 50 : StrategyCampaign::buildPrice(kind);
         if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) {
             const int cost=market.level()>=3 ? 40 : 50;
             // Without a crew or ore income the first hut is the only way to repair a terminal.
@@ -201,8 +201,8 @@ private:
 public:
     bool construct(StrategyCampaign::Kind kind, float length = 0, int base=0) {
         using C = StrategyCampaign;
-        const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut || kind==C::Boathouse || kind==C::Stairs);
-        if (kind!=C::Mine && kind!=C::Tower && !homeOnly) return false;
+        const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut || kind==C::Stairs);
+        if (kind!=C::Mine && kind!=C::Tower && kind!=C::Boathouse && !homeOnly) return false;
         const int cost=constructionPrice(kind,base);
         const bool startCrew=!base && kind==C::BuilderHut && firstHut;
         if (!valid(base) || (!stocks[base].canHire && !startCrew) || stocks[base].amount<cost) return false;

@@ -523,15 +523,22 @@ static void checkRegionalRestart(SDL_Renderer* renderer) {
         std::uint64_t seed;
         int count;
         std::getline(saved,header);
-        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count==7,
+        require(std::istringstream(header)>>version>>seed>>count && version==SceneManager::villageFormat && count>=4,
                 "Each rival expands after its own construction delay");
         using C=StrategyCampaign;
-        for (auto [base,kind]:{std::pair{1,C::Tower},{3,C::Tower},{2,C::Mine},{4,C::Tower},
-                               {1,C::Mine},{3,C::Mine},{2,C::Tower}}) {
+        TileModel terrain(region);
+        std::array<int,VillageRoster::villageCount> projects{};
+        for (int i=0;i<count;++i) {
             int type,x,y,owner;
-            require(saved>>type>>x>>y>>owner && owner==base && type==kind,
-                    "The Marshal fortifies first, Brummfels builds a mine first");
+            require(saved>>type>>x>>y>>owner && owner>0 && owner<VillageRoster::villageCount,
+                    "Each project belongs to a rival");
+            if (!projects[owner]++) {
+                require(type==C::Boathouse && WaterRoute::berth(terrain,TileModel::tileToWorld(x,y)).has_value(),
+                        "Build a working harbour before any mine or tower");
+            } else require(type==(owner==2 ? C::Mine : C::Tower),
+                           "Keep the original economic priorities after building a harbour");
         }
+        for (int base:VillageRoster::rivals) require(projects[base]>0,"All four camps build a harbour");
     }
     scenes.enterScene(std::make_unique<TileScene>(renderer,scenes,region));
     scenes.returnToPreviousAfterEvent();

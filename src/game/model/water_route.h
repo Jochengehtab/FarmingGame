@@ -8,6 +8,17 @@
 
 class TileModel;
 
+// Spread shoreline exploration across updates on world-sized maps.
+class HarbourSearch {
+public:
+    bool survey(TileModel& terrain,SDL_FPoint post,SDL_FPoint goal,const std::function<bool(SDL_FPoint)>& build);
+    bool exhausted() const { return done; }
+private:
+    struct Frontier;
+    std::shared_ptr<Frontier> frontier;
+    bool done=false;
+};
+
 // Unlike a player order, an attacking troop knows its destination but
 // must find both banks, possibly across several stretches of water.
 class TroopRoute {
