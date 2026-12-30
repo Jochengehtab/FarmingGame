@@ -1498,7 +1498,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
     }
     reflections.finish();
     gestures.drawProps(renderer,friendArt.get(renderer),camera);
-    skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
+    skeleton.renderTowerShots(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     skeleton.renderVineAttacks(renderer,tileModel,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (!aboard(0) && skeleton.remainingPlayerHealth()>0) skeleton.renderPlayerEffects(renderer,*player,campArt,camera.zoom,camera.offsetX,camera.offsetY);
     if (!warmIndex) {

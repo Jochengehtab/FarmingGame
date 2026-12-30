@@ -1054,7 +1054,8 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     check(attack.takeSounds()==cue(Sound::TowerShot),"A launched projectile has a separate sound from its impact");
     SDL_SetRenderDrawColor(renderer,0,0,0,255);
     SDL_RenderClear(renderer);
-    attack.renderTowerShots(renderer,arena,1,80-home.x,160-home.y);
+    StrategySprites::Atlas towers(renderer,C::Tower);
+    attack.renderTowerShots(renderer,arena,towers,1,80-home.x,160-home.y);
     const SDL_Rect sample{80,0,100,170};
     SDL_Surface* image=SDL_RenderReadPixels(renderer,&sample);
     check(image!=nullptr,"Capture the tower projectile");
@@ -1092,6 +1093,18 @@ void checkTowers(SDL_Renderer* renderer, TileModel& arena, Player& hero, SDL_FPo
     const auto& guard = defense.fighters()[0];
     check(guard.health==5 && guard.base==1 && guard.look==TroopLook::Standard && guard.position.x==home.x+60,
           "An enemy recruit retains its base, post and drawing");
+
+    Battle upgrade;
+    upgrade.addFriendlyTower(home);
+    upgrade.addFighter({home.x+60,home.y},C::Shield,TroopLook::Standard,1);
+    upgrade.setFriendlyTowerLevel(0,10);
+    upgrade.update(.05,hero,arena);
+    const auto& tower = upgrade.friendlyTower(0);
+    check(tower.shotTime>0 && tower.shotLevel==10,"The turret launches the current level's projectile");
+    upgrade.setFriendlyTowerLevel(0,20);
+    check(tower.shotTime>0 && tower.shotLevel==10,"Upgrading keeps the in-flight projectile intact");
+    for (int i=0;i<40 && tower.shotLevel==10;++i) upgrade.update(.05,hero,arena);
+    check(tower.shotTime>0 && tower.shotLevel==20,"The next shot uses the upgraded projectile");
 }
 
 void checkStomp(TileModel& arena, Player& hero, SDL_FPoint home) {

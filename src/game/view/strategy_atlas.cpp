@@ -280,6 +280,8 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
         }
     }
     if (builderHut.at(0)) hutSmoke.reset(FigureAnimations::load(renderer,"assets/village_hut_smoke.png"));
+    if (onlyKind<0 || onlyKind==StrategyCampaign::Tower)
+        towerShots.reset(FigureAnimations::load(renderer,"assets/tower_shots.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Boathouse)
         boathouse.reset(FigureAnimations::load(renderer,"assets/village_boathouse.png"));
     if (onlyKind<0 || onlyKind==StrategyCampaign::Wall || onlyKind==StrategyCampaign::Tower)
@@ -308,6 +310,24 @@ Atlas::Atlas(SDL_Renderer* renderer, int onlyKind, Preparation* prepared) : only
             textures[faction][kind] = bake(renderer, design(unitKind, faction != 0), accents[unitKind], faction != 0);
         }
     }
+}
+
+void Atlas::drawTowerShot(SDL_Renderer* renderer, SDL_FPoint muzzle, SDL_FPoint target, float zoom,
+                          float phase, int level, bool enemy) const {
+    if (!towerShots || !BuildingLevels::valid(level) || zoom<=0) return;
+    // The six MCP frames face right. The pivot sits inside the head, so
+    // the tail follows the tangent even on the way down to a lower terrace.
+    const float t=std::clamp(phase,0.f,1.f);
+    const float arc=36*zoom;
+    const float x=std::lerp(muzzle.x,target.x,t);
+    const float y=std::lerp(muzzle.y,target.y,t)-arc*t*(1-t);
+    const float angle=std::atan2(target.y-muzzle.y-arc*(1-2*t),target.x-muzzle.x);
+    const float scale=std::max(.625f,zoom);
+    const SDL_FPoint pivot{30.5f*scale,12.5f*scale};
+    const int row=level-1+(enemy ? BuildingLevels::maximum : 0);
+    const SDL_FRect src{40.f*std::min(5,int(t*6)),24.f*row,40,24};
+    const SDL_FRect dst{std::round(x-pivot.x),std::round(y-pivot.y),src.w*scale,src.h*scale};
+    SDL_RenderTextureRotated(renderer,towerShots.get(),&src,&dst,angle*180/SDL_PI_F,&pivot,SDL_FLIP_NONE);
 }
 
 Atlas::~Atlas() {

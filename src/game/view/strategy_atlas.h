@@ -58,6 +58,8 @@ public:
     void drawBeeShadow(const VillageLight& light, SDL_FPoint foot, float zoom, int id,
                        const UnitMotion& motion, float lift=0) const;
     void drawVines(SDL_Renderer* renderer, SDL_FPoint foot, float zoom, float progress) const;
+    void drawTowerShot(SDL_Renderer* renderer, SDL_FPoint muzzle, SDL_FPoint target, float zoom,
+                       float phase, int level, bool enemy) const;
 
     void deferHealth() { deferBars=true; }
     void discardHealth() { deferBars=false; bars.clear(); }
@@ -113,7 +115,7 @@ private:
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> clocks{nullptr,SDL_DestroySurface};
     mutable std::array<std::array<Uint16,40>,8> clockPoses{};
     SDL_Texture* villageFrame(StrategyCampaign::Kind kind,bool enemy,int level) const;
-    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke, boathouse, linkedWalls;
+    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke, boathouse, linkedWalls, towerShots;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     FigureAnimations::RankedSheets<FigureLevels::repaired> shieldFloat{"assets/roster_shield_float.png"};
