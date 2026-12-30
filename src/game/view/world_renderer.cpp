@@ -102,8 +102,9 @@ void WorldRenderer::drawInlets(char* row,int pitch,int phase,int gy) const {
         const auto [x,line,type,bank]=*it;
         auto* pixels=reinterpret_cast<Uint32*>(row+line*pitch);
         const int gx=x/PIXEL_SIZE;
-        pixels[x-waterArea.x]=type==Inlet::Sea ? surfaceColor(gx,2*gx,2*gy,phase,true,bank,1)
+        const auto color=type==Inlet::Sea ? surfaceColor(gx,2*gx,2*gy,phase,true,bank,1)
             : surfaceColor(gx,x*2,gy*PIXEL_SIZE+line,phase,type==Inlet::DeepLake,bank,.72f);
+        pixels[x-waterArea.x]=SDL_Swap32BE(color);
     }
 }
 
@@ -148,7 +149,7 @@ void WorldRenderer::drawMountainSnow(void* pixels,int pitch,double frame) const 
                 for (int u=x;u<x+2;++u)
                     if (!WorldModel::tileAt({u+.5f,v+.5f}) &&
                         worldModel.getWaterKindAt(float(u),float(v))==WorldModel::WaterKind::None)
-                        row[u-waterArea.x]=flake.rgb|Uint32(alpha);
+                        row[u-waterArea.x]=SDL_Swap32BE(flake.rgb|Uint32(alpha));
             }
         }
     }
@@ -174,7 +175,7 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
     const auto put=[&](int x,int y,Uint32 color) {
         if (!inWaterArea(x,y)) return;
         auto* row=static_cast<char*>(pixels)+(y-waterArea.y)/waterStep*pitch;
-        reinterpret_cast<Uint32*>(row)[(x-waterArea.x)/waterStep]=color;
+        reinterpret_cast<Uint32*>(row)[(x-waterArea.x)/waterStep]=SDL_Swap32BE(color);
     };
     for (auto [i,color]:worldModel.getSourceRocks()) put(i%MAP_WIDTH,i/MAP_WIDTH,color);
     // Distance decreases towards the mouth. The moving highlight therefore
