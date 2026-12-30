@@ -28,7 +28,7 @@ TileScene::TileScene(SDL_Renderer* r, SceneManager& sm, const Selection &selecti
       dummyEvent(),
       mouse(camera),
       ui(renderer),
-      joystick(80.0f)
+      joystick(56.0f)
 {
     region=selection;
     tileRenderer.setQuality(sm.settings.quality);
@@ -190,7 +190,7 @@ bool TileScene::touchEvent(const SDL_Event& event,int w,int h) {
     const bool down=event.type==SDL_EVENT_FINGER_DOWN;
     const bool up=event.type==SDL_EVENT_FINGER_UP;
     const bool cancelled=event.type==SDL_EVENT_FINGER_CANCELED;
-    const bool controls=!bases.buildings.empty() && !reading && captureScene.empty();
+    const bool controls=touch.enabled && !bases.buildings.empty() && !reading && captureScene.empty();
     const bool cancel=panel.placement || panel.boarding;
     const auto hit=controls && (!panel.active() || cancel) ? T::at(point,{w,h},cancel) : T::None;
 
@@ -243,7 +243,7 @@ bool TileScene::touchEvent(const SDL_Event& event,int w,int h) {
         return true;
     }
     // A second finger on the map always belongs to the pinch, even over the stick.
-    if (down && !panel.active() && !mouse.hasTouches() && skeleton.remainingPlayerHealth() &&
+    if (down && touch.enabled && !panel.active() && !mouse.hasTouches() && skeleton.remainingPlayerHealth() &&
         joystick.handleEvent(event,w,h)) return true;
     const auto dock=VillagePanel::layout(w,h).dock();
     if (down && touch.mode==T::Group && !panel.active() && !SDL_PointInRectFloat(&point,&dock)) {
@@ -257,7 +257,6 @@ bool TileScene::touchEvent(const SDL_Event& event,int w,int h) {
 
 void TileScene::handleEvent(SDL_Event& event) {
     if (Display::interruptsTouch(event.type)) cancelGestures();
-    if (event.type==SDL_EVENT_FINGER_DOWN) touch.enabled=true;
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) storyPaused=true;
     if (event.type==SDL_EVENT_WINDOW_FOCUS_GAINED) storyPaused=false;
     if (!reading && !flight) cameraPan.handleEvent(event,sceneManager.settings.camera);
@@ -345,7 +344,11 @@ void TileScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_FINGER_CANCELED: {
             pointer={-1,-1};
             hovered.reset();
-            if (touchEvent(event,winW,winH)) return;
+            // On a hybrid device the first tap still belongs to the scene
+            // that was visible before the virtual controls appeared.
+            const bool consumed=touchEvent(event,winW,winH);
+            if (event.type==SDL_EVENT_FINGER_DOWN) touch.enabled=true;
+            if (consumed) return;
             const auto tap=mouse.handleTouch(event,winW,winH,view.villageMinimum());
             if (mouse.isDragging() || mouse.isPinching()) {
                 freeCam=true;
@@ -648,7 +651,10 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
                     (!focus && depth >= projectFoot(hostile->position).y))) {
             noticeTime=0;
             hovered.reset();
-            if (!additive) selected={*own};
+            // A tap edits an existing squad. Only explicit group mode overrides
+            // an attack target when a friendly and an enemy overlap.
+            const bool editSquad=source==Click::Touch && selected.size()>1;
+            if (!additive && !editSquad) selected={*own};
             else if (!selected.erase(*own)) selected.insert(*own);
             playSound(selected.contains(*own) ? Sound::Select : Sound::Click);
             if (*own>=firstBuilder() && selected.contains(*own))

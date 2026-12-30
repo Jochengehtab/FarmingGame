@@ -13,8 +13,13 @@ struct VillageTouch {
         float scale, bottom;
         int columns;
         float right;
-        Layout(int w,int h) : scale(Display::controlScale(w,h,true)),bottom(h-6*scale),
-            columns(w-.5f*std::min(w,h)>=318*scale ? 4 : 2),right(w-6*scale) {}
+        Layout(int w,int h) : scale(Display::controlScale(w,h,true)),columns(w>=1.25f*h ? 4 : 2) {
+            // On a landscape tablet, fit one row beside the stick instead of
+            // covering a second strip of the playable village.
+            if (columns==4) scale=std::min(scale,(w-.5f*h)/314.f);
+            bottom=h-6*scale;
+            right=w-6*scale;
+        }
 
         SDL_FRect button(Action action) const {
             const int index=action==Cancel ? 0 : 3-int(action);

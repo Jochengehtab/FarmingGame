@@ -86,6 +86,9 @@ void checkMobileLayout() {
     Screen screen(2520,1560);
     auto* r=screen.renderer;
     UIManager controls(r,true);
+    const VillageTouch::Layout tablet(1104,855);
+    require(tablet.columns==4 && tablet.button(VillageTouch::Group).x>=855*.5f &&
+            tablet.top()>855*.8f,"Tablet controls stay in one bottom row and leave the worksite tappable");
     int chosen=-1;
     for (int i=0;i<4;++i)
         controls.addButton(i==3?"PROLOG SPIELEN":"TUTORIAL",[&,i]{ chosen=i; });
