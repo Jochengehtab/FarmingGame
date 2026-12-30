@@ -120,7 +120,18 @@ namespace Morgenhain {
             Text("Link").Text=chat.Thread==null?"Nur lokale Ablage":"●  Astra 6.3 Medium  ·  "+chat.Thread.Substring(0,8);
             Text("Link").ToolTip=chat.Thread;
             if(chat.Thread==null){send.Content="Lokal speichern";Text("Status").Text="Kein Chat eingerichtet. Kommentare bleiben lokal.";}
-            Btn("NoticeOpen").Click+=(s,e)=>{if(lastResult!=null)OpenNote(lastResult);};
+            SetupSessions();
+            Btn("NoticeOpen").Click+=(s,e)=>{
+                if(lastResult==null)return;
+                if(sessionsOpen) {
+                    session=lastResult;
+                    sessionFilter=Group.All;
+                    UI<TextBox>("SessionSearch").Clear();
+                    RefreshSessions(true);
+                    ShowSession(lastResult);
+                }
+                else OpenNote(lastResult);
+            };
             Btn("NoticeClose").Click+=(s,e)=>UI<Border>("Notice").Visibility=Visibility.Collapsed;
             Pick("ForkPicker").SelectionChanged+=(s,e)=>DisplayJob();
             Btn("Refresh").Click+=(s,e)=>RefreshView();
@@ -146,12 +157,13 @@ namespace Morgenhain {
             surface.MouseWheel+=(s,e)=>Zoom(e.Delta>0?1:-1);
             UI<Canvas>("ReferenceSurface").MouseWheel+=(s,e)=>Zoom(e.Delta>0?1:-1);
             surface.MouseLeftButtonDown+=(s,e)=>{
+                if(sessionsOpen){Play(!playing);return;}
                 Play(false);Point p=e.GetPosition(sprite);
                 if(p.X<0||p.Y<0||p.X>=sprite.Width||p.Y>=sprite.Height)pinX=pinY=-1;
                 else {pinX=p.X/sprite.Width;pinY=p.Y/sprite.Height;}
                 scope.SelectedIndex=0;Layout();Anchor();draft.Focus();
             };
-            surface.MouseRightButtonDown+=(s,e)=>{ClearPin();Anchor();};
+            surface.MouseRightButtonDown+=(s,e)=>{if(!sessionsOpen){ClearPin();Anchor();}};
             scope.SelectionChanged+=(s,e)=>{if(scope.SelectedIndex!=0)ClearPin();Anchor();};
             draft.GotKeyboardFocus+=(s,e)=>Play(false);
             draft.TextChanged+=(s,e)=>{
@@ -182,8 +194,13 @@ namespace Morgenhain {
         }
         void OnKey(object sender,KeyEventArgs e) {
             if(e.Key==Key.F5){RefreshView();e.Handled=true;return;}
+            if((e.Key==Key.J && Keyboard.Modifiers==ModifierKeys.Control) ||
+               (sessionsOpen && e.Key==Key.Escape && !new[]{level,angle,clip,next,speed}.Any(b=>b.IsDropDownOpen))) {
+                ToggleSessions();e.Handled=true;return;
+            }
             if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control) {
-                search.Focus();search.SelectAll();e.Handled=true;return;
+                var target=sessionsOpen?UI<TextBox>("SessionSearch"):search;
+                target.Focus();target.SelectAll();e.Handled=true;return;
             }
             if(draft.IsKeyboardFocusWithin&&e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.Control) {
                 Submit();e.Handled=true;return;
@@ -299,6 +316,7 @@ namespace Morgenhain {
             Text("Sync").Text="Aktualisiert · "+DateTime.Now.ToString("HH:mm:ss");
             Text("Sync").Foreground=AccentText;
             Text("Sync").ToolTip=null;
+            if(sessionsOpen)RefreshSessions();
         }
         void Empty() {
             CheckArt(null);
@@ -364,7 +382,8 @@ namespace Morgenhain {
                 int length=after?frames.Count-split:split;
                 Jump(same?(after?split:0)+Math.Min(local,length-1):0);
                 if(same&&local<length&&saved.Level==Rank){pinX=saved.PinX;pinY=saved.PinY;}
-                scope.SelectedIndex=0;Layout();UpdateTarget();
+                if(!sessionsOpen||anchored==null)scope.SelectedIndex=0;
+                Layout();UpdateTarget();
             }
             History();
         }

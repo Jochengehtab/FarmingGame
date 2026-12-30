@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -138,6 +139,7 @@ namespace Morgenhain {
             public readonly Note Note;
             public readonly Stopwatch LastWrite=new Stopwatch();
             public string Progress="Arbeitskopie wird vorbereitet …";
+            public string Latest="Arbeitskopie wird vorbereitet …";
             public Job(Note note){Note=note;}
             public string Title {
                 get {return Note.Name+" · "+(Note.Next!=null && Note.Position>=Note.Cut?Note.Next:Note.Clip)+" · Stufe "+Note.Level;}
@@ -152,7 +154,7 @@ namespace Morgenhain {
             if(pending.Contains(note)||running.Any(j=>j.Note==note))return;
             try {
                 note.Status=chat.Thread==null?"Lokal":Note.Queued;
-                note.Detail=null;note.Fork=null;
+                note.Detail=null;note.Fork=null;note.Finished=null;note.SessionId=null;note.Changes=null;
                 book.Store(note);
                 if(fresh)draft.Clear();
                 Text("Status").Text=note.Status;
@@ -161,6 +163,7 @@ namespace Morgenhain {
                     Schedule();
                 }
                 History();
+                RefreshSessions();
             } catch(Exception ex) {
                 Text("Status").Text="Fehler beim Speichern. "+ex.Message;
             }
@@ -208,10 +211,16 @@ namespace Morgenhain {
         void SaveProgress(Note n,string status,string fork,string detail) {
             // The first successful result is saved before the fork is deleted.
             // Keep the fork for inspection if the new catalog cannot be opened.
-            if(status==Note.Updated && n.Status==Note.Working)Reload();
+            if(status==Note.Updated && n.Status==Note.Working) {
+                if(n.Changes!=null)n.Changes.Match(catalog,n.Figure);
+                Reload();
+            }
             n.Status=status;n.Fork=fork;n.Detail=detail;
+            if(fork!=null)n.SessionId=fork;
+            if(status!=Note.Working && n.Finished==null)n.Finished=DateTime.UtcNow.ToString("O");
             book.Store(n);
             History();
+            RefreshSessions();
         }
         void ShowProgress(Job job,string text,bool keep) {
             var n=job.Note;
@@ -225,6 +234,8 @@ namespace Morgenhain {
             var log=n.Updates.AsEnumerable().Reverse().Take(8);
             if(!keep)log=new[]{text}.Concat(log);
             job.Progress=String.Join("\n\n",log);
+            job.Latest=text;
+            if(sessionsOpen && session==n)SessionProgress(job,keep);
             if(running.IndexOf(job)==Pick("ForkPicker").SelectedIndex)Text("LiveText").Text=job.Progress;
         }
         async void ProcessJob(Job job) {
@@ -264,8 +275,10 @@ namespace Morgenhain {
         void OpenNote(Note note) {
             var f=catalog.All.FirstOrDefault(x=>x.Id==note.Figure);
             if(f==null||!Available(note)) {Text("Status").Text="Die kommentierte Stelle ist nicht mehr verfügbar.";return;}
-            if(!DiscardDraft())return;
-            draft.Clear();
+            if(!sessionsOpen) {
+                if(!DiscardDraft())return;
+                draft.Clear();
+            }
             search.Clear(); filter.SelectedIndex=0;
             var row=library.Items.Cast<ListBoxItem>().First(b=>b.Tag==f);
             loading=true;library.SelectedItem=row;loading=false;library.ScrollIntoView(row);
@@ -291,18 +304,13 @@ namespace Morgenhain {
                 panel.Children.Add(card);
                 // Earlier studios didn't distinguish the three original ranks
                 // from the new damaged ranks. Never rewrite a saved comment.
-                if(n.Level>=1&&n.Level<=3) {
-                    var actor=catalog.All.FirstOrDefault(f=>f.Id==n.Figure&&f.RepairStages);
-                    if(actor!=null&&!parts[0].Contains(actor.RankName(n.Level))) {
-                        var original=n.AtFormerRank();
-                        if(Available(original)) {
-                            var jump=new Button{Content="Original auf Stufe "+original.Level+" ansehen",
-                                ToolTip="Für Kommentare aus der Zeit vor den Reparaturstufen",
-                                Foreground=AccentText,FontSize=12,Margin=new Thickness(0,0,4,8)};
-                            jump.Click+=(s,e)=>OpenNote(original);
-                            panel.Children.Add(jump);
-                        }
-                    }
+                var original=SessionTarget(n);
+                if(original!=n&&Available(original)) {
+                    var jump=new Button{Content="Original auf Stufe "+original.Level+" ansehen",
+                        ToolTip="Für Kommentare aus der Zeit vor den Reparaturstufen",
+                        Foreground=AccentText,FontSize=12,Margin=new Thickness(0,0,4,8)};
+                    jump.Click+=(s,e)=>OpenNote(original);
+                    panel.Children.Add(jump);
                 }
                 if(n.Updates.Count>0 && n.Status!=Note.Working) {
                     var details=new Expander {
@@ -334,15 +342,24 @@ namespace Morgenhain {
                 Directory.CreateDirectory(dir);
                 var chat=Chat.Open(dir,root,args);
                 if(args.Length==3&&args[0]=="--bind")return;
-                var notes=new Notebook(Path.Combine(dir,chat.Thread??"offline"));
-                Studio studio;
-                try {studio=new Studio(new Catalog(root),chat,notes);}
-                catch(Exception ex) {
-                    // An export can be in flight at startup as well as during playback.
-                    studio=new Studio(new Catalog(root,true),chat,notes);
-                    studio.SyncError(ex);
+                // Closing a busy window minimizes it. Reopen its live queue instead
+                // of reading the same jobs as interrupted in a second notebook.
+                string signal=chat.Thread==null?null:@"Local\Morgenhain-Animationen-"+chat.Thread;
+                bool first;
+                using(var reopen=new EventWaitHandle(false,EventResetMode.AutoReset,signal,out first)) {
+                    if(signal!=null&&!first){reopen.Set();return;}
+                    var notes=new Notebook(Path.Combine(dir,chat.Thread??"offline"));
+                    Studio studio;
+                    try {studio=new Studio(new Catalog(root),chat,notes);}
+                    catch(Exception ex) {
+                        // An export can be in flight at startup as well as during playback.
+                        studio=new Studio(new Catalog(root,true),chat,notes);
+                        studio.SyncError(ex);
+                    }
+                    if(args.Contains("--sessions"))studio.ToggleSessions();
+                    studio.monitor.Tick+=(s,e)=>{if(reopen.WaitOne(0))studio.ReopenSessions();};
+                    app.Run(studio.View);
                 }
-                app.Run(studio.View);
             } catch(Exception ex){MessageBox.Show(ex.Message,"Animationsstudio",MessageBoxButton.OK,MessageBoxImage.Error);}
         }
     }

@@ -107,7 +107,7 @@ namespace Morgenhain {
                     throw Conflict(path);
             }
         }
-        public void Publish(string reported,Action accepted) {
+        public void Publish(string reported,Action<ChangeReport> accepted) {
             if(String.IsNullOrWhiteSpace(reported))throw new InvalidDataException("Keine aktualisierte Datei gemeldet.");
             string expected=Path.GetFullPath(Path.Combine(Root,reported));
             gate.EnterWriteLock();
@@ -135,6 +135,20 @@ namespace Morgenhain {
                     changes.Add(change);
                 }
                 if(!confirmed)throw new InvalidDataException("Dateiänderung nicht bestätigt. "+reported);
+                var report=new ChangeReport{Files=changes.Select(c=>
+                    (c.Before==null?"Neu":c.After==null?"Gelöscht":"Geändert")+" · "+c.Path.Replace('\\','/')).ToArray()};
+                foreach(var c in changes) {
+                    HashSet<Int32Rect> cells;
+                    if(c.Before==null||c.After==null||!regions.TryGetValue(c.Path,out cells))continue;
+                    // Compare the live file with the merged result. A sibling fork may
+                    // have published different cells since this workspace was copied.
+                    int w,h,x,y;
+                    var before=ReadPixels(File.ReadAllBytes(c.Target),out w,out h);
+                    var after=ReadPixels(File.ReadAllBytes(c.Staged),out x,out y);
+                    if(w!=x||h!=y)continue;
+                    var edits=new HashSet<Int32Rect>(cells.Where(r=>Changed(before,after,w,h,r)));
+                    if(edits.Count!=0)report.cells.Add(c.Path.Replace('\\','/'),edits);
+                }
                 var done=new Stack<Change>();
                 try {
                     foreach(var c in changes) {
@@ -148,7 +162,7 @@ namespace Morgenhain {
                         if(c.Before!=null&&Hash(c.Backup)!=c.Before)throw Conflict(c.Path);
                     }
                     // Reload and durably record success before the server may delete the fork.
-                    accepted();
+                    accepted(report);
                 } catch {
                     foreach(var c in done) {
                         if(Hash(c.Target)!=c.After)continue;
@@ -159,6 +173,14 @@ namespace Morgenhain {
                     throw;
                 }
             } finally {gate.ExitWriteLock();}
+        }
+        static bool Changed(byte[] a,byte[] b,int w,int h,Int32Rect r) {
+            if(r.X<0||r.Y<0||r.X>w-r.Width||r.Y>h-r.Height)return false;
+            for(int row=r.Y;row<r.Y+r.Height;row++) {
+                int start=(row*w+r.X)*4;
+                for(int i=start;i<start+r.Width*4;i++)if(a[i]!=b[i])return true;
+            }
+            return false;
         }
         static byte[] ReadPixels(byte[] bytes,out int width,out int height) {
             using(var stream=new MemoryStream(bytes)) {
