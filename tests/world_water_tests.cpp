@@ -867,6 +867,28 @@ static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(low==snapshot(4),"Economy keeps the meadow still");
 }
 
+static bool springConnected(const std::vector<uint32_t>& frame,int w,int h,int sx,int sy,Uint32 white,int radius=0) {
+    // A detached waterfall or a reflected sprite facing away from the
+    // valley must fail even when both ends have animated white pixels.
+    std::vector<Uint8> reached(w*h);
+    std::vector<int> queue;
+    const auto visit=[&](int i,int j) {
+        if (i<0 || j<0 || i>=w || j>=h || reached[j*w+i]) return;
+        const auto* rgb=reinterpret_cast<const Uint8*>(&frame[j*w+i]);
+        if ((rgb[2]>rgb[0]+38 && rgb[1]>rgb[0]+24 && rgb[2]>105) || frame[j*w+i]==white) {
+            reached[j*w+i]=1;
+            queue.push_back(j*w+i);
+        }
+    };
+    visit(w/2,h/2);
+    for (size_t n=0;n<queue.size();++n) {
+        const int i=queue[n]%w,j=queue[n]/w;
+        if (std::abs(i-sx)<=radius && std::abs(j-sy)<=radius) return true;
+        visit(i+1,j);visit(i-1,j);visit(i,j+1);visit(i,j-1);
+    }
+    return false;
+}
+
 static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileModel& valley) {
     TileRenderer view(renderer,valley);
     const int w=surface->w,h=surface->h;
@@ -877,14 +899,14 @@ static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileMod
         if (seen[edge]) continue;
         seen[edge]=true;
         const auto p=TileModel::tileToWorld(x,y);
-        const auto frame=[&] {
-            view.render(1,w*.5f-p.x,h*.5f-p.y,w,h);
+        const auto frame=[&](float zoom) {
+            view.render(zoom,w*.5f-p.x*zoom,h*.5f-p.y*zoom,w,h);
             SDL_RenderPresent(renderer);
             return copyFrame(surface);
         };
-        const auto before=frame();
+        const auto before=frame(1);
         view.update(.2);
-        const auto after=frame();
+        const auto after=frame(1);
         const bool front=edge>=2;
         const int sign=edge==0 || edge==3 ? -1 : 1;
         const int sx=w/2+sign*(front ? 256 : 212);
@@ -898,24 +920,14 @@ static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileMod
         }
         check(movingFoam>=8 && sourceFoam>=8,"Foam moves in the mountain cleft and at the river inlet");
 
-        // A detached waterfall or a reflected sprite facing away from the
-        // valley must fail even when both ends have animated white pixels.
-        std::vector<Uint8> reached(w*h);
-        std::vector<int> queue;
-        const auto visit=[&](int i,int j) {
-            if (i<0 || j<0 || i>=w || j>=h || reached[j*w+i]) return;
-            const auto* rgb=reinterpret_cast<const Uint8*>(&before[j*w+i]);
-            if ((rgb[2]>rgb[0]+38 && rgb[1]>rgb[0]+24 && rgb[2]>105) || before[j*w+i]==white) {
-                reached[j*w+i]=1;
-                queue.push_back(j*w+i);
-            }
-        };
-        visit(w/2,h/2);
-        for (size_t n=0;n<queue.size() && !reached[sy*w+sx];++n) {
-            const int i=queue[n]%w,j=queue[n]/w;
-            visit(i+1,j);visit(i-1,j);visit(i,j+1);visit(i,j-1);
-        }
-        check(reached[sy*w+sx],"Water connects the actual river tile to the opening on the mountain");
+        check(springConnected(before,w,h,sx,sy,white),"Water connects the river to the opening on the mountain");
+        // At this zoom, nearest-neighbour sampling used to drop the stream
+        // between two of the rocks on the near bank.
+        constexpr float zoom=.35f;
+        const int smallX=w/2+static_cast<int>(std::round((sx-w/2)*zoom));
+        const int smallY=h/2+static_cast<int>(std::round((sy-h/2)*zoom));
+        // The rounded sprite origin can shift the opening by one screen pixel.
+        check(springConnected(frame(zoom),w,h,smallX,smallY,white,1),"The spring stays connected when zoomed out");
     }
     check(std::all_of(std::begin(seen),std::end(seen),[](bool v){return v;}),"Exercise all four isometric banks");
 }
