@@ -277,6 +277,20 @@ static void checkVillageRaster() {
             require(pose.texture,"Load the infirmary collapse page for the highest upgrade");
             BuildingCollapses::draw(renderer,pose);
         });
+        StrategyCampaign::Entity harbour;
+        harbour.kind=StrategyCampaign::Boathouse;
+        StrategySprites::UnitMotion dock;
+        dock.level=20;
+        StrategySprites::Atlas harbourArt(renderer,harbour.kind);
+        harbourArt.update(.81f);
+        check("assets/village_boathouse.png",{5*72,19*60,72,60},36,60,[&](SDL_FPoint foot,float zoom) {
+            harbourArt.draw(renderer,harbour,foot,2*zoom,{255,255,255,255},dock);
+        });
+        check("assets/village_boathouse.png",{0,19*60,72,60},36,60,[&](SDL_FPoint foot,float zoom) {
+            const auto pose=falls.frame(renderer,BuildingCollapses::site(harbour.kind,false),20,duration,foot,zoom);
+            require(pose.texture,"Load the boathouse collapse at the same anchoring point as the dock");
+            BuildingCollapses::draw(renderer,pose);
+        });
         check("assets/village_motion.png",{1392+78,19*156+92,69,54},34,54,[&](SDL_FPoint foot,float zoom) {
             falls.beginFrame();
             const auto pose=falls.frame(renderer,mine,20,duration,foot,zoom);
