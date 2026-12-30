@@ -90,14 +90,14 @@ public:
         }
     }
 
-    void render(SDL_Renderer* renderer) const {
-        SDL_FRect baseRect{centerX - radius, centerY - radius, radius * 2.0f, radius * 2.0f};
-        SDL_SetRenderDrawColor(renderer, 150, 150, 150, 80);
-        SDL_RenderFillRect(renderer, &baseRect);
-        const float knobRadius = radius * 0.4f;
-        SDL_FRect knobRect{currentX - knobRadius, currentY - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f};
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 180);
-        SDL_RenderFillRect(renderer, &knobRect);
+    void render(SDL_Renderer* renderer,SDL_Texture* sheet) const {
+        if (!sheet) return;
+        const SDL_FRect rim{0,0,44,44},grip{44,0,20,20};
+        const SDL_FRect base{centerX-radius,centerY-radius,2*radius,2*radius};
+        const float r=std::round(radius*grip.w/rim.w);
+        const SDL_FRect knob{std::round(currentX-r),std::round(currentY-r),2*r,2*r};
+        SDL_RenderTexture(renderer,sheet,&rim,&base);
+        SDL_RenderTexture(renderer,sheet,&grip,&knob);
     }
 
 private:

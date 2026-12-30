@@ -58,7 +58,7 @@ struct VillageTouch {
             const auto state=!available ? ButtonSkin::Disabled : pressed==action ? ButtonSkin::Pressed :
                              mode==action ? ButtonSkin::Selected : ButtonSkin::Normal;
             ButtonSkin::draw(renderer,box,state,layout.scale);
-            ButtonSkin::label(renderer,box,name,state,std::max(1,int(std::round(2*layout.scale))));
+            ButtonSkin::label(renderer,box,name,state,std::max(1,int(std::round(1.6f*layout.scale))));
         };
         if (cancel) return button(Cancel,i18n::tr("ABBRECHEN"));
         button(Group,i18n::tr("GRUPPE"));

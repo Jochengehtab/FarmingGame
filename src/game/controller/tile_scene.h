@@ -79,6 +79,7 @@ private:
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
     decltype(actionIcons) raidAlertArt{FigureAnimations::load(renderer,"assets/village_raid_alert.png"),SDL_DestroyTexture};
     decltype(actionIcons) shipIcon{FigureAnimations::load(renderer,"assets/ship_button.png"),SDL_DestroyTexture};
+    decltype(actionIcons) stickArt{nullptr,SDL_DestroyTexture};
     ShipMenu ships;
     struct Pier {
         int slot;

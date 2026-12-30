@@ -1640,7 +1640,10 @@ void TileScene::render(const double fps) {
             const bool cancel=panel.placement || panel.boarding;
             const bool alive=skeleton.remainingPlayerHealth()>0;
             joystick.updateLayout(winW,winH);
-            if (!panel.active() && alive) joystick.render(renderer);
+            if (!panel.active() && alive) {
+                if (!stickArt) stickArt.reset(FigureAnimations::load(renderer,"assets/touch_stick.png"));
+                joystick.render(renderer,stickArt.get());
+            }
             if (!bases.buildings.empty() && (!panel.active() || cancel))
                 touch.draw(renderer,{winW,winH},cancel,alive,!selected.empty());
         }
