@@ -32,8 +32,9 @@ public:
     }
 
     std::span<const Point> riverSprings() const;
+    std::optional<Point> riverOutlet() const;
     std::optional<Point> riverStep(int x,int y) const;
-    bool isRiverTile(int x,int y) const { return riverStep(x,y).has_value(); }
+    bool isRiverTile(int x,int y) const;
 
     // A tile supplies a stable identity even when its tree is outside every cached view.
     struct Tree {

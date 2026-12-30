@@ -20,6 +20,7 @@ std::optional<int> readAlert(const std::filesystem::path& path, Selection* site=
         if (site) {
             site->compactVillages=version==SceneManager::compactFormat;
             site->contourWater=version==SceneManager::contourFormat;
+            site->inlandWater=version==SceneManager::inlandFormat;
         }
         return alert;
     }

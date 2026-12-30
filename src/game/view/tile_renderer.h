@@ -31,6 +31,8 @@ public:
         if (stairArt) SDL_SetTextureScaleMode(stairArt,SDL_SCALEMODE_NEAREST);
         springArt=IMG_LoadTexture(renderer,getAssetPath("assets/river_spring.png").c_str());
         if (springArt) SDL_SetTextureScaleMode(springArt,SDL_SCALEMODE_NEAREST);
+        outletArt=IMG_LoadTexture(renderer,getAssetPath("assets/river_outlet.png").c_str());
+        if (outletArt) SDL_SetTextureScaleMode(outletArt,SDL_SCALEMODE_NEAREST);
         cliffsArt = {IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge.png").c_str()),
                      IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost.png").c_str()),
                      IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge_side.png").c_str()),
@@ -60,6 +62,7 @@ public:
         for (auto* texture : landTextures) if (texture) SDL_DestroyTexture(texture);
         if (stairArt) SDL_DestroyTexture(stairArt);
         if (springArt) SDL_DestroyTexture(springArt);
+        if (outletArt) SDL_DestroyTexture(outletArt);
         if (trees) SDL_DestroyTexture(trees);
         for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
         if (groundCover) SDL_DestroyTexture(groundCover);
@@ -126,6 +129,7 @@ private:
     enum CliffMaterial { Rock, Frost, RockSide, FrostSide, CliffCount };
     SDL_Texture* stairArt=nullptr;
     SDL_Texture* springArt=nullptr;
+    SDL_Texture* outletArt=nullptr;
     void drawSprings(float zoom,float ox,float oy,int width,int height);
     std::array<SDL_Texture*,CliffCount> cliffsArt{};
     SDL_Texture* trees=nullptr;

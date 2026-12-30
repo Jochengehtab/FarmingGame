@@ -1425,6 +1425,16 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
     require(count==2,"A map click in a solo world cannot add a village");
 
+    auto inland=centre;
+    inland.inlandWater=true;
+    std::filesystem::remove(current);
+    { TileScene old(screen.renderer,sm,inland); }
+    const auto basins=contents();
+    require(basins.starts_with(SceneManager::inlandFormat),"Preserve a VILLAGE12 catchment");
+    { TileScene reopened(screen.renderer,sm,centre); reopened.update(.1); }
+    require(contents().starts_with(SceneManager::inlandFormat) && contents()!=basins,
+            "Loading an inland village must not carve a new river through existing buildings");
+
     // Keep the original shoreline under a pre-mountain village on reload.
     auto contours=centre;
     contours.contourWater=true;

@@ -156,6 +156,10 @@ struct IsoBases {
         // Each camp occupies at most 220 world pixels around its courtyard. The
         // remaining 170 pixels exceed the initial detection range of either hero.
         constexpr float extent=220, separation=2*extent+170;
+        // A river bend can squeeze two camps onto the same narrow bank.
+        // Try another site before accepting a compact island layout. Keep
+        // existing saves on their original foundations.
+        const float minimumGap=spread && preferRoom && terrain.riverOutlet() ? 1280.f : separation;
         std::vector<Point> sites;
         for (int i=1;i<count;++i)
             if (canBuild(queue[i])) sites.push_back(queue[i]);
@@ -185,7 +189,7 @@ struct IsoBases {
                 const auto point=courtyard(hall);
                 if (base==0 && gap(point,initial)>extent) continue;
                 if (!singleRival && std::any_of(centers.begin(),centers.begin()+base,
-                        [&](SDL_FPoint other){ return gap(point,other)<separation; })) continue;
+                        [&](SDL_FPoint other){ return gap(point,other)<minimumGap; })) continue;
                 float score=gap(point,ideal)+2*distance[key(hall)];
                 // On peninsulas prefer another bearing to a nearby neighbour.
                 if (spread) for (int other=0;other<base;++other)

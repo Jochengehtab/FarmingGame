@@ -22,7 +22,9 @@ struct Selection {
     std::uint32_t worldSeed=0;
     bool compactVillages=false;
     bool contourWater=false;
+    bool inlandWater=false; // VILLAGE12 rivers ended in enclosed basins.
     bool legacyWater() const { return compactVillages || contourWater; }
+    bool drainsToSea() const { return !legacyWater() && !inlandWater; }
 
     // Save names encode a reversible map pin, independently of the terrain generator.
     std::uint64_t regionId() const {

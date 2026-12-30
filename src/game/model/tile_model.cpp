@@ -534,7 +534,7 @@ TileModel::Chunk TileModel::generateChunk(int cx, int cy) {
             Biome b;
 
             // Reject biomes that don't need Rivers or Moisture
-            if (height < 0.20) {
+            if (height < 0.20 && !isRiverTile(x,y)) {
                 b = Biome::DEEP_WATER;
             } else if (height < 0.25) {
                 b = Biome::SHALLOW_WATER;

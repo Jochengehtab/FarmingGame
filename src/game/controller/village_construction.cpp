@@ -263,7 +263,8 @@ bool TileScene::saveVillage() {
     temp+=".tmp";
     std::ofstream out(temp);
     const auto format=region.compactVillages ? SceneManager::compactFormat :
-                      region.contourWater ? SceneManager::contourFormat : SceneManager::villageFormat;
+                      region.contourWater ? SceneManager::contourFormat :
+                      region.inlandWater ? SceneManager::inlandFormat : SceneManager::villageFormat;
     out<<format<<' '<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
     out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
     if (region.active) {
@@ -323,9 +324,11 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
         seed!=tileModel.terrainSeed() || count>512+2*VillageRoster::rivals.size()*rivalLimit ||
         (region.active ? alert<0 || alert>2 : alert!=-1)) return false;
     const bool previousWater=region.legacyWater();
+    const bool previousDrainage=region.drainsToSea();
     region.compactVillages=version==SceneManager::compactFormat;
     region.contourWater=version==SceneManager::contourFormat;
-    if (previousWater!=region.legacyWater()) tileModel=TileModel(region);
+    region.inlandWater=version==SceneManager::inlandFormat;
+    if (previousWater!=region.legacyWater() || previousDrainage!=region.drainsToSea()) tileModel=TileModel(region);
     auto plans=rivalPlans;
     if (region.active) {
         constexpr int width=2*searchRadius+1;
