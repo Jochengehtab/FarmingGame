@@ -72,12 +72,91 @@ void TileScene::drawCrossings(bool signals,bool preview) {
     if (preview) SDL_SetTextureAlphaMod(crossingArt.get(),255);
 }
 
+bool TileScene::tradeClick(SDL_FPoint screen,const VillagePanel::Layout& ui) {
+    if (!region.active) return false;
+    const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
+    if (panel.partnerGood<0) {
+        if (!hit(ui.tradeTab(3))) return false;
+        panel.partnerGood=0;
+        playSound(Sound::Click);
+        return true;
+    }
+    const int i=panel.partnerGood;
+    const int confirm=panel.peaceConfirm;
+    panel.peaceConfirm=0;
+    for (int j=0;j<4;++j) if (hit(ui.tradeTab(j))) {
+        panel.partnerGood=j-1;
+        panel.following=-1;
+        playSound(Sound::Click);
+        return true;
+    }
+    for (int base:VillageRoster::rivals) {
+        if (!hit(ui.route(base-1))) continue;
+        if (!hit(ui.toggle(base-1))) {
+            if (supplies.economy().trade().shipment(i).base==base) followTrader(i);
+            return true;
+        }
+        if (skeleton.allied(base)) {
+            if (!supplies.tradeWith(i,base,skeleton)) {
+                playSound(Sound::Denied);
+                return true;
+            }
+            playSound(Sound::Trade);
+        } else {
+            if ((storyFrame && !sceneManager.singleMap() && base<=2) || !supplies.canReachMarket(base) ||
+                skeleton.attacking(base) || supplies.economy().ore(0)<VillageTrade::treatyCost) {
+                playSound(Sound::Denied);
+                return true;
+            }
+            if (confirm!=base) {
+                panel.peaceConfirm=base;
+                playSound(Sound::Click);
+                return true;
+            }
+            if (!supplies.negotiate(base,skeleton)) return true;
+            playSound(Sound::Alliance);
+        }
+        saveVillage();
+        return true;
+    }
+    if (!hit(ui.ledger(0,225))) panel.close();
+    return true;
+}
+
+SDL_FPoint TileScene::traderFoot(int index) const {
+    const auto& trade=supplies.economy().trade();
+    const auto& trip=trade.shipment(index);
+    const auto& road=roads[index];
+    if (!trip.away()) return road.at(trade.merchant(index).distance());
+    if (trip.position<=1) return road.at(trip.position*VillageTrade::speed);
+    const auto hall=houses[trip.base];
+    const SDL_FPoint door{hall.x+24*(index-1),hall.y+20};
+    if (!trip.airborne()) return {door.x,door.y+float(trip.duration-trip.position)*20};
+    const auto launch=road.at(VillageTrade::speed);
+    const float t=trip.progress();
+    return {std::lerp(launch.x,door.x,t),std::lerp(launch.y,door.y+20,t)};
+}
+
+void TileScene::updateTrade(double dt) {
+    if (!region.active || dt<=0) return;
+    const auto& trade=supplies.economy().trade();
+    for (int i=0;i<3;++i) {
+        const auto& trip=trade.shipment(i);
+        if (!trip.base) continue;
+        if (!trip.away()) {
+            const auto home=houses[0], hall=houses[trip.base];
+            supplies.dispatch(i,std::hypot(hall.x-home.x,hall.y-home.y),skeleton);
+        }
+        if (supplies.advanceShipment(i,dt,skeleton)) playSound(Sound::Coin);
+    }
+}
+
 void TileScene::followTrader(int index) {
     int w,h;
     SDL_GetRenderOutputSize(renderer,&w,&h);
     const auto& trade=supplies.economy().trade();
     const auto& road=roads[index];
-    const auto center=projectFoot(trade.unlocked(index)?road.at(trade.merchant(index).distance()):road.stall);
+    const auto center=projectFoot(trade.unlocked(index)?traderFoot(index):road.stall);
     const auto card=VillagePanel::layout(w,h).upgrade();
     const bool below=w-card.x-card.w<100;
     camera.offsetX=(below?w*0.5f:(w+card.x+card.w)*0.5f)-center.x*camera.zoom;
@@ -108,24 +187,29 @@ void TileScene::drawTrade(int index, bool stall,SpriteSequence::Cell* body) {
     auto* texture=stall?nullptr:traders.get(renderer,m.level);
     if (!stall && !texture) return;
     const auto& road=roads[index];
-    const auto p=projectFoot(stall?road.stall:road.at(m.distance()));
+    const auto& trip=trade.shipment(index);
+    const bool abroad=!stall && trip.away();
+    if (abroad && trip.airborne()) return;
+    const auto world=stall?road.stall:traderFoot(index);
+    const auto p=projectFoot(world);
     const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
     const float scale=camera.zoom*(stall?2.f:1.55f);
-    const bool walking=m.away() && !m.atMarket() && !supplies.economy().traderWaiting(index);
+    const bool walking=abroad ? trip.phase!=VillageTrade::Shipment::Selling :
+        m.away() && !m.atMarket() && !supplies.economy().traderWaiting(index);
     // Mirroring already turns the merchant around. Advance the stride on both legs.
-    const double walked=m.returning() ? m.length-m.distance() : m.distance();
+    const double walked=abroad ? trip.position*VillageTrade::speed : m.returning() ? m.length-m.distance() : m.distance();
     const int frame=walking ? static_cast<int>(walked/3.5)%8 :
         8+static_cast<int>(std::fmod(tradeClock+index,1.8)>0.95);
     const auto past=road.at(m.distance()-12), ahead=road.at(m.distance()+12);
-    const bool left=!stall && ((ahead.x<past.x)!=m.returning());
+    const bool left=abroad ? ((ahead.x<past.x)!=trip.returning()) : !stall && ((ahead.x<past.x)!=m.returning());
     const auto flip=left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE;
     const SDL_Color tint=trade.unlocked(index)?SDL_Color{255,255,255,255}:SDL_Color{161,164,188,255};
     if (stall) CharacterAnimation::renderGroundShadow(renderer,foot,scale);
     if (stall) campArt.drawPost(renderer,index,trade.postLevel(index),foot,scale,tint);
     else FigureAnimations::drawCell(renderer,texture,12*index+frame,12,50,50,{25,47},foot,camera.zoom,flip,tint,0,body);
     if (body) return;
-    if (!stall && m.away()) {
-        const int load=index+static_cast<int>(m.returning());
+    if (abroad || (!stall && m.away())) {
+        const int load=abroad ? (trip.phase==VillageTrade::Shipment::Inbound ? 0 : index+1) : index+static_cast<int>(m.returning());
         const int bob=walking ? (frame%4<2 ? 1 : 0) : (frame==9 ? 2 : 0);
         FigureAnimations::drawCell(renderer,texture,load,4,19,19,{9.5f,16},
             {foot.x+(left?12:-12)*camera.zoom,foot.y+(bob-28)*camera.zoom},camera.zoom,flip,tint,150);

@@ -293,6 +293,15 @@ void TileScene::drawAirships(VillageLight* shadows) {
         } else FigureAnimations::drawCell(renderer,airship.get(),frame,3,72,48,{36,45},anchor,
             camera.zoom*2,flip,{255,255,255,255});
     };
+    for (int i=0;i<3;++i) {
+        const auto& cargo=supplies.economy().trade().shipment(i);
+        if (!cargo.airborne()) continue;
+        const auto ground=traderFoot(i);
+        auto anchor=workerFoot(ground);
+        const float altitude=float(std::min({1.,cargo.position-1,cargo.duration-1-cargo.position}));
+        anchor.y-=(78+i*16)*altitude*camera.zoom;
+        draw(ground,anchor,(houses[cargo.base].x<houses[0].x)!=cargo.returning());
+    }
     if (flight) {
         const auto p=flight->anchor;
         if (!flight->voyage.channel.empty()) {

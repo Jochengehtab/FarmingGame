@@ -19,6 +19,7 @@ public:
     int pier=-1;
     ButtonSkin::Pointer buttons;
     int following=-1;
+    int partnerGood=-1, peaceConfirm=0;
     std::optional<C::Kind> placement;
     std::optional<VillageUpgrades::Target> upgrading;
 
@@ -27,6 +28,8 @@ public:
         choosingShip=sailing=false;
         pier=-1;
         following=-1;
+        partnerGood=-1;
+        peaceConfirm=0;
         placement.reset();
         upgrading.reset();
     }
@@ -104,6 +107,10 @@ public:
             return {10,option(0).y+y*tradeScale,299*tradeScale,h*tradeScale};
         }
         SDL_FRect route(int i) const { return ledger(45+i*45.f,42); }
+        SDL_FRect tradeTab(int i) const {
+            const auto bar=ledger(0,42);
+            return {bar.x+75*i*tradeScale,bar.y,74*tradeScale,bar.h};
+        }
         SDL_FRect toggle(int i) const {
             const auto card=route(i);
             return {card.x+231*tradeScale,card.y,68*tradeScale,card.h};
@@ -143,7 +150,8 @@ public:
                 const VillageSupplies& supplies, SDL_Texture* icons,
                 std::size_t selected, int width, int height, const std::string& notice = {},
                 const FigureAnimations::LevelSheets* traders = nullptr, bool singleMap=false, SDL_Texture* airship=nullptr,
-                SDL_Texture* shipIcon=nullptr, SDL_Texture* stairs=nullptr) const {
+                SDL_Texture* shipIcon=nullptr, SDL_Texture* stairs=nullptr,
+                const SkeletonEncounter* battle=nullptr,bool story=false) const {
         const auto ui=layout(width,height);
         const auto& economy=supplies.economy();
         const int font=static_cast<int>(2*ui.scale);
@@ -229,14 +237,75 @@ public:
                 label({card.x+x*tradeSize,card.y+y*tradeSize,w*tradeSize,18*tradeSize},value,color);
             };
             const auto top=ui.ledger(0,42);
+            const auto button=[&](SDL_FRect r,const char* caption,bool selected,bool enabled) {
+                const auto state=buttons.state(r,selected,enabled);
+                ButtonSkin::draw(renderer,r,state,tradeSize);
+                ButtonSkin::label(renderer,r,caption,state,font);
+            };
+            if (battle && partnerGood>=0) {
+                const int i=partnerGood;
+                const auto& trip=trade.shipment(i);
+                const auto& merchant=trade.merchant(i);
+                using Shipment=VillageTrade::Shipment;
+                for (int j=0;j<4;++j)
+                    button(ui.tradeTab(j),j ? i18n::tr(contracts[j-1].goodsName(2)) : i18n::tr("ZURUECK"),i==j-1,true);
+                for (int base:VillageRoster::rivals) {
+                    const auto card=ui.route(base-1);
+                    const bool friendly=battle->allied(base), assigned=trip.base==base;
+                    const int load=VillageTrade::loads[i], price=VillageTrade::price(base,i);
+                    const auto name=i18n::tr(VillageRoster::names[base]);
+                    std::string status;
+                    const char* action=friendly ? i18n::tr("HANDELN") : i18n::tr("FRIEDEN");
+                    bool enabled=false;
+                    if (!supplies.canReachMarket(base)) status=i18n::tr("RATHAUS ZERSTOERT");
+                    else if (!friendly) {
+                        if (story && base<=2) status=i18n::tr("BUENDNIS IN DER STORY");
+                        else if (battle->attacking(base)) status=i18n::tr("ANGRIFF LAEUFT");
+                        else {
+                            enabled=economy.ore(0)>=VillageTrade::treatyCost;
+                            status=i18n::format("DAUERHAFTER FRIEDEN   {0} ERZ",{std::to_string(VillageTrade::treatyCost)});
+                            if (peaceConfirm==base) action=i18n::tr("ZAHLEN");
+                        }
+                    } else if (!merchant.length) status=i18n::tr("KEIN LANDWEG");
+                    else if (!trade.unlocked(i)) status=std::string(i18n::tr("AB "))+i18n::tr(VillageTrade::names[i]);
+                    else if (trip.base && !assigned)
+                        status=std::string(i18n::tr("HAENDLER BEI "))+i18n::tr(VillageRoster::names[trip.base]);
+                    else {
+                        enabled=true;
+                        if (!assigned) status=i18n::format("FRIEDEN   /   LAGER {0}",{std::to_string(trade.goods(i))});
+                        else {
+                            action=trip.repeat ? i18n::tr("STOPP") : i18n::tr("START");
+                            if (trip.phase==Shipment::Outbound) status=i18n::tr("HINWEG");
+                            else if (trip.phase==Shipment::Selling)
+                                status=economy.ore(base)<price ? i18n::tr("DORF SPART ERZ") : i18n::tr("TAUSCH");
+                            else if (trip.phase==Shipment::Inbound) status=std::string(i18n::tr("HEIMWEG"))+"   +"+std::to_string(price)+i18n::tr(" ERZ");
+                            else if (trip.phase==Shipment::Unsold) status=i18n::tr("WARE ZURUECK");
+                            else if (!merchant.enabled) status=i18n::tr("PAUSIERT");
+                            else status=i18n::format("LADUNG   {0} / {1}",{std::to_string(trade.goods(i)),std::to_string(load)});
+                            if (trip.away() && !trip.repeat) status+=i18n::tr("   /   LETZTE FAHRT");
+                        }
+                    }
+                    const SDL_FRect info{card.x,card.y,229*tradeSize,card.h};
+                    if (assigned) ButtonSkin::draw(renderer,info,buttons.state(info,following==i,true),tradeSize);
+                    else box(info,friendly?moss:navy,friendly?green:muted);
+                    const std::string title=friendly ? i18n::format("{0}   {1} {2} > {3} ERZ",
+                        {name,std::to_string(load),i18n::tr(contracts[i].goodsName(load)),std::to_string(price)}) : name;
+                    line(info,2,2,225,title,paper);
+                    line(info,2,20,225,status,enabled?amber:muted);
+                    button(ui.toggle(base-1),action,assigned ? trip.repeat : peaceConfirm==base,enabled);
+                }
+                return;
+            }
             box(top,navy,green);
-            line(top,0,1,132,i18n::tr(VillageTrade::names[trade.level()-1]),amber);
-            line(top,132,1,167,i18n::tr("RESERVE ")+std::to_string(VillageTrade::reserve)+i18n::tr(" ERZ"),muted);
+            if (battle) button(ui.tradeTab(3),i18n::tr("DOERFER"),false,true);
+            const float available=battle ? 224.f : 299.f;
+            line(top,0,1,available*.45f,i18n::tr(VillageTrade::names[trade.level()-1]),amber);
+            line(top,available*.45f,1,available*.55f,i18n::tr("RESERVE ")+std::to_string(VillageTrade::reserve)+i18n::tr(" ERZ"),muted);
             for (int i=0;i<3;++i) {
                 const auto& c=contracts[i];
                 const auto& merchant=trade.merchant(i);
                 const bool unlocked=trade.unlocked(i) && merchant.length>0;
-                line(top,i*94.f,20,i==2?111.f:94.f,std::to_string(trade.goods(i))+" "+i18n::tr(c.goodsName(trade.goods(i))),unlocked?paper:muted);
+                line(top,i*available*.30f,20,available*(i==2?.4f:.3f),std::to_string(trade.goods(i))+" "+i18n::tr(c.goodsName(trade.goods(i))),unlocked?paper:muted);
                 const auto card=ui.route(i);
                 const bool focus=following==i;
                 const SDL_FRect route{card.x,card.y,229*tradeSize,card.h};
@@ -252,6 +321,7 @@ public:
                 std::string status;
                 if (!merchant.length) status=i18n::tr("KEIN LANDWEG");
                 else if (!unlocked) status=std::string(i18n::tr("AB "))+i18n::tr(VillageTrade::names[i]);
+                else if (trade.shipment(i).away()) status=i18n::tr(VillageRoster::names[trade.shipment(i).base]);
                 else if (merchant.delivered()) status=i18n::tr("GELIEFERT");
                 else if (merchant.away()) {
                     status=merchant.atMarket()?i18n::tr("TAUSCH"):merchant.returning()?i18n::tr("HEIMWEG"):i18n::tr("HINWEG");
