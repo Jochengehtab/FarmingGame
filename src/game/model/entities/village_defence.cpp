@@ -201,7 +201,7 @@ std::vector<std::size_t> SkeletonEncounter::raidParty(int base,int limit,bool fo
     int garrison=0;
     for (std::size_t i=0;i<enemies.size();++i) {
         const auto& f=enemies[i];
-        if (f.base!=base || f.health<=0 || f.raiding) continue;
+        if (f.base!=base || f.health<=0 || f.raiding || f.sailing) continue;
         if (f.kind==C::Hall) hall=true;
         if (f.isBuilding() || distance(f.position,f.home)>175) continue;
         ++garrison;
@@ -381,8 +381,14 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel&,Player& player,st
         f.raidSite=saboteurs>0 ? mine : -1;
         if (saboteurs>0) --saboteurs;
         f.raiding=true;
+        f.shoreWait=0;
         f.retreating=false;
         f.route={};
+        auto& ship=fleet[f.base];
+        if (ship.active && (ship.phase==Ferry::Docked || ship.phase==Ferry::Planning)) {
+            ship.phase=Ferry::Planning;
+            ship.crew.push_back(i);
+        }
     }
     sounds|=cue(Sound::Raid);
 }
@@ -493,6 +499,7 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
     for (const auto& w:walls) out<<w.health<<" 0\n";
     for (const auto& a:allies) out<<a.health<<' '<<a.position.x<<' '<<a.position.y<<'\n';
     for (const auto& f:enemies) out<<f.health<<' '<<f.position.x<<' '<<f.position.y<<' '<<f.raiding<<'\n';
+    writeFleet(out);
 }
 
 bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terrain,std::span<Defender> allies) {
@@ -569,8 +576,9 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
         if (f.isBuilding() && (distance(f.position,f.home)>0.01f || f.raiding)) return false;
         if (f.raidSite>=0 && (!f.raiding || !f.health)) return false;
         f.route={};
-        f.sailing=f.health>0 && !f.isBuilding() && terrain.isWaterAt(f.position);
+        f.sailing=false;
     }
+    if (!saved.readFleet(in,terrain)) return false;
     saved.advanceCollapses(collapseDuration);
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());

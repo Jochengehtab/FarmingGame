@@ -152,21 +152,54 @@ struct TroopRoute::Search {
 
 SDL_FPoint TroopRoute::next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget) {
     const auto gap=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
-    const bool wet=terrain.isWaterAt(from);
     const auto walk=[&](SDL_FPoint p) {
-        return !wet && !terrain.crossesLedge(from,p) && terrain.clearRay(from,p,false);
+        return !terrain.crossesLedge(from,p) && terrain.clearRay(from,p,false);
     };
     if (gap(destination,goal)>48) *this={};
     while (!stops.empty() && gap(from,stops.back())<.05f) stops.pop_back();
     if (stops.empty() && !search) {
         if (gap(from,goal)<1600 && walk(goal)) return goal;
         if (stranded) return from;
+    }
+    if (stops.empty() && (!find(terrain,from,goal,budget,nullptr) || stops.empty())) return from;
+    const auto n=stops.size();
+    std::size_t count=std::min<std::size_t>(n,18);
+    while (count>1 && !walk(stops[n-count])) --count;
+    stops.resize(n-count+1);
+    return stops.back();
+}
+
+bool TroopRoute::planRaid(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget,
+                          const WaterRoute::Berth& pier,WaterRoute& trip) {
+    if (!find(terrain,from,goal,budget,&pier)) return false;
+    while (!stops.empty() && terrain.isWaterAt(stops.back())) {
+        trip.channel.push_back(stops.back());
+        stops.pop_back();
+    }
+    if (trip.channel.size()<2 || stops.empty()) trip.channel.clear();
+    else trip.landing={stops.back()};
+    return true;
+}
+
+bool TroopRoute::find(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget,
+                      const WaterRoute::Berth* pier) {
+    const auto gap=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
+    if (!search) {
         destination=goal;
         search=std::make_shared<Search>();
         search->best=search->start=key(nearest(from));
         search->remaining=gap(from,goal);
         search->pending.push({search->start,0,0});
         search->visited.emplace(search->start,Search::Visit{-1,0});
+        if (pier) {
+            // Price the march to the pier and time to assemble. Each soldier
+            // still has to find a real dry path and reach it before departure.
+            const auto launch=nearest(pier->water),end=nearest(goal);
+            const int cost=20+int(gap(from,pier->shore)*10/36);
+            const int left=std::abs(launch.x-end.x)+std::abs(launch.y-end.y);
+            search->pending.push({key(launch),cost+4*left,left});
+            search->visited.emplace(key(launch),Search::Visit{search->start,cost});
+        }
     }
     if (search) {
         // Budget is shared by the whole wave. A copied battle must be able to
@@ -176,7 +209,7 @@ SDL_FPoint TroopRoute::next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,i
         const auto end=nearest(destination);
         bool reached=false;
         while (!s.pending.empty() && s.visited.size()<65536) {
-            if (budget<=0) return from;
+            if (budget<=0) return false;
             --budget;
             const int id=s.pending.top().id;
             s.pending.pop();
@@ -202,8 +235,8 @@ SDL_FPoint TroopRoute::next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,i
                 const auto biome=terrain.getBiome(q.x,q.y);
                 if (biome==Biome::ROCK) continue;
                 const bool water=TileModel::isWaterBiome(biome);
-                // Boarding costs time. Prefer a nearby bridge or a short detour.
-                const int cost=current.cost+10+(water && !sailing ? 80 : 0);
+                if (water && !sailing) continue;
+                const int cost=current.cost+(water ? 3 : 10);
                 const auto old=s.visited.find(key(q));
                 if (old!=s.visited.end() && (old->second.closed || old->second.cost<=cost)) continue;
                 if (id==s.start) {
@@ -212,28 +245,26 @@ SDL_FPoint TroopRoute::next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,i
                 } else if (!terrain.openStep(p.x,p.y,q.x,q.y,water||sailing)) continue;
                 const int left=std::abs(q.x-end.x)+std::abs(q.y-end.y);
                 s.visited[key(q)]={id,cost};
-                s.pending.push({key(q),cost+16*left,left});
+                s.pending.push({key(q),cost+(water ? 4 : pier ? 12 : 16)*left,left});
             }
         }
         // Approaching a closed perimeter lets the siege AI attack its walls.
         if (reached) stops.push_back(destination);
         for (int id=s.best;id!=s.start;id=s.visited.at(id).parent) stops.push_back(center(tile(id)));
         search.reset();
-        if (stops.empty()) {
-            stranded=true;
-            return from;
-        }
+        stranded=stops.empty();
     }
-    // Smooth only dry runs. A ship follows each shared water edge, including
-    // both shore edges, so bends cannot cut across islands or a diagonal gap.
-    if (!wet && !terrain.isWaterAt(stops.back())) {
-        const auto n=stops.size();
-        std::size_t count=1;
-        while (count<n && count<18 && !terrain.isWaterAt(stops[n-1-count])) ++count;
-        while (count>1 && !walk(stops[n-count])) --count;
-        stops.resize(n-count+1);
-    }
-    return stops.back();
+    return true;
+}
+
+bool WaterRoute::land(TileModel& terrain,std::size_t seats) {
+    if (landing.empty()) return false;
+    auto spots=unload(terrain,nearest(landing.front()),seats,[&](SDL_FPoint foot) {
+        return !terrain.isWaterAt(foot) && terrain.canOccupy(foot) && !terrain.treeIn(foot,10,6);
+    });
+    if (spots.empty()) return false;
+    landing=std::move(spots);
+    return true;
 }
 
 std::optional<WaterRoute::Berth> WaterRoute::berth(TileModel& terrain,SDL_FPoint hut) {

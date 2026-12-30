@@ -1204,6 +1204,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         SpriteSequence::Cell collapse{};
         int pier=-1;
         int wallLinks=0;
+        int rivalShip=0;
     };
     std::vector<Drawable> drawables;
     drawables.reserve(builders.size() + bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
@@ -1218,6 +1219,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         if (!visible(p)) continue;
         drawables.push_back({p.y,nullptr,nullptr});
         drawables.back().pier=i;
+    }
+    for (int slot=1;slot<int(skeleton.ferries().size());++slot) {
+        const auto& ship=skeleton.ferry(slot);
+        if ((!ship.active && !ship.atSea()) || !visible(ship.position())) continue;
+        drawables.push_back({ship.position().y,nullptr,nullptr});
+        drawables.back().rivalShip=slot;
     }
     for (int i=0;i<3;++i) {
         const auto& road=roads[i];
@@ -1242,6 +1249,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             if (economy.trackProgress(i)>0) rails[i].drawSteel(renderer,camera);
         MineRail::drawSwitches(renderer,switchArt.get(),camera,economy);
         drawCrossings(true);
+        for (const auto& ship:skeleton.ferries())
+            if (ship.active && visible(ship.pier.shore)) drawPier(ship.pier);
         for (const auto& pier:piers)
             if (visible(pier.berth.shore) && upgrades.health({VillageUpgrades::Village,pier.slot}).first) drawPier(pier.berth);
     }
@@ -1285,7 +1294,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
     for (const auto& fighter : skeleton.fighters()) {
-        if (fighter.health<=0 && !fighter.collapseLeft) continue;
+        if (fighter.sailing || (fighter.health<=0 && !fighter.collapseLeft)) continue;
         if (!visible(fighter.position) && !fighter.windup && !fighter.strikeAnimation) continue;
         drawables.push_back({fighter.position.y,nullptr,&fighter});
         if (!fighter.health) falling(fighter,true);
@@ -1391,7 +1400,13 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         }
         const auto& drawable=drawables[slot];
         reflections.depth=drawable.depth;
-        if (drawable.pier>=0) {
+        if (drawable.rivalShip) {
+            const auto& ship=skeleton.ferry(drawable.rivalShip);
+            const auto p=ship.position();
+            const bool left=ship.atSea() && ship.trip.sample(ship.progress+(ship.phase==SkeletonEncounter::Ferry::Returning ? -.002f : .002f)).x<p.x;
+            ships.sail(renderer,workerFoot(p),camera.zoom*1.6f,left,tradeClock,
+                       {ship.base,std::min(ship.level-1,ShipMenu::models-1)});
+        } else if (drawable.pier>=0) {
             const auto& pier=piers[drawable.pier];
             const auto p=pier.position();
             const bool left=pier.remaining>0 && pier.returning.sample(pier.remaining/pier.duration-.02f).x<p.x;
@@ -1467,12 +1482,6 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
                 }
             }
         } else if (drawable.fighter) {
-            if (drawable.fighter->sailing) {
-                const auto& f=*drawable.fighter;
-                ships.sail(renderer,workerFoot(f.position),camera.zoom*1.6f,f.heading.x<0,tradeClock,
-                           {f.base,std::min(f.level-1,ShipMenu::models-1)});
-                continue;
-            }
             if (drawable.collapse.texture) {
                 BuildingCollapses::draw(renderer,drawable.collapse);
                 continue;

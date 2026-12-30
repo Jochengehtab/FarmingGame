@@ -351,34 +351,71 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
     TileModel land({},+[](int x,int y){
         if (x==24 && y<39) return Biome::ROCK;
         if (x>=20 && x<=28) return Biome::DEEP_WATER;
-        return x>=40 && x<=44 ? Biome::SHALLOW_WATER : Biome::GRASS;
+        return Biome::GRASS;
     });
     const auto at=[](int x){return TileModel::tileToWorld(x,32);};
     Player hero(renderer,&land);
     check(hero.setFootPosition(at(72)),"Leave the landing clear");
     const auto hall=at(57);
     land.addStructureFootprint(hall,35);
-    for (auto kind:{C::Guard,C::Bee,C::Dragonfly}) {
+    const auto attack=[&](C::Kind kind,int base,bool harbour) {
         Battle raid;
         raid.defend(hall);
-        raid.addBuilding(at(6),C::Hall,35,1);
-        raid.addFighter(at(10),kind);
-        int launches=0;
-        for (int i=0;i<1950 && raid.hall().health==10;++i) {
+        raid.addBuilding(at(6),C::Hall,35,base);
+        raid.addFighter(at(10),kind,TroopLook::Standard,base);
+        raid.addFighter(at(11),C::Blade,TroopLook::Standard,base);
+        if (harbour) raid.addBuilding(at(17),C::Boathouse,28,base);
+        return raid;
+    };
+    auto barred=attack(C::Bee,3,false);
+    barred.addBuilding(at(17),C::Boathouse,28,2);
+    for (int i=0;i<700;++i) {
+        barred.update(.25,hero,land);
+        const auto& f=barred.fighters()[1];
+        check(!f.sailing && !land.isWaterAt(f.position) &&
+              TileModel::worldToTile(f.position.x,f.position.y).x<20,"Neither flying nor borrowing a rival's ship");
+    }
+    check(!barred.raiders(),"An inaccessible front does not leave a permanent raid alert");
+    for (int base:VillageRoster::rivals) {
+        land.addStructureFootprint(at(17),28);
+        auto raid=attack(C::Guard,base,true);
+        bool crossed=false,assembled=false,returned=false,fast=false;
+        for (int i=0;i<1750 && raid.hall().health==10;++i) {
             const auto prior=raid.fighters()[1].position;
             const bool sailing=raid.fighters()[1].sailing;
             raid.update(.1,hero,land);
+            const auto& ship=raid.ferry(base);
             const auto& unit=raid.fighters()[1];
+            const auto& other=raid.fighters()[2];
             const auto p=unit.position;
-            check(land.canOccupy(p) && land.isWaterAt(p)==unit.sailing &&
-                  std::hypot(p.x-prior.x,p.y-prior.y)<12.6f,"Follow the banks around a rocky headland");
-            if (unit.sailing) check(!unit.walking && !unit.windup && !unit.strikeAnimation,
-                                    "Passengers cannot march or fight on the water");
-            if (sailing || !unit.sailing) continue;
-            ++launches;
-            if (launches!=1) continue;
+            if (ship.phase==Battle::Ferry::Boarding) {
+                assembled=true;
+                check(!unit.sailing && !other.sailing && ship.position().x==ship.pier.water.x,
+                      "The crew walks to a waiting hull");
+            }
+            if (ship.phase==Battle::Ferry::Returning && !returned) {
+                check(!unit.sailing && !other.sailing && !land.isWaterAt(p) && !land.isWaterAt(other.position) &&
+                      (p.x!=other.position.x || p.y!=other.position.y),"Unload on distinct dry spots");
+                returned=true;
+            }
+            if (!unit.sailing) {
+                check(!land.isWaterAt(p),"March only on dry land");
+                continue;
+            }
+            check(other.sailing && !unit.walking && !unit.windup && ship.crew.size()==2 &&
+                  p.x==other.position.x && p.y==other.position.y && land.isWaterAt(p) &&
+                  ship.position().x==p.x && ship.position().y==p.y,"Both passengers travel aboard the same ship");
+            if (sailing) {
+                const auto step=std::hypot(p.x-prior.x,p.y-prior.y);
+                check(step<12.6f,"Follow the channel without skipping bends");
+                if (step>10) fast=true;
+                continue;
+            }
+            check(!crossed && assembled && WaterRoute::canBoard(land,ship.pier.shore,prior),
+                  "A real boarding precedes the only launch");
+            crossed=true;
             auto peace=raid;
-            peace.setTruces(1);
+            peace.setTruces(base);
             check(peace.fighters()[1].sailing && !peace.raiders() && peace.fighters()[1].position.x==p.x,
                   "A truce at sea does not teleport troops");
             for (int j=0;j<320;++j) peace.update(.1,hero,land);
@@ -387,11 +424,14 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
                   "A withdrawing crew sails back and walks home");
             std::stringstream save;
             raid.writeBattle(save,hero,{});
-            check(raid.readBattle(save,hero,land,{}) && raid.fighters()[1].sailing && raid.raiders()==1,
-                  "Reloading on the river resumes the voyage");
+            auto restored=attack(unit.kind,base,true);
+            check(restored.readBattle(save,hero,land,{}) && restored.fighters()[1].sailing && restored.raiders()==2 &&
+                  restored.ferry(base).crew==ship.crew,"Loading on the river resumes one shared voyage");
+            raid=std::move(restored);
         }
-        check(launches==2 && !raid.fighters()[1].sailing && raid.hall().health<10,
-              "Cross both rivers by boat, march across the island and resume the siege on land");
+        check(crossed && fast && returned && raid.hall().health<10 && raid.ferry(base).phase==Battle::Ferry::Docked,
+              "Sail around the headland, resume the siege on foot and return the empty hull");
+        land.removeStructureFootprint(at(17));
     }
     TileModel enclosure({},+[](int x,int y){
         return std::abs(x-10)+std::abs(y-32)==1 ? Biome::ROCK : Biome::GRASS;

@@ -1265,16 +1265,13 @@ static void checkIsoBasesAndEnemyAI(SDL_Renderer* renderer) {
     SkeletonEncounter patrol;
     patrol.setPlayerSpawn(oppositeBank);
     patrol.addFighter(bank,StrategyCampaign::Guard);
-    bool entered = false, emerged = false;
-    for (int tick = 0; tick < 100; ++tick) {
+    for (int tick=0;tick<100;++tick) {
         patrol.update(0.05,across,channel);
-        const auto foot = patrol.getPosition();
-        require(patrol.fighters()[0].sailing==channel.isWaterAt(foot),"A pursuing guard never swims");
-        entered |= channel.isWaterAt(foot);
-        emerged |= entered && !channel.isWaterAt(foot);
+        const auto foot=patrol.getPosition();
+        require(!patrol.fighters()[0].sailing && !channel.isWaterAt(foot) &&
+                TileModel::worldToTile(foot.x,foot.y).x<20,
+                "A pursuing guard without a ship stays on its own bank");
     }
-    require(entered && emerged && TileModel::worldToTile(patrol.getPosition().x,patrol.getPosition().y).x>20.5f,
-            "A pursuing guard boards a ship and disembarks on the other bank");
 
     require(player.setFootPosition({start.x+230,start.y}), "Keep the hero beyond the guard's detection range");
     SkeletonEncounter campGuard;

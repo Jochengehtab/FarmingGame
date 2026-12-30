@@ -19,20 +19,6 @@ private:
     bool done=false;
 };
 
-// Unlike a player order, an attacking troop knows its destination but
-// must find both banks, possibly across several stretches of water.
-class TroopRoute {
-public:
-    SDL_FPoint next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget);
-    bool blocked() const { return stranded; }
-private:
-    struct Search;
-    std::shared_ptr<Search> search;
-    std::vector<SDL_FPoint> stops;
-    SDL_FPoint destination{};
-    bool stranded=false;
-};
-
 struct WaterRoute {
     struct Berth {
         SDL_FPoint shore,water;
@@ -48,4 +34,22 @@ struct WaterRoute {
     Result plan(TileModel& terrain,SDL_FPoint from,SDL_FPoint target,std::size_t seats,
                 const std::function<bool(SDL_FPoint)>& safe);
     SDL_FPoint sample(float progress) const;
+    bool land(TileModel& terrain,std::size_t seats);
+};
+
+// Foot routes never enter water. The squad planner can additionally start
+// one water leg from the village's actual launch, then finish on foot.
+class TroopRoute {
+public:
+    SDL_FPoint next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget);
+    bool blocked() const { return stranded; }
+    bool planRaid(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget,
+                  const WaterRoute::Berth& pier,WaterRoute& trip);
+private:
+    struct Search;
+    std::shared_ptr<Search> search;
+    std::vector<SDL_FPoint> stops;
+    SDL_FPoint destination{};
+    bool stranded=false;
+    bool find(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& budget,const WaterRoute::Berth* pier);
 };
