@@ -725,7 +725,7 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileRenderer view(renderer, world);
     const auto center = TileModel::tileToWorld(818, 867);
     check(world.isRiverTile(818,867),"The overview pan includes the mountain river bend");
-    const auto draw = [&](TileRenderer& camera, float zoom, int pan) {
+    const auto draw = [&](TileRenderer& camera, float zoom, float pan) {
         g_tilesRendered = 0;
         SDL_RenderClear(renderer);
         camera.render(zoom, surface->w/2 - center.x*zoom + pan, surface->h/2 - center.y*zoom,
@@ -772,6 +772,14 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     view.setQuality(GameSettings::High,true);
     fresh.setQuality(GameSettings::High,false);
     check(draw(view,.2f,0)==draw(fresh,.2f,0),"High quality retains the desktop overview on mobile");
+    for (float zoom:{.375f,.5625f,1.25f,.2f}) {
+        draw(view,zoom,316.5f);
+        draw(view,zoom,-197.25f);
+        view.update(.17);
+        fresh.update(.17);
+        check(draw(view,zoom,22.5f)==draw(fresh,zoom,22.5f),
+              "Mobile High matches desktop after panning, reversing, zooming and advancing water");
+    }
 }
 
 static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
