@@ -20,6 +20,7 @@ class TileModel {
 public:
     TileModel(const Selection &selection, Biome (*terrainOverride)(int, int) = nullptr);
     std::uint64_t terrainSeed() const;
+    std::unique_ptr<TileModel> terrainSnapshot() const;
 
     Biome getBiome(const int x, const int y) {
         if (x < 0 || y < 0 || x >= TILE_SIZE || y >= TILE_SIZE) return Biome::ROCK;

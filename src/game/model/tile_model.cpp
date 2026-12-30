@@ -9,6 +9,15 @@ TileModel::TileModel(const Selection& selection, Biome (*terrainOverride)(int, i
     perlinNoise = siv::PerlinNoise{std::mt19937_64{terrainSeed()}};
 }
 
+// A background terrain reader needs the same foundations and drainage,
+// but owns its lazy chunk caches and never accesses the live village.
+std::unique_ptr<TileModel> TileModel::terrainSnapshot() const {
+    auto copy=std::make_unique<TileModel>(selection,terrainOverride);
+    copy->villages=villages;
+    copy->rivers=rivers;
+    return copy;
+}
+
 std::uint64_t TileModel::terrainSeed() const {
     // Only the seed and snapped cell choose the noise field. A change to
     // the map palette must not move mountains or forests to different tiles.

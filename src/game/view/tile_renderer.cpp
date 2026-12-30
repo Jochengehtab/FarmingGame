@@ -684,18 +684,61 @@ void TileRenderer::projectPlants(const std::vector<Plant>& plants,float zoom,flo
     }
 }
 
+namespace {
+// One atlas per pass. Reuse the terrain scratch buffer and the same two
+// triangles for every sprite instead of rebuilding thousands of indices.
+struct FoliageBatch {
+    SDL_Renderer* renderer;
+    SDL_Texture* atlas;
+    std::vector<SDL_Vertex>& vertices;
+
+    void flush() {
+        if (vertices.empty()) return;
+        static const auto indices=[] {
+            std::array<int,2048*6> result{};
+            int n=0;
+            for (int i=0;i<2048;++i)
+                for (int k : {0,1,2,0,2,3}) result[n++]=4*i+k;
+            return result;
+        }();
+        const int count=int(vertices.size());
+        SDL_RenderGeometry(renderer,atlas,vertices.data(),count,indices.data(),count/4*6);
+        vertices.clear();
+    }
+
+    void add(const SDL_Vertex (&quad)[4]) {
+        vertices.insert(vertices.end(),quad,quad+4);
+        if (vertices.size()==2048*4) flush();
+    }
+
+    void add(SDL_FRect src,SDL_FRect dst) {
+        const float u=src.x/atlas->w,v=src.y/atlas->h;
+        const float u2=(src.x+src.w)/atlas->w,v2=(src.y+src.h)/atlas->h;
+        const float x=dst.x+dst.w,y=dst.y+dst.h;
+        constexpr SDL_FColor white{1,1,1,1};
+        const SDL_Vertex quad[]{{{dst.x,dst.y},white,{u,v}},{{x,dst.y},white,{u2,v}},
+                                {{x,y},white,{u2,v2}},{{dst.x,y},white,{u,v2}}};
+        add(quad);
+    }
+};
+}
+
 void TileRenderer::drawPlants(bool sort) {
     if (visiblePlants.empty()) return;
     if (sort) std::sort(visiblePlants.begin(),visiblePlants.end(),[](const auto& a,const auto& b) {
         return a.bounds.y==b.bounds.y ? a.bounds.x<b.bounds.x : a.bounds.y<b.bounds.y;
     });
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
+    const bool batch=SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER)!=0;
+    FoliageBatch plants{renderer,groundCover,batchVertices};
     for (const auto& plant:visiblePlants) {
         const int frame=quality==GameSettings::Economy ? 0 : breeze.frame(plant.phase);
         const auto cell=TerrainArt::GroundCover::source(plant.variant,frame);
         const SDL_FRect src{float(cell.x),float(cell.y),float(cell.w),float(cell.h)};
-        SDL_RenderTexture(renderer,groundCover,&src,&plant.bounds);
+        if (batch) plants.add(src,plant.bounds);
+        else SDL_RenderTexture(renderer,groundCover,&src,&plant.bounds);
     }
+    plants.flush();
 }
 
 void TileRenderer::prepareTrees(float zoom,float ox,float oy,bool sort,int margin) {
@@ -713,6 +756,7 @@ void TileRenderer::prepareTrees(float zoom,float ox,float oy,bool sort,int margi
     }
     if (visibleTrees.empty()) return;
     SDL_Vertex quad[4];
+    FoliageBatch crowns{renderer,trees,batchVertices};
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
     for (auto& tree:visibleTrees) {
         tree.source=treePose(tree.source,tree.phase,breeze);
@@ -730,9 +774,9 @@ void TileRenderer::prepareTrees(float zoom,float ox,float oy,bool sort,int margi
                 vertex.position.x=screenPixel(vertex.position.x);
                 vertex.position.y=screenPixel(vertex.position.y);
             }
-            queueQuad(trees,quad);
+            crowns.add(quad);
         }
-        flushGeometry();
+        crowns.flush();
     }
 }
 
@@ -751,15 +795,9 @@ void TileRenderer::drawTreesBefore(float depth) {
         }
         const float x=dst.x+dst.w,y=dst.y+dst.h;
         if (x<=0 || y<=0 || dst.x>=mirror.width || dst.y>=mirror.height) continue;
-        const auto src=tree.source;
-        const float u=src.x/trees->w,v=src.y/trees->h;
-        const float u2=(src.x+src.w)/trees->w,v2=(src.y+src.h)/trees->h;
-        constexpr SDL_FColor white{1,1,1,1};
-        const SDL_Vertex crown[]{{{dst.x,dst.y},white,{u,v}},{{x,dst.y},white,{u2,v}},
-                                 {{x,y},white,{u2,v2}},{{dst.x,y},white,{u,v2}}};
-        queueQuad(trees,crown);
+        crowns.add(tree.source,dst);
     }
-    flushGeometry();
+    crowns.flush();
 }
 
 // Hit-test the original MCP texels, including the spaces between branches.

@@ -155,6 +155,9 @@ static void checkImportedFigures(SDL_Renderer* renderer) {
     FigureAnimations::Library hero(renderer,true), camp(renderer,false);
     const SpriteSequence::Facing front{0,SDL_FLIP_NONE};
     const SDL_FPoint foot{160,160};
+    SpriteSequence::Cell body{};
+    require(!hero.drawIdle(renderer,0,front,foot,1,hero.idlePose(0,front,0),{255,255,255,255},1,&body)
+            && !body.texture,"Warming the gesture sheet preserves the hero's standing pose and shadow");
     for (int role=0;role<9;++role) {
         const auto& library=role==0?hero:camp;
         double offset=0;
