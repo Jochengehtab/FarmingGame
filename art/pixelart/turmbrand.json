@@ -1,0 +1,1194 @@
+{
+  "version": 1,
+  "id": "turmbrand",
+  "width": 40,
+  "height": 24,
+  "palette": {
+    "O": "211b36",
+    "S": "503150",
+    "s": "bd8491",
+    "L": "f8deac",
+    "w": "63283a",
+    "W": "bd5732",
+    "p": "f69a55",
+    "g": "ffc146",
+    "E": "fff3ae",
+    "I": "f2ffff",
+    "f": "521937",
+    "t": "a1263e",
+    "F": "e64232",
+    "h": "ff7e45",
+    "T": "ffdfa0"
+  },
+  "layers": [
+    {
+      "name": "spur",
+      "ops": []
+    },
+    {
+      "name": "jagdpfeil",
+      "ops": [
+        "grid 18 9 .........OO/OOO......OsOO/OhhOOOOOOOThhOO/.OFppppppWhIIhhOO/OhFwwwwwwwFhFOO/OOO......OtOO/.........OO"
+      ],
+      "onlyIn": [
+        "jagdpfeil"
+      ]
+    },
+    {
+      "name": "widerhaken",
+      "ops": [
+        "grid 16 8 ............OO/.OO.........OLO/OhhOO......OghIOO/.OThFOOOOOOOphhhhOO/..OFWWpppppWhIIIhhTO/.OhtwwwwwwwWFhhFFOO/OFtOO......OwFhOO/.OO.........OsO/............OO"
+      ],
+      "onlyIn": [
+        "widerhaken"
+      ]
+    },
+    {
+      "name": "doppelfeder",
+      "ops": [
+        "grid 15 8 .............OO/.OO.OO......OphOO/OhhOhhOO...OpEThhO/.OThFThOOOOOgwFIhhO/..OFFFFpLpLpgwFIIThOO/.OFtOFtwwwwwWwthhFO/OttOttOO...OWFhhFO/.OO.OO......OwFOO/.............OO"
+      ],
+      "onlyIn": [
+        "doppelfeder"
+      ]
+    },
+    {
+      "name": "schanzenspeer",
+      "ops": [
+        "grid 14 7 ..............OO/..OO........OOgO/.OhTOO.....OgEhhOO/OFFFFhOOOOOOpTIFIhO/.OtttFpgpEpgWgOhIThOO/..OOSWgWgWgWwgOhIIIhgO/.OFFFFwwwwwwwWOFhhFOO/OtthFfOOOOOOwFhhFtO/.OhtOO.....OwghFOO/..OO........OOwO/..............OO"
+      ],
+      "onlyIn": [
+        "schanzenspeer"
+      ]
+    },
+    {
+      "name": "glutnagel",
+      "ops": [
+        "grid 20 8 .......OOOOO/.....OOggLpgO/..OOOOpwShhhpO/.OghgOwOhTIIhOO/OWhIhgOOFhIIIhgO/.OwFWOSOFhhhFOO/..OOOOswtFFtwO/.....OOWWWWwO/.......OOOOO"
+      ],
+      "onlyIn": [
+        "glutnagel"
+      ]
+    },
+    {
+      "name": "eisenbrand",
+      "ops": [
+        "grid 18 7 ..........OO/........OOgLOO/.....OOOpEpgpWO/..OOOgOOFTIIhhOO/.OghhOpOhIITTFhO/OwhIhgWOhITFfFhgO/.OwFFOWOtFhhtFFO/..OOOwOOtFhhhFOO/.....OOOWswwSwO/........OOwwOO/..........OO"
+      ],
+      "onlyIn": [
+        "eisenbrand"
+      ]
+    },
+    {
+      "name": "brandlanze",
+      "ops": [
+        "grid 17 7 ..OO......OOOO/.OpgOO..OOgLEpOO/..OWpgOOpgwhhTggO/..OOwhOWwOhTIIhhgO/.OgggOgFOhIThhhFhOO/OWhIhWpOOThIIIIITggO/.OgpwOWtOtFFFFhhFOO/..OOwhOwsOFhhhFFwO/..OWpfOOwwFhFFwwO/.OwwOO..OOwwSWOO/..OO......OOOO"
+      ],
+      "onlyIn": [
+        "brandlanze"
+      ]
+    },
+    {
+      "name": "mauerbrecher",
+      "ops": [
+        "grid 17 6 .........OOO/.....OO.OgEgO/....OgLOpWhpgOO/..OOgwgOpOTIhWpO/.OphhgWOOThFhhpgO/OghIhgWgOhIFfThpOO/OWFFFWpgOhITFOIhEgO/OwFhhgWWOFThhThWOO/.OwFFwSOOthFFhwwO/..OOwwWOsOfhFwwO/....OwSOwWwswOO/.....OO.OwwwO/.........OOO"
+      ],
+      "onlyIn": [
+        "mauerbrecher"
+      ]
+    },
+    {
+      "name": "firstklinge",
+      "ops": [
+        "grid 14 7 ..OO.......OOO/.OThOO....OgEgOO/OhhFFhOO..OgphThOO/.OtFhhhgOOOwOhIIThOO/..OOggwpLpgOOFIhhhhgO/....OtFFFFhgwhIIITThgO/..OOWwSwwWwOOthhhFFwO/.OtFFtgWOOOwOttFFtOO/OttFffOO..OwstFFOO/.OftOO....OwWwOO/..OO.......OOO"
+      ],
+      "onlyIn": [
+        "firstklinge"
+      ]
+    },
+    {
+      "name": "splitterpfeil",
+      "ops": [
+        "grid 13 6 ....OO.......OO/..OOggO.....OggOO/.OgEhhgOO..OgTTThOO/..OwFThhgO.OghIIThFOO/....OwtFWOOOWOtFhThhWO/..OOOhhhggpggOOgIIIFTgO/.OgThIIhgEEpgwFhIIIhThgO/..OOOFFFFWWWWOOWhhhFWwO/....OwtFWOOOwOtFhhFFwO/..OwgFttwO.OwFhhFFtOO/.OwpFtwOO..OwtFFtOO/..OOwwO.....OwWOO/....OO.......OO"
+      ],
+      "onlyIn": [
+        "splitterpfeil"
+      ]
+    },
+    {
+      "name": "windschneide",
+      "ops": [
+        "grid 12 6 ....OOO.......OOO/..OOgEhOO...OOgTgOO/.OhThFhgOO.OgEIhFhpO/..OthIFhgpOOwhTFFThgOO/...OOWwptFWOOfFFhhThhEO/..OOFFhTgggOgpgpOIITTgO/.OThIIThEEgOWEEgwhIIIIhgO/..OOFFtFWwwOwpWwOFhhFwO/...OOwwttfwOOttFhhFttwO/..OthFFtwwOOwthFFhFwOO/.OttFtwwOO.OwWhttFwO/..OOwwOO...OOwFwOO/....OOO.......OOO"
+      ],
+      "onlyIn": [
+        "windschneide"
+      ]
+    },
+    {
+      "name": "falkenbolzen",
+      "ops": [
+        "grid 12 5 ...OOO..........OO/...OgEOO.......OgEO/....OhTgOO...OOgTggO/..OOOwhhTgOOOgEhhThgOO/.OgEgOOFhhgOwhTFfFThhgO/..OWgThpWgWOOfFhhFhTggOO/...OwhIIhgWgOggIhgtFITgO/..OhTIIThgEOgEThIhgIIThgO/...OtFhhFWwWOWFhhwtFhhwO/..OwWttwwfwOOtFhFttFwwOO/.OwWwOOthFwOwttFfFFtwO/..OOOwtFfwOOOwwFFtwOO/....OtFwOO...OOwFwwO/...OwWOO.......OwWO/...OOO..........OO"
+      ],
+      "onlyIn": [
+        "falkenbolzen"
+      ]
+    },
+    {
+      "name": "sternenkeil",
+      "ops": [
+        "grid 18 5 ..........OO/.........OgTO/........OgIFgO/........OghFtO/......OOOwFOOwOO/..OOOOghhOwwOghgOO/.OphhhIIhhOFhIIThhOO/OgIIIIIIIIhThIIIIIhgO/.OwFFhhFFtOFhhhhhFOO/..OOOOtttOwwOtwWOO/......OOOwFOOwOO/........OgFFtO/........OwhFtO/.........OwtO/..........OO"
+      ],
+      "onlyIn": [
+        "sternenkeil"
+      ]
+    },
+    {
+      "name": "spindel",
+      "ops": [
+        "grid 14 5 ...........OOO/.........OOgEgOO/........OgTTThhgO/....OO.OghFOOOFFgO/...OgLOOhgO...OwhWO/..OghhgOgOOgOO.OggOO/.OgEhhhOpghThhgOhTThOO/OghIIIIggThIIIIhIIIIIhgO/.OwhhFFOpwFhhFgOFhhFOO/..OwFtwOwOOwOO.OwwOO/...OwWOOffO...OwfwO/....OO.OwffOOOftwO/........OwtFFftwO/.........OOwpwOO/...........OOO"
+      ],
+      "onlyIn": [
+        "spindel"
+      ]
+    },
+    {
+      "name": "drehstern",
+      "ops": [
+        "grid 14 4 ...............OO/..............OgO/.......OOOOOOOgEO/......OghTTTghFO/..OOO.OgFFtOgTtOO/..OgEgOOO.OgTFhpgO/...OhTgOOOgTOwfFhhOO/..OOgIThggOhgOhIThhgO/.OgThIIIIhOThgIIIIIThgO/..OOwhhFggOFgOThhFtwO/...OFhgOOOghOwfftFOO/..OwWwOOO.OghFFwwO/..OOO.OwfttOghfOO/......OwtFFFwhfO/.......OOOOOOOwWO/..............OwO/...............OO"
+      ],
+      "onlyIn": [
+        "drehstern"
+      ]
+    },
+    {
+      "name": "prismalanze",
+      "ops": [
+        "grid 12 4 ..............OO/.........OO..OgEO/........OhgOOgThgOO/.......OhFOOgTOOFhgO/..OO...OFO.OgF..OthO/..OgOO.OgO.OgTO.OFgOO/...OThOOgwOOgTgOgOhTgOO/..OOgThhgggEghIhOOThIThO/.OgThIIIIIghThIIIIIIIIThgO/..OOghhFFwwWwFhFOOThhFwO/...OhtOOgwOOwFgOwOthwOO/..OwOO.OwO.OwFO.OtwOO/..OO...OtO.Owf..OftO/.......OftOOwhOOftwO/........OtwOOwFtwOO/.........OO..OwWO/..............OO"
+      ],
+      "onlyIn": [
+        "prismalanze"
+      ]
+    },
+    {
+      "name": "sonnenkern",
+      "ops": [
+        "grid 18 5 ..........OOO/........OOgEgOO/....OOOOgpWwwpgOO/....OgEhgOThhhOgO/..OOOWhgOhIITTFFgO/.OgphhgOhIIThhhFFgO/.OghIIIghIThgFFthwO/OghIIIThhThgIgFtFgO/.OwFhhhwhThhgFtFtwO/.OwFttwOgFhhhFFffwO/..OOOwwgOtFFFFftwO/....OwwFgOffffOwO/....OOOOwwWgpwwOO/........OOwWwOO/..........OOO"
+      ],
+      "onlyIn": [
+        "sonnenkern"
+      ]
+    },
+    {
+      "name": "kroenung",
+      "ops": [
+        "grid 15 4 ......OO......OO/......OgOO..OOgEO/...OO..OgEOOgEpgO/...OgOOOgTgghhFgOO/....OELgOFTIIThhOwO/....OgghgIITTTThFgO/..OOOwhhTThgghhhFtgO/.OghgIIThhgEIghFFhWO/OgThIIIThFhIIghFFThgO/.OwghhhFFtwggthttFWwO/..OOOwttthhFFttffwO/....OwwwgtFFftfftwO/....OpwwOttFFfttOwO/...OwOOOwFwwttfwOO/...OO..OwWOOwpWwO/......OwOO..OOwWO/......OO......OO"
+      ],
+      "onlyIn": [
+        "kroenung"
+      ]
+    },
+    {
+      "name": "fluegelstern",
+      "ops": [
+        "grid 12 3 .....OOO..........OO/.....OgEOO.......OgO/......OgTTgOO..OOggO/..OOOO.OgFhhgOOgEhpOO/..OgEgOOwOFhIggIhhFgO/...OphTgOOOgIhTThhhtgO/....OghhTOgOhITggFhhtO/....OOwhhgOhhTgIEgFhtgO/..OOghIIhpgOThgIIgFthgO/.OgThIIIIIgOhhIIIThFThgO/..OOwFhhhwwOFhgThgftFgO/....OOwttgOthhwggwfttwO/....OwtffOgwFFhttFffwO/...OwthwOOOwFhFFftttwO/..OwWwOOwOtFhwwgFttwO/..OOOO.OwttfwOOwwtwOO/......OwFtwOO..OOwwO/.....OwWOO.......OwO/.....OOO..........OO"
+      ],
+      "onlyIn": [
+        "fluegelstern"
+      ]
+    },
+    {
+      "name": "hochgrat",
+      "ops": [
+        "grid 11 2 ..................OO/.........OO......OgEO/.....OO..OgOO..OOgEO/.....OgOOOgEgOOghhgOO/..OO.OghTgOghhghfffpgO/..OgOOwOThOOgTIIThhOgO/...OgThOOgwgIThhhhThOgO/....OghhgOgIThgEEghhFOwO/..OOOwgThgOThgIhhIgFFOgO/.OggghTIhgOThgIhIhgFhgWgO/OgEThIIIIhghhTIIIIIThggEgO/.OwwgFhhFwOthgThThgffgWwO/..OOOwhFfwOthgwFhWwttOwO/....OwttwOwFhhWggwttfOwO/...OwFfOOwwgFhhhhFtfOwO/..OwOOwOtFOOwtFFFttOwO/..OO.OwttwOwttwffftwwO/.....OwOOOwWwOOwttwOO/.....OO..OwOO..OOwWO/.........OO......OwWO/..................OO"
+      ],
+      "onlyIn": [
+        "hochgrat"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "jagdpfeil": {
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 13 11 ..hF/FThhh/..t."
+          ],
+          "1": [
+            "grid 10 11 ..F..F/.Fhhhhht/...F..",
+            "dot T 7 12"
+          ],
+          "2": [
+            "grid 7 11 F.....h/.F.tFhTThh/....F...",
+            "dot h 11 14"
+          ],
+          "3": [
+            "grid 6 11 ....t..F/.h...FhhThhF/..t....h",
+            "dot F 14 9"
+          ],
+          "4": [
+            "grid 9 11 ...F..h/t..Fhhhhh/....F",
+            "dot T 7 10"
+          ],
+          "5": [
+            "grid 12 11 .tF/FhThh/...F",
+            "dot h 8 12"
+          ]
+        }
+      }
+    },
+    "widerhaken": {
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 13 11 ..hF/FThhh/..t."
+          ],
+          "1": [
+            "grid 10 11 ..F..F/.Fhhhhht/...F..",
+            "dot T 7 12"
+          ],
+          "2": [
+            "grid 7 11 F.....h/.F.tFhTThh/....F...",
+            "dot h 11 14"
+          ],
+          "3": [
+            "grid 6 11 ....t..F/.h...FhhThhF/..t....h",
+            "dot F 14 9"
+          ],
+          "4": [
+            "grid 9 11 ...F..h/t..Fhhhhh/....F",
+            "dot T 7 10"
+          ],
+          "5": [
+            "grid 12 11 .tF/FhThh/...F",
+            "dot h 8 12"
+          ]
+        }
+      }
+    },
+    "doppelfeder": {
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 13 11 ..hF/FThhh/..t."
+          ],
+          "1": [
+            "grid 10 11 ..F..F/.Fhhhhht/...F..",
+            "dot T 7 12"
+          ],
+          "2": [
+            "grid 7 11 F.....h/.F.tFhTThh/....F...",
+            "dot h 11 14"
+          ],
+          "3": [
+            "grid 6 11 ....t..F/.h...FhhThhF/..t....h",
+            "dot F 14 9"
+          ],
+          "4": [
+            "grid 9 11 ...F..h/t..Fhhhhh/....F",
+            "dot T 7 10"
+          ],
+          "5": [
+            "grid 12 11 .tF/FhThh/...F",
+            "dot h 8 12"
+          ]
+        }
+      }
+    },
+    "schanzenspeer": {
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 13 11 ..hF/FThhh/..t."
+          ],
+          "1": [
+            "grid 10 11 ..F..F/.Fhhhhht/...F..",
+            "dot T 7 12"
+          ],
+          "2": [
+            "grid 7 11 F.....h/.F.tFhTThh/....F...",
+            "dot h 11 14"
+          ],
+          "3": [
+            "grid 6 11 ....t..F/.h...FhhThhF/..t....h",
+            "dot F 14 9"
+          ],
+          "4": [
+            "grid 9 11 ...F..h/t..Fhhhhh/....F",
+            "dot T 7 10"
+          ],
+          "5": [
+            "grid 12 11 .tF/FhThh/...F",
+            "dot h 8 12"
+          ]
+        }
+      }
+    },
+    "glutnagel": {
+      "effects": [
+        {
+          "id": "glut",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 4,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 102
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 11 10 ......g.p/...FhFhThh/.gThIIIThh/...FhFFhgF/.....W"
+          ],
+          "1": [
+            "grid 9 9 .......W..p/...t..Fhgphh/.....FThhITh/.FhThTIIIIhh/....FhhhFTF/......Fghg/.........W"
+          ],
+          "2": [
+            "grid 6 9 ........p...g/....F.....hghpp/......tFhhThIhT/.F..FhThhIIIIhh/.......tFhhTFhF/.....W....Fggh/..............g"
+          ],
+          "3": [
+            "grid 5 9 ......p......g/.........FtFhThh/....F..FhThThIIh/.t...tFhTTTIIIhh/........FhThhFF/.....g.....tFpF/........p.....W"
+          ],
+          "4": [
+            "grid 7 9 ..........g/.....p.F.FghhF/.......FhhThhh/..t.FFhhIIIIhh/......FhThhhF/........FgFh/.....p.....W"
+          ],
+          "5": [
+            "grid 10 9 ......p...p/........hgp/.....FThThh/.FhThIIIIhh/....FThhFF/.......pg/.....W"
+          ]
+        }
+      }
+    },
+    "eisenbrand": {
+      "effects": [
+        {
+          "id": "glut",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 4,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 103
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 11 10 ......g.p/...FhFhThh/.gThIIIThh/...FhFFhgF/.....W"
+          ],
+          "1": [
+            "grid 9 9 .......W..p/...t..Fhgphh/.....FThhITh/.FhThTIIIIhh/....FhhhFTF/......Fghg/.........W"
+          ],
+          "2": [
+            "grid 6 9 ........p...g/....F.....hghpp/......tFhhThIhT/.F..FhThhIIIIhh/.......tFhhTFhF/.....W....Fggh/..............g"
+          ],
+          "3": [
+            "grid 5 9 ......p......g/.........FtFhThh/....F..FhThThIIh/.t...tFhTTTIIIhh/........FhThhFF/.....g.....tFpF/........p.....W"
+          ],
+          "4": [
+            "grid 7 9 ..........g/.....p.F.FghhF/.......FhhThhh/..t.FFhhIIIIhh/......FhThhhF/........FgFh/.....p.....W"
+          ],
+          "5": [
+            "grid 10 9 ......p...p/........hgp/.....FThThh/.FhThIIIIhh/....FThhFF/.......pg/.....W"
+          ]
+        }
+      }
+    },
+    "brandlanze": {
+      "effects": [
+        {
+          "id": "glut",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 4,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 104
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 11 10 ......g.p/...FhFhThh/.gThIIIThh/...FhFFhgF/.....W"
+          ],
+          "1": [
+            "grid 9 9 .......W..p/...t..Fhgphh/.....FThhITh/.FhThTIIIIhh/....FhhhFTF/......Fghg/.........W"
+          ],
+          "2": [
+            "grid 6 9 ........p...g/....F.....hghpp/......tFhhThIhT/.F..FhThhIIIIhh/.......tFhhTFhF/.....W....Fggh/..............g"
+          ],
+          "3": [
+            "grid 5 9 ......p......g/.........FtFhThh/....F..FhThThIIh/.t...tFhTTTIIIhh/........FhThhFF/.....g.....tFpF/........p.....W"
+          ],
+          "4": [
+            "grid 7 9 ..........g/.....p.F.FghhF/.......FhhThhh/..t.FFhhIIIIhh/......FhThhhF/........FgFh/.....p.....W"
+          ],
+          "5": [
+            "grid 10 9 ......p...p/........hgp/.....FThThh/.FhThIIIIhh/....FThhFF/.......pg/.....W"
+          ]
+        }
+      }
+    },
+    "mauerbrecher": {
+      "effects": [
+        {
+          "id": "glut",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 4,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 105
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 11 10 ......g.p/...FhFhThh/.gThIIIThh/...FhFFhgF/.....W"
+          ],
+          "1": [
+            "grid 9 9 .......W..p/...t..Fhgphh/.....FThhITh/.FhThTIIIIhh/....FhhhFTF/......Fghg/.........W"
+          ],
+          "2": [
+            "grid 6 9 ........p...g/....F.....hghpp/......tFhhThIhT/.F..FhThhIIIIhh/.......tFhhTFhF/.....W....Fggh/..............g"
+          ],
+          "3": [
+            "grid 5 9 ......p......g/.........FtFhThh/....F..FhThThIIh/.t...tFhTTTIIIhh/........FhThhFF/.....g.....tFpF/........p.....W"
+          ],
+          "4": [
+            "grid 7 9 ..........g/.....p.F.FghhF/.......FhhThhh/..t.FFhhIIIIhh/......FhThhhF/........FgFh/.....p.....W"
+          ],
+          "5": [
+            "grid 10 9 ......p...p/........hgp/.....FThThh/.FhThIIIIhh/....FThhFF/.......pg/.....W"
+          ]
+        }
+      }
+    },
+    "firstklinge": {
+      "effects": [
+        {
+          "id": "wind",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 5,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 106
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 10 ..h...F/...thhh/.hTIIIhh/...tFhh/..F...F"
+          ],
+          "1": [
+            "grid 6 9 ......F/....h..F/......FhhTh/..FFhTIIIIIh/.....tThhh/....F..F/......h"
+          ],
+          "2": [
+            "grid 4 9 ....F...t/......h...F/.......FhTTThh/...tFhTTIIIIIh/......FhhhT/.....F...t/.......h",
+            "dot T 3 12"
+          ],
+          "3": [
+            "grid 3 9 .......t..h/....F....h...F/........FThhTT/..F.tFhTIIIIIIIh/......FhThFh/.....h....t/.......F....h"
+          ],
+          "4": [
+            "grid 4 9 .....F...h/........F...F/.......FhTTh/....FhTIIIIITTh/.......FThhh/......h...F/....F....F"
+          ],
+          "5": [
+            "grid 8 9 ....h...F/.....tF/...FhhThh/.FhTIIIIh/....FThh/..F...F/.....h"
+          ]
+        }
+      }
+    },
+    "splitterpfeil": {
+      "effects": [
+        {
+          "id": "wind",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 5,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 107
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 10 ..h...F/...thhh/.hTIIIhh/...tFhh/..F...F"
+          ],
+          "1": [
+            "grid 6 9 ......F/....h..F/......FhhTh/..FFhTIIIIIh/.....tThhh/....F..F/......h"
+          ],
+          "2": [
+            "grid 4 9 ....F...t/......h...F/.......FhTTThh/...tFhTTIIIIIh/......FhhhT/.....F...t/.......h",
+            "dot T 3 12"
+          ],
+          "3": [
+            "grid 3 9 .......t..h/....F....h...F/........FThhTT/..F.tFhTIIIIIIIh/......FhThFh/.....h....t/.......F....h"
+          ],
+          "4": [
+            "grid 4 9 .....F...h/........F...F/.......FhTTh/....FhTIIIIITTh/.......FThhh/......h...F/....F....F"
+          ],
+          "5": [
+            "grid 8 9 ....h...F/.....tF/...FhhThh/.FhTIIIIh/....FThh/..F...F/.....h"
+          ]
+        }
+      }
+    },
+    "windschneide": {
+      "effects": [
+        {
+          "id": "wind",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 5,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 108
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 10 ..h...F/...thhh/.hTIIIhh/...tFhh/..F...F"
+          ],
+          "1": [
+            "grid 6 9 ......F/....h..F/......FhhTh/..FFhTIIIIIh/.....tThhh/....F..F/......h"
+          ],
+          "2": [
+            "grid 4 9 ....F...t/......h...F/.......FhTTThh/...tFhTTIIIIIh/......FhhhT/.....F...t/.......h",
+            "dot T 3 12"
+          ],
+          "3": [
+            "grid 3 9 .......t..h/....F....h...F/........FThhTT/..F.tFhTIIIIIIIh/......FhThFh/.....h....t/.......F....h"
+          ],
+          "4": [
+            "grid 4 9 .....F...h/........F...F/.......FhTTh/....FhTIIIIITTh/.......FThhh/......h...F/....F....F"
+          ],
+          "5": [
+            "grid 8 9 ....h...F/.....tF/...FhhThh/.FhTIIIIh/....FThh/..F...F/.....h"
+          ]
+        }
+      }
+    },
+    "falkenbolzen": {
+      "effects": [
+        {
+          "id": "wind",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 5,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 109
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 10 ..h...F/...thhh/.hTIIIhh/...tFhh/..F...F"
+          ],
+          "1": [
+            "grid 6 9 ......F/....h..F/......FhhTh/..FFhTIIIIIh/.....tThhh/....F..F/......h"
+          ],
+          "2": [
+            "grid 4 9 ....F...t/......h...F/.......FhTTThh/...tFhTTIIIIIh/......FhhhT/.....F...t/.......h",
+            "dot T 3 12"
+          ],
+          "3": [
+            "grid 3 9 .......t..h/....F....h...F/........FThhTT/..F.tFhTIIIIIIIh/......FhThFh/.....h....t/.......F....h"
+          ],
+          "4": [
+            "grid 4 9 .....F...h/........F...F/.......FhTTh/....FhTIIIIITTh/.......FThhh/......h...F/....F....F"
+          ],
+          "5": [
+            "grid 8 9 ....h...F/.....tF/...FhhThh/.FhTIIIIh/....FThh/..F...F/.....h"
+          ]
+        }
+      }
+    },
+    "sternenkeil": {
+      "effects": [
+        {
+          "id": "prisma",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 6,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 110
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 9 ....h...T/..F.hhF/.....hThh/.ThhIIIITh/....hThhF/...F..F/......h"
+          ],
+          "1": [
+            "grid 6 8 .......h/..........F.T/.....T..hth/........hhThTh/....hhTIIIIIITh/.......thTThh/......F...hht/....h...F/...........h"
+          ],
+          "2": [
+            "grid 3 8 ............h/......F....hh..T/........h.tht/.........FhThhTT/..h...FhThIIIIIITh/........FhThThh/......h....t.h.h/..........F..h/.......T"
+          ],
+          "3": [
+            "grid 2 8 ..............h/........T..Fh/.....F.....h..F/..........FhhhTTh/..t.F...FhThIIIIITh/.......FhThhhTT/...........h...tF/......T....Fh/............h"
+          ],
+          "4": [
+            "grid 5 8 ..........h/......F.....T/........ht.h/.......FhTThhh/....hTIIIIIIIIh/........hTThh/......F..h...t/...........h/......T"
+          ],
+          "5": [
+            "grid 9 9 .....h...T/......Fh/....FhhTh/.hTIIIIIIh/....hTThF/.....F../...h...T"
+          ]
+        }
+      }
+    },
+    "spindel": {
+      "effects": [
+        {
+          "id": "prisma",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 6,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 111
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 9 ....h...T/..F.hhF/.....hThh/.ThhIIIITh/....hThhF/...F..F/......h"
+          ],
+          "1": [
+            "grid 6 8 .......h/..........F.T/.....T..hth/........hhThTh/....hhTIIIIIITh/.......thTThh/......F...hht/....h...F/...........h"
+          ],
+          "2": [
+            "grid 3 8 ............h/......F....hh..T/........h.tht/.........FhThhTT/..h...FhThIIIIIITh/........FhThThh/......h....t.h.h/..........F..h/.......T"
+          ],
+          "3": [
+            "grid 2 8 ..............h/........T..Fh/.....F.....h..F/..........FhhhTTh/..t.F...FhThIIIIITh/.......FhThhhTT/...........h...tF/......T....Fh/............h"
+          ],
+          "4": [
+            "grid 5 8 ..........h/......F.....T/........ht.h/.......FhTThhh/....hTIIIIIIIIh/........hTThh/......F..h...t/...........h/......T"
+          ],
+          "5": [
+            "grid 9 9 .....h...T/......Fh/....FhhTh/.hTIIIIIIh/....hTThF/.....F../...h...T"
+          ]
+        }
+      }
+    },
+    "drehstern": {
+      "effects": [
+        {
+          "id": "prisma",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 6,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 112
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 9 ....h...T/..F.hhF/.....hThh/.ThhIIIITh/....hThhF/...F..F/......h"
+          ],
+          "1": [
+            "grid 6 8 .......h/..........F.T/.....T..hth/........hhThTh/....hhTIIIIIITh/.......thTThh/......F...hht/....h...F/...........h"
+          ],
+          "2": [
+            "grid 3 8 ............h/......F....hh..T/........h.tht/.........FhThhTT/..h...FhThIIIIIITh/........FhThThh/......h....t.h.h/..........F..h/.......T"
+          ],
+          "3": [
+            "grid 2 8 ..............h/........T..Fh/.....F.....h..F/..........FhhhTTh/..t.F...FhThIIIIITh/.......FhThhhTT/...........h...tF/......T....Fh/............h"
+          ],
+          "4": [
+            "grid 5 8 ..........h/......F.....T/........ht.h/.......FhTThhh/....hTIIIIIIIIh/........hTThh/......F..h...t/...........h/......T"
+          ],
+          "5": [
+            "grid 9 9 .....h...T/......Fh/....FhhTh/.hTIIIIIIh/....hTThF/.....F../...h...T"
+          ]
+        }
+      }
+    },
+    "prismalanze": {
+      "effects": [
+        {
+          "id": "prisma",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "tFhT",
+          "count": 6,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 113
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 10 9 ....h...T/..F.hhF/.....hThh/.ThhIIIITh/....hThhF/...F..F/......h"
+          ],
+          "1": [
+            "grid 6 8 .......h/..........F.T/.....T..hth/........hhThTh/....hhTIIIIIITh/.......thTThh/......F...hht/....h...F/...........h"
+          ],
+          "2": [
+            "grid 3 8 ............h/......F....hh..T/........h.tht/.........FhThhTT/..h...FhThIIIIIITh/........FhThThh/......h....t.h.h/..........F..h/.......T"
+          ],
+          "3": [
+            "grid 2 8 ..............h/........T..Fh/.....F.....h..F/..........FhhhTTh/..t.F...FhThIIIIITh/.......FhThhhTT/...........h...tF/......T....Fh/............h"
+          ],
+          "4": [
+            "grid 5 8 ..........h/......F.....T/........ht.h/.......FhTThhh/....hTIIIIIIIIh/........hTThh/......F..h...t/...........h/......T"
+          ],
+          "5": [
+            "grid 9 9 .....h...T/......Fh/....FhhTh/.hTIIIIIIh/....hTThF/.....F../...h...T"
+          ]
+        }
+      }
+    },
+    "sonnenkern": {
+      "effects": [
+        {
+          "id": "krone",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 7,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 114
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 8 8 ......g...h/........p/...h...g.h/.....FThhhh/..FhTIIIIITh/....thhhhTh/......g..F/....p...g/.......h"
+          ],
+          "1": [
+            "grid 5 7 ..........g/.......p....h/.........h..g/.....F..ghh/......FhTIThh/...hThIIIIIITh/......FThTThh/........ghhF/.....g.....p/........Fh/.........g"
+          ],
+          "2": [
+            "grid 3 7 ............g/......p...h...h/.........F...g/.......Fg.hhh/........hTThThh/....FhTIIIIIIIIh/.......FhThhhh/....g....hFhg/.......p....F/..........h...g/...........p"
+          ],
+          "3": [
+            "grid 2 7 ..............g/.......h....pg/....F.....g...F/..........FhThg/.......FhhTIIThh/..h..FhTIIIIIIIITh/........FhThTTh/......g...Fhgh/..........p...h/.......F....g/.............W"
+          ],
+          "4": [
+            "grid 5 7 .........g/.....h.....p/.......g.h..F/......Fghhh/.......hTIITh/.F..hTIIIIIIIh/......FhTTghh/........Fhh/......p...g...h/.........p/...........g"
+          ],
+          "5": [
+            "grid 8 8 ........g/....h..p..F/......gh./.....FhTTh/..FhTIIIIITh/.....FThh/......phg/...p.....h/.......g"
+          ]
+        }
+      }
+    },
+    "kroenung": {
+      "effects": [
+        {
+          "id": "krone",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 7,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 115
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 8 8 ......g...h/........p/...h...g.h/.....FThhhh/..FhTIIIIITh/....thhhhTh/......g..F/....p...g/.......h"
+          ],
+          "1": [
+            "grid 5 7 ..........g/.......p....h/.........h..g/.....F..ghh/......FhTIThh/...hThIIIIIITh/......FThTThh/........ghhF/.....g.....p/........Fh/.........g"
+          ],
+          "2": [
+            "grid 3 7 ............g/......p...h...h/.........F...g/.......Fg.hhh/........hTThThh/....FhTIIIIIIIIh/.......FhThhhh/....g....hFhg/.......p....F/..........h...g/...........p"
+          ],
+          "3": [
+            "grid 2 7 ..............g/.......h....pg/....F.....g...F/..........FhThg/.......FhhTIIThh/..h..FhTIIIIIIIITh/........FhThTTh/......g...Fhgh/..........p...h/.......F....g/.............W"
+          ],
+          "4": [
+            "grid 5 7 .........g/.....h.....p/.......g.h..F/......Fghhh/.......hTIITh/.F..hTIIIIIIIh/......FhTTghh/........Fhh/......p...g...h/.........p/...........g"
+          ],
+          "5": [
+            "grid 8 8 ........g/....h..p..F/......gh./.....FhTTh/..FhTIIIIITh/.....FThh/......phg/...p.....h/.......g"
+          ]
+        }
+      }
+    },
+    "fluegelstern": {
+      "effects": [
+        {
+          "id": "krone",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 7,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 116
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 8 8 ......g...h/........p/...h...g.h/.....FThhhh/..FhTIIIIITh/....thhhhTh/......g..F/....p...g/.......h"
+          ],
+          "1": [
+            "grid 5 7 ..........g/.......p....h/.........h..g/.....F..ghh/......FhTIThh/...hThIIIIIITh/......FThTThh/........ghhF/.....g.....p/........Fh/.........g"
+          ],
+          "2": [
+            "grid 3 7 ............g/......p...h...h/.........F...g/.......Fg.hhh/........hTThThh/....FhTIIIIIIIIh/.......FhThhhh/....g....hFhg/.......p....F/..........h...g/...........p"
+          ],
+          "3": [
+            "grid 2 7 ..............g/.......h....pg/....F.....g...F/..........FhThg/.......FhhTIIThh/..h..FhTIIIIIIIITh/........FhThTTh/......g...Fhgh/..........p...h/.......F....g/.............W"
+          ],
+          "4": [
+            "grid 5 7 .........g/.....h.....p/.......g.h..F/......Fghhh/.......hTIITh/.F..hTIIIIIIIh/......FhTTghh/........Fhh/......p...g...h/.........p/...........g"
+          ],
+          "5": [
+            "grid 8 8 ........g/....h..p..F/......gh./.....FhTTh/..FhTIIIIITh/.....FThh/......phg/...p.....h/.......g"
+          ]
+        }
+      }
+    },
+    "hochgrat": {
+      "effects": [
+        {
+          "id": "krone",
+          "kind": "sparks",
+          "at": [
+            14,
+            13
+          ],
+          "plane": "back",
+          "colors": "WpEg",
+          "count": 7,
+          "radius": 5,
+          "wind": -3,
+          "cycles": 1,
+          "seed": 117
+        }
+      ],
+      "durations": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "spur": {
+          "0": [
+            "grid 8 8 ......g...h/........p/...h...g.h/.....FThhhh/..FhTIIIIITh/....thhhhTh/......g..F/....p...g/.......h"
+          ],
+          "1": [
+            "grid 5 7 ..........g/.......p....h/.........h..g/.....F..ghh/......FhTIThh/...hThIIIIIITh/......FThTThh/........ghhF/.....g.....p/........Fh/.........g"
+          ],
+          "2": [
+            "grid 3 7 ............g/......p...h...h/.........F...g/.......Fg.hhh/........hTThThh/....FhTIIIIIIIIh/.......FhThhhh/....g....hFhg/.......p....F/..........h...g/...........p"
+          ],
+          "3": [
+            "grid 2 7 ..............g/.......h....pg/....F.....g...F/..........FhThg/.......FhhTIIThh/..h..FhTIIIIIIIITh/........FhThTTh/......g...Fhgh/..........p...h/.......F....g/.............W"
+          ],
+          "4": [
+            "grid 5 7 .........g/.....h.....p/.......g.h..F/......Fghhh/.......hTIITh/.F..hTIIIIIIIh/......FhTTghh/........Fhh/......p...g...h/.........p/...........g"
+          ],
+          "5": [
+            "grid 8 8 ........g/....h..p..F/......gh./.....FhTTh/..FhTIIIIITh/.....FThh/......phg/...p.....h/.......g"
+          ]
+        }
+      }
+    }
+  }
+}

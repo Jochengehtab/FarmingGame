@@ -141,10 +141,12 @@ void VillageEconomy::updateCrossings(double dt) {
             const bool quickReturn=outward ? pass.position>=.5f : pass.position<.5f;
             if (!approaching && !(barrier.closed() && quickReturn)) continue;
             const bool nextOut=gap>0;
-            const double start=nextOut ? (route.firstTrip ? .10 : .50) : (outward ? 1.06 : .06);
-            const double duration=nextOut ? 1-start : .34;
+            const double depart=RailTraffic::departure(route.firstTrip);
+            const double start=nextOut ? depart*route.period+extraStop(route) :
+                (outward ? route.period+unloadSeconds(route) : RailTraffic::unloading*route.period+extraStop(route));
+            const double duration=(nextOut ? 1-depart : .34)*route.period;
             const auto distance=[&](double future) {
-                const double t=((route.seconds+future)/route.period-start)/duration;
+                const double t=(route.seconds+future-start)/duration;
                 const double progress=RailTraffic::travel(std::clamp(t,0.,1.));
                 return (nextOut ? pass.position-progress : 1-progress-pass.position)*pass.length;
             };

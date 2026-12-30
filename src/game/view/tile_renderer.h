@@ -3,6 +3,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <unordered_map>
@@ -31,6 +32,8 @@ public:
         if (stairArt) SDL_SetTextureScaleMode(stairArt,SDL_SCALEMODE_NEAREST);
         springArt=IMG_LoadTexture(renderer,getAssetPath("assets/river_spring.png").c_str());
         if (springArt) SDL_SetTextureScaleMode(springArt,SDL_SCALEMODE_NEAREST);
+        outletArt=IMG_LoadTexture(renderer,getAssetPath("assets/river_outlet.png").c_str());
+        if (outletArt) SDL_SetTextureScaleMode(outletArt,SDL_SCALEMODE_NEAREST);
         cliffsArt = {IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge.png").c_str()),
                      IMG_LoadTexture(renderer, getAssetPath("assets/terrain_frost.png").c_str()),
                      IMG_LoadTexture(renderer, getAssetPath("assets/terrain_ledge_side.png").c_str()),
@@ -60,6 +63,7 @@ public:
         for (auto* texture : landTextures) if (texture) SDL_DestroyTexture(texture);
         if (stairArt) SDL_DestroyTexture(stairArt);
         if (springArt) SDL_DestroyTexture(springArt);
+        if (outletArt) SDL_DestroyTexture(outletArt);
         if (trees) SDL_DestroyTexture(trees);
         for (auto* texture : cliffsArt) if (texture) SDL_DestroyTexture(texture);
         if (groundCover) SDL_DestroyTexture(groundCover);
@@ -99,7 +103,9 @@ public:
         invalidateFoliage({center.x-72,center.y-72,144,144},true);
     }
 
-    void render(float zoom, float ox, float oy, int width, int height);
+    void render(float zoom, float ox, float oy, int width, int height, bool deferTrees=false);
+    // Interleave deferred trees with actors in increasing ground depth.
+    void drawTreesBefore(float depth=std::numeric_limits<float>::max());
     float prepareGround(float zoom,float ox,float oy,int width,int height);
     bool reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip);
 
@@ -126,6 +132,7 @@ private:
     enum CliffMaterial { Rock, Frost, RockSide, FrostSide, CliffCount };
     SDL_Texture* stairArt=nullptr;
     SDL_Texture* springArt=nullptr;
+    SDL_Texture* outletArt=nullptr;
     void drawSprings(float zoom,float ox,float oy,int width,int height);
     std::array<SDL_Texture*,CliffCount> cliffsArt{};
     SDL_Texture* trees=nullptr;
@@ -160,14 +167,17 @@ private:
     void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
     void drawPlants(bool sort);
     std::vector<TreeStamp> nearbyTrees, visibleTrees, mountainTrees;
+    std::size_t nextTree=0;
     std::array<int,4> treeWindow{};
     struct Slope { SDL_FPoint position[4]; float east[4]; };
     std::vector<Slope> visibleSlopes;
     void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
     void drawRelief();
-    void drawTrees(float zoom,float ox,float oy,bool sort,int margin);
+    void prepareTrees(float zoom,float ox,float oy,bool sort,int margin);
     void drawMountainTrees(const std::vector<MountainRange::Tree>& forest);
-    void drawTreeLayer(float zoom,std::vector<TreeStamp>& layer);
+    void prepareTreeLayer(float zoom,std::vector<TreeStamp>& layer);
+    std::size_t drawCrowns(const std::vector<TreeStamp>& layer,std::size_t first=0,
+                           float depth=std::numeric_limits<float>::max());
     // A hardware page packs 4 x 4 independent patches. Occupancy is tied
     // to the cache entries so invalidation and eviction free their slots.
     struct GroundPage {

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "id": "wabenfunken-6",
+  "width": 24,
+  "height": 16,
+  "palette": {
+    "q": "201933",
+    "d": "453167",
+    "s": "535578",
+    "l": "9992aa",
+    "p": "7a3d37",
+    "b": "ca612e",
+    "o": "ff9a2c",
+    "y": "ffe056",
+    "h": "fffcaf",
+    "w": "fffbea",
+    "v": "342556",
+    "n": "5f3c9c",
+    "t": "593181",
+    "c": "995bec",
+    "a": "d4a9ff",
+    "i": "bcfcf9",
+    "j": "edffff",
+    "r": "ff6246",
+    "u": "864bc6",
+    "m": "de9aff",
+    "z": "59327d"
+  },
+  "layers": [
+    {
+      "name": "strom",
+      "ops": []
+    },
+    {
+      "name": "nadel",
+      "ops": [
+        "grid 6 5 .........qq/.......qqiiq/qqqqqqqiajjiqq/qyyyyyobijjjjjq/qqqqqqqtcaiiqq/.......qqcaq/.........qq"
+      ],
+      "onlyIn": [
+        "nadel"
+      ]
+    },
+    {
+      "name": "lot",
+      "ops": [
+        "grid 10 3 ......q/.....qiq/...qqyaq/.qqybppyq/qyptcijapq/qbqaijwiabq/qbtcijjiapq/.qbqcaacpq/..qqybybq/....qtq/.....q"
+      ],
+      "onlyIn": [
+        "lot"
+      ]
+    },
+    {
+      "name": "falke",
+      "ops": [
+        "grid 8 3 .qqqq/qiiaaq...qq/.qtcaiqqqiiq/..qqcijqiaiq/...qbtajaaq/..qhybyyyhyq/...qbcajaqq/..qtcijqiaiq/.qcaiiqqqaiq/qiiaq....qq/.qqq"
+      ],
+      "onlyIn": [
+        "falke"
+      ]
+    },
+    {
+      "name": "bogen",
+      "ops": [
+        "grid 6 5 .........q/......qqqiq/..cccqbybcaq/aaijjjijjjijaac/..cccqbybcaq/......qqqiq/.........q"
+      ],
+      "onlyIn": [
+        "bogen"
+      ]
+    },
+    {
+      "name": "feder",
+      "ops": [
+        "grid 5 4 .qqq/qhybq/.qaaq/..qcq",
+        "grid 5 9 ..qcq/.qaaq/qhybq/.qqq"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "nadel": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "strom": {
+          "0": [
+            "grid 1 7 .a..i/..a"
+          ],
+          "1": [
+            "grid 1 6 i..aa/..a..i/.i/..c"
+          ],
+          "2": [
+            "grid 2 6 ....a/.aaic/..ia/....i"
+          ],
+          "3": [
+            "grid 1 7 ..a./aii../..a..c"
+          ]
+        }
+      }
+    },
+    "lot": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "strom": {
+          "0": [
+            "grid 2 5 ..i/.....a/.c..ijia/..aiijija/..a...ai/....c"
+          ],
+          "1": [
+            "grid 3 6 .a...ai/..aaijji/..aiijia/....aaai/..i"
+          ],
+          "2": [
+            "grid 1 6 .......i/..i..aaai/c..aijjjia/....aiiac/.......a/....i"
+          ],
+          "3": [
+            "grid 3 5 ...a/...i..a/..aiiia/.caijji/..a..i/..i"
+          ]
+        }
+      }
+    },
+    "falke": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "strom": {
+          "0": [
+            "grid 2 7 ..a..q/a..iiqa/..a"
+          ],
+          "1": [
+            "grid 1 6 .a...c/..i..a/....iaa/...i"
+          ],
+          "2": [
+            "grid 2 6 ...i/..ac....a/iaiaia/..c/.a"
+          ],
+          "3": [
+            "grid 2 6 ..a.a/.ca.a/i..ia/.....c"
+          ]
+        }
+      }
+    },
+    "bogen": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "strom": {
+          "0": [
+            "grid 1 6 i/..a./.aiii/..a"
+          ],
+          "1": [
+            "grid 2 7 ..a./..aac/.i..a"
+          ],
+          "2": [
+            "grid 1 5 .i/..a/....c/aiajia/...a"
+          ],
+          "3": [
+            "grid 2 7 .ca/.aiaa/..ia/..a"
+          ]
+        }
+      }
+    }
+  }
+}

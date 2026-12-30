@@ -51,6 +51,9 @@ private:
         std::vector<SDL_Rect> strips;
     };
     std::future<Forecast> forecast;
+    struct Prepared;
+    std::array<int,3> pendingKey{};
+    std::future<std::shared_ptr<Prepared>> pending;
     float lastZoom=0,lastX=0,lastY=0;
     float cloudZoom = 0, cloudX = 0, cloudY = 0;
     double cloudTick = -1;

@@ -29,6 +29,8 @@ float outerBank(TileModel& model,int x,int y) {
     // Leave room for the splash pool and blend into the lake bank
     // over the next few tiles to keep the shore clear of the cascade.
     float room=1;
+    if (const auto p=model.riverOutlet();p && (side ? p->x : p->y)==edge &&
+        std::abs(along-(side ? p->y : p->x))<=10) room=.22f;
     for (const auto p:model.riverSprings()) {
         if ((side ? p.x : p.y)!=edge) continue;
         const float delta=std::abs(along-.5f-(side ? p.y : p.x));
@@ -209,7 +211,8 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
     return cached;
 }
 
-void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
+void TileRenderer::render(float zoom, float ox, float oy, int width, int height, bool deferTrees) {
+    nextTree=0;
     mirror={zoom,ox,oy,width,height};
     // The playable terrain masks the backdrop, including the near slopes.
     mountains.render(renderer, model, extent, zoom, ox, oy, width, height, windSeconds(),
@@ -225,14 +228,23 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
         projectPlants(direct.plants,zoom,ox,oy);
         drawPlants(true);
         nearbyTrees=std::move(direct.canopy);
-        drawTrees(zoom,ox,oy,true,-1);
+        prepareTrees(zoom,ox,oy,true,-1);
     }
+    if (!deferTrees) drawTreesBefore();
     drawSprings(zoom,ox,oy,width,height);
 }
 
 void TileRenderer::drawSprings(float zoom,float ox,float oy,int width,int height) {
     if (extent!=TILE_SIZE) return;
     const float pixel=WaterSurface::worldPixelSize*zoom;
+    if (const auto gate=model.riverOutlet();outletArt && gate) {
+        const auto [p,sign,front]=MountainSpring::at(gate->x,gate->y);
+        const int phase=int(std::fmod(waterTime*10,6));
+        const SDL_FRect src{float(phase%3*112),float(phase/3*86),112,86};
+        const SDL_FRect dst{std::round((p.x+sign*238)*zoom+ox-56*pixel),
+                            std::round((p.y+119)*zoom+oy-54*pixel),std::round(112*pixel),std::round(86*pixel)};
+        SDL_RenderTextureRotated(renderer,outletArt,&src,&dst,0,nullptr,sign<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+    }
     if (!springArt) return;
     // Both views of the spring end at the same wet edge as the river mesh.
     // Mirror across the crest, never along the flow.
@@ -465,7 +477,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
 
     drawRelief();
     drawPlants(rebuild);
-    drawTrees(zoom,ox,oy,sortTrees,margin);
+    prepareTrees(zoom,ox,oy,sortTrees,margin);
     treeWindow=window;
     cachedView=mirror;
 
@@ -673,23 +685,67 @@ void TileRenderer::projectPlants(const std::vector<Plant>& plants,float zoom,flo
     }
 }
 
+namespace {
+// One atlas per pass. Reuse the terrain scratch buffer and the same two
+// triangles for every sprite instead of rebuilding thousands of indices.
+struct FoliageBatch {
+    SDL_Renderer* renderer;
+    SDL_Texture* atlas;
+    std::vector<SDL_Vertex>& vertices;
+
+    void flush() {
+        if (vertices.empty()) return;
+        static const auto indices=[] {
+            std::array<int,2048*6> result{};
+            int n=0;
+            for (int i=0;i<2048;++i)
+                for (int k : {0,1,2,0,2,3}) result[n++]=4*i+k;
+            return result;
+        }();
+        const int count=int(vertices.size());
+        SDL_RenderGeometry(renderer,atlas,vertices.data(),count,indices.data(),count/4*6);
+        vertices.clear();
+    }
+
+    void add(const SDL_Vertex (&quad)[4]) {
+        vertices.insert(vertices.end(),quad,quad+4);
+        if (vertices.size()==2048*4) flush();
+    }
+
+    void add(SDL_FRect src,SDL_FRect dst) {
+        const float u=src.x/atlas->w,v=src.y/atlas->h;
+        const float u2=(src.x+src.w)/atlas->w,v2=(src.y+src.h)/atlas->h;
+        const float x=dst.x+dst.w,y=dst.y+dst.h;
+        constexpr SDL_FColor white{1,1,1,1};
+        const SDL_Vertex quad[]{{{dst.x,dst.y},white,{u,v}},{{x,dst.y},white,{u2,v}},
+                                {{x,y},white,{u2,v2}},{{dst.x,y},white,{u,v2}}};
+        add(quad);
+    }
+};
+}
+
 void TileRenderer::drawPlants(bool sort) {
     if (visiblePlants.empty()) return;
     if (sort) std::sort(visiblePlants.begin(),visiblePlants.end(),[](const auto& a,const auto& b) {
         return a.bounds.y==b.bounds.y ? a.bounds.x<b.bounds.x : a.bounds.y<b.bounds.y;
     });
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
+    const bool batch=SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER)!=0;
+    FoliageBatch plants{renderer,groundCover,batchVertices};
     for (const auto& plant:visiblePlants) {
         const int frame=quality==GameSettings::Economy ? 0 : breeze.frame(plant.phase);
         const auto cell=TerrainArt::GroundCover::source(plant.variant,frame);
         const SDL_FRect src{float(cell.x),float(cell.y),float(cell.w),float(cell.h)};
-        SDL_RenderTexture(renderer,groundCover,&src,&plant.bounds);
+        if (batch) plants.add(src,plant.bounds);
+        else SDL_RenderTexture(renderer,groundCover,&src,&plant.bounds);
     }
+    plants.flush();
 }
 
-void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) {
+void TileRenderer::prepareTrees(float zoom,float ox,float oy,bool sort,int margin) {
+    // Actors are ordered by their unraised feet, even on a terrace.
     if (sort) std::sort(nearbyTrees.begin(),nearbyTrees.end(),[](const auto& a,const auto& b) {
-        return a.foot.y==b.foot.y ? a.foot.x<b.foot.x : a.foot.y<b.foot.y;
+        return a.depth==b.depth ? a.foot.x<b.foot.x : a.depth<b.depth;
     });
     if (sort || cachedView!=mirror) {
         visibleTrees.clear();
@@ -699,7 +755,7 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
                 visibleTrees.push_back({{screenPixel(cx),screenPixel(cy)},tree.source,tree.depth,tree.phase,tree.reflective});
         }
     }
-    drawTreeLayer(zoom,visibleTrees);
+    prepareTreeLayer(zoom,visibleTrees);
 }
 
 void TileRenderer::drawMountainTrees(const std::vector<MountainRange::Tree>& forest) {
@@ -714,12 +770,16 @@ void TileRenderer::drawMountainTrees(const std::vector<MountainRange::Tree>& for
             return a.depth==b.depth ? a.foot.x<b.foot.x : a.depth<b.depth;
         });
     }
-    drawTreeLayer(mirror.zoom,mountainTrees);
+    // The full ridge belongs behind the playable terrain. Only village
+    // crowns share the depth cursor with actors and buildings.
+    prepareTreeLayer(mirror.zoom,mountainTrees);
+    drawCrowns(mountainTrees);
 }
 
-void TileRenderer::drawTreeLayer(float zoom,std::vector<TreeStamp>& layer) {
+void TileRenderer::prepareTreeLayer(float zoom,std::vector<TreeStamp>& layer) {
     if (layer.empty()) return;
     SDL_Vertex quad[4];
+    FoliageBatch crowns{renderer,trees,batchVertices};
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
     for (auto& tree:layer) {
         tree.source=treePose(tree.source,tree.phase,breeze);
@@ -737,14 +797,25 @@ void TileRenderer::drawTreeLayer(float zoom,std::vector<TreeStamp>& layer) {
                 vertex.position.x=screenPixel(vertex.position.x);
                 vertex.position.y=screenPixel(vertex.position.y);
             }
-            queueQuad(trees,quad);
+            crowns.add(quad);
         }
-        flushGeometry();
+        crowns.flush();
     }
+}
+
+void TileRenderer::drawTreesBefore(float depth) {
+    nextTree=drawCrowns(visibleTrees,nextTree,depth);
+}
+
+std::size_t TileRenderer::drawCrowns(const std::vector<TreeStamp>& layer,std::size_t first,float depth) {
+    if (first==layer.size() || layer[first].depth>=depth) return first;
+    const float zoom=mirror.zoom;
+    FoliageBatch crowns{renderer,trees,batchVertices};
     // Submit whole runs from the same atlas in depth order. Software SDL
     // has a fast blitter for individual sprites, so retain that path there.
     const bool batch=zoom<=.625f && SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER)!=0;
-    for (const auto& tree:layer) {
+    while (first<layer.size() && layer[first].depth<depth) {
+        const auto& tree=layer[first++];
         const auto dst=treeBounds(tree.foot,tree.source,zoom);
         if (!batch) {
             SDL_RenderTexture(renderer,trees,&tree.source,&dst);
@@ -752,15 +823,10 @@ void TileRenderer::drawTreeLayer(float zoom,std::vector<TreeStamp>& layer) {
         }
         const float x=dst.x+dst.w,y=dst.y+dst.h;
         if (x<=0 || y<=0 || dst.x>=mirror.width || dst.y>=mirror.height) continue;
-        const auto src=tree.source;
-        const float u=src.x/trees->w,v=src.y/trees->h;
-        const float u2=(src.x+src.w)/trees->w,v2=(src.y+src.h)/trees->h;
-        constexpr SDL_FColor white{1,1,1,1};
-        const SDL_Vertex crown[]{{{dst.x,dst.y},white,{u,v}},{{x,dst.y},white,{u2,v}},
-                                 {{x,y},white,{u2,v2}},{{dst.x,y},white,{u,v2}}};
-        queueQuad(trees,crown);
+        crowns.add(tree.source,dst);
     }
-    flushGeometry();
+    crowns.flush();
+    return first;
 }
 
 // Hit-test the original MCP texels, including the spaces between branches.
@@ -769,13 +835,12 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
     const auto tile=TileModel::worldToTile(projected.x,projected.y);
     std::optional<TileModel::Tree> hit;
-    SDL_FPoint front{};
     for (int y=std::max(0,int(tile.y)-1);y<=std::min(extent-1,int(tile.y)+5);++y)
         for (int x=std::max(0,int(tile.x)-1);x<=std::min(extent-1,int(tile.x)+5);++x) {
             const auto t=model.tree(y*TILE_SIZE+x);
             if (!t) continue;
             const auto p=treeRoot(model,t->foot);
-            if (hit && (p.y<front.y || (p.y==front.y && p.x<front.x))) continue;
+            if (hit && (t->foot.y<hit->foot.y || (t->foot.y==hit->foot.y && t->foot.x<hit->foot.x))) continue;
             const auto src=treePose(treeSource(*t),treePhase(*t),breeze);
             const int u=int(std::floor(projected.x-p.x+src.w/2));
             const int v=int(std::floor(projected.y-p.y+src.h));
@@ -783,7 +848,6 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
             Uint8 r,g,b,a;
             if (SDL_ReadSurfacePixel(treePixels.get(),int(src.x)+u,int(src.y)+v,&r,&g,&b,&a) && a) {
                 hit=t;
-                front=p;
             }
         }
     return hit;
@@ -1040,7 +1104,11 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
     // and still side arms. Only build this mesh when baking an edge patch.
     constexpr int reach=12;
     constexpr float margin=(reach+1)*TILE_WIDTH*.5f;
-    for (const auto [x,y]:model.riverSprings()) {
+    const auto springs=model.riverSprings();
+    const auto gate=model.riverOutlet();
+    for (size_t index=0;index<springs.size()+gate.has_value();++index) {
+        const bool exits=index==springs.size();
+        const auto [x,y]=exits ? *gate : springs[index];
         const auto [mouth,outward,front]=MountainSpring::at(x,y);
         const float u=mouth.x*zoom+ox,v=mouth.y*zoom+oy;
         if (u+margin*zoom<0 || u-margin*zoom>width ||
@@ -1057,12 +1125,13 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
         // Interpolate across the channel as well as along it so that even an
         // off-centre spring shares every corner and velocity with the river.
         const float span=(hi-lo)*TILE_WIDTH*.25f;
-        const float radius=std::max(212.f,(std::max(-lo,hi)+1)*TILE_WIDTH*.5f);
+        const float radius=std::max(exits ? 310.f : 212.f,(std::max(-lo,hi)+1)*TILE_WIDTH*.5f);
         if (u+radius*zoom<0 || u-radius*zoom>width ||
             v+radius*.6f*zoom<0 || v-radius*.6f*zoom>height) continue;
         const int stride=hi-lo+1;
         const int base=static_cast<int>(mesh.samples.size());
-        const SDL_FPoint lip{outward*(front ? 148.f : 110.f),front ? 47.f : -91.f};
+        const SDL_FPoint lip=exits ? SDL_FPoint{outward*238,119} :
+                                    SDL_FPoint{outward*(front ? 148.f : 110.f),front ? 47.f : -91.f};
         const int sections=10+(hi-lo)/2;
         const float fan=std::clamp((span-96)/192.f,0.f,1.f);
         for (int j=0;j<=sections;++j) {
@@ -1084,17 +1153,18 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
                 const float ripple=std::lerp(low,high,f+.5f)*bend;
                 const float run=t-bend*fan*.85f+ripple*.13f;
                 const float offset=f*t*(front ? 22.f : 30.f)+bend*(36*t-14)+ripple*19;
-                // The high bank wraps around the plunge pool. Keep the low
-                // bank inside the projected ridge on the opposite side.
+                // Wrap the far bank around the falls. On the near bank the
+                // foreshortened run can line up with the river edge, so bow
+                // the shore out into a pool. Both ends stay on their anchors.
                 const float arc=bend*std::clamp((span-36)/100.f,0.f,1.f);
-                const float rise=front ? 0.f : arc*(.5f-f)*104;
+                const float rise=front ? -bend*(.5f+f)*std::min(span,108.f)*.86f : arc*(.5f-f)*104;
                 const float inset=arc*(.5f+f)*38;
                 const SDL_FPoint p{
                     mouth.x+lip.x*run+(edge.x-mouth.x)*(1-taper)+(side ? -offset : offset)-outward*inset,
                     mouth.y+lip.y*run+(edge.y-mouth.y)*(1-taper)+.5f*offset-rise};
                 const auto current=j ? mesh.samples[start].velocity : riverVelocityAtVertex(corner);
-                const SDL_FPoint velocity{std::lerp(current.x,-outward*7.f,t),
-                                           std::lerp(current.y,front ? -3.f : 5.f,t)};
+                const SDL_FPoint velocity{std::lerp(current.x,outward*(exits ? 7.f : -7.f),t),
+                                           std::lerp(current.y,exits ? 3.5f : front ? -3.f : 5.f,t)};
                 mesh.samples.push_back({{p.x*zoom+ox,p.y*zoom+oy},p,velocity,0});
                 if (!j || i==lo) continue;
                 const int b=row+i-lo,a=b-stride;

@@ -20,10 +20,10 @@ int main() {
     auto* renderer = SDL_CreateSoftwareRenderer(surface);
     check(renderer, "Create test renderer");
     const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
-    const auto snapshot = [&](TileRenderer& view, SDL_FPoint focus, float zoom, int pan = 0) {
+    const auto snapshot = [&](TileRenderer& view, SDL_FPoint focus, float zoom, int pan = 0, bool deferTrees = false) {
         SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
         SDL_RenderClear(renderer);
-        view.render(zoom, width/2 - focus.x*zoom + pan, height/2 - focus.y*zoom, width, height);
+        view.render(zoom, width/2 - focus.x*zoom + pan, height/2 - focus.y*zoom, width, height, deferTrees);
         SDL_RenderPresent(renderer);
         std::vector<Uint32> pixels(width*height);
         for (int y = 0; y < height; ++y) {
@@ -34,6 +34,26 @@ int main() {
         return pixels;
     };
 
+    {
+        // Cross the next 384 px ridge boundary, reverse across it, then
+        // change resolution with another prediction still in flight.
+        TileModel world({true,13,19,{},315u});
+        const SDL_FPoint focus{2198,370};
+        const SDL_FPoint halls[]{TileModel::tileToWorld(63,3)};
+        world.levelVillages(halls);
+        TileRenderer moving(renderer,world);
+        snapshot(moving,focus,.5f);
+        snapshot(moving,focus,.5f,8);
+        for (const int pan : {64,32,-32}) {
+            const auto frame=snapshot(moving,focus,.5f,pan);
+            TileRenderer fresh(renderer,world);
+            check(frame==snapshot(fresh,focus,.5f,pan),
+                  "Prefetched ridges match a fresh view across a turn");
+        }
+        TileRenderer fresh(renderer,world);
+        check(snapshot(moving,focus,.625f)==snapshot(fresh,focus,.625f),
+              "Another zoom cannot reuse a prediction at the wrong resolution");
+    }
     {
         const auto grass = +[](int, int) { return Biome::GRASS; };
         TileModel world({}, grass);
@@ -136,6 +156,8 @@ int main() {
             return snapshot(view,corner,1);
         };
         const auto first=wind(0);
+        check(first==snapshot(view,corner,1,0,true),
+              "Mountain crowns are already drawn before the village starts sorting actors and trees");
         g_tilesRendered=0;
         const auto east=wind(.06),west=wind(12),later=wind(12.06);
         int eastward=0,westward=0;

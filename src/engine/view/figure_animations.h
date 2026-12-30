@@ -102,19 +102,23 @@ inline void pixelLine(SDL_Renderer* renderer, SDL_FPoint a, SDL_FPoint b, float 
 // Each animated role owns one sheet. Retire its old equipment on upgrade.
 class Texture {
 public:
+    void prepare(SDL_Renderer* renderer, const char* path, int level) const {
+        if (!FigureLevels::valid(level)) level=1;
+        if (!texture || current!=level) {
+            texture.reset(loadLevel(renderer,path,level));
+            current=level;
+            if (!texture && level!=1) {
+                texture.reset(loadLevel(renderer,path,1));
+                current=1;
+            }
+        }
+    }
+
     template<std::size_t N>
     bool draw(SDL_Renderer* renderer, const RosterSprites::Sheet<N>& sheet, RosterSprites::Pose pose,
               SDL_FPoint anchor, float scale, SDL_FlipMode flip, SDL_Color tint, int level=1,
               SpriteSequence::Cell* body=nullptr) const {
-        if (!FigureLevels::valid(level)) level=1;
-        if (!texture || current!=level) {
-            texture.reset(loadLevel(renderer,sheet.path,level));
-            current=level;
-            if (!texture && level!=1) {
-                texture.reset(loadLevel(renderer,sheet.path,1));
-                current=1;
-            }
-        }
+        prepare(renderer,sheet.path,level);
         if (!texture) return false;
         const auto& clip = sheet.clips.at(pose.index);
         drawCell(renderer,texture.get(),clip.frame(pose.phase),clip.columns,clip.width,clip.height,
@@ -151,7 +155,13 @@ public:
     bool drawIdle(SDL_Renderer* renderer, int role, SpriteSequence::Facing facing, SDL_FPoint foot,
                   float scale, RosterSprites::Pose pose, SDL_Color tint = {255,255,255,255}, int level=1,
                   SpriteSequence::Cell* body=nullptr) const {
-        if (pose.index<0 || !available(role,facing)) return false;
+        if (!available(role,facing)) return false;
+        if (pose.index<0) {
+            // The village warm-up sees the hero's standing pose. Decode the
+            // first gesture here, before the three-second rest ends in play.
+            if (hero) textures[role].prepare(renderer,roles[role].path,level);
+            return false;
+        }
         if (role==3 && pose.index==0) {
             static constexpr auto front=RosterSprites::shieldIdleSheet(roles[3]);
             static_assert(front.clips[0].ends.back()==roles[3].clips[0].ends.back());

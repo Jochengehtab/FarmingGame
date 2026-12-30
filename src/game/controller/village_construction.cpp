@@ -177,16 +177,45 @@ void TileScene::updateRivalConstruction(float elapsed) {
     for (int base : VillageRoster::rivals) {
         auto& plan=rivalPlans[base-1];
         plan.delay=std::max(0.f,plan.delay-elapsed);
-        if (plan.delay>0) continue;
+        const auto forward=skeleton.forwardRequest(base);
+        if (plan.delay>0 && !forward) continue;
         const auto& buildings=supplies.buildings()[base];
         if (!buildings.hall || !buildings.workshop) continue;
         int mines=0,towers=0;
+        int harbours=0;
         for (auto index:rivalSites) {
             const auto& site=bases.buildings[index];
             if (site.base!=base) continue;
             if (site.kind==C::Mine) ++mines;
-            else ++towers;
+            else if (site.kind==C::Tower) ++towers;
+            else if (site.kind==C::Boathouse) ++harbours;
         }
+        const auto& economy=supplies.economy();
+        const int reserve=VillageEconomy::price(C::Guard);
+        // Survey from a real guard post, not the impassable hall footprint.
+        // An inland village must still be able to expand if no coast is reachable.
+        const bool outpost=forward && harbours==1;
+        if ((!harbours || outpost) && !plan.coast.exhausted()) {
+            if (economy.ore(base)<economy.constructionPrice(C::Boathouse,base)+reserve) continue;
+            std::vector<const MineRoute*> tracks;
+            for (const auto& track:rails) tracks.push_back(&track.alignment());
+            const auto origin=outpost ? *forward : bases.enemyPosts[base-1].front();
+            if (plan.coast.survey(tileModel,origin,houses[0],[&](SDL_FPoint p) {
+                if (outpost && gap(origin,p)>540) return false;
+                Proposal candidate{};
+                candidate.site={C::Boathouse,p,true,base};
+                if (gap(p,player->getFootPosition())<170 || std::any_of(defenders.begin(),defenders.end(),
+                    [&](const auto& d){return d.health>0 && gap(p,d.position)<170;})) return false;
+                checkGround(candidate,tracks);
+                return candidate.problem.empty() && occupancy(candidate).empty() && construct(candidate);
+            })) {
+                plan={constructionInterval};
+                proposal.reset();
+                continue;
+            }
+            if (!plan.coast.exhausted()) continue;
+        }
+        if (plan.delay>0) continue;
         // The Marshal fortifies first, Brummfels expands production first.
         // Destroyed sites still count so a siege can permanently weaken a village.
         const bool canMine=buildings.depot && mines<rivalLimit;
@@ -194,11 +223,11 @@ void TileScene::updateRivalConstruction(float elapsed) {
         if (!canMine && !canFortify) continue;
         const bool preferMine=mines<towers || (base==2 && mines==towers);
         const auto kind=canMine && (!canFortify || preferMine!=plan.alternate) ? C::Mine : C::Tower;
-        const auto& economy=supplies.economy();
-        const int reserve=VillageEconomy::price(C::Guard);
         if (economy.ore(base)<economy.constructionPrice(kind,base)+reserve) continue;
         if (expandVillage(base,kind,plan)) {
-            plan={constructionInterval};
+            plan.delay=constructionInterval;
+            plan.probe=0;
+            plan.alternate=false;
             // A cached player preview may now overlap the new foundation or track.
             proposal.reset();
         } else if (plan.probe) {
@@ -263,7 +292,8 @@ bool TileScene::saveVillage() {
     temp+=".tmp";
     std::ofstream out(temp);
     const auto format=region.compactVillages ? SceneManager::compactFormat :
-                      region.contourWater ? SceneManager::contourFormat : SceneManager::villageFormat;
+                      region.contourWater ? SceneManager::contourFormat :
+                      region.inlandWater ? SceneManager::inlandFormat : SceneManager::villageFormat;
     out<<format<<' '<<tileModel.terrainSeed()<<' '<<bases.buildings.size()-initialBuildings;
     out<<' '<<(!region.active?-1:finished()?2:skeleton.raiders()?1:0);
     if (region.active) {
@@ -320,12 +350,14 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
     std::size_t count;
     int alert;
     if (!(in>>version>>seed>>count>>alert) || !SceneManager::supportsVillage(version) ||
-        seed!=tileModel.terrainSeed() || count>512+2*VillageRoster::rivals.size()*rivalLimit ||
+        seed!=tileModel.terrainSeed() || count>512+3*rivalLimit*VillageRoster::rivals.size() ||
         (region.active ? alert<0 || alert>2 : alert!=-1)) return false;
     const bool previousWater=region.legacyWater();
+    const bool previousDrainage=region.drainsToSea();
     region.compactVillages=version==SceneManager::compactFormat;
     region.contourWater=version==SceneManager::contourFormat;
-    if (previousWater!=region.legacyWater()) tileModel=TileModel(region);
+    region.inlandWater=version==SceneManager::inlandFormat;
+    if (previousWater!=region.legacyWater() || previousDrainage!=region.drainsToSea()) tileModel=TileModel(region);
     auto plans=rivalPlans;
     if (region.active) {
         constexpr int width=2*searchRadius+1;
@@ -334,7 +366,7 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
                 !(plan.delay>=0 && plan.delay<=constructionInterval) || plan.probe>width*width) return false;
     }
     int home=0;
-    std::array<std::array<int,2>,VillageRoster::villageCount> projects{};
+    std::array<std::array<int,3>,VillageRoster::villageCount> projects{};
     for (std::size_t i=0;i<count;++i) {
         int kind,x,y;
         if (!(in>>kind>>x>>y) || (kind!=C::Mine && kind!=C::Tower && kind!=C::Wall && kind!=C::BuilderHut && kind!=C::Boathouse) ||
@@ -342,7 +374,8 @@ bool TileScene::readLayout(std::istream& in, std::vector<IsoBases::Placement>& s
         int base;
         if (!(in>>base) || base<0 || base>(region.active ? VillageRoster::villageCount-1 : 0)) return false;
         if (base) {
-            if ((kind!=C::Tower && kind!=C::Mine) || ++projects[base][kind==C::Mine]>rivalLimit) return false;
+            if (kind!=C::Tower && kind!=C::Mine && kind!=C::Boathouse) return false;
+            if (++projects[base][kind==C::Boathouse ? 2 : kind==C::Mine]>rivalLimit) return false;
         } else if (++home>512) return false;
         sites.push_back({static_cast<C::Kind>(kind),TileModel::tileToWorld(float(x),float(y)),base!=0,base});
     }
@@ -505,7 +538,7 @@ std::string TileScene::occupancy(Proposal& plan) {
     const auto p=plan.site.foot;
     // Not every home village has a coast. Allow a scouted shore outpost
     // without depending on troop positions when replaying the save.
-    if ((plan.berth || plan.stair) && gap(p,houses[0])>MineRoute::reach &&
+    if (!plan.site.enemy && (plan.berth || plan.stair) && gap(p,houses[0])>MineRoute::reach &&
         !(skeleton.remainingPlayerHealth() && gap(p,player->getFootPosition())<320) &&
         std::none_of(defenders.begin(),defenders.end(),[&](const auto& d){return d.health>0 && gap(p,d.position)<320;}) &&
         std::none_of(builders.begin(),builders.end(),[&](const auto& b){return gap(p,b.position)<320;}))

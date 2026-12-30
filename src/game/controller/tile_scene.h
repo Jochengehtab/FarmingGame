@@ -126,6 +126,7 @@ private:
     MineRail::CartSheets mineCart{"assets/mine_cart.png"};
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> switchArt{
         FigureAnimations::load(renderer,"assets/mine_switch.png"),SDL_DestroyTexture};
+    decltype(switchArt) depotLift{FigureAnimations::load(renderer,"assets/depot_lift.png"),SDL_DestroyTexture};
     std::array<TradeRoad,3> roads;
     FigureAnimations::LevelSheets traders{"assets/village_trade.png"};
     double tradeClock=0;
@@ -150,6 +151,7 @@ private:
         float delay;
         std::size_t probe=0;
         bool alternate=false;
+        HarbourSearch coast{};
     };
     std::array<RivalPlan,VillageRoster::rivals.size()> rivalPlans{{{32},{42},{37},{47}}};
     void updateRivalConstruction(float elapsed);

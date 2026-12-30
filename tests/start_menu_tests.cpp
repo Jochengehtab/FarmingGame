@@ -10,6 +10,7 @@
 #include "game/model/power_house.h"
 #include "game/model/world_model.h"
 #include "game/view/world_renderer.h"
+#include "game/view/upgrade_menu.h"
 #include <sstream>
 #include "engine/input/camera_pan.h"
 #include <cstdio>
@@ -1216,35 +1217,75 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     for (int base:VillageRoster::rivals) {
         Player player(screen.renderer,&land);
         player.setFootPosition(*hero);
+        const auto findPort=[&](SDL_FPoint start) {
+            HarbourSearch survey;
+            SDL_FPoint hut{};
+            for (int i=0;i<600 && !survey.exhausted();++i) {
+                if (survey.survey(land,start,houses[0],[&](SDL_FPoint p) {
+                    if (!land.fitsSurfaceRect(p,34,20) || land.coversStairs(p,28) || land.treeIn(p,36,24) ||
+                        !WaterRoute::berth(land,p)) return false;
+                    for (const auto& b:bases.buildings)
+                        if (b.overlaps(StrategyCampaign::Boathouse,p) ||
+                            (b.base!=base && std::hypot(b.foot.x-p.x,b.foot.y-p.y)<170)) return false;
+                    hut=p;
+                    return true;
+                })) return hut;
+            }
+            require(false,"Find a reachable harbour in each coastal sector");
+            return hut;
+        };
+        const auto post=bases.enemyPosts[base-1][0];
+        const auto hut=findPort(post);
+        land.addStructureFootprint(hut,28);
         SkeletonEncounter wave;
         wave.defend(houses[0]);
-        wave.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
+        wave.addFighter(post,StrategyCampaign::Guard,TroopLook::Standard,base);
         wave.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
+        wave.addBuilding(hut,StrategyCampaign::Boathouse,28,base);
+        auto restored=wave;
         for (int i=0;i<380;++i) wave.update(.25,player,land);
         const auto& first=wave.fighters()[0];
-        require(first.raiding && first.sailing==land.isWaterAt(first.position) &&
+        require(first.raiding && !first.sailing && !land.isWaterAt(first.position) &&
                 std::hypot(first.position.x-first.home.x,first.position.y-first.home.y)<700,
                 "A distant raider starts at its post without an airlift");
         std::stringstream save;
         wave.writeBattle(save,player,{});
-        SkeletonEncounter restored;
-        restored.defend(houses[0]);
-        restored.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
-        restored.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
-        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].sailing==first.sailing,
-                "Loading a raid preserves its travel mode");
-        const auto& raider=restored.fighters()[0];
-        const auto remaining=[&]{return std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y);};
-        for (int i=0;i<6000 && remaining()>190 && raider.raiding;++i) {
-            const auto prior=raider.position;
+        require(restored.readBattle(save,player,land,{}) && restored.ferry(base).phase==wave.ferry(base).phase,
+                "Loading a raid preserves its travel plan");
+        const auto remaining=[&]{
+            const auto p=restored.fighters()[0].position;
+            return std::hypot(p.x-houses[0].x,p.y-houses[0].y);
+        };
+        std::optional<SDL_FPoint> relay;
+        int departures=0;
+        for (int i=0;i<6000 && remaining()>190 && restored.fighters()[0].raiding;++i) {
+            const auto prior=restored.fighters()[0].position;
+            const bool sailing=restored.fighters()[0].sailing;
             restored.update(.25,player,land);
-            require(raider.sailing==land.isWaterAt(raider.position) &&
-                    std::hypot(raider.position.x-prior.x,raider.position.y-prior.y)<=31.3f &&
-                    !land.crossesLedge(prior,raider.position) && !land.crossesStructure(prior,raider.position),
-                    "Every approach step follows the terrain at walking or sailing speed");
+            const auto& raider=restored.fighters()[0];
+            const auto p=raider.position;
+            require(raider.sailing==land.isWaterAt(p),"Only embarked units can be on water");
+            if (raider.sailing==sailing) {
+                require(std::hypot(p.x-prior.x,p.y-prior.y)<=(sailing?31.3f:11.1f) &&
+                        !land.crossesLedge(prior,p) && !land.crossesStructure(prior,p),
+                        "Every approach step follows the terrain at walking or sailing speed");
+            } else if (raider.sailing) {
+                const auto& ship=restored.ferry(departures++ ? SkeletonEncounter::forwardPort(base) : base);
+                require(ship.atSea() && WaterRoute::canBoard(land,ship.pier.shore,prior),
+                        "Every crossing starts at the village's own pier");
+            }
+            if (!relay && restored.forwardRequest(base)) {
+                relay=findPort(p);
+                land.addStructureFootprint(*relay,28);
+                restored.addBuilding(*relay,StrategyCampaign::Boathouse,28,base);
+            }
         }
-        require(!raider.sailing && raider.raiding && land.canOccupy(raider.position) && remaining()<=190,
+        const auto& raider=restored.fighters()[0];
+        require(departures==1+int(relay.has_value()) && !raider.sailing && raider.raiding &&
+                land.canOccupy(raider.position) && remaining()<=190,
                 "Each world-scale camp can reach the home village on foot and by boat");
+        if (relay) land.removeStructureFootprint(*relay);
+        land.removeStructureFootprint(hut);
     }
     const auto hud=VillagePanel::layout(960,540);
     const auto positions=[&] {
@@ -1365,6 +1406,37 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     auto late=contents();
     const auto clock=late.find("DAY1 360\n");
     require(clock!=std::string::npos,"New village starts at noon");
+    // Give the new village enough ore to train both slots. Its header and
+    // four level rows precede the home balance, with no added structures.
+    auto funded=late;
+    std::istringstream rows(funded);
+    std::string line;
+    for (int i=0;i<5;++i) require(bool(std::getline(rows,line)),"Read the starting village levels");
+    const auto ore=std::size_t(rows.tellg());
+    funded.replace(ore,funded.find('\n',ore)-ore,"50000");
+    for (bool chapter : {false,true}) {
+        if (chapter) {
+            std::ostringstream progress;
+            FourthBeat{}.write(progress);
+            funded.insert(funded.find("DAY1 360\n")+9,progress.str());
+        }
+        std::ofstream(current)<<funded;
+        TileScene village(screen.renderer,sm,centre);
+        key(village,SDL_SCANCODE_K);
+        const UpgradeMenu menu(960,540,1+VillageRoster::home.size());
+        const auto tap=[&](SDL_FRect box) { click(village,box.x+box.w/2,box.y+box.h/2); };
+        for (int slot : {0,1}) {
+            tap(menu.item(slot));
+            village.takeSounds();
+            for (int rank=2;rank<=FigureLevels::maximum;++rank) {
+                tap(menu.buy());
+                require(village.takeSounds() & cue(Sound::Upgrade),
+                        "A solo world allows hero and troop upgrades without leadership or alliances");
+            }
+            tap(menu.buy());
+            require(village.takeSounds() & cue(Sound::Denied),"Solo training still respects the maximum level");
+        }
+    }
     late.replace(clock,8,"DAY1 525");
     std::ofstream(current)<<late;
     const auto before=fs::file_time_type::clock::now()-std::chrono::hours(2);
@@ -1424,6 +1496,16 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     int count=0;
     for (const auto& file:fs::directory_iterator(sm.villageDirectory)) if (file.path().extension()==".sav") ++count;
     require(count==2,"A map click in a solo world cannot add a village");
+
+    auto inland=centre;
+    inland.inlandWater=true;
+    std::filesystem::remove(current);
+    { TileScene old(screen.renderer,sm,inland); }
+    const auto basins=contents();
+    require(basins.starts_with(SceneManager::inlandFormat),"Preserve a VILLAGE12 catchment");
+    { TileScene reopened(screen.renderer,sm,centre); reopened.update(.1); }
+    require(contents().starts_with(SceneManager::inlandFormat) && contents()!=basins,
+            "Loading an inland village must not carve a new river through existing buildings");
 
     // Keep the original shoreline under a pre-mountain village on reload.
     auto contours=centre;

@@ -49,9 +49,9 @@ int VillageUpgrades::level(Target t) const {
     const auto site=sites[i];
     switch (site.kind) {
         case C::Infirmary:
-        case C::Depot:
         case C::Boathouse:
         case C::BuilderHut: return site.localLevel;
+        case C::Depot: return stocks.depotLevel(0);
         case C::Hall: return stocks.hallLevel(0);
         case C::Workshop: return stocks.workshopLevel(0);
         case C::Wall: return battle.wall(site.number).level;
@@ -114,7 +114,8 @@ std::string VillageUpgrades::effect(Target t) const {
         case C::Infirmary: return i18n::tr("RADIUS ")+progression(Infirmary::radius)+i18n::tr("   +1 LP / 12 S   ANGRIFF 24 S");
         case C::Boathouse: return progression(sailingSpeed)+i18n::tr("% FAHRTEMPO");
         case C::Hall: return "+"+change(rank-1,1)+i18n::tr(" ERZ FUER ALLE MINEN");
-        case C::Depot: return progression([](int v){return SkeletonEncounter::Fighter::structureHealth(C::Depot,v);})+i18n::tr(" LP   ERZANNAHME");
+        case C::Depot: return progression([](int v){return SkeletonEncounter::Fighter::structureHealth(C::Depot,v);})+
+                        i18n::tr(" LP   ENTLADEN ")+progression(BuildingLevels::unloadMs)+i18n::tr(" MS");
         case C::Workshop: return progression(BuildingLevels::discount)+i18n::tr(" ERZ RABATT AUF ERSATZ");
         case C::Wall: return change(battle.wall(site.number).maxHealth(),4)+i18n::tr(" LP");
         case C::Mine: return change(stocks.deliveryYield(stocks.mineLine(0,site.number)),2)+i18n::tr(" ERZ JE LADUNG");
@@ -157,6 +158,7 @@ void VillageUpgrades::applyBuilding(int base, C::Kind kind, int number, int next
         if (base==0) battle.setHallLevel(next);
     }
     if (kind==C::Workshop) stocks.setWorkshopLevel(base,next);
+    if (kind==C::Depot) stocks.setDepotLevel(base,next);
     if (kind==C::Mine) stocks.setMineLevel(stocks.mineLine(base,number),next);
 }
 
@@ -171,7 +173,7 @@ void VillageUpgrades::apply(Target t, int next) {
     } else {
         const auto site=sites[i];
         if (site.kind==C::Tower) battle.setFriendlyTowerLevel(site.number,next);
-        else if (site.kind==C::BuilderHut || site.kind==C::Boathouse || site.kind==C::Depot ||
+        else if (site.kind==C::BuilderHut || site.kind==C::Boathouse ||
                  site.kind==C::Infirmary) sites[i].localLevel=next;
         else if (site.kind==C::Wall) battle.setWallLevel(site.number,next);
         else applyBuilding(0,site.kind,site.number,next);
@@ -201,10 +203,10 @@ void VillageUpgrades::updateRivals(float elapsed) {
     // let rivals invest in the same kind of site without raising troop levels.
     int trained=battle.playerLevel();
     for (const auto& unit : allies) trained=std::max(trained,unit.level);
-    std::array<int,foundingSites> limits;
+    std::array<int,C::Boathouse+1> limits;
     limits.fill(trained);
     for (int i=0;i<count(Village);++i)
-        if (kind(i)<=C::Depot) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
+        if (kind(i)<=C::Depot || kind(i)==C::Boathouse) limits[kind(i)]=std::max(limits[kind(i)],level({Village,i}));
     const auto& foes=battle.fighters();
     for (int base : VillageRoster::rivals) {
         int lowest=BuildingLevels::maximum;
@@ -219,7 +221,7 @@ void VillageUpgrades::updateRivals(float elapsed) {
         }
         if (chosen==foes.size()) continue;
         const auto& foe=foes[chosen];
-        const int cost=foe.isBuilding() ? buildingCost(buildingPrice[foe.kind],lowest) :
+        const int cost=foe.isBuilding() ? buildingCost(foe.kind==C::Boathouse ? 25 : buildingPrice[foe.kind],lowest) :
             trainingCost(foe.isLeader() ? heroPrice : guardPrice,lowest);
         if (stocks.ore(base)>=cost+guardPrice && stocks.payForUpgrade(base,cost)) applyRival(chosen,lowest+1);
     }

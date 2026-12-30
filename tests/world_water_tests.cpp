@@ -209,7 +209,7 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
         };
         TileModel world(Selection{}, deepCoast ? coast : nullptr);
         TileRenderer view(renderer, world);
-        const Point tile = deepCoast ? Point{28, 28} : Point{111, 102};
+        const Point tile = deepCoast ? Point{28, 28} : Point{145, 65};
         constexpr float zoom = 1.5f;
         const auto center = TileModel::tileToWorld(tile.x, tile.y);
         const float ox = surface->w * 0.5f - center.x * zoom;
@@ -342,9 +342,12 @@ static void checkWaterLighting(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto coast=+[](int x,int) {
         return x<125 ? Biome::DEEP_WATER : x<131 ? Biome::SHALLOW_WATER : Biome::SAND;
     };
+    // Keep the original bend and its orientation to the rising sun.
+    Selection inlet;
+    inlet.inlandWater=true;
     for (const auto tile : {Point{121,128}, Point{128,128}, Point{81,27}}) {
         const bool river=tile.x==81;
-        TileModel world(Selection{},river ? nullptr : coast);
+        TileModel world(inlet,river ? nullptr : coast);
         check(!river || world.isRiverTile(tile.x,tile.y),"The river lighting fixture is in the current");
         TileRenderer view(renderer,world);
         view.setQuality(GameSettings::Economy);
@@ -402,7 +405,7 @@ static void checkWaveCache(SDL_Renderer* renderer,SDL_Surface* surface) {
 static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     // Sample both sides of a bend, where the horizontal current changes direction.
-    const std::array<Point, 2> tiles{{{100, 92}, {105, 99}}};
+    const std::array<Point, 2> tiles{{{128, 42}, {131, 43}}};
     for (const auto tile : tiles) {
         TileRenderer view(renderer, world);
         constexpr float zoom = 1.5f;
@@ -443,7 +446,7 @@ static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surf
 static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float zoom) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
-    const auto center = TileModel::tileToWorld(128, 118);
+    const auto center = TileModel::tileToWorld(171, 103);
     const float ox = surface->w * 0.5f - center.x * zoom;
     const float oy = surface->h * 0.5f - center.y * zoom;
     auto snapshot = [&](int pan) {
@@ -720,8 +723,8 @@ static void checkPanPrefetch() {
 static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
-    const auto center = TileModel::tileToWorld(816, 871);
-    check(world.isRiverTile(816,871),"The overview pan includes the mountain river bend");
+    const auto center = TileModel::tileToWorld(818, 867);
+    check(world.isRiverTile(818,867),"The overview pan includes the mountain river bend");
     const auto draw = [&](TileRenderer& camera, float zoom, int pan) {
         g_tilesRendered = 0;
         SDL_RenderClear(renderer);
@@ -867,6 +870,55 @@ static void checkCanopyWind(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(low==snapshot(1),"Economy keeps the forest still");
 }
 
+static void checkTreeDepth(SDL_Renderer* renderer,SDL_Surface* surface) {
+    TileModel forest(Selection{},+[](int,int){return Biome::FOREST;});
+    std::optional<TileModel::Tree> trunk;
+    for (int y=56;y<80 && !trunk;++y) for (int x=56;x<80;++x) {
+        const auto t=forest.tree(y*TILE_SIZE+x);
+        if (t && t->size==TileModel::Tree::Large) { trunk=t; break; }
+    }
+    check(trunk.has_value(),"Find a large tree along the walking path");
+    // Clear around the selected trunk, even if it is at the search boundary.
+    for (int y=-8;y<=8;++y) for (int x=-8;x<=8;++x) {
+        if (!x && !y) continue;
+        if (const auto t=forest.tree(trunk->id+y*TILE_SIZE+x)) forest.reserveTrees(t->foot,1,1);
+    }
+    TileRenderer view(renderer,forest);
+    auto* atlas=FigureAnimations::loadLevel(renderer,"assets/roster_flower.png",1);
+    check(atlas,"Load the hero walking under the canopy");
+    const auto p=trunk->foot;
+    const auto snapshot=[&](float zoom,float offset,bool sorted,bool hero) {
+        const float ox=surface->w*.5f-p.x*zoom;
+        const float oy=surface->h*.5f-(p.y-forest.getElevationAtWorld(p.x,p.y)-24)*zoom;
+        view.render(zoom,ox,oy,surface->w,surface->h,sorted);
+        if (sorted) view.drawTreesBefore(p.y+offset);
+        const float y=p.y+offset-forest.getElevationAtWorld(p.x,p.y+offset);
+        if (hero) SpriteSequence::draw(renderer,atlas,SpriteSequence::flower(1,2),
+            {p.x*zoom+ox,y*zoom+oy},zoom,SDL_FLIP_NONE);
+        if (sorted) view.drawTreesBefore();
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    for (float zoom:{2.f,.3125f}) {
+        if (zoom<1) view.setQuality(GameSettings::Economy);
+        const auto blank=snapshot(zoom,-8,false,false);
+        const auto over=snapshot(zoom,-8,false,true);
+        const auto under=snapshot(zoom,-8,true,true);
+        int hidden=0;
+        for (std::size_t i=0;i<under.size();++i)
+            hidden+=under[i]==blank[i] && over[i]!=blank[i];
+        check(hidden>2,"Opaque branches hide the walking figure behind the tree");
+        check(snapshot(zoom,8,true,true)==snapshot(zoom,8,false,true),
+              "A figure in front of the trunk stays visible");
+        check(under==snapshot(zoom,-8,true,true),"A cached camera resets the tree cursor every frame");
+    }
+    for (int n=0;n<TileModel::treeHits;++n) forest.chop(trunk->id);
+    view.invalidateTree({p.x,p.y-forest.getElevationAtWorld(p.x,p.y)});
+    check(snapshot(.3125f,-8,true,true)==snapshot(.3125f,-8,false,true),
+          "A felled tree immediately stops hiding figures");
+    SDL_DestroyTexture(atlas);
+}
+
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{}, +[](int, int) { return Biome::GRASS; });
     TileRenderer view(renderer, world);
@@ -916,6 +968,8 @@ static bool springConnected(const std::vector<uint32_t>& frame,int w,int h,int s
 
 static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileModel& valley,int halfWidth) {
     TileRenderer view(renderer,valley);
+    // Sample in the middle of each 100 ms pose to avoid boundary rounding.
+    view.update(.05);
     const int w=surface->w,h=surface->h;
     const auto white=SDL_MapSurfaceRGBA(surface,241,255,240,255);
     bool seen[4]{};
@@ -946,13 +1000,23 @@ static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileMod
         check(movingFoam>=8 && sourceFoam>=8,"Foam moves in the mountain cleft and at the river inlet");
 
         check(springConnected(before,w,h,sx,sy,white),"Water connects the river to the opening on the mountain");
+        if (front && halfWidth==2) {
+            // Halfway along this foreshortened bank the old straight cut
+            // left dry ground where the outflow opens into a pool.
+            check(springConnected(before,w,h,w/2+sign*56,h/2+61,white),
+                  "The foreground pool curves out beyond the narrow source");
+        }
         // At this zoom, nearest-neighbour sampling used to drop the stream
         // between two of the rocks on the near bank.
         constexpr float zoom=.35f;
         const int smallX=w/2+static_cast<int>(std::round((sx-w/2)*zoom));
         const int smallY=h/2+static_cast<int>(std::round((sy-h/2)*zoom));
         // The rounded sprite origin can shift the opening by one screen pixel.
-        check(springConnected(frame(zoom),w,h,smallX,smallY,white,1),"The spring stays connected when zoomed out");
+        for (int phase=0;phase<6;++phase) {
+            check(springConnected(frame(zoom),w,h,smallX,smallY,white,1),
+                  "The spring stays connected in every animation frame when zoomed out");
+            view.update(.1);
+        }
     }
     check(std::all_of(std::begin(seen),std::end(seen),[](bool v){return v;}),"Exercise all four isometric banks");
 
@@ -1004,6 +1068,19 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             visit(x,y);
         }
         check(!queue.empty(),"A generated village has mountain-fed rivers");
+        const auto gate=valley.riverOutlet();
+        const auto source=valley.riverSprings().front();
+        check(gate && ((!source.x && gate->x==w-1) || (!source.y && gate->y==w-1)),
+              "The main river runs between opposite mountain faces");
+        Point mouth=source;
+        int length=0;
+        while (const auto next=valley.riverStep(mouth.x,mouth.y)) {
+            check(++length<w*w && valley.isRiverTile(mouth.x,mouth.y),"The main river never stops in a pool");
+            mouth=*next;
+        }
+        check(length>=w-1 && mouth.x==gate->x && mouth.y==gate->y,"The river crosses the full valley");
+        const auto out=valley.riverVelocityAtTile(float(mouth.x),float(mouth.y));
+        check(out.y>0 && (mouth.x==w-1 ? out.x>0 : out.x<0),"The final wet tile flows out of the pass");
         bool inland=false;
         for (int i:queue) {
             Point p{i%w,i/w};
@@ -1057,12 +1134,18 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
                       "Each step reaches wet ground across a shared edge");
                 j=next->y*w+next->x;
             }
+            check(reached[j]==3 || j==gate->y*w+gate->x,"All tributaries drain to the same sea outlet");
             for (int tile:queue) reached[tile]=3;
         }
         check(lakes>0,"The valley has receiving pools");
         if (!seed) {
             checkSpringViews(renderer,surface,valley,2);
             Selection old;
+            old.inlandWater=true;
+            TileModel inland(old);
+            check(!inland.riverOutlet() && !inland.riverSprings().empty(),
+                  "A VILLAGE12 save keeps its closed basins even after generating the same seed");
+            old.inlandWater=false;
             old.contourWater=true;
             TileModel saved(old);
             checkSpringViews(renderer,surface,saved,4);
@@ -1106,7 +1189,7 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
 
 static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
     using Kind=WorldModel::WaterKind;
-    for (unsigned seed:{315u,739u,0xffffffffu}) {
+    for (unsigned seed:{315u,332u,739u,0xffffffffu}) {
         const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},seed};
         WorldModel map(seed,site);
         const auto kind=[&](int i) { return map.getWaterKindAt(float(i%MAP_WIDTH),float(i/MAP_WIDTH)); };
@@ -1139,8 +1222,11 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                 ++visited;
                 i=n;
             }
-            check(distance[i]<0 || (kind(i)==Kind::Lake && height(i)==0),
-                  "Every source reaches another stream or an inland basin without a gap");
+            if (spring==map.getSprings().front())
+                check(kind(i)==Kind::Sea && i/MAP_WIDTH>spring/MAP_WIDTH+MAP_HEIGHT/4,
+                      "The overview follows the main spring through the opposite ridge to the sea");
+            check(distance[i]<0 || (kind(i)==Kind::Sea && height(i)==0),
+                  "Every source reaches the main river or the sea without a gap");
         }
         check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
         // Negative distances now mark the centreline. Every other moving
@@ -1477,6 +1563,7 @@ int main() {
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkCanopyWind(renderer, surface);
+    checkTreeDepth(renderer, surface);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
     checkStairRendering(renderer, surface);

@@ -22,6 +22,7 @@ struct TileModel::Rivers {
     static constexpr Uint8 pool=5;
     bool legacy;
     std::vector<Point> springs;
+    std::optional<Point> outlet;
     std::vector<Uint8> flow,tangent;
 
     // A small drainage grid guides the paths. It never creates water on its
@@ -33,7 +34,7 @@ struct TileModel::Rivers {
         std::vector<Node> grid(count);
         using Visit=std::pair<int,int>;
         std::priority_queue<Visit,std::vector<Visit>,std::greater<>> front;
-        std::vector<int> hollows;
+        std::vector<int> hollows,basins;
         auto jitter=[&](int i) {
             Uint32 n=Uint32(seed)^Uint32(seed>>32)^Uint32(i)*2654435761u;
             n^=n>>16;
@@ -45,11 +46,12 @@ struct TileModel::Rivers {
             const int depth=std::min({x,y,w-1-x,w-1-y});
             auto& p=grid[i];
             p={x,y,int(terrain.baseHeight(x,y)*1000)};
-            if (depth>w/4) hollows.push_back(i);
-            if (depth>w/8 && p.level<245) front.emplace(p.cost=0,i);
+            if (!terrain.selection.drainsToSea()) {
+                if (depth>w/4) hollows.push_back(i);
+                if (depth>w/8 && p.level<245) basins.push_back(i);
+            }
         }
-        // Separate catchments keep the whole world from draining into one
-        // point. A dry hollow only fills if a spring actually reaches it.
+        // VILLAGE12 used five separate enclosed catchments.
         std::sort(hollows.begin(),hollows.end(),[&](int a,int b) {
             return grid[a].level!=grid[b].level ? grid[a].level<grid[b].level : a<b;
         });
@@ -61,7 +63,7 @@ struct TileModel::Rivers {
             };
             if (std::any_of(sinks.begin(),sinks.end(),near)) continue;
             sinks.push_back(i);
-            if (grid[i].cost) front.emplace(grid[i].cost=0,i);
+            if (grid[i].level>=245) basins.push_back(i);
             if (sinks.size()==5) break;
         }
         const auto route=[&] {
@@ -88,7 +90,14 @@ struct TileModel::Rivers {
 
         std::vector<int> course,path;
         std::vector<Uint8> radius(area);
-        const auto stream=[&](int start,Point source) {
+        const auto fillLake=[&](int target,int size) {
+            for (int y=-size;y<=size;++y) for (int x=-size;x<=size;++x) {
+                const int i=target+x+y*w;
+                const double shore=terrain.perlinNoise.noise2D((i%w)*.09,(i/w)*.09);
+                if (!flow[i] && x*x+y*y<(130+95*shore)*size*size/256) flow[i]=pool;
+            }
+        };
+        const auto stream=[&](int start,Point source,bool trunk=false) {
             path.clear();
             bool done=false;
             const auto visit=[&](int x,int y) {
@@ -96,7 +105,7 @@ struct TileModel::Rivers {
                 const int i=y*w+x;
                 if (!path.empty()) {
                     if (path.back()==i) return;
-                    if (flow[i] || terrain.baseHeight(x,y)<.25) { done=true; path.push_back(i); return; }
+                    if (flow[i] || (!outlet && terrain.baseHeight(x,y)<.25)) { done=true; path.push_back(i); return; }
                     if (radius[i]) {
                         // A tight hairpin rounded to the same tile twice.
                         while (path.back()!=i) { radius[path.back()]=0; path.pop_back(); }
@@ -128,17 +137,24 @@ struct TileModel::Rivers {
                 ay=cy;
                 k=b.next;
             }
+            if (trunk) {
+                // Continue through the last half cell to the actual lip of the
+                // pass. Keep the final velocity, but never index beyond the map.
+                if (source.x==0) {
+                    for (int x=grid[k].x+1;x<w;++x) visit(x,outlet->y);
+                } else {
+                    for (int y=grid[k].y+1;y<w;++y) visit(outlet->x,y);
+                }
+                flow[path.back()]=pool;
+                tangent[path.back()]=source.x==0 ? 0x54 : 0x45;
+                done=true;
+            }
             if (path.size()<24) {
                 for (int i:path) if (!flow[i]) radius[i]=0;
                 return;
             }
             if (!done) {
-                const int target=path.back();
-                for (int y=-16;y<=16;++y) for (int x=-16;x<=16;++x) {
-                    const int i=target+x+y*w;
-                    const double shore=terrain.perlinNoise.noise2D((i%w)*.09,(i/w)*.09);
-                    if (!flow[i] && x*x+y*y<130+95*shore) flow[i]=pool;
-                }
+                fillLake(path.back(),16);
                 while (path.size()>2 && flow[path[path.size()-2]]==pool) path.pop_back();
             }
             springs.push_back(source);
@@ -147,9 +163,12 @@ struct TileModel::Rivers {
                 flow[i]=d==1 ? 1 : d==-1 ? 2 : d==w ? 3 : 4;
                 // Widen from the spring into the lower valley.
                 const double bend=terrain.perlinNoise.noise2D((i%w)*.036,(i/w)*.036);
-                radius[i]=Uint8(std::clamp(2.6+std::min(1.7,j/170.)+1.6*bend,2.,5.));
+                radius[i]=Uint8(std::clamp(2.6+std::min(trunk ? 3.6 : 1.7,j/170.)+1.6*bend,2.,trunk ? 7. : 5.));
+                // Narrow gradually as the current enters the rock arch.
+                if (trunk) radius[i]=std::min<size_t>(radius[i],2+(path.size()-j)/5);
                 course.push_back(i);
             }
+            if (trunk) return;
             // Later springs prefer an established stream over cutting a
             // parallel trench all the way to the same basin.
             bool interior=false;
@@ -161,6 +180,36 @@ struct TileModel::Rivers {
                 front.emplace(node.cost,i);
             }
         };
+        int lake=-1;
+        if (terrain.selection.drainsToSea()) {
+            // Route the main stem first. Pick gaps between the regular
+            // springs so an inlet and the outlet never share a mountain pass.
+            const bool across=(seed^(seed>>32))&1;
+            const int a=34+8*((seed>>3)%5),b=34+8*((seed>>13)%5);
+            const int start=across ? a*side : a;
+            const int finish=across ? b*side+side-1 : (side-1)*side+b;
+            outlet=across ? Point{w-1,grid[finish].y} : Point{grid[finish].x,w-1};
+            front.emplace(grid[finish].cost=0,finish);
+            route();
+            stream(start,across ? Point{0,grid[start].y} : Point{grid[start].x,0},true);
+            // Route the tributaries to real points on the smoothed river.
+            // Using the approximate grid path here can leave a strip of dry
+            // land between the last bend and the intended confluence.
+            for (auto& node:grid) { node.cost=1<<28; node.next=-1; }
+            for (int i:course) {
+                const int x=i%w,y=i/w;
+                if (std::min({x,y,w-1-x,w-1-y})<w/5) continue;
+                const int k=((y-margin+spacing/2)/spacing)*side+(x-margin+spacing/2)/spacing;
+                auto& node=grid[k];
+                if (!node.cost) continue;
+                node.x=x;
+                node.y=y;
+                node.cost=0;
+                basins.push_back(k);
+                if (lake<0 || node.level<grid[lake].level) lake=k;
+            }
+        }
+        for (int i:basins) front.emplace(grid[i].cost=0,i);
         // One notch per section of ridge. Leave corners free so that no
         // cascade touches two faces of the same mountain.
         for (int band=4;band<side-5;band+=8) for (int face=0;face<4;++face) {
@@ -187,13 +236,15 @@ struct TileModel::Rivers {
             const int i=course[j];
             if (!radius[i]) continue;
             adjacent(i,[&](int n,int back) {
-                if (flow[n] || terrain.baseHeight(n%w,n/w)<.25) return;
+                if (flow[n] || (!outlet && terrain.baseHeight(n%w,n/w)<.25)) return;
                 flow[n]=Uint8(back);
                 tangent[n]=tangent[i];
                 radius[n]=radius[i]-1;
                 course.push_back(n);
             });
         }
+        // The lowest hollow widens into a lake around the existing current.
+        if (lake>=0) fillLake(grid[lake].y*w+grid[lake].x,32);
     }
 
     Uint8 direction(int i) const {
@@ -341,7 +392,8 @@ const TileModel::Rivers& TileModel::drainage() const {
         static std::mutex guard;
         static std::shared_ptr<const Rivers> last;
         const std::lock_guard lock(guard);
-        if (!last || last->seed!=terrainSeed() || last->legacy!=selection.legacyWater())
+        if (!last || last->seed!=terrainSeed() || last->legacy!=selection.legacyWater() ||
+            last->outlet.has_value()!=selection.drainsToSea())
             last=std::make_shared<Rivers>(*this);
         rivers=last;
     }
@@ -351,6 +403,15 @@ const TileModel::Rivers& TileModel::drainage() const {
 std::span<const Point> TileModel::riverSprings() const {
     if (terrainOverride) return {};
     return drainage().springs;
+}
+
+std::optional<Point> TileModel::riverOutlet() const {
+    if (terrainOverride || !selection.drainsToSea()) return {};
+    return drainage().outlet;
+}
+
+bool TileModel::isRiverTile(int x,int y) const {
+    return !terrainOverride && x>=0 && y>=0 && x<TILE_SIZE && y<TILE_SIZE && drainage().tangent[y*TILE_SIZE+x];
 }
 
 bool TileModel::carvedAt(int x,int y) const {

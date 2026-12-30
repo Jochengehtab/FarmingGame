@@ -964,8 +964,10 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     std::array<std::set<std::pair<int,Uint8>>,3> steel;
     int tick=0;
     constexpr int cycle=static_cast<int>(VillageEconomy::deliverySeconds*60);
-    constexpr int loaded=cycle/10+1, arrival=cycle-1, returning=cycle+cycle*23/100;
-    for (int frame : {loaded,cycle*55/100,arrival,returning}) {
+    constexpr int loaded=cycle/10+1, arrival=cycle-1;
+    constexpr int stop=BuildingLevels::unloadMs(1)*60/1000;
+    constexpr int lifting=cycle+stop/2, returning=cycle+stop+cycle*17/100;
+    for (int frame : {loaded,cycle*55/100,arrival,lifting,returning}) {
         for (;tick<frame;++tick) scene.update(1.0/60);
         for (int base=0;base<3;++base) {
             const auto tab=hud.village(base);
@@ -981,7 +983,7 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
             scene.render(60);
             SDL_RenderPresent(renderer);
             // Isolate the rails, tub rim and ore highlights inside this village.
-            int fixed=0, shaded=0, rim=0, cargo=0, sumX=0;
+            int fixed=0, shaded=0, rim=0, cargo=0, sumX=0, grab=0;
             for (int y=surface->h/2-40;y<surface->h/2+96;++y) for (int dx=-130;dx<=130;++dx) {
                 Uint8 r,g,b,a;
                 const int x=surface->w/2+dx;
@@ -996,13 +998,15 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
                 }
                 if (r==219 && g==204 && b==176) { ++rim; sumX+=dx; }
                 if (r==255 && g==246 && b==177) ++cargo;
+                if (dx>70 && r==114 && g==243 && b==198) ++grab;
             }
             require(fixed>400,"Each village keeps its rails in place while the cart moves");
             require(shaded>50,"Standing buildings shade a section of each village railway");
-            require(rim>=10 && (frame==returning ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
+            require(rim>=10 && (frame==lifting || (frame==returning ? cargo==0 : cargo>=6)),"Only the outward trip carries ore");
+            if (frame==lifting) require(grab>=2,"Show the active grab over the stationary cart at each depot");
             const int cartX=sumX/rim;
             if (frame==loaded) require(cartX<-80,"Load by the mine");
-            else if (frame==arrival) require(cartX>70,"Reach the local depot");
+            else if (frame==arrival || frame==lifting) require(cartX>70,"Reach the local depot");
             else require(std::abs(cartX)<25,"Cross in front of the tower in both directions");
         }
     }
@@ -1407,7 +1411,7 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     auto scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     const auto click=[&](SDL_FRect box, bool touch=false) { clickVillage(*scene,surface,box,touch); };
-    struct View { int right=0, left=0, rim=0, cargo=0, valid=0, blocked=0; };
+    struct View { int right=0, left=0, rim=0, cargo=0, cargoOnTrack=0, valid=0, blocked=0; };
     const auto view=[&](int ticks) {
         for (int i=0;i<ticks;++i) scene->update(1.0/60);
         scene->render(60);
@@ -1424,7 +1428,10 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
             if (x<690) continue;
             v.right+=steel;
             v.rim+=r==219 && g==204 && b==176;
-            v.cargo+=r==255 && g==246 && b==177;
+            if (r==255 && g==246 && b==177) {
+                ++v.cargo;
+                v.cargoOnTrack+=x<780; // Clear of the eastern mine entrance.
+            }
         }
         return v;
     };
@@ -1450,8 +1457,12 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(scene->takeSounds() & cue(Sound::Rail),"An accepted mine starts the rail sound");
     const auto laying=view(65);
     require(laying.right>100 && !laying.rim,"Sleepers extend from the new mine before the first cart");
-    const auto first=view(150);
-    require(first.right>laying.right+75 && first.rim>=10 && first.cargo>=6,"The new mine dispatches its own loaded cart");
+    const auto loading=view(150);
+    require(loading.right>laying.right+75 && loading.rim>=10 && loading.cargo && !loading.cargoOnTrack,
+            "The new cart loads at the mine while the shared approach is in use");
+    auto first=loading;
+    for (int i=0;i<12 && first.cargoOnTrack<6;++i) first=view(15);
+    require(first.rim>=10 && first.cargoOnTrack>=6,"The new mine dispatches its own loaded cart after clearance");
     // Fund the third mine and tower without shifting the daylight used for pixel checks.
     scene->update(DayCycle::period);
     click(hud.menu(),true);
@@ -1465,7 +1476,8 @@ static void checkConstruction(SDL_Renderer* renderer, SDL_Surface* surface) {
     click(west,true);
     require(scene->takeSounds()==cue(Sound::Rail),"Confirming on touch triggers the rail sound exactly once");
     const auto both=view(120);
-    require(!scene->handlesEscape() && both.left>250 && both.right>250,
+    // The returning cart can cover part of the eastern rail.
+    require(!scene->handlesEscape() && both.left>250 && both.right+both.rim>250,
             "Second tap lays the western track without removing the eastern line");
     click(hud.menu());
     click(hud.build());

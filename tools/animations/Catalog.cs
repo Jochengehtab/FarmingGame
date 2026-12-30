@@ -289,9 +289,9 @@ namespace Morgenhain {
                 {"Schwimmen",Strip("character_animation",4,32,32,16,8,130,28)}
             }));
             string[] sites={"hall","barracks","mine","tower","depot","rival_hall","rival_barracks","rival_mine",
-                "rival_tower","rival_depot","wall","hut","post1","post2","post3","infirmary"};
+                "rival_tower","rival_depot","wall","hut","post1","post2","post3","infirmary","boathouse"};
             string[] names={"Rathaus","Kaserne","Mine","Wachturm","Erzlager","Rathaus","Kaserne","Mine",
-                "Wachturm","Erzlager","Mauer","Bauarbeiterhütte","Mühle","Sägewerk","Schmiede","Heilhütte"};
+                "Wachturm","Erzlager","Mauer","Bauarbeiterhütte","Mühle","Sägewerk","Schmiede","Heilhütte","Bootshütte"};
             int[,] cells={{0,0,102,91},{0,92,76,63},{78,92,69,54},{104,0,68,87}};
             for(int i=0;i<sites.Length;i++) {
                 int k=i;
@@ -301,6 +301,7 @@ namespace Morgenhain {
                         if(k==10)return new Frame("village_walls",64*(l%7),84*(l/7),64,84,32,64,160);
                         if(k==11)return new Frame("village_builder_hut",72*f,l*60,72,60,36,60,160);
                         if(sites[k]=="infirmary")return new Frame("village_infirmary",80*f,l*68,80,68,40,68,160);
+                        if(sites[k]=="boathouse")return new Frame("village_boathouse",72*f,l*60,72,60,36,60,160);
                         if(k>=12) {
                             int cell=l*3+k-12;
                             return new Frame("village_posts",64*(8*(cell%2)+f),64*(cell/2),64,64,32,60,160);
@@ -326,6 +327,12 @@ namespace Morgenhain {
                 for(int n=0;n<4;n++)clips["Drehung · "+new[]{"leer","⅓","⅔","voll"}[n]]=Strip("mine_cart_"+l,8,32,32,n*32,32,90,23);
                 for(int n=0;n<2;n++)clips["Räder "+(n+1)]=Strip("mine_cart_"+l,8,32,32,128+n*4,4,100,23);
                 return clips;
+            }));
+            All.Add(new Figure("depot_lift","Erzlager · Greifer","Transport",20,1,(level,d)=>{
+                int winch=level>=15?2:level>=8?1:0;
+                return new Dictionary<string,Frame[]> {
+                    {"Erz entladen",Strip("depot_lift",15,42,44,winch*15,15,60-2*(level-1),39)}
+                };
             }));
             All.Add(new Figure("gate","Bahnübergang","Transport",1,1,(l,d)=>{
                 var clips=new Dictionary<string,Frame[]>();

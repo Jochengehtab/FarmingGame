@@ -70,17 +70,42 @@ void checkVillageEconomy() {
             "Ore remains on board until arrival");
     route.update(0.01f,sites);
     require(route.cart(0).position==1 && route.ore(0)==6, "Unload at the depot");
-    route.update(0.6f,sites);
+    route.update(0.45f,sites);
+    require(route.cart(0).position==1 && std::abs(route.cart(0).unloading-.5f)<.001f,
+            "The cart stays at the door until unloading finishes");
+    route.update(.45f+.456f,sites);
     require(route.cart(0).position>0 && route.cart(0).position<1 && route.cart(0).load==0,
             "The cart returns empty");
     route.update(0.48f,sites);
     require(route.cart(0).position==0 && route.cart(0).load>0 && route.cart(0).load<1,
             "Load the next batch at the mine");
     route.update(0.72f,sites);
-    require(std::abs(route.cart(0).position-0.5f)<0.001f && route.cart(0).load==1 && route.ore(0)==6,
-            "A full cart follows the same track back");
+    require(std::abs(route.cart(0).position-0.5f)<0.001f && route.cart(0).load==1 && route.ore(0)==12,
+            "The longer depot stop does not delay production while a full cart travels back");
     route.update(0.6f,sites);
-    require(route.ore(0)==12 && route.cart(0).position==1, "Each arrival credits one load");
+    require(route.ore(0)==12 && route.cart(0).position==1, "The second stop does not credit the same load twice");
+    double previous=0;
+    for (int level=1;level<=BuildingLevels::maximum;++level) {
+        Economy test;
+        test.setDepotLevel(0,level);
+        const float stop=BuildingLevels::unloadMs(level)/1000.f;
+        test.update(2.4f+stop-.01f,sites);
+        require(test.cart(0).position==1 && test.cart(0).unloading>.95f &&
+                test.orePerSecond(0)>previous && test.orePerSecond(1)==2.5,
+                "Each depot upgrade shortens the stop and improves only its village's rate");
+        previous=test.orePerSecond(0);
+        test.update(.02f,sites);
+        require(test.cart(0).position<1 && test.cart(0).load==0 && test.cart(0).unloading<0,
+                "The empty cart leaves at the advertised time");
+    }
+    Economy midLift;
+    midLift.update(2.85f,sites);
+    const auto phase=midLift.cart(0).unloading;
+    midLift.setDepotLevel(0,20);
+    require(midLift.cart(0).unloading==phase,"Upgrading a working crane preserves its stroke");
+    midLift.update(.17f,sites);
+    require(midLift.cart(0).position<1 && midLift.cart(1).position==1,
+            "The improved crane speeds up the unfinished half of a lift");
     sites[0].depot=false;
     route.update(15,sites);
     require(route.ore(0)==12 && route.deliveryProgress(0)==0, "A broken route preserves stored ore");
@@ -91,6 +116,18 @@ void checkVillageEconomy() {
     missing.update(10,sites);
     require(missing.ore(0)==0 && missing.trackProgress(0)==0 && missing.ore(1)==24,
             "An unconnected starting mine cannot deliver invisible cargo");
+
+    Economy harbours;
+    harbours.update(0,sites);
+    require(!harbours.construct(C::Boathouse,0,1),"No rival boathouse on credit");
+    harbours.update(48,sites);
+    const auto homeOre=harbours.ore(0);
+    for (int base:VillageRoster::rivals) {
+        const auto before=harbours.ore(base);
+        require(harbours.construct(C::Boathouse,0,base) && harbours.ore(base)==before-50 &&
+                harbours.ore(0)==homeOre && harbours.routeCount()==5,
+                "Pay the full harbour cost locally without touching the player's stock or mine routes");
+    }
 
     Economy extension;
     extension.update(0,sites);

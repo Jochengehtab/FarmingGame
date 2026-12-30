@@ -300,6 +300,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
     }
     if (tower.victim) {
         sounds|=cue(Sound::TowerShot);
+        tower.shotLevel = tower.level;
         tower.shotTime = towerFlight;
         tower.cooldown = BuildingLevels::cooldownMs(tower.level)/1000.f;
     }
@@ -310,7 +311,9 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
     const float elapsed = static_cast<float>(std::clamp(dt, 0.0, 0.25));
     if (outcome!=Ending::None) return;
     advanceCollapses(elapsed);
+    refreshPiers(terrain);
     updateDefence(elapsed,terrain,player,allies);
+    updateFleet(elapsed,terrain);
     routeBudget=192;
     const auto foot = player.getFootPosition();
     const bool grounded = playerHealth>0 && !player.isSwimming() && !player.isJumping() && dry(terrain, foot);
@@ -339,7 +342,16 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
         strike(*tower.victim,BuildingLevels::towerHit(tower.level,victim.level,victim.maxHealth()),terrain);
     }
     for (auto& enemy : enemies) {
-        if (enemy.health <= 0) continue;
+        if (enemy.health<=0 || enemy.sailing) continue;
+        if (const auto* ship=transport(enemy)) {
+            if (ship->phase==Ferry::Boarding) {
+                const auto shore=ship->pier.shore;
+                if (distance(enemy.position,shore)<=55 && WaterRoute::canBoard(terrain,shore,enemy.position))
+                    enemy.walking=false;
+                else updateEnemy(enemy,terrain,shore,false,true,elapsed);
+            }
+            continue;
+        }
         if (allied(enemy.base)) {
             // Use the ordinary retreat path, even if a truce interrupted a siege.
             if (!enemy.isBuilding()) updateEnemy(enemy,terrain,foot,false,false,elapsed);
@@ -350,8 +362,7 @@ void SkeletonEncounter::update(double dt, Player& player, TileModel& terrain, st
             enemy.hitFlash = std::max(0.0f,enemy.hitFlash-elapsed);
             if (enemy.kind != StrategyCampaign::Tower || !updateTower(enemy,elapsed,foot,grounded,allies)) continue;
         } else {
-            enemy.victim=enemy.sailing && enemy.raiding ? std::nullopt :
-                chooseVictim(enemy,foot,grounded,allies);
+            enemy.victim=chooseVictim(enemy,foot,grounded,allies);
             if (enemy.raiding) {
                 if (enemy.victim && enemy.windup<=0 && enemy.strikeAnimation<=0) {
                     const auto point=*enemy.victim ? allies[*enemy.victim-1].position : foot;
@@ -484,7 +495,8 @@ float SkeletonEncounter::aimHeight(const Fighter& source, TileModel& terrain) co
     return terrain.isWaterAt(source.shotTarget) ? 12.0f : 22.0f;
 }
 
-void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const {
+void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
+                                        float zoom, float ox, float oy) const {
     const auto draw = [&](const Fighter& tower) {
         if (tower.health <= 0 || tower.shotTime <= 0) return;
         const auto start = tower.position;
@@ -492,16 +504,8 @@ void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terr
         const float phase = 1.0f-tower.shotTime/towerFlight;
         const float top = start.y-terrain.getElevationAtWorld(start.x,start.y)-54;
         const float hit = end.y-terrain.getElevationAtWorld(end.x,end.y)-aimHeight(tower,terrain);
-        const float x = std::round(std::lerp(start.x,end.x,phase)*zoom+ox);
-        const float y = std::round((std::lerp(top,hit,phase)-36*phase*(1-phase))*zoom+oy);
-        const float pixel = std::max(1.0f,std::round(zoom));
-        const SDL_FRect outline{x-3*pixel,y-3*pixel,6*pixel,6*pixel};
-        const SDL_FRect core{x-2*pixel,y-2*pixel,4*pixel,4*pixel};
-        SDL_SetRenderDrawColor(renderer,31,25,39,255);
-        SDL_RenderFillRect(renderer,&outline);
-        if (tower.base == 0) SDL_SetRenderDrawColor(renderer,105,234,255,255);
-        else SDL_SetRenderDrawColor(renderer,255,126,69,255);
-        SDL_RenderFillRect(renderer,&core);
+        atlas.drawTowerShot(renderer,{start.x*zoom+ox,top*zoom+oy},{end.x*zoom+ox,hit*zoom+oy},
+                            zoom,phase,tower.shotLevel,tower.base!=0);
     };
     for (const auto& tower : friendlyTowers) draw(tower);
     for (const auto& enemy : enemies)
@@ -597,7 +601,6 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     enemy.strikeAnimation = std::max(0.0f,enemy.strikeAnimation-elapsed);
     if (enemy.strikeAnimation > 0) return false;
     const bool flying = StrategyCampaign::flying(enemy.kind);
-    const bool aboard=enemy.sailing;
     const float gap = distance(foot,enemy.position);
     const bool marshal = enemy.kind == StrategyCampaign::DarkMarshal;
     const float range = marshal ? vineRange : flying ? 76.0f : enemy.kind == StrategyCampaign::Archer ? 92.0f : strikeRange;
@@ -617,7 +620,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         enemy.windup = 0;
         enemy.cooldown = enemy.strikeAnimation+0.25f;
         const float forward = enemy.heading.x*(foot.x-enemy.position.x)+enemy.heading.y*(foot.y-enemy.position.y);
-        return canPursue && grounded && !aboard && forward >= 0 && gap <= strikeRange
+        return canPursue && grounded && forward >= 0 && gap <= strikeRange
             && clearPath(terrain,enemy.position,foot);
     }
     // A guard that hits its leash must return home before it can aggro again.
@@ -628,7 +631,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         (gap < detectionRange(enemy.kind) && distance(enemy.home,foot) <= 175));
     if (enemy.windup > 0) {
         // Even a missed blow finishes its animation. Vines stay on the marked ground.
-        const bool canHit = engaging && grounded && !aboard;
+        const bool canHit = engaging && grounded;
         const bool reachable = canHit && !marshal && gap <= range && canHitAcross();
         if (reachable) {
             enemy.shotTarget = foot;
@@ -646,7 +649,7 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
         return canHit && (marshal ? distance(foot,enemy.shotTarget) <= vineHitRadius
             && canHitAcross() : reachable);
     }
-    if (engaging && grounded && !aboard && gap <= range && canHitAcross()) {
+    if (engaging && grounded && gap <= range && canHitAcross()) {
         enemy.heading = {foot.x - enemy.position.x, foot.y - enemy.position.y};
         if (enemy.cooldown == 0) {
             enemy.attackVariant=enemy.isGolem() ? 0 : (enemy.attackVariant+1)%(marshal?5:3);
@@ -657,10 +660,24 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     }
     const auto destination = engaging ? foot : enemy.home;
     if (distance(enemy.position,destination)<.1f || enemy.hitFlash>0) return false;
+    // A long, blocked march must not consume every search step of a
+    // different squad gathering at its pier. Reserve some work per unit.
+    routeBudget=std::max(routeBudget,transport(enemy) ? 96 : 24);
     const auto waypoint=enemy.route.next(terrain,enemy.position,destination,routeBudget);
     if (enemy.route.blocked()) {
+        // A second, disconnected river needs a new, paid launch near the
+        // stranded party. Stop waiting if the village cannot supply one.
+        if (enemy.raiding && enemy.siegeTarget==0 && !enemy.victim && enemy.shoreWait>=0 &&
+            enemy.shoreWait<20 && fleet[enemy.base].active && !transport(enemy)) {
+            const auto tile=TileModel::worldToTile(enemy.position.x,enemy.position.y);
+            if (terrain.nearWater(int(std::round(tile.x)),int(std::round(tile.y)))) {
+                enemy.shoreWait+=elapsed;
+                return false;
+            }
+        }
         // An impassable rock enclosure must not leave the raid alert on forever.
         if (enemy.raiding) {
+            enemy.shoreWait=0;
             enemy.raiding=false;
             enemy.raidSite=enemy.siegeTarget=-1;
         }
@@ -671,19 +688,13 @@ bool SkeletonEncounter::updateEnemy(Fighter& enemy, TileModel& terrain, SDL_FPoi
     }
     const float remaining = distance(enemy.position,waypoint);
     if (remaining < .05f) return false;
-    const bool crossing=aboard || terrain.isWaterAt(waypoint);
-    const float speed = crossing ? 125.f : enemy.isGolem() ? 16.0f : (engaging ? 44.0f : 36.0f);
+    const float speed = enemy.isGolem() ? 16.0f : (engaging ? 44.0f : 36.0f);
     const float step = std::min(remaining,elapsed*speed);
     const SDL_FPoint next{std::lerp(enemy.position.x,waypoint.x,step/remaining),
                           std::lerp(enemy.position.y,waypoint.y,step/remaining)};
-    if (clearPath(terrain,enemy.position,next,crossing)) {
+    if (clearPath(terrain,enemy.position,next)) {
         enemy.heading = {next.x - enemy.position.x, next.y - enemy.position.y};
         enemy.position = next;
-        enemy.sailing=terrain.isWaterAt(next);
-        if (enemy.sailing) {
-            if (target && &enemies[*target]==&enemy) cancelTarget();
-            return false;
-        }
         enemy.walkTime += elapsed;
         const float advance = enemy.isGolem() ? step/16.0f : SpriteSequence::unitWalkAdvance(enemy.heading);
         enemy.walkPhase = std::fmod(enemy.walkPhase + advance, 1.0f);

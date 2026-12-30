@@ -188,12 +188,14 @@ void checkVillageUpgrades() {
     check(economy.constructionPrice(C::Wall)==9 && home.battle.wall(0).health==10 &&
           home.battle.wall(1).health==10,"Trade discount and initial wall strength");
     constexpr int hutSlot=U::foundingSites+4;
+    check(levels.effect({U::Village,C::Depot}).find("900 > 870 MS")!=std::string::npos,
+          "Preview the actual unloading time before buying the upgrade");
     constexpr int boatSlot=U::foundingSites+5;
     check(economy.constructionPrice(C::BuilderHut)==40 && levels.health({U::Village,hutSlot})==std::pair{8,8} &&
           buildings[4].buildingHalfWidth()==28,"The hut has its own cost, footprint and capacity");
     check(economy.constructionPrice(C::Boathouse)==40 && levels.health({U::Village,boatSlot})==std::pair{8,8} &&
-          buildings.back().buildingHalfWidth()==28 && !home.supplies.construct(C::Boathouse,0,1),
-          "Only the player may build a boathouse with the home market discount");
+          buildings.back().buildingHalfWidth()==28 && economy.constructionPrice(C::Boathouse,1)==50,
+          "Only the player's boathouse receives the home market discount");
     check(!levels.buy({U::Village,U::foundingSites+1}),"Wait until the new line is laid");
     home.supplies.update(3,home.bases,home.battle);
     for (auto tab : {U::Squad,U::Village,U::Trade}) {
@@ -223,6 +225,7 @@ void checkVillageUpgrades() {
     check(economy.ore(0)==own && economy.ore(1)<rival && economy.deliveryYield(2)==12,
           "Rivals pay from their treasury and improve their own deliveries");
 
+    check(economy.depotLevel(0)==3,"Buying depot upgrades reaches the dispatch clock");
     const std::string snapshot=home.save();
     const std::array lengths{180.f};
     Village restored;
@@ -233,7 +236,8 @@ void checkVillageUpgrades() {
               "Invalid or incomplete levels never partially apply");
     }
     std::istringstream in(snapshot);
-    check(restored.levels.read(in,lengths,buildings) && restored.save()==snapshot,
+    check(restored.levels.read(in,lengths,buildings) && restored.save()==snapshot &&
+          restored.supplies.economy().depotLevel(0)==3,
           "All levels including added structures and both rival villages round trip");
 
     home.supplies.update(60000,home.bases,home.battle);
@@ -267,6 +271,8 @@ void checkVillageUpgrades() {
         }
     }
     for (int i=0;i<100;++i) levels.updateRivals(35);
+    check(economy.depotLevel(0)==20 && economy.depotLevel(1)==20 && economy.depotLevel(2)==20,
+          "Rival depots use their own upgraded unloading speed");
     for (const auto& foe : home.battle.fighters())
         check(foe.level==(foe.isBuilding()?20:3),"Only enemy buildings follow advanced village upgrades");
     check(economy.deliveryYield(0)==63 && economy.deliveryYield(5)==63 &&
