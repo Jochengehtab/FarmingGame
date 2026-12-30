@@ -1,6 +1,8 @@
 # Reparaturphasen
 
-Die drei beschädigten Fassungen belegen die Stufen 1 bis 3. Ab Stufe 4 verwendet das Spiel die ursprünglichen Stufen 1 bis 3. Der Zustand folgt der Ausbildungsstufe und ist unabhängig von den aktuellen Lebenspunkten.
+Die Stufen 1 bis 3 zeigen unterschiedliche Schäden, die Stufen 4 bis 6 die intakte Figur mit zunehmender Ausrüstung. Der Zustand folgt der Ausbildungsstufe und ist unabhängig von den aktuellen Lebenspunkten.
+
+Für den Blumenhelden enthält [blumenheld.zip](blumenheld.zip) die Pixelart-MCP-Projekte für alle sechs Stufen. Die Clips heißen in dieser Reihenfolge `bruch`, `flickwerk`, `naht`, `rose`, `tau` und `sonne`. In `index.json` verweist `sheet` auf `assets/<sheet>_<Stufe>.png`. Die Einträge in `frames` geben pro Bild den Ausschnitt als `[x, y, Breite, Höhe]` an.
 
 ## Archiv der Technikvarianten
 
