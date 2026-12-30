@@ -480,7 +480,8 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
         return infirmary;
     }
     if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) {
-        source={0,60.f*(rank-1),72,60};
+        const int frame=kind==StrategyCampaign::Boathouse ? VillageLevelsArt::frame(idleClock) : 0;
+        source={72.f*frame,60.f*(rank-1),72,60};
         return kind==StrategyCampaign::Boathouse ? boathouse.get() : villageFrame(kind,enemy,rank);
     }
     if (kind==StrategyCampaign::Wall) {
@@ -619,9 +620,10 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
             const int frame=(static_cast<int>(idleClock*10)+entity.id*13)%32;
             drawHutSmoke(renderer,hutSmoke.get(),frame,motion.level,foot,pixelSize/2,tint);
         }
-        auto* hut=entity.kind==StrategyCampaign::Boathouse ? boathouse.get() : villageFrame(entity.kind,false,motion.level);
-        if (hut) FigureAnimations::drawCell(renderer,hut,
-            motion.level-1,1,72,60,{36,60},foot,pixelSize/2,SDL_FLIP_NONE,tint);
+        SDL_FRect source{};
+        if (auto* hut=buildingArt(entity.kind,entity.enemy,motion.level,source))
+            FigureAnimations::drawCell(renderer,hut,int(source.x)/72,8,72,60,{36,60},foot,pixelSize/2,
+                                       SDL_FLIP_NONE,tint,int(source.y));
         return;
     }
     if (entity.kind==StrategyCampaign::Wall || (entity.kind==StrategyCampaign::Tower && !motion.level)) {

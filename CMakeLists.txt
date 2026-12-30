@@ -397,7 +397,7 @@ foreach(level RANGE 1 20)
     list(APPEND GAME_ASSETS "${ASSETS_DIR}/mine_cart_${level}.png")
 endforeach()
 
-foreach(site hall barracks mine tower depot rival_hall rival_barracks rival_mine rival_tower rival_depot wall hut post1 post2 post3 infirmary)
+foreach(site hall barracks mine tower depot rival_hall rival_barracks rival_mine rival_tower rival_depot wall hut post1 post2 post3 infirmary boathouse)
     foreach(page RANGE 1 4)
         list(APPEND GAME_ASSETS "${ASSETS_DIR}/collapse_${site}_${page}.png")
     endforeach()

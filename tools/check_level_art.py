@@ -335,10 +335,11 @@ def village():
     check_distinct("builder hut", huts)
     check_upgrade_steps("builder hut", huts[::8])
     check_collapse("hut", huts[::8])
-    boathouse = atlas("village_boathouse", (72, 1200))
-    levels = [extract(boathouse, 0, rank*60, 72, 60) for rank in range(20)]
+    boathouse = atlas("village_boathouse", (576, 1200))
+    levels = [extract(boathouse, frame*72, rank*60, 72, 60) for rank in range(20) for frame in range(8)]
     check_distinct("boathouse", levels)
-    check_upgrade_steps("boathouse", levels)
+    check_upgrade_steps("boathouse", levels[::8])
+    check_collapse("boathouse", levels[::8])
     check_distinct("pier", [atlas("village_pier", (49, 33))[2]])
     pins = atlas("tactical_pins", (108, 12))
     check_distinct("map symbols", [extract(pins, i * 12, 0, 12, 12) for i in range(9)])

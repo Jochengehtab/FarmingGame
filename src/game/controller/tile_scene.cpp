@@ -1300,7 +1300,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         if (!fighter.health) falling(fighter,true);
         else if (!warmIndex && fighter.isBuilding()) {
             campArt.drawBuildingShadow(renderer,tileModel,camera,fighter.kind,true,fighter.position,fighter.level,light.sky);
-            light.lamp(workerFoot(fighter.position),camera.zoom,fighter.kind);
+            light.lamp(workerFoot(fighter.position),camera.zoom,fighter.kind,fighter.level);
         }
     }
     for (std::size_t i=0;i<builders.size();++i)
