@@ -1,5 +1,7 @@
 # Morgenhain · Der vierte Schlag
 
+Die [Storychronik](storyverlauf.md) hält die Vorgeschichte, alle Entscheidungen, beide Enden und die bisherigen Änderungen fest.
+
 ## Im Prolog
 
 Nach dem Glasbruch bleibst du vor deiner leeren Kapsel stehen. Du warst schon einmal wach.
@@ -44,7 +46,15 @@ Draußen sitzt eine Biene. Ihre Flügel sind verkehrt herum angenäht. Immer wen
 
 „Wer hat uns gemacht?“, fragst du.
 
-Da schneidet der Strahl des Dunklen Marschalls durch das Glas. In seinem Helm spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
+## Die Dorfwahl
+
+Alva holt dich zurück in die Gegenwart. Seit dem Beben hängt der Förderkorb im Schacht und die Warnglocke schweigt. Du entscheidest, wem du zuerst hilfst. Bei Tam hältst du die Winde, bis alle vier Lampen leuchten. Bei Ida verbindest du die Leitung zur Glocke.
+
+Als die Schicht oben ist und die Familien im Tal den Alarm gehört haben, bietet Alva dir ihr Amt an. Du kannst dir Zeit lassen. Als du schließlich das Siegel annimmst, wird es warm. Ein Draht unter deiner Haut glimmt auf. Er führt zum Marschall.
+
+## Der Dunkle Marschall
+
+Der Strahl des Dunklen Marschalls schneidet durch das Glas. In seinem Helm spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
 
 Deine Klinge trifft ihn an der Schulter. **Du fängst an zu bluten.**
 
