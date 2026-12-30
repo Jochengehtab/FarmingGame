@@ -1004,6 +1004,19 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             visit(x,y);
         }
         check(!queue.empty(),"A generated village has mountain-fed rivers");
+        const auto gate=valley.riverOutlet();
+        const auto source=valley.riverSprings().front();
+        check(gate && ((!source.x && gate->x==w-1) || (!source.y && gate->y==w-1)),
+              "The main river runs between opposite mountain faces");
+        Point mouth=source;
+        int length=0;
+        while (const auto next=valley.riverStep(mouth.x,mouth.y)) {
+            check(++length<w*w && valley.isRiverTile(mouth.x,mouth.y),"The main river never stops in a pool");
+            mouth=*next;
+        }
+        check(length>=w-1 && mouth.x==gate->x && mouth.y==gate->y,"The river crosses the full valley");
+        const auto out=valley.riverVelocityAtTile(float(mouth.x),float(mouth.y));
+        check(out.y>0 && (mouth.x==w-1 ? out.x>0 : out.x<0),"The final wet tile flows out of the pass");
         bool inland=false;
         for (int i:queue) {
             Point p{i%w,i/w};
@@ -1063,6 +1076,11 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
         if (!seed) {
             checkSpringViews(renderer,surface,valley,2);
             Selection old;
+            old.inlandWater=true;
+            TileModel inland(old);
+            check(!inland.riverOutlet() && !inland.riverSprings().empty(),
+                  "A VILLAGE12 save keeps its closed basins even after generating the same seed");
+            old.inlandWater=false;
             old.contourWater=true;
             TileModel saved(old);
             checkSpringViews(renderer,surface,saved,4);
@@ -1139,8 +1157,11 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
                 ++visited;
                 i=n;
             }
-            check(distance[i]<0 || (kind(i)==Kind::Lake && height(i)==0),
-                  "Every source reaches another stream or an inland basin without a gap");
+            if (spring==map.getSprings().front())
+                check(kind(i)==Kind::Sea && i/MAP_WIDTH>spring/MAP_WIDTH+MAP_HEIGHT/4,
+                      "The overview follows the main spring through the opposite ridge to the sea");
+            check(distance[i]<0 || ((kind(i)==Kind::Lake || kind(i)==Kind::Sea) && height(i)==0),
+                  "Every source reaches another stream, a lake or the sea without a gap");
         }
         check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
         // Negative distances now mark the centreline. Every other moving

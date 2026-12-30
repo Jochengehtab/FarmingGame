@@ -278,11 +278,11 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
     const auto height=[&](int i)->Uint8& { return relief[(i/W/2)*reliefWidth+(i%W)/2]; };
     std::vector<int> inlets;
     std::vector<bool> mouth(pixels.size());
-    const auto project=[&](Point source) {
-        const auto pixel=[](Point p) {
-            const auto v=mapPoint({float(p.x),float(p.y)});
-            return idx(int(v.x),int(v.y));
-        };
+    const auto pixel=[](Point p) {
+        const auto v=mapPoint({float(p.x),float(p.y)});
+        return idx(int(v.x),int(v.y));
+    };
+    const auto bankPixel=[&](Point source) {
         // A tile may be smaller than one pixel. Find its nearest wet
         // sample, keeping the waterfall anchored to the mountain edge.
         const int centerPixel=pixel(source);
@@ -294,12 +294,17 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
             best=d;
             inlet=i;
         }
-        if (inlet<0) return;
+        return inlet;
+    };
+    const auto gate=terrain.riverOutlet();
+    const int seaExit=gate ? bankPixel(*gate) : -1;
+    for (auto source:terrain.riverSprings()) {
+        const int inlet=bankPixel(source);
+        if (inlet<0) continue;
         inlets.push_back(inlet);
         while (const auto next=terrain.riverStep(source.x,source.y)) source=*next;
-        mouth[pixel(source)]=true;
-    };
-    for (auto source:terrain.riverSprings()) project(source);
+        if (!gate || source.x!=gate->x || source.y!=gate->y) mouth[pixel(source)]=true;
+    }
 
     // Distance to dry land biases drainage towards the centre of a channel.
     // The playable diamond is inset, so all eight neighbours are in bounds.
@@ -352,6 +357,13 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
                 }
             }
         }
+        // A lake touching the main river at map resolution must not divert
+        // its current away from the coastal pass.
+        if (std::find(queue.begin(),queue.end(),seaExit)!=queue.end()) {
+            frontier={};
+            for (int i:queue) cost[i]=infinity-1;
+            outlet=seaExit;
+        }
         if (frontier.empty()) {
             cost[outlet]=0;
             frontier.emplace(0,outlet);
@@ -380,6 +392,24 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
         }
     }
     for (auto& kind:waterKinds) if (kind==WaterKind::River) kind=WaterKind::Lake;
+
+    // Follow the same outward diagonal as the village channel, cutting a
+    // winding gorge through the unplayable foothills until it meets open sea.
+    std::vector<bool> estuary(pixels.size());
+    if (seaExit>=0) {
+        const int sign=gate->x==TILE_SIZE-1 ? 1 : -1;
+        int i=seaExit;
+        for (int k=1;waterKinds[i]!=WaterKind::Sea;++k) {
+            const int y=int(std::round(k*.5+2.8*std::sin(k*.1)));
+            const int n=seaExit+k*sign+y*W;
+            if (n<0 || n>=int(pixels.size()) || n%W==0 || n%W==W-1) break;
+            downstream[i]=n;
+            estuary[i]=true;
+            waterKinds[i]=WaterKind::Lake;
+            height(i)=0;
+            i=n;
+        }
+    }
 
     for (int inlet:inlets) {
         // A winding bank can cross the edge twice within a handful of pixels.
@@ -472,7 +502,7 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
         const int axis=streams[station[i]].pixel;
         const bool mountain=edge(axis)>=0;
         // A narrow seam in the rock opens into the existing channel at the valley.
-        const int reach=mountain ? (edge(axis)>10 ? 14 : 24) : infinity;
+        const int reach=!mountain ? infinity : estuary[axis] ? 38 : edge(axis)>10 ? 14 : 24;
         for (int d:offsets) {
             const int n=i+d,step=lateral+length(d);
             if (step>reach || step>=cost[n]) continue;
