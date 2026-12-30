@@ -916,6 +916,8 @@ static bool springConnected(const std::vector<uint32_t>& frame,int w,int h,int s
 
 static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileModel& valley,int halfWidth) {
     TileRenderer view(renderer,valley);
+    // Sample in the middle of each 100 ms pose to avoid boundary rounding.
+    view.update(.05);
     const int w=surface->w,h=surface->h;
     const auto white=SDL_MapSurfaceRGBA(surface,241,255,240,255);
     bool seen[4]{};
@@ -946,13 +948,23 @@ static void checkSpringViews(SDL_Renderer* renderer,SDL_Surface* surface,TileMod
         check(movingFoam>=8 && sourceFoam>=8,"Foam moves in the mountain cleft and at the river inlet");
 
         check(springConnected(before,w,h,sx,sy,white),"Water connects the river to the opening on the mountain");
+        if (front && halfWidth==2) {
+            // Halfway along this foreshortened bank the old straight cut
+            // left dry ground where the outflow opens into a pool.
+            check(springConnected(before,w,h,w/2+sign*56,h/2+61,white),
+                  "The foreground pool curves out beyond the narrow source");
+        }
         // At this zoom, nearest-neighbour sampling used to drop the stream
         // between two of the rocks on the near bank.
         constexpr float zoom=.35f;
         const int smallX=w/2+static_cast<int>(std::round((sx-w/2)*zoom));
         const int smallY=h/2+static_cast<int>(std::round((sy-h/2)*zoom));
         // The rounded sprite origin can shift the opening by one screen pixel.
-        check(springConnected(frame(zoom),w,h,smallX,smallY,white,1),"The spring stays connected when zoomed out");
+        for (int phase=0;phase<6;++phase) {
+            check(springConnected(frame(zoom),w,h,smallX,smallY,white,1),
+                  "The spring stays connected in every animation frame when zoomed out");
+            view.update(.1);
+        }
     }
     check(std::all_of(std::begin(seen),std::end(seen),[](bool v){return v;}),"Exercise all four isometric banks");
 

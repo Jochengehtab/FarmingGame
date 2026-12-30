@@ -1064,10 +1064,11 @@ void TileRenderer::addSpringBasins(WaterMesh& mesh,float zoom,float ox,float oy,
                 const float ripple=std::lerp(low,high,f+.5f)*bend;
                 const float run=t-bend*fan*.85f+ripple*.13f;
                 const float offset=f*t*(front ? 22.f : 30.f)+bend*(36*t-14)+ripple*19;
-                // The high bank wraps around the plunge pool. Keep the low
-                // bank inside the projected ridge on the opposite side.
+                // Wrap the far bank around the falls. On the near bank the
+                // foreshortened run can line up with the river edge, so bow
+                // the shore out into a pool. Both ends stay on their anchors.
                 const float arc=bend*std::clamp((span-36)/100.f,0.f,1.f);
-                const float rise=front ? 0.f : arc*(.5f-f)*104;
+                const float rise=front ? -bend*(.5f+f)*std::min(span,108.f)*.86f : arc*(.5f-f)*104;
                 const float inset=arc*(.5f+f)*38;
                 const SDL_FPoint p{
                     mouth.x+lip.x*run+(edge.x-mouth.x)*(1-taper)+(side ? -offset : offset)-outward*inset,
