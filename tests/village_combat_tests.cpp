@@ -363,19 +363,21 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
         raid.defend(hall);
         raid.addBuilding(at(6),C::Hall,35,base);
         raid.addFighter(at(10),kind,TroopLook::Standard,base);
-        raid.addFighter(at(11),C::Blade,TroopLook::Standard,base);
+        if (harbour) raid.addFighter(at(11),C::Blade,TroopLook::Standard,base);
         if (harbour) raid.addBuilding(at(17),C::Boathouse,28,base);
         return raid;
     };
     auto barred=attack(C::Bee,3,false);
     barred.addBuilding(at(17),C::Boathouse,28,2);
+    bool attempted=false;
     for (int i=0;i<700;++i) {
         barred.update(.25,hero,land);
         const auto& f=barred.fighters()[1];
+        attempted|=f.raiding;
         check(!f.sailing && !land.isWaterAt(f.position) &&
               TileModel::worldToTile(f.position.x,f.position.y).x<20,"Neither flying nor borrowing a rival's ship");
     }
-    check(!barred.raiders(),"An inaccessible front does not leave a permanent raid alert");
+    check(attempted && !barred.raiders(),"An inaccessible front does not leave a permanent raid alert");
     for (int base:VillageRoster::rivals) {
         land.addStructureFootprint(at(17),28);
         auto raid=attack(C::Guard,base,true);
@@ -424,6 +426,13 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
                   "A withdrawing crew sails back and walks home");
             std::stringstream save;
             raid.writeBattle(save,hero,{});
+            if (base==1) {
+                std::istringstream orphaned(save.str().substr(0,save.str().find("NAVY1")));
+                auto old=attack(unit.kind,base,true);
+                check(old.readBattle(orphaned,hero,land,{}) && !old.fighters()[1].sailing &&
+                      old.fighters()[1].position.x==old.fighters()[1].home.x && !old.raiders(),
+                      "An old save cannot turn stranded units into ships");
+            }
             auto restored=attack(unit.kind,base,true);
             check(restored.readBattle(save,hero,land,{}) && restored.fighters()[1].sailing && restored.raiders()==2 &&
                   restored.ferry(base).crew==ship.crew,"Loading on the river resumes one shared voyage");
@@ -433,6 +442,32 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
               "Sail around the headland, resume the siege on foot and return the empty hull");
         land.removeStructureFootprint(at(17));
     }
+    TileModel narrow({},+[](int x,int){return x==20 ? Biome::SHALLOW_WATER : Biome::GRASS;});
+    Player watcher(renderer,&narrow);
+    check(watcher.setFootPosition(at(72)),"Leave the narrow crossing clear");
+    for (bool destroy:{true,false}) {
+        auto raid=attack(C::Guard,1,true);
+        narrow.addStructureFootprint(at(17),28);
+        bool crossed=false,assembling=false;
+        for (int tick=0;tick<800 && raid.hall().health==10;++tick) {
+            raid.update(.25,watcher,narrow);
+            if (!assembling && raid.ferry(1).phase==Battle::Ferry::Boarding) {
+                assembling=true;
+                if (destroy) raid.strike(3,100,narrow);
+            }
+            crossed|=raid.fighters()[1].sailing;
+        }
+        check(assembling && crossed!=destroy && (raid.hall().health<10)!=destroy,
+              "Even a single water tile requires a working ship at departure");
+        narrow.removeStructureFootprint(at(17));
+    }
+    TroopRoute shortcut;
+    WaterRoute voyage;
+    int budget=512;
+    const auto pier=WaterRoute::berth(narrow,at(17));
+    check(pier && shortcut.planRaid(narrow,at(10),at(12),budget,*pier,voyage) && voyage.channel.empty(),
+          "Use a short dry route instead of sending the squad to a distant ship");
+
     TileModel enclosure({},+[](int x,int y){
         return std::abs(x-10)+std::abs(y-32)==1 ? Biome::ROCK : Biome::GRASS;
     });

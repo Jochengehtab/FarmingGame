@@ -155,6 +155,7 @@ SDL_FPoint TroopRoute::next(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,i
     const auto walk=[&](SDL_FPoint p) {
         return !terrain.crossesLedge(from,p) && terrain.clearRay(from,p,false);
     };
+    if (terrain.isWaterAt(from)) return from;
     if (gap(destination,goal)>48) *this={};
     while (!stops.empty() && gap(from,stops.back())<.05f) stops.pop_back();
     if (stops.empty() && !search) {
@@ -176,7 +177,7 @@ bool TroopRoute::planRaid(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int
         trip.channel.push_back(stops.back());
         stops.pop_back();
     }
-    if (trip.channel.size()<2 || stops.empty()) trip.channel.clear();
+    if (trip.channel.empty() || stops.empty()) trip.channel.clear();
     else trip.landing={stops.back()};
     return true;
 }

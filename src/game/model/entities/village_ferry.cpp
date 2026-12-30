@@ -110,7 +110,9 @@ void SkeletonEncounter::updateFleet(float elapsed,TileModel& terrain) {
         if (allied(ship.base)) ship.phase=Ferry::Returning;
         const bool returning=ship.phase==Ferry::Returning;
         const float speed=float(VillageUpgrades::sailingSpeed(ship.level));
-        const float step=elapsed*speed/(std::hypot(TILE_WIDTH*.5f,TILE_HEIGHT*.5f)*(ship.trip.channel.size()-1));
+        // A narrow river can have the launch and the arrival on one tile.
+        const float length=std::hypot(TILE_WIDTH*.5f,TILE_HEIGHT*.5f)*(ship.trip.channel.size()-1);
+        const float step=elapsed/std::max(.8f,length/speed);
         ship.progress=std::clamp(ship.progress+(returning ? -step : step),0.f,1.f);
         for (auto i:crew) enemies[i].position=ship.position();
         if (returning ? ship.progress>0 : ship.progress<1) continue;
@@ -133,7 +135,7 @@ void SkeletonEncounter::updateFleet(float elapsed,TileModel& terrain) {
             }
             crew.clear();
         }
-        if (returning) reset();
+        if (returning || !ship.active) reset();
         else ship.phase=Ferry::Returning;
     }
 }
@@ -160,7 +162,9 @@ void SkeletonEncounter::writeFleet(std::ostream& out) const {
 bool SkeletonEncounter::readFleet(std::istream& in,TileModel& terrain) {
     fleet={};
     refreshPiers(terrain);
+    bool hasVoyage=false;
     while ((in>>std::ws).peek()=='N') {
+        hasVoyage=true;
         std::string tag;
         int slot,phase;
         std::size_t count;
@@ -182,7 +186,7 @@ bool SkeletonEncounter::readFleet(std::istream& in,TileModel& terrain) {
             ship.crew.push_back(i);
             f.sailing=ship.atSea();
         }
-        if (!(in>>count) || count>65536 || (ship.phase==Ferry::Planning ? count!=0 : count<2)) return false;
+        if (!(in>>count) || count>65536 || (ship.phase==Ferry::Planning ? count!=0 : count==0)) return false;
         if (!count) continue;
         Point prev{};
         for (std::size_t i=0;i<=count;++i) {
@@ -197,7 +201,14 @@ bool SkeletonEncounter::readFleet(std::istream& in,TileModel& terrain) {
         if (ship.atSea()) for (auto index:ship.crew)
             if (distance(enemies[index].position,ship.position())>1) return false;
     }
-    for (const auto& f:enemies)
-        if (!f.isBuilding() && f.health && !f.sailing && terrain.isWaterAt(f.position)) return false;
+    for (auto& f:enemies) {
+        if (f.isBuilding() || !f.health || f.sailing || !terrain.isWaterAt(f.position)) continue;
+        // A pre-fleet save could put a lone guard in a river. Keep the
+        // village intact and recall the orphan instead of inventing a ship.
+        if (hasVoyage || terrain.isWaterAt(f.home)) return false;
+        f.position=f.home;
+        f.raiding=false;
+        f.raidSite=f.siegeTarget=-1;
+    }
     return true;
 }

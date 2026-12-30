@@ -1257,7 +1257,7 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
         };
         std::optional<SDL_FPoint> relay;
         int departures=0;
-        for (int i=0;i<7000 && remaining()>190 && restored.fighters()[0].raiding;++i) {
+        for (int i=0;i<6000 && remaining()>190 && restored.fighters()[0].raiding;++i) {
             const auto prior=restored.fighters()[0].position;
             const bool sailing=restored.fighters()[0].sailing;
             restored.update(.25,player,land);
