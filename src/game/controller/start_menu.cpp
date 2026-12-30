@@ -906,11 +906,12 @@ void StartMenu::render(double fps) {
             label(i18n::tr("EINSTELLUNGEN"),0,19,2,gold);
             label(i18n::tr("GRAFIK"),-98,41,1,ivory,50);
             label(i18n::tr("SPRACHE"),29,41,1,ivory,48);
-            for (int i=0;i<4;++i) label(i18n::tr(direction[i]),(i-1.5f)*63,140,1,ivory);
+            for (int i=0;i<4;++i) label(i18n::tr(direction[i]),(i-1.5f)*63,140,1,ivory,58);
             for (int i=0;i<GameSettings::ShortcutCount;++i)
                 label(i18n::tr(commands[i]),(i-2.f)*50,173,1,ivory,48);
             if (status.empty() && binding==-1) {
-                if (focus==0) label(i18n::tr("SPARSAM   RUHIGES WASSER UND WENIGER DETAILS"),0,211,1,gold,248);
+                if (focus==0 && owner.settings.quality==GameSettings::Economy)
+                    label(i18n::tr("SPARSAM   RUHIGES WASSER UND WENIGER DETAILS"),0,211,1,gold,248);
                 if (entries[focus].action==Rate) label(valueInput ? i18n::tr("30-500 FPS   ENTER OK   ESC ABBRUCH") :
                     i18n::tr("30-500 FPS   DOPPELKLICK AUF ZAHL"),0,211,1,gold,248);
                 else if (entries[focus].isSlider()) label(valueInput ? i18n::tr("0-100 %   ENTER OK   ESC ABBRUCH") :
@@ -943,7 +944,7 @@ void StartMenu::render(double fps) {
         if (item.isSlider()) {
             const bool rate=item.action==Rate;
             const auto rowY=y+1;
-            label(i18n::tr(sliderNames[item.action-Rate]),-98,rowY,1,ivory,50);
+            label(i18n::tr(sliderNames[item.action-Rate]),-101,rowY,1,ivory,58);
             auto box=item.valueBox;
             const bool editingValue=valueInput && valueInput->action==item.action;
             const auto state=buttons.state(box,focus==i);
