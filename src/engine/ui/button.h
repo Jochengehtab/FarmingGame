@@ -11,25 +11,14 @@ class Button {
 public:
     struct EventResult { bool clicked = false; bool consumed = false; };
 
-    Button(std::string label, const Text& textEngine)
-        : label(std::move(label)), textEngine(textEngine) {
-        padding = 10.0f * uiScale;
-        margin = 20.0f * uiScale;
-        int w, h;
-        textEngine.measureBlock(this->label, w, h);
-        width = static_cast<float>(w) + padding * 2.0f;
-        height = static_cast<float>(h) + padding * 2.0f;
+    explicit Button(std::string label) : label(std::move(label)) {}
+
+    void layout(SDL_FRect rect, int font) {
+        bounds=rect;
+        fontSize=font;
     }
 
-    float getHeight() const { return height; }
-
-    void layout(float windowW, float windowH, float verticalOffset = 0.0f) {
-        x = windowW - width - margin;
-        y = windowH - height - margin - verticalOffset;
-    }
-
-    EventResult update(const SDL_Event& event, float windowW, float windowH, float verticalOffset) {
-        layout(windowW, windowH, verticalOffset);
+    EventResult update(const SDL_Event& event, float windowW, float windowH) {
         if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
             pressed = Pointer::None;
             return {};
@@ -67,24 +56,23 @@ public:
     }
 
     void render(SDL_Renderer* renderer, const ButtonSkin::Pointer& pointer) const {
-        const SDL_FRect bounds{x,y,width,height};
         const auto state=pressed==Pointer::Touch ? ButtonSkin::Pressed : pointer.state(bounds);
         ButtonSkin::draw(renderer,bounds,state);
-        ButtonSkin::label(renderer,bounds,label,state,textEngine.getScale());
+        ButtonSkin::label(renderer,bounds,label,state,fontSize);
     }
+
+    int labelWidth(const Text& font) const { return font.measureTextWidth(label); }
 
 private:
     enum class Pointer { None, Mouse, Touch };
     std::string label;
-    const Text& textEngine;
-    float x = 0, y = 0;
-    float width = 0, height = 0;
-    float padding = 10.0f;
-    float margin = 20.0f;
+    SDL_FRect bounds{};
+    int fontSize=1;
     Pointer pressed = Pointer::None;
     SDL_FingerID fingerId = 0;
 
     bool isHovered(float mx, float my) const {
-        return mx >= x && mx <= x + width && my >= y && my <= y + height;
+        const SDL_FPoint point{mx,my};
+        return SDL_PointInRectFloat(&point,&bounds);
     }
 };

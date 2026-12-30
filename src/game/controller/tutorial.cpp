@@ -1,4 +1,5 @@
 #include "tutorial.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include "game/view/upgrade_menu.h"
 #include "game/view/world_renderer.h"
@@ -104,7 +105,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         return;
     }
     int w,h;
-    SDL_GetRenderOutputSize(r,&w,&h);
+    Display::size(r,&w,&h);
     const auto p=start.screenToWorld(w/2,h/2);
     // Find a nearby land pixel without modifying the player's selection.
     float best=std::numeric_limits<float>::max();
@@ -186,7 +187,7 @@ void Tutorial::go(Stop page) {
     if (page==Map) from=mapStart;
     else if (stop==Map) {
         int w,h;
-        SDL_GetRenderOutputSize(renderer,&w,&h);
+        Display::size(renderer,&w,&h);
         const auto home=village.projectFoot(village.houses[0]);
         const float z=std::min(w/550.f,h/480.f);
         from={z,w*.5f-home.x*z,h*.38f-home.y*z};
@@ -238,7 +239,7 @@ bool Tutorial::act(Action action) {
 
 bool Tutorial::handleEvent(const SDL_Event& event) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     controls.update(event,w,h);
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
         pressed=None;
@@ -414,7 +415,7 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
 
 void Tutorial::render(WorldRenderer& world) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (w<=0 || h<=0) return;
     const auto ui=layout(w,h);
     const bool expanded=village.panel.menuOpen || stop==Build || stop==Market;

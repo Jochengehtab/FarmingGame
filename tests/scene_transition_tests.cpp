@@ -1463,8 +1463,8 @@ int main() {
         int worldFrames = 0;
         SceneManager scenes;
         scenes.setScene(std::make_unique<WatchedWorld>(renderer, scenes, worldFrames));
-        const float buttonX = 640.0f - 20.0f * uiScale - 5.0f;
-        const float buttonY = 480.0f - 20.0f * uiScale - 5.0f;
+        const float buttonX = 640.0f - 25.0f;
+        const float buttonY = 480.0f - 25.0f;
         // Abort after the map has begun to populate the terrain cache.
         const auto cancelled=std::filesystem::temp_directory_path()/("cancel-visit-"+std::to_string(SDL_GetPerformanceCounter()));
         require(std::filesystem::create_directory(cancelled),"Isolate cancelled visit");

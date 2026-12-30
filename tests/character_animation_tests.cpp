@@ -417,6 +417,14 @@ static void checkTouchControls(SDL_Renderer* renderer) {
     event.button.x = 590;
     event.button.y = 400;
     require(!ui.handleEvent(event, 640, 480) && backs == 1, "Synthetic mouse events cannot duplicate touches");
+    joystick.updateLayout(2400,1080);
+    event=finger(SDL_EVENT_FINGER_DOWN,44,72,360);
+    require(joystick.handleEvent(event,2400,1080),"Joystick scales to a wide phone");
+    joystick.getDirection(x,y);
+    require(x==0 && y==0,"Touching the scaled center keeps the joystick neutral");
+    joystick.updateLayout(1080,2400);
+    event.type=SDL_EVENT_FINGER_MOTION;
+    require(!joystick.handleEvent(event,1080,2400),"Rotation releases an old joystick gesture");
 }
 
 static void checkCorruptionAnimation(SDL_Renderer* renderer) {

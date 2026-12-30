@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include "engine/ui/display.h"
 #include "game/view/upgrade_menu.h"
 #include "game/i18n/language.h"
 #include "engine/ui/text.h"
@@ -80,7 +81,7 @@ std::optional<TileScene::BuildingHover> TileScene::buildingAt(SDL_FPoint screen,
 
 bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     const auto hit=buildingAt(screen,w,h);
     if (!hit) return false;
     if (upgrades.kind(hit->slot)==StrategyCampaign::Boathouse) {

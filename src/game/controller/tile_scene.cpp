@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include "map_camera.h"
 #include "story_memory.h"
@@ -116,7 +117,7 @@ void TileScene::populateVillage() {
         removeBrokenRails();
     }
     int width = 640, height = 480;
-    SDL_GetRenderOutputSize(renderer,&width,&height);
+    Display::size(renderer,&width,&height);
     const auto foot = player->getVisualFootPosition();
     camera.offsetX = width * 0.43f - foot.x;
     camera.offsetY = height * 0.55f - foot.y;
@@ -166,7 +167,7 @@ void TileScene::handleEvent(SDL_Event& event) {
         || (event.type == SDL_EVENT_MOUSE_MOTION && event.motion.which == SDL_TOUCH_MOUSEID)) return;
 
     int winW, winH;
-    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+    Display::size(renderer, &winW, &winH);
 
     if (fallFrame>0 || flight) {
         if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) saveVillage();
@@ -355,7 +356,7 @@ void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
     if (finished()) return;
     prepareMapFocus();
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (!tile && !bases.buildings.empty()) {
         focusVillage(0);
     } else if (tile) {
@@ -368,7 +369,7 @@ void TileScene::focusMap(std::optional<SDL_FPoint> tile) {
 
 void TileScene::focusVillage(int base) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     const auto hall=projectFoot(houses[base]);
     camera.offsetX=w*0.5f-hall.x*camera.zoom;
     camera.offsetY=h*0.48f-(hall.y+26)*camera.zoom;
@@ -401,7 +402,7 @@ void TileScene::toggleVillageMenu(GameSettings::Shortcut action, int w, int h) {
 bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     if (bases.buildings.empty()) return false;
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     const auto layout=VillagePanel::layout(w,h);
     const auto hit=[&](SDL_FRect r){return SDL_PointInRectFloat(&screen,&r);};
     if (panel.choosingShip) {
@@ -799,7 +800,7 @@ bool TileScene::withinEarshot(SDL_FPoint foot) {
     if (overview) return false;
     const auto p=workerFoot(foot);
     int w,h;
-    return SDL_GetRenderOutputSize(renderer,&w,&h) && p.x>=-48 && p.y>=-48 && p.x<w+48 && p.y<h+48;
+    return Display::size(renderer,&w,&h) && p.x>=-48 && p.y>=-48 && p.x<w+48 && p.y<h+48;
 }
 
 void TileScene::updateInteractions(float elapsed) {
@@ -980,7 +981,7 @@ void TileScene::update(double dt) {
         // the entire selection can land. The map remains navigable.
         cameraPan.update(camera,dt,sceneManager.guestPan);
         int w,h;
-        SDL_GetRenderOutputSize(renderer,&w,&h);
+        Display::size(renderer,&w,&h);
         MapViewport{w,h}.limitVillage(camera,tileModel);
         noticeTime=std::max(0.f,noticeTime-float(dt));
         tradeClock+=dt;
@@ -1050,7 +1051,7 @@ void TileScene::update(double dt) {
 
     // Only enforce border constraints if we are not in manual Free Cam mode
     int winW, winH;
-    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+    Display::size(renderer, &winW, &winH);
     if (!freeCam) {
         // Get the player's active screen coordinates
         const auto visual = player->getVisualPosition();
@@ -1146,7 +1147,7 @@ SDL_FPoint TileScene::captureFrame(int frame, int totalFrames, int fps) {
     }
 
     int width, height;
-    SDL_GetRenderOutputSize(renderer, &width, &height);
+    Display::size(renderer, &width, &height);
     const bool camp = captureScene == "camp";
     if (!camp) {
         const auto foot = player->getVisualFootPosition();
@@ -1541,7 +1542,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
 
 void TileScene::render(const double fps) {
     int winW, winH;
-    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+    Display::size(renderer, &winW, &winH);
     if (fallFrame>0) return renderFall(winW,winH);
     if (finished()) return renderEnding(winW,winH);
     if (overview) return renderOverview(winW,winH,fps);
@@ -1571,7 +1572,8 @@ void TileScene::render(const double fps) {
         if (panel.placement) drawSurvey(notice);
         drawBuildingHover(winW,winH);
         if (!panel.active() || panel.boarding) drawBuilderTools(winW,winH);
-        ui.render(fps,std::max(550,winW-115));
+        const auto dock=VillagePanel::layout(winW,winH).dock();
+        ui.render(fps,dock.x+dock.w);
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,

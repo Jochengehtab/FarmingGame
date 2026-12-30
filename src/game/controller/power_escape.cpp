@@ -1,4 +1,5 @@
 #include "power_escape.h"
+#include "engine/ui/display.h"
 #include "engine/ui/text.h"
 #include "game/i18n/language.h"
 #include "game/view/defeat_shot.h"
@@ -230,7 +231,7 @@ void PowerEscape::interact() {
 
 void PowerEscape::handleEvent(const SDL_Event& e) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     pointer.update(e,w,h);
     if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
         held={};
@@ -895,7 +896,7 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
 
 void PowerEscape::render() {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (w<=0 || h<=0) return;
     auto camera=view(w,h);
     SDL_SetRenderDrawColor(renderer,16,16,36,255);

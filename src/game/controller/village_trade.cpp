@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include <numbers>
 
@@ -74,7 +75,7 @@ void TileScene::drawCrossings(bool signals,bool preview) {
 
 void TileScene::followTrader(int index) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     const auto& trade=supplies.economy().trade();
     const auto& road=roads[index];
     const auto center=projectFoot(trade.unlocked(index)?road.at(trade.merchant(index).distance()):road.stall);

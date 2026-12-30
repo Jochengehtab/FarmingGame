@@ -3,6 +3,7 @@
 #include "start_menu.h"
 #include "game/audio/game_music.h"
 #include "engine/ui/text.h"
+#include "engine/ui/display.h"
 #if defined(SDL_PLATFORM_LINUX) && !defined(SDL_PLATFORM_ANDROID)
 #include <SDL3_image/SDL_image.h>
 #include "game/core/consts.h"
@@ -61,6 +62,7 @@ bool Application::init() {
     }
 #endif
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    Display::fitWindow(renderer);
 
     // Boot default scene
     // Keep the existing save and settings directory across the title change.
@@ -159,11 +161,7 @@ void Application::run() {
                     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not switch fullscreen: %s", SDL_GetError());
             }
 
-            // Mouse events use window coordinates, while scenes use renderer pixels.
-            if (event.type == SDL_EVENT_MOUSE_MOTION || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN
-                || event.type == SDL_EVENT_MOUSE_BUTTON_UP || event.type == SDL_EVENT_MOUSE_WHEEL)
-                SDL_ConvertEventToRenderCoordinates(renderer, &event);
-            sceneManager.handleEvent(event);
+            if (Display::mapEvent(renderer,event)) sceneManager.handleEvent(event);
         }
         const Uint64 endEvents = SDL_GetPerformanceCounter();
         eventAccum += static_cast<double>(endEvents - startEvents) / static_cast<double>(perfFreq);

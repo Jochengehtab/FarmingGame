@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/ui/display.h"
 
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -54,7 +55,7 @@ public:
 
     void render(const float zoom, const float offX, const float offY) {
         int width, height;
-        if (zoom <= 0 || !SDL_GetCurrentRenderOutputSize(renderer, &width, &height)) return;
+        if (zoom <= 0 || !Display::size(renderer, &width, &height)) return;
         const SDL_FRect screen{0, 0, static_cast<float>(width), static_cast<float>(height)};
         const SDL_FRect dst{offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom};
         // The scene sets the sky just before drawing. Balanced quality samples

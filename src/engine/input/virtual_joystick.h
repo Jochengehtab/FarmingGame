@@ -5,11 +5,15 @@
 
 class VirtualJoystick {
 public:
-    explicit VirtualJoystick(float radius) : radius(radius) {}
+    explicit VirtualJoystick(float radius) : baseRadius(radius),radius(radius) {}
 
-    void updateLayout([[maybe_unused]] float windowW, float windowH) {
-        centerX = 40.0f + radius;
-        centerY = windowH - 40.0f - radius;
+    void updateLayout(float windowW, float windowH) {
+        const float size=std::round(baseRadius*std::min(windowW,windowH)/480.f);
+        const float inset=1.5f*size;
+        if (active && (centerX!=inset || centerY!=windowH-inset)) release();
+        radius=std::max(1.f,size);
+        centerX = inset;
+        centerY = windowH-inset;
         if (!active) resetPosition();
     }
 
@@ -94,7 +98,7 @@ public:
     }
 
 private:
-    float radius;
+    float baseRadius,radius;
     float centerX = 0, centerY = 0;
     float currentX = 0, currentY = 0;
     bool active = false;

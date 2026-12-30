@@ -6,6 +6,8 @@
 #include <string>
 #include "engine/ui/text.h"
 #include "engine/ui/button_skin.h"
+#include "engine/ui/display.h"
+#include "game/model/game_settings.h"
 #include "game/model/village_supplies.h"
 #include "game/model/village_upgrades.h"
 #include "game/view/strategy_atlas.h"
@@ -120,9 +122,10 @@ public:
         }
     };
 
-    static Layout layout(int width, int height) {
-        const float scale=std::clamp(std::min(width/640.f,height/460.f),1.f,2.f);
-        const float dock=std::min((width-12)/Layout::dockWidth,scale);
+    static Layout layout(int width, int height,bool mobile=GameSettings::mobile) {
+        const float scale=mobile ? Display::controlScale(width,height,true)
+                                 : std::clamp(std::min(width/640.f,height/460.f),1.f,2.f);
+        const float dock=std::min({(width-12)/Layout::dockWidth,(height-16)/252.f,scale});
         constexpr int rows=(choices.size()+1)/2;
         return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/rows,62*scale),
                 std::min({(height-20-32*dock)/225,(width-20)/299.f,scale}),(width-Layout::dockWidth*dock)*.5f,dock};

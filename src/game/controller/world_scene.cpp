@@ -1,4 +1,5 @@
 #include "world_scene.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include "map_camera.h"
 #include "scene_factory.h"
@@ -10,6 +11,15 @@
 #include <sstream>
 
 namespace {
+void mapLabel(SDL_Renderer* renderer,int w,int h,float y,const std::string& value,SDL_Color color) {
+    const float s=Display::controlScale(w,h,GameSettings::mobile);
+    const int size=std::max(1,int(std::round(2*s)));
+    const float width=y==20 ? w*.7f : y<0 ? w*.55f : float(w);
+    Text text(size,color,1,renderer);
+    text.fitLabel(value,width-40*s,18*s,size);
+    text.drawText(20*s,y<0?h+y*s:y*s,value,true,{22,28,47,238},int(7*s));
+}
+
 std::optional<int> readAlert(const std::filesystem::path& path, Selection* site=nullptr) {
     std::ifstream in(path);
     std::string version;
@@ -42,7 +52,7 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
       ui(renderer)
 {
     int w,h;
-    SDL_GetRenderOutputSize(r,&w,&h);
+    Display::size(r,&w,&h);
     const MapViewport view{w,h};
     camera.zoom=view.worldMinimum();
     view.limitWorld(camera);
@@ -162,7 +172,7 @@ void WorldScene::onReturn(std::unique_ptr<Scene> scene) {
         }
     }
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (parked->overview) {
         const MapViewport view{w,h};
         camera.zoom=view.worldMinimum();
@@ -236,7 +246,7 @@ void WorldScene::handleEvent(SDL_Event& event) {
         return;
     }
     int winW, winH;
-    SDL_GetRenderOutputSize(renderer, &winW, &winH);
+    Display::size(renderer, &winW, &winH);
 
     if (sceneManager.singleMap()) {
         if (event.type==SDL_EVENT_MOUSE_MOTION) cursor=SDL_FPoint{event.motion.x,event.motion.y};
@@ -331,7 +341,7 @@ void WorldScene::update(double dt) {
 SDL_FPoint WorldScene::captureFrame(double progress, double dt) {
     capturing = true;
     int width, height;
-    SDL_GetRenderOutputSize(renderer, &width, &height);
+    Display::size(renderer, &width, &height);
     // Keep the map's logical pixels the same size throughout the pan.
     const float fit = std::max(static_cast<float>(width) / MAP_WIDTH,
                                static_cast<float>(height) / MAP_HEIGHT);
@@ -357,7 +367,7 @@ void WorldScene::renderMap(double fps) {
         return;
     }
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (!capturing) MapViewport{w,h}.limitWorld(camera);
     worldView.render(camera.zoom, camera.offsetX, camera.offsetY);
     if (capturing) return;
@@ -379,9 +389,7 @@ void WorldScene::renderMap(double fps) {
         }
     }
     const auto row=[&](float y,const std::string& value,SDL_Color color) {
-        Text label(2,color,1,renderer);
-        label.fitLabel(value,w-40,18,2);
-        label.drawText(20,y,value,true,{22,28,47,238},7);
+        mapLabel(renderer,w,h,y,value,color);
     };
     const auto title=std::string(i18n::tr("KARTE"))+"   /   ";
     row(20,title+std::to_string(regions.size())+(regions.size()==1?i18n::tr(" GEBIET"):i18n::tr(" GEBIETE")),{255,226,154,255});
@@ -389,8 +397,8 @@ void WorldScene::renderMap(double fps) {
         i18n::tr("HAUS BESUCHEN ODER NEUES FELD WAEHLEN"),{238,246,221,255});
     if (sceneManager.chronicle==SceneManager::Following)
         row(80,i18n::tr("DER VIERTE SCHLAG   /   BETRITT DEIN DORF"),{119,228,190,255});
-    if (alerts) row(h-30,i18n::tr("PFEIL  ANGRIFF     !  RATHAUS GEFALLEN"),{255,204,101,255});
-    ui.render(fps,std::max(550,w-115));
+    if (alerts) row(-30,i18n::tr("PFEIL  ANGRIFF     !  RATHAUS GEFALLEN"),{255,204,101,255});
+    ui.render(fps,w*.7f);
 }
 
 void WorldScene::renderSolo(int w,int h,double fps) {
@@ -428,9 +436,7 @@ void WorldScene::renderSolo(int w,int h,double fps) {
             {p.x+14,p.y-10},2,SDL_FLIP_NONE);
     }
     const auto label=[&](float y,const std::string& value,SDL_Color color) {
-        Text text(2,color,1,renderer);
-        text.fitLabel(value,w-40,18,2);
-        text.drawText(20,y,value,true,{22,28,47,238},7);
+        mapLabel(renderer,w,h,y,value,color);
     };
     label(20,i18n::tr("KARTE")+std::string("   /   ")+sceneManager.worldName,{255,226,154,255});
     label(50,parked && parked->panel.sailing ? i18n::tr("UFER AUF DER KARTE") :
@@ -438,8 +444,8 @@ void WorldScene::renderSolo(int w,int h,double fps) {
              i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),{238,246,221,255});
     if (cursor && !mouse.isDragging()) {
         const auto tile=WorldModel::tileAt({(cursor->x-camera.offsetX)/camera.zoom,(cursor->y-camera.offsetY)/camera.zoom});
-        if (tile) label(h-31,std::to_string(std::lround(tile->x))+" / "+
+        if (tile) label(-31,std::to_string(std::lround(tile->x))+" / "+
                         std::to_string(std::lround(tile->y)),{154,226,218,255});
     }
-    ui.render(fps,std::max(550,w-115));
+    ui.render(fps,w*.7f);
 }
