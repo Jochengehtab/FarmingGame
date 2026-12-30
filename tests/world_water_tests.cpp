@@ -1270,6 +1270,9 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         const auto before=sample(ox,oy);
         view.update(.2);
         const auto after=sample(ox,oy);
+        sample(0,0);
+        sample(MAP_WIDTH-surface->w,MAP_HEIGHT-surface->h);
+        check(sample(ox,oy)==after,"A large pan within a water tick repaints the new region at the same phase");
         int downstream=0,upstream=0,lakeMotion=0;
         TileModel terrain(site);
         int outer=0,moving=0,sideDown=0,sideUp=0;
@@ -1522,6 +1525,16 @@ int main() {
             return ticks != 0 && ticks != *active;
         }), "Separate lakes animate on different ticks");
 
+        const auto corner=[&] {
+            view.render(2.375f,-3489.75f,-1976.5f);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        view.update(.7);
+        view.render(2.375f,-8,-16);
+        const auto cropped=corner();
+        snapshot();
+        check(corner()==cropped,"A fractional pan repaints the same coastline as a full water upload");
         checkOuterOcean(world, view, renderer, surface);
         DayCycle sun;
         sun.advance(20*30); // 08:00
