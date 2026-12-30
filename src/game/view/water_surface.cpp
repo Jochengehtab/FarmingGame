@@ -175,7 +175,7 @@ void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam)
         if (!water[style] || !pending[style]) continue;
         const auto& tones=markedTones(static_cast<Style>(style));
         std::array<uint32_t,7> ramp;
-        for (size_t i=0;i<ramp.size();++i) ramp[i]=rgba(colors[style*7+i]);
+        for (size_t i=0;i<ramp.size();++i) ramp[i]=SDL_Swap32BE(rgba(colors[style*7+i]));
         for (size_t i=0;i<tones.size();++i) pixels[i]=ramp[tones[i]];
         if (frame>=0) for (const auto& glint:frames[frame]) {
             auto base=colors[style*7+tones[glint.offset]];
@@ -183,7 +183,7 @@ void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam)
             base.r=Uint8(std::min(255.f,base.r+amount*sparkle.r));
             base.g=Uint8(std::min(255.f,base.g+amount*sparkle.g));
             base.b=Uint8(std::min(255.f,base.b+amount*sparkle.b));
-            pixels[glint.offset]=rgba(base);
+            pixels[glint.offset]=SDL_Swap32BE(rgba(base));
         }
         pending[style]=!SDL_UpdateTexture(water[style],nullptr,pixels.data(),size*sizeof(uint32_t));
     }
@@ -197,7 +197,7 @@ void Lighting::apply(const std::array<SDL_Texture*,3>& water, SDL_Texture* foam)
             const int tone=bank[i];
             auto c=colors[21+tone];
             c.a=foamColors[tone].a;
-            pixels[i]=rgba(c);
+            pixels[i]=SDL_Swap32BE(rgba(c));
         }
         foamPending=!SDL_UpdateTexture(foam,nullptr,pixels.data(),size*sizeof(uint32_t));
     }
