@@ -11,6 +11,7 @@
 #include "game/model/village_builders.h"
 #include "game/model/infirmary.h"
 #include "game/view/strategy_atlas.h"
+#include "game/view/wall_connections.h"
 #include "game/view/raid_alert.h"
 #include "game/view/tile_renderer.h"
 
@@ -101,6 +102,48 @@ void checkFollowUp(SDL_Renderer* renderer) {
     squad.cancelTarget();
     squad.update(0,hero,land);
     check(!squad.hasTarget(),"A move order cancels a pending follow-up");
+}
+
+void checkWallConnections(SDL_Renderer* renderer) {
+    const auto center=TileModel::tileToWorld(20,20);
+    const SDL_FPoint adjacent[]{TileModel::tileToWorld(19,20),TileModel::tileToWorld(20,19),
+                                TileModel::tileToWorld(20,21),TileModel::tileToWorld(21,20)};
+    StrategySprites::Atlas atlas(renderer,C::Wall);
+    C::Entity wall;
+    wall.kind=C::Wall;
+    for (int mask=0;mask<16;++mask) {
+        WallConnections links;
+        links.add(center,0);
+        for (int i=0;i<4;++i) if (mask & (1<<i)) links.add(adjacent[i],0);
+        check(links.mask(center)==mask,"A wall opens only the occupied edges of its tile");
+        for (int i=0;i<4;++i)
+            check(links.mask(adjacent[i])==((mask & (1<<i)) ? (8>>i) : 0),"Wall connections are reciprocal");
+        for (int level=0;level<=20;++level) {
+            StrategySprites::UnitMotion m;
+            m.level=level;
+            m.wallLinks=mask;
+            const bool connected=mask && level;
+            const int index=level ? level-1 : 20;
+            int seen=0;
+            SpriteSequence::ReflectionPass pass(renderer,[&](float,SDL_Texture* texture,SDL_FRect src,
+                                                              SDL_FRect dst,SDL_FlipMode) {
+                ++seen;
+                check(src.x==64*(connected ? mask-1 : index%7) && src.y==84*(connected ? level-1 : index/7) &&
+                      src.x+64<=texture->w && src.y+84<=texture->h,"Wall, reflection and rubble use the correct cell");
+                check(dst.x==0 && dst.y==0 && dst.w==64 && dst.h==84,"Joining keeps the wall footprint");
+            });
+            atlas.draw(renderer,wall,{32,64},2,{255,255,255,255},m);
+            check(seen==1,"Each wall submits a single complete sprite");
+        }
+    }
+    WallConnections ends;
+    ends.add(adjacent[0],0);
+    ends.add(adjacent[3],0);
+    ends.add(TileModel::tileToWorld(19,19),16);
+    check(!ends.mask(adjacent[0]) && !ends.mask(adjacent[3]),"Open ends stay capped across a breach or cliff");
+    ends.add(center,0);
+    check(ends.mask(center)==9 && ends.mask(adjacent[0])==8 && ends.mask(adjacent[3])==1,
+          "Placing or repairing the missing section reconnects both ends");
 }
 
 void checkRaids(SDL_Renderer* renderer) {
@@ -1153,6 +1196,7 @@ void checkVillageCombat(SDL_Renderer* renderer) {
     Player hero(renderer,&arena);
     checkWoodland(renderer);
     checkFollowUp(renderer);
+    checkWallConnections(renderer);
     checkRaids(renderer);
     checkRaidCrossings(renderer);
     checkRaidPacts(renderer);
