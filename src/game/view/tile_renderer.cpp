@@ -489,7 +489,11 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
         }
     }
 
-    renderRelief(zoom,ox,oy,software,!sortTrees);
+    // At 1440p and 2160p the outer zoom can exceed .5. If a patch spans
+    // whole pixels, all its neighbours move by the same rounded offset.
+    // Keep the shading on that exact grid, even during a diagonal pan.
+    const bool snap=!software && zoom<=.625f && step==std::round(step);
+    renderRelief(zoom,snap ? std::round(ox) : ox,snap ? std::round(oy) : oy,software,!sortTrees);
     drawPlants(rebuild);
     prepareTrees(zoom,ox,oy,sortTrees,margin);
     treeWindow=window;
@@ -542,7 +546,7 @@ void TileRenderer::renderRelief(float zoom,float ox,float oy,bool software,bool 
     // Fractional motion changes which corners round up. Draw those frames
     // directly rather than spending another target switch on a one-use mask.
     const auto integral=[](float d) { return d==std::round(d); };
-    const bool aligned=zoom<=.5f || (integral(ox-cachedView.ox) && integral(oy-cachedView.oy));
+    const bool aligned=(integral(ox) && integral(oy)) || (integral(ox-cachedView.ox) && integral(oy-cachedView.oy));
     if (!software && !handheld && zoom<=.625f && aligned &&
         cacheRelief({zoom,ox,oy,mirror.width,mirror.height},change)) return;
 

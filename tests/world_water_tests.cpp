@@ -1399,9 +1399,9 @@ static void checkReliefMask(const char* driver) {
             SDL_DestroySurface(frame);
             return result;
         };
-        for (float zoom:{.375f,.421875f,.5625f}) {
+        for (float zoom:{.375f,.421875f,.56f,.5625f,.625f}) {
             for (auto [pan,time]:{std::pair{0.f,0.}, {0.f,110.}, {7.f,110.}, {7.f,120.},
-                                  {47.f,120.}, {97.f,120.}, {-17.f,605.}, {-17.5f,605.}}) {
+                                  {47.f,120.}, {97.f,120.}, {-17.f,605.}, {-17.5f,605.}, {-19.9f,605.}}) {
                 DayCycle clock;
                 clock.advance(time);
                 cached.light.sky=direct.light.sky=clock.light();
