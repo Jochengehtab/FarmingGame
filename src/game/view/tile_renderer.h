@@ -3,6 +3,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <unordered_map>
@@ -99,7 +100,9 @@ public:
         invalidateFoliage({center.x-72,center.y-72,144,144},true);
     }
 
-    void render(float zoom, float ox, float oy, int width, int height);
+    void render(float zoom, float ox, float oy, int width, int height, bool deferTrees=false);
+    // Interleave deferred trees with actors in increasing ground depth.
+    void drawTreesBefore(float depth=std::numeric_limits<float>::max());
     float prepareGround(float zoom,float ox,float oy,int width,int height);
     bool reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip);
 
@@ -160,12 +163,13 @@ private:
     void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
     void drawPlants(bool sort);
     std::vector<TreeStamp> nearbyTrees, visibleTrees;
+    std::size_t nextTree=0;
     std::array<int,4> treeWindow{};
     struct Slope { SDL_FPoint position[4]; float east[4]; };
     std::vector<Slope> visibleSlopes;
     void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
     void drawRelief();
-    void drawTrees(float zoom,float ox,float oy,bool sort,int margin);
+    void prepareTrees(float zoom,float ox,float oy,bool sort,int margin);
     // A hardware page packs 4 x 4 independent patches. Occupancy is tied
     // to the cache entries so invalidation and eviction free their slots.
     struct GroundPage {

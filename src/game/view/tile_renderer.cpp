@@ -209,7 +209,8 @@ const TerrainArt::GroundVertex& TileRenderer::lightingAt(Point corner) {
     return cached;
 }
 
-void TileRenderer::render(float zoom, float ox, float oy, int width, int height) {
+void TileRenderer::render(float zoom, float ox, float oy, int width, int height, bool deferTrees) {
+    nextTree=0;
     mirror={zoom,ox,oy,width,height};
     // The playable terrain masks the backdrop, including the near slopes.
     mountains.render(renderer, model, extent, zoom, ox, oy, width, height, windSeconds());
@@ -224,8 +225,9 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
         projectPlants(direct.plants,zoom,ox,oy);
         drawPlants(true);
         nearbyTrees=std::move(direct.canopy);
-        drawTrees(zoom,ox,oy,true,-1);
+        prepareTrees(zoom,ox,oy,true,-1);
     }
+    if (!deferTrees) drawTreesBefore();
     drawSprings(zoom,ox,oy,width,height);
 }
 
@@ -464,7 +466,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
 
     drawRelief();
     drawPlants(rebuild);
-    drawTrees(zoom,ox,oy,sortTrees,margin);
+    prepareTrees(zoom,ox,oy,sortTrees,margin);
     treeWindow=window;
     cachedView=mirror;
 
@@ -686,9 +688,10 @@ void TileRenderer::drawPlants(bool sort) {
     }
 }
 
-void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) {
+void TileRenderer::prepareTrees(float zoom,float ox,float oy,bool sort,int margin) {
+    // Actors are ordered by their unraised feet, even on a terrace.
     if (sort) std::sort(nearbyTrees.begin(),nearbyTrees.end(),[](const auto& a,const auto& b) {
-        return a.foot.y==b.foot.y ? a.foot.x<b.foot.x : a.foot.y<b.foot.y;
+        return a.depth==b.depth ? a.foot.x<b.foot.x : a.depth<b.depth;
     });
     if (sort || cachedView!=mirror) {
         visibleTrees.clear();
@@ -721,10 +724,16 @@ void TileRenderer::drawTrees(float zoom,float ox,float oy,bool sort,int margin) 
         }
         flushGeometry();
     }
+}
+
+void TileRenderer::drawTreesBefore(float depth) {
+    if (nextTree==visibleTrees.size() || visibleTrees[nextTree].depth>=depth) return;
+    const float zoom=mirror.zoom;
     // Submit whole runs from the same atlas in depth order. Software SDL
     // has a fast blitter for individual sprites, so retain that path there.
     const bool batch=zoom<=.625f && SDL_strcmp(SDL_GetRendererName(renderer),SDL_SOFTWARE_RENDERER)!=0;
-    for (const auto& tree:visibleTrees) {
+    while (nextTree<visibleTrees.size() && visibleTrees[nextTree].depth<depth) {
+        const auto& tree=visibleTrees[nextTree++];
         const auto dst=treeBounds(tree.foot,tree.source,zoom);
         if (!batch) {
             SDL_RenderTexture(renderer,trees,&tree.source,&dst);
@@ -749,13 +758,12 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
     const TerrainArt::GroundCover::Breeze breeze(windSeconds());
     const auto tile=TileModel::worldToTile(projected.x,projected.y);
     std::optional<TileModel::Tree> hit;
-    SDL_FPoint front{};
     for (int y=std::max(0,int(tile.y)-1);y<=std::min(extent-1,int(tile.y)+5);++y)
         for (int x=std::max(0,int(tile.x)-1);x<=std::min(extent-1,int(tile.x)+5);++x) {
             const auto t=model.tree(y*TILE_SIZE+x);
             if (!t) continue;
             const auto p=treeRoot(model,t->foot);
-            if (hit && (p.y<front.y || (p.y==front.y && p.x<front.x))) continue;
+            if (hit && (t->foot.y<hit->foot.y || (t->foot.y==hit->foot.y && t->foot.x<hit->foot.x))) continue;
             const auto src=treePose(treeSource(*t),treePhase(*t),breeze);
             const int u=int(std::floor(projected.x-p.x+src.w/2));
             const int v=int(std::floor(projected.y-p.y+src.h));
@@ -763,7 +771,6 @@ std::optional<TileModel::Tree> TileRenderer::treeAt(SDL_FPoint projected) {
             Uint8 r,g,b,a;
             if (SDL_ReadSurfacePixel(treePixels.get(),int(src.x)+u,int(src.y)+v,&r,&g,&b,&a) && a) {
                 hit=t;
-                front=p;
             }
         }
     return hit;

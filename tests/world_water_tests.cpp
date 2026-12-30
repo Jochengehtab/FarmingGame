@@ -867,6 +867,55 @@ static void checkCanopyWind(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(low==snapshot(1),"Economy keeps the forest still");
 }
 
+static void checkTreeDepth(SDL_Renderer* renderer,SDL_Surface* surface) {
+    TileModel forest(Selection{},+[](int,int){return Biome::FOREST;});
+    std::optional<TileModel::Tree> trunk;
+    for (int y=56;y<80 && !trunk;++y) for (int x=56;x<80;++x) {
+        const auto t=forest.tree(y*TILE_SIZE+x);
+        if (t && t->size==TileModel::Tree::Large) { trunk=t; break; }
+    }
+    check(trunk.has_value(),"Find a large tree along the walking path");
+    // Clear around the selected trunk, even if it is at the search boundary.
+    for (int y=-8;y<=8;++y) for (int x=-8;x<=8;++x) {
+        if (!x && !y) continue;
+        if (const auto t=forest.tree(trunk->id+y*TILE_SIZE+x)) forest.reserveTrees(t->foot,1,1);
+    }
+    TileRenderer view(renderer,forest);
+    auto* atlas=FigureAnimations::loadLevel(renderer,"assets/roster_flower.png",1);
+    check(atlas,"Load the hero walking under the canopy");
+    const auto p=trunk->foot;
+    const auto snapshot=[&](float zoom,float offset,bool sorted,bool hero) {
+        const float ox=surface->w*.5f-p.x*zoom;
+        const float oy=surface->h*.5f-(p.y-forest.getElevationAtWorld(p.x,p.y)-24)*zoom;
+        view.render(zoom,ox,oy,surface->w,surface->h,sorted);
+        if (sorted) view.drawTreesBefore(p.y+offset);
+        const float y=p.y+offset-forest.getElevationAtWorld(p.x,p.y+offset);
+        if (hero) SpriteSequence::draw(renderer,atlas,SpriteSequence::flower(1,2),
+            {p.x*zoom+ox,y*zoom+oy},zoom,SDL_FLIP_NONE);
+        if (sorted) view.drawTreesBefore();
+        SDL_RenderPresent(renderer);
+        return copyFrame(surface);
+    };
+    for (float zoom:{2.f,.3125f}) {
+        if (zoom<1) view.setQuality(GameSettings::Economy);
+        const auto blank=snapshot(zoom,-8,false,false);
+        const auto over=snapshot(zoom,-8,false,true);
+        const auto under=snapshot(zoom,-8,true,true);
+        int hidden=0;
+        for (std::size_t i=0;i<under.size();++i)
+            hidden+=under[i]==blank[i] && over[i]!=blank[i];
+        check(hidden>2,"Opaque branches hide the walking figure behind the tree");
+        check(snapshot(zoom,8,true,true)==snapshot(zoom,8,false,true),
+              "A figure in front of the trunk stays visible");
+        check(under==snapshot(zoom,-8,true,true),"A cached camera resets the tree cursor every frame");
+    }
+    for (int n=0;n<TileModel::treeHits;++n) forest.chop(trunk->id);
+    view.invalidateTree({p.x,p.y-forest.getElevationAtWorld(p.x,p.y)});
+    check(snapshot(.3125f,-8,true,true)==snapshot(.3125f,-8,false,true),
+          "A felled tree immediately stops hiding figures");
+    SDL_DestroyTexture(atlas);
+}
+
 static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{}, +[](int, int) { return Biome::GRASS; });
     TileRenderer view(renderer, world);
@@ -1477,6 +1526,7 @@ int main() {
     checkRiverTextureDirection(renderer, surface);
     for (float zoom : {0.1f, 0.25f, 0.4f, 1.0f}) checkCameraCache(renderer, surface, zoom);
     checkCanopyWind(renderer, surface);
+    checkTreeDepth(renderer, surface);
     checkDryCameraCache(renderer, surface);
     checkBuildingClearing(renderer, surface);
     checkStairRendering(renderer, surface);
