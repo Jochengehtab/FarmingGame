@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": "kesselfeuer-2",
+  "width": 24,
+  "height": 16,
+  "palette": {
+    "q": "201b33",
+    "d": "333049",
+    "s": "515778",
+    "l": "8291a3",
+    "u": "b3d3de",
+    "w": "f5f8eb",
+    "p": "733e39",
+    "b": "ac5637",
+    "o": "e67d38",
+    "y": "f6b551",
+    "h": "ffe89c",
+    "v": "153b46",
+    "t": "156359",
+    "c": "2c8877",
+    "a": "6cc5a8",
+    "i": "96f1ca",
+    "j": "edfff2",
+    "m": "802040",
+    "r": "e9313f",
+    "f": "ff7351",
+    "k": "ffc58d",
+    "n": "294559",
+    "z": "7497b8"
+  },
+  "layers": [
+    {
+      "name": "dampf",
+      "ops": []
+    },
+    {
+      "name": "nadel",
+      "ops": [
+        "grid 6 5 ........qqq/......qqoybqq/qqqqqqhyhyoyyqq/qyrrffrrfrffffhyq/qqqqqqbooyooyqq/......qqbopqq/........qqq"
+      ],
+      "onlyIn": [
+        "nadel"
+      ]
+    },
+    {
+      "name": "torpedo",
+      "ops": [
+        "grid 7 3 qq/qyqq...qqqqq/qcayqqqhyhybqq/.qobbppoooborrq/..qccctqrfhkmffq/.qyaiaiqfhyhwhrq/..qctctqrfyhfrq/.qobbppobobbrrq/qcayqqqpyhybqq/qyqq...qqqqq/qq"
+      ],
+      "onlyIn": [
+        "torpedo"
+      ]
+    },
+    {
+      "name": "glut",
+      "ops": [
+        "grid 10 3 ...qqqqq/..qlbyrqq/.qdqfrrooq/qlqfyhhfrpq/qsrfhkoyrmq/qsrhwhkfrrq/qdmoyffrmqq/.qsrmrmmqq/..qdpsddq/...qqqqq"
+      ],
+      "onlyIn": [
+        "glut"
+      ]
+    },
+    {
+      "name": "kugel",
+      "ops": [
+        "grid 10 3 ....qqqq/...qyhybqq/..qyoobbbpq/.qoqdddddpbq/.qbqluldsqbq/qoqqwlssqqbq/qyqrffrrsqbq/qbqdrmmddpoq/.qpqsssqpqq/..qobbbbqq/...qqqqq"
+      ],
+      "onlyIn": [
+        "kugel"
+      ]
+    },
+    {
+      "name": "ventil",
+      "ops": [
+        "grid 8 7 sq/ob/pq"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "nadel": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "dampf": {
+          "0": [
+            "grid 1 7 y...u/.uuuul/..l"
+          ],
+          "1": [
+            "grid 1 6 ..uw/..uluu/.uuufr/..l"
+          ],
+          "2": [
+            "grid 1 7 ..wul/uul..r/....u/..l"
+          ],
+          "3": [
+            "grid 2 6 ..y/.wu/uwluf/l..u"
+          ]
+        }
+      }
+    },
+    "torpedo": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "dampf": {
+          "0": [
+            "grid 1 6 ..u..a/.uiiaa/uuaaiiar/..iaat/...a"
+          ],
+          "1": [
+            "grid 2 6 ...a.i/.uiiiia/uuiiaaif/..aait/.u..a"
+          ],
+          "2": [
+            "grid 1 6 .u...i/..uuiia/.uuiaiaf/ui..aat/.....i"
+          ],
+          "3": [
+            "grid 1 5 .u/....i/..ia.ai/.uuiiaaf/..taai/....a"
+          ]
+        }
+      }
+    },
+    "glut": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "dampf": {
+          "0": [
+            "grid 1 5 ......f/....ofrfr/..froffyfrr/..rfyhhyhyr/...fhyror/.....rr...f/......f"
+          ],
+          "1": [
+            "grid 1 5 ..r....r/...f.yfffr/.....fryhy/..fyyhhyffr/.r..yohfyf/....ffryf/...r....f"
+          ],
+          "2": [
+            "grid 2 5 ....f...r/..rrffrr/....fyhyf/.rfyyhyhf/..ryfryyr/...r..fr/.f...r"
+          ],
+          "3": [
+            "grid 1 5 ......r.f/..r.oo.ry/..rfyfhyfr/.rfyhyhhyfr/...fffrhyr/...f.rff/....r"
+          ]
+        }
+      }
+    },
+    "kugel": {
+      "durations": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "dampf": {
+          "0": [
+            "grid 1 6 ....u..w/..l..uuuu/.wuuuuuffrr/..ll.uuuu/......ll"
+          ],
+          "1": [
+            "grid 1 5 .......u/..w..uuuu/..uulluuu/..luuwuuffr/....ulllu/...u..ul"
+          ],
+          "2": [
+            "grid 2 6 ..uuu..u/.uuwluuu/..luuulofr/.lu..uuu/...l...l"
+          ],
+          "3": [
+            "grid 1 6 ..u..ulll/....uuuuul/..uwuuulffr/l..u..uuu/..l...lu"
+          ]
+        }
+      }
+    }
+  }
+}
