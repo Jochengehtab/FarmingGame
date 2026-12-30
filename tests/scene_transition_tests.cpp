@@ -55,6 +55,36 @@ static void click(SceneManager& scenes, SDL_FRect rect, bool touch) {
 }
 
 static void checkMapZoom() {
+    {
+        Camera camera{1,40,50};
+        Mouse gesture(camera);
+        auto finger=[&](Uint32 type,int id,float x,float y) {
+            SDL_Event e{};
+            e.type=type;
+            e.tfinger.fingerID=id;
+            e.tfinger.x=x/2400;
+            e.tfinger.y=y/1080;
+            return gesture.handleTouch(e,2400,1080,.25f);
+        };
+        finger(SDL_EVENT_FINGER_DOWN,1,640,240);
+        finger(SDL_EVENT_FINGER_MOTION,1,652,246);
+        require(camera.offsetX==40 && camera.offsetY==50 && !gesture.isDragging() &&
+                finger(SDL_EVENT_FINGER_UP,1,652,246),"A shaky high-DPI tap leaves the camera still");
+        finger(SDL_EVENT_FINGER_DOWN,1,600,300);
+        finger(SDL_EVENT_FINGER_DOWN,2,900,300);
+        finger(SDL_EVENT_FINGER_MOTION,2,1050,300);
+        require(std::abs(camera.zoom-1.5f)<.001f && gesture.isPinching(),"Zoom reacts to the first pinch sample");
+        require(!finger(SDL_EVENT_FINGER_UP,2,1050,300) && !finger(SDL_EVENT_FINGER_UP,1,600,300),
+                "A pinch never issues an order on release");
+        finger(SDL_EVENT_FINGER_DOWN,1,600,300);
+        finger(SDL_EVENT_FINGER_MOTION,1,660,300);
+        require(gesture.isDragging(),"One finger moves the map after the pinch");
+        gesture.cancelTouch();
+        const auto offset=camera.offsetX;
+        finger(SDL_EVENT_FINGER_MOTION,1,980,300);
+        require(!gesture.hasTouches() && camera.offsetX==offset && !finger(SDL_EVENT_FINGER_UP,1,600,300),
+                "Orphaned moves after rotation cannot drag the map or issue a command");
+    }
     TileModel terrain(Selection{});
     for (const MapViewport view : {MapViewport{375,640},MapViewport{1104,855},MapViewport{1920,1080},MapViewport{3840,2160},MapViewport{2560,720}}) {
         Camera map{Camera::maxZoom,-1e6f,1e6f};

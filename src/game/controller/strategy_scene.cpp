@@ -213,6 +213,11 @@ void StrategyScene::selectGroup(SDL_FPoint a,SDL_FPoint b) {
 }
 
 void StrategyScene::handleEvent(SDL_Event& event) {
+    if (Display::interruptsTouch(event.type)) {
+        mouse.cancelTouch();
+        groupFinger.reset();
+        dragStart.reset();
+    }
     cameraPan.handleEvent(event);
     Display::size(renderer,&width,&height);
     controls.update(event,width,height);

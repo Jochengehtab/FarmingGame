@@ -28,8 +28,21 @@ inline void fitWindow(SDL_Renderer* renderer) {
         SDL_SetRenderViewport(renderer,&view);
 }
 
+inline bool interruptsTouch(Uint32 type) {
+    return type==SDL_EVENT_WINDOW_FOCUS_LOST || type==SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED ||
+           type==SDL_EVENT_WINDOW_RESIZED || type==SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED ||
+           type==SDL_EVENT_WINDOW_SAFE_AREA_CHANGED;
+}
+
 inline bool mapEvent(SDL_Renderer* renderer,SDL_Event& event) {
     switch (event.type) {
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_KEY_UP:
+        if (event.key.scancode==SDL_SCANCODE_AC_BACK) {
+            event.key.scancode=SDL_SCANCODE_ESCAPE;
+            event.key.key=SDLK_ESCAPE;
+        }
+        break;
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
     case SDL_EVENT_WINDOW_RESIZED:
     case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:

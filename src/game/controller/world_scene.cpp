@@ -236,6 +236,7 @@ void WorldScene::visit(std::size_t index,bool added) {
 }
 
 void WorldScene::handleEvent(SDL_Event& event) {
+    if (Display::interruptsTouch(event.type)) mouse.cancelTouch();
     if (journey) {
         if (event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) {
             if (journey->added) regions.pop_back();

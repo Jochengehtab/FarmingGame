@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <cmath>
 #include <optional>
+#include <iterator>
 #include "game/core/types.h"
 #include "engine/view/camera.h"
 
@@ -83,94 +84,62 @@ public:
         }
     }
 
-    std::optional<ClickEvent> handleTouch(SDL_Event &event, const float screenWidth, const float screenHeight, float minimumZoom) {
-        const SDL_FingerID fid = event.tfinger.fingerID;
-        const SDL_FPoint currentPos = {event.tfinger.x, event.tfinger.y};
+    void cancelTouch() {
+        fingers.clear();
+        tap.reset();
+        dragging=pinching=false;
+    }
 
-        switch (event.type) {
-            case SDL_EVENT_FINGER_DOWN:
-                // Store normalized position (0.0 - 1.0)
-                if (fingers.empty()) tap = Tap{fid, currentPos, SDL_GetTicks()};
-                else tap.reset();
-                fingers[fid] = currentPos;
-                break;
+    bool hasTouches() const { return !fingers.empty(); }
 
-            case SDL_EVENT_FINGER_UP:
-            case SDL_EVENT_FINGER_CANCELED: {
-                const bool clicked = event.type == SDL_EVENT_FINGER_UP && tap && tap->finger == fid
-                    && SDL_GetTicks() - tap->startTime <= static_cast<Uint64>(CLICK_TIME_SECONDS * 1000)
-                    && std::hypot((currentPos.x - tap->start.x) * screenWidth,
-                                  (currentPos.y - tap->start.y) * screenHeight) < DRAG_THRESHOLD_PX;
-                tap.reset();
-                // Remove finger when lifted
-                fingers.erase(fid);
-                // Reset pinch state so we don't jump when putting fingers back down
-                pinching = false;
-                if (fingers.empty()) {
-                    dragging = false;
-                }
-                if (clicked) return ClickEvent{static_cast<int>(currentPos.x * screenWidth),
-                                               static_cast<int>(currentPos.y * screenHeight), true};
-                break;
-            }
-            case SDL_EVENT_FINGER_MOTION: {
-                auto itFinger = fingers.find(fid);
-                if (itFinger == fingers.end()) {
-                    fingers[fid] = currentPos;
-                    break;
-                }
-                if (tap && std::hypot((currentPos.x - tap->start.x) * screenWidth,
-                                      (currentPos.y - tap->start.y) * screenHeight) >= DRAG_THRESHOLD_PX)
-                    tap.reset();
-                const SDL_FPoint oldPos = itFinger->second;
-                fingers[fid] = currentPos;
+    static float touchSlop(float width,float height) {
+        return std::clamp(std::min(width,height)/48.f,8.f,36.f);
+    }
 
-                // Support single-finger touch dragging (Panning on Mobile)
-                if (fingers.size() == 1 && !pinching) {
-                    const float dx = (currentPos.x - oldPos.x) * screenWidth;
-                    const float dy = (currentPos.y - oldPos.y) * screenHeight;
-
-                    camera.offsetX += dx;
-                    camera.offsetY += dy;
-                    dragging = true;
-                }
-                else if (fingers.size() == 2) {
-                    auto it = fingers.begin();
-                    const SDL_FPoint f1 = it->second;
-                    const SDL_FPoint f2 = (++it)->second;
-
-                    // Convert normalized coords to screen pixels
-                    const float x1 = f1.x * screenWidth;
-                    const float y1 = f1.y * screenHeight;
-                    const float x2 = f2.x * screenWidth;
-                    const float y2 = f2.y * screenHeight;
-
-                    // Calculate current distance between fingers
-                    const float currentDist = std::hypot(x2 - x1, y2 - y1);
-
-                    if (pinching && lastPinchDist > 0) {
-                        // Calculate the center of the pinch (the anchor point)
-                        const float centerX = (x1 + x2) / 2.0f;
-                        const float centerY = (y1 + y2) / 2.0f;
-
-                        // Determine zoom ratio based on distance change
-                        // If currentDist > lastPinchDist, we are zooming IN
-                        const float ratio = currentDist / lastPinchDist;
-
-                        camera.zoomAt(std::clamp(camera.zoom * ratio, minimumZoom, Camera::maxZoom), centerX, centerY);
-                    }
-
-                    // Update state for the next frame
-                    lastPinchDist = currentDist;
-                    pinching = true;
-                } else {
-                    pinching = false;
-                }
-                break;
-            }
-            default: ;
+    std::optional<ClickEvent> handleTouch(const SDL_Event& event,float width,float height,float minimumZoom) {
+        const auto id=event.tfinger.fingerID;
+        const SDL_FPoint point{event.tfinger.x*width,event.tfinger.y*height};
+        if (event.type==SDL_EVENT_FINGER_DOWN) {
+            if (fingers.empty()) tap=Tap{id,point,SDL_GetTicks()};
+            else tap.reset();
+            fingers[id]=point;
+            pinching=fingers.size()==2;
+            return {};
         }
-        return std::nullopt;
+        // A gesture begun on a control, or cancelled during rotation, cannot
+        // turn into a map drag when the finger crosses into the play area.
+        auto current=fingers.find(id);
+        if (current==fingers.end()) return {};
+        const bool stationary=tap && tap->finger==id &&
+            std::hypot(point.x-tap->start.x,point.y-tap->start.y)<touchSlop(width,height);
+        if (event.type==SDL_EVENT_FINGER_UP || event.type==SDL_EVENT_FINGER_CANCELED) {
+            const bool clicked=event.type==SDL_EVENT_FINGER_UP && stationary && SDL_GetTicks()-tap->startTime<=450;
+            tap.reset();
+            fingers.erase(current);
+            pinching=fingers.size()==2;
+            if (fingers.empty()) dragging=false;
+            if (clicked) return ClickEvent{int(point.x),int(point.y),true};
+            return {};
+        }
+        if (event.type!=SDL_EVENT_FINGER_MOTION || stationary) return {};
+        tap.reset();
+        const auto old=current->second;
+        current->second=point;
+        if (fingers.size()==1) {
+            camera.offsetX+=point.x-old.x;
+            camera.offsetY+=point.y-old.y;
+            dragging=true;
+        } else if (pinching) {
+            // Start with the distance at finger-down so even a short pinch zooms.
+            const auto other=(current==fingers.begin() ? std::next(current) : fingers.begin())->second;
+            const float before=std::hypot(other.x-old.x,other.y-old.y);
+            const float after=std::hypot(other.x-point.x,other.y-point.y);
+            if (before>0) camera.zoomAt(std::clamp(camera.zoom*after/before,minimumZoom,Camera::maxZoom),
+                                        (other.x+old.x)*.5f,(other.y+old.y)*.5f);
+            camera.offsetX+=(point.x-old.x)*.5f;
+            camera.offsetY+=(point.y-old.y)*.5f;
+        }
+        return {};
     }
 
 private:
@@ -183,10 +152,8 @@ private:
     float pressX = 0.f, pressY = 0.f;
 
     std::unordered_map<SDL_FingerID, SDL_FPoint> fingers;
-    float lastPinchDist = 0.0f;
     bool pinching = false;
 
     static constexpr float DRAG_THRESHOLD_PX = 6.0f;
     static constexpr float DRAG_THRESHOLD_PX_SQUARED = DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX;
-    static constexpr double CLICK_TIME_SECONDS = 0.25;
 };
