@@ -4,118 +4,254 @@
   "width": 52,
   "height": 52,
   "palette": {
-    "q": "211a36",
-    "d": "543573",
-    "s": "515781",
-    "p": "754041",
-    "b": "c34a37",
-    "o": "ffb13e",
-    "y": "fff074",
-    "h": "ffed93",
-    "w": "fff9df",
-    "v": "3d2e69",
-    "n": "285397",
-    "t": "673f97",
-    "c": "a061e4",
-    "a": "d6acff",
-    "i": "adf9f8",
-    "j": "e0fff2",
-    "r": "ff6948",
-    "Q": "171436",
-    "D": "373274",
-    "P": "6941a9",
-    "B": "b86545",
-    "G": "ffa243",
-    "L": "fff778",
-    "T": "193383",
-    "U": "3966dc",
-    "F": "249eff",
-    "H": "4af9ff",
-    "X": "f2fffc"
+    "q": "201933",
+    "d": "453167",
+    "s": "535578",
+    "l": "9992aa",
+    "p": "7a3d37",
+    "b": "ca612e",
+    "o": "ff9a2c",
+    "y": "ffe056",
+    "h": "fffcaf",
+    "w": "fffbea",
+    "v": "342556",
+    "n": "5f3c9c",
+    "t": "593181",
+    "c": "995bec",
+    "a": "d4a9ff",
+    "i": "bcfcf9",
+    "j": "edffff",
+    "r": "ff6246",
+    "u": "864bc6",
+    "m": "de9aff",
+    "z": "59327d"
   },
   "layers": [
     {
-      "name": "fuss",
-      "ops": [
-        "grid 14 31 .qqqq.......qqqq/.qsdq.......qsdq/qqdq........qodq/qdq.........qqsdq/qdq..........qddq/qyqq.........qyqq/qqqq.........qqqq"
-      ]
+      "name": "hinterfern",
+      "ops": []
     },
     {
-      "name": "geweih",
+      "name": "vorderfern",
+      "ops": []
+    },
+    {
+      "name": "schweif",
       "pivot": [
-        27,
-        23
+        15,
+        26
       ],
       "ops": [
-        "line q 25 24 17 16 17 10 20 8",
-        "line c 26 23 18 15 18 11 21 8",
-        "line i 26 22 19 15 19 11 21 9",
-        "line t 18 14 14 13 13 9",
-        "line a 18 13 15 12 14 9",
-        "line q 30 23 36 16 35 11",
-        "line a 29 23 35 16 34 11",
-        "line i 34 16 38 14 38 11",
-        "line B 21 18 25 20 29 20 32 17",
-        "grid 17 13 QQQ./QGGQ/.QGG/..QQ",
-        "grid 31 15 .QQQ/QGGQ/GGQ./QQ..",
-        "line F 14 11 18 15 21 15 25 19",
-        "line F 30 18 34 14 37 14",
-        "dot H 17 14 22 16 33 15",
-        "dot X 14 11 37 14"
+        "grid 9 19 .qqq/qiiaq/qcaiq/qtcaiq/.qcciq/..qtcq/...qdqq/....qdq"
       ],
       "rotation": "stable"
     },
     {
-      "name": "panzer",
+      "name": "kranz",
+      "pivot": [
+        31,
+        19
+      ],
       "ops": [
-        "oval q 10 21 19 13",
-        "oval b 11 22 17 10",
-        "oval y 12 22 12 7",
-        "line h 14 24 20 23",
-        "line q 15 23 19 29 19 32",
-        "oval q 21 19 15 14",
-        "oval d 22 20 13 11",
-        "box o 23 21 11 3",
-        "box y 25 21 8 1",
-        "grid 24 25 qqqqqqqqqqq/qaiiiqqqijq/.qtccqqqccq/..qqqqqqqqq/....qooyyyq/.....qqqqq",
-        "grid 24 16 q..qqq..q/iq.qjq.qi/caqjijaac/.qiacaiq./qyqqtqqyq/.qyhhybq/..qqqqq"
-      ]
+        "grid 25 6 .qq....qq....qq/qiaq..qiq...qiq/qcq...qcq..qcq/qiq...qiq..qiq/.qaq..qcq..qcq/.qcqqqdiqqqqcq/..qoyoqqtybcq/...qpbqqbbpq/....qybqqoq/.....qbqoq/.....qopq/......qpq/......qdq",
+        "grid 19 10 qq...qq/qiq.qaq/qaq.qcq/.qtqqaq/.qcoqcq/..qbyoq/....qpoq/.....qyoq/......qpqqq/.......qbbq",
+        "grid 22 4 .qq/qhyq/qoqq/qpq/.qoq/..qoq",
+        "grid 33 4 ..q/.qjq/qiaq/qmaq/.quq/..qq"
+      ],
+      "rotation": "stable"
     },
     {
-      "name": "spule",
+      "name": "rumpf",
+      "pivot": [
+        24,
+        27
+      ],
       "ops": [
-        "grid 12 25 ..qqqqq/.qyyhyoq/qpqqqqqpq/qbiiaacbq/qpqqqqqpq/qbiiaccbq/.qpppppq/..qqqqq"
-      ]
+        "grid 13 20 ....qqqqqqqq...qqq/..qqhyyyyyyoqqqyaq/.qyooobbbbbboyyoaq/qyoqqqqqqqqbbyobqq/qoqqbcccccqppbbqq/qbqtqttttqqddppq/qpqdcaaacqqddtpq/qdpqqqqqqqqstcdq/.qqbppqqddddtpq/...qqddppddddq/....qqqqqqqq",
+        "grid 26 23 .qqqq/qyyobq/qyodpbq/qbppbpq/qdddpq/qbbooq/.qppq",
+        "grid 14 21 ..qqqqqqq/.qhyhyhyhq/qobobobobpq/qpypypypypq/qbybybybybq/qobobobobpq/.qpbpbpbpq/..qqqqqqq"
+      ],
+      "rotation": "stable"
     },
     {
-      "name": "ladung",
+      "name": "kopf",
+      "pivot": [
+        30,
+        22
+      ],
       "ops": [
-        "line i 20 10 23 13 25 11 29 14 33 12",
-        "dot a 23 9 31 16"
-      ]
+        "grid 26 15 .qq.....qqqqq/qaiqqqqqyhhhoq/.qctqohyyoyobq/..qqyoobbppooq/...qopqvccipbqq/...qbpqaijjypoyq/...qopqtccvqbyoq/....qboyyybqqpq/....qdbpbpqqqq/....qaqdqq/....qtq/.....q"
+      ],
+      "rotation": "stable"
     },
     {
-      "name": "anker",
+      "name": "hinternah",
+      "ops": []
+    },
+    {
+      "name": "vordernah",
+      "ops": []
+    },
+    {
+      "name": "dynamo",
+      "pivot": [
+        21,
+        24
+      ],
       "ops": [
-        "line Q 11 24 14 27 18 27 22 24",
-        "line L 12 24 14 26 18 26 22 23",
-        "dot H 21 24 14 26",
-        "line F 20 29 23 29 25 27",
-        "grid 10 22 ..QQQQQQQ../.QGGLLLGGQ./QGBPPPPPBGQ/QGGGGGGGGGQ/QGPQQQQQQGQ/QDPQQQQQQDQ/QGPQQQQQQGQ/QBBBBBBBBBQ/.QGGLLLGGQ./..QQQQQQQ..",
-        "line U 13 24 19 24 21 26 21 29",
-        "line F 12 27 12 29 20 29",
-        "dot H 13 29 15 29 17 29 19 29",
-        "line F 21 27 23 27 26 24"
-      ]
+        "grid 18 21 .qqqqq/qohyyoq/qytctbq/qocjitq/qbcacpq/.qpppq/..qqq",
+        "grid 12 16 ..q.....q/.qhq..qqhq/qyoqqqaccq/qobyyhyyobq/.qpabbabpq/..qqqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "blink",
+      "pivot": [
+        21,
+        24
+      ],
+      "ops": [],
+      "rotation": "stable"
     }
   ],
+  "rig": {
+    "hinterfern": {
+      "parent": "rumpf",
+      "kind": "leg",
+      "root": [
+        19,
+        28
+      ],
+      "upper": 6,
+      "lower": 6,
+      "bend": "right",
+      "width": 3,
+      "colors": "qdts",
+      "tip": ".qqq./qntdq/qqqqq",
+      "socket": "chassis"
+    },
+    "vorderfern": {
+      "parent": "rumpf",
+      "kind": "leg",
+      "root": [
+        27,
+        28
+      ],
+      "upper": 6,
+      "lower": 6,
+      "bend": "left",
+      "width": 3,
+      "colors": "qdts",
+      "tip": ".qqq./qntdq/qqqqq",
+      "socket": "chassis"
+    },
+    "hinternah": {
+      "parent": "rumpf",
+      "kind": "leg",
+      "root": [
+        15,
+        28
+      ],
+      "upper": 6,
+      "lower": 6,
+      "bend": "right",
+      "width": 3,
+      "colors": "qboy",
+      "tip": ".qqq./qbyoq/qddqq",
+      "socket": "chassis"
+    },
+    "vordernah": {
+      "parent": "rumpf",
+      "kind": "leg",
+      "root": [
+        30,
+        28
+      ],
+      "upper": 6,
+      "lower": 6,
+      "bend": "left",
+      "width": 3,
+      "colors": "qboy",
+      "tip": ".qqq./qbyoq/qddqq",
+      "socket": "chassis"
+    }
+  },
+  "bones": {
+    "chassis": {
+      "pivot": [
+        24,
+        27
+      ],
+      "layers": [
+        "rumpf",
+        "dynamo",
+        "blink"
+      ]
+    },
+    "schweif": {
+      "pivot": [
+        15,
+        26
+      ],
+      "parent": "chassis",
+      "layers": [
+        "schweif"
+      ]
+    },
+    "kranz": {
+      "pivot": [
+        31,
+        19
+      ],
+      "parent": "kopf",
+      "layers": [
+        "kranz"
+      ]
+    },
+    "kopf": {
+      "pivot": [
+        30,
+        22
+      ],
+      "parent": "chassis",
+      "layers": [
+        "kopf"
+      ]
+    }
+  },
   "animations": {
     "base": {
       "durations": [
         100
       ],
       "tracks": {},
-      "cels": {}
+      "cels": {},
+      "targets": {
+        "hinterfern": [
+          [
+            20,
+            37
+          ]
+        ],
+        "vorderfern": [
+          [
+            26,
+            37
+          ]
+        ],
+        "hinternah": [
+          [
+            13,
+            37
+          ]
+        ],
+        "vordernah": [
+          [
+            32,
+            37
+          ]
+        ]
+      }
     },
     "idle": {
       "durations": [
@@ -128,242 +264,309 @@
         130,
         130
       ],
-      "tracks": {
-        "fuss": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "geweih": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            -6
-          ],
-          [
-            0,
-            0,
-            -9
-          ],
-          [
-            0,
-            0,
-            -5
-          ],
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            4
-          ],
-          [
-            0,
-            0,
-            8
-          ],
-          [
-            0,
-            0,
-            4
-          ]
-        ],
-        "panzer": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "spule": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "ladung": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          false,
-          false,
-          [
-            -1,
-            2
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "anker": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ]
-      },
+      "tracks": {},
       "cels": {},
       "layerCels": {
-        "anker": {
-          "0": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
-          ],
-          "1": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
+        "blink": {
           "2": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+            "dot i 20 24 22 24"
           ],
           "3": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
+            "dot j 20 23 22 23 21 25"
           ],
           "4": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "5": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "6": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "7": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+            "dot i 21 23"
           ]
         }
+      },
+      "ground": {
+        "y": 38,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              0
+            ],
+            [
+              3,
+              0,
+              -1,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "schweif": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              2
+            ],
+            [
+              3,
+              0,
+              0,
+              6
+            ],
+            [
+              4,
+              0,
+              0,
+              9
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "kranz": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              -5
+            ],
+            [
+              3,
+              0,
+              0,
+              -6
+            ],
+            [
+              4,
+              0,
+              0,
+              -2
+            ],
+            [
+              5,
+              0,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              2
+            ]
+          ],
+          "kopf": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -6
+            ],
+            [
+              3,
+              0,
+              0,
+              -6
+            ],
+            [
+              4,
+              0,
+              0,
+              -4
+            ],
+            [
+              5,
+              0,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "ik": {
+          "hinterfern": [
+            [
+              0,
+              20,
+              37
+            ],
+            [
+              7,
+              20,
+              37
+            ]
+          ],
+          "vorderfern": [
+            [
+              0,
+              26,
+              37
+            ],
+            [
+              7,
+              26,
+              37
+            ]
+          ],
+          "hinternah": [
+            [
+              0,
+              13,
+              37
+            ],
+            [
+              7,
+              13,
+              37
+            ]
+          ],
+          "vordernah": [
+            [
+              0,
+              32,
+              37
+            ],
+            [
+              7,
+              32,
+              37
+            ]
+          ]
+        },
+        "locks": {
+          "hinterfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 20
+            }
+          ],
+          "vorderfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 26
+            }
+          ],
+          "hinternah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 13
+            }
+          ],
+          "vordernah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 32
+            }
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "walk": {
@@ -377,242 +580,386 @@
         80,
         80
       ],
-      "tracks": {
-        "fuss": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -2,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ]
-        ],
-        "geweih": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            -6
-          ],
-          [
-            0,
-            -1,
-            -9
-          ],
-          [
-            0,
-            0,
-            -5
-          ],
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            4
-          ],
-          [
-            0,
-            -1,
-            8
-          ],
-          [
-            0,
-            0,
-            4
-          ]
-        ],
-        "panzer": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "spule": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "ladung": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            1,
-            -3
-          ],
-          false,
-          false,
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "anker": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ]
-      },
+      "tracks": {},
       "cels": {},
-      "layerCels": {
-        "anker": {
-          "0": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+      "ground": {
+        "y": 38,
+        "advanceX": 1
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              -1,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+          "schweif": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              -6
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              5
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              -4
+            ]
           ],
-          "2": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+          "kranz": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              3
+            ],
+            [
+              4,
+              0,
+              0,
+              -3
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -4
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "3": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "4": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "5": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "6": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "7": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "kopf": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              -6
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              5
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              -4
+            ]
           ]
-        }
+        },
+        "ik": {
+          "hinterfern": [
+            [
+              0,
+              22,
+              37
+            ],
+            [
+              3,
+              19,
+              37
+            ],
+            [
+              4,
+              18,
+              37
+            ],
+            [
+              5,
+              19,
+              35
+            ],
+            [
+              6,
+              20,
+              34
+            ],
+            [
+              7,
+              21,
+              35
+            ]
+          ],
+          "vorderfern": [
+            [
+              0,
+              24,
+              37
+            ],
+            [
+              1,
+              25,
+              35
+            ],
+            [
+              2,
+              26,
+              34
+            ],
+            [
+              3,
+              27,
+              35
+            ],
+            [
+              4,
+              28,
+              37
+            ],
+            [
+              7,
+              25,
+              37
+            ]
+          ],
+          "hinternah": [
+            [
+              0,
+              11,
+              37
+            ],
+            [
+              1,
+              12,
+              35
+            ],
+            [
+              2,
+              13,
+              34
+            ],
+            [
+              3,
+              14,
+              35
+            ],
+            [
+              4,
+              15,
+              37
+            ],
+            [
+              7,
+              12,
+              37
+            ]
+          ],
+          "vordernah": [
+            [
+              0,
+              34,
+              37
+            ],
+            [
+              3,
+              31,
+              37
+            ],
+            [
+              4,
+              30,
+              37
+            ],
+            [
+              5,
+              31,
+              35
+            ],
+            [
+              6,
+              32,
+              34
+            ],
+            [
+              7,
+              33,
+              35
+            ]
+          ]
+        },
+        "locks": {
+          "hinterfern": [
+            {
+              "start": 0,
+              "end": 4,
+              "x": 22
+            }
+          ],
+          "vorderfern": [
+            {
+              "start": 0,
+              "end": 0,
+              "x": 24
+            },
+            {
+              "start": 4,
+              "end": 7,
+              "x": 28
+            }
+          ],
+          "hinternah": [
+            {
+              "start": 0,
+              "end": 0,
+              "x": 11
+            },
+            {
+              "start": 4,
+              "end": 7,
+              "x": 15
+            }
+          ],
+          "vordernah": [
+            {
+              "start": 0,
+              "end": 4,
+              "x": 34
+            }
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "strike": {
@@ -626,245 +973,309 @@
         110,
         110
       ],
-      "tracks": {
-        "fuss": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 28 8 ...ai/..a/caa"
         ],
-        "geweih": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            0,
-            0
-          ],
-          [
-            -1,
-            0,
-            0
-          ],
-          [
-            1,
-            -1,
-            0
-          ],
-          [
-            3,
-            -1,
-            0
-          ],
-          [
-            2,
-            0,
-            0
-          ],
-          [
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0
-          ]
+        "3": [
+          "grid 29 9 ai/..aa/....i/.....ia/...a"
         ],
-        "panzer": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "4": [
+          "grid 35 12 ..ia/....ai..a/.....aaii/....c...aa/..........c/........c"
         ],
-        "spule": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "ladung": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          false,
-          false,
-          [
-            1,
-            2
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "anker": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "5": [
+          "grid 41 13 ...i/..a/....i"
         ]
       },
-      "cels": {},
-      "layerCels": {
-        "anker": {
-          "0": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+      "ground": {
+        "y": 38,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              -1,
+              1,
+              -3
+            ],
+            [
+              3,
+              0,
+              1,
+              0
+            ],
+            [
+              4,
+              1,
+              0,
+              3
+            ],
+            [
+              5,
+              1,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "schweif": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              0,
+              -5
+            ],
+            [
+              3,
+              0,
+              0,
+              -10
+            ],
+            [
+              4,
+              0,
+              0,
+              18
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "2": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT",
-            "line H 21 24 24 22",
-            "dot X 22 23"
+          "kranz": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -10
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              19
+            ],
+            [
+              5,
+              0,
+              0,
+              14
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "3": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "4": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "5": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "6": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "7": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT",
-            "dot F 20 24 21 24"
+          "kopf": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -5
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              4
+            ],
+            [
+              4,
+              0,
+              0,
+              11
+            ],
+            [
+              5,
+              0,
+              0,
+              8
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ]
-        }
+        },
+        "ik": {
+          "hinterfern": [
+            [
+              0,
+              20,
+              37
+            ],
+            [
+              7,
+              20,
+              37
+            ]
+          ],
+          "vorderfern": [
+            [
+              0,
+              26,
+              37
+            ],
+            [
+              7,
+              26,
+              37
+            ]
+          ],
+          "hinternah": [
+            [
+              0,
+              13,
+              37
+            ],
+            [
+              7,
+              13,
+              37
+            ]
+          ],
+          "vordernah": [
+            [
+              0,
+              32,
+              37
+            ],
+            [
+              7,
+              32,
+              37
+            ]
+          ]
+        },
+        "locks": {
+          "hinterfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 20
+            }
+          ],
+          "vorderfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 26
+            }
+          ],
+          "hinternah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 13
+            }
+          ],
+          "vordernah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 32
+            }
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "sweep": {
@@ -878,242 +1289,309 @@
         110,
         110
       ],
-      "tracks": {
-        "fuss": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 35 17 ..i/aa/.a"
         ],
-        "geweih": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -1,
-            -6
-          ],
-          [
-            -1,
-            -1,
-            -9
-          ],
-          [
-            0,
-            -1,
-            -5
-          ],
-          [
-            1,
-            0,
-            0
-          ],
-          [
-            2,
-            1,
-            4
-          ],
-          [
-            0,
-            0,
-            8
-          ],
-          [
-            0,
-            0,
-            4
-          ]
+        "3": [
+          "grid 33 11 ..c/...a/....ai/......ia/.......iac/.........c"
         ],
-        "panzer": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "4": [
+          "grid 34 12 ca/..ai/....ai/......ij/.......ija/........ij/.........ij/..........i/..........aa/...........i/...........i/...........a/..........c/..........c"
         ],
-        "spule": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "ladung": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -3
-          ],
-          false,
-          false,
-          [
-            1,
-            3
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "anker": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "5": [
+          "grid 43 20 a/.i/.i/.aa/.ia/.ai/.aa/i/.c/c"
         ]
       },
-      "cels": {},
-      "layerCels": {
-        "anker": {
-          "0": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+      "ground": {
+        "y": 38,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              3
+            ],
+            [
+              3,
+              0,
+              0,
+              -5
+            ],
+            [
+              4,
+              1,
+              -1,
+              -4
+            ],
+            [
+              5,
+              1,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              1,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "schweif": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              14
+            ],
+            [
+              2,
+              0,
+              0,
+              26
+            ],
+            [
+              3,
+              0,
+              0,
+              12
+            ],
+            [
+              4,
+              0,
+              0,
+              -22
+            ],
+            [
+              5,
+              0,
+              0,
+              -12
+            ],
+            [
+              6,
+              0,
+              0,
+              5
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "2": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+          "kranz": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              8
+            ],
+            [
+              2,
+              0,
+              0,
+              24
+            ],
+            [
+              3,
+              0,
+              0,
+              14
+            ],
+            [
+              4,
+              0,
+              0,
+              -16
+            ],
+            [
+              5,
+              0,
+              0,
+              -15
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "3": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "4": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "5": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "6": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "7": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "kopf": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              0,
+              14
+            ],
+            [
+              3,
+              0,
+              0,
+              9
+            ],
+            [
+              4,
+              0,
+              0,
+              -18
+            ],
+            [
+              5,
+              0,
+              0,
+              -10
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ]
-        }
+        },
+        "ik": {
+          "hinterfern": [
+            [
+              0,
+              20,
+              37
+            ],
+            [
+              7,
+              20,
+              37
+            ]
+          ],
+          "vorderfern": [
+            [
+              0,
+              26,
+              37
+            ],
+            [
+              7,
+              26,
+              37
+            ]
+          ],
+          "hinternah": [
+            [
+              0,
+              13,
+              37
+            ],
+            [
+              7,
+              13,
+              37
+            ]
+          ],
+          "vordernah": [
+            [
+              0,
+              32,
+              37
+            ],
+            [
+              7,
+              32,
+              37
+            ]
+          ]
+        },
+        "locks": {
+          "hinterfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 20
+            }
+          ],
+          "vorderfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 26
+            }
+          ],
+          "hinternah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 13
+            }
+          ],
+          "vordernah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 32
+            }
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "rush": {
@@ -1127,242 +1605,309 @@
         110,
         110
       ],
-      "tracks": {
-        "fuss": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 8 18 a/..i/a"
         ],
-        "geweih": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            1,
-            -6
-          ],
-          [
-            -1,
-            1,
-            -9
-          ],
-          [
-            1,
-            0,
-            -5
-          ],
-          [
-            2,
-            -1,
-            0
-          ],
-          [
-            2,
-            -1,
-            4
-          ],
-          [
-            1,
-            0,
-            8
-          ],
-          [
-            0,
-            0,
-            4
-          ]
+        "3": [
+          "grid 6 19 .ccaaai/......ij/.......a/..iaaa"
         ],
-        "panzer": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "4": [
+          "grid 4 20 .....caii/..........a/aact.....ii/.....ccaaaiij/..............a/..cctaai"
         ],
-        "spule": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "ladung": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          false,
-          false,
-          [
-            1,
-            1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "anker": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "5": [
+          "grid 8 23 a...i/..a.....c/....aii"
         ]
       },
-      "cels": {},
-      "layerCels": {
-        "anker": {
-          "0": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+      "ground": {
+        "y": 38,
+        "advanceX": 0
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              -4
+            ],
+            [
+              3,
+              1,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              1,
+              4
+            ],
+            [
+              5,
+              1,
+              0,
+              1
+            ],
+            [
+              6,
+              1,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "1": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "schweif": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -5
+            ],
+            [
+              2,
+              0,
+              0,
+              2
+            ],
+            [
+              3,
+              0,
+              0,
+              16
+            ],
+            [
+              4,
+              0,
+              0,
+              25
+            ],
+            [
+              5,
+              0,
+              0,
+              9
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "2": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+          "kranz": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              6
+            ],
+            [
+              3,
+              0,
+              0,
+              15
+            ],
+            [
+              4,
+              0,
+              0,
+              28
+            ],
+            [
+              5,
+              0,
+              0,
+              20
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ],
-          "3": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "4": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "5": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "6": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "7": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "kopf": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -6
+            ],
+            [
+              2,
+              0,
+              0,
+              2
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              18
+            ],
+            [
+              5,
+              0,
+              0,
+              8
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
           ]
-        }
+        },
+        "ik": {
+          "hinterfern": [
+            [
+              0,
+              20,
+              37
+            ],
+            [
+              7,
+              20,
+              37
+            ]
+          ],
+          "vorderfern": [
+            [
+              0,
+              26,
+              37
+            ],
+            [
+              7,
+              26,
+              37
+            ]
+          ],
+          "hinternah": [
+            [
+              0,
+              13,
+              37
+            ],
+            [
+              7,
+              13,
+              37
+            ]
+          ],
+          "vordernah": [
+            [
+              0,
+              32,
+              37
+            ],
+            [
+              7,
+              32,
+              37
+            ]
+          ]
+        },
+        "locks": {
+          "hinterfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 20
+            }
+          ],
+          "vorderfern": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 26
+            }
+          ],
+          "hinternah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 13
+            }
+          ],
+          "vordernah": [
+            {
+              "start": 0,
+              "end": 7,
+              "x": 32
+            }
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "swim": {
@@ -1376,242 +1921,407 @@
         110,
         110
       ],
-      "tracks": {
-        "fuss": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            7
-          ],
-          [
-            0,
-            8
-          ],
-          [
-            -1,
-            8
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 9 37 ..iaa....ct.......ttcc..../tacc...............caaiiiit"
         ],
-        "geweih": [
-          [
-            0,
-            5,
-            0
-          ],
-          [
-            1,
-            6,
-            -6
-          ],
-          [
-            1,
-            7,
-            -9
-          ],
-          [
-            0,
-            8,
-            -5
-          ],
-          [
-            -1,
-            8,
-            0
-          ],
-          [
-            -1,
-            7,
-            4
-          ],
-          [
-            -1,
-            6,
-            8
-          ],
-          [
-            0,
-            5,
-            4
-          ]
+        "1": [
+          "grid 8 37 ..iaa.......tt........ciaat/..ttc.....................ct"
         ],
-        "panzer": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "2": [
+          "grid 10 36 .i.........................a/iiacc.................caai/...ctt..............cc"
         ],
-        "spule": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "3": [
+          "grid 9 37 .aiaa................ccaait/..cct.......tct......tt...c"
         ],
-        "ladung": [
-          [
-            0,
-            5
-          ],
-          [
-            2,
-            5
-          ],
-          [
-            2,
-            5
-          ],
-          false,
-          false,
-          [
-            -2,
-            9
-          ],
-          [
-            -2,
-            7
-          ],
-          [
-            0,
-            5
-          ]
+        "4": [
+          "grid 9 37 ..ctcc...............caai/ctaiiaa............ct..tic"
         ],
-        "anker": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "5": [
+          "grid 7 37 .aac....................aiiacc/..ttcct...............tcc"
+        ],
+        "6": [
+          "grid 8 36 ...a......................i/ciaacc..................tiaac/..t....................ct"
+        ],
+        "7": [
+          "grid 10 37 .iacc...............ccttcct/...tt....ccc...........aaii"
         ]
       },
-      "cels": {},
-      "layerCels": {
-        "anker": {
-          "0": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              5,
+              -3
+            ],
+            [
+              1,
+              1,
+              4,
+              -4
+            ],
+            [
+              2,
+              1,
+              4,
+              -3
+            ],
+            [
+              3,
+              0,
+              5,
+              0
+            ],
+            [
+              4,
+              0,
+              6,
+              3
+            ],
+            [
+              5,
+              -1,
+              6,
+              3
+            ],
+            [
+              6,
+              -1,
+              5,
+              2
+            ],
+            [
+              7,
+              0,
+              5,
+              0
+            ]
           ],
-          "1": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+          "schweif": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ],
+            [
+              5,
+              0,
+              0,
+              -2
+            ],
+            [
+              6,
+              0,
+              0,
+              -5
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
           ],
-          "2": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
+          "kranz": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              11
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ],
+            [
+              5,
+              0,
+              0,
+              -4
+            ],
+            [
+              6,
+              0,
+              0,
+              -9
+            ],
+            [
+              7,
+              0,
+              0,
+              -4
+            ]
           ],
-          "3": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "4": [
-            "grid 14 26 UHHHU/HXXXH/UHHHU"
-          ],
-          "5": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "6": [
-            "grid 14 26 TUHUT/FHXHF/TUHUT"
-          ],
-          "7": [
-            "grid 14 26 TUUUT/UHXFU/TUUUT"
+          "kopf": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ],
+            [
+              5,
+              0,
+              0,
+              -2
+            ],
+            [
+              6,
+              0,
+              0,
+              -5
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
           ]
-        }
+        },
+        "ik": {
+          "hinterfern": [
+            [
+              0,
+              22,
+              40
+            ],
+            [
+              1,
+              21,
+              39
+            ],
+            [
+              2,
+              20,
+              39
+            ],
+            [
+              3,
+              19,
+              40
+            ],
+            [
+              4,
+              18,
+              41
+            ],
+            [
+              5,
+              19,
+              41
+            ],
+            [
+              6,
+              20,
+              40
+            ],
+            [
+              7,
+              21,
+              40
+            ]
+          ],
+          "vorderfern": [
+            [
+              0,
+              24,
+              40
+            ],
+            [
+              1,
+              25,
+              39
+            ],
+            [
+              2,
+              26,
+              39
+            ],
+            [
+              3,
+              27,
+              40
+            ],
+            [
+              4,
+              28,
+              41
+            ],
+            [
+              5,
+              27,
+              41
+            ],
+            [
+              6,
+              26,
+              40
+            ],
+            [
+              7,
+              25,
+              40
+            ]
+          ],
+          "hinternah": [
+            [
+              0,
+              11,
+              40
+            ],
+            [
+              1,
+              12,
+              39
+            ],
+            [
+              2,
+              13,
+              39
+            ],
+            [
+              3,
+              14,
+              40
+            ],
+            [
+              4,
+              15,
+              41
+            ],
+            [
+              5,
+              14,
+              41
+            ],
+            [
+              6,
+              13,
+              40
+            ],
+            [
+              7,
+              12,
+              40
+            ]
+          ],
+          "vordernah": [
+            [
+              0,
+              34,
+              40
+            ],
+            [
+              1,
+              33,
+              39
+            ],
+            [
+              2,
+              32,
+              39
+            ],
+            [
+              3,
+              31,
+              40
+            ],
+            [
+              4,
+              30,
+              41
+            ],
+            [
+              5,
+              31,
+              41
+            ],
+            [
+              6,
+              32,
+              40
+            ],
+            [
+              7,
+              33,
+              40
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     }
   }
