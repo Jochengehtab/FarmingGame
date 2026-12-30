@@ -15,11 +15,12 @@ struct StoryTrial {
     int columns=0;
     static constexpr std::array notes{0,3,1,2};
     static constexpr float playback=3.6f;
+    static constexpr float beatEnd=3.25f;
 
     void begin(const T& tale) {
         *this={};
         if (tale.step==T::Wake || tale.step==T::Order || tale.step==T::Echo ||
-                 tale.step==T::Stomp || tale.step==T::Rattle) task=Knock;
+                 tale.step==T::Stomp || tale.step==T::Rattle || tale.step==T::LastBeat) task=Knock;
         else if (tale.alarm()) {
             task=Wire;
             columns=2;
@@ -66,7 +67,7 @@ struct StoryTrial {
         if (beat<.32f) return 0;
         if (beat>=.6f && beat<.92f) return 1;
         if (beat>=1.2f && beat<2.f) return 2;
-        return beat>=2.4f && beat<3.25f ? 3 : -1;
+        return beat>=2.4f && beat<beatEnd ? 3 : -1;
     }
     void miss() {
         started=age;

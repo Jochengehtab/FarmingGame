@@ -8,10 +8,10 @@
 // Staged memories use the same actors and attack clips as the village.
 class StoryMemory {
     SDL_Renderer* renderer;
-    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> art,press,shaft;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> art,press,shaft,adversary;
     VillageLight light;
     CharacterAnimation hero;
-    StrategySprites::Atlas marshal,bee,golem;
+    StrategySprites::Atlas marshal,bee,golem,dragonfly;
     float clock=0,contact=.8f;
 public:
     StoryTrial trial;

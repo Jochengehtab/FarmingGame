@@ -21,7 +21,7 @@ private:
     SDL_Renderer* renderer;
     const GameSettings& settings;
     Texture load(const char* name);
-    Texture wall,floor,lift,vent,brokenLines;
+    Texture wall,floor,lift,vent,brokenLines,memorySheet,flight;
     Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
     Texture transmission,actuators,devices,specimens,backwall,serviceUnits;
     std::array<Texture,4> fixtures;
@@ -39,7 +39,12 @@ private:
     std::array<float,4> pressure{};
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
-    enum Phase { Wake, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
+    enum Phase { Wake, Recall, FirstSight, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Reflect,
+                 Discard, Mercy, Reflex, Ambush, Leave, Ruins, Done } phase=Wake;
+    int memory=0;
+    bool opening() const { return phase==Wake || phase==Recall || phase==FirstSight; }
+    bool trainingMemory() const { return phase>=Discard && phase<=Reflex; }
+    bool reading() const;
     bool driving(int bay) const;
     void change(Phase state);
     void approach(Point destination);
@@ -54,6 +59,7 @@ private:
         int w,h;
         float zoom,x,y;
         SDL_FRect action,skip;
+        SDL_FRect walk{},again{};
         SDL_FRect answer(bool second) const;
         SDL_FPoint screen(SDL_FPoint p) const;
         void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh,int columns=0) const;

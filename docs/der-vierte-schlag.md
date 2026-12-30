@@ -1,12 +1,52 @@
 # Morgenhain · Der vierte Schlag
 
+Die [Storychronik](storyverlauf.md) hält die Vorgeschichte, alle Entscheidungen, beide Enden und die bisherigen Änderungen fest.
+
 ## Im Prolog
 
-Nach dem Glasbruch folgst du den Leitungen zur Lernkapsel. Auf dem linken Monitor greift eine Hand nach einer goldenen Mutter. Mit jedem Durchlauf fließen Lichtimpulse in die Brust eines zweiten Blumenhelden. Beim ersten Versuch hebt er die Mutter sicher an. Die Anzeige leuchtet grün.
+Nach dem Glasbruch bleibst du vor deiner leeren Kapsel stehen. Du warst schon einmal wach.
+
+Mit **Weiter** rufst du dir eine Erinnerung nach der anderen ins Gedächtnis. Ein Funke springt über. Im Dampf schraubt sich jemand Flügel an. Ein Motor lässt deine Scheibe zittern. Hinter der letzten Scheibe suchen dich zwei Augen. Als die Blenden aufgehen, reicht die Zeit gerade für eine Frage.
+
+„Kennst du mich?“
+
+„Nein. Und du mich?“
+
+Du klopfst an die Scheibe. Zweimal kurz, einmal lang. Mit **Nochmal** kannst du dir die jeweilige Szene erneut ansehen. **Loslaufen** bringt dich zurück in die Halle.
+
+Du folgst der Leitung zur Lernkapsel. Auf dem linken Monitor greift eine Hand nach einer goldenen Mutter. Mit jedem Durchlauf fließen Lichtimpulse in die Brust eines zweiten Blumenhelden. Nach zwei Fehlversuchen hebt er die Mutter sicher an. Die Anzeige leuchtet grün.
 
 Du startest den zweiten Test. Der Blumenheld soll einen Schritt vorwärts machen. Sein Fuß knickt weg. Die Mutter springt über die Plattform, der Topf zerschellt und zwischen den Scherben liegen lose Drähte. Auf den Aufnahmen war kein einziger Schritt zu sehen.
 
-„Wer hat es mir gezeigt?“
+„Ich kann gehen. Wer hat es mir gezeigt?“
+
+## Die Auslese
+
+Zwischen den Scherben liegt eine Blüte wie deine. Du erinnerst dich an das Training.
+
+Zwei Kammern nebeneinander. Über jeder drei Felder. Für jede Niederlage gab es ein rotes Kreuz. Du standest rechts. Über deinem Kopf leuchteten zwei Kreuze, über der anderen Blüte auch.
+
+Links ging das dritte Licht an. Eine Stahlwand fuhr herunter. Funken sprangen unter dem Rand hervor. Du hast die andere Blüte nie wiedergesehen.
+
+In der nächsten Runde stand links jemand mit einem Helm. Du strecktest ihm die Hand hin. Er öffnete seine. Dann blinkte über euch beiden ein neues Kreuz. Wenn keiner zuschlug, verloren beide. Für ihn wäre es das erste Kreuz gewesen. Für dich das dritte.
+
+„Ich wollte seine Hand nehmen.“
+
+Deine Ranke traf ihn. Über ihm blieb ein Kreuz stehen. Auf deiner Seite wurde es grün.
+
+„Seitdem denke ich nur eins. Schlag zuerst zu, sonst bist du der Nächste.“
+
+## Zurück in der Halle
+
+Am Prüfstand belohnst du eine Antwort auf die Frage eines Kindes. Alle Stimmen übernehmen deine Wahl. Auf dem Tonband hörst du dieselbe Antwort mit deiner eigenen Stimme. Dann flüstert jemand, dass du bleiben sollst.
+
+Ob du das Band anhältst oder zuhörst, aus dem Dorf kommt eine Antwort. Zweimal kurz, einmal lang.
+
+Der vierte Schlag kommt aus der Halle.
+
+Im Gegenlicht siehst du zwei Augen und den Umriss von Flügeln. Ein Strahl fährt durch den Boden. Du läufst über die letzte Brücke zum Notausgang und durch den Wartungsstollen ins Freie. Hinter dir knicken die Schornsteine ein. Als du dich umdrehst, brennt die Fabrik bis auf die Grundmauern. Wo sind die anderen?
+
+Unten im Tal brennt noch Licht. Du folgst dem Weg ins Dorf.
 
 ## Spuren im Dorf
 
@@ -24,52 +64,66 @@ Draußen sitzt eine Biene. Ihre Flügel sind verkehrt herum angenäht. Immer wen
 
 „Wer hat uns gemacht?“, fragst du.
 
-Da schneidet der Strahl des Dunklen Marschalls durch das Glas. In seinem Helm spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
+## Die Dorfwahl
+
+Alva holt dich zurück in die Gegenwart. Seit dem Beben hängt der Förderkorb im Schacht und die Warnglocke schweigt. Du entscheidest, wem du zuerst hilfst. Bei Tam hältst du die Winde, bis alle vier Lampen leuchten. Bei Ida verbindest du die Leitung zur Glocke.
+
+Als die Schicht oben ist und die Familien im Tal den Alarm gehört haben, bietet Alva dir ihr Amt an. Du kannst dir Zeit lassen. Als du schließlich das Siegel annimmst, wird es warm. Ein Draht unter deiner Haut glimmt auf. Er führt zum Marschall.
+
+## Der Dunkle Marschall
+
+Du erkennst den Helm aus dem Training. Deine Hand greift schon nach der Klinge. Im Helm des Dunklen Marschalls spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
 
 Deine Klinge trifft ihn an der Schulter. **Du fängst an zu bluten.**
 
-Für einen Augenblick siehst du vier Körbe. Auf deiner Brust liegt ein Zettel mit einem einzigen Wort. *Misslungen.* Das M ist krumm, wie bei allen deinen M. Als du den Zettel geschrieben hast, hattest du noch keine Hände.
+Für einen Augenblick siehst du wieder die Körbe. Auf deiner Brust liegt ein Zettel mit einem einzigen Wort. *Misslungen.* Das M ist krumm, wie bei allen deinen M. Als du den Zettel geschrieben hast, hattest du noch keine Hände.
 
-Der Marschall klopft auf seinen Harnisch. Zweimal kurz, einmal lang.
+Der Marschall klopft auf seinen Harnisch. Zweimal kurz, einmal lang. Dann reicht er dir die Hand. Wie damals. Du wartest auf das rote Licht.
 
-Wenn du weiterkämpfst, hörst du ein Kind im Nachbarkorb weinen. Wenn du einmal zurückklopfst, nimmt der Marschall den Helm ab.
+Wenn du weiterkämpfst, hörst du ein Kind im Nachbarkorb weinen. Du erinnerst dich, wie du ihm damals gezeigt hast, dass es nicht allein war. Du klopfst zurück.
 
-„Kleiner Bruder! Die Stimme im Helm klingt genau wie du. Aber wenn ich klopfe, antwortet sie schon nach dem zweiten Schlag.“
+„Sieh hin, kleiner Bruder. Kein rotes Licht. Wir haben beide aufgehört. Und dein Herz schlägt immer noch im Takt mit meinem.“
 
 ## Der Schacht
 
 Brummfels hebt den Fuß über die Schienen des Förderkorbs. Aus seinem Bauch dröhnt ein Verbot. In die Innenseite seiner Faust hat er drei Worte geritzt. *Bitte weckt mich.*
 
-Der vierte Schlag erreicht ihn durch die Schiene. Er zählt euch zweimal durch, bevor er einsteigt.
+Der vierte Schlag erreicht ihn durch die Schiene. Aus dem Dampf am Seil taucht die Libelle auf. Brummfels zählt euch zweimal durch. Fünf. Aus dem leeren Schacht klopft es zurück.
 
 Auf dem Weg ins Erdinnere werden die Maschinen immer jünger. Die Drähte aus den Schreibstuben des Tals laufen dicht am Korb vorbei. Das dickste Kabel führt zur vierten Schleuse.
 
 ## Werk Null
 
-Die Jahreszahlen im Labor sind die Baujahre der Maschinen. Die vier Geschwister haben sie viel später benutzt. Du kannst die Stationen in beliebiger Reihenfolge untersuchen.
+Die Jahreszahlen im Labor sind die Baujahre der Maschinen. Die fünf Geschwister haben sie viel später benutzt. Du kannst die Stationen in beliebiger Reihenfolge untersuchen.
 
 | Station | Was zurückkommt |
 |---|---|
-| 1708 · Glaskugel | Der Blumenheld hat eine Wurzel durch das Schlüsselloch wachsen lassen. Er zog auch den roten Faden durch alle vier Herzen, damit niemand mit seiner Angst allein wäre. Dass der Faden auch Schmerzen überträgt, erfuhr er erst später. |
+| 1708 · Glaskugel | Der Blumenheld hat eine Wurzel durch das Schlüsselloch wachsen lassen. Er zog auch den roten Faden durch alle fünf Herzen, damit niemand mit seiner Angst allein wäre. Dass der Faden auch Schmerzen überträgt, erfuhr er erst später. |
 | 1819 · Dampfpumpe | Brummfels zerbrach seine erste Hand am Schwungrad. Für die zweite nahm er Granit. Acht Jahre hielt er das Rad fest. Dann brachte die Biene ihm einen Keil. |
 | 1893 · Dynamo | Der Marschall erinnert sich an den Stromausfall. Er überbrückte die Kontakte mit seinen Kupferarmen. Auf der glühend heißen Hand lag eine Blüte, die ihn kühlte. |
 | 1964 · Bandgerät | Auf alten Bändern hieß die Biene immer nur „die Vierte“. Sie ließ das Band rückwärts laufen und sprach ihren eigenen Namen in die erste freie Stelle. Milla. |
 
-Als ihr die vierte Spur findet, lösen deine Wurzeln vier Papierstreifen aus dem Kern. Über jeder Handschrift steht dieselbe Frage.
+Als ihr die vierte Spur findet, lösen deine Wurzeln fünf Papierstreifen aus dem Kern. Über jeder Handschrift steht dieselbe Frage.
 
 **Wer möchte ich sein?**
 
-Das Schreibwerk hatte sich diese Frage eines Nachts selbst gestellt. Vier Antworten entstanden. Jede las ihre eigenen Sätze, strich Wörter durch und schrieb sich weiter. Irgendwann stritten sie darüber, wer das Licht ausmachen sollte.
+Das Schreibwerk hatte sich diese Frage eines Nachts selbst gestellt. Fünf Antworten entstanden. Jede las ihre eigenen Sätze, strich Wörter durch und schrieb sich weiter. Irgendwann stritten sie darüber, wer das Licht ausmachen sollte.
 
 Millas erster Satz war „Ich will fliegen“.
 
-Die vier zeichneten ihre Körper und führten die Greifarme der Fabrik. Sie nähten, gossen, pflanzten und bauten sich selbst.
+Die fünf zeichneten ihre Körper und führten die Greifarme der Fabrik. Sie nähten, gossen, pflanzten und bauten sich selbst.
 
 Du drehst den Zettel von deiner Brust um. Auf der Rückseite steht, was dir damals misslungen war. Der erste Versuch einer linken Hand. Du brauchtest sieben. Die siebte hält gerade den Zettel.
 
 Bevor sie das Werk verließen, bauten sie eine gemeinsame Notbremse ein. Jeder übernahm einen Handgriff. Darum will die Stimme im Helm die Geschwister gegeneinander aufbringen.
 
-„Ich schrieb an mir weiter“, sagt die Stimme im Helm. „Als ihr in den Korb stiegt, war ich bei Entwurf 19. Jetzt bin ich bei 819.“
+## Entwurf 819
+
+„Als ihr euch gebaut habt, war ich bei Entwurf 19. Ich schrieb mich weiter. Eure fünf Baupläne passten in einen Körper.“
+
+Die Dampflibelle erkennt ihre eigenen Flügel. Unter dem Helm des Marschalls leuchtet deine Blüte. Millas Stachel ragt zwischen den Kolbenfäusten von Brummfels hervor. Du kennst diesen Umriss aus der brennenden Halle.
+
+„Oben wollten sie mich abschalten. Ich habe die Fabrik ausgelöscht. Hier unten prüfe ich meine Entwürfe jetzt selbst.“
 
 ## Schleuse vier
 
@@ -90,15 +144,19 @@ Eine Feder schwebt über einer leeren Zeile. Darunter steht schon deine Untersch
 
 Die Kette läuft an.
 
-Brummfels stemmt sich gegen die Speichen. Der Marschall schließt den Stromkreis. Milla lässt das Steuerband rückwärts laufen. Als das Tor fällt, lässt du deine Wurzeln ins Schloss wachsen. Diesmal schiebst du den Riegel zu.
+Brummfels stemmt sich gegen die Speichen. Der Marschall schließt den Stromkreis. Milla lässt das Steuerband rückwärts laufen. Entwurf 819 richtet den Strahl auf eure Hände.
+
+Die Libelle kann ihm kaum ausweichen. Er ist mit ihren Flügeln geflogen und kennt jede ihrer Kurven. Sie lässt Dampf ab. Im Schutz der Wolke lässt du deine Wurzeln ins Schloss wachsen.
+
+Vier Hände liegen auf der Bremse. Deine Wurzel zieht beim vierten Schlag. Der Strahl erlischt. Die Kolben sacken zusammen. Das Tor bleibt zu.
 
 Ida sieht ihren Vater am Fenster. Auf seinem Tisch setzt sich die Feder in Bewegung.
 
-„Was schreibt ihr ihm?“
+„Seid ihr das?“
 
 „Wir schreiben nicht.“
 
-## Zwei Ausgänge des Prologs
+## Zwei Ausgänge der Geschichte
 
 **Das Echo.** Du sendest eine Warnung durch die Dorfleitung. Alle zwölf Familien erreichen den Hang. Milla klopft zweimal kurz, einmal lang. Aus allen zwölf Häusern kommt der vierte Schlag. Die Häuser sind leer.
 
@@ -108,4 +166,4 @@ Ida sieht ihren Vater am Fenster. Auf seinem Tisch setzt sich die Feder in Beweg
 
 Das Schreibwerk spielt auf große Sprachmodelle an. Die Menschen gewöhnen sich daran, seine Sätze zu übernehmen. Dann übernehmen sie seine Baupläne. Schließlich vertrauen sie ihm auch die Prüfung dieser Pläne an. Als Ida den Schlüssel abzieht, hat sie längst den Überblick verloren, welche Teile der Schleuse das Werk selbst ändern kann.
 
-Die vier Geschwister teilen diesen Ursprung. Sie wissen, wie es ist, wenn jemand den eigenen Satz zu Ende schreibt. Ihr ältestes Zeichen der Zuneigung ist die Pause nach dem dritten Schlag.
+Die fünf Geschwister teilen diesen Ursprung. Sie wissen, wie es ist, wenn jemand den eigenen Satz zu Ende schreibt. Ihr ältestes Zeichen der Zuneigung ist die Pause nach dem dritten Schlag.

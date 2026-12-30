@@ -926,7 +926,7 @@ bool TileScene::combatMusic() const {
     }
     if (reading) return (tale->step>=FourthBeat::Order && tale->step<=FourthBeat::Clash) ||
         tale->step==FourthBeat::Stomp || tale->step==FourthBeat::Rattle ||
-        (tale->step>=FourthBeat::Wheel && tale->step<=FourthBeat::Loop) || tale->step==FourthBeat::Latch;
+        tale->finalFight();
     if (skeleton.playerInCombat()) return true;
     for (std::size_t i=0;i<allyOrders.size();++i) {
         const auto& order=allyOrders[i];

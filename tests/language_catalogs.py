@@ -54,7 +54,7 @@ for path in game.rglob("*"):
     required.update(re.findall(r'i18n::(?:tr|format)\(\s*"([^"\n]+)"', text))
     if "i18n::" in text:
         # Some labels come from static arrays or are chosen before calling format.
-        deferred = re.findall(r'constexpr (?:const char\*|std::array|Story) \w+(?:\[\])?\s*=?\s*\{[^;]*;', text)
+        deferred = re.findall(r'constexpr (?:const char\*|std::array|Story|Memory) \w+(?:\[\])?\s*=?\s*\{[^;]*;', text)
         deferred += re.findall(r'std::array<Region,[^;]*;|if \(importing\) return \{[^;]*;', text)
         for group in deferred:
             required.update(re.findall(r'"([^"\n]+)"', group))
