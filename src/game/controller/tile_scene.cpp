@@ -1183,7 +1183,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
     campArt.syncDay(dayCycle);
     if (!warmIndex) {
         light.sky=dayCycle.light();
-        tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH);
+        tileRenderer.render(camera.zoom, camera.offsetX, camera.offsetY, winW, winH, true);
         drawBuildingRange();
         campArt.deferHealth();
     }
@@ -1399,6 +1399,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             *warmIndex=slot+1;
         }
         const auto& drawable=drawables[slot];
+        if (!warmIndex) tileRenderer.drawTreesBefore(drawable.depth);
         reflections.depth=drawable.depth;
         if (drawable.rivalShip) {
             const auto& ship=skeleton.ferry(drawable.rivalShip);
@@ -1505,6 +1506,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             } else player->render(renderer,camera.zoom,camera.offsetX,camera.offsetY,skeleton.playerLevel());
         }
     }
+    if (!warmIndex) tileRenderer.drawTreesBefore();
     reflections.finish();
     gestures.drawProps(renderer,friendArt.get(renderer),camera);
     skeleton.renderTowerShots(renderer,tileModel,camera.zoom,camera.offsetX,camera.offsetY);
