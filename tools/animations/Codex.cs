@@ -249,7 +249,11 @@ namespace Morgenhain {
             // Keep the result locally before destroying the only copy of the fork.
             if(status=="updated") {
                 Report("Übernehme und prüfe die Änderungen …",false);
-                work.Publish(Str(result,"file"),()=>save(label,child,summary));
+                work.Publish(Str(result,"file"),report=>{
+                    note.Changes=report;
+                    try {save(label,child,summary);}
+                    catch {note.Changes=null;throw;}
+                });
             } else {
                 if(work.HasChanges())throw new InvalidDataException("Der Fork meldet keine Änderung, hat aber Dateien geändert.");
                 save(label,child,summary);

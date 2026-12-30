@@ -153,7 +153,7 @@ namespace Morgenhain {
             if(pending.Contains(note)||running.Any(j=>j.Note==note))return;
             try {
                 note.Status=chat.Thread==null?"Lokal":Note.Queued;
-                note.Detail=null;note.Fork=null;note.Finished=null;note.SessionId=null;
+                note.Detail=null;note.Fork=null;note.Finished=null;note.SessionId=null;note.Changes=null;
                 book.Store(note);
                 if(fresh)draft.Clear();
                 Text("Status").Text=note.Status;
@@ -210,7 +210,10 @@ namespace Morgenhain {
         void SaveProgress(Note n,string status,string fork,string detail) {
             // The first successful result is saved before the fork is deleted.
             // Keep the fork for inspection if the new catalog cannot be opened.
-            if(status==Note.Updated && n.Status==Note.Working)Reload();
+            if(status==Note.Updated && n.Status==Note.Working) {
+                if(n.Changes!=null)n.Changes.Match(catalog,n.Figure);
+                Reload();
+            }
             n.Status=status;n.Fork=fork;n.Detail=detail;
             if(fork!=null)n.SessionId=fork;
             if(status!=Note.Working && n.Finished==null)n.Finished=DateTime.UtcNow.ToString("O");
@@ -300,18 +303,13 @@ namespace Morgenhain {
                 panel.Children.Add(card);
                 // Earlier studios didn't distinguish the three original ranks
                 // from the new damaged ranks. Never rewrite a saved comment.
-                if(n.Level>=1&&n.Level<=3) {
-                    var actor=catalog.All.FirstOrDefault(f=>f.Id==n.Figure&&f.RepairStages);
-                    if(actor!=null&&!parts[0].Contains(actor.RankName(n.Level))) {
-                        var original=n.AtFormerRank();
-                        if(Available(original)) {
-                            var jump=new Button{Content="Original auf Stufe "+original.Level+" ansehen",
-                                ToolTip="Für Kommentare aus der Zeit vor den Reparaturstufen",
-                                Foreground=AccentText,FontSize=12,Margin=new Thickness(0,0,4,8)};
-                            jump.Click+=(s,e)=>OpenNote(original);
-                            panel.Children.Add(jump);
-                        }
-                    }
+                var original=SessionTarget(n);
+                if(original!=n&&Available(original)) {
+                    var jump=new Button{Content="Original auf Stufe "+original.Level+" ansehen",
+                        ToolTip="Für Kommentare aus der Zeit vor den Reparaturstufen",
+                        Foreground=AccentText,FontSize=12,Margin=new Thickness(0,0,4,8)};
+                    jump.Click+=(s,e)=>OpenNote(original);
+                    panel.Children.Add(jump);
                 }
                 if(n.Updates.Count>0 && n.Status!=Note.Working) {
                     var details=new Expander {
@@ -351,6 +349,7 @@ namespace Morgenhain {
                     studio=new Studio(new Catalog(root,true),chat,notes);
                     studio.SyncError(ex);
                 }
+                if(args.Contains("--sessions"))studio.ToggleSessions();
                 app.Run(studio.View);
             } catch(Exception ex){MessageBox.Show(ex.Message,"Animationsstudio",MessageBoxButton.OK,MessageBoxImage.Error);}
         }

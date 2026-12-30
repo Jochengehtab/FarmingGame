@@ -197,7 +197,33 @@ namespace Morgenhain {
             var jump=ui.UI<StackPanel>("History").Children.OfType<Button>().Last();
             jump.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Check(ui.Capture("Test").Level==4&&ui.Capture("Test").Position==3&&old.Level==1,"original three-rank history");
+            old.Status=Note.Updated;
+            Click(ui,"Sessions");Act(ui);
+            Check(ui.Capture("").Level==4&&old.Level==1&&ui.UI<TextBlock>("SessionTarget").Text.Contains("heute auf Stufe 4"),
+                "old sessions use intact ranks without modifying their notes");
+            Click(ui,"SessionComment");
             book.Notes.Remove(old);
+            var change=ui.Capture("Test");
+            change.Status=Note.Updated;
+            change.Changes=new ChangeReport{Files=new[]{"Geändert · assets/sheet.png"}};
+            var frame=c.All.First(f=>f.Id==change.Figure).Get(2,0)["Laufen"][1];
+            change.Changes.cells[c.Relative(frame.Sheet)]=new HashSet<Int32Rect>{frame.Rect};
+            change.Changes.Match(c,change.Figure);
+            var saved=new JavaScriptSerializer();
+            book.Notes.Add(saved.Deserialize<Note>(saved.Serialize(change)));
+            Click(ui,"Sessions");Click(ui,"EditedSessions");Act(ui);
+            var edits=ui.UI<StackPanel>("SessionChanges");
+            Check(edits.Children.OfType<TextBlock>().Last().Text.Contains("assets/sheet.png"),"published file list");
+            var clipJump=edits.Children.OfType<Button>().First();
+            clipJump.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Act(ui);
+            Check(ui.Capture("").Level==2&&ui.Capture("").Position==1&&ui.Capture("").Clip=="Laufen","jump to changed frame");
+            Screen(ui.View,"changed.png");
+            Click(ui,"SessionJump");
+            Check(ui.Capture("").Level==4&&ui.Capture("").Position==3,"back to original comment");
+            ui.UI<TextBox>("SessionSearch").Text="sheet.png";
+            Check(ui.UI<ListBox>("SessionList").Items.Count==1,"search in edited paths");
+            Click(ui,"SessionComment");
+            book.Notes.Clear();
             search.Text="---";
             Check(reference.Source==null,"empty comparison");
             compare.IsChecked=false;
@@ -467,8 +493,8 @@ namespace Morgenhain {
                 FramePair(sheet,3,1,Path.Combine(a.Root,png));
                 FramePair(sheet,0,5,Path.Combine(b.Root,png));
                 FramePair(sheet,6,1,Path.Combine(c.Root,png));
-                a.Publish(png,()=>{});
-                b.Publish(png,()=>{});
+                a.Publish(png,report=>Check(report.cells["assets/pair.png"].Single().X==0,"first edited cell"));
+                b.Publish(png,report=>Check(report.cells["assets/pair.png"].Single().X==48,"independent merged cell"));
                 FramePair(sheet,3,5,Path.Combine(assets,"expected.png"));
                 var pics=new Pictures(new Catalog(root));
                 byte[] expected=new byte[96*48*4],actual=new byte[expected.Length];
@@ -477,18 +503,25 @@ namespace Morgenhain {
                 Check(expected.SequenceEqual(actual),"lossless integration of exported cells");
                 var before=File.ReadAllBytes(path);
                 File.WriteAllText(Path.Combine(c.Root,"assets","extra.txt"),"other");
-                try {c.Publish(png,()=>{});throw new Exception("same cell accepted");}catch(IOException){}
+                try {c.Publish(png,report=>{});throw new Exception("same cell accepted");}catch(IOException){}
                 Check(before.SequenceEqual(File.ReadAllBytes(path))&&!File.Exists(Path.Combine(assets,"extra.txt")),"atomic conflict");
             }
             string text=@"assets\data.txt";
             File.WriteAllText(Path.Combine(root,text),"first");
             using(var edit=copy(0)) {
                 File.WriteAllText(Path.Combine(edit.Root,text),"second");
-                try {edit.Publish(text,()=>{throw new InvalidDataException("catalog");});}catch(InvalidDataException){}
+                try {edit.Publish(text,report=>{throw new InvalidDataException("catalog");});}catch(InvalidDataException){}
                 Check(File.ReadAllText(Path.Combine(root,text))=="first","rollback failed preview");
                 File.WriteAllText(Path.Combine(root,text),"external");
-                try {edit.Publish(text,()=>{});throw new Exception("external change lost");}catch(IOException){}
+                try {edit.Publish(text,report=>{});throw new Exception("external change lost");}catch(IOException){}
                 Check(File.ReadAllText(Path.Combine(root,text))=="external","protect external changes");
+            }
+            using(var edit=copy(0)) {
+                string added=@"assets\new.txt";
+                File.WriteAllText(Path.Combine(edit.Root,added),"new");
+                File.Delete(Path.Combine(edit.Root,text));
+                edit.Publish(added,report=>Check(report.Files.Length==2&&report.Files.Contains("Neu · assets/new.txt")&&
+                    report.Files.Contains("Gelöscht · assets/data.txt"),"include unreported additions and deletions"));
             }
             Console.WriteLine("OK disjoint sheet cells, overlap conflict, external edits and rollback");
         }
@@ -604,6 +637,7 @@ namespace Morgenhain {
                 Click(ui,"Sessions");Act(ui);
                 var selected=new Notebook(book.DirectoryPath).Notes.Single();
                 Check(selected.Fork==null&&selected.SessionId!=null&&selected.Finished!=null,"keep session identity after cleanup");
+                Check(selected.Changes.Files.Single()=="Neu · assets/"+selected.SessionId+".txt","persist actual file changes after fork cleanup");
                 Check(ui.Capture("").Context==note.Context&&ui.UI<TextBlock>("SessionUpdates").Text.Contains("Die Schritte stimmen."),
                     "session opens exact follow-up clip, frame and public progress");
                 Click(ui,"Prev");Click(ui,"SessionJump");Act(ui);

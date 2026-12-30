@@ -6,9 +6,38 @@ using System.Text;
 using System.Web.Script.Serialization;
 
 namespace Morgenhain {
+    sealed class ClipEdit {
+        public int Level, Direction;
+        public string Clip;
+        public int[] Frames;
+    }
+
+    sealed class ChangeReport {
+        public string[] Files;
+        public List<ClipEdit> Clips=new List<ClipEdit>();
+        // Only the clip names and frame numbers belong in the notebook.
+        internal readonly Dictionary<string,HashSet<System.Windows.Int32Rect>> cells=
+            new Dictionary<string,HashSet<System.Windows.Int32Rect>>(StringComparer.OrdinalIgnoreCase);
+        public void Match(Catalog catalog,string id) {
+            var actor=catalog.All.FirstOrDefault(f=>f.Id==id);
+            if(actor==null||cells.Count==0)return;
+            for(int l=1;l<=actor.Levels;l++)for(int d=0;d<(actor.Directions==8?5:1);d++)
+                foreach(var clip in actor.Get(l,d)) {
+                    var edited=Enumerable.Range(0,clip.Value.Length).Where(i=>{
+                        var frame=clip.Value[i];
+                        HashSet<System.Windows.Int32Rect> rects;
+                        return cells.TryGetValue(catalog.Relative(frame.Sheet),out rects)&&rects.Contains(frame.Rect);
+                    }).ToArray();
+                    if(edited.Length>0)Clips.Add(new ClipEdit{Level=actor.Ranks[l-1],Direction=d,Clip=clip.Key,Frames=edited});
+                }
+            cells.Clear();
+        }
+    }
+
     sealed class Note {
         public string Id, Thread, Created, Figure, Name, Clip, Next, Message, Context, Status, Detail, Fork;
         public string SessionId, Finished;
+        public ChangeReport Changes;
         public List<string> Updates=new List<string>();
         public void AddUpdate(string text) {
             if(Updates.Count>=60)Updates.RemoveAt(0);
