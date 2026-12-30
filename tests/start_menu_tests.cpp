@@ -2524,7 +2524,11 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
 
 struct Orders final : Scene {
     int clicks=0,commands=0,hovers=0,wheels=0,leaves=0;
+    std::vector<SDL_TouchFingerEvent> contacts;
     void handleEvent(SDL_Event& event) override {
+        if (event.type==SDL_EVENT_FINGER_DOWN || event.type==SDL_EVENT_FINGER_UP ||
+            event.type==SDL_EVENT_FINGER_MOTION || event.type==SDL_EVENT_FINGER_CANCELED)
+            contacts.push_back(event.tfinger);
         if (event.type==SDL_EVENT_MOUSE_MOTION && event.motion.x>158 && event.motion.x<162 &&
             event.motion.y>88 && event.motion.y<92) ++hovers;
         if (event.type==SDL_EVENT_MOUSE_WHEEL && event.wheel.y>0 && event.wheel.mouse_x>158 &&
@@ -2647,6 +2651,39 @@ void checkLan() {
     e.type=SDL_EVENT_WINDOW_FOCUS_LOST;
     peer->control(e,480,360,guestSettings);
     wait([&]{return game.guestPan==0;},"Guest focus loss cannot leave the shared camera moving");
+    const auto contact=[&](Uint32 type,int id,float x,float y) {
+        SDL_Event finger{};
+        finger.type=type;
+        finger.tfinger.fingerID=id;
+        finger.tfinger.x=x/480;
+        finger.tfinger.y=y/360;
+        peer->control(finger,480,360,guestSettings);
+    };
+    contact(SDL_EVENT_FINGER_DOWN,4,240,5); // letterbox
+    contact(SDL_EVENT_FINGER_DOWN,5,240,180);
+    contact(SDL_EVENT_FINGER_DOWN,6,360,112.5f);
+    for (int i=0;i<500;++i) contact(SDL_EVENT_FINGER_MOTION,5,120,180);
+    contact(SDL_EVENT_FINGER_UP,6,360,112.5f);
+    e={};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.which=SDL_TOUCH_MOUSEID;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.x=240; e.button.y=180;
+    peer->control(e,480,360,guestSettings);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    peer->control(e,480,360,guestSettings);
+    e.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+    peer->control(e,480,360,guestSettings);
+    const auto& touches=received->contacts;
+    wait([&]{return touches.size()>=5;},"Two remote fingers arrive on the shared map");
+    require(touches.size()==5 && touches[0].fingerID!=touches[1].fingerID &&
+            touches[0].type==SDL_EVENT_FINGER_DOWN && std::abs(touches[0].y-.5f)<.001f &&
+            touches[1].type==SDL_EVENT_FINGER_DOWN && std::abs(touches[1].y-.25f)<.001f &&
+            touches[2].type==SDL_EVENT_FINGER_MOTION && std::abs(touches[2].x-.25f)<.001f &&
+            touches[2].fingerID==touches[0].fingerID &&
+            touches[3].type==SDL_EVENT_FINGER_UP && touches[3].fingerID==touches[1].fingerID &&
+            touches[4].type==SDL_EVENT_FINGER_CANCELED && touches[4].fingerID==touches[0].fingerID &&
+            received->clicks==1,"Touch respects letterboxing, pressure on the queue, focus loss and synthetic clicks");
     SDL_SetRenderDrawColor(host.renderer,32,220,63,255);
     SDL_FRect patch{157,87,6,6};
     SDL_RenderFillRect(host.renderer,&patch);

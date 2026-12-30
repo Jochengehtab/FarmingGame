@@ -13,6 +13,7 @@
 #endif
 #include "lan_session.h"
 #include "scene_manager.h"
+#include "engine/ui/display.h"
 #include <algorithm>
 #include <array>
 #include <optional>
@@ -79,12 +80,16 @@ using Bytes=std::vector<unsigned char>;
 constexpr int maxWidth=960,maxHeight=540;
 constexpr size_t limit=maxWidth*maxHeight*2+16;
 static_assert(GameSettings::ShortcutCount==5);
-constexpr unsigned char hello[]={'H','A','I','N',5};
+constexpr unsigned char hello[]={'H','A','I','N',6};
 constexpr size_t soundBytes=6;
 static_assert(int(Sound::SharedCount)==soundBytes*8);
 static_assert(8+soundBytes+1<=16); // Header, event mask and daylight fit the frame limit.
 // Opcodes 0..2 are frame acknowledgement and clicks, 3..7 are the village shortcuts.
 constexpr Uint8 hover=8,leave=9,zoomIn=10,zoomOut=11,pan=16;
+// Two independent fingers, with down, motion, up and cancel per slot.
+constexpr Uint8 touchBase=32;
+constexpr std::array<Uint32,4> touchEvents{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_MOTION,
+                                            SDL_EVENT_FINGER_UP,SDL_EVENT_FINGER_CANCELED};
 void append(Bytes& b, unsigned value) {
     b.push_back(static_cast<unsigned char>(value>>8));
     b.push_back(static_cast<unsigned char>(value));
@@ -110,6 +115,23 @@ struct LanSession::Link {
     int width=0,height=0;
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
     std::optional<SDL_FPoint> press, cursor;
+    struct Finger {
+        std::optional<SDL_FingerID> id;
+        std::optional<SDL_FPoint> motion;
+    };
+    std::array<Finger,2> fingers{};
+    void touch(size_t slot,Uint32 type,SDL_FPoint p) {
+        const auto kind=std::find(touchEvents.begin(),touchEvents.end(),type)-touchEvents.begin();
+        output.push_back(Uint8(touchBase+4*slot+kind));
+        append(output,unsigned(std::clamp(p.x,0.f,1.f)*65535));
+        append(output,unsigned(std::clamp(p.y,0.f,1.f)*65535));
+    }
+    void flushMotion() {
+        for (size_t i=0;i<fingers.size();++i) if (fingers[i].motion) {
+            touch(i,SDL_EVENT_FINGER_MOTION,*fingers[i].motion);
+            fingers[i].motion.reset();
+        }
+    }
     unsigned camera=0;
     unsigned char button=0;
 #ifdef _WIN32
@@ -245,6 +267,7 @@ void LanSession::poll(SceneManager* game,int w,int h) {
     if (SDL_GetTicks()-l.last>(l.status==Playing || l.connecting ? 12000u : 60000u)) { l.stop(); return; }
     if (l.connecting && !l.ready()) return;
     // Coalesce high-rate pointer events to one position per guest tick.
+    if (!l.server && l.output.size()<256) l.flushMotion();
     if (l.cursor && l.output.size()<256) {
         const auto p=*l.cursor;
         if (p.x<0) l.output.push_back(leave);
@@ -375,7 +398,13 @@ void LanSession::display(SDL_Renderer* renderer,int w,int h) {
 
 void LanSession::control(const SDL_Event& e,int w,int h,const GameSettings& settings) {
     auto& l=*link;
-    if (l.server || l.status!=Playing || !l.texture || w<=0 || h<=0) return;
+    if (l.server || l.status!=Playing || !l.texture) return;
+    if (Display::interruptsTouch(e.type)) {
+        for (size_t i=0;i<l.fingers.size();++i) if (l.fingers[i].id) {
+            l.touch(i,SDL_EVENT_FINGER_CANCELED,{});
+            l.fingers[i]={};
+        }
+    }
     if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST || e.type==SDL_EVENT_WINDOW_MOUSE_LEAVE) {
         l.cursor=SDL_FPoint{-1,-1};
         if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
@@ -402,7 +431,37 @@ void LanSession::control(const SDL_Event& e,int w,int h,const GameSettings& sett
         }
         return;
     }
+    if (w<=0 || h<=0) return;
     const auto bounds=viewport(w,h,l.width,l.height);
+    if (std::find(touchEvents.begin(),touchEvents.end(),e.type)!=touchEvents.end()) {
+        const auto& f=e.tfinger;
+        if (f.touchID==SDL_MOUSE_TOUCHID) return;
+        const SDL_FPoint point{(f.x*w-bounds.x)/bounds.w,(f.y*h-bounds.y)/bounds.h};
+        const bool inside=point.x>=0 && point.x<1 && point.y>=0 && point.y<1;
+        for (size_t i=0;i<l.fingers.size();++i) {
+            auto& finger=l.fingers[i];
+            if (e.type==SDL_EVENT_FINGER_DOWN) {
+                if (!inside || l.output.size()>256) return;
+                if (finger.id) continue;
+                finger.id=f.fingerID;
+                l.touch(i,e.type,point);
+            } else if (finger.id==f.fingerID) {
+                if (e.type==SDL_EVENT_FINGER_MOTION) finger.motion=point;
+                else {
+                    // Send the final drag before lifting, even for a short swipe
+                    // between ticks. A release must survive a busy connection.
+                    l.flushMotion();
+                    l.touch(i,inside ? e.type : SDL_EVENT_FINGER_CANCELED,point);
+                    finger={};
+                }
+            } else continue;
+            return;
+        }
+        return;
+    }
+    if ((e.type==SDL_EVENT_MOUSE_MOTION && e.motion.which==SDL_TOUCH_MOUSEID) ||
+        ((e.type==SDL_EVENT_MOUSE_BUTTON_DOWN || e.type==SDL_EVENT_MOUSE_BUTTON_UP) &&
+         e.button.which==SDL_TOUCH_MOUSEID)) return;
     if (e.type==SDL_EVENT_MOUSE_MOTION && !l.press) {
         const SDL_FPoint point{e.motion.x,e.motion.y};
         l.cursor=SDL_PointInRectFloat(&point,&bounds)
@@ -449,6 +508,16 @@ void LanSession::Link::orders(SceneManager& game,int w,int h) {
             game.handleEvent(e);
         } else if (op>=pan && op<pan+16) {
             game.guestPan=op-pan;
+        } else if (op>=touchBase && op<touchBase+4*fingers.size()) {
+            if (input.size()-i<4) { --i; break; }
+            const auto slot=(op-touchBase)/4;
+            e.type=touchEvents[(op-touchBase)%4];
+            // Guest contacts stay separate from the local phone's finger IDs.
+            e.tfinger.fingerID=SDL_FingerID(-10)-slot;
+            e.tfinger.x=word(input.data()+i)/65536.f;
+            e.tfinger.y=word(input.data()+i+2)/65536.f;
+            i+=4;
+            game.handleEvent(e);
         } else if (op<=2 || op==hover || op==zoomIn || op==zoomOut) {
             if (input.size()-i<(op<=2 ? 8u : 4u)) { --i; break; }
             auto point=[&] {
