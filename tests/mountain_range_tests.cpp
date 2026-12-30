@@ -35,6 +35,26 @@ int main() {
     };
 
     {
+        // Cross the next 384 px ridge boundary, reverse across it, then
+        // change resolution with another prediction still in flight.
+        TileModel world({true,13,19,{},315u});
+        const SDL_FPoint focus{2198,370};
+        const SDL_FPoint halls[]{TileModel::tileToWorld(63,3)};
+        world.levelVillages(halls);
+        TileRenderer moving(renderer,world);
+        snapshot(moving,focus,.5f);
+        snapshot(moving,focus,.5f,8);
+        for (const int pan : {64,32,-32}) {
+            const auto frame=snapshot(moving,focus,.5f,pan);
+            TileRenderer fresh(renderer,world);
+            check(frame==snapshot(fresh,focus,.5f,pan),
+                  "Prefetched ridges match a fresh view across a turn");
+        }
+        TileRenderer fresh(renderer,world);
+        check(snapshot(moving,focus,.3125f)==snapshot(fresh,focus,.3125f),
+              "Another zoom cannot reuse a prediction at the wrong resolution");
+    }
+    {
         const auto grass = +[](int, int) { return Biome::GRASS; };
         TileModel world({}, grass);
         TileRenderer view(renderer, world);
