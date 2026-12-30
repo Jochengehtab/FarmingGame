@@ -598,7 +598,9 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
 
     // At this bend the side projection used to stretch a single ledge across
     // as many as 42 world pixels. Measure the warm rock against the green bank.
-    TileModel bend(Selection{true,732,480,{8,18,44,255},storySeed});
+    Selection cliffSite{true,732,480,{8,18,44,255},storySeed};
+    cliffSite.contourWater=true; // Preserve the original bank and shadow sample.
+    TileModel bend(cliffSite);
     TileRenderer cliffs(renderer, bend);
     const auto face = TerrainArt::groundVertex(bend,TILE_SIZE,{252,200});
     check(face.side > .9f && face.rock > .75f, "The fixture samples an exposed side wall");
@@ -718,7 +720,8 @@ static void checkPanPrefetch() {
 static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
-    const auto center = TileModel::tileToWorld(512, 512);
+    const auto center = TileModel::tileToWorld(816, 871);
+    check(world.isRiverTile(816,871),"The overview pan includes the mountain river bend");
     const auto draw = [&](TileRenderer& camera, float zoom, int pan) {
         g_tilesRendered = 0;
         SDL_RenderClear(renderer);

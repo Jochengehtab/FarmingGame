@@ -1797,7 +1797,8 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
 
 static void checkGroupOrders(SDL_Renderer* renderer, SDL_Surface* surface, bool marchOnly) {
     SceneManager scenes;
-    TileScene scene(renderer,scenes,{});
+    // The overlap after 110 ticks below depends on the original march route.
+    TileScene scene(renderer,scenes,Selection{.contourWater=!marchOnly});
     scene.update(1.0/60);
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     const auto drag=[&](float x,float y,float endX,float endY) {
