@@ -129,6 +129,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/entities/player.cpp
         src/game/model/entities/skeleton_encounter.cpp
         src/game/model/entities/village_defence.cpp
+        src/game/model/entities/village_ferry.cpp
         src/game/model/village_upgrades.cpp
         src/game/model/rail_traffic.cpp
         src/game/model/rail_crossing.cpp

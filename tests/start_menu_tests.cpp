@@ -1216,35 +1216,75 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     for (int base:VillageRoster::rivals) {
         Player player(screen.renderer,&land);
         player.setFootPosition(*hero);
+        const auto findPort=[&](SDL_FPoint start) {
+            HarbourSearch survey;
+            SDL_FPoint hut{};
+            for (int i=0;i<600 && !survey.exhausted();++i) {
+                if (survey.survey(land,start,houses[0],[&](SDL_FPoint p) {
+                    if (!land.fitsSurfaceRect(p,34,20) || land.coversStairs(p,28) || land.treeIn(p,36,24) ||
+                        !WaterRoute::berth(land,p)) return false;
+                    for (const auto& b:bases.buildings)
+                        if (b.overlaps(StrategyCampaign::Boathouse,p) ||
+                            (b.base!=base && std::hypot(b.foot.x-p.x,b.foot.y-p.y)<170)) return false;
+                    hut=p;
+                    return true;
+                })) return hut;
+            }
+            require(false,"Find a reachable harbour in each coastal sector");
+            return hut;
+        };
+        const auto post=bases.enemyPosts[base-1][0];
+        const auto hut=findPort(post);
+        land.addStructureFootprint(hut,28);
         SkeletonEncounter wave;
         wave.defend(houses[0]);
-        wave.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
+        wave.addFighter(post,StrategyCampaign::Guard,TroopLook::Standard,base);
         wave.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
+        wave.addBuilding(hut,StrategyCampaign::Boathouse,28,base);
+        auto restored=wave;
         for (int i=0;i<380;++i) wave.update(.25,player,land);
         const auto& first=wave.fighters()[0];
-        require(first.raiding && first.sailing==land.isWaterAt(first.position) &&
+        require(first.raiding && !first.sailing && !land.isWaterAt(first.position) &&
                 std::hypot(first.position.x-first.home.x,first.position.y-first.home.y)<700,
                 "A distant raider starts at its post without an airlift");
         std::stringstream save;
         wave.writeBattle(save,player,{});
-        SkeletonEncounter restored;
-        restored.defend(houses[0]);
-        restored.addFighter(bases.enemyPosts[base-1][0],StrategyCampaign::Guard,TroopLook::Standard,base);
-        restored.addBuilding(houses[base],StrategyCampaign::Hall,35,base);
-        require(restored.readBattle(save,player,land,{}) && restored.fighters()[0].sailing==first.sailing,
-                "Loading a raid preserves its travel mode");
-        const auto& raider=restored.fighters()[0];
-        const auto remaining=[&]{return std::hypot(raider.position.x-houses[0].x,raider.position.y-houses[0].y);};
-        for (int i=0;i<6000 && remaining()>190 && raider.raiding;++i) {
-            const auto prior=raider.position;
+        require(restored.readBattle(save,player,land,{}) && restored.ferry(base).phase==wave.ferry(base).phase,
+                "Loading a raid preserves its travel plan");
+        const auto remaining=[&]{
+            const auto p=restored.fighters()[0].position;
+            return std::hypot(p.x-houses[0].x,p.y-houses[0].y);
+        };
+        std::optional<SDL_FPoint> relay;
+        int departures=0;
+        for (int i=0;i<6000 && remaining()>190 && restored.fighters()[0].raiding;++i) {
+            const auto prior=restored.fighters()[0].position;
+            const bool sailing=restored.fighters()[0].sailing;
             restored.update(.25,player,land);
-            require(raider.sailing==land.isWaterAt(raider.position) &&
-                    std::hypot(raider.position.x-prior.x,raider.position.y-prior.y)<=31.3f &&
-                    !land.crossesLedge(prior,raider.position) && !land.crossesStructure(prior,raider.position),
-                    "Every approach step follows the terrain at walking or sailing speed");
+            const auto& raider=restored.fighters()[0];
+            const auto p=raider.position;
+            require(raider.sailing==land.isWaterAt(p),"Only embarked units can be on water");
+            if (raider.sailing==sailing) {
+                require(std::hypot(p.x-prior.x,p.y-prior.y)<=(sailing?31.3f:11.1f) &&
+                        !land.crossesLedge(prior,p) && !land.crossesStructure(prior,p),
+                        "Every approach step follows the terrain at walking or sailing speed");
+            } else if (raider.sailing) {
+                const auto& ship=restored.ferry(departures++ ? SkeletonEncounter::forwardPort(base) : base);
+                require(ship.atSea() && WaterRoute::canBoard(land,ship.pier.shore,prior),
+                        "Every crossing starts at the village's own pier");
+            }
+            if (!relay && restored.forwardRequest(base)) {
+                relay=findPort(p);
+                land.addStructureFootprint(*relay,28);
+                restored.addBuilding(*relay,StrategyCampaign::Boathouse,28,base);
+            }
         }
-        require(!raider.sailing && raider.raiding && land.canOccupy(raider.position) && remaining()<=190,
+        const auto& raider=restored.fighters()[0];
+        require(departures==1+int(relay.has_value()) && !raider.sailing && raider.raiding &&
+                land.canOccupy(raider.position) && remaining()<=190,
                 "Each world-scale camp can reach the home village on foot and by boat");
+        if (relay) land.removeStructureFootprint(*relay);
+        land.removeStructureFootprint(hut);
     }
     const auto hud=VillagePanel::layout(960,540);
     const auto positions=[&] {
