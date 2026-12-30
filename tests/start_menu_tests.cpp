@@ -988,7 +988,9 @@ void checkBoathouse(Screen& screen,const std::filesystem::path& root) {
     SceneManager sm;
     sm.villageDirectory=root/"boathouse";
     require(std::filesystem::create_directory(sm.villageDirectory),"Isolate coastal outpost save");
-    const Selection region{true,112,64,{62,140,60,255}};
+    // The fixed boathouse coordinates below belong to a VILLAGE11 bay.
+    Selection region{true,112,64,{62,140,60,255}};
+    region.contourWater=true;
     TileModel land(region);
     IsoBases bases;
     require(bases.findStart(land).has_value(),"Find the starting village");

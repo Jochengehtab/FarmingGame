@@ -92,7 +92,12 @@ void checkWorldMovement(SDL_Renderer* renderer) {
         for (int x = 8; x < 1024 && !(haveWater && haveLand && haveRock && haveShore); x += 4) {
             const auto biome = world.getBiome(x, y);
             const auto position = TileModel::tileToWorld(static_cast<float>(x), static_cast<float>(y));
-            if (!haveWater && TileModel::isWaterBiome(biome)) { water = position; haveWater = true; }
+            // A floater needs room to drift. Check bank exits separately below.
+            if (!haveWater && world.isRiverTile(x,y) && world.isRiverTile(x-1,y) &&
+                world.isRiverTile(x+1,y) && world.isRiverTile(x,y-1) && world.isRiverTile(x,y+1)) {
+                water = position;
+                haveWater = true;
+            }
             if (!haveLand && biome != Biome::ROCK && !TileModel::isWaterBiome(biome)) { land = position; haveLand = true; }
             if (!haveShore && TileModel::isWaterBiome(biome)) {
                 for (const auto neighbor : {Point{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}}) {
@@ -217,7 +222,7 @@ void checkWorldMovement(SDL_Renderer* renderer) {
     SDL_DestroyRenderer(swimRenderer);
     SDL_DestroySurface(swimSurface);
     int resolvedBanks = 0;
-    for (int y = 8; y < 48; y += 2) for (int x = 8; x < 48; x += 2) {
+    for (int y = 8; y < 128; y += 2) for (int x = 8; x < 128; x += 2) {
         if (!TileModel::isWaterBiome(world.getBiome(x, y))) continue;
         const auto wet = TileModel::tileToWorld(x, y);
         for (const auto neighbor : {Point{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}}) {
