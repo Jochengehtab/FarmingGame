@@ -61,6 +61,7 @@ public:
         int raidSite = -1; // Facility index, or -1 for the town hall.
         int siegeTarget = -1; // -1 idle, 0 raid objective, 1+i wall, -2-i tower
         TroopRoute route;
+        int shotLevel = 1; // A mid-flight upgrade only changes the next projectile's art.
         bool isBuilding() const { return buildingHalfWidth > 0; }
         float towerRange() const { return float(BuildingLevels::towerRange(level)); }
         int siegeDamage() const { return level+(isGolem()?4:0); }
@@ -241,7 +242,8 @@ public:
 
     void renderVineAttacks(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
                            float zoom, float ox, float oy) const;
-    void renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const;
+    void renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
+                          float zoom, float ox, float oy) const;
     void renderPlayerEffects(SDL_Renderer* renderer, const Player& player, const StrategySprites::Atlas& atlas,
                              float zoom, float ox, float oy) const;
 

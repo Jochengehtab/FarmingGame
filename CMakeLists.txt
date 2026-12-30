@@ -262,6 +262,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/village_infirmary.png"
         "${ASSETS_DIR}/healing_range.png"
         "${ASSETS_DIR}/tower_range.png"
+        "${ASSETS_DIR}/tower_shots.png"
         "${ASSETS_DIR}/healing_pulse.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"

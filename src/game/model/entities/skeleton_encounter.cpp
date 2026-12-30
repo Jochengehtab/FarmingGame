@@ -300,6 +300,7 @@ bool SkeletonEncounter::updateTower(Fighter& tower, float elapsed, SDL_FPoint he
     }
     if (tower.victim) {
         sounds|=cue(Sound::TowerShot);
+        tower.shotLevel = tower.level;
         tower.shotTime = towerFlight;
         tower.cooldown = BuildingLevels::cooldownMs(tower.level)/1000.f;
     }
@@ -494,7 +495,8 @@ float SkeletonEncounter::aimHeight(const Fighter& source, TileModel& terrain) co
     return terrain.isWaterAt(source.shotTarget) ? 12.0f : 22.0f;
 }
 
-void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, float zoom, float ox, float oy) const {
+void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terrain, const StrategySprites::Atlas& atlas,
+                                        float zoom, float ox, float oy) const {
     const auto draw = [&](const Fighter& tower) {
         if (tower.health <= 0 || tower.shotTime <= 0) return;
         const auto start = tower.position;
@@ -502,16 +504,8 @@ void SkeletonEncounter::renderTowerShots(SDL_Renderer* renderer, TileModel& terr
         const float phase = 1.0f-tower.shotTime/towerFlight;
         const float top = start.y-terrain.getElevationAtWorld(start.x,start.y)-54;
         const float hit = end.y-terrain.getElevationAtWorld(end.x,end.y)-aimHeight(tower,terrain);
-        const float x = std::round(std::lerp(start.x,end.x,phase)*zoom+ox);
-        const float y = std::round((std::lerp(top,hit,phase)-36*phase*(1-phase))*zoom+oy);
-        const float pixel = std::max(1.0f,std::round(zoom));
-        const SDL_FRect outline{x-3*pixel,y-3*pixel,6*pixel,6*pixel};
-        const SDL_FRect core{x-2*pixel,y-2*pixel,4*pixel,4*pixel};
-        SDL_SetRenderDrawColor(renderer,31,25,39,255);
-        SDL_RenderFillRect(renderer,&outline);
-        if (tower.base == 0) SDL_SetRenderDrawColor(renderer,105,234,255,255);
-        else SDL_SetRenderDrawColor(renderer,255,126,69,255);
-        SDL_RenderFillRect(renderer,&core);
+        atlas.drawTowerShot(renderer,{start.x*zoom+ox,top*zoom+oy},{end.x*zoom+ox,hit*zoom+oy},
+                            zoom,phase,tower.shotLevel,tower.base!=0);
     };
     for (const auto& tower : friendlyTowers) draw(tower);
     for (const auto& enemy : enemies)
