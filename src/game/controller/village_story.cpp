@@ -10,18 +10,28 @@ using Tale=FourthBeat;
 using C=StrategyCampaign;
 constexpr SDL_Color ivory{255,248,213,255}, gold{255,222,130,255}, mint{111,239,205,255};
 constexpr float stops[]{64,192,320,448,672};
+// Pixelart clips in story_adversary. The beam first appears in frame six.
+constexpr float bossFrame=.15f, beamContact=6*bossFrame;
+constexpr float chargeAt=StoryTrial::beatEnd-beamContact;
+bool showAdversary(Tale::Step step) {
+    return step==Tale::Revision || step==Tale::Recognition || step==Tale::Verdict ||
+           step==Tale::Veil || step==Tale::Trace || step==Tale::Latch || step==Tale::LastBeat;
+}
 }
 
 StoryMemory::StoryMemory(SDL_Renderer* r)
     : renderer(r),art(FigureAnimations::load(r,"assets/story_works.png"),SDL_DestroyTexture),
       press(FigureAnimations::load(r,"assets/story_override.png"),SDL_DestroyTexture),
       shaft(FigureAnimations::load(r,"assets/story_shaft.png"),SDL_DestroyTexture),
-      light(r),hero(r),marshal(r,C::DarkMarshal),bee(r,C::Bee),golem(r,C::Guard) {
+      adversary(nullptr,SDL_DestroyTexture),light(r),hero(r),marshal(r,C::DarkMarshal),
+      bee(r,C::Bee),golem(r,C::Guard),dragonfly(r,C::Dragonfly) {
     hero.faceWhileIdle(1);
 }
 
 void StoryMemory::begin(const Tale& tale) {
     trial.begin(tale);
+    if (!adversary && showAdversary(tale.step))
+        adversary.reset(FigureAnimations::load(renderer,"assets/story_adversary.png"));
     if (tale.step==Tale::Clash || tale.step==Tale::Repeat || tale.step==Tale::Rattle)
         contact=hero.playAttack(false,{1,0},1.35f);
 }
@@ -31,7 +41,7 @@ bool StoryMemory::update(double dt,const Tale& tale,SoundMask& sounds) {
     clock+=elapsed;
     if ((tale.step==Tale::Order || tale.step==Tale::Stomp) && trial.success>0 && !hero.isJumping())
         hero.jump();
-    const float age=trial.age,success=trial.success;
+    const float age=trial.age,success=trial.success,beat=trial.beatTime();
     const bool holding=trial.holding;
     trial.tick(elapsed);
     if (holding && !trial.holding && trial.error>0) sounds|=cue(Sound::Denied);
@@ -40,8 +50,16 @@ bool StoryMemory::update(double dt,const Tale& tale,SoundMask& sounds) {
     if ((tale.step==Tale::Order || tale.step==Tale::Stomp) && success<.39f && trial.success>=.39f)
         sounds|=cue(tale.step==Tale::Stomp ? Sound::Stomp : Sound::DarkBeam);
     if (tale.step==Tale::Descent && age==0 && trial.age>0) sounds|=cue(Sound::Lift);
+    if (tale.step==Tale::Latch && age==0 && trial.age>0) sounds|=cue(Sound::Steam);
+    if (tale.step==Tale::Trace && age<beamContact && trial.age>=beamContact) sounds|=cue(Sound::DarkBeam);
+    if (tale.step==Tale::LastBeat) {
+        if (!success && beat<StoryTrial::beatEnd && trial.beatTime()>=StoryTrial::beatEnd)
+            sounds|=cue(Sound::DarkBeam);
+        if (success<2*bossFrame && trial.success>=2*bossFrame) sounds|=cue(Sound::BossFall);
+    }
     hero.update(elapsed,0,0,0);
-    for (auto* actor:{&marshal,&bee,&golem}) actor->update(elapsed);
+    for (auto* actor:{&marshal,&bee,&golem,&dragonfly}) actor->update(elapsed);
+    if (tale.step==Tale::LastBeat) return trial.success>=12*bossFrame;
     if (trial.task!=StoryTrial::Film) return trial.success>=(tale.council()?1.25f:.65f);
     const auto length=std::char_traits<char>::length(i18n::tr(tale.line().words));
     return trial.age>=std::clamp(1.5f+length/18.f,4.5f,11.f);
@@ -63,6 +81,21 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
                              source.y+std::clamp(y-height*.5f,0.f,std::max(0.f,source.h-height)),width,height};
         SDL_RenderTexture(renderer,art.get(),&crop,&box);
     };
+    if (adversary && showAdversary(tale.step)) {
+        int frame=int(age/bossFrame)%16;
+        if (tale.step==Tale::Trace && age<12*bossFrame) frame=16+int(age/bossFrame);
+        if (tale.step==Tale::Latch) frame=40+int(age/bossFrame)%10;
+        if (tale.step==Tale::LastBeat) {
+            if (trial.success>0) frame=28+std::min(11,int(trial.success/bossFrame));
+            else if (trial.beatTime()>=chargeAt) frame=16+int((trial.beatTime()-chargeAt)/bossFrame);
+        }
+        const float k=std::min(box.w/192,box.h/112);
+        const SDL_FRect src{192.f*(frame%10),112.f*(frame/10),192,112};
+        const SDL_FRect dst{box.x+(box.w-192*k)/2,box.y+(box.h-112*k)/2,192*k,112*k};
+        SDL_RenderTexture(renderer,adversary.get(),&src,&dst);
+        SDL_SetRenderClipRect(renderer,nullptr);
+        return;
+    }
     if (press && (tale.step==Tale::Consent || tale.step==Tale::Refusal || tale.step==Tale::Blank)) {
         const int frame=tale.step==Tale::Consent?0:std::min(15,int(age/.11f));
         const float k=std::max(box.w/240,box.h/96)*(1.f+.12f*push);
@@ -86,7 +119,7 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
     const bool core=tale.step>=Tale::Door && tale.step!=Tale::Silence;
     const float cam=lab?std::clamp(stops[tale.station]-160,0.f,512.f):core?512:0;
     const bool machine=lab && tale.station<Tale::generator;
-    const bool close=tale.step==Tale::Revision || tale.step==Tale::Loop;
+    const bool close=tale.step==Tale::Loop;
     // Pixelart MCP morgenhain-geschwister-26 / clash. Match the authored
     // contact at frame 8 to the current flower hero's actual weapon clip.
     static constexpr unsigned char rose[]{96,93,90,91,100,121,148,179,199,202,198,192,187,185,184,184};
@@ -153,7 +186,7 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
             motion.attackTarget=core?point(672,51):SDL_FPoint{foot.x,foot.y-9*s};
         }
         if (shadows) {
-            const float altitude=kind==C::Bee ? 26.f : 0.f;
+            const float altitude=C::flying(kind) ? (point(0,108).y-anchor.y)/s : 0.f;
             atlas.drawShadow(renderer,light,e,{anchor.x,anchor.y+altitude*s},s,motion,altitude);
         } else atlas.draw(renderer,e,anchor,s*2,{255,255,255,255},motion);
     };
@@ -163,6 +196,8 @@ void StoryMemory::draw(SDL_FRect box,const Tale& tale) {
             actor(marshal,C::DarkMarshal,foe,tale.step==Tale::Order || tale.step==Tale::Ray || tale.step==Tale::Signal,shadows);
         if (tale.step>=Tale::Needle && !lab)
             actor(bee,C::Bee,point(cam+(tale.step==Tale::Needle?201.f:tale.step==Tale::Descent?78.f:49.f),82),false,shadows);
+        if (tale.step>=Tale::Brother && !lab && !close)
+            actor(dragonfly,C::Dragonfly,point(cam+146,76),false,shadows);
         SpriteSequence::Cell body;
         hero.render(renderer,foot.x-32*s,foot.y-58*s,2*s,0,0,1,false,shadows ? &body : nullptr);
         if (shadows) {
@@ -593,7 +628,10 @@ void TileScene::drawStory(int w,int h) {
     else {
         SDL_SetRenderDrawColor(renderer,10,14,28,255);
         SDL_RenderClear(renderer);
-        memory->draw(layout.scene,*tale);
+        auto stage=layout.scene;
+        if (tale->step==Tale::Latch)
+            stage.w=layout.socket(-1,memory->trial.columns).x-14*s-stage.x;
+        memory->draw(stage,*tale);
     }
     SDL_RenderTexture9Grid(renderer,storyFrame.get(),&src,4,4,4,5,s,&layout.panel);
     const auto& control=memory->trial;

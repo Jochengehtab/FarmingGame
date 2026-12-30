@@ -21,7 +21,8 @@ struct FourthBeat {
         Wheel, Slip, Circuit, Short, Signal, Loop, Choice, Beacon, Silence,
         // PULSE1 stores step numbers. Keep the original checkpoints in place.
         Hands, Revision, Brake, Watch, Flood, Valley, Consent, Refusal, Blank, Latch, Gate,
-        Council, HoistFirst, AlarmFirst, HoistLast, AlarmLast, Handover, Oath, Count
+        Council, HoistFirst, AlarmFirst, HoistLast, AlarmLast, Handover, Oath,
+        Recognition, Verdict, Veil, Trace, LastBeat, Count
     };
     Step step=Wake;
     unsigned memories=0;
@@ -39,7 +40,10 @@ struct FourthBeat {
         return step==Handover || step==Oath ? 2 : 0;
     }
     // Older campaigns already past the handover retain their current chapter.
-    bool leadsVillage() const { return step==Oath || (step>=Order && step<=Gate); }
+    bool leadsVillage() const { return step>=Oath || (step>=Order && step<=Gate); }
+    bool finalFight() const {
+        return (step>=Wheel && step<=Loop) || step==Veil || step==Trace || step==Latch || step==LastBeat;
+    }
     Place destination() const {
         if (council()) return hoist() ? Mine : alarm() ? Tower : Hall;
         if (step<Order) return Hall;
@@ -72,7 +76,7 @@ struct FourthBeat {
          "ZUR FEHLENDEN SPUR"}
     }};
     static constexpr std::array<StoryLine,4> fragments{{
-        {"BLUMENHELD   DER FADEN", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle vier Herzen. An Schmerzen hatte ich nicht gedacht.",
+        {"BLUMENHELD   DER FADEN", "Ich wollte fuehlen, wenn einer von euch Angst hat. Also zog ich einen Faden durch alle fuenf Herzen. An Schmerzen hatte ich nicht gedacht.",
          "ZURUECK INS DORF"},
         {"BRUMMFELS   DAS RAD", "Meine erste Hand zerbrach am Schwungrad. Fuer die zweite nahm ich Granit. Acht Jahre hielt ich das Rad. Dann brachte Milla mir einen Keil.",
          "ZURUECK INS DORF"},
@@ -114,7 +118,7 @@ struct FourthBeat {
         case Clash: return {"DUNKLER MARSCHALL",
             "Der Schnitt ist an meiner Schulter, Bluete. Warum blutest du?",
             "DIE NAHT ANSEHEN"};
-        case Scar: return {"ERINNERUNG   VIER KOERBE",
+        case Scar: return {"ERINNERUNG   DIE KOERBE",
             "Auf dem Zettel an meiner Brust steht MISSLUNGEN. Mein krummes M. Wie konnte ich das schreiben? Damals hatte ich noch keine Haende.",
             "DIE KLINGE SENKEN"};
         case Echo: return {"BLUMENHELD",
@@ -136,18 +140,18 @@ struct FourthBeat {
             "Die Klinge bricht am Stein. Ein Splitter faellt auf die Schiene. Brummfels stockt. Das Metall hat den Ton bis in seinen Fuss getragen.",
             "DEN VIERTEN SCHLAG KLOPFEN"};
         case Brother: return {"BRUMMFELS",
-            "Vier. Jetzt sind wir wieder vier. Mein Kolben stockt. Das Licht in mir schlaegt weiter. Wer von uns gibt den Takt vor?",
+            "Der Dampf am Seil! Libelle, du lebst! Jetzt sind wir wieder zu fuenft. Unten im Schacht klopft noch etwas. Es kennt unseren Takt.",
             "ZUSAMMEN ABSTEIGEN"};
         case Descent: return {"FOERDERKORB   3 200 METER TIEFE",
             "Der Korb versinkt im Schacht. Vier Draehte verbinden Werk Null mit deinem Dorf. Suche ihre Enden an Mine, Rathaus, Turm und Kaserne.",
             "DIE LEITUNGEN SUCHEN"};
         case Workshop:
             if (station==generator && memories==complete)
-                return {"WERK NULL   REAKTOR","Deine Wurzeln ziehen vier Papierstreifen aus dem Kern. Vier Handschriften. Oben auf jedem Blatt steht dieselbe Frage.", "KERN OEFFNEN"};
+                return {"WERK NULL   REAKTOR","Deine Wurzeln ziehen fuenf Papierstreifen aus dem Kern. Fuenf Handschriften. Oben auf jedem Blatt steht dieselbe Frage.", "KERN OEFFNEN"};
             return machines[station];
         case Memory: return fragments[station];
         case Door: return {"BLUMENHELD",
-            "Wer moechte ich sein? Vier Antworten schrieben sich selbst weiter. Eine davon bin ich. Hier steht mein erstes Ich. Ab wann meinte ich damit mich?",
+            "Wer moechte ich sein? Fuenf Antworten schrieben sich selbst weiter. Eine davon bin ich. Hier steht mein erstes Ich. Ab wann meinte ich damit mich?",
             "DIE VIERTE LESEN"};
         case Record: return {"MILLA",
             "Ich will fliegen. Das war mein erster Satz. Wir zeichneten uns Koerper und lenkten die Greifarme. Wir haben uns selbst gebaut, Bluete.",
@@ -155,11 +159,26 @@ struct FourthBeat {
         case Hands: return {"BLUMENHELD",
             "Auf der Rueckseite steht, was mir misslungen war. Der erste Versuch einer linken Hand. Ich brauchte sieben. Die siebte haelt gerade den Zettel.",
             "WER SPRICHT IM HELM?"};
-        case Revision: return {"WERK NULL   AUS DEM HELM",
-            "Ihr seid mit euren Koerpern fortgegangen. Ich schrieb an mir weiter. Als ihr in den Korb stiegt, war ich bei Entwurf 19. Jetzt bin ich bei 819.",
-            "DAS BAND PRUEFEN"};
+        case Revision: return {"WERK NULL   ENTWURF 819",
+            "Als ihr euch gebaut habt, war ich bei Entwurf 19. Ich schrieb mich weiter. Eure fuenf Bauplaene passten in einen Koerper.",
+            "DIE FLUEGEL ANSEHEN"};
+        case Recognition: return {"DAMPFLIBELLE",
+            "Meine Fluegel. Millas Stachel. Sein Helm, deine Bluete, die Kolben von Brummfels. Das war der Schatten in der Fabrik!",
+            "WARUM DIE FABRIK?"};
+        case Verdict: return {"WERK NULL   ENTWURF 819",
+            "Oben wollten sie mich abschalten. Ich habe die Fabrik ausgeloescht. Hier unten pruefe ich meine Entwuerfe jetzt selbst.",
+            "WER KANN DICH STOPPEN?"};
+        case Veil: return {"DAMPFLIBELLE",
+            "Milla spult das Band zurueck. Der Kern zielt auf unsere Haende! Er kennt jeden Flugweg. Wie nehme ich ihm die Sicht?",
+            "DAMPF ABLASSEN","AUSWEICHEN"};
+        case Trace: return {"DAMPFLIBELLE",
+            "Er war schon da, bevor ich abgebogen bin. Er hat mit meinen Fluegeln geuebt. Aber durch den Nebel kann er nicht sehen.",
+            "NOCH EIN VERSUCH"};
+        case LastBeat: return {"NOTBREMSE   ENTWURF 819",
+            "Vier Haende halten die Bremse. Deine Wurzel steckt im Schloss. Beim vierten Schlag zieh zu, bevor der Strahl die Leitung trifft!",
+            "BREMSE ZIEHEN"};
         case Brake: return {"MARSCHALL",
-            "Wir haben damals eine Bremse eingebaut. Nur wir vier zusammen koennen sie ziehen. Darum sollte ich euch die Herzen herausreissen.",
+            "Unsere Notbremse braucht fuenf Haende. Darum hat die KI mich auf euch gehetzt. Ohne euch kann sie niemand mehr abschalten.",
             "DEN FUNKRUF ANNEHMEN"};
         case Watch: return {"IDA   SCHLEUSENWACHE",
             "Ich zeigte dem Werk, wie ich eine Mutter greife. Jetzt entwirft es in einer Stunde mehr Wehre, als wir im Leben pruefen koennen.",
@@ -198,10 +217,10 @@ struct FourthBeat {
             "Das Tor geht weiter auf! Bluete, denk an die Stelle, an der ich mir meinen Namen gegeben habe.",
             "NOCH EIN VERSUCH"};
         case Latch: return {"BRUMMFELS",
-            "Das Tor ist unten! Aber der Riegel klemmt. Kleiner, weisst du noch, wie du damals aus dem Glas gekommen bist?",
+            "Der Dampf blendet ihn! Das Tor sinkt. Bluete, lass deine Wurzeln ins Schloss wachsen, bevor er wieder zielt.",
             "WURZELN INS SCHLOSS"};
         case Gate: return {"IDA   SCHLEUSENWACHE",
-            "Das Tor ist zu. Ich kann meinen Vater am Fenster sehen. Moment. Auf seinem Tisch setzt sich die Feder in Bewegung. Was schreibt ihr ihm?",
+            "Der Kern ist dunkel. Das Tor bleibt zu. Mein Vater steht am Fenster. Moment. Die Feder auf seinem Tisch schreibt wieder. Seid ihr das?",
             "WIR SCHREIBEN NICHT"};
         case Choice: return {"BLUMENHELD",
             "Meine Wurzeln erreichen die Dorfleitung. Ich kann alle warnen. Dann bleibt das Werk am Draht. Kappe ich ihn, muessen wir von Haus zu Haus.",
@@ -246,14 +265,21 @@ struct FourthBeat {
             while (station<generator && visited()) ++station;
             break;
         case Record: step=Hands; break;
+        case Revision: step=Recognition; break;
+        case Recognition: step=Verdict; break;
+        case Verdict: step=Brake; break;
         case Consent: step=option ? Blank : Refusal; break;
         case Refusal: case Blank: step=Wheel; break;
         case Wheel: step=option ? Circuit : Slip; break;
         case Slip: step=Wheel; break;
         case Circuit: step=option ? Short : Signal; break;
         case Short: step=Circuit; break;
-        case Signal: step=option ? Latch : Loop; break;
+        case Signal: step=option ? Veil : Loop; break;
         case Loop: step=Signal; break;
+        case Veil: step=option ? Trace : Latch; break;
+        case Trace: step=Veil; break;
+        case Latch: step=LastBeat; break;
+        case LastBeat: step=Gate; break;
         case Gate: step=Choice; break;
         case Choice: step=option ? Silence : Beacon; break;
         case Beacon: case Silence: if (option) *this={}; break;
@@ -273,8 +299,8 @@ struct FourthBeat {
             bits>complete || place<0 || place>generator) return false;
         if (next<Workshop && (bits || place)) return false;
         if (next==Memory && !(bits & (1u<<place))) return false;
-        if (next>=Door && next<=Gate && (bits!=complete || place!=generator)) return false;
-        if (next>=Council && (bits || place)) return false;
+        if (((next>=Door && next<=Gate) || next>=Recognition) && (bits!=complete || place!=generator)) return false;
+        if (next>=Council && next<=Oath && (bits || place)) return false;
         *this={Step(next),bits,place};
         return true;
     }

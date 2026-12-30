@@ -1655,7 +1655,7 @@ void checkPowerHouse() {
     require(tunnel && tunnel->w==8*128 && tunnel->h==128,"The emergency exit has eight alarm frames");
     SDL_DestroySurface(tunnel);
     auto* adversary=IMG_Load(getAssetPath("assets/story_adversary.png").c_str());
-    require(adversary && adversary->w==10*192 && adversary->h==4*112,"The final boss has forty frames");
+    require(adversary && adversary->w==10*192 && adversary->h==5*112,"The final boss has fifty frames");
     SDL_DestroySurface(adversary);
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
     require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
@@ -2070,9 +2070,15 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     reach();
     advance();
     state(T::Door);
-    for (auto next:{T::Record,T::Hands,T::Revision,T::Brake,T::Watch,T::Flood,T::Valley,T::Consent}) {
+    for (auto next:{T::Record,T::Hands,T::Revision,T::Recognition,T::Verdict,T::Brake,
+                    T::Watch,T::Flood,T::Valley,T::Consent}) {
         advance();
         state(next);
+        if (next==T::Revision) {
+            const auto still=draw();
+            tick(8);
+            require(still!=draw(),"The shadow from the factory is now fully visible and animated");
+        }
         if (next==T::Watch || next==T::Consent) {
             require(!village->handlesEscape(),"The radio call moves between the real tower and the depot");
             reach();
@@ -2101,10 +2107,33 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     state(T::Loop);
     advance();
     advance(1);
+    state(T::Veil);
+    advance(1);
+    state(T::Trace);
+    village->takeSounds();
+    tick(20);
+    require(village->takeSounds() & cue(Sound::DarkBeam),"The AI anticipates the dragonfly's dodge");
+    advance();
+    state(T::Veil);
+    advance();
     state(T::Latch);
     const auto latch=read();
     draw();
     wire({1,2,2,1,2,2});
+    require(state(T::LastBeat).leadsVillage() && village->combatMusic(),"The brake still needs all five heroes");
+    village.reset();
+    visit();
+    reach();
+    advance();
+    require(village->takeSounds() & cue(Sound::Denied),"Pulling the brake too early cannot defeat the boss");
+    tick(66);
+    state(T::LastBeat);
+    require(village->takeSounds() & cue(Sound::DarkBeam),"Missing the fourth beat releases the beam");
+    tick(10);
+    knock();
+    state(T::LastBeat);
+    require(village->takeSounds() & cue(Sound::BossFall),"Beat four interrupts the next beam and breaks the core");
+    tick(24);
     state(T::Gate);
     advance();
     state(T::Choice);
@@ -2126,6 +2155,9 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
         require(unlit!=other.sample(),"The first elbow responds inside the portrait and ultrawide stage");
         key(*village,SDL_SCANCODE_RIGHT);
         wire({2,2,1,2,2});
+        state(T::LastBeat);
+        knock();
+        tick(24);
         state(T::Gate);
         village.reset();
     }
@@ -2169,6 +2201,8 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     safe={};
     std::istringstream invalidVote("PULSE1 "+std::to_string(T::Handover)+" 0 1");
     require(!safe.read(invalidVote),"A council save cannot carry later memories");
+    std::istringstream incompleteBoss("PULSE1 "+std::to_string(T::LastBeat)+" 4 7");
+    require(!safe.read(incompleteBoss),"The last beat needs all four recovered records");
     for (const auto& data:{"PULSE1 99 0 0","PULSE1 0 2 0","PULSE1 0 0 17","BAD 0 0 0"}) {
         std::istringstream input(data);
         require(!safe.read(input) && safe.step==T::Wake,"Invalid story checkpoints never index past scene data");
