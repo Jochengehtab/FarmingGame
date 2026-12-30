@@ -31,6 +31,7 @@ struct UnitMotion {
     double idleSeconds = -1; // Use the atlas clock until this unit first returns to idle.
     int level = 1;
     bool missed = false;
+    int wallLinks = 0;
 };
 
 class Atlas {
@@ -50,7 +51,7 @@ public:
                   SDL_Color tint={255,255,255,255}) const;
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
                             StrategyCampaign::Kind kind, bool enemy, SDL_FPoint ground, int rank=1,
-                            Daylight sky={},const SpriteSequence::Cell* collapse=nullptr) const;
+                            Daylight sky={},const SpriteSequence::Cell* collapse=nullptr,int wallLinks=0) const;
 
     void drawShadow(SDL_Renderer* renderer,const VillageLight& light,const StrategyCampaign::Entity& entity,
                     SDL_FPoint ground,float zoom,const UnitMotion& motion,float lift=0) const;
@@ -112,7 +113,7 @@ private:
     std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> clocks{nullptr,SDL_DestroySurface};
     mutable std::array<std::array<Uint16,40>,8> clockPoses{};
     SDL_Texture* villageFrame(StrategyCampaign::Kind kind,bool enemy,int level) const;
-    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke, boathouse;
+    std::unique_ptr<SDL_Texture,BuildingFrames::Release> hutSmoke, boathouse, linkedWalls;
     FigureAnimations::LevelSheets unitSheets{"assets/roster_camp.png"};
     FigureAnimations::LevelSheets swimSheets{"assets/roster_swim.png"};
     FigureAnimations::RankedSheets<FigureLevels::repaired> shieldFloat{"assets/roster_shield_float.png"};
@@ -121,7 +122,7 @@ private:
     SDL_Texture* marshalVines = nullptr;
     std::array<std::array<SDL_Texture*, StrategyCampaign::DarkMarshal + 1>, 2> textures{};
 
-    SDL_Texture* buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source) const;
+    SDL_Texture* buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source,int wallLinks=0) const;
     int unitColumn(StrategyCampaign::Kind kind, bool enemy) const;
     void drawShot(SDL_Renderer* renderer, RosterSprites::Pose pose, SDL_FPoint anchor, SDL_FPoint origin,
                   SDL_FPoint contact, float scale, const UnitMotion& motion, bool beam = false) const;

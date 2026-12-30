@@ -135,6 +135,7 @@ public:
     void addWall(SDL_FPoint foot);
     void setWallLevel(int index,int next);
     const Fighter& wall(int index) const { return walls.at(index); }
+    std::span<const Fighter> homeWalls() const { return walls; }
     const Fighter& friendlyTower(std::size_t index) const { return friendlyTowers.at(index); }
     bool repair(StrategyCampaign::Kind kind, int index, TileModel& terrain, SDL_FPoint hero,
                 std::span<const Defender> allies);
