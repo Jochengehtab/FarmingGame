@@ -73,6 +73,9 @@ public:
         return false;
     }
 
+    bool engaged() const { return active; }
+    void cancel() { release(); }
+
     void getDirection(float& outX, float& outY) const {
         const float dx = currentX - centerX;
         const float dy = currentY - centerY;
@@ -108,7 +111,7 @@ private:
     void resetPosition() { currentX = centerX; currentY = centerY; }
     void release() { active = false; resetPosition(); }
     bool nearBase(float x, float y) const {
-        return std::hypot(x - centerX, y - centerY) <= radius * 1.5f;
+        return std::hypot(x - centerX, y - centerY) <= radius;
     }
     void updatePosition(float x, float y) {
         const float dx = x - centerX;

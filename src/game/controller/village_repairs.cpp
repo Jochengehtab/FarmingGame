@@ -134,7 +134,9 @@ void TileScene::drawBuilderTools(int w,int h) {
     Text text(2,{250,238,208,255},1,renderer);
     text.fitLabel(message,w-32,22,2);
     const float width=static_cast<float>(text.measureTextWidth(message));
-    const SDL_FRect box{(w-width)/2-10,std::max(56.f,h-124.f),width+20,26};
+    const SDL_FRect box=touch.enabled ? VillageTouch::Layout(w,h).notice(w,h,width+20,26)
+                                     : SDL_FRect{(w-width)/2-10,std::max(56.f,h-124.f),width+20,26};
+    text.fitLabel(message,box.w-20,22,2);
     SDL_SetRenderDrawColor(renderer,22,28,47,255);
     SDL_RenderFillRect(renderer,&box);
     text.drawText(box.x+10,box.y+(box.h-text.labelHeight(message))/2,message,false);

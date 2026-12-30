@@ -227,13 +227,13 @@ struct Layout {
     SDL_FRect prompt, toggle, panel, scene, text, close;
     float top,actionHeight;
     int bodyScale;
-    Layout(int w,int h) {
+    Layout(int w,int h,bool touch=false) {
         const auto hud=VillagePanel::layout(w,h);
         top=hud.dock().h+10;
         toggle=hud.chronicle();
         s=std::clamp(std::min(w/720.f,h/480.f),1.f,1.8f);
         const float pw=std::min(w-18.f,380*s);
-        prompt={(w-pw)/2,h-44-47*s,pw,47*s};
+        prompt=touch ? VillageTouch::Layout(w,h).notice(w,h,pw,47*s) : SDL_FRect{(w-pw)/2,h-44-47*s,pw,47*s};
         s=std::clamp(std::min(w/720.f,h/480.f),.76f,2.4f);
         // Reserve the same space across chapters, including long translations.
         // On narrow screens give the speaker and the controls separate lines.
@@ -365,9 +365,7 @@ void TileScene::followStory(int w,int h) {
     storyDismissed=false;
     cameraPan={};
     hovered.reset();
-    dragStart.reset();
-    panStart.reset();
-    draggingSelection=false;
+    cancelGestures();
 }
 
 void TileScene::applyStoryProgress() {
@@ -402,7 +400,7 @@ void TileScene::respond(int answer) {
 }
 
 bool TileScene::storyClick(SDL_FPoint point,int w,int h) {
-    const Layout layout(w,h);
+    const Layout layout(w,h,touch.enabled);
     if (panel.menuOpen && SDL_PointInRectFloat(&point,&layout.toggle)) {
         sceneManager.chronicle=sceneManager.chronicle==SceneManager::Following ?
             SceneManager::Hidden : SceneManager::Following;
@@ -531,7 +529,7 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
 void TileScene::drawStory(int w,int h) {
     const bool following=sceneManager.chronicle==SceneManager::Following;
     if (!reading && !panel.menuOpen && (!following || panel.active() || noticeTime>0)) return;
-    const Layout layout(w,h);
+    const Layout layout(w,h,touch.enabled);
     const float s=layout.s;
     const auto button=[&](SDL_FRect box,bool active) {
         ButtonSkin::draw(renderer,box,panel.buttons.state(box,active));

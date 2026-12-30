@@ -157,7 +157,107 @@ void TileScene::registerBuilding(const IsoBases::Placement& building) {
         for (bool red : {false,true}) builders.emplace_back(buildingSlot(building),foot,red);
 }
 
+void TileScene::cancelGestures() {
+    mouse.cancelTouch();
+    joystick.cancel();
+    touch.reset();
+    dragStart.reset();
+    panStart.reset();
+    pressedFighter.reset();
+    draggingSelection=false;
+    raidPress.reset();
+    panel.buttons={};
+}
+
+void TileScene::clearSelection() {
+    noticeTime=0;
+    cancelGestures();
+    skeleton.cancelTarget();
+    // Disengage the selected fighters without revoking other squads' orders.
+    for (auto id:selected) if (id && id<firstBuilder()) {
+        auto& order=allyOrders[id-1];
+        order.enemy.reset();
+        order.followUp=false;
+        order.approachOffset={};
+    }
+    selected={0};
+}
+
+bool TileScene::touchEvent(const SDL_Event& event,int w,int h) {
+    using T=VillageTouch;
+    const auto id=event.tfinger.fingerID;
+    const SDL_FPoint point{event.tfinger.x*w,event.tfinger.y*h};
+    const bool down=event.type==SDL_EVENT_FINGER_DOWN;
+    const bool up=event.type==SDL_EVENT_FINGER_UP;
+    const bool cancelled=event.type==SDL_EVENT_FINGER_CANCELED;
+    const bool controls=!bases.buildings.empty() && !reading && captureScene.empty();
+    const bool cancel=panel.placement || panel.boarding;
+    const auto hit=controls && (!panel.active() || cancel) ? T::at(point,{w,h},cancel) : T::None;
+
+    // The thumb steering the hero remains independent of the action finger.
+    joystick.updateLayout(w,h);
+    if (!down && joystick.handleEvent(event,w,h)) return true;
+    if (touch.finger==id) {
+        if (!up && !cancelled) return true;
+        const auto pressed=touch.pressed;
+        touch.finger.reset();
+        touch.pressed=T::None;
+        if (!up || pressed!=hit) return true;
+        if (hit==T::Jump) {
+            if (skeleton.remainingPlayerHealth()) player->jump();
+        } else if (hit==T::Clear) clearSelection();
+        else if (hit==T::Cancel) {
+            panel.close();
+            proposal.reset();
+        } else if (hit!=T::Order || !selected.empty()) {
+            touch.mode=touch.mode==hit ? T::None : hit;
+        }
+        return true;
+    }
+    if (touch.frame) {
+        if (touch.frame!=id) return true;
+        pointer=point;
+        if (!up && !cancelled) {
+            if (dragStart && std::hypot(point.x-dragStart->x,point.y-dragStart->y)>=Mouse::touchSlop(w,h))
+                draggingSelection=true;
+            return true;
+        }
+        if (up && dragStart) {
+            if (draggingSelection) {
+                selectGroup({std::min(dragStart->x,point.x),std::min(dragStart->y,point.y),
+                             std::abs(dragStart->x-point.x),std::abs(dragStart->y-point.y)},false);
+                touch.mode=T::None;
+            } else handleWorldClick(point,Click::Touch,true);
+        }
+        touch.frame.reset();
+        dragStart.reset();
+        draggingSelection=false;
+        pointer={-1,-1};
+        return true;
+    }
+    if (down && hit!=T::None && !mouse.hasTouches()) {
+        if (!touch.finger) {
+            touch.finger=id;
+            touch.pressed=hit;
+        }
+        return true;
+    }
+    // A second finger on the map always belongs to the pinch, even over the stick.
+    if (down && !panel.active() && !mouse.hasTouches() && skeleton.remainingPlayerHealth() &&
+        joystick.handleEvent(event,w,h)) return true;
+    const auto dock=VillagePanel::layout(w,h).dock();
+    if (down && touch.mode==T::Group && !panel.active() && !SDL_PointInRectFloat(&point,&dock)) {
+        touch.frame=id;
+        dragStart=point;
+        draggingSelection=false;
+        return true;
+    }
+    return false;
+}
+
 void TileScene::handleEvent(SDL_Event& event) {
+    if (Display::interruptsTouch(event.type)) cancelGestures();
+    if (event.type==SDL_EVENT_FINGER_DOWN) touch.enabled=true;
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) storyPaused=true;
     if (event.type==SDL_EVENT_WINDOW_FOCUS_GAINED) storyPaused=false;
     if (!reading && !flight) cameraPan.handleEvent(event,sceneManager.settings.camera);
@@ -171,12 +271,7 @@ void TileScene::handleEvent(SDL_Event& event) {
 
     if (fallFrame>0 || flight) {
         if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) saveVillage();
-        if (event.type==SDL_EVENT_FINGER_UP || event.type==SDL_EVENT_FINGER_CANCELED) {
-            mouse.handleTouch(event,winW,winH,MapViewport{winW,winH}.villageMinimum());
-#if GAME_MOBILE
-            joystick.handleEvent(event,float(winW),float(winH));
-#endif
-        }
+        cancelGestures();
         return;
     }
     if (finished()) return handleEnding(event,winW,winH);
@@ -212,17 +307,6 @@ void TileScene::handleEvent(SDL_Event& event) {
         freeCam=true;
     }
 
-#if GAME_MOBILE
-    joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
-
-    // Let an existing stick gesture finish, but keep the upgrade cards tappable.
-    const bool start=event.type==SDL_EVENT_FINGER_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_DOWN;
-    if ((!panel.active() || !start) &&
-        joystick.handleEvent(event, static_cast<float>(winW), static_cast<float>(winH))) {
-        return;
-    }
-#endif
-
     if (ui.handleEvent(event, winW, winH)) {
         return;
     }
@@ -236,9 +320,6 @@ void TileScene::handleEvent(SDL_Event& event) {
             pointer={-1,-1};
             hovered.reset();
             saveVillage();
-            dragStart.reset();
-            panStart.reset();
-            draggingSelection=false;
             break;
         case SDL_EVENT_KEY_DOWN:
             if (event.key.scancode==SDL_SCANCODE_ESCAPE && !event.key.repeat) {
@@ -247,20 +328,7 @@ void TileScene::handleEvent(SDL_Event& event) {
                     proposal.reset();
                     break;
                 }
-                noticeTime=0;
-                dragStart.reset();
-                panStart.reset();
-                pressedFighter.reset();
-                draggingSelection=false;
-                skeleton.cancelTarget();
-                // Disengage the selected fighters without revoking other squads' orders.
-                for (auto id:selected) if (id && id<firstBuilder()) {
-                    auto& order=allyOrders[id-1];
-                    order.enemy.reset();
-                    order.followUp=false;
-                    order.approachOffset={};
-                }
-                selected={0};
+                clearSelection();
             }
             break;
         case SDL_EVENT_MOUSE_WHEEL: {
@@ -277,10 +345,21 @@ void TileScene::handleEvent(SDL_Event& event) {
         case SDL_EVENT_FINGER_CANCELED: {
             pointer={-1,-1};
             hovered.reset();
+            if (touchEvent(event,winW,winH)) return;
             const auto tap=mouse.handleTouch(event,winW,winH,view.villageMinimum());
+            if (mouse.isDragging() || mouse.isPinching()) {
+                freeCam=true;
+                panel.following=-1;
+            }
             view.limitVillage(camera,tileModel);
-            if (tap)
-                handleWorldClick({static_cast<float>(tap->screenX),static_cast<float>(tap->screenY)},Click::Touch,true);
+            if (tap) {
+                const SDL_FPoint point{float(tap->screenX),float(tap->screenY)};
+                const bool order=touch.mode==VillageTouch::Order;
+                touch.mode=VillageTouch::None;
+                if (!order) handleWorldClick(point,Click::Touch);
+                else if (!handleVillageClick(point,true)) handleWorldClick(point,Click::Order);
+                if (panel.active() || reading || flight || overview) cancelGestures();
+            }
             break;
         }
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -340,15 +419,12 @@ SDL_FPoint TileScene::projectFoot(SDL_FPoint foot) {
 }
 
 void TileScene::prepareMapFocus() {
+    cancelGestures();
     if (overview) leaveOverview();
     panel.close();
     panel.following=-1;
     hovered.reset();
     proposal.reset();
-    dragStart.reset();
-    panStart.reset();
-    pressedFighter.reset();
-    draggingSelection=false;
     freeCam=true;
 }
 
@@ -566,7 +642,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
         const auto* hostile = enemy ? &skeleton.fighters()[*enemy] : nullptr;
         // In a melee a squad order wins over a friendly sprite in the foreground.
         // Shift/Ctrl and the eye marker still pick individual friendlies.
-        const bool toggle=source==Click::Mouse && additive;
+        const bool toggle=additive;
         const bool focus=selected.size()>1 && fighterSelected();
         if (own && (obscured || toggle || !hostile || hostile->isBuilding() ||
                     (!focus && depth >= projectFoot(hostile->position).y))) {
@@ -581,6 +657,7 @@ void TileScene::handleWorldClick(SDL_FPoint screen, Click source, bool additive)
         }
     }
 
+    if (source==Click::Touch) touch.mode=VillageTouch::None;
     if (!forceOrder && !enemy) {
         for (int i=0;i<int(piers.size());++i) {
             if (!upgrades.health({VillageUpgrades::Village,piers[i].slot}).first) continue;
@@ -1005,11 +1082,11 @@ void TileScene::update(double dt) {
     else if (captureScene.empty()) player->handleInput(keyboard);
     else player->handleJoystick(captureInput.x, captureInput.y);
 
-#if GAME_MOBILE
-    float joyX, joyY;
-    joystick.getDirection(joyX, joyY);
-    if (!overview && !down) player->handleJoystick(joyX, joyY);
-#endif
+    if (joystick.engaged() && !overview && !down) {
+        float joyX,joyY;
+        joystick.getDirection(joyX,joyY);
+        player->handleJoystick(joyX,joyY);
+    }
 
     // An order sent from a distant village should not snap the camera home.
     if (player->hasMoveInput()) freeCam=false;
@@ -1558,11 +1635,15 @@ void TileScene::render(const double fps) {
     const bool previewWall=planning && proposal && notice.empty() && proposal->site.kind==StrategyCampaign::Wall;
     renderVillage(winW,winH,nullptr,previewWall ? &proposal->site : nullptr);
     if (flight) return;
-#if GAME_MOBILE
-    joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
-    if (!panel.active()) joystick.render(renderer);
-#endif
     if (captureScene.empty()) {
+        if (touch.enabled && !reading) {
+            const bool cancel=panel.placement || panel.boarding;
+            const bool alive=skeleton.remainingPlayerHealth()>0;
+            joystick.updateLayout(winW,winH);
+            if (!panel.active() && alive) joystick.render(renderer);
+            if (!bases.buildings.empty() && (!panel.active() || cancel))
+                touch.draw(renderer,{winW,winH},cancel,alive,!selected.empty());
+        }
         if (dragStart && draggingSelection) {
             const SDL_FRect area{std::min(dragStart->x,pointer.x),std::min(dragStart->y,pointer.y),
                                  std::abs(dragStart->x-pointer.x),std::abs(dragStart->y-pointer.y)};

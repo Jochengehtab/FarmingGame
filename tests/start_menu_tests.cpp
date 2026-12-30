@@ -106,6 +106,15 @@ void checkMobileLayout() {
             return box.x>=0 && box.y>=0 && box.w>0 && box.h>0 && box.x+box.w<=w && box.y+box.h<=h;
         };
         const auto ui=VillagePanel::layout(w,h,true);
+        const VillageTouch::Layout bar(w,h);
+        const auto prompt=bar.notice(w,h,380,47);
+        require(fits(prompt) && prompt.y+prompt.h<=bar.top(),"Story prompt leaves the touch commands clear");
+        for (auto action:{VillageTouch::Group,VillageTouch::Order,VillageTouch::Clear,VillageTouch::Jump}) {
+            const auto button=bar.button(action);
+            require(fits(button) && button.x>=.42f*std::min(w,h) &&
+                    VillageTouch::at({button.x+button.w/2,button.y+button.h/2},bar,false)==action,
+                    "Every touch command has its own target away from the stick");
+        }
         const UpgradeMenu upgrades(w,h,18,true);
         require(fits(ui.dock()) && fits(ui.village(4)) && fits(ui.chronicle()) && fits(ui.ships()) &&
                 fits(ui.option(5)) && fits(ui.upgrade()) && fits(upgrades.bounds()) && fits(upgrades.buy()) &&
@@ -161,6 +170,13 @@ void checkMobileLayout() {
     }
     require(std::abs(sm.settings.volume[1]-50)<=1,"Expanded portrait slider and touch target agree");
     Display::fitWindow(r);
+    SDL_Event back{};
+    back.type=SDL_EVENT_KEY_DOWN;
+    back.key.scancode=SDL_SCANCODE_AC_BACK;
+    require(Display::mapEvent(r,back) && back.key.scancode==SDL_SCANCODE_ESCAPE,
+            "The Android back action follows game cancellation rules");
+    menu.handleEvent(back);
+    require(!menu.handlesEscape(),"Android back returns from settings to the main menu");
     int w,h;
     require(Display::size(r,&w,&h) && w==screen.image->w && h==screen.image->h,"Clearing insets restores full output");
 }
@@ -1439,6 +1455,43 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     };
     const auto distance=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
     const auto before=save();
+    const VillageTouch::Layout bar(960,540);
+    const auto command=[&](VillageTouch::Action action){tap(bar.button(action),true);};
+    const auto finger=[&](Uint32 type,int id,float x,float y) {
+        SDL_Event e{};
+        e.type=type;
+        e.tfinger.fingerID=id;
+        e.tfinger.x=x/960;
+        e.tfinger.y=y/540;
+        village->handleEvent(e);
+    };
+    tap(hud.menu(),true);
+    tap(hud.build(),true);
+    tap(hud.option(1),true);
+    click(*village,700,245,true);
+    command(VillageTouch::Cancel);
+    require(!village->handlesEscape() && !(village->takeSounds() & cue(Sound::Build)),
+            "Cancel a tower preview with a finger without building");
+    command(VillageTouch::Group);
+    finger(SDL_EVENT_FINGER_DOWN,3,85,100);
+    finger(SDL_EVENT_FINGER_MOTION,3,875,480);
+    finger(SDL_EVENT_FINGER_CANCELED,3,875,480);
+    require(!(village->takeSounds() & cue(Sound::Select)),"A cancelled box does not select anyone");
+    finger(SDL_EVENT_FINGER_DOWN,4,85,100);
+    finger(SDL_EVENT_FINGER_MOTION,4,875,480);
+    village->render(60);
+    finger(SDL_EVENT_FINGER_UP,4,875,480);
+    require(village->handlesEscape() && (village->takeSounds() & cue(Sound::Select)),
+            "Touch box selects the garrison even when released over a button");
+    command(VillageTouch::Order);
+    click(*village,480,200,true);
+    require(village->takeSounds() & cue(Sound::Order),"A touch order takes priority over opening the home building");
+    command(VillageTouch::Clear);
+    require(!village->handlesEscape(),"Clear returns control to the hero");
+    tap(hud.menu(),true);
+    tap(hud.airship(),true);
+    command(VillageTouch::Cancel);
+    require(!village->handlesEscape(),"Cancel a flight without a keyboard");
     const ShipMenu::Layout fleet(960,540);
     tap(hud.menu());
     tap(hud.ships(),true);
@@ -1504,6 +1557,14 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     const auto home=save();
     require(distance(before[0],home[0])<300 && distance(arrived[1],home[1])<.1f,
             "The return flight only takes selected units");
+    finger(SDL_EVENT_FINGER_DOWN,2,135,405);
+    finger(SDL_EVENT_FINGER_MOTION,2,220,405);
+    command(VillageTouch::Jump);
+    for (int i=0;i<4;++i) village->update(.05);
+    const auto walked=save();
+    require(distance(home[0],walked[0])>1,"A second finger can jump while the stick moves the hero");
+    for (int i=0;i<4;++i) village->update(.05);
+    require(distance(walked[0],save()[0])<.1f,"Losing focus releases the virtual stick");
 }
 
 void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
@@ -2091,7 +2152,8 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(!village->handlesEscape(),"Hidden hints do not intercept Enter");
     toggle();
     require(sm.chronicle==SceneManager::Following,"Resume the chronicle in the same scene");
-    click(*village,480,470,true);
+    const auto prompt=VillageTouch::Layout(960,540).notice(960,540,380*1.125f,47*1.125f);
+    click(*village,prompt.x+prompt.w/2,prompt.y+prompt.h/2,true);
     require(!village->handlesEscape(),"The hero must reach the hall first");
     for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
     require(village->handlesEscape(),"Reaching the town hall starts the prologue automatically");

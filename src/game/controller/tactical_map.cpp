@@ -42,9 +42,7 @@ void TileScene::showOverview() {
     panel.close();
     panel.following=-1;
     proposal.reset();
-    dragStart.reset();
-    panStart.reset();
-    draggingSelection=false;
+    cancelGestures();
 }
 
 void TileScene::leaveOverview() {
