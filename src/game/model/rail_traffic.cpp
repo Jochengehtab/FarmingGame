@@ -101,6 +101,12 @@ void RailTraffic::addBlock(std::size_t line, int first, int last) {
     // Overlapping approaches must be reserved together. No wagon can hold
     // one switch while waiting inside the next one.
     const double active=lane.block<0 ? -1 : lane.blocks[lane.block].start;
+    // Reserve every approach to a shared terminal in one request. Keep
+    // the actual start so the return trip can release past the last switch.
+    if (!lane.blocks.empty() && (link.end==1 || lane.blocks.back().end==1)) {
+        next.start=std::min(next.start,lane.blocks.front().start);
+        next.end=1;
+    }
     auto it=lane.blocks.begin();
     while (it!=lane.blocks.end() && it->end<next.start) ++it;
     while (it!=lane.blocks.end() && it->start<=next.end) {
@@ -132,22 +138,26 @@ void RailTraffic::approach(std::size_t line, double seconds, double period, bool
     int block=-1;
     if (enabled && !lane.blocks.empty()) {
         lane.next=period-seconds;
-        const double depart=firstTrip ? .10 : .50;
+        const double depart=departure(firstTrip);
         constexpr double epsilon=1e-9;
-        lane.progress=std::clamp(t+epsilon>=depart ? (t-depart)/(1-depart) : (.40-t)/.34,0.,1.);
+        const bool returning=!firstTrip && t<.40;
+        lane.progress=std::clamp(returning ? (.40-t)/.34 : (t-depart)/(1-depart),0.,1.);
         for (int i=0;i<static_cast<int>(lane.blocks.size());++i) {
             const auto& zone=lane.blocks[i];
             const auto interval=[&](double enter, double exit) {
                 if (t+epsilon<enter) lane.next=std::min(lane.next,enter*period-seconds);
                 else if (t+epsilon<exit) {
                     block=i;
-                    lane.inside=t>enter+epsilon || (enter==0 && !firstTrip);
+                    lane.inside=returning ? (enter==0 || t>enter+epsilon) : t>std::max(enter,depart)+epsilon;
                     lane.next=std::min(lane.next,exit*period-seconds);
                 }
             };
             // Keep the approach locked while unloading, through the reversal.
             if (!firstTrip) interval(zone.end==1 ? 0 : .06+.34*(1-zone.end),.06+.34*(1-zone.start));
-            interval(depart+(1-depart)*zone.start,depart+(1-depart)*zone.end);
+            // Ask for the common depot after the first scoop. A loading
+            // cart keeps its ticket but cannot preempt a moving cart.
+            const double request=zone.end==1 ? depart-loading*2/3 : depart+(1-depart)*zone.start;
+            interval(request,depart+(1-depart)*zone.end);
             // If tracks overlap even at the mine, use its interior as the
             // siding during loading. Release before requesting a fresh trip.
             if (zone.start==0 && t>=0 && t+epsilon<depart && (firstTrip || t+epsilon>=.40)) lane.sheltered=true;
@@ -195,10 +205,9 @@ double RailTraffic::resolve(double remaining) {
             return claimed[link.id]!=Claim::Free;
         });
         if (!lane.granted) {
-            // Building during a trip can extend the block around a stopped
-            // cart. Keep it visible unless it is at the mine or a pre-existing
-            // overlap (e.g. from an old save) needs the siding.
-            lane.sheltered=lane.progress<=1e-8 || (lane.inside &&
+            // A waiting tub is visible at its mine unless the tracks
+            // overlap there or a pre-existing conflict needs the siding.
+            lane.sheltered=(lane.progress<=1e-8 && lane.blocks[lane.block].start==0) || (lane.inside &&
                 std::any_of(links.begin(),links.end(),[&](const Link& link) {
                     return claimed[link.id]==Claim::Occupied && link.contains(lane.progress);
                 }));

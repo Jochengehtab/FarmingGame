@@ -35,8 +35,10 @@ public:
     bool controls(const Passage& branch) const;
     std::size_t conflicts() const { return claimed.size(); }
 
-    // Plan up to the next entry, exit or unloading event. A waiting clock
-    // stays at its entry boundary until all conflicting routes are clear.
+    // Plan up to the next entry, exit or unloading event. Queued carts
+    // may keep loading, but cannot leave the mine without clearance.
+    static constexpr double loading = .10;
+    static constexpr double departure(bool firstTrip) { return firstTrip ? loading : .40+loading; }
     void begin();
     void approach(std::size_t line, double seconds, double period, bool firstTrip, bool enabled);
     double resolve(double remaining);

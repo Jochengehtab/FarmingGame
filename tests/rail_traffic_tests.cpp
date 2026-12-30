@@ -210,13 +210,28 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     for (auto line : {&east,&merge,&bypass}) depot.appendRail(line->trafficPath());
     requireRail(depot.traffic().conflicts()==1,"A common terminal spur gets one block");
     Trips approachTrips;
+    auto longFrame=depot;
+    longFrame.update(32,villages);
     bool heldOnReturn=false;
+    std::array<bool,2> loadedWhileWaiting{};
     for (int tick=0;tick<32*128;++tick) {
+        const std::array before{depot.cart(0),depot.cart(1)};
         approachTrips.advance(depot,1.f/128);
         checkSeparation(depot,east,0,merge,1);
-        for (int i=0;i<2;++i)
-            heldOnReturn|=depot.traffic().waiting(i) && depot.cart(1-i).load==0 && depot.cart(1-i).position>0.65f;
+        for (int i=0;i<2;++i) {
+            const auto cart=depot.cart(i);
+            if (cart.position>0 && cart.position<1 && cart.load>0)
+                requireRail(cart.load==1,"Dispatch only full carts");
+            if (!depot.traffic().waiting(i)) continue;
+            requireRail(cart.position==0 && !depot.traffic().hidden(i),"Queue visibly at the mine before the turnout");
+            loadedWhileWaiting[i]|=before[i].position==0 && cart.load>before[i].load;
+            heldOnReturn|=depot.cart(1-i).load==0 && depot.cart(1-i).position>0.65f;
+        }
     }
+    for (int i=0;i<2;++i)
+        requireRail(loadedWhileWaiting[i] && std::abs(longFrame.cart(i).position-depot.cart(i).position)<.0001f &&
+                    std::abs(longFrame.cart(i).load-depot.cart(i).load)<.0001f,
+                    "Loading during a wait is independent of the frame rate");
     requireRail(heldOnReturn && approachTrips.arrivals[0]>2 && approachTrips.arrivals[1]>2 &&
                 depot.ore(0)==78 && depot.ore(1)==78 && depot.ore(2)==78,
                 "Empty carts clear the turnout before the next load, without blocking a bypass");
@@ -379,6 +394,21 @@ void checkRailTraffic(SDL_Renderer* renderer) {
         if (i==0) for (int base : VillageRoster::rivals) districtTrade.appendRail({});
     }
     requireRail(districtTrade.traffic().junctions().size()==7,"Simulate all seven switches");
+    // Start all eight carts together, with different cycle lengths.
+    auto dispatch=districtTrade;
+    dispatch.update(0,{});
+    std::set<std::size_t> delivered;
+    for (int tick=0;tick<120*32;++tick) {
+        dispatch.update(1.f/32,villages);
+        for (int mine=0;mine<int(district.size());++mine) {
+            const auto line=dispatch.mineLine(0,mine);
+            const auto cart=dispatch.cart(line);
+            if (dispatch.traffic().waiting(line))
+                requireRail(cart.position==0,"Reserve the whole route before leaving the mine");
+            if (cart.position==1 && cart.load<1) delivered.insert(line);
+        }
+    }
+    requireRail(delivered.size()==district.size(),"Every mine gets a turn at the shared depot");
     for (int second=0;second<600;++second) {
         if (second%60==0)
             requireRail(districtTrade.upgradeMarket()==independent.upgradeMarket(),"Same market upgrade schedule");
