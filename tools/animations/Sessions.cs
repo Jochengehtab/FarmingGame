@@ -47,6 +47,11 @@ namespace Morgenhain {
             }
             RefreshSessions();
         }
+        internal void ReopenSessions() {
+            if(!sessionsOpen)ToggleSessions();
+            if(View.WindowState==WindowState.Minimized)View.WindowState=WindowState.Normal;
+            View.Activate();
+        }
         void ToggleSessions() {
             sessionsOpen=!sessionsOpen;
             UI<ColumnDefinition>("SideWidth").Width=new GridLength(sessionsOpen?292:235);
@@ -116,7 +121,7 @@ namespace Morgenhain {
             if(n.Figure!=null && thumbs.ContainsKey(n.Figure))row.Children.Add(Thumbnail(thumbs[n.Figure],42));
             var lines=new StackPanel{Margin=new Thickness(6,0,0,0)};
             string clipName=n.Next!=null && n.Position>=n.Cut?n.Next:n.Clip;
-            lines.Children.Add(new TextBlock{Text=n.Name+" · Stufe "+n.Level,FontWeight=FontWeights.SemiBold,
+            lines.Children.Add(new TextBlock{Text=n.Name+" · Stufe "+SessionTarget(n).Level,FontWeight=FontWeights.SemiBold,
                 FontSize=13,Foreground=Brushes.White,TextTrimming=TextTrimming.CharacterEllipsis});
             lines.Children.Add(new TextBlock{Text=clipName,FontSize=12,Foreground=Subtle,TextTrimming=TextTrimming.CharacterEllipsis});
             lines.Children.Add(new TextBlock{Text=(n.Message??"").Replace('\n',' ').Replace('\r',' '),

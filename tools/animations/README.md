@@ -33,7 +33,7 @@ Ein Klick ins Bild markiert die Stelle, ein Rechtsklick entfernt die Markierung.
 
 **Sitzungen** oder **Strg+J** öffnet die Aufträge aller Figuren im verbundenen Chat. Mit `Morgenhain-Animationen.exe --sessions` startest du direkt dort. Wähle **Aktiv**, **Warten**, **Fertig**, **Geändert** oder **Prüfen**. Unter **Prüfen** stehen auch ältere Aufträge ohne bestätigtes Ergebnis. **Strg+F** sucht nach Figur, Clip, Kommentar, Ergebnis, Dateipfad oder ID. **Alle** setzt die Filter zurück.
 
-Klicke auf eine Sitzung, um das kommentierte Bild und die öffentlichen Meldungen zu sehen. Ein Klick auf die Vorschau startet oder pausiert die Animation. Die Vorschau zeigt den aktuellen Projektstand. Nach dem Löschen eines erfolgreichen Forks bleiben Ergebnis und Verlauf lokal lesbar. **Esc** führt mit deinem Entwurf zurück zur Bibliothek.
+Klicke auf eine Sitzung, um das kommentierte Bild und die öffentlichen Meldungen zu sehen. Ein Klick auf die Vorschau startet oder pausiert die Animation. Die Vorschau zeigt den aktuellen Projektstand. Nach dem Löschen eines erfolgreichen Forks bleiben Ergebnis und Verlauf lokal lesbar. **Esc** führt mit deinem Entwurf zurück zur Bibliothek. Ein erneuter Start für denselben Chat öffnet die laufende Studioinstanz mit ihrer Warteschlange.
 
 Für neue Aufträge listet das Studio alle übernommenen Dateien auf. Bei gleich großen Spritesheets erkennt es die geänderten Bilder der kommentierten Figur anhand ihrer Pixel. Klicke auf einen Eintrag unter **Geänderte Animationen**, um zum ersten betroffenen Bild zu springen. Bei älteren Sitzungen ohne Dateiliste bleibt der gespeicherte Bericht verfügbar. Kommentare aus der Zeit vor den Reparaturstufen öffnen hier direkt das Original auf Stufe 4 bis 6.
 

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -341,16 +342,24 @@ namespace Morgenhain {
                 Directory.CreateDirectory(dir);
                 var chat=Chat.Open(dir,root,args);
                 if(args.Length==3&&args[0]=="--bind")return;
-                var notes=new Notebook(Path.Combine(dir,chat.Thread??"offline"));
-                Studio studio;
-                try {studio=new Studio(new Catalog(root),chat,notes);}
-                catch(Exception ex) {
-                    // An export can be in flight at startup as well as during playback.
-                    studio=new Studio(new Catalog(root,true),chat,notes);
-                    studio.SyncError(ex);
+                // Closing a busy window minimizes it. Reopen its live queue instead
+                // of reading the same jobs as interrupted in a second notebook.
+                string signal=chat.Thread==null?null:@"Local\Morgenhain-Animationen-"+chat.Thread;
+                bool first;
+                using(var reopen=new EventWaitHandle(false,EventResetMode.AutoReset,signal,out first)) {
+                    if(signal!=null&&!first){reopen.Set();return;}
+                    var notes=new Notebook(Path.Combine(dir,chat.Thread??"offline"));
+                    Studio studio;
+                    try {studio=new Studio(new Catalog(root),chat,notes);}
+                    catch(Exception ex) {
+                        // An export can be in flight at startup as well as during playback.
+                        studio=new Studio(new Catalog(root,true),chat,notes);
+                        studio.SyncError(ex);
+                    }
+                    if(args.Contains("--sessions"))studio.ToggleSessions();
+                    studio.monitor.Tick+=(s,e)=>{if(reopen.WaitOne(0))studio.ReopenSessions();};
+                    app.Run(studio.View);
                 }
-                if(args.Contains("--sessions"))studio.ToggleSessions();
-                app.Run(studio.View);
             } catch(Exception ex){MessageBox.Show(ex.Message,"Animationsstudio",MessageBoxButton.OK,MessageBoxImage.Error);}
         }
     }

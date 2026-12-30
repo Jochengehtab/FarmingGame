@@ -430,7 +430,10 @@ namespace Morgenhain {
                 ui.UI<ComboBox>("Scope").SelectedIndex=1;
                 ui.UI<TextBox>("Draft").Text="Noch nicht gesendet";
                 string draftTarget=ui.Capture("").Context;
-                Click(ui,"Sessions");Act(ui);
+                ui.View.Close();Act(ui);
+                Check(ui.View.WindowState==WindowState.Minimized,"closing a busy studio keeps the queue alive");
+                ui.ReopenSessions();Act(ui);
+                Check(ui.View.WindowState!=WindowState.Minimized,"reopen running studio");
                 Check(sessions.IsVisible && sessions.Items.Count==book.Notes.Count,"all sessions across characters");
                 Check(ui.UI<Button>("ActiveSessions").Content.ToString().EndsWith("3")&&
                     ui.UI<Button>("QueuedSessions").Content.ToString().EndsWith("2"),"live counts");
