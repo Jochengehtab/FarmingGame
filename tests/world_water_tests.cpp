@@ -209,7 +209,7 @@ static void checkPlayableWater(SDL_Renderer* renderer, SDL_Surface* surface) {
         };
         TileModel world(Selection{}, deepCoast ? coast : nullptr);
         TileRenderer view(renderer, world);
-        const Point tile = deepCoast ? Point{28, 28} : Point{111, 102};
+        const Point tile = deepCoast ? Point{28, 28} : Point{145, 65};
         constexpr float zoom = 1.5f;
         const auto center = TileModel::tileToWorld(tile.x, tile.y);
         const float ox = surface->w * 0.5f - center.x * zoom;
@@ -342,9 +342,12 @@ static void checkWaterLighting(SDL_Renderer* renderer, SDL_Surface* surface) {
     const auto coast=+[](int x,int) {
         return x<125 ? Biome::DEEP_WATER : x<131 ? Biome::SHALLOW_WATER : Biome::SAND;
     };
+    // Keep the original bend and its orientation to the rising sun.
+    Selection inlet;
+    inlet.inlandWater=true;
     for (const auto tile : {Point{121,128}, Point{128,128}, Point{81,27}}) {
         const bool river=tile.x==81;
-        TileModel world(Selection{},river ? nullptr : coast);
+        TileModel world(inlet,river ? nullptr : coast);
         check(!river || world.isRiverTile(tile.x,tile.y),"The river lighting fixture is in the current");
         TileRenderer view(renderer,world);
         view.setQuality(GameSettings::Economy);
@@ -402,7 +405,7 @@ static void checkWaveCache(SDL_Renderer* renderer,SDL_Surface* surface) {
 static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     // Sample both sides of a bend, where the horizontal current changes direction.
-    const std::array<Point, 2> tiles{{{100, 92}, {105, 99}}};
+    const std::array<Point, 2> tiles{{{128, 42}, {131, 43}}};
     for (const auto tile : tiles) {
         TileRenderer view(renderer, world);
         constexpr float zoom = 1.5f;
@@ -443,7 +446,7 @@ static void checkRiverTextureDirection(SDL_Renderer* renderer, SDL_Surface* surf
 static void checkCameraCache(SDL_Renderer* renderer, SDL_Surface* surface, float zoom) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
-    const auto center = TileModel::tileToWorld(128, 118);
+    const auto center = TileModel::tileToWorld(171, 103);
     const float ox = surface->w * 0.5f - center.x * zoom;
     const float oy = surface->h * 0.5f - center.y * zoom;
     auto snapshot = [&](int pan) {
@@ -720,8 +723,8 @@ static void checkPanPrefetch() {
 static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileModel world(Selection{});
     TileRenderer view(renderer, world);
-    const auto center = TileModel::tileToWorld(816, 871);
-    check(world.isRiverTile(816,871),"The overview pan includes the mountain river bend");
+    const auto center = TileModel::tileToWorld(818, 867);
+    check(world.isRiverTile(818,867),"The overview pan includes the mountain river bend");
     const auto draw = [&](TileRenderer& camera, float zoom, int pan) {
         g_tilesRendered = 0;
         SDL_RenderClear(renderer);
@@ -1070,6 +1073,7 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
                       "Each step reaches wet ground across a shared edge");
                 j=next->y*w+next->x;
             }
+            check(reached[j]==3 || j==gate->y*w+gate->x,"All tributaries drain to the same sea outlet");
             for (int tile:queue) reached[tile]=3;
         }
         check(lakes>0,"The valley has receiving pools");
@@ -1124,7 +1128,7 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
 
 static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
     using Kind=WorldModel::WaterKind;
-    for (unsigned seed:{315u,739u,0xffffffffu}) {
+    for (unsigned seed:{315u,332u,739u,0xffffffffu}) {
         const Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},seed};
         WorldModel map(seed,site);
         const auto kind=[&](int i) { return map.getWaterKindAt(float(i%MAP_WIDTH),float(i/MAP_WIDTH)); };
@@ -1160,8 +1164,8 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
             if (spring==map.getSprings().front())
                 check(kind(i)==Kind::Sea && i/MAP_WIDTH>spring/MAP_WIDTH+MAP_HEIGHT/4,
                       "The overview follows the main spring through the opposite ridge to the sea");
-            check(distance[i]<0 || ((kind(i)==Kind::Lake || kind(i)==Kind::Sea) && height(i)==0),
-                  "Every source reaches another stream, a lake or the sea without a gap");
+            check(distance[i]<0 || (kind(i)==Kind::Sea && height(i)==0),
+                  "Every source reaches the main river or the sea without a gap");
         }
         check(visited==map.getStreams().size() && visited>1000,"No orphaned current starts in the valley");
         // Negative distances now mark the centreline. Every other moving

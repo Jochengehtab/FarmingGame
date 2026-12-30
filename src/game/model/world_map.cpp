@@ -298,12 +298,15 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
     };
     const auto gate=terrain.riverOutlet();
     const int seaExit=gate ? bankPixel(*gate) : -1;
+    if (seaExit>=0) mouth[seaExit]=true;
     for (auto source:terrain.riverSprings()) {
         const int inlet=bankPixel(source);
         if (inlet<0) continue;
         inlets.push_back(inlet);
-        while (const auto next=terrain.riverStep(source.x,source.y)) source=*next;
-        if (!gate || source.x!=gate->x || source.y!=gate->y) mouth[pixel(source)]=true;
+        if (seaExit<0) {
+            while (const auto next=terrain.riverStep(source.x,source.y)) source=*next;
+            mouth[pixel(source)]=true;
+        }
     }
 
     // Distance to dry land biases drainage towards the centre of a channel.
@@ -357,13 +360,6 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
                 }
             }
         }
-        // A lake touching the main river at map resolution must not divert
-        // its current away from the coastal pass.
-        if (std::find(queue.begin(),queue.end(),seaExit)!=queue.end()) {
-            frontier={};
-            for (int i:queue) cost[i]=infinity-1;
-            outlet=seaExit;
-        }
         if (frontier.empty()) {
             cost[outlet]=0;
             frontier.emplace(0,outlet);
@@ -412,12 +408,13 @@ void WorldModel::routeMountainStreams(const TileModel& terrain) {
     }
 
     for (int inlet:inlets) {
-        // A winding bank can cross the edge twice within a handful of pixels.
-        // Feed that channel once instead of placing two neighbouring spouts.
+        // On old contour maps one bank could cross the edge several times.
+        // The new network has distinct springs even close to a confluence.
+        const int clearance=gate ? 1 : 12;
         int reach=0;
-        for (int i=inlet;downstream[i]>=0 && waterKinds[i]!=WaterKind::River && reach<12;i=downstream[i])
+        for (int i=inlet;downstream[i]>=0 && waterKinds[i]!=WaterKind::River && reach<clearance;i=downstream[i])
             ++reach;
-        if (reach<12) continue;
+        if (reach<clearance) continue;
         // Search the unplayable foothills for the nearest exposed rock face.
         // Penalize climbs in the downstream direction and avoid existing beds.
         std::priority_queue<Node,std::vector<Node>,std::greater<>> frontier;
