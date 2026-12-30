@@ -38,6 +38,18 @@ int main() {
         const auto grass = +[](int, int) { return Biome::GRASS; };
         TileModel world({}, grass);
         TileRenderer view(renderer, world);
+        // A shared corner must lose the hard face at the cut, with a soft
+        // intermediate band and fully legible cliffs further into the map.
+        for (const Point edge : {Point{0,31}, Point{61,0}, Point{TILE_SIZE,97}, Point{115,TILE_SIZE}}) {
+            const auto opacity=[&](int inset) {
+                const int x=std::clamp(edge.x,inset,TILE_SIZE-inset);
+                const int y=std::clamp(edge.y,inset,TILE_SIZE-inset);
+                return TerrainArt::groundVertex(world,TILE_SIZE,{x,y}).cliffOpacity;
+            };
+            const float rim=opacity(1);
+            check(opacity(0)==0 && rim>0 && rim<opacity(2) && opacity(5)==1,
+                  "Terrace faces recede into the mountains on all four sides");
+        }
         constexpr float lo = -0.5f, hi = TILE_SIZE - 0.5f;
         const SDL_FPoint tiles[]{{lo, 31}, {61, lo}, {hi, 97}, {115, hi},
                                 {lo, lo}, {hi, lo}, {lo, hi}, {hi, hi}};

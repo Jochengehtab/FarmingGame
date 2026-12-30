@@ -181,7 +181,7 @@ private:
         GroundPatch(const GroundPatch&)=delete;
         ~GroundPatch() { if (page) page->occupied&=~slot; }
         WaterMesh water;
-        struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; };
+        struct Stair { SDL_FRect src,dst; SDL_FlipMode flip; float light; };
         std::vector<Stair> stairs;
         std::vector<Decoration> decorations;
         std::vector<Plant> plants;
@@ -270,8 +270,11 @@ private:
     void drawDecorations(const GroundPatch& patch) {
         for (const auto& prop : patch.decorations)
             SDL_RenderTexture(renderer, prop.texture, prop.source.w ? &prop.source : nullptr, &prop.bounds);
-        for (const auto& s:patch.stairs)
+        for (const auto& s:patch.stairs) {
+            SDL_SetTextureColorModFloat(stairArt,s.light,s.light,s.light);
             SDL_RenderTextureRotated(renderer,stairArt,&s.src,&s.dst,0,nullptr,s.flip);
+        }
+        if (!patch.stairs.empty()) SDL_SetTextureColorMod(stairArt,255,255,255);
     }
 
     SDL_FPoint riverVelocityAtVertex(Point corner) {

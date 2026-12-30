@@ -4,103 +4,71 @@
   "width": 36,
   "height": 24,
   "palette": {
-    "k": "26283e",
-    "s": "35405b",
-    "b": "52607b",
-    "r": "576687",
-    "t": "8ca2b4",
-    "a": "abc7cf",
-    "c": "cadddf",
-    "h": "e3f6f7",
-    "f": "ffffff",
-    "g": "657a97",
-    "m": "9ebed6",
-    "l": "e0f6ff",
-    "u": "66412c",
-    "d": "b8773e",
-    "y": "ffd673"
+    "s": "2c3a51",
+    "b": "40516a",
+    "r": "556784",
+    "t": "6a829a",
+    "a": "8ca9be",
+    "c": "b2cfdc",
+    "h": "daf3ea",
+    "g": "617e91",
+    "m": "99bfce",
+    "l": "e2f5ee"
   },
   "layers": [
     {
-      "name": "fundament",
+      "name": "bett",
       "ops": [
-        "poly k 1 12 17 4 32 8 34 10 19 19 16 19 1 15",
-        "poly s 2 12 17 5 32 9 32 10 18 18 2 15",
-        "line b 4 15 17 18"
-      ]
-    },
-    {
-      "name": "wange-oben",
-      "ops": [
-        "rep 5 3 1 grid 15 4 .ccha/hcatb/tbbs./ss...",
-        "dot g 22 4 23 4 24 5",
-        "dot m 23 4 22 5 24 6",
-        "dot l 24 5"
+        "poly b 3 14 15 6 22 6 31 8 33 11 19 18 12 18 5 16",
+        "poly r 4 14 16 6 22 6 32 9 18 17 11 17",
+        "grid 12 5 ..mlmm../.mtrarm./trbrrbgm/..bbbbb.",
+        "grid 19 5 ..m..m./gmrtarm/rrbrrtr/bbbbsbb",
+        "grid 26 6 .mlmm../mtartbg/gbrbrrg/.ggbbb."
       ]
     },
     {
       "name": "stufen",
       "ops": [
-        "rep 4 4 1 line a 4 12 18 5",
-        "rep 4 4 1 line h 4 13 18 6",
-        "rep 4 4 1 line s 4 14 18 7",
-        "line a 18 17 30 11",
-        "line b 18 18 32 11",
-        "dot f 10 10 14 11 18 12 22 13 24 12",
-        "dot t 14 7 14 10 22 9"
+        "rep 5 4 1 grid 4 7 ..........aa/........aacc/......aaccss/....aaccss../..aaccss..../aaccss....../ccss......../ss.........."
       ]
     },
     {
-      "name": "wange-unten",
+      "name": "fugen",
       "ops": [
-        "rep 5 3 1 grid 2 12 .chb./hcabk/trrsk/.bss.",
-        "dot g 7 17 8 17 9 17 10 18 11 18",
-        "dot m 7 16 9 16 10 17",
-        "dot l 8 16"
+        "dot t 8 10 16 9 14 14 24 11 22 16 28 12 12 11 11 12 18 14",
+        "dot h 8 11 9 11 16 10 17 10 16 13 17 13 22 13 23 13 26 14 27 14"
       ]
     },
     {
-      "name": "trittkante",
+      "name": "antritt",
       "ops": [
-        "dot b 11 10 16 11 24 10 24 15"
+        "grid 4 9 ..mt.atrg/.tgtar.../.btr...../gmr......",
+        "dot a 10 7 6 10 4 11 8 9 30 14 26 16 25 17 29 15",
+        "dot r 7 9 12 8 8 7 5 11 28 16 29 16 31 14 26 17",
+        "grid 23 14 .....at./....atg./.ttbr.../.bg.....",
+        "dot m 7 8 10 9 13 7 31 12 27 17 23 17"
       ]
     },
     {
-      "name": "handlauf",
+      "name": "geroell",
       "ops": [
-        "line k 17 2 32 7",
-        "line s 17 3 32 8",
-        "line a 17 4 32 9",
-        "line b 17 5 32 10",
-        "line k 4 10 17 14",
-        "line t 4 11 17 15",
-        "line c 4 12 17 16",
-        "line b 4 13 17 17",
-        "dot h 8 13 9 13 14 15 24 6",
-        "dot k 9 14 14 16 25 8"
+        "grid 2 12 .m.g../gmtar./gbrtrb/.gbbbg",
+        "grid 7 14 .tarm./trrtrb/.rbbb./.bsbg./..gg..",
+        "grid 12 15 ..am.../gtrrtbg/.bbrbbg/..gg...",
+        "grid 17 16 .trg../arttrb/brbrbg/.ggsg.",
+        "dot m 7 16 10 15 13 17 16 17 21 18 23 16 29 13 32 11 33 9 19 7 23 6 6 11 9 9",
+        "dot l 4 13 9 14 14 15 18 16 15 5 23 6 29 7 31 10",
+        "dot g 5 15 10 18 16 19 20 18 30 13 32 12 6 12 11 8 26 7"
       ]
     },
     {
-      "name": "pfosten",
+      "name": "firn",
       "ops": [
-        "grid 15 2 .kkk./khfak/kdtsk/kyduk/kbssk/.ksk.",
-        "grid 30 7 .kkk./khfak/kdtsk/kyduk/kbssk/.ksk.",
-        "grid 1 8 .kkk./khyak/kaabk/ksdsk/kyhdk/kdtuk/krbsk/kbssk/.kkk.",
-        "grid 15 13 .kkk./khyak/kaabk/ksdsk/kyhdk/kdtuk/krbsk/kbssk/.kkk."
-      ]
-    },
-    {
-      "name": "saum",
-      "ops": [
-        "grid 3 16 ggmg/mmlg",
-        "grid 16 21 gmggg/.gml.",
-        "grid 30 11 .gmlg/mgg..",
-        "grid 1 8 .fff./ffllf/lmm..",
-        "grid 15 13 .fff./ffflf/lm..m",
-        "grid 7 13 lffll/lm...",
-        "grid 29 7 .fffl./.lllff",
-        "grid 14 2 .ffff./.llllf",
-        "grid 21 5 .ffflf/lll..m"
+        "grid 4 11 ..llm./.llmlm/..mgm.",
+        "grid 16 6 .llmlll./mlmmgmlm/..g.....",
+        "grid 12 16 llmml../.mglllm/....gm.",
+        "line l 26 9 28 8",
+        "dot l 20 17 21 17 31 11"
       ]
     }
   ],
@@ -117,7 +85,7 @@
         200
       ],
       "tracks": {
-        "pfosten": [
+        "stufen": [
           [
             0,
             0
