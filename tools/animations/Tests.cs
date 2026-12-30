@@ -84,6 +84,7 @@ namespace Morgenhain {
                 Check(app.Capture("").Position==4&&app.Capture("").Context.Contains("192,0 (48×288)"),"follow-up clip and new size");
                 File.Copy(game.PathFor("village_axes"),atlas,true);
                 AwaitChange(app,()=>app.Capture("").Context.Contains("192,0 (48×96)"),"PNG-only reload");
+                draft.Text="Ansehen";Click(app,"Send");
                 draft.Text="Entwurf am Falter";
                 string export=Directory.CreateDirectory(Path.Combine(root,"art/pixelart/exports/sonne/flug-X")).FullName;
                 File.Copy(game.PathFor("village_axes"),Path.Combine(export,"sheet.png"));
@@ -93,6 +94,10 @@ namespace Morgenhain {
                 AwaitChange(app,()=>list.Items.Count==1&&app.Capture("").Figure=="sonne","deleted figure fallback");
                 Check(draft.Text=="Entwurf am Falter"&&!app.UI<Button>("Send").IsEnabled,"deleted target stays pinned");
                 Check(app.Capture("").Context.Contains("art/pixelart/exports/sonne/flug-X/sheet.png")&&app.Capture("").Clip=="Flug","MCP path");
+                Click(app,"Sessions");Act(app);
+                Check(app.UI<TextBlock>("NoPreview").IsVisible&&!app.UI<Button>("SessionJump").IsEnabled&&
+                    app.UI<TextBlock>("SessionMessage").Text=="Ansehen","missing preview keeps session and comment");
+                Click(app,"SessionComment");
                 draft.Clear();
                 File.Delete(Path.Combine(export,"sheet.json"));
                 AwaitChange(app,()=>list.Items.Count==0,"last figure deleted");
@@ -395,9 +400,27 @@ namespace Morgenhain {
                     Check(ui.UI<TextBlock>("LiveText").Text.EndsWith("Live "+msg),"independent updates "+msg);
                 }
                 Act(ui);Screen(ui.View,"parallel.png");
+                var sessions=ui.UI<ListBox>("SessionList");
+                ui.UI<ComboBox>("Scope").SelectedIndex=1;
+                ui.UI<TextBox>("Draft").Text="Noch nicht gesendet";
+                string draftTarget=ui.Capture("").Context;
+                Click(ui,"Sessions");Act(ui);
+                Check(sessions.IsVisible && sessions.Items.Count==book.Notes.Count,"all sessions across characters");
+                Check(ui.UI<Button>("ActiveSessions").Content.ToString().EndsWith("3")&&
+                    ui.UI<Button>("QueuedSessions").Content.ToString().EndsWith("2"),"live counts");
+                Click(ui,"QueuedSessions");Act(ui);
+                Check(sessions.Items.Count==2&&ui.UI<TextBlock>("SessionMessage").Text=="again"&&
+                    ui.UI<TextBlock>("SessionResult").Text.Contains("Figur"),"queue order and lock reason");
+                Click(ui,"ActiveSessions");Act(ui);
+                Check(sessions.Items.Count==3,"only active forks");
+                sessions.SelectedItem=sessions.Items.Cast<ListBoxItem>().Single(x=>((Note)x.Tag).Message=="third");Act(ui);
+                Check(ui.UI<TextBlock>("SessionResult").Text=="Live third"&&picker.SelectedIndex==2,"inspect the selected stream");
+                Click(ui,"AllSessions");Act(ui);Screen(ui.View,"sessions.png");
                 resume("second");
                 AwaitChange(ui,()=>started("last"),"skip busy figure");
                 Check(!started("again")&&ui.UI<TextBlock>("LiveText").Text.EndsWith("Live third"),"preserve selected job");
+                Check(((Note)((ListBoxItem)sessions.SelectedItem).Tag).Message=="third"&&
+                    ui.UI<TextBlock>("SessionResult").Text=="Live third","other completions never hijack the preview");
                 resume("first");
                 AwaitChange(ui,()=>started("again"),"same figure released");
                 var roots=names.Select(n=>File.ReadAllText(Path.Combine(tmp,n+".started"))).ToArray();
@@ -405,6 +428,19 @@ namespace Morgenhain {
                 foreach(var name in names)resume(name);
                 Finish(ui,book);
                 Check(!ui.Busy&&!picker.IsVisible&&book.Notes.Take(5).All(n=>n.Status==Note.Updated&&n.Fork==null&&n.Updates.Single().EndsWith("Live "+n.Message)),"all jobs finished");
+                Check(ui.UI<TextBlock>("SessionStatus").Text==Note.Updated&&ui.UI<TextBlock>("SessionMessage").Text=="third"
+                    &&ui.UI<TextBlock>("SessionResult").Text=="Änderung geprüft.","active session turns into result");
+                Click(ui,"OtherSessions");Act(ui);
+                Check(sessions.Items.Count==1&&!ui.UI<Button>("SessionJump").IsEnabled,"unconfirmed sessions kept separate");
+                string notice=ui.UI<TextBlock>("NoticeTitle").Text;
+                Click(ui,"NoticeOpen");Act(ui);
+                var opened=(Note)((ListBoxItem)sessions.SelectedItem).Tag;
+                Check(notice==opened.Name+" · "+opened.Status&&opened.Message==ui.UI<TextBlock>("SessionMessage").Text&&
+                    ui.Capture("").Figure==opened.Figure,"notification syncs preview, filter and session");
+                Click(ui,"SessionComment");
+                Check(ui.UI<TextBox>("Draft").Text=="Noch nicht gesendet"&&ui.UI<TextBlock>("Target").Text.Contains(draftTarget),
+                    "switching sessions preserves the original draft target");
+                ui.UI<TextBox>("Draft").Clear();
                 Check(roots.All(p=>!Directory.Exists(p)),"success cleanup");
                 Console.WriteLine("OK three concurrent jobs, bounded queue, per-figure order, independent progress and cleanup");
             } finally {foreach(var name in names)resume(name);}
@@ -535,6 +571,10 @@ namespace Morgenhain {
                 Check(ui.Busy&&ui.UI<Border>("Live").IsVisible&&ui.UI<TextBlock>("LiveTitle").Text.Contains("Spulenhirsch · Laufen"),"live while running");
                 Check(ui.UI<TextBlock>("LiveText").Text.StartsWith("Ich prüfe")&&ui.UI<TextBlock>("LiveText").Text.Contains("Vorschau bereit"),"streamed commentary");
                 Screen(w,"live.png");
+                Click(ui,"Sessions");Act(ui);
+                Check(ui.UI<TextBlock>("SessionResult").Text=="Ich prüfe"&&ui.UI<TextBlock>("SessionUpdates").Text.Contains("Vorschau bereit"),
+                    "live draft and tool progress in the selected session");
+                Click(ui,"SessionComment");
                 File.WriteAllText(Path.Combine(tmp,"resume"),"");
                 Finish(ui,book);
                 File.Delete(Path.Combine(tmp,"case.txt"));
@@ -560,6 +600,22 @@ namespace Morgenhain {
                 var card=(Button)ui.UI<StackPanel>("History").Children[0];
                 card.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Act(ui);
                 Check(ui.Capture(message).Context==note.Context,"jump back");
+                ui.UI<TextBox>("Draft").Text="Mein Entwurf";
+                Click(ui,"Sessions");Act(ui);
+                var selected=new Notebook(book.DirectoryPath).Notes.Single();
+                Check(selected.Fork==null&&selected.SessionId!=null&&selected.Finished!=null,"keep session identity after cleanup");
+                Check(ui.Capture("").Context==note.Context&&ui.UI<TextBlock>("SessionUpdates").Text.Contains("Die Schritte stimmen."),
+                    "session opens exact follow-up clip, frame and public progress");
+                Click(ui,"Prev");Click(ui,"SessionJump");Act(ui);
+                Check(ui.Capture("").Context==note.Context,"jump to original frame");
+                ui.UI<TextBox>("SessionSearch").Text="keine-treffer";Act(ui);
+                Check(ui.UI<TextBlock>("NoSessions").IsVisible&&!ui.UI<DockPanel>("SessionDetail").IsVisible,"empty session filter");
+                ui.UI<TextBox>("SessionSearch").Text=selected.SessionId.Substring(0,8);Act(ui);
+                Check(ui.UI<ListBox>("SessionList").Items.Count==1&&ui.UI<TextBlock>("SessionResult").Text=="Änderung geprüft.","search by deleted session ID");
+                Click(ui,"DoneSessions");Act(ui);Screen(w,"session-result.png");
+                Click(ui,"Sessions");Act(ui);
+                Check(ui.UI<TextBox>("Draft").Text=="Mein Entwurf" && list.IsVisible,"preserve draft when reviewing");
+                ui.UI<TextBox>("Draft").Clear();
                 w.Width=w.MinWidth;w.Height=w.MinHeight;Act(ui);Screen(w,"history.png");
                 var failed=new Note{Id=Guid.NewGuid().ToString(),Thread=id,Context="Test",Created=DateTime.UtcNow.ToString("O"),Status="Versand läuft"};
                 book.Store(failed);

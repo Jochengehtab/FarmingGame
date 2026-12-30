@@ -6,7 +6,7 @@ $flags = @('/nologo','/optimize+','/codepage:65001','/r:System.Web.Extensions.dl
     "/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",
     "/resource:$PSScriptRoot\Studio.xaml,Studio.xaml")
 $files = @("$PSScriptRoot\Catalog.cs","$PSScriptRoot\Sources.cs","$PSScriptRoot\Comments.cs","$PSScriptRoot\Codex.cs","$PSScriptRoot\Studio.cs","$PSScriptRoot\Player.cs")
-$files += "$PSScriptRoot\ForkWorkspace.cs","$PSScriptRoot\ArtCheck.cs"
+$files += "$PSScriptRoot\ForkWorkspace.cs","$PSScriptRoot\ArtCheck.cs","$PSScriptRoot\Sessions.cs"
 if ($Test -or $Reference) {
     $out = Join-Path ([System.IO.Path]::GetTempPath()) "Morgenhain-Tests-$PID.exe"
     try {

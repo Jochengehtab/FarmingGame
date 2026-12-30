@@ -8,6 +8,7 @@ using System.Web.Script.Serialization;
 namespace Morgenhain {
     sealed class Note {
         public string Id, Thread, Created, Figure, Name, Clip, Next, Message, Context, Status, Detail, Fork;
+        public string SessionId, Finished;
         public List<string> Updates=new List<string>();
         public void AddUpdate(string text) {
             if(Updates.Count>=60)Updates.RemoveAt(0);

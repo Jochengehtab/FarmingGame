@@ -138,6 +138,7 @@ namespace Morgenhain {
             public readonly Note Note;
             public readonly Stopwatch LastWrite=new Stopwatch();
             public string Progress="Arbeitskopie wird vorbereitet …";
+            public string Latest="Arbeitskopie wird vorbereitet …";
             public Job(Note note){Note=note;}
             public string Title {
                 get {return Note.Name+" · "+(Note.Next!=null && Note.Position>=Note.Cut?Note.Next:Note.Clip)+" · Stufe "+Note.Level;}
@@ -152,7 +153,7 @@ namespace Morgenhain {
             if(pending.Contains(note)||running.Any(j=>j.Note==note))return;
             try {
                 note.Status=chat.Thread==null?"Lokal":Note.Queued;
-                note.Detail=null;note.Fork=null;
+                note.Detail=null;note.Fork=null;note.Finished=null;note.SessionId=null;
                 book.Store(note);
                 if(fresh)draft.Clear();
                 Text("Status").Text=note.Status;
@@ -161,6 +162,7 @@ namespace Morgenhain {
                     Schedule();
                 }
                 History();
+                RefreshSessions();
             } catch(Exception ex) {
                 Text("Status").Text="Fehler beim Speichern. "+ex.Message;
             }
@@ -210,8 +212,11 @@ namespace Morgenhain {
             // Keep the fork for inspection if the new catalog cannot be opened.
             if(status==Note.Updated && n.Status==Note.Working)Reload();
             n.Status=status;n.Fork=fork;n.Detail=detail;
+            if(fork!=null)n.SessionId=fork;
+            if(status!=Note.Working && n.Finished==null)n.Finished=DateTime.UtcNow.ToString("O");
             book.Store(n);
             History();
+            RefreshSessions();
         }
         void ShowProgress(Job job,string text,bool keep) {
             var n=job.Note;
@@ -225,6 +230,8 @@ namespace Morgenhain {
             var log=n.Updates.AsEnumerable().Reverse().Take(8);
             if(!keep)log=new[]{text}.Concat(log);
             job.Progress=String.Join("\n\n",log);
+            job.Latest=text;
+            if(sessionsOpen && session==n)SessionProgress(job,keep);
             if(running.IndexOf(job)==Pick("ForkPicker").SelectedIndex)Text("LiveText").Text=job.Progress;
         }
         async void ProcessJob(Job job) {
@@ -264,8 +271,10 @@ namespace Morgenhain {
         void OpenNote(Note note) {
             var f=catalog.All.FirstOrDefault(x=>x.Id==note.Figure);
             if(f==null||!Available(note)) {Text("Status").Text="Die kommentierte Stelle ist nicht mehr verfügbar.";return;}
-            if(!DiscardDraft())return;
-            draft.Clear();
+            if(!sessionsOpen) {
+                if(!DiscardDraft())return;
+                draft.Clear();
+            }
             search.Clear(); filter.SelectedIndex=0;
             var row=library.Items.Cast<ListBoxItem>().First(b=>b.Tag==f);
             loading=true;library.SelectedItem=row;loading=false;library.ScrollIntoView(row);

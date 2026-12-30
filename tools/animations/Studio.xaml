@@ -105,12 +105,13 @@
         <TextBlock Text="Animationsstudio" FontSize="16" Foreground="#BCCFD5" VerticalAlignment="Center"/>
         <Button Name="Folder" DockPanel.Dock="Right" Content="Ablage öffnen" VerticalAlignment="Center" Margin="18,0,0,0" ToolTip="Lokale Kommentare im Explorer anzeigen"/>
         <Button Name="Refresh" DockPanel.Dock="Right" Content="Neu laden" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Sprites und Animationen erneut einlesen · F5"/>
-        <TextBlock Name="Link" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#79DFBD"/>
+        <Button Name="Sessions" DockPanel.Dock="Right" Background="#20524F" Foreground="#A1F4D8" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="Codex-Sitzungen und Ergebnisse · Strg+J"/>
+        <TextBlock Name="Link" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#79DFBD" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
     </Border>
     <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition Width="*"/><ColumnDefinition Width="299"/></Grid.ColumnDefinitions>
-      <Border Background="#12212B" BorderBrush="#283945" BorderThickness="0,0,1,0" Padding="13,18,10,8">
+      <Grid.ColumnDefinitions><ColumnDefinition Name="SideWidth" Width="235"/><ColumnDefinition Width="*"/><ColumnDefinition Width="299"/></Grid.ColumnDefinitions>
+      <Border Name="LibraryPane" Background="#12212B" BorderBrush="#283945" BorderThickness="0,0,1,0" Padding="13,18,10,8">
         <DockPanel>
           <StackPanel DockPanel.Dock="Top">
             <DockPanel Margin="4,0,5,12"><TextBlock Text="Bibliothek" Style="{StaticResource Heading}"/><TextBlock Name="Count" Style="{StaticResource Hint}" VerticalAlignment="Center" HorizontalAlignment="Right"/></DockPanel>
@@ -124,7 +125,32 @@
           <ListBox Name="Library" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         </DockPanel>
       </Border>
-      <Grid Grid.Column="1" Margin="19,17,19,14">
+      <Border Name="SessionsPane" Visibility="Collapsed" Background="#12212B" BorderBrush="#283945" BorderThickness="0,0,1,0" Padding="12,16,10,8">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <DockPanel Margin="3,0,3,10">
+              <TextBlock Text="Codex-Sitzungen" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+              <Button Name="AllSessions" HorizontalAlignment="Right" Padding="9,5" FontSize="12"/>
+            </DockPanel>
+            <UniformGrid Columns="2" Margin="0,0,0,8">
+              <Button Name="ActiveSessions" Margin="2" FontSize="13"/>
+              <Button Name="QueuedSessions" Margin="2" FontSize="13"/>
+              <Button Name="DoneSessions" Margin="2" FontSize="13"/>
+              <Button Name="OtherSessions" Margin="2" FontSize="13"/>
+            </UniformGrid>
+            <Grid Margin="2,0,2,11">
+              <TextBox Name="SessionSearch" ToolTip="Figur, Animation, Kommentar oder ID suchen · Strg+F"/>
+              <TextBlock Name="SessionHint" Text="Sitzungen durchsuchen …" Margin="11,0" Foreground="#8BA1AF" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+          </StackPanel>
+          <Grid>
+            <ListBox Name="SessionList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            <TextBlock Name="NoSessions" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="6,8" IsHitTestVisible="False"/>
+          </Grid>
+        </DockPanel>
+      </Border>
+      <TextBlock Name="NoPreview" Grid.Column="1" Text="Die kommentierte Stelle ist nicht mehr verfügbar." Visibility="Collapsed" TextWrapping="Wrap" Margin="30" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFCD79"/>
+      <Grid Name="PlayerPane" Grid.Column="1" Margin="19,17,19,14">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel>
           <Border Name="Notice" Background="#18333E" CornerRadius="7" Margin="0,0,0,10" Padding="3" Visibility="Collapsed">
@@ -201,10 +227,10 @@
           <ScrollViewer Name="Film" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Height="95">
             <StackPanel Name="Frames" Orientation="Horizontal" VerticalAlignment="Top"/>
           </ScrollViewer>
-          <TextBlock Style="{StaticResource Hint}" Text="Leertaste   Start / Pause      ← →   Einzelbild      Klick ins Bild   Stelle markieren" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+          <TextBlock Name="PlayerHint" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
         </StackPanel>
       </Grid>
-      <Border Grid.Column="2" Background="#12212B" BorderBrush="#283945" BorderThickness="1,0,0,0" Padding="16,18,16,12">
+      <Border Name="CommentsPane" Grid.Column="2" Background="#12212B" BorderBrush="#283945" BorderThickness="1,0,0,0" Padding="16,18,16,12">
         <DockPanel>
           <StackPanel DockPanel.Dock="Top">
             <TextBlock Style="{StaticResource Heading}" Text="Kommentar"/>
@@ -233,6 +259,37 @@
           </StackPanel>
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="History"/></ScrollViewer>
         </DockPanel>
+      </Border>
+      <Border Name="SessionPane" Grid.Column="2" Visibility="Collapsed" Background="#12212B" BorderBrush="#283945" BorderThickness="1,0,0,0" Padding="16,18,12,12">
+        <Grid>
+          <TextBlock Name="SessionPrompt" Text="Wähle links eine Sitzung aus." Foreground="#A2BDCB" TextWrapping="Wrap"/>
+          <DockPanel Name="SessionDetail" Visibility="Collapsed">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <TextBlock Name="SessionStatus" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Name="SessionTime" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+              <TextBlock Name="SessionId" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,4,0">
+              <Button Name="SessionJump" Content="Zum kommentierten Bild" Background="#20524F" Foreground="#A1F4D8"/>
+              <Button Name="SessionComment" Content="Zur Kommentaransicht" Margin="0,6,0,0"/>
+            </StackPanel>
+            <ScrollViewer Name="SessionScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="0,0,7,0">
+                <TextBlock Name="SessionTarget" Foreground="#FFCD79" TextWrapping="Wrap" FontSize="13"/>
+                <TextBlock Text="Dein Kommentar" Style="{StaticResource Hint}" Margin="0,16,0,5"/>
+                <TextBlock Name="SessionMessage" TextWrapping="Wrap"/>
+                <Border Background="#19323D" CornerRadius="6" Padding="10" Margin="0,16,0,0">
+                  <StackPanel>
+                    <TextBlock Name="SessionResultTitle" Foreground="#79DFBD" FontWeight="SemiBold" FontSize="13"/>
+                    <TextBlock Name="SessionResult" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Name="UpdatesTitle" Style="{StaticResource Hint}" Margin="0,18,0,6"/>
+                <TextBlock Name="SessionUpdates" TextWrapping="Wrap" Foreground="#C5DDE5" FontSize="13"/>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
       </Border>
     </Grid>
   </Grid>
