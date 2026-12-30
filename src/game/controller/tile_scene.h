@@ -67,7 +67,8 @@ private:
     void fitOverview(int w,int h);
     void updateVillage(double dt);
     void populateVillage();
-    float renderVillage(int winW, int winH, size_t* warmIndex=nullptr);
+    float renderVillage(int winW, int winH, size_t* warmIndex=nullptr,
+                        const IsoBases::Placement* previewWall=nullptr);
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
     std::unique_ptr<Player> player;

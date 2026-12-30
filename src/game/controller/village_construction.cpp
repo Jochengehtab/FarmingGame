@@ -641,7 +641,7 @@ void TileScene::drawSurvey(const std::string& notice) {
         drawCrossings(true,true);
     }
     if (proposal->blocker) markTree(*proposal->blocker);
-    else {
+    else if (!valid || site.kind!=C::Wall) {
         C::Entity sprite;
         sprite.kind=site.kind;
         campArt.draw(renderer,sprite,center,2*camera.zoom,valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});

@@ -326,6 +326,9 @@ def village():
     check_distinct("wall levels and ruin", blocks)
     check_upgrade_steps("wall", blocks[:20])
     check_collapse("wall", blocks[:20], 64)
+    links = atlas("village_wall_links", (960, 1680))
+    check_distinct("wall junctions", [extract(links, col*64, level*84, 64, 84)
+                                      for level in range(20) for col in range(15)])
     hut = atlas("village_builder_hut", (576, 1200))
     huts = [extract(hut, frame*72, rank*60, 72, 60) for rank in range(20) for frame in range(8)]
     check_distinct("builder hut", huts)

@@ -6,6 +6,7 @@
 #include "game/view/upgrade_menu.h"
 #include "game/view/defeat_shot.h"
 #include "game/view/sunrise.h"
+#include "game/view/wall_connections.h"
 #include <fstream>
 #include <numbers>
 
@@ -1174,7 +1175,7 @@ bool TileScene::captureComplete() const {
     return captureScene == "camp" || captureActionFinished;
 }
 
-float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
+float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBases::Placement* previewWall) {
     // During loading only visit the next few drawables. This uses exactly
     // the same sheets, levels and poses as the first playable frame.
     const auto deadline=warmIndex ? SDL_GetTicksNS()+5500000 : 0;
@@ -1202,6 +1203,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         int trade=-1, builder=-1;
         SpriteSequence::Cell collapse{};
         int pier=-1;
+        int wallLinks=0;
     };
     std::vector<Drawable> drawables;
     drawables.reserve(builders.size() + bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
@@ -1252,6 +1254,16 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         if (!warmIndex && cell.texture && site.collapseLeft>SkeletonEncounter::collapseDuration*.375f)
             campArt.drawBuildingShadow(renderer,tileModel,camera,site.kind,enemy,site.position,site.level,light.sky,&cell);
     };
+    // Include neighbours beyond the viewport. A breach closes the exposed
+    // ends immediately, and repairs restore them without touching the save.
+    WallConnections walls;
+    const auto addWall=[&](SDL_FPoint p) { walls.add(p,tileModel.getElevationAtWorld(p.x,p.y)); };
+    for (const auto& wall:skeleton.homeWalls()) if (wall.health>0) addWall(wall.position);
+    if (previewWall) {
+        addWall(previewWall->foot);
+        drawables.push_back({previewWall->foot.y,previewWall,nullptr});
+        drawables.back().wallLinks=walls.mask(previewWall->foot);
+    }
     for (const auto& building : bases.buildings) {
         if (building.enemy || !visible(building.foot)) continue;
         drawables.push_back({building.foot.y,&building,nullptr});
@@ -1259,9 +1271,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
         const auto* defence=upgrades.defence(slot);
         if (defence && !defence->health) {
             if (defence->collapseLeft>0) falling(*defence,false);
-        } else if (!warmIndex) {
+        } else {
+            if (building.kind==StrategyCampaign::Wall) drawables.back().wallLinks=walls.mask(building.foot);
+            if (warmIndex) continue;
             const auto rank=upgrades.level({VillageUpgrades::Village,slot});
-            campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank,light.sky);
+            campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank,light.sky,
+                                       nullptr,drawables.back().wallLinks);
             light.lamp(workerFoot(building.foot),camera.zoom,building.kind);
         }
     }
@@ -1419,6 +1434,11 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex) {
                 }
             } else {
                 StrategySprites::UnitMotion appearance;
+                appearance.wallLinks=drawable.wallLinks;
+                if (drawable.placement==previewWall) {
+                    campArt.draw(renderer,sprite,foot,2*camera.zoom,{174,255,212,190},appearance);
+                    continue;
+                }
                 sprite.id=buildingSlot(placement);
                 appearance.level=upgrades.level({VillageUpgrades::Village,sprite.id});
                 const auto* defence=upgrades.defence(sprite.id);
@@ -1509,7 +1529,16 @@ void TileScene::render(const double fps) {
     if (finished()) return renderEnding(winW,winH);
     if (overview) return renderOverview(winW,winH,fps);
     if (reading) return drawStory(winW,winH);
-    renderVillage(winW,winH);
+    // A valid wall preview shares the normal depth pass with its neighbours.
+    const bool planning=!flight && captureScene.empty() && panel.placement.has_value();
+    if (planning && pointer.x>=0 && pointer.y>=0) {
+        panel.touchPreview=false;
+        if (VillagePanel::layout(winW,winH).overControls(pointer)) proposal.reset();
+        else survey(pointer);
+    }
+    const auto notice=planning ? buildNotice() : std::string{};
+    const bool previewWall=planning && proposal && notice.empty() && proposal->site.kind==StrategyCampaign::Wall;
+    renderVillage(winW,winH,nullptr,previewWall ? &proposal->site : nullptr);
     if (flight) return;
 #if GAME_MOBILE
     joystick.updateLayout(static_cast<float>(winW), static_cast<float>(winH));
@@ -1522,12 +1551,6 @@ void TileScene::render(const double fps) {
             SDL_SetRenderDrawColor(renderer,126,255,194,255);
             SDL_RenderRect(renderer,&area);
         }
-        if (panel.placement && pointer.x>=0 && pointer.y>=0) {
-            panel.touchPreview=false;
-            if (VillagePanel::layout(winW,winH).overControls(pointer)) proposal.reset();
-            else survey(pointer);
-        }
-        const auto notice=buildNotice();
         if (panel.placement) drawSurvey(notice);
         drawBuildingHover(winW,winH);
         if (!panel.active() || panel.boarding) drawBuilderTools(winW,winH);
