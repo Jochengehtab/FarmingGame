@@ -82,6 +82,34 @@ public:
     bool storeWood() { return stocks.storeWood(); }
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
     bool upgradeMarket() { return stocks.upgradeMarket(); }
+    bool canReachMarket(int base) const {
+        return base>0 && base<VillageRoster::villageCount && sites[0].hall && sites[base].hall;
+    }
+
+    bool negotiate(int base,SkeletonEncounter& battle) {
+        if (!canReachMarket(base) || stocks.ore(0)<VillageTrade::treatyCost || !battle.makePeace(base)) return false;
+        stocks.payTreaty(base);
+        return true;
+    }
+
+    bool tradeWith(int slot,int base,const SkeletonEncounter& battle) {
+        return canReachMarket(base) && battle.allied(base) && stocks.market.assign(slot,base);
+    }
+
+    bool dispatch(int slot,double distance,const SkeletonEncounter& battle) {
+        const auto& trip=stocks.trade().shipment(slot);
+        return canReachMarket(trip.base) && battle.allied(trip.base) && stocks.market.dispatch(slot,distance);
+    }
+
+    bool advanceShipment(int slot,double elapsed,const SkeletonEncounter& battle) {
+        const auto& trip=stocks.trade().shipment(slot);
+        if (!trip.base) return false;
+        if (!trip.returning() && (!canReachMarket(trip.base) || !battle.allied(trip.base))) {
+            stocks.market.recall(slot);
+            return false;
+        }
+        return stocks.advanceShipment(slot,elapsed);
+    }
     bool readRivals(std::istream& in) { return stocks.readRivals(in); }
 
     bool construct(C::Kind kind, float railLength, int base=0) {

@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <sstream>
 #include "game/model/village_economy.h"
+#include "game/model/village_supplies.h"
 
 static void require(bool condition, const char* message) {
     if (!condition) {
@@ -10,7 +11,85 @@ static void require(bool condition, const char* message) {
     }
 }
 
+static void checkVillageExports() {
+    using C=StrategyCampaign;
+    using Phase=VillageTrade::Shipment;
+    constexpr SDL_FPoint home{240,450}, door{640,820};
+    SkeletonEncounter battle;
+    battle.defend(home);
+    battle.addBuilding(door,C::Hall,35,4);
+    VillageSupplies supplies;
+    IsoBases bases;
+    for (auto k:{C::Hall,C::Workshop,C::Mine,C::Depot}) bases.buildings.push_back({k,home,false});
+    supplies.connectTrader(0,44);
+    supplies.update(0,bases,battle);
+    const auto& economy=supplies.economy();
+    const auto& trade=economy.trade();
+    require(!supplies.negotiate(4,battle) && !battle.allied(4),"No credit for peace");
+    supplies.update(160,bases,battle);
+    const int start=economy.ore(0);
+    require(!supplies.negotiate(0,battle) && !supplies.negotiate(3,battle) && !supplies.tradeWith(0,4,battle) &&
+            economy.ore(0)==start,"A standing partner hall and a treaty are mandatory");
+    require(supplies.negotiate(4,battle) && !supplies.negotiate(4,battle) &&
+            economy.ore(0)==start-VillageTrade::treatyCost && economy.ore(4)==VillageTrade::treatyCost &&
+            !battle.allied(3),"Transfer the treaty price once to the chosen village");
+    const int stock=trade.goods(0), wallet=economy.ore(0), price=VillageTrade::price(4,0);
+    require(!supplies.tradeWith(2,4,battle) && supplies.tradeWith(0,4,battle) &&
+            supplies.dispatch(0,1000,battle) && !supplies.dispatch(0,1000,battle) &&
+            trade.goods(0)==stock-VillageTrade::loads[0],"Only unlocked merchants can reserve one export load");
+    require(!supplies.advanceShipment(0,8,battle) &&
+            !supplies.advanceShipment(0,2,battle) &&
+            trade.shipment(0).phase==Phase::Inbound && economy.ore(4)==VillageTrade::treatyCost-price &&
+            economy.ore(0)==wallet,"The buyer pays at exchange, the village awaits the return");
+    std::stringstream save;
+    economy.writeHome(save);
+    economy.writeRivals(save);
+    VillageEconomy restored;
+    restored.connectTrader(0,44);
+    require(restored.readHome(save,{}) && restored.readRivals(save) &&
+            restored.trade().shipment(0).position==8 && restored.trade().shipment(0).phase==Phase::Inbound,
+            "Save an already paid shipment on the road");
+    require(supplies.tradeWith(0,4,battle) && supplies.advanceShipment(0,8,battle) &&
+            !supplies.advanceShipment(0,8,battle) && economy.ore(0)==wallet+price &&
+            economy.ore(4)==VillageTrade::treatyCost-price && !trade.shipment(0).base,
+            "Stop after this return without duplicating either payment");
+
+    VillageTrade poor;
+    poor.connect(0,44);
+    int buyer=0, seller=40;
+    poor.update(5,seller);
+    require(poor.assign(0,1) && poor.dispatch(0,1000),"Send a full grain load");
+    poor.advance(0,8,buyer,seller);
+    poor.advance(0,2,buyer,seller);
+    require(poor.shipment(0).phase==Phase::Selling && poor.assign(0,1),"No sale on credit");
+    poor.advance(0,1,buyer,seller);
+    require(poor.shipment(0).phase==Phase::Unsold && !poor.advance(0,8,buyer,seller) &&
+            !poor.shipment(0).base && poor.goods(0)==4 && buyer==0 && seller==34,
+            "Stopping at an insolvent village returns the goods");
+    std::istringstream invalid("EXPORT1 5 1 1 240 450 0");
+    require(!poor.read(invalid) && poor.goods(0)==4,"Reject invalid export destinations atomically");
+
+    VillageTrade city;
+    std::istringstream emptyCity("4 0 1 0 0 0 1 0 0 0 1 0 0");
+    for (int i=0;i<3;++i) city.connect(i,44);
+    require(city.read(emptyCity),"Start with an empty trade city");
+    std::array<int,3> customers{5000,5000,5000};
+    int purse=1000;
+    for (int i=0;i<3;++i)
+        require(city.assign(i,i+1) && !city.assign(i,4),"One destination per carrier");
+    for (int tick=0;tick<2400;++tick) {
+        city.update(.25,purse);
+        for (int i=0;i<3;++i) {
+            city.dispatch(i,8400);
+            city.advance(i,.25,customers[i],purse);
+        }
+    }
+    for (int i=0;i<3;++i) require(customers[i]<=5000-2*VillageTrade::price(i+1,i),
+        "All three export routes repeat while sharing the supply chain with local workshops");
+}
+
 void checkVillageEconomy() {
+    checkVillageExports();
     using C = StrategyCampaign;
     using Economy = VillageEconomy;
     std::array<Economy::Buildings,VillageRoster::villageCount> sites{};

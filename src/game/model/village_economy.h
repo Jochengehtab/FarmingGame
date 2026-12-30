@@ -45,6 +45,17 @@ public:
     bool storeWood() { return market.storeWood(); }
     bool toggleTrader(int i) { return market.toggle(i); }
     bool upgradeMarket() { return stocks[0].canHire && market.upgrade(stocks[0].amount); }
+private:
+    friend class VillageSupplies;
+    void payTreaty(int base) {
+        stocks[0].amount-=VillageTrade::treatyCost;
+        stocks[base].amount+=std::min(VillageTrade::treatyCost,std::numeric_limits<int>::max()-ore(base));
+    }
+    bool advanceShipment(int slot,double elapsed) {
+        const int base=market.shipment(slot).base;
+        return market.advance(slot,elapsed,stocks[base].amount,stocks[0].amount);
+    }
+public:
     void setMerchantLevel(int i, int level) { market.setMerchantLevel(i,level); }
     void setPostLevel(int i, int level) { market.setPostLevel(i,level); }
 
