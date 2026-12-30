@@ -108,8 +108,7 @@ void TileScene::populateVillage() {
         }
         if (region.active && sceneManager.chronicle!=SceneManager::Disabled) {
             loadStoryArt();
-            if (tale) applyStoryProgress();
-            else upgrades.setStoryProgress(false,0);
+            applyStoryProgress();
         }
         for (const auto& rail : rails) supplies.appendRail(rail.trafficPath());
         planCrossings();
