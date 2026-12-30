@@ -29,40 +29,42 @@ public:
         light.prepare(sky);
         const auto& base=worldModel.getPixels();
         opaque=std::all_of(base.begin(),base.end(),[](Uint32 pixel){ return (pixel&255)==255; });
-        initialWater.resize(MAP_WIDTH*MAP_HEIGHT);
-        refreshWater(0);
+        refreshWater(0,{0,0,MAP_WIDTH,MAP_HEIGHT});
     }
 
     // Both layers are ready in CPU memory. Keep each transfer below 2 MiB.
     bool uploadOpening() {
-        if (initialWater.empty()) return true;
+        const int end=MAP_HEIGHT+MAP_HEIGHT/waterStep;
+        if (uploadRow>=end) return true;
         const bool water=uploadRow>=MAP_HEIGHT;
-        const int row=uploadRow%MAP_HEIGHT;
-        const SDL_Rect area{0,row,MAP_WIDTH,std::min(256,MAP_HEIGHT-row)};
-        const auto* pixels=water ? initialWater.data() : worldModel.getPixels().data();
+        const int row=water ? uploadRow-MAP_HEIGHT : uploadRow;
+        const int stride=water ? MAP_WIDTH/waterStep : MAP_WIDTH;
+        const int remaining=(water ? end : MAP_HEIGHT)-uploadRow;
+        const SDL_Rect area{0,row,stride,std::min(2*1024*1024/(4*stride),remaining)};
+        const auto* pixels=water ? waterBuffer.data() : worldModel.getPixels().data();
         auto* layer=water ? waterTexture : texture;
-        if (!layer || !SDL_UpdateTexture(layer,&area,pixels+row*MAP_WIDTH,MAP_WIDTH*sizeof(Uint32))) {
+        if (!layer || !SDL_UpdateTexture(layer,&area,pixels+row*stride,stride*sizeof(Uint32))) {
             // Let the regular render path retry a failed upload.
             waterFrame=-1;
-            std::vector<Uint32>().swap(initialWater);
+            uploadRow=end;
             return true;
         }
         uploadRow+=area.h;
         if (uploadRow==MAP_HEIGHT) worldModel.clearDirty();
-        if (uploadRow<2*MAP_HEIGHT) return false;
-        std::vector<Uint32>().swap(initialWater);
-        return true;
+        return uploadRow==end;
     }
 
     void attach(SDL_Renderer* r) {
         renderer=r;
         light.attach(r);
         texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
-                                    SDL_TEXTUREACCESS_STREAMING, MAP_WIDTH, MAP_HEIGHT);
+                                    SDL_TEXTUREACCESS_STATIC, MAP_WIDTH, MAP_HEIGHT);
         SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
-        waterTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
-                                         SDL_TEXTUREACCESS_STREAMING, MAP_WIDTH, MAP_HEIGHT);
+        // Regional maps paint one colour per cell. Projected villages also
+        // contain fine streams and snow and need every source pixel.
+        waterTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STATIC,
+                                         MAP_WIDTH / waterStep, MAP_HEIGHT / waterStep);
         if (waterTexture) {
             SDL_SetTextureScaleMode(waterTexture, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(waterTexture, SDL_BLENDMODE_BLEND);
@@ -82,12 +84,21 @@ public:
     }
 
     void render(const float zoom, const float offX, const float offY) {
+        int width, height;
+        if (zoom <= 0 || !SDL_GetCurrentRenderOutputSize(renderer, &width, &height)) return;
+        const SDL_FRect screen{0, 0, static_cast<float>(width), static_cast<float>(height)};
+        const SDL_FRect dst{offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom};
         // The scene sets the sky just before drawing. Balanced quality samples
         // the water less often, but the wind still turns with the village flags.
         const double frame=std::floor(waterTime*10);
-        if (waterTexture && (frame!=waterFrame || std::abs(light.sky.west-waterSky.west)>.01f ||
-            std::abs(light.sky.warmth-waterSky.warmth)>.01f || std::abs(light.sky.night-waterSky.night)>.01f))
-            refreshWater(frame);
+        if (waterTexture) {
+            const auto view=waterWindow(dst,screen,0);
+            if (frame!=waterFrame || std::abs(light.sky.west-waterSky.west)>.01f ||
+                std::abs(light.sky.warmth-waterSky.warmth)>.01f || std::abs(light.sky.night-waterSky.night)>.01f ||
+                view.x<waterArea.x || view.y<waterArea.y ||
+                view.x+view.w>waterArea.x+waterArea.w || view.y+view.h>waterArea.y+waterArea.h)
+                refreshWater(frame,waterWindow(dst,screen,64));
+        }
         // Sync texture if model changed
         if (worldModel.isDirty()) {
             SDL_UpdateTexture(texture, nullptr, worldModel.getPixels().data(), MAP_WIDTH * sizeof(uint32_t));
@@ -95,16 +106,12 @@ public:
             opaque=std::all_of(base.begin(),base.end(),[](Uint32 pixel){ return (pixel&255)==255; });
             worldModel.clearDirty();
         }
-        int width, height;
-        if (zoom <= 0 || !SDL_GetCurrentRenderOutputSize(renderer, &width, &height)) return;
-        const SDL_FRect screen{0, 0, static_cast<float>(width), static_cast<float>(height)};
-        const SDL_FRect dst{offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom};
         if (waterTexture && (offX > 0 || offY > 0 || offX + dst.w < width || offY + dst.h < height))
             renderOcean(zoom, dst, screen);
 
         if (SDL_HasRectIntersectionFloat(&screen, &dst)) {
-            drawVisible(renderer, texture, dst, screen);
-            if (waterTexture) drawVisible(renderer, waterTexture, dst, screen);
+            drawVisible(renderer, texture, dst, screen, waterStep);
+            if (waterTexture && waterArea.w) drawVisible(renderer, waterTexture, dst, screen);
         }
         light.render(dst,screen);
         renderSelection(zoom, offX, offY);
@@ -113,7 +120,6 @@ public:
 
 private:
     double waterTime = 0.0;
-    std::vector<Uint32> initialWater;
     int uploadRow=0;
     SDL_Renderer* renderer;
     WorldModel& worldModel;
@@ -122,6 +128,23 @@ private:
     static constexpr int waterWidth = MAP_WIDTH / PIXEL_SIZE;
     static constexpr int waterHeight = MAP_HEIGHT / PIXEL_SIZE;
     SDL_Texture* waterTexture;
+    const int waterStep=worldModel.singleMap ? 1 : PIXEL_SIZE;
+    SDL_Rect waterArea{}; // Valid region in original map pixels, aligned to whole cells.
+    std::vector<Uint32> waterBuffer;
+
+    static SDL_Rect waterWindow(SDL_FRect map,SDL_FRect screen,int padding) {
+        const float dx=map.w/waterWidth,dy=map.h/waterHeight;
+        const auto edge=[](float v,int extent) { return int(std::clamp(v,0.f,float(extent))); };
+        const int x=edge(std::floor(-map.x/dx)*PIXEL_SIZE-padding,MAP_WIDTH);
+        const int y=edge(std::floor(-map.y/dy)*PIXEL_SIZE-padding,MAP_HEIGHT);
+        const int right=edge(std::ceil((screen.w-map.x)/dx)*PIXEL_SIZE+padding,MAP_WIDTH);
+        const int bottom=edge(std::ceil((screen.h-map.y)/dy)*PIXEL_SIZE+padding,MAP_HEIGHT);
+        return {x,y,right-x,bottom-y};
+    }
+
+    bool inWaterArea(int x,int y) const {
+        return x>=waterArea.x && x<waterArea.x+waterArea.w && y>=waterArea.y && y<waterArea.y+waterArea.h;
+    }
     static constexpr int oceanSize = 2 * WaterSurface::size;
     static constexpr int shelf = 28;
     SDL_Texture* ocean = nullptr;
@@ -203,7 +226,7 @@ private:
 
     void drawSeaCrests(void* pixels, int pitch, double frame, bool offshore = false) const {
         const int width = offshore ? oceanSize : waterWidth, height = offshore ? oceanSize : waterHeight;
-        const int block = offshore ? 1 : PIXEL_SIZE;
+        const int block = offshore ? 1 : PIXEL_SIZE/waterStep;
         constexpr int spacing = 20;
         for (int gy = 0; gy < height; gy += spacing) {
             for (int gx = 0; gx < width; gx += spacing) {
@@ -224,12 +247,16 @@ private:
                         x = (x + oceanSize) % oceanSize;
                         y = (y + oceanSize) % oceanSize;
                     } else {
-                        if (x < 0 || y < 0 || x >= waterWidth || y >= waterHeight) return;
+                        if (!inWaterArea(x*PIXEL_SIZE,y*PIXEL_SIZE)) return;
                         const auto& cell = waterCells[y * waterWidth + x];
                         if (cell.kind != WorldModel::WaterKind::Sea || cell.foam) return;
                     }
                     const auto color=flash ? skyColors[tone] : waterArt().ramp[5][tone+1];
                     const int opacity=flash ? int(strength*(.25f+glare[x])) : strength/2;
+                    if (!offshore) {
+                        x-=waterArea.x/PIXEL_SIZE;
+                        y-=waterArea.y/PIXEL_SIZE;
+                    }
                     for (int line = 0; line < block; ++line) {
                         auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + (y * block + line) * pitch);
                         const auto base = row[x * block];
@@ -365,7 +392,7 @@ private:
     void drawMountainSnow(void* pixels,int pitch,double frame) const;
     void drawStreams(void* pixels,int pitch,double frame) const;
 
-    void refreshWater(double frame) {
+    void refreshWater(double frame,SDL_Rect area) {
         if (frame!=waterFrame)
             windTravel=VillageWind::travel(light.sky.windSeconds>=0 ? light.sky.windSeconds : frame/10.);
         waterFrame = frame;
@@ -387,25 +414,30 @@ private:
             }
             return colors;
         }();
-        void* pixels = initialWater.data();
-        int pitch = MAP_WIDTH*sizeof(Uint32);
-        if (renderer && !SDL_LockTexture(waterTexture, nullptr, &pixels, &pitch)) return;
-
-        // Match the terrain texture's resolution so both sample the same shoreline pixels at any zoom.
-        renderBands(waterHeight,[&](int gy) {
-            const int y = gy * PIXEL_SIZE;
-            auto* row = static_cast<char*>(pixels) + y * pitch;
+        const SDL_Rect upload{area.x/waterStep,area.y/waterStep,area.w/waterStep,area.h/waterStep};
+        waterArea=area;
+        if (!area.w || !area.h) return;
+        // SDL's GLES2 backend uploads the entire streaming texture on
+        // unlock. Pack the visible rows for one explicit subimage upload.
+        const auto count=std::size_t(upload.w)*upload.h;
+        if (waterBuffer.size()<count) waterBuffer.resize(count);
+        void* pixels=waterBuffer.data();
+        const int pitch=upload.w*sizeof(Uint32);
+        const int block=PIXEL_SIZE/waterStep;
+        renderBands(area.h/PIXEL_SIZE,[&](int lineIndex) {
+            const int gy = area.y/PIXEL_SIZE+lineIndex;
+            auto* row = static_cast<char*>(pixels) + lineIndex*block*pitch;
             auto* blocks = reinterpret_cast<std::uint32_t*>(row);
-            for (int gx = 0; gx < waterWidth; ++gx) {
-                const int x = gx * PIXEL_SIZE;
+            for (int gx=area.x/PIXEL_SIZE;gx<(area.x+area.w)/PIXEL_SIZE;++gx) {
+                const int x = (gx-area.x/PIXEL_SIZE)*block;
                 const auto& cell = waterCells[gy * waterWidth + gx];
                 const auto kind = cell.kind;
                 if (kind == Kind::None || kind == Kind::River) {
-                    std::fill_n(blocks + x, PIXEL_SIZE, 0);
+                    std::fill_n(blocks + x, block, 0);
                     continue;
                 }
 
-                const bool deep = worldModel.getPixels()[idx(x, y)] == deepWater;
+                const bool deep = worldModel.getPixels()[idx(gx*PIXEL_SIZE, gy*PIXEL_SIZE)] == deepWater;
                 int sx = gx, sy = gy;
                 int foamTide = 0;
                 int phase=seaPhase;
@@ -427,16 +459,16 @@ private:
                         pixel = (foam & 0xffffff00u) | static_cast<std::uint32_t>(alpha);
                     }
                 }
-                std::fill_n(blocks + x, PIXEL_SIZE, pixel);
+                std::fill_n(blocks + x, block, pixel);
             }
-            for (int line = 1; line < PIXEL_SIZE; ++line)
-                std::memcpy(row + line * pitch, row, MAP_WIDTH * sizeof(std::uint32_t));
+            for (int line = 1; line < block; ++line)
+                std::memcpy(row + line * pitch, row, upload.w * sizeof(std::uint32_t));
         });
         drawSeaCrests(pixels, pitch, frame);
         drawInlets(pixels,pitch,seaPhase);
         if (worldModel.singleMap) drawMountainSnow(pixels,pitch,frame);
         drawStreams(pixels,pitch,frame);
-        if (renderer) SDL_UnlockTexture(waterTexture);
+        if (renderer && !SDL_UpdateTexture(waterTexture,&upload,pixels,pitch)) waterArea={};
     }
 
     void renderSelection(const float zoom, const float offX, const float offY) const {

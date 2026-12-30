@@ -1228,10 +1228,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
     for (int i=0;i<3;++i) {
         const auto& road=roads[i];
         if (road.path.points.empty()) continue;
-        drawables.push_back({road.stall.y,nullptr,nullptr,0,nullptr,2*i});
+        if (visible(road.stall)) drawables.push_back({road.stall.y,nullptr,nullptr,0,nullptr,2*i});
         if (economy.trade().unlocked(i)) {
             const auto foot=road.at(economy.trade().merchant(i).distance());
-            drawables.push_back({foot.y,nullptr,nullptr,0,nullptr,2*i+1});
+            if (visible(foot)) drawables.push_back({foot.y,nullptr,nullptr,0,nullptr,2*i+1});
         }
     }
     for (std::size_t i=0;i<rails.size();++i) {
@@ -1239,6 +1239,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         if (!warmIndex) rails[i].drawTrack(renderer,camera,laid,true);
         if (laid<1 || !economy.running(i) || economy.traffic().hidden(i)) continue;
         carts[i]=rails[i].pose(economy.cart(i));
+        if (!visible(carts[i].point)) continue;
         drawables.push_back({carts[i].depth,nullptr,nullptr,0,&carts[i]});
     }
     // Keep the crossing boards above the sleepers and below both rail heads.
@@ -1288,8 +1289,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             light.lamp(workerFoot(building.foot),camera.zoom,building.kind,rank);
         }
     }
+    const auto showAlly=[&](std::size_t i) {
+        return defenders[i].health>0 && !aboard(i+1) &&
+            (visible(defenders[i].position) || allyOrders[i].motion.clip==StrategySprites::UnitClip::Attack);
+    };
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
-        if (defenders[i].health > 0 && !aboard(i+1))
+        if (showAlly(i))
             drawables.push_back({defenders[i].position.y,&bases.allies[i],nullptr,i+1});
     }
     for (const auto& fighter : skeleton.fighters()) {
@@ -1303,9 +1308,10 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         }
     }
     for (std::size_t i=0;i<builders.size();++i)
-        if (!aboard(firstBuilder()+i))
+        if (!aboard(firstBuilder()+i) && visible(builders[i].position))
             drawables.push_back({builders[i].position.y,nullptr,nullptr,0,nullptr,-1,static_cast<int>(i)});
-    if (!aboard(0)) drawables.push_back({player->getFootPosition().y,nullptr,nullptr});
+    const bool showPlayer=!aboard(0) && visible(player->getFootPosition());
+    if (showPlayer) drawables.push_back({player->getFootPosition().y,nullptr,nullptr});
     std::stable_sort(drawables.begin(),drawables.end(),[](const Drawable& a,const Drawable& b) {
         return a.depth < b.depth;
     });
@@ -1332,7 +1338,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
     if (!warmIndex) {
         using L=VillageLight;
         drawAirships(&light);
-        if (!aboard(0) && skeleton.remainingPlayerHealth() && !player->isSwimming() && !player->isEnteringWater() && !player->isLeavingWater()) {
+        if (showPlayer && skeleton.remainingPlayerHealth() && !player->isSwimming() && !player->isEnteringWater() && !player->isLeavingWater()) {
             const auto p=player->getVisualFootPosition();
             const SDL_FPoint foot{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
             SpriteSequence::Cell body;
@@ -1342,7 +1348,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             light.cast(foot,camera.zoom,L::Flower,body,player->getJumpHeight());
         }
         for (size_t i=0;i<builders.size();++i) {
-            if (aboard(firstBuilder()+i)) continue;
+            if (aboard(firstBuilder()+i) || !visible(builders[i].position)) continue;
             SpriteSequence::Cell body;
             drawBuilder(i,&body);
             light.cast(workerFoot(builders[i].position),camera.zoom,L::Builder,body);
@@ -1350,7 +1356,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         for (std::size_t i=0;i<defenders.size();++i) {
             const auto p=defenders[i].position;
             const auto kind=bases.allies[i].kind;
-            if (aboard(i+1) || defenders[i].health<=0 || (!StrategyCampaign::flying(kind) && tileModel.isWaterAt(p))) continue;
+            if (!showAlly(i) || (!StrategyCampaign::flying(kind) && tileModel.isWaterAt(p))) continue;
             const auto& gesture=gestures.figures[i+1];
             auto ground=workerFoot(p);
             ground.x+=gesture.flight.x*camera.zoom;
@@ -1372,11 +1378,11 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         for (int i=0;i<3;++i) {
             const auto& road=roads[i];
             if (road.path.points.empty()) continue;
-            light.cartShadow(workerFoot(road.stall),camera.zoom,48,55);
+            if (visible(road.stall)) light.cartShadow(workerFoot(road.stall),camera.zoom,48,55);
             if (economy.trade().unlocked(i)) {
                 const auto& trader=economy.trade().merchant(i);
                 const auto p=road.at(trader.distance());
-                if (!tileModel.isWaterAt(p)) {
+                if (visible(p) && !tileModel.isWaterAt(p)) {
                     SpriteSequence::Cell body;
                     drawTrade(i,false,&body);
                     light.cast(workerFoot(p),camera.zoom,L::Trader,body);
@@ -1384,7 +1390,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             }
         }
         for (const auto& cart:carts)
-            if (cart.cell>=0) light.cartShadow({cart.point.x*camera.zoom+camera.offsetX,cart.point.y*camera.zoom+camera.offsetY},
+            if (cart.cell>=0 && visible(cart.point)) light.cartShadow({cart.point.x*camera.zoom+camera.offsetX,cart.point.y*camera.zoom+camera.offsetY},
                                                camera.zoom,18,22);
     }
     SpriteSequence::ReflectionPass reflections(warmIndex ? nullptr : renderer,

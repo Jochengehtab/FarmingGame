@@ -761,6 +761,17 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     for (int pan:{8,16,24,80,168,160}) draw(view,wide,pan);
     check(draw(view,wide,152)==draw(fresh,wide,152),"A moving wide camera matches a fresh projection after reversing");
     check(draw(view,wide,0)==start,"A round trip preserves trees, reflections and angled slope lighting");
+
+    view.setQuality(GameSettings::Balanced,true);
+    fresh.setQuality(GameSettings::Balanced,false);
+    check(draw(view,1.f,0)==draw(fresh,1.f,0),"Mobile balanced preserves close terrain and tree detail");
+    const auto distant=draw(view,.2f,0);
+    draw(view,.2f,480);
+    draw(view,.4f,-260);
+    check(draw(view,.2f,0)==distant,"Mobile ground and lighting survive zoom changes and a return pan");
+    view.setQuality(GameSettings::High,true);
+    fresh.setQuality(GameSettings::High,false);
+    check(draw(view,.2f,0)==draw(fresh,.2f,0),"High quality retains the desktop overview on mobile");
 }
 
 static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1187,6 +1198,21 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
     }
 }
 
+static void checkOpening(SDL_Renderer* renderer,SDL_Surface* surface,WorldModel& map,Daylight sky,
+                         float zoom,float x,float y,const std::vector<uint32_t>& expected) {
+    WorldRenderer staged(map);
+    staged.prepareOpening(sky);
+    staged.attach(renderer);
+    int passes=1;
+    while (!staged.uploadOpening()) check(++passes<20,"The initial map upload finishes in bounded steps");
+    check(passes>1 && staged.uploadOpening(),"Map uploads span frames and finish only once");
+    SDL_SetRenderDrawColor(renderer,0,0,0,255);
+    SDL_RenderClear(renderer);
+    staged.render(zoom,x,y);
+    SDL_RenderPresent(renderer);
+    check(copyFrame(surface)==expected,"The first frame after loading matches the ordinary terrain, water and light");
+}
+
 static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
     using Kind=WorldModel::WaterKind;
     for (unsigned seed:{315u,332u,739u,0xffffffffu}) {
@@ -1257,8 +1283,12 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         };
         const int ox=(MAP_WIDTH-surface->w)/2,oy=(MAP_HEIGHT-surface->h)/2;
         const auto before=sample(ox,oy);
+        checkOpening(renderer,surface,map,view.light.sky,1,-float(ox),-float(oy),before);
         view.update(.2);
         const auto after=sample(ox,oy);
+        sample(0,0);
+        sample(MAP_WIDTH-surface->w,MAP_HEIGHT-surface->h);
+        check(sample(ox,oy)==after,"A large pan within a water tick repaints the new region at the same phase");
         int downstream=0,upstream=0,lakeMotion=0;
         TileModel terrain(site);
         int outer=0,moving=0,sideDown=0,sideUp=0;
@@ -1443,6 +1473,7 @@ int main() {
             return copyFrame(surface);
         };
         const auto first = snapshot();
+        checkOpening(renderer,surface,world,view.light.sky,.5f,0,0,first);
         view.update(0.75);
         const auto second = snapshot();
         int seaChanges = 0, riverChanges = 0, lakeChanges = 0;
@@ -1511,6 +1542,16 @@ int main() {
             return ticks != 0 && ticks != *active;
         }), "Separate lakes animate on different ticks");
 
+        const auto corner=[&] {
+            view.render(2.375f,-3489.75f,-1976.5f);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        view.update(.7);
+        view.render(2.375f,-8,-16);
+        const auto cropped=corner();
+        snapshot();
+        check(corner()==cropped,"A fractional pan repaints the same coastline as a full water upload");
         checkOuterOcean(world, view, renderer, surface);
         DayCycle sun;
         sun.advance(20*30); // 08:00
