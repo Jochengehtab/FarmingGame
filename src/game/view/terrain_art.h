@@ -61,10 +61,16 @@ inline constexpr Uint8 grain(int x,int y) {
     return tones[soil[y % 16][x % 32] - '0'];
 }
 
-// The six MCP materials are in the same order as the land palettes above.
+// The six MCP materials follow the palettes. The last texture contains only
+// their broad folds, shared by the distant terrain and mountain foothills.
 inline constexpr int groundSize=128;
-using GroundTextures=std::array<SDL_Texture*,std::size(terraces)>;
+using GroundTextures=std::array<SDL_Texture*,std::size(terraces)+1>;
 GroundTextures ground(SDL_Renderer* renderer);
+SDL_Surface* groundFolds();
+inline SDL_FPoint groundUV(float x,float y) {
+    constexpr float span=groundSize*WaterSurface::worldPixelSize;
+    return {256+(x+.19f*y)/span,32+(y-.085f*x)/span};
+}
 
 // Shared by the isometric ground, the title valley and village cinematics.
 namespace GroundCover {

@@ -3,6 +3,16 @@
 #include "game/view/visible_texture.h"
 #include <bit>
 
+SDL_Surface* TerrainArt::groundFolds() {
+    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
+    static const Surface folds([]() -> SDL_Surface* {
+        Surface source(IMG_Load(getAssetPath("assets/terrain_folds.png").c_str()),SDL_DestroySurface);
+        if (!source || source->w!=groundSize || source->h!=groundSize) return nullptr;
+        return SDL_ConvertSurface(source.get(),SDL_PIXELFORMAT_RGBA32);
+    }(),SDL_DestroySurface);
+    return folds.get();
+}
+
 TerrainArt::GroundTextures TerrainArt::ground(SDL_Renderer* renderer) {
     // Split the atlas once so geometry can wrap within a material at any zoom.
     using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
@@ -12,13 +22,20 @@ TerrainArt::GroundTextures TerrainArt::ground(SDL_Renderer* renderer) {
     Surface tile(SDL_CreateSurface(groundSize,groundSize,SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface);
     if (!tile) return textures;
     SDL_SetSurfaceBlendMode(sheet.get(),SDL_BLENDMODE_NONE);
-    for (int i=0;i<int(textures.size());++i) {
+    for (int i=0;i<int(std::size(terraces));++i) {
         const SDL_Rect region{i%3*groundSize,i/3*groundSize,groundSize,groundSize};
         if (!SDL_BlitSurface(sheet.get(),&region,tile.get(),nullptr)) continue;
         if (auto* texture=SDL_CreateTextureFromSurface(renderer,tile.get())) {
             SDL_SetTextureScaleMode(texture,SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_NONE);
             textures[i]=texture;
+        }
+    }
+    if (auto* folds=groundFolds()) {
+        if (auto* texture=SDL_CreateTextureFromSurface(renderer,folds)) {
+            SDL_SetTextureScaleMode(texture,SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_NONE);
+            textures.back()=texture;
         }
     }
     return textures;
@@ -79,13 +96,23 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
                         / std::sqrt(1.0f + slope);
     // Light rolls over convex lips and falls off at the foot of the same bank.
     const float curve = std::clamp((4 * surface.height - east - west - south - north) / TileModel::terraceRise, -1.0f, 1.0f);
-    // Soft, shaded folds across the valley floor. Sampling shared world
-    // corners keeps the mountains and the playable terrain in phase.
-    const float u=position.x/65536, v=position.y/32768;
+    // Sample sun-facing folds once per shared corner. They affect the light
+    // only, so foundations, stairs and walkable heights stay where they are.
+    const auto key=model.terrainSeed();
+    const auto seed=WaterSprites::hashCell(static_cast<int>(key),static_cast<int>(key>>32));
+    const float u=(position.x+(seed&8191))/65536, v=(position.y*2+((seed>>16)&8191))/65536;
     const float broad=WaterSurface::noise(u,v,191,191)-.5f;
     const float fine=WaterSurface::noise(u,v,683,683)-.5f;
-    const float relief=(.38f*broad+.24f*fine)*(1-std::min(slope,1.f));
-    const float shade = std::clamp(0.64f + diffuse * 0.46f + curve * 0.19f + relief, 0.54f, 1.23f);
+    const auto fold=[&](float offset) {
+        return WaterSurface::noise(u+offset*sunX+fine*.0007f,v+offset*sunY,403,403);
+    };
+    const float facingSun=fold(.0009f)-fold(-.0009f);
+    // The broken edge of the scree apron recedes further into some valleys.
+    const int inset=std::min({x,y,extent-x,extent-y});
+    const float foothill=std::clamp(1.05f+1.15f*broad+.38f*fine-inset/15.f,0.f,1.f);
+    const float relief=(.34f*broad+.28f*fine+(.44f+.35f*foothill)*facingSun)
+                       *(1-std::min(slope,1.f));
+    const float shade = std::clamp(0.64f + diffuse * 0.46f + curve * 0.19f + relief, 0.54f, 1.28f);
 
     const float weight = 1.0f / land;
     // Let a continuous rim finish around each contour, including at a dirt trail.
@@ -97,20 +124,22 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
     const float side = std::clamp((0.82f - std::abs(facing)) * 3.0f, 0.0f, 1.0f);
     const float ledge = t * t * (3 - 2 * t) * surface.exposure *
                         (1 - 0.55f * std::clamp(facing * 1.4f, 0.0f, 1.0f));
-    const auto channel = [&](float sum, float soil, float ice, float rock, float granite) {
+    const float scree=foothill*std::clamp(.24f+.46f*fine+.42f*std::abs(facingSun),0.f,.62f)
+                      *(1-trail)*(1-frost)*(land==4);
+    const auto channel = [&](float sum, float soil, float ice, float rock, float granite, float stone) {
         const float base = std::lerp(sum * weight, std::lerp(soil, ice, frost), trail);
-        return std::min(1.0f, std::lerp(base, std::lerp(rock, granite, frost), ledge * 0.42f) * shade / 255.0f);
+        const float bank=std::lerp(base, std::lerp(rock, granite, frost), ledge * 0.42f);
+        return std::min(1.0f,std::lerp(bank,stone,scree)*shade/255.0f);
     };
-    color = {channel(color.r,162,138,151,119), channel(color.g,119,163,123,151),
-             channel(color.b,83,177,113,180), 1.0f};
+    color = {channel(color.r,162,138,151,119,112), channel(color.g,119,163,123,151,120),
+             channel(color.b,83,177,113,180,118), 1.0f};
     // At a snow line, let the shared ground colour join the two rock materials.
     const float rock = std::max(ledge, rockTiles * weight * 0.65f) * std::abs(1 - 2 * frost);
     const float eastSlope = (slopeX - slopeY) / std::sqrt(2 * (1 + slope));
     // Break up straight rows of identical stones. Interpolating the same
     // coordinates on adjacent triangles keeps the pattern continuous.
-    constexpr float span=groundSize*WaterSurface::worldPixelSize;
-    const SDL_FPoint uv{256+(position.x+.19f*position.y+48*broad)/span,
-                        32+(position.y-.085f*position.x+11*fine)/span};
+    const float warp=std::min(1.f,inset*.2f);
+    const auto uv=groundUV(position.x+warp*64*broad,position.y+warp*19*fine);
     return {surface.height, color, trail, rock, position, water, depth, shade, side, eastSlope, uv};
 }
 
@@ -815,7 +844,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 if (!patch.page || (cx>=0 && cx<screenWidth && cy>=0 && cy<screenHeight))
                     patch.slopes.push_back(slope);
             }
-            auto* material=textured ? landTextures[int(biome)-int(Biome::SAND)] : nullptr;
+            // One material for the entire distant pass keeps the long rows
+            // batched and leaves out fine tufts smaller than a screen pixel.
+            auto* material=water ? nullptr : textured ? landTextures[int(biome)-int(Biome::SAND)] : landTextures.back();
             if (material) {
                 // The neutral texel is 224, leaving headroom for sunlit edges.
                 for (auto& vertex:vertices) {
