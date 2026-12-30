@@ -761,6 +761,17 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     for (int pan:{8,16,24,80,168,160}) draw(view,wide,pan);
     check(draw(view,wide,152)==draw(fresh,wide,152),"A moving wide camera matches a fresh projection after reversing");
     check(draw(view,wide,0)==start,"A round trip preserves trees, reflections and angled slope lighting");
+
+    view.setQuality(GameSettings::Balanced,true);
+    fresh.setQuality(GameSettings::Balanced,false);
+    check(draw(view,1.f,0)==draw(fresh,1.f,0),"Mobile balanced preserves close terrain and tree detail");
+    const auto distant=draw(view,.2f,0);
+    draw(view,.2f,480);
+    draw(view,.4f,-260);
+    check(draw(view,.2f,0)==distant,"Mobile ground and lighting survive zoom changes and a return pan");
+    view.setQuality(GameSettings::High,true);
+    fresh.setQuality(GameSettings::High,false);
+    check(draw(view,.2f,0)==draw(fresh,.2f,0),"High quality retains the desktop overview on mobile");
 }
 
 static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {

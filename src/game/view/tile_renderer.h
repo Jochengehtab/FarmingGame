@@ -69,9 +69,10 @@ public:
         if (groundCover) SDL_DestroyTexture(groundCover);
     }
 
-    void setQuality(GameSettings::Quality value) {
-        if (value!=quality) cachedView={};
+    void setQuality(GameSettings::Quality value, bool mobile=GameSettings::mobile) {
+        if (value!=quality || handheld!=mobile) cachedView={};
         quality=value;
+        handheld=mobile;
     }
     void update(double dt) { if (quality!=GameSettings::Economy) waterTime += std::max(0.0, dt); }
 
@@ -110,7 +111,8 @@ public:
     bool reflect(float depth,SDL_Texture* texture,SDL_FRect src,SDL_FRect dst,SDL_FlipMode flip);
 
 private:
-    GameSettings::Quality quality=GameSettings::High;
+    bool handheld=GameSettings::mobile;
+    GameSettings::Quality quality=GameSettings::mobile ? GameSettings::Balanced : GameSettings::High;
     MountainRange mountains;
     double waterTime = 0.0;
     double windSeconds() const {
@@ -209,6 +211,8 @@ private:
     static constexpr int lightColumns = TILE_SIZE / TILE_CHUNK_SIZE + 1;
     using LightChunk = std::array<TerrainArt::GroundVertex, TILE_CHUNK_SIZE * TILE_CHUNK_SIZE>;
     std::array<std::unique_ptr<LightChunk>, lightColumns * lightColumns> lighting{};
+    std::array<Uint64, lightColumns * lightColumns> lightUsed{};
+    std::size_t lightCount=0;
     SDL_Texture* batchTexture = nullptr;
     std::vector<SDL_Vertex> batchVertices;
     std::vector<int> batchIndices;
