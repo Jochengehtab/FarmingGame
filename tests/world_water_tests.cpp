@@ -517,6 +517,18 @@ static void checkGroundMaterials(SDL_Renderer* renderer,SDL_Surface* surface) {
         }
         check(detail>250,"Each land material has fine relief on flat, cleared ground");
         draw(.25f);
+        const auto distant=copyFrame(surface);
+        int folds=0;
+        for (int y=cy-24;y<cy+24;++y) for (int x=cx-48;x<cx+48;++x) {
+            const int i=y*surface->w+x;
+            const auto* a=reinterpret_cast<const Uint8*>(&distant[i]);
+            const auto* b=reinterpret_cast<const Uint8*>(&distant[i+1]);
+            folds+=std::abs(a[0]-b[0])+std::abs(a[1]-b[1])+std::abs(a[2]-b[2])>=12;
+        }
+        check(folds>200,"Distant valley floors keep their relief between buildings and trees");
+        g_tilesRendered=0;
+        draw(.25f);
+        check(!g_tilesRendered && distant==copyFrame(surface),"Distant ground detail stays cached and stable");
         draw(1);
         check(before==copyFrame(surface),"Zooming back preserves grain, shading and patch alignment");
     }

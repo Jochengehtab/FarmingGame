@@ -3,35 +3,46 @@
 #include "game/view/visible_texture.h"
 #include <bit>
 
-SDL_Surface* TerrainArt::groundFolds() {
-    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
-    static const Surface folds([]() -> SDL_Surface* {
-        Surface source(IMG_Load(getAssetPath("assets/terrain_folds.png").c_str()),SDL_DestroySurface);
-        if (!source || source->w!=groundSize || source->h!=groundSize) return nullptr;
-        return SDL_ConvertSurface(source.get(),SDL_PIXELFORMAT_RGBA32);
-    }(),SDL_DestroySurface);
-    return folds.get();
+namespace {
+using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
+
+// Keep the same pixels available to the GPU upload and the mountain workers.
+SDL_Surface* landSheet(bool detailed) {
+    const auto load=[](const char* path,int columns,int rows) -> SDL_Surface* {
+        Surface source(IMG_Load(getAssetPath(path).c_str()),SDL_DestroySurface);
+        if (!source || source->w!=columns*TerrainArt::groundSize || source->h!=rows*TerrainArt::groundSize)
+            return nullptr;
+        auto* rgba=SDL_ConvertSurface(source.get(),SDL_PIXELFORMAT_RGBA32);
+        if (rgba) SDL_SetSurfaceBlendMode(rgba,SDL_BLENDMODE_NONE);
+        return rgba;
+    };
+    static const Surface sheet(load("assets/terrain_ground.png",3,2),SDL_DestroySurface);
+    static const Surface folds(load("assets/terrain_folds.png",1,1),SDL_DestroySurface);
+    return detailed ? sheet.get() : folds.get();
+}
+}
+
+const SDL_Surface* TerrainArt::groundSheet(bool detailed) {
+    return landSheet(detailed);
 }
 
 TerrainArt::GroundTextures TerrainArt::ground(SDL_Renderer* renderer) {
     // Split the atlas once so geometry can wrap within a material at any zoom.
-    using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
     GroundTextures textures{};
-    Surface sheet(IMG_Load(getAssetPath("assets/terrain_ground.png").c_str()),SDL_DestroySurface);
-    if (!sheet || sheet->w!=3*groundSize || sheet->h!=2*groundSize) return textures;
+    auto* sheet=landSheet(true);
+    if (!sheet) return textures;
     Surface tile(SDL_CreateSurface(groundSize,groundSize,SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface);
     if (!tile) return textures;
-    SDL_SetSurfaceBlendMode(sheet.get(),SDL_BLENDMODE_NONE);
     for (int i=0;i<int(std::size(terraces));++i) {
         const SDL_Rect region{i%3*groundSize,i/3*groundSize,groundSize,groundSize};
-        if (!SDL_BlitSurface(sheet.get(),&region,tile.get(),nullptr)) continue;
+        if (!SDL_BlitSurface(sheet,&region,tile.get(),nullptr)) continue;
         if (auto* texture=SDL_CreateTextureFromSurface(renderer,tile.get())) {
             SDL_SetTextureScaleMode(texture,SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_NONE);
             textures[i]=texture;
         }
     }
-    if (auto* folds=groundFolds()) {
+    if (auto* folds=landSheet(false)) {
         if (auto* texture=SDL_CreateTextureFromSurface(renderer,folds)) {
             SDL_SetTextureScaleMode(texture,SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_NONE);
@@ -808,7 +819,8 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             const auto sideMaterial = biome == Biome::SNOW ? FrostSide : RockSide;
             bool inclined = false, padded = false;
             float minV = TileModel::maxElevation / TileModel::terraceRise, maxV = 0;
-            const bool textured = !water && cameraZoom > 0.25f;
+            const bool detailed = !water && cameraZoom > 0.25f;
+            const bool ledges = !water && cameraZoom*TileModel::terraceRise>=2.f;
             float rock = 0.0f, trail = 0.0f;
             bool bank = false;
             for (std::size_t i = 0; i < corners.size(); ++i) {
@@ -823,7 +835,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 vertices[i].position = {world.x * cameraZoom + cameraOffsetX, y * cameraZoom + cameraOffsetY};
                 vertices[i].color = water ? SDL_FColor{0.1f, 0.36f, 0.66f, 1} : info.color;
                 vertices[i].tex_coord = info.groundUV;
-                if (textured) {
+                if (ledges) {
                     // The beach slopes below the first terrace without a cliff.
                     const float height = std::max(info.height, TileModel::lowland);
                     const float v = (TileModel::maxElevation - height) / TileModel::terraceRise;
@@ -837,7 +849,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                     trail = std::max(trail, info.trail);
                 }
             }
-            if (textured && inclined && !bank) {
+            if (detailed && inclined && !bank) {
                 // A shared face belongs to exactly one patch, even at a cliff.
                 const float cx=(vertices[0].position.x+vertices[2].position.x)*.5f;
                 const float cy=(vertices[0].position.y+vertices[2].position.y)*.5f;
@@ -846,7 +858,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             }
             // One material for the entire distant pass keeps the long rows
             // batched and leaves out fine tufts smaller than a screen pixel.
-            auto* material=water ? nullptr : textured ? landTextures[int(biome)-int(Biome::SAND)] : landTextures.back();
+            auto* material=water ? nullptr : detailed ? landTextures[int(biome)-int(Biome::SAND)] : landTextures.back();
             if (material) {
                 // The neutral texel is 224, leaving headroom for sunlit edges.
                 for (auto& vertex:vertices) {
@@ -857,7 +869,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 }
             }
             queueQuad(material, vertices, !bank);
-            if (textured && maxV > minV) {
+            if (ledges && maxV > minV) {
                 // Project the grain once along the contour of the 2:1 diamond.
                 // Only the artwork cuts holes in the face, never a vertex fade.
                 const auto& p = cliff.vertices;
@@ -912,7 +924,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
                 const auto src=treeSource(*tree);
                 const SDL_FPoint root{std::floor(p.x*cameraZoom+cameraOffsetX+.5f),std::floor(p.y*cameraZoom+cameraOffsetY+.5f)};
                 patch.decorations.push_back({trees,treeBounds(root,src,cameraZoom),src});
-            } else if (textured && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
+            } else if (detailed && cameraZoom > 0.26f && rock < 0.35f && trail <= 0.29f)
                 placePlant(patch, tx, ty, biome, cameraZoom, cameraOffsetX, cameraOffsetY);
         }
     }

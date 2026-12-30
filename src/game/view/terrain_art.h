@@ -66,7 +66,7 @@ inline constexpr Uint8 grain(int x,int y) {
 inline constexpr int groundSize=128;
 using GroundTextures=std::array<SDL_Texture*,std::size(terraces)+1>;
 GroundTextures ground(SDL_Renderer* renderer);
-SDL_Surface* groundFolds();
+const SDL_Surface* groundSheet(bool detailed);
 inline SDL_FPoint groundUV(float x,float y) {
     constexpr float span=groundSize*WaterSurface::worldPixelSize;
     return {256+(x+.19f*y)/span,32+(y-.085f*x)/span};
