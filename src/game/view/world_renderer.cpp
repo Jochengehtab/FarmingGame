@@ -94,15 +94,16 @@ Uint32 WorldRenderer::surfaceColor(int column,int x,int y,int phase,bool deep,Ui
     return (channel(&SDL_Color::r)<<24)|(channel(&SDL_Color::g)<<16)|(channel(&SDL_Color::b)<<8)|255u;
 }
 
-void WorldRenderer::drawInlets(void* pixels,int pitch,int phase) const {
-    for (auto [i,bank]:inlets) {
-        const int x=i%MAP_WIDTH,y=i/MAP_WIDTH;
-        if (!inWaterArea(x,y)) continue;
-        auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+(y-waterArea.y)*pitch);
-        const bool sea=worldModel.getWaterKindAt(float(x),float(y))==WorldModel::WaterKind::Sea;
-        const bool deep=sea || (worldModel.getPixels()[i]>>24)<32;
-        row[x-waterArea.x]=sea ? surfaceColor(x/PIXEL_SIZE,2*(x/PIXEL_SIZE),2*(y/PIXEL_SIZE),phase,true,bank,1)
-                   : surfaceColor(x/PIXEL_SIZE,x*2,y,phase,deep,bank,.72f);
+void WorldRenderer::drawInlets(char* row,int pitch,int phase,int gy) const {
+    const auto end=inlets.begin()+inletRows[gy+1];
+    auto it=std::lower_bound(inlets.begin()+inletRows[gy],end,waterArea.x,
+        [](const Inlet& pixel,int x) { return pixel.x<x; });
+    for (;it!=end && it->x<waterArea.x+waterArea.w;++it) {
+        const auto [x,line,type,bank]=*it;
+        auto* pixels=reinterpret_cast<Uint32*>(row+line*pitch);
+        const int gx=x/PIXEL_SIZE;
+        pixels[x-waterArea.x]=type==Inlet::Sea ? surfaceColor(gx,2*gx,2*gy,phase,true,bank,1)
+            : surfaceColor(gx,x*2,gy*PIXEL_SIZE+line,phase,type==Inlet::DeepLake,bank,.72f);
     }
 }
 

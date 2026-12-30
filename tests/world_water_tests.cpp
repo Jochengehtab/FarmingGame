@@ -1270,6 +1270,11 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         const auto before=sample(ox,oy);
         view.update(.2);
         const auto after=sample(ox,oy);
+        // Force a full upload, then reuse it at native scale. Partial cells
+        // on all four sides must match the clipped, parallel water pass.
+        view.render(.5f,0,0);
+        SDL_RenderPresent(renderer);
+        check(sample(ox,oy)==after,"Clipped lake pixels match the full single-player water texture");
         sample(0,0);
         sample(MAP_WIDTH-surface->w,MAP_HEIGHT-surface->h);
         check(sample(ox,oy)==after,"A large pan within a water tick repaints the new region at the same phase");

@@ -124,8 +124,15 @@ private:
         Uint32 mirror = 0;
     };
     std::vector<WaterCell> waterCells;
-    struct Inlet { int pixel; Uint32 mirror; };
+    struct Inlet {
+        enum Type : Uint8 { Sea, DeepLake, ShallowLake };
+        Uint16 x;
+        Uint8 line;
+        Type type;
+        Uint32 mirror;
+    };
     std::vector<Inlet> inlets;
+    std::array<std::size_t,waterHeight+1> inletRows{};
     Daylight waterSky;
     std::array<float,oceanSize> glare{};
     std::array<SDL_Color,4> skyColors{};
@@ -137,7 +144,7 @@ private:
     void reflectSky();
     Uint32 reflectBank(int x,int y,int step) const;
     Uint32 surfaceColor(int column,int x,int y,int phase,bool deep,Uint32 mirror,float specular) const;
-    void drawInlets(void* pixels,int pitch,int phase) const;
+    void drawInlets(char* row,int pitch,int phase,int gy) const;
 
     struct LakeMotion {
         double speed;
@@ -150,6 +157,7 @@ private:
         using Kind = WorldModel::WaterKind;
         waterCells.resize(waterWidth * waterHeight);
         for (int gy = 0; gy < waterHeight; ++gy) {
+            inletRows[gy]=inlets.size();
             for (int gx = 0; gx < waterWidth; ++gx) {
                 const int x = gx * PIXEL_SIZE, y = gy * PIXEL_SIZE;
                 auto& cell = waterCells[gy * waterWidth + gx];
@@ -161,10 +169,13 @@ private:
                         if (worldModel.getWaterKindAt(float(x+i),float(y+j))!=Kind::Sea) { offshore=false; break; }
                     if (!offshore) {
                         // A single projected lake or rock face can be narrower than a map cell.
-                        for (int j=y;j<y+PIXEL_SIZE;++j) for (int i=x;i<x+PIXEL_SIZE;++i) {
+                        // Keep each band ordered by x for clipped water uploads.
+                        for (int i=x;i<x+PIXEL_SIZE;++i) for (int j=y;j<y+PIXEL_SIZE;++j) {
                             const auto kind=worldModel.getWaterKindAt(float(i),float(j));
-                            if (kind==Kind::Lake || kind==Kind::Sea)
-                                inlets.push_back({idx(i,j),reflectBank(i,j,1)});
+                            if (kind!=Kind::Lake && kind!=Kind::Sea) continue;
+                            const auto type=kind==Kind::Sea ? Inlet::Sea :
+                                (worldModel.getPixels()[idx(i,j)]>>24)<32 ? Inlet::DeepLake : Inlet::ShallowLake;
+                            inlets.push_back({Uint16(i),Uint8(j-y),type,reflectBank(i,j,1)});
                         }
                         continue;
                     }
@@ -188,6 +199,7 @@ private:
                 cell.foam = wetNeighbors < 4;
             }
         }
+        inletRows[waterHeight]=inlets.size();
     }
 
     void drawSeaCrests(void* pixels, int pitch, double frame, bool offshore = false) const {
@@ -429,9 +441,10 @@ private:
             }
             for (int line = 1; line < block; ++line)
                 std::memcpy(row + line * pitch, row, upload.w * sizeof(std::uint32_t));
+            // Partial cells are disjoint from the complete sea cells used by crests.
+            if (inletRows[gy]!=inletRows[gy+1]) drawInlets(row,pitch,seaPhase,gy);
         });
         drawSeaCrests(pixels, pitch, frame);
-        drawInlets(pixels,pitch,seaPhase);
         if (worldModel.singleMap) drawMountainSnow(pixels,pitch,frame);
         drawStreams(pixels,pitch,frame);
         if (!SDL_UpdateTexture(waterTexture,&upload,pixels,pitch)) waterArea={};
