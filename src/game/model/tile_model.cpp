@@ -529,7 +529,7 @@ TileModel::Chunk TileModel::generateChunk(int cx, int cy) {
             }
 
             // Base terrain height
-            const double height = perlinNoise.normalizedOctave2D_01(x * 0.004, y * 0.004, 4, 0.5);
+            const double height = baseHeight(x,y);
 
             Biome b;
 
@@ -541,13 +541,8 @@ TileModel::Chunk TileModel::generateChunk(int cx, int cy) {
             } else if (height >= 0.85) {
                 b = Biome::SNOW;
             } else { // Now we are guaranteed to be on land
-                // River Generation
-                const double rNoise = riverNoiseAtTile(x, y);
-                const double riverDist = std::abs(rNoise - 0.5) * 2.0;
-
-                if (riverDist < 0.04) {
+                if (channelAt(x,y)) {
                     b = Biome::SHALLOW_WATER;
-                    chunk.riverRows[ly] |= 1u << lx;
                 } else if (height < 0.28) {
                     b = Biome::SAND;
                 } else if (height < 0.65) {

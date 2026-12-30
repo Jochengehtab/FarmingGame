@@ -835,6 +835,80 @@ static void checkDryCameraCache(SDL_Renderer* renderer, SDL_Surface* surface) {
     check(low==snapshot(4),"Economy keeps the meadow still");
 }
 
+static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
+    constexpr int w=TILE_SIZE;
+    for (unsigned seed:{0u,1u,315u,739u,0xffffffffu}) {
+        TileModel valley(seed ? Selection{true,MAP_WIDTH/2,MAP_HEIGHT/2,{},seed} : Selection{});
+        std::vector<Uint8> reached(w*w);
+        std::vector<int> queue;
+        const auto visit=[&](int x,int y) {
+            if (!valley.isRiverTile(x,y) || reached[y*w+x]) return;
+            reached[y*w+x]=1;
+            queue.push_back(y*w+x);
+        };
+        for (auto [x,y]:valley.riverSprings()) {
+            check((!x || !y || x==w-1 || y==w-1) && valley.isRiverTile(x,y),
+                  "Every village spring feeds the valley at a mountain edge");
+            visit(x,y);
+        }
+        check(!queue.empty(),"A generated village has mountain-fed rivers");
+        for (size_t j=0;j<queue.size();++j) {
+            const int x=queue[j]%w,y=queue[j]/w;
+            visit(x-1,y); visit(x+1,y); visit(x,y-1); visit(x,y+1);
+        }
+        int lakes=0;
+        for (int i=0;i<w*w;++i) {
+            const int x=i%w,y=i/w;
+            if (!valley.isRiverTile(x,y)) {
+                if (!TileModel::isWaterBiome(valley.getBiome(x,y))) continue;
+                const auto p=TileModel::tileToWorld(x,y);
+                const auto v=valley.getCurrentAtWorld(p.x,p.y);
+                check(!v.x && !v.y,"Still water cannot move a swimmer");
+                ++lakes;
+                continue;
+            }
+            check(reached[i] && TileModel::isWaterBiome(valley.getBiome(x,y)),
+                  "Only wet tiles connected to a mountain spring carry a current");
+            if (reached[i]==3) continue;
+            queue.clear();
+            int j=i;
+            while (const auto next=valley.riverStep(j%w,j/w)) {
+                if (reached[j]==3) break;
+                check(reached[j]!=2,"River drainage cannot loop through a meander");
+                reached[j]=2;
+                queue.push_back(j);
+                check(std::abs(next->x-j%w)+std::abs(next->y-j/w)==1 &&
+                      TileModel::isWaterBiome(valley.getBiome(next->x,next->y)),
+                      "Each step reaches wet ground across a shared edge");
+                j=next->y*w+next->x;
+            }
+            for (int tile:queue) reached[tile]=3;
+        }
+        check(lakes>0,"The valley has receiving pools");
+        if (seed) continue;
+        TileRenderer view(renderer,valley);
+        const auto spring=valley.riverSprings().front();
+        const auto p=TileModel::tileToWorld(spring.x,spring.y);
+        const auto frame=[&] {
+            view.render(1,surface->w*.5f-p.x,surface->h*.5f-p.y,surface->w,surface->h);
+            SDL_RenderPresent(renderer);
+            return copyFrame(surface);
+        };
+        const auto before=frame();
+        view.update(.2);
+        const auto after=frame();
+        const auto white=SDL_MapSurfaceRGBA(surface,241,255,240,255);
+        int movingFoam=0;
+        for (int y=surface->h/2-60;y<surface->h/2+40;++y)
+            for (int x=surface->w/2-64;x<surface->w/2+64;++x) {
+                const int i=y*surface->w+x;
+                if (before[i]==white && after[i]!=white) ++movingFoam;
+            }
+        check(movingFoam>=8,
+              "The rock spring is visible and animated at its inlet");
+    }
+}
+
 static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
     using Kind=WorldModel::WaterKind;
     for (unsigned seed:{315u,739u,0xffffffffu}) {
@@ -1198,6 +1272,7 @@ int main() {
               "The decorative ocean cannot replace the selected world");
     }
     checkWind(renderer,surface);
+    checkVillageRivers(renderer,surface);
     checkPlayableWater(renderer, surface);
     checkWaterGlints(renderer, surface);
     checkSpriteReflections(renderer, surface);

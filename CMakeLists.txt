@@ -134,6 +134,7 @@ add_library(FarmingGameScenes STATIC
         src/game/model/rail_crossing.cpp
         src/game/model/exploration.cpp
         src/game/model/tile_model.cpp
+        src/game/model/tile_rivers.cpp
         src/game/model/solo_world.cpp
         src/game/model/world_map.cpp
         src/game/controller/world_scene.cpp
@@ -275,6 +276,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/map_mountains.png"
         "${ASSETS_DIR}/map_snow.png"
         "${ASSETS_DIR}/map_springs.png"
+        "${ASSETS_DIR}/river_spring.png"
         "${ASSETS_DIR}/journey.png"
         "${ASSETS_DIR}/das_kraftwerk.png"
         "${ASSETS_DIR}/morgenhain_crest.png"

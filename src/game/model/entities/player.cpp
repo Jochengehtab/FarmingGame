@@ -114,7 +114,9 @@ SoundMask Player::update(const double dt) {
     const float dx = inputX / divisor;
     const float dy = inputY / divisor;
     const float elapsed = static_cast<float>(std::max(0.0, dt));
-    const int steps = std::max(1, static_cast<int>(std::ceil(std::max(std::hypot(dx, dy) * speed, TileModel::currentSpeed) * elapsed / 4.0f)));
+    // Sample bends often enough for passive drift even on a long frame.
+    const float maxStep = length <= 0.01f && waterAtFoot() ? 0.5f : 4.0f;
+    const int steps = std::max(1, static_cast<int>(std::ceil(std::max(std::hypot(dx, dy) * speed, TileModel::currentSpeed) * elapsed / maxStep)));
     const float stepTime = elapsed / steps;
     float distance = 0.0f;
     SDL_FPoint driftExit{0, 0};
