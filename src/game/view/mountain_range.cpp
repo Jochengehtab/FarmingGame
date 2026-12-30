@@ -242,7 +242,7 @@ float snowCover(float height, float slope, float grain) {
     return ramp((height-171+grain*8-std::min(58.0f,slope*14))/34);
 }
 
-Uint32 shade(const Sample& p, float dx, float dy, float grain) {
+Uint32 shade(const Sample& p, float dx, float dy, float grain, int x, int y, const SDL_Surface* sheet) {
     const float slope=dx*dx+dy*dy;
     const float sun=(TerrainArt::sunX*dx+TerrainArt::sunY*dy+TerrainArt::sunZ)/std::sqrt(1+slope);
     const float light=std::floor(unit((sun+.06f)*1.05f+grain*.08f)*7)/7;
@@ -252,7 +252,21 @@ Uint32 shade(const Sample& p, float dx, float dy, float grain) {
     const auto stone=mix({46,62,86},{177,163,137},light);
     const auto ice=mix({99,140,181},{245,248,235},light);
     auto color=mix(mix(meadow,stone,rock),ice,snow);
-    if (p.shoulder<1) color=mix(p.ground,color,p.shoulder);
+    if (p.shoulder<1) {
+        auto ground=p.ground;
+        // Continue the valley material in world space under the first spurs.
+        // Sample before elevation projection so the grain follows the slope.
+        if (sheet && !TileModel::isWaterBiome(p.edge)) {
+            constexpr int tile=TerrainArt::groundSize;
+            const int material=sheet->w==tile ? 0 : int(p.edge)-int(Biome::SAND);
+            const auto uv=TerrainArt::groundUV(float(x),float(y));
+            const int i=(int(uv.x*tile)&(tile-1))+tile*(material%3);
+            const int j=(int(uv.y*tile)&(tile-1))+tile*(material/3);
+            const auto* rgb=static_cast<const Uint8*>(sheet->pixels)+j*sheet->pitch+i*4;
+            ground={ground.r*rgb[0]/224,ground.g*rgb[1]/224,ground.b*rgb[2]/224};
+        }
+        color=mix(ground,color,p.shoulder);
+    }
     const float haze=0.52f*ramp((p.distance-220)/1550)+0.33f*ramp((p.distance-1100)/4200);
     color=mix(color,{166,198,217},haze);
     return pack(color,1+grain*.045f);
@@ -299,6 +313,9 @@ void treeLine(Picture& pixels, const Depth& depth, const Range& range, int left,
 // needed for the light normals and peaks whose bases lie below the patch.
 void landscape(Picture& pixels, const Range& range, int left, int top, int step,
                std::array<SDL_FPoint,4>& peaks) {
+    // At coarser mountain resolutions a single grass pixel would become
+    // an oversized speck. Keep only the broader landforms on these patches.
+    const auto* sheet=TerrainArt::groundSheet(step==2);
     std::array<float,4> highest{};
     Depth depth{};
     const HeightField field(range,left,top,step);
@@ -331,7 +348,7 @@ void landscape(Picture& pixels, const Range& range, int left, int top, int step,
                     peaks[quadrant]={float(left+i*step),float(top+first*step)};
                 }
             }
-            const auto color=shade(p,dx,dy,grain);
+            const auto color=shade(p,dx,dy,grain,left+i*step,top+(j+1)*step,sheet);
             for (int k=first;k<horizon[i];++k) {
                 pixels[k][i]=color;
                 depth[k][i]=static_cast<Uint16>(j+1);
