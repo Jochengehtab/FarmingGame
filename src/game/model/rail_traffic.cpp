@@ -128,7 +128,7 @@ void RailTraffic::begin() {
     std::fill(claimed.begin(),claimed.end(),Claim::Free);
 }
 
-void RailTraffic::approach(std::size_t line, double seconds, double period, bool firstTrip, bool enabled) {
+void RailTraffic::approach(std::size_t line, double seconds, double period, bool firstTrip, bool enabled, double extraStop) {
     if (line>=lanes.size()) return;
     auto& lane=lanes[line];
     const double t=seconds/period;
@@ -153,7 +153,7 @@ void RailTraffic::approach(std::size_t line, double seconds, double period, bool
                 }
             };
             // Keep the approach locked while unloading, through the reversal.
-            if (!firstTrip) interval(zone.end==1 ? 0 : .06+.34*(1-zone.end),.06+.34*(1-zone.start));
+            if (!firstTrip) interval(zone.end==1 ? 0 : unloading+.34*(1-zone.end),unloading+.34*(1-zone.start));
             // Ask for the common depot after the first scoop. A loading
             // cart keeps its ticket but cannot preempt a moving cart.
             const double request=zone.end==1 ? depart-loading*2/3 : depart+(1-depart)*zone.start;
@@ -162,6 +162,8 @@ void RailTraffic::approach(std::size_t line, double seconds, double period, bool
             // siding during loading. Release before requesting a fresh trip.
             if (zone.start==0 && t>=0 && t+epsilon<depart && (firstTrip || t+epsilon>=.40)) lane.sheltered=true;
         }
+        // Every upcoming switch event follows the end of unloading.
+        lane.next+=extraStop;
     }
     if (block<0) {
         lane.ticket=0;

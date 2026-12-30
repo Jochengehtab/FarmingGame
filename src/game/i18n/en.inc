@@ -393,7 +393,7 @@
     {" JE FAHRT", " PER TRIP"},
     {"% REPARATURTEMPO", "% REPAIR SPEED"},
     {" ERZ FUER ALLE MINEN", " ORE FOR ALL MINES"},
-    {" LP   ERZANNAHME", " HP   ORE DELIVERY"},
+    {" LP   ENTLADEN ", " HP   UNLOAD "},
     {" ERZ RABATT AUF ERSATZ", " ORE OFF REPLACEMENTS"},
     {" ERZ JE LADUNG", " ORE PER LOAD"},
     {"MAX. ", "MAX. "},
