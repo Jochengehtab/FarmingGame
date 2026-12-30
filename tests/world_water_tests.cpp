@@ -1024,6 +1024,14 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
             };
             check(reach(192)>1 && reach(192)>reach(185) && reach(192)>reach(200),
                   "The outside lake bank curves round the water at both ends");
+            // Keep the banks either side of the cascade behind its lip.
+            // A flat or overextended bank draws a foam line midstream.
+            const auto cascade=[&](int y) {
+                const auto p=TerrainArt::groundVertex(valley,w,{0,y}).water;
+                return -.5f-TileModel::worldToTile(p.x,p.y).x;
+            };
+            check(cascade(71)>cascade(77)+.5f && cascade(77)<1.1f,
+                  "The bank curves around the waterfall without crossing the pool");
             TileRenderer view(renderer,valley);
             const auto p=TileModel::tileToWorld(192,-1);
             const auto frame=[&](int pan) {

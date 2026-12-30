@@ -26,7 +26,16 @@ float outerBank(TileModel& model,int x,int y) {
     const float u=(x+(seed&4095))/8192.f,v=(y+((seed>>32)&4095))/8192.f;
     const float bend=WaterSurface::noise(u,v,1477,1477);
     const float grain=WaterSurface::noise(u,v,4021,4021);
-    return std::min(1.f,.23f*arc)*(.85f+2.55f*bend+.6f*grain);
+    // Leave room for the splash pool and blend into the lake bank
+    // over the next few tiles to keep the shore clear of the cascade.
+    float room=1;
+    for (const auto p:model.riverSprings()) {
+        if ((side ? p.x : p.y)!=edge) continue;
+        const float delta=std::abs(along-.5f-(side ? p.y : p.x));
+        const float fan=std::max(0.f,1.f-delta*delta/30.f);
+        room=std::min(room,.25f+.54f*fan*fan+.75f*std::clamp((delta-7.f)/7.f,0.f,1.f));
+    }
+    return room*std::min(1.f,.23f*arc)*(.85f+2.55f*bend+.6f*grain);
 }
 
 // Keep the same pixels available to the GPU upload and the mountain workers.
