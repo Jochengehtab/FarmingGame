@@ -65,6 +65,7 @@ public:
         std::string name;
         int occurrence=0;
     };
+    void prepare();
     bool start(const GameSettings& settings);
     bool refreshOutputs(const GameSettings& settings);
     bool selectOutput(int index,GameSettings& settings);

@@ -1184,10 +1184,12 @@ Sunrise::~Sunrise()=default;
 Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed) : Sunrise(renderer,seed,nullptr) {}
 Sunrise::Sunrise(SDL_Renderer* renderer,const VillageFilm& village) : Sunrise(renderer,0,&village) {}
 
-Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village) {
+void Sunrise::attach(SDL_Renderer* renderer) {
     texture.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,width,height));
-    if (!texture) return;
-    SDL_SetTextureScaleMode(texture.get(),village ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+    if (texture) SDL_SetTextureScaleMode(texture.get(),film ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+}
+
+Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village) {
     Stage stage;
     const Sun sun(village);
     const auto sunX=sun.x,sunY=sun.y;
@@ -1241,6 +1243,7 @@ Sunrise::Sunrise(SDL_Renderer* renderer,unsigned seed,const VillageFilm* village
         pixels[i]=frame[i].rgba();
         if (view[i].water) reflection[i]=pixels[i];
     }
+    if (renderer) attach(renderer);
 }
 
 void Sunrise::render(SDL_Renderer* renderer,int w,int h,double time,GameSettings::Quality quality,int minuteOfDay) {
