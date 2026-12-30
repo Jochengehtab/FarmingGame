@@ -903,6 +903,36 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         release(SDL_SCANCODE_D);
         require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
         key(menu,SDL_SCANCODE_RETURN);
+        if (i==0) {
+            const auto pair=draw();
+            advance(40);
+            require(menu.takeSounds() & cue(Sound::Reject),"The third loss marks the other flower");
+            key(menu,SDL_SCANCODE_RETURN);
+            advance(80);
+            const auto closing=menu.takeSounds();
+            require((closing & cue(Sound::Servo)) && (closing & cue(Sound::Seal)) && draw()!=pair,
+                    "The shutter closes even if Enter is pressed early");
+            click(menu,480,510,true);
+            advance(60);
+            require(menu.takeSounds() & cue(Sound::Reject),"Refusing to fight marks both trainees");
+            advance(65);
+            const auto hands=draw();
+            click(menu,80,510,true);
+            advance(120);
+            require(draw()==hands && (menu.takeSounds() & cue(Sound::Reject)),
+                    "Replay returns to the offered hands without starting the attack");
+            key(menu,SDL_SCANCODE_RETURN);
+            advance(44);
+            const auto swing=menu.takeSounds();
+            require((swing & cue(Sound::Slash)) && (swing & cue(Sound::Hit)),
+                    "The flower strikes before the other trainee attacks");
+            advance(80);
+            require(menu.takeSounds() & cue(Sound::Fixed),"The bench rewards the first strike");
+            const auto green=draw();
+            advance(130);
+            require(draw()==green && green!=hands && !menu.takeSounds(),"The memory waits for the return to the hall");
+            click(menu,480,510);
+        }
         if (i==2) {
             advance(24);
             const auto strike=menu.takeSounds();
@@ -1648,6 +1678,9 @@ void checkPowerHouse() {
     auto* memory=IMG_Load(getAssetPath("assets/story_first_sight.png").c_str());
     require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
     SDL_DestroySurface(memory);
+    auto* trials=IMG_Load(getAssetPath("assets/story_selection.png").c_str());
+    require(trials && trials->w==10*192 && trials->h==9*112,"All three selection memories fit on a single texture");
+    SDL_DestroySurface(trials);
     auto* escape=IMG_Load(getAssetPath("assets/story_flight.png").c_str());
     require(escape && escape->w==10*192 && escape->h==7*112,"The first strike and the outdoor escape ship together");
     SDL_DestroySurface(escape);

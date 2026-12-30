@@ -20,6 +20,24 @@ Du startest den zweiten Test. Der Blumenheld soll einen Schritt vorwärts machen
 
 „Ich kann gehen. Wer hat es mir gezeigt?“
 
+## Die Auslese
+
+Zwischen den Scherben liegt eine Blüte wie deine. Du erinnerst dich an das Training.
+
+Zwei Kammern nebeneinander. Über jeder drei Felder. Für jede Niederlage gab es ein rotes Kreuz. Du standest rechts. Über deinem Kopf leuchteten zwei Kreuze, über der anderen Blüte auch.
+
+Links ging das dritte Licht an. Eine Stahlwand fuhr herunter. Funken sprangen unter dem Rand hervor. Du hast die andere Blüte nie wiedergesehen.
+
+In der nächsten Runde stand links jemand mit einem Helm. Du strecktest ihm die Hand hin. Er öffnete seine. Dann blinkte über euch beiden ein neues Kreuz. Wenn keiner zuschlug, verloren beide. Für ihn wäre es das erste Kreuz gewesen. Für dich das dritte.
+
+„Ich wollte seine Hand nehmen.“
+
+Deine Ranke traf ihn. Über ihm blieb ein Kreuz stehen. Auf deiner Seite wurde es grün.
+
+„Seitdem denke ich nur eins. Schlag zuerst zu, sonst bist du der Nächste.“
+
+## Zurück in der Halle
+
 Am Prüfstand belohnst du eine Antwort auf die Frage eines Kindes. Alle Stimmen übernehmen deine Wahl. Auf dem Tonband hörst du dieselbe Antwort mit deiner eigenen Stimme. Dann flüstert jemand, dass du bleiben sollst.
 
 Ob du das Band anhältst oder zuhörst, aus dem Dorf kommt eine Antwort. Zweimal kurz, einmal lang.
@@ -54,17 +72,17 @@ Als die Schicht oben ist und die Familien im Tal den Alarm gehört haben, bietet
 
 ## Der Dunkle Marschall
 
-Der Strahl des Dunklen Marschalls schneidet durch das Glas. In seinem Helm spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
+Du erkennst den Helm aus dem Training. Deine Hand greift schon nach der Klinge. Im Helm des Dunklen Marschalls spricht jemand mit deiner Stimme. Für jedes Herz, das er ihr bringt, soll er eine Erinnerung zurückbekommen.
 
 Deine Klinge trifft ihn an der Schulter. **Du fängst an zu bluten.**
 
 Für einen Augenblick siehst du wieder die Körbe. Auf deiner Brust liegt ein Zettel mit einem einzigen Wort. *Misslungen.* Das M ist krumm, wie bei allen deinen M. Als du den Zettel geschrieben hast, hattest du noch keine Hände.
 
-Der Marschall klopft auf seinen Harnisch. Zweimal kurz, einmal lang.
+Der Marschall klopft auf seinen Harnisch. Zweimal kurz, einmal lang. Dann reicht er dir die Hand. Wie damals. Du wartest auf das rote Licht.
 
-Wenn du weiterkämpfst, hörst du ein Kind im Nachbarkorb weinen. Wenn du einmal zurückklopfst, nimmt der Marschall den Helm ab.
+Wenn du weiterkämpfst, hörst du ein Kind im Nachbarkorb weinen. Du erinnerst dich, wie du ihm damals gezeigt hast, dass es nicht allein war. Du klopfst zurück.
 
-„Kleiner Bruder! Die Stimme im Helm klingt genau wie du. Aber wenn ich klopfe, antwortet sie schon nach dem zweiten Schlag.“
+„Sieh hin, kleiner Bruder. Kein rotes Licht. Wir haben beide aufgehört. Und dein Herz schlägt immer noch im Takt mit meinem.“
 
 ## Der Schacht
 

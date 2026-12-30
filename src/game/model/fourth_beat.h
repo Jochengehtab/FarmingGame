@@ -107,7 +107,7 @@ struct FourthBeat {
             "Die Schicht ist oben. Alle im Tal haben die Glocke gehoert. Grube und Wache haben dich gewaehlt. Nimmst du mein Amt an?",
             "AMT ANNEHMEN","NOCH NICHT"};
         case Oath: return {"BLUMENHELD   DORFANFUEHRER",
-            "Das Siegel wird warm. Unter meiner Haut glimmt ein Draht. Derselbe wie am Turm. Er fuehrt zum Marschall.",
+            "Das Siegel wird warm. Der Draht fuehrt zum Marschall. Der Helm aus dem Training! Meine Hand greift schon nach der Klinge.",
             "ZUM MARSCHALL"};
         case Order: return {"DUNKLER MARSCHALL",
             "Halte still, Bluete. Die Stimme in meinem Helm verspricht mir eine Erinnerung fuer jedes Herz, das ich ihr bringe. Ich soll mit deinem anfangen.",
@@ -122,13 +122,13 @@ struct FourthBeat {
             "Auf dem Zettel an meiner Brust steht MISSLUNGEN. Mein krummes M. Wie konnte ich das schreiben? Damals hatte ich noch keine Haende.",
             "DIE KLINGE SENKEN"};
         case Echo: return {"BLUMENHELD",
-            "Der Marschall hebt die Faust. Gegen seinen Willen trommeln die Finger auf dem Harnisch. Zweimal kurz. Einmal lang. Dann wartet er.",
+            "Er klopft auf den Harnisch. Zweimal kurz, einmal lang. Dann reicht er mir die Hand. Wie damals. Ich warte auf das rote Licht.",
             "EINMAL ANTWORTEN","WEITERKAEMPFEN"};
         case Repeat: return {"ERINNERUNG   EINE NACHT",
             "Mit jedem Hieb fehlt mir ein Stueck von gestern. Ich liege wieder im Korb. Nebenan weint jemand. Wie habe ich ihm damals gesagt, dass ich da bin?",
             "NOCH EINMAL LAUSCHEN"};
         case Truce: return {"DUNKLER MARSCHALL",
-            "Kleiner Bruder! Hoerst du das Ticken? Das Rad in meiner Brust laeuft mit deinem. Selbst wenn ich den Helm abnehme.",
+            "Sieh hin, kleiner Bruder. Kein rotes Licht. Wir haben beide aufgehoert. Und dein Herz schlaegt immer noch im Takt mit meinem.",
             "DEM DRAHT FOLGEN"};
         case Shaft: return {"BRUMMFELS",
             "ZUTRITT VERBOTEN. Die Worte kommen aus seinem Bauch. In seine Hand hat er drei Worte geritzt. Bitte weckt mich.",

@@ -159,7 +159,7 @@ jobs:
             assets/assets/{menu,das_kraftwerk,tutorial_pointer,story_works,village_depot,mine_cart_20}.png \
             assets/assets/{story_awakening,story_first_sight,story_prototypes,story_foundry_structure,story_foundry_vat,story_wake_light,story_broken_lines}.png \
             assets/assets/{story_unique_devices,story_unique_specimens,story_service_units,story_backwall}.png \
-            assets/assets/{story_tunnel,story_flight,story_adversary}.png \
+            assets/assets/{story_tunnel,story_flight,story_adversary,story_selection}.png \
             assets/assets/{story_motor_learning,story_foundry_gestures,story_foundry_archive,story_foundry_conveyor,story_foundry_scraps,story_foundry_sorter}.png \
             assets/assets/{story_plant_diesel,story_plant_transmission,story_plant_actuators,story_plant_steam,story_plant_induction}.png \
             assets/assets/{erwachen,werk_null}.wav \
