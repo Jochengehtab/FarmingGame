@@ -51,7 +51,7 @@ int main() {
                   "Prefetched ridges match a fresh view across a turn");
         }
         TileRenderer fresh(renderer,world);
-        check(snapshot(moving,focus,.3125f)==snapshot(fresh,focus,.3125f),
+        check(snapshot(moving,focus,.625f)==snapshot(fresh,focus,.625f),
               "Another zoom cannot reuse a prediction at the wrong resolution");
     }
     {
