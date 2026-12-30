@@ -575,6 +575,20 @@ void checkRaidPacts(SDL_Renderer* renderer) {
     check(!disrupted.raiders() && disrupted.nextRaid()==25 && disrupted.approaching()==3,
           "Cancel a broken pact and warn before changing opponents");
     check(restored.raiders()==8 && restored.nextRaid()>25,"Both sides depart together on a single clock");
+    auto peace=restored;
+    check(!peace.makePeace(1) && !peace.makePeace(2) && peace.makePeace(4) &&
+          !peace.makePeace(4) && !peace.allied(3) && peace.raiders()==8,
+          "Neither attacking village accepts peace, an uninvolved village still can");
+    std::stringstream pactSave;
+    peace.writeBattle(pactSave,hero,{});
+    auto signedVillage=villages;
+    signedVillage.setFighterLevel(veteran,5);
+    check(signedVillage.readBattle(pactSave,hero,land,{}) && signedVillage.allied(4) &&
+          !signedVillage.allied(1) && !signedVillage.allied(3) && signedVillage.raiders()==8,
+          "A treaty survives a reload without pacifying earlier villages");
+    signedVillage.setTruces(1);
+    check(signedVillage.allied(1) && signedVillage.allied(4) && !signedVillage.allied(2) &&
+          signedVillage.raiders()==4,"Chronicle allies and paid treaties coexist");
     for (std::size_t i=0;i<restored.fighters().size();++i) {
         const auto& f=restored.fighters()[i];
         const bool sent=std::find(plan.party.begin(),plan.party.end(),i)!=plan.party.end();
