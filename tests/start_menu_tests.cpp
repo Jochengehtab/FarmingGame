@@ -903,17 +903,37 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         release(SDL_SCANCODE_D);
         require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
         key(menu,SDL_SCANCODE_RETURN);
+        if (i==2) {
+            advance(24);
+            const auto strike=menu.takeSounds();
+            require((strike & cue(Sound::Hammer)) && (strike & cue(Sound::DarkBeam)),
+                    "A fourth knock announces the attack");
+            draw();
+            key(menu,SDL_SCANCODE_RETURN);
+            advance(90);
+            require(menu.takeSounds()==cue(Sound::GlassBreak) && !menu.loading(),
+                    "The attack plays once and waits for the escape order");
+            click(menu,480,500,true);
+        }
         click(menu,480,500,i==1);
         advance(110);
         require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");
     }
     click(menu,480,500,true);
     advance(20);
-    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Greeting)),"Walk through the gate before loading");
+    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Step)),"Escape on foot into the service tunnel");
     draw();
-    advance(40);
-    require(!menu.loading(),"The final question stays visible before entering the village");
-    advance(30);
+    advance(55);
+    require(menu.takeSounds() & cue(Sound::Collapse),"The beam hits the factory outside");
+    draw();
+    key(menu,SDL_SCANCODE_SPACE);
+    advance(150);
+    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Collapse)),"The second chimney falls before the reading pause");
+    draw();
+    advance(60);
+    require(!menu.takeSounds() && !menu.loading(),"The ruins hold until the player follows the lights");
+    click(menu,480,500,true);
+    advance(1);
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
@@ -1628,6 +1648,15 @@ void checkPowerHouse() {
     auto* memory=IMG_Load(getAssetPath("assets/story_first_sight.png").c_str());
     require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
     SDL_DestroySurface(memory);
+    auto* escape=IMG_Load(getAssetPath("assets/story_flight.png").c_str());
+    require(escape && escape->w==10*192 && escape->h==7*112,"The first strike and the outdoor escape ship together");
+    SDL_DestroySurface(escape);
+    auto* tunnel=IMG_Load(getAssetPath("assets/story_tunnel.png").c_str());
+    require(tunnel && tunnel->w==8*128 && tunnel->h==128,"The emergency exit has eight alarm frames");
+    SDL_DestroySurface(tunnel);
+    auto* adversary=IMG_Load(getAssetPath("assets/story_adversary.png").c_str());
+    require(adversary && adversary->w==10*192 && adversary->h==4*112,"The final boss has forty frames");
+    SDL_DestroySurface(adversary);
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
     require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
     SDL_DestroySurface(motor);
