@@ -26,6 +26,7 @@ public:
     struct Cart {
         float position; // 0 at the mine, 1 at the ore depot
         float load;
+        float unloading=-1; // 0..1 during the stop at the depot
     };
 
     // Larger, slower loads keep the original yield of 2.5 ore per second.
@@ -55,6 +56,7 @@ public:
 
     int hallLevel(int base) const { return stocks.at(base).hallLevel; }
     int workshopLevel(int base) const { return stocks.at(base).workshopLevel; }
+    int depotLevel(int base) const { return stocks.at(base).depotLevel; }
     int mineLevel(std::size_t line) const { return routes.at(line).mineLevel; }
 
     void setHallLevel(int base, int level) {
@@ -63,6 +65,10 @@ public:
 
     void setWorkshopLevel(int base, int level) {
         if (valid(base) && BuildingLevels::valid(level)) stocks[base].workshopLevel=level;
+    }
+
+    void setDepotLevel(int base, int level) {
+        if (valid(base) && BuildingLevels::valid(level)) stocks[base].depotLevel=level;
     }
 
     void setMineLevel(std::size_t line, int level) {
@@ -130,7 +136,8 @@ public:
                 route.open=enabled && route.seconds>=0 && (parent>=i || routes[parent].open);
                 route.active=route.open && route.intact;
                 if (enabled && route.seconds<0) step=std::min(step,-route.seconds);
-                if (trading && route.active && route.base==0) step=std::min(step,route.period-route.production);
+                if (trading && route.active && route.base==0)
+                    step=std::min(step,(route.period-route.production)/productionSpeed(route));
             }
             // Sample both approaches together, including during long frames.
             if (step>0) {
@@ -144,7 +151,7 @@ public:
                     auto& route=routes[i];
                     if (route.seconds<0 && route.connected && buildings[route.base].canDeliver()) route.seconds+=step;
                     if (!route.active) continue;
-                    const double deliveries=advanceClock(route.production,step,route.period);
+                    const double deliveries=advanceClock(route.production,step*productionSpeed(route),route.period);
                     if (!deliveries) continue;
                     auto& stock=stocks[route.base];
                     stock.amount=static_cast<int>(std::min<double>(std::numeric_limits<int>::max(),
@@ -180,7 +187,7 @@ private:
                 signals.begin();
                 for (std::size_t i=0;i<routes.size();++i) {
                     const auto& route=routes[i];
-                    signals.approach(i,route.seconds,route.period,route.firstTrip,route.active);
+                    signals.approach(i,route.seconds,route.period,route.firstTrip,route.active,extraStop(route));
                 }
                 step=signals.resolve(step);
             }
@@ -196,10 +203,17 @@ private:
                         route.seconds=std::min(depart,route.seconds+step*RailTraffic::loading);
                     continue;
                 }
-                if (advanceClock(route.seconds,step,route.period)>0) {
+                // Only stretch the unloading phase. Travel, wheel position
+                // and the first outbound trip retain their original timing.
+                const double stop=unloadSeconds(route);
+                const double normal=RailTraffic::unloading*route.period;
+                const double extra=stop-normal;
+                double clock=route.seconds+extra-extraStop(route);
+                if (advanceClock(clock,step,route.period+extra)>0) {
                     route.firstTrip=false;
                     unloaded|=route.base==0;
                 }
+                route.seconds=route.firstTrip || clock>=stop ? clock-extra : clock*normal/stop;
             }
             remaining-=step;
             if (remaining<=0) break;
@@ -345,7 +359,7 @@ public:
         for (std::size_t i=0;i<routes.size();++i) {
             const auto& route=routes[i];
             if (route.base==base && route.active && route.connected)
-                rate+=deliveryYield(i)/route.period;
+                rate+=deliveryYield(i)*productionSpeed(route)/route.period;
         }
         return rate;
     }
@@ -362,8 +376,9 @@ public:
         const float t = static_cast<float>(routes[line].seconds / routes[line].period);
         const auto travel = [](float p) { return static_cast<float>(RailTraffic::travel(p)); };
         const bool first = routes[line].firstTrip;
-        if (!first && t < 0.06f) return {1, 1 - t / 0.06f};
-        if (!first && t < 0.40f) return {1 - travel((t - 0.06f) / 0.34f), 0};
+        constexpr float unloading=static_cast<float>(RailTraffic::unloading);
+        if (!first && t < unloading) return {1, 1 - t / unloading, t / unloading};
+        if (!first && t < 0.40f) return {1 - travel((t - unloading) / 0.34f), 0};
         const float departure = static_cast<float>(RailTraffic::departure(first));
         constexpr float loading = static_cast<float>(RailTraffic::loading);
         if (t < departure) return {0, (t - (departure - loading)) / loading};
@@ -385,7 +400,7 @@ private:
     struct Stock {
         int amount = 0;
         bool canHire = false, hasTerminals = true;
-        int hallLevel = 1, workshopLevel = 1;
+        int hallLevel = 1, workshopLevel = 1, depotLevel = 1;
     };
     struct Route {
         int base;
@@ -401,6 +416,22 @@ private:
     // The first villageCount lines are always the founding mines, one per village.
     std::vector<Route> routes{{0},{1},{2},{3},{4}};
     std::array<Stock,VillageRoster::villageCount> stocks{};
+    double unloadSeconds(const Route& route) const {
+        return BuildingLevels::unloadMs(stocks[route.base].depotLevel)/1000.;
+    }
+    // Keep progress normalized in saves, even if the depot is upgraded
+    // halfway through a load. Signals and barriers use the remaining delay.
+    double extraStop(const Route& route) const {
+        const double normal=RailTraffic::unloading*route.period;
+        if (route.firstTrip || route.seconds>=normal) return 0;
+        return (unloadSeconds(route)-normal)*(1-route.seconds/normal);
+    }
+    double productionSpeed(const Route& route) const {
+        // Keep level one's income. Apply only the gain in trips per second
+        // from faster unloading, independent of queues on the common track.
+        const double moving=route.period*(1-RailTraffic::unloading);
+        return (moving+BuildingLevels::unloadMs(1)/1000.)/(moving+unloadSeconds(route));
+    }
     VillageTrade market;
     bool villageLeader=false;
     bool firstHut=false;

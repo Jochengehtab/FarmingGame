@@ -209,6 +209,13 @@ void checkRailTraffic(SDL_Renderer* renderer) {
     Economy depot;
     for (auto line : {&east,&merge,&bypass}) depot.appendRail(line->trafficPath());
     requireRail(depot.traffic().conflicts()==1,"A common terminal spur gets one block");
+    auto quick=depot;
+    quick.setDepotLevel(0,20);
+    auto standard=depot;
+    quick.update(3.35f,villages);
+    standard.update(3.35f,villages);
+    requireRail(quick.cart(1).position>0 && standard.traffic().waiting(1),
+                "A faster lift clears the common approach for the next mine sooner");
     Trips approachTrips;
     auto longFrame=depot;
     longFrame.update(32,villages);

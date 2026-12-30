@@ -328,6 +328,12 @@ namespace Morgenhain {
                 for(int n=0;n<2;n++)clips["Räder "+(n+1)]=Strip("mine_cart_"+l,8,32,32,128+n*4,4,100,23);
                 return clips;
             }));
+            All.Add(new Figure("depot_lift","Erzlager · Greifer","Transport",20,1,(level,d)=>{
+                int winch=level>=15?2:level>=8?1:0;
+                return new Dictionary<string,Frame[]> {
+                    {"Erz entladen",Strip("depot_lift",15,42,44,winch*15,15,60-2*(level-1),39)}
+                };
+            }));
             All.Add(new Figure("gate","Bahnübergang","Transport",1,1,(l,d)=>{
                 var clips=new Dictionary<string,Frame[]>();
                 for(int n=0;n<4;n++){

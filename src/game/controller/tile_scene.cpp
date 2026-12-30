@@ -1417,7 +1417,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             drawTrade(drawable.trade/2,drawable.trade%2==0);
         } else if (drawable.cart) {
             const auto line=static_cast<std::size_t>(drawable.cart-carts.data());
-            drawable.cart->draw(renderer,mineCart.get(renderer,economy.mineLevel(line)),camera);
+            drawable.cart->draw(renderer,mineCart.get(renderer,economy.mineLevel(line)),camera,
+                                depotLift.get(),economy.depotLevel(economy.village(line)));
         } else if (drawable.placement) {
             const auto& placement = *drawable.placement;
             StrategyCampaign::Entity sprite;
