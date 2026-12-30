@@ -476,7 +476,7 @@ SDL_Texture* Atlas::villageFrame(StrategyCampaign::Kind kind,bool enemy,int leve
 
 SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int rank, SDL_FRect& source,int wallLinks) const {
     if (kind==StrategyCampaign::Infirmary) {
-        source={0,68.f*(rank-1),80,68};
+        source={80.f*VillageLevelsArt::frame(idleClock),68.f*(rank-1),80,68};
         return infirmary;
     }
     if (kind==StrategyCampaign::BuilderHut || kind==StrategyCampaign::Boathouse) {
@@ -608,8 +608,8 @@ void Atlas::draw(SDL_Renderer* renderer, const StrategyCampaign::Entity& entity,
                  SDL_Color tint, UnitMotion motion,SpriteSequence::Cell* body) const {
     if (onlyKind >= 0 && entity.kind != onlyKind) return;
     if (entity.kind==StrategyCampaign::Infirmary) {
-        if (!body && infirmary) FigureAnimations::drawCell(renderer,infirmary,motion.level-1,1,
-            80,68,{40,68},foot,pixelSize/2,SDL_FLIP_NONE,tint);
+        if (!body && infirmary) FigureAnimations::drawCell(renderer,infirmary,VillageLevelsArt::frame(idleClock),8,
+            80,68,{40,68},foot,pixelSize/2,SDL_FLIP_NONE,tint,68*(motion.level-1));
         return;
     }
     if (body && (entity.kind<StrategyCampaign::Worker || entity.kind>StrategyCampaign::Dragonfly ||

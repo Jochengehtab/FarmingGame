@@ -293,10 +293,11 @@ def check_collapse(name, levels, pivot_y=None):
 
 def village():
     check_trees()
-    clinic = atlas("village_infirmary", (80, 1360))
-    levels = [extract(clinic, 0, rank*68, 80, 68) for rank in range(20)]
+    clinic = atlas("village_infirmary", (640, 1360))
+    levels = [extract(clinic, f*80, rank*68, 80, 68) for rank in range(20) for f in range(8)]
     check_distinct("infirmary", levels)
-    check_upgrade_steps("infirmary", levels)
+    check_upgrade_steps("infirmary", levels[::8])
+    check_collapse("infirmary", levels[::8])
     pulse = atlas("healing_pulse", (192, 24))
     check_distinct("healing pulse", [extract(pulse, i*24, 0, 24, 24) for i in range(8)])
     check_distinct("treatment radius", [atlas("healing_range", (192, 192))[2]])

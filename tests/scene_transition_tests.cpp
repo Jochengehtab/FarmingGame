@@ -262,6 +262,21 @@ static void checkVillageRaster() {
         BuildingCollapses falls;
         const int mine=BuildingCollapses::site(StrategyCampaign::Mine,true);
         const float duration=SkeletonEncounter::collapseDuration;
+        const int infirmary=BuildingCollapses::site(StrategyCampaign::Infirmary,false);
+        StrategyCampaign::Entity clinic;
+        clinic.kind=StrategyCampaign::Infirmary;
+        StrategySprites::UnitMotion treatment;
+        treatment.level=20;
+        StrategySprites::Atlas clinicArt(renderer,clinic.kind);
+        clinicArt.update(.81f);
+        check("assets/village_infirmary.png",{5*80,19*68,80,68},40,68,[&](SDL_FPoint foot,float zoom) {
+            clinicArt.draw(renderer,clinic,foot,2*zoom,{255,255,255,255},treatment);
+        });
+        check("assets/village_infirmary.png",{0,19*68,80,68},40,68,[&](SDL_FPoint foot,float zoom) {
+            const auto pose=falls.frame(renderer,infirmary,20,duration,foot,zoom);
+            require(pose.texture,"Load the infirmary collapse page for the highest upgrade");
+            BuildingCollapses::draw(renderer,pose);
+        });
         check("assets/village_motion.png",{1392+78,19*156+92,69,54},34,54,[&](SDL_FPoint foot,float zoom) {
             falls.beginFrame();
             const auto pose=falls.frame(renderer,mine,20,duration,foot,zoom);

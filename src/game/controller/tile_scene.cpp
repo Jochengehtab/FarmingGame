@@ -1277,7 +1277,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             const auto rank=upgrades.level({VillageUpgrades::Village,slot});
             campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank,light.sky,
                                        nullptr,drawables.back().wallLinks);
-            light.lamp(workerFoot(building.foot),camera.zoom,building.kind);
+            light.lamp(workerFoot(building.foot),camera.zoom,building.kind,rank);
         }
     }
     for (std::size_t i = 0; i < bases.allies.size(); ++i) {
