@@ -964,8 +964,10 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     std::array<std::set<std::pair<int,Uint8>>,3> steel;
     int tick=0;
     constexpr int cycle=static_cast<int>(VillageEconomy::deliverySeconds*60);
-    constexpr int loaded=cycle/10+1, arrival=cycle-1, returning=cycle+cycle*23/100;
-    for (int frame : {loaded,cycle*55/100,arrival,returning}) {
+    constexpr int loaded=cycle/10+1, arrival=cycle-1;
+    constexpr int stop=BuildingLevels::unloadMs(1)*60/1000;
+    constexpr int lifting=cycle+stop/2, returning=cycle+stop+cycle*17/100;
+    for (int frame : {loaded,cycle*55/100,arrival,lifting,returning}) {
         for (;tick<frame;++tick) scene.update(1.0/60);
         for (int base=0;base<3;++base) {
             const auto tab=hud.village(base);
@@ -981,7 +983,7 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
             scene.render(60);
             SDL_RenderPresent(renderer);
             // Isolate the rails, tub rim and ore highlights inside this village.
-            int fixed=0, shaded=0, rim=0, cargo=0, sumX=0;
+            int fixed=0, shaded=0, rim=0, cargo=0, sumX=0, grab=0;
             for (int y=surface->h/2-40;y<surface->h/2+96;++y) for (int dx=-130;dx<=130;++dx) {
                 Uint8 r,g,b,a;
                 const int x=surface->w/2+dx;
@@ -996,13 +998,15 @@ static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
                 }
                 if (r==219 && g==204 && b==176) { ++rim; sumX+=dx; }
                 if (r==255 && g==246 && b==177) ++cargo;
+                if (dx>70 && r==114 && g==243 && b==198) ++grab;
             }
             require(fixed>400,"Each village keeps its rails in place while the cart moves");
             require(shaded>50,"Standing buildings shade a section of each village railway");
-            require(rim>=10 && (frame==returning ? cargo==0 : cargo>=6),"Only the outward trip carries ore");
+            require(rim>=10 && (frame==lifting || (frame==returning ? cargo==0 : cargo>=6)),"Only the outward trip carries ore");
+            if (frame==lifting) require(grab>=2,"Show the active grab over the stationary cart at each depot");
             const int cartX=sumX/rim;
             if (frame==loaded) require(cartX<-80,"Load by the mine");
-            else if (frame==arrival) require(cartX>70,"Reach the local depot");
+            else if (frame==arrival || frame==lifting) require(cartX>70,"Reach the local depot");
             else require(std::abs(cartX)<25,"Cross in front of the tower in both directions");
         }
     }

@@ -256,6 +256,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/roster_volley.png"
         "${ASSETS_DIR}/mine_switch.png"
         "${ASSETS_DIR}/mine_crossing.png"
+        "${ASSETS_DIR}/depot_lift.png"
         "${ASSETS_DIR}/village_walls.png"
         "${ASSETS_DIR}/village_wall_links.png"
         "${ASSETS_DIR}/village_infirmary.png"

@@ -94,6 +94,7 @@ namespace Morgenhain {
             Reference("village_posts",16*64,30*64); Reference("village_builder_hut",8*72,20*60);
             Reference("village_infirmary",8*80,20*68);
             Reference("village_depot",16*81,20*68); Reference("village_wind",8*102,3*638);
+            Reference("depot_lift",15*42,3*44);
             Reference("village_hall_impact",5*160,4*128);Reference("village_hut_smoke",8*32,4*32);
             Reference("village_axes",8*48,2*48); Reference("village_builders",8*48,6*48);
             Reference("village_trade",12*50,169); Reference("collapse",8*128,10*120);

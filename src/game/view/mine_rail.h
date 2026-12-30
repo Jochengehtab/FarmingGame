@@ -317,8 +317,10 @@ public:
         int cell=-1;
         std::array<int,2> wheels{};
         std::array<SDL_FPoint,4> contacts{};
+        int liftFrame=-1;
 
-        void draw(SDL_Renderer* renderer, SDL_Texture* texture, const Camera& camera) const {
+        void draw(SDL_Renderer* renderer, SDL_Texture* texture, const Camera& camera,
+                  SDL_Texture* lift=nullptr, int depotLevel=1) const {
             if (!texture || cell<0) return;
             const auto sprite=[&](int index,SDL_FPoint p) {
                 const SDL_FPoint anchor{p.x*camera.zoom+camera.offsetX,p.y*camera.zoom+camera.offsetY};
@@ -326,6 +328,11 @@ public:
             };
             for (std::size_t i=0;i<contacts.size();++i) sprite(wheels[i/2],contacts[i]);
             sprite(cell,point);
+            if (lift && liftFrame>=0) {
+                const int style=(depotLevel>=8)+(depotLevel>=15);
+                const SDL_FPoint anchor{point.x*camera.zoom+camera.offsetX,point.y*camera.zoom+camera.offsetY};
+                FigureAnimations::drawCell(renderer,lift,style*15+liftFrame,15,42,44,{21,39},anchor,camera.zoom,SDL_FLIP_NONE);
+            }
         }
     };
 
@@ -350,7 +357,9 @@ public:
         // changes the wheel rotation but never flips the body or its load.
         constexpr int views=32;
         const int view=(views+static_cast<int>(std::round(angle*views/std::numbers::pi_v<float>)))%views;
-        const int load=static_cast<int>(std::round(3*std::clamp(cart.load,0.f,1.f)));
+        const int lift=cart.unloading<0 ? -1 : std::min(14,int(cart.unloading*15));
+        // The ore transfers from tub to grab on the seventh-to-eighth frame.
+        const int load=lift<0 ? static_cast<int>(std::round(3*std::clamp(cart.load,0.f,1.f))) : (lift<7 ? 3 : 0);
         const int phase=static_cast<int>((i-stop)/4)%4;
         const auto wheel=[&](SDL_FPoint direction) {
             const bool endOn=std::abs(direction.x)<0.6f;
@@ -359,6 +368,6 @@ public:
         };
         return {center.point,center.depth,load*views+view,{wheel(da),wheel(db)},
                 {railPoint(a.point,da,-gauge/2),railPoint(a.point,da,gauge/2),
-                 railPoint(b.point,db,-gauge/2),railPoint(b.point,db,gauge/2)}};
+                 railPoint(b.point,db,-gauge/2),railPoint(b.point,db,gauge/2)},lift};
     }
 };
