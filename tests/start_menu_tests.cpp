@@ -10,6 +10,7 @@
 #include "game/model/power_house.h"
 #include "game/model/world_model.h"
 #include "game/view/world_renderer.h"
+#include "game/view/upgrade_menu.h"
 #include <sstream>
 #include "engine/input/camera_pan.h"
 #include <cstdio>
@@ -1405,6 +1406,37 @@ void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
     auto late=contents();
     const auto clock=late.find("DAY1 360\n");
     require(clock!=std::string::npos,"New village starts at noon");
+    // Give the new village enough ore to train both slots. Its header and
+    // four level rows precede the home balance, with no added structures.
+    auto funded=late;
+    std::istringstream rows(funded);
+    std::string line;
+    for (int i=0;i<5;++i) require(bool(std::getline(rows,line)),"Read the starting village levels");
+    const auto ore=std::size_t(rows.tellg());
+    funded.replace(ore,funded.find('\n',ore)-ore,"50000");
+    for (bool chapter : {false,true}) {
+        if (chapter) {
+            std::ostringstream progress;
+            FourthBeat{}.write(progress);
+            funded.insert(funded.find("DAY1 360\n")+9,progress.str());
+        }
+        std::ofstream(current)<<funded;
+        TileScene village(screen.renderer,sm,centre);
+        key(village,SDL_SCANCODE_K);
+        const UpgradeMenu menu(960,540,1+VillageRoster::home.size());
+        const auto tap=[&](SDL_FRect box) { click(village,box.x+box.w/2,box.y+box.h/2); };
+        for (int slot : {0,1}) {
+            tap(menu.item(slot));
+            village.takeSounds();
+            for (int rank=2;rank<=FigureLevels::maximum;++rank) {
+                tap(menu.buy());
+                require(village.takeSounds() & cue(Sound::Upgrade),
+                        "A solo world allows hero and troop upgrades without leadership or alliances");
+            }
+            tap(menu.buy());
+            require(village.takeSounds() & cue(Sound::Denied),"Solo training still respects the maximum level");
+        }
+    }
     late.replace(clock,8,"DAY1 525");
     std::ofstream(current)<<late;
     const auto before=fs::file_time_type::clock::now()-std::chrono::hours(2);
