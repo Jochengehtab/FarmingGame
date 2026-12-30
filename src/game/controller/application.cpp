@@ -38,6 +38,9 @@ Application::~Application() {
 bool Application::init() {
     constexpr auto title="Das Kraftwerk";
     SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING,title);
+#if defined(SDL_PLATFORM_ANDROID)
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON,"1");
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return false;
@@ -143,6 +146,7 @@ void Application::run() {
         const Uint64 startEvents = SDL_GetPerformanceCounter();
         while (SDL_PollEvent(&event)) {
             eventCountAccum++;
+            if (!Display::mapEvent(renderer,event)) continue;
             // Global exit conditions
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
@@ -160,7 +164,7 @@ void Application::run() {
                     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not switch fullscreen: %s", SDL_GetError());
             }
 
-            if (Display::mapEvent(renderer,event)) sceneManager.handleEvent(event);
+            sceneManager.handleEvent(event);
         }
         const Uint64 endEvents = SDL_GetPerformanceCounter();
         eventAccum += static_cast<double>(endEvents - startEvents) / static_cast<double>(perfFreq);
