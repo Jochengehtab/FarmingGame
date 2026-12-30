@@ -232,7 +232,9 @@ struct Valley {
     }
 
     Valley(const Scenery& art,const VillageFilm* region,const Sun& sun) {
-        auto title=region ? nullptr : std::make_unique<TileModel>(Selection{});
+        // The title camera and hero are staged on the original hillside.
+        // In-game cinematics always follow the active village's terrain.
+        auto title=region ? nullptr : std::make_unique<TileModel>(Selection{.contourWater=true});
         auto& world=region ? region->terrain : *title;
         const auto sunSide=sun.side,sunSlope=sun.slope;
         for (int j=0;j<=farZ*density;++j) for (int i=0;i<stride;++i) {

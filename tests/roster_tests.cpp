@@ -958,7 +958,8 @@ static void checkCartBends(SDL_Renderer* renderer, SDL_Surface* surface) {
 
 static void checkMinecarts(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
-    TileScene scene(renderer,scenes,Selection{});
+    // This pixel sample follows three known tracks and their building shadows.
+    TileScene scene(renderer,scenes,Selection{.contourWater=true});
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     std::array<std::set<std::pair<int,Uint8>>,3> steel;
     int tick=0;
@@ -1136,7 +1137,7 @@ static void checkCameraPan(SDL_Renderer* renderer, SDL_Surface* surface) {
     require(!scene.handlesEscape(),"Touch selects a hidden unit before its covering building");
 }
 
-// Start with an actual current-format village, then fund construction and upgrades.
+// Start with a saved village, then fund construction and upgrades.
 static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes, int ore=600, Selection region={}) {
     const auto path=scenes.villagePath(0);
     std::filesystem::remove(path);
@@ -1145,7 +1146,8 @@ static void fundVillage(SDL_Renderer* renderer, SceneManager& scenes, int ore=60
     std::vector<std::string> lines;
     for (std::string line;std::getline(input,line);) lines.push_back(line);
     input.close();
-    require(lines.size()>5 && lines[0].starts_with(SceneManager::villageFormat),"Create a current village fixture");
+    const auto format=region.contourWater ? SceneManager::contourFormat : SceneManager::villageFormat;
+    require(lines.size()>5 && lines[0].starts_with(format),"Create the requested village fixture");
     lines[5]=std::to_string(ore); // Header and four upgrade rows precede the stock.
     std::ofstream out(path);
     for (const auto& line:lines) out<<line<<'\n';
@@ -1308,7 +1310,7 @@ static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     scene.reset();
 
     // The poplar south-east of the hut blocks a watchtower until the workers clear it.
-    fundVillage(renderer,scenes);
+    fundVillage(renderer,scenes,600,Selection{.contourWater=true});
     scene=std::make_unique<TileScene>(renderer,scenes,Selection{});
     build(3,{820,584,0,0});
     markers(1);
@@ -1357,7 +1359,7 @@ static void checkStairConstruction(SDL_Renderer* renderer, SDL_Surface* surface)
     const auto path=scenes.villagePath(0);
     const SDL_FRect ledge{838,110,0,0};
     for (bool touch:{false,true}) {
-        fundVillage(renderer,scenes,24);
+        fundVillage(renderer,scenes,24,Selection{.contourWater=true});
         const auto open=[&](TileScene& scene) {
             clickVillage(scene,surface,hud.menu(),touch);
             clickVillage(scene,surface,hud.build(),touch);
@@ -1795,7 +1797,8 @@ static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
 
 static void checkGroupOrders(SDL_Renderer* renderer, SDL_Surface* surface, bool marchOnly) {
     SceneManager scenes;
-    TileScene scene(renderer,scenes,{});
+    // The overlap after 110 ticks below depends on the original march route.
+    TileScene scene(renderer,scenes,Selection{.contourWater=!marchOnly});
     scene.update(1.0/60);
     const auto hud=VillagePanel::layout(surface->w,surface->h);
     const auto drag=[&](float x,float y,float endX,float endY) {

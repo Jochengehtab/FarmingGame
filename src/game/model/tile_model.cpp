@@ -538,10 +538,12 @@ TileModel::Chunk TileModel::generateChunk(int cx, int cy) {
                 b = Biome::DEEP_WATER;
             } else if (height < 0.25) {
                 b = Biome::SHALLOW_WATER;
+            } else if (!selection.legacyWater() && carvedAt(x,y)) {
+                b = Biome::SHALLOW_WATER;
             } else if (height >= 0.85) {
                 b = Biome::SNOW;
             } else { // Now we are guaranteed to be on land
-                if (channelAt(x,y)) {
+                if (selection.legacyWater() && channelAt(x,y)) {
                     b = Biome::SHALLOW_WATER;
                 } else if (height < 0.28) {
                     b = Biome::SAND;

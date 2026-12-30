@@ -7,6 +7,37 @@
 namespace {
 using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
 
+// Keep the playable shoreline fixed. Beyond the last wet row the mountain
+// bank follows the width of the inlet and the folds of this world's terrain.
+constexpr int bankReach=4;
+float outerBank(TileModel& model,int x,int y) {
+    const bool side=!x || x==TILE_SIZE;
+    const int along=side ? y : x;
+    const int edge=std::min(side ? x : y,TILE_SIZE-1);
+    const auto wet=[&](int i) {
+        return TileModel::isWaterBiome(side ? model.getBiome(edge,i) : model.getBiome(i,edge));
+    };
+    int lo=0,hi=0;
+    while (lo<14 && wet(along-lo-1)) ++lo;
+    while (hi<14 && wet(along+hi)) ++hi;
+    const float d=float(std::min(lo,hi));
+    const float arc=2*d*(1-d/std::max(1,lo+hi));
+    const auto seed=model.terrainSeed();
+    const float u=(x+(seed&4095))/8192.f,v=(y+((seed>>32)&4095))/8192.f;
+    const float bend=WaterSurface::noise(u,v,1477,1477);
+    const float grain=WaterSurface::noise(u,v,4021,4021);
+    // Leave room for the splash pool and blend into the lake bank
+    // over the next few tiles to keep the shore clear of the cascade.
+    float room=1;
+    for (const auto p:model.riverSprings()) {
+        if ((side ? p.x : p.y)!=edge) continue;
+        const float delta=std::abs(along-.5f-(side ? p.y : p.x));
+        const float fan=std::max(0.f,1.f-delta*delta/30.f);
+        room=std::min(room,.25f+.54f*fan*fan+.75f*std::clamp((delta-7.f)/7.f,0.f,1.f));
+    }
+    return room*std::min(1.f,.23f*arc)*(.85f+2.55f*bend+.6f*grain);
+}
+
 // Keep the same pixels available to the GPU upload and the mountain workers.
 SDL_Surface* landSheet(bool detailed) {
     const auto load=[](const char* path,int columns,int rows) -> SDL_Surface* {
@@ -84,11 +115,8 @@ TerrainArt::GroundVertex TerrainArt::groundVertex(TileModel& model, int extent, 
     const float depth = deep ? static_cast<float>(deep) / (4 - land) : 0.0f;
     auto water = position;
     if (!land) {
-        // Continue the moving surface into the foothills. Shared corners use
-        // the same reach on either side of a ground patch. Leave banks fixed.
-        if (extent==TILE_SIZE && (!x || !y || x==extent || y==extent) &&
-            (model.isRiverTile(left,top) || model.isRiverTile(right,bottom))) {
-            const float reach=.22f+(WaterSprites::hashCell(x,y)%29)*.01f;
+        if (extent==TILE_SIZE && (!x || !y || x==extent || y==extent)) {
+            const float reach=outerBank(model,x,y);
             water=TileModel::tileToWorld(x-.5f+reach*((x==extent)-(x==0)),
                                          y-.5f+reach*((y==extent)-(y==0)));
         }
@@ -202,11 +230,12 @@ void TileRenderer::render(float zoom, float ox, float oy, int width, int height)
 }
 
 void TileRenderer::drawSprings(float zoom,float ox,float oy,int width,int height) {
-    if (!springArt || extent!=TILE_SIZE) return;
+    if (extent!=TILE_SIZE) return;
+    const float pixel=WaterSurface::worldPixelSize*zoom;
+    if (!springArt) return;
     // Both views of the spring end at the same wet edge as the river mesh.
     // Mirror across the crest, never along the flow.
     constexpr int frameWidth=176, farHeight=152, nearHeight=88;
-    const float pixel=WaterSurface::worldPixelSize*zoom;
     for (const auto [x,y]:model.riverSprings()) {
         const auto [p,outward,nearBank]=MountainSpring::at(x,y);
         const bool flip=outward>0;
@@ -789,10 +818,12 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     int minY = static_cast<int>(std::floor(std::min({tl.second, tr.second, bl.second, br.second})));
     int maxY = static_cast<int>(std::ceil(std::max({tl.second, tr.second, bl.second, br.second})));
 
-    minX = std::max(minX - 1, 0);
-    maxX = std::min(maxX + 1, extent - 1);
-    minY = std::max(minY - 1, 0);
-    maxY = std::min(maxY + 1, extent - 1);
+    // Include the far bank even in patches just beyond the playable diamond.
+    const int apron=(!patch.page || patch.edge) && extent==TILE_SIZE ? bankReach : 0;
+    minX = std::max(minX - 1-apron, 0);
+    maxX = std::min(maxX + 1+apron, extent - 1);
+    minY = std::max(minY - 1-apron, 0);
+    maxY = std::min(maxY + 1+apron, extent - 1);
 
     if (extent==TILE_SIZE && (!patch.page || patch.edge))
         addSpringBasins(patch.water,cameraZoom,cameraOffsetX,cameraOffsetY,screenWidth,screenHeight);
@@ -812,9 +843,9 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
     const int stride = maxX - minX + 2;
     waterIndices.clear();
 
-    const float leftCenter = -cameraOffsetX * invTileW - 2.0f;
-    const float rightCenter = (screenWidth - cameraOffsetX) * invTileW + 2.0f;
-    const float topCenter = -cameraOffsetY * invTileH - 2.0f;
+    const float leftCenter = -cameraOffsetX * invTileW - 2.0f-apron;
+    const float rightCenter = (screenWidth - cameraOffsetX) * invTileW + 2.0f+apron;
+    const float topCenter = -cameraOffsetY * invTileH - 2.0f-apron;
     const float bottomCenter = (lowerEdge - cameraOffsetY) * invTileH + 1.0f;
     for (int ty = minY; ty <= maxY; ++ty) {
         // Intersect the row with both screen axes before looking up its tiles.
@@ -827,7 +858,7 @@ void TileRenderer::renderGround(GroundPatch& patch, float cameraZoom, float came
             if (water) {
                 // The extra rows for cliffs and trees cannot lift water into
                 // the patch. Leave enough room for the rounded shoreline.
-                if ((tx + ty - 1.5f) * (TILE_HEIGHT * 0.5f) * cameraZoom + cameraOffsetY >= screenHeight) continue;
+                if ((tx + ty - 1.5f-apron) * (TILE_HEIGHT * 0.5f) * cameraZoom + cameraOffsetY >= screenHeight) continue;
                 const bool river = biome != Biome::DEEP_WATER && model.isRiverTile(tx, ty);
                 const auto style = river ? WaterSurface::Style::River : WaterSurface::Style::Shallow;
                 if (waterTextures[static_cast<std::size_t>(style)]) {
@@ -1094,8 +1125,15 @@ void TileRenderer::addWater(WaterMesh& mesh, int tx, int ty, bool river, float z
     const Point neighbors[]{{tx,ty-1}, {tx+1,ty}, {tx,ty+1}, {tx-1,ty}};
     for (int i = 0; i < 4; ++i) {
         const auto p = neighbors[i];
-        if (p.x < 0 || p.y < 0 || p.x >= extent || p.y >= extent ||
-            TileModel::isWaterBiome(model.getBiome(p.x,p.y))) continue;
+        if (p.x < 0 || p.y < 0 || p.x >= extent || p.y >= extent) {
+            if (extent!=TILE_SIZE || river) continue;
+            // Keep the foam narrow even on a broad, extended bank.
+            const auto a=mesh.samples[ids[i]].position,b=mesh.samples[ids[(i+1)%4]].position;
+            const auto shift=TileModel::tileToWorld((tx-p.x)*.5f,(ty-p.y)*.5f);
+            mesh.coast.push_back({ids[i],ids[(i+1)%4],{(a.x+b.x)*.5f+shift.x*zoom,(a.y+b.y)*.5f+shift.y*zoom}});
+            continue;
+        }
+        if (TileModel::isWaterBiome(model.getBiome(p.x,p.y))) continue;
         auto& banks = river ? mesh.banks : mesh.coast;
         banks.push_back({ids[i],ids[(i+1)%4],{center.x*zoom+ox,center.y*zoom+oy}});
     }

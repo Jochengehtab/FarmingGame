@@ -17,7 +17,10 @@ std::optional<int> readAlert(const std::filesystem::path& path, Selection* site=
     int count,alert;
     if (in>>version>>seed>>count>>alert && SceneManager::supportsVillage(version) &&
         count>=0 && alert>=0 && alert<=2) {
-        if (site) site->compactVillages=version==SceneManager::compactFormat;
+        if (site) {
+            site->compactVillages=version==SceneManager::compactFormat;
+            site->contourWater=version==SceneManager::contourFormat;
+        }
         return alert;
     }
     return {};
@@ -104,10 +107,10 @@ std::optional<Selection> WorldScene::findRegions() {
         const auto stop=file.data()+file.size()-4;
         const auto result=std::from_chars(file.data()+8,stop,id);
         if (result.ec!=std::errc{} || result.ptr!=stop) continue;
-        const Selection site{true,int(id>>16&65535),int(id&65535),
+        Selection site{true,int(id>>16&65535),int(id&65535),
             WorldModel::unpackColor(static_cast<std::uint32_t>(id>>32)),sm.worldSeed};
         if (!inBounds(site.x,site.y) || sm.villagePath(id)!=it->path()) continue;
-        const auto alert=readAlert(it->path());
+        const auto alert=readAlert(it->path(),&site);
         if (!alert) continue;
         regions.push_back({site,it->path(),*alert});
         std::error_code error;
