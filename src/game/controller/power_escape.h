@@ -39,8 +39,10 @@ private:
     std::array<float,4> pressure{};
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
-    enum Phase { Wake, FirstSight, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Leave, Done } phase=Wake;
-    bool opening() const { return phase==Wake || phase==FirstSight; }
+    enum Phase { Wake, Recall, FirstSight, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Reflect, Leave, Done } phase=Wake;
+    int memory=0;
+    bool opening() const { return phase==Wake || phase==Recall || phase==FirstSight; }
+    bool reading() const;
     bool driving(int bay) const;
     void change(Phase state);
     void approach(Point destination);
@@ -55,6 +57,7 @@ private:
         int w,h;
         float zoom,x,y;
         SDL_FRect action,skip;
+        SDL_FRect walk{},again{};
         SDL_FRect answer(bool second) const;
         SDL_FPoint screen(SDL_FPoint p) const;
         void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh,int columns=0) const;

@@ -2,11 +2,25 @@
 
 ## Im Prolog
 
-Nach dem Glasbruch folgst du den Leitungen zur Lernkapsel. Auf dem linken Monitor greift eine Hand nach einer goldenen Mutter. Mit jedem Durchlauf fließen Lichtimpulse in die Brust eines zweiten Blumenhelden. Beim ersten Versuch hebt er die Mutter sicher an. Die Anzeige leuchtet grün.
+Nach dem Glasbruch bleibst du vor deiner leeren Kapsel stehen. Du warst schon einmal wach.
+
+Mit **Weiter** rufst du dir eine Erinnerung nach der anderen ins Gedächtnis. Ein Funke springt über. Im Dampf schraubt sich jemand Flügel an. Ein Motor lässt deine Scheibe zittern. Hinter der letzten Scheibe suchen dich zwei Augen. Als die Blenden aufgehen, reicht die Zeit gerade für eine Frage.
+
+„Kennst du mich?“
+
+„Nein. Und du mich?“
+
+Du klopfst an die Scheibe. Zweimal kurz, einmal lang. Mit **Nochmal** kannst du dir die jeweilige Szene erneut ansehen. **Loslaufen** bringt dich zurück in die Halle.
+
+Du folgst der Leitung zur Lernkapsel. Auf dem linken Monitor greift eine Hand nach einer goldenen Mutter. Mit jedem Durchlauf fließen Lichtimpulse in die Brust eines zweiten Blumenhelden. Nach zwei Fehlversuchen hebt er die Mutter sicher an. Die Anzeige leuchtet grün.
 
 Du startest den zweiten Test. Der Blumenheld soll einen Schritt vorwärts machen. Sein Fuß knickt weg. Die Mutter springt über die Plattform, der Topf zerschellt und zwischen den Scherben liegen lose Drähte. Auf den Aufnahmen war kein einziger Schritt zu sehen.
 
-„Wer hat es mir gezeigt?“
+„Ich kann gehen. Wer hat es mir gezeigt?“
+
+Am Prüfstand belohnst du eine Antwort auf die Frage eines Kindes. Alle Stimmen übernehmen deine Wahl. Auf dem Tonband hörst du dieselbe Antwort mit deiner eigenen Stimme. Dann flüstert jemand, dass du bleiben sollst.
+
+Ob du das Band anhältst oder zuhörst, vor dem Taltor erklingt dein Klopfen noch einmal. Diesmal kommt es aus dem Dorf.
 
 ## Spuren im Dorf
 
