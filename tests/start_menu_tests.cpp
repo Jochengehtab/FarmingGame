@@ -769,31 +769,51 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     advance(83);
     require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading(),
             "The original fourteen-second awakening hands off to the memory on the factory score");
-    const auto shutters=draw();
     menu.takeSounds();
+    advance(320);
+    require(!menu.takeSounds(),"The flower waits for the player before recalling the other chambers");
     std::set<unsigned> glimpses;
-    for (auto [ticks,sound]:std::array{
-            std::pair{38,Sound::Discharge},std::pair{44,Sound::Steam},
-            std::pair{60,Sound::Engine},std::pair{28,Sound::Memory},std::pair{30,Sound::Lift}}) {
-        advance(ticks-1);
-        require(!menu.takeSounds(),"Each assembly has a single cue at its own contact");
+    const auto assembly=[&](int length,int contact,Sound sound) {
+        advance(contact-1);
+        require(!menu.takeSounds(),"Each assembly waits for its own contact");
         advance(1);
-        require(menu.takeSounds()==cue(sound),"Power reaches each chamber before the shutters open");
-        glimpses.insert(draw());
-    }
-    require(glimpses.size()==5 && !glimpses.contains(shutters),"Four distinct assemblies and the return pan");
+        require(menu.takeSounds()==cue(sound),"Power reaches this chamber");
+        advance(length-contact);
+        const auto hold=draw();
+        advance(190);
+        require(!menu.takeSounds()&&draw()==hold,"The completed figure and text wait for Continue");
+        glimpses.insert(hold);
+    };
+    click(menu,480,510,true);
+    assembly(120,76,Sound::Discharge);
+    click(menu,75,510,true);
+    assembly(120,76,Sound::Discharge);
+    key(menu,SDL_SCANCODE_SPACE);
+    assembly(88,44,Sound::Steam);
+    key(menu,SDL_SCANCODE_RETURN);
+    assembly(110,95,Sound::Engine);
+    click(menu,480,510);
+    assembly(104,44,Sound::Memory);
+    require(glimpses.size()==4,"Four separate memories, replaying one does not advance the story");
+    key(menu,SDL_SCANCODE_RETURN);
+    advance(1);
+    require(menu.takeSounds()==cue(Sound::Lift),"Shutters open together");
     std::set<unsigned> pairs;
-    for (int ticks:{8,14,14,14}) {
+    for (int ticks:{15,28,28,28}) {
         advance(ticks);
         pairs.insert(draw());
     }
     require(pairs.size()==4 && !menu.takeSounds(),"Four different fleeting encounters on the return pan");
-    for (int ticks:{2,6,10}) {
+    advance(120);
+    require(!menu.takeSounds(),"Wait for the player to read the question before the reply");
+    key(menu,SDL_SCANCODE_RETURN);
+    for (int ticks:{3,7,18}) {
         advance(ticks);
         require(menu.takeSounds()==cue(Sound::Hammer),"The flower taps twice in quick succession, then once more");
     }
-    advance(12);
-    menu.takeSounds();
+    advance(160);
+    require(!menu.takeSounds(),"The signal does not loop during the reading pause");
+    click(menu,480,510,true);
     const auto release=[&](SDL_Scancode code) {
         SDL_Event e{};
         e.type=SDL_EVENT_KEY_UP;
@@ -865,16 +885,24 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         const auto cues=menu.takeSounds();
         require((i==0 || (cues & cue(stations[i-1]))) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
         if (i) require(cues & cue(i==1 ? Sound::Discharge : Sound::TapeStart),"The machines have distinct cues");
-        advance(i==0 ? 38 : 75);
+        advance(i==0 ? 88 : 180);
         require(!menu.loading(),"The escape waits for the next order");
         if (i==2) {
             draw();
             key(menu,SDL_SCANCODE_RIGHT);
             release(SDL_SCANCODE_RIGHT);
             key(menu,SDL_SCANCODE_RETURN);
-            advance(40);
-            require(menu.takeSounds() & cue(Sound::Hammer),"The discarded copy knocks after its tape is stopped");
+            for (int ticks:{3,7,18}) {
+                advance(ticks);
+                require(menu.takeSounds() & cue(Sound::Hammer),"The reply repeats the rhythm from the glass");
+            }
         }
+        advance(150);
+        key(menu,SDL_SCANCODE_D);
+        advance(5);
+        release(SDL_SCANCODE_D);
+        require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
+        key(menu,SDL_SCANCODE_RETURN);
         click(menu,480,500,i==1);
         advance(110);
         require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");
@@ -883,7 +911,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     advance(20);
     require(!menu.loading() && (menu.takeSounds() & cue(Sound::Greeting)),"Walk through the gate before loading");
     draw();
-    advance(25);
+    advance(40);
+    require(!menu.loading(),"The final question stays visible before entering the village");
+    advance(30);
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
@@ -922,7 +952,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
     click(menu,910,360);
-    advance(320);
+    advance(280);
+    key(menu,SDL_SCANCODE_RETURN);
+    advance(40);
     menu.takeSounds();
     click(menu,875,510,true);
     key(menu,SDL_SCANCODE_D);
