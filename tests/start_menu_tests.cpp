@@ -2076,8 +2076,22 @@ void checkPowerHouse() {
     require(deviceFrames.size()==168 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==167,
             "All machines remain reachable without sharing frames with the two longer clips");
     auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
-    require(specimens && specimens->w==8*96 && specimens->h==3*88,"Three additional failed specimens");
+    require(specimens && specimens->w==8*96 && specimens->h==5*88,"Broken axle and two other failed specimens");
     SDL_DestroySurface(specimens);
+    const PowerHouse::Prototype poppy{PowerHouse::Prototype::mohn,548,78};
+    require(poppy.frame(.119f)==0 && poppy.frame(.12f)==1 && poppy.frame(1)==8 && poppy.frame(2)==16 &&
+            poppy.frame(2.999f)==23 && poppy.frame(3)==0,"Mohn attempts to drive for three seconds before restarting");
+    std::set<int> specimenFrames;
+    for (auto p:PowerHouse::prototypes) {
+        if (p.kind<3) {
+            require(p.usesFirstSheet() && p.columns()==24 && p.frame(.875f)==p.kind*8+7,"The first sheet stays horizontal");
+            continue;
+        }
+        require(!p.usesFirstSheet() && p.columns()==8,"The second sheet wraps every eight frames");
+        for (int i=0;i<24;++i) specimenFrames.insert(p.frame(i/8.f));
+    }
+    require(specimenFrames.size()==40 && *specimenFrames.begin()==0 && *specimenFrames.rbegin()==39,
+            "All three specimens use distinct frames within the sheet");
     auto* backwall=IMG_Load(getAssetPath("assets/story_backwall.png").c_str());
     require(backwall && backwall->w==8*256 && backwall->h==6*224,"Six distinct sections of the rear wall");
     SDL_DestroySurface(backwall);

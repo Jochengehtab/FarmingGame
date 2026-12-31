@@ -925,8 +925,8 @@ void PowerEscape::drawDeck(const View& camera) {
             // The final frame contains only the wreck, even after skipping or returning here.
             stamp(encounter,shot<0 ? dormant : shot,d.x-186.f,d.y-82.f,240,104,dim,8);
         } else {
-            stamp(d.kind<3 ? prototypes : specimens,8*(d.kind%3)+int(clock*8)%8,
-                  d.x-48.f,d.y-70.f,96,88,dim);
+            stamp(d.usesFirstSheet() ? prototypes : specimens,d.frame(clock),
+                  d.x-48.f,d.y-70.f,96,88,dim,d.columns());
         }
     }
     equipment(true);

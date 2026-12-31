@@ -92,10 +92,24 @@ struct PowerHouse {
         Fixture{Spool,2020,152}, Fixture{Condenser,2200,152}, Fixture{Fan,948,155},
         Fixture{Prism,64,161}, Fixture{GripBench,364,170}
     };
-    struct Prototype { int kind,x,y; };
+    struct Prototype {
+        int kind,x,y;
+        static constexpr int mohn=3;
+        bool usesFirstSheet() const { return kind<mohn; }
+        int columns() const { return usesFirstSheet() ? 24 : 8; }
+        int frame(float clock) const {
+            // Mohn takes three rows of the second sheet, followed by two one-row clips.
+            if (kind==mohn) {
+                const int ms=int(std::lround(clock*1000))%3000;
+                return ms/250*2+(ms%250>=120);
+            }
+            const int first=usesFirstSheet() ? kind*8 : 24+(kind-mohn-1)*8;
+            return first+int(clock*8)%8;
+        }
+    };
     static constexpr std::array prototypes{
         Prototype{0,100,34}, Prototype{1,286,34}, Prototype{2,2142,52},
-        Prototype{3,548,78}, Prototype{4,1440,98}, Prototype{5,2360,112}
+        Prototype{Prototype::mohn,548,78}, Prototype{4,1440,98}, Prototype{5,2360,112}
     };
     int opened=0;
     Tile goal() const { return rooms[opened+1]; }
