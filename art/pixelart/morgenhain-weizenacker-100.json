@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "id": "morgenhain-weizenacker-100",
+  "width": 64,
+  "height": 48,
+  "palette": {
+    "K": "342239",
+    "D": "512c33",
+    "E": "764035",
+    "S": "995335",
+    "R": "bd7244",
+    "C": "e69953",
+    "F": "ffe394",
+    "G": "404a2b",
+    "H": "577032",
+    "L": "879e3a",
+    "M": "b9cf51",
+    "W": "f7bd38",
+    "Y": "fff490",
+    "O": "d68824",
+    "Q": "ab592a",
+    "J": "22704a",
+    "U": "61aa48",
+    "V": "e6ef84",
+    "A": "ffdb49",
+    "N": "a5dc58"
+  },
+  "layers": [
+    {
+      "name": "erde",
+      "ops": [
+        "poly G 1 30 31 15 62 30 62 33 33 47 29 47 1 33",
+        "poly K 1 30 31 15 62 30 62 32 32 46 30 46 1 32",
+        "poly E 2 30 31 17 61 30 61 31 31 45 2 31",
+        "poly D 1 30 31 15 62 30 31 45",
+        "poly R 2 30 31 16 60 30 31 44",
+        "poly S 5 30 31 17 58 30 31 43",
+        "poly E 7 30 31 18 55 30 31 42",
+        "rep 6 -4 2 line D 31 19 53 30",
+        "rep 6 -4 2 line S 30 18 52 29",
+        "rep 6 -4 2 line R 29 19 50 29",
+        "rep 6 -4 2 dot C 30 19 37 23 43 26 49 29",
+        "rep 6 -4 2 dot E 32 20 40 24 48 28",
+        "line C 4 29 31 16 42 21",
+        "line C 8 33 31 44 58 31",
+        "dot R 13 34 14 35 17 22 31 44 45 23 24 40 25 41 35 42 38 41 50 35 51 35 58 31",
+        "dot D 5 31 10 34 14 36 15 36 24 41 30 44 31 45 44 39 58 32 53 35",
+        "dot L 4 32 17 40 27 45 39 43 47 39 60 33 15 23 48 23",
+        "grid 2 25 .KK./KCCK/KREK/KSDK/KSDK/KEDK/.KK.",
+        "grid 57 25 .KK./KCCK/KREK/KSDK/KSDK/KEDK/.KK.",
+        "grid 29 12 .KK./KCCK/KREK/KSDK/KSDK/KEDK/.KK.",
+        "grid 29 39 .KK./KCFK/KREK/KRDK/KSDK/KEDK/.KK."
+      ]
+    },
+    {
+      "name": "saat",
+      "ops": [
+        "rep 5 -4 2 dot D 29 20 34 22 40 25 46 28 51 31",
+        "rep 5 -4 2 dot F 29 19 34 21 40 24 46 27 51 30",
+        "rep 5 -4 2 dot C 30 19 35 21 41 24 47 27 52 30"
+      ]
+    },
+    {
+      "name": "keime",
+      "ops": [
+        "rep 4 6 3 grid 27 16 M..L/.HL./.GG./.DD.",
+        "rep 4 6 3 grid 23 19 L..M/.HG./.GD.",
+        "rep 4 6 3 grid 19 20 .M.../...M./.HL../..G../..D..",
+        "rep 4 6 3 grid 15 22 L..M/.LH./.HG./.DD.",
+        "rep 4 6 3 grid 11 25 N..U/.HY./.GD.",
+        "rep 4 6 3 grid 8 26 ...M/U.L./.HG./.DD.",
+        "rep 5 -4 2 grid 50 26 N..M/.LU./.GG./.DD."
+      ]
+    },
+    {
+      "name": "gruen",
+      "ops": [
+        "rep 4 6 3 grid 25 12 ...M.../.N.U..M/..UH.L./L..HL../.UHGL.U/..UGHJ./...GJ../...DD..",
+        "rep 4 6 3 grid 21 15 .M...N./..L.G../..UH.Y./M.HGL../.UHHG.U/..JGGJ./...GD..",
+        "rep 4 6 3 grid 17 15 ....Y../..M.L../..H.L.M/L.HHGJ./.UHLGL./..JGHLU/..HJGJ./...DD..",
+        "rep 4 6 3 grid 13 19 N...M../.L..U.N/.HUHGJ./..GLGL./.LJMGGU/..JGJJ./...DD..",
+        "rep 4 6 3 grid 9 20 ..M..N./L.L.U../.UHGL.M/..HHGJ./.MHLH../..JGGU./...GG../...DD..",
+        "rep 4 6 3 grid 6 23 .M...L./..U.L../N.HGH.M/.UMLGG./..HJGU./...GG../...DD..",
+        "rep 5 -4 2 grid 48 23 ..N..M./L.L.U../.UHLH.M/..HMGJ./.MHLH../..JGGU./...GG..",
+        "rep 4 6 3 grid 10 29 U..N.L../.HJHL.GJ/..GG.HJ./..DD..G."
+      ]
+    },
+    {
+      "name": "halme",
+      "ops": [
+        "rep 4 6 3 grid 25 8 ...V..M/.N.U..L/.L.L.H./..UHYH./.MUHL.U/..LHGU./..GGH../...GH..",
+        "rep 4 6 3 grid 21 11 M...V../.L..L.Y/.HL.U.L/..UHLL./..HLG.U/.MHGGJ./..GGG..",
+        "rep 4 6 3 grid 17 11 ....N../..M.L.V/..H.U.L/M.LHLH./.UHLGL./..JGHHM/..HJGJ./...HG..",
+        "rep 4 6 3 grid 13 15 N....M./.L..U../.HM.GLY/..LLGL./.LJMHGU/..HGJG./...GH..",
+        "rep 4 6 3 grid 9 16 ..V..N./L.L.U../.UHLH.M/..HMGJ./.MHLH../..JGGU./...GG..",
+        "rep 4 6 3 grid 6 19 .N...M./..U.L../N.HGH.M/.UMLGG./..HJGU./...GG..",
+        "rep 5 -4 2 grid 48 19 M...V../.L..L.Y/.HL.U.L/..UHLL./..HLG.U/.MHGGJ./..GGG.."
+      ]
+    },
+    {
+      "name": "aehren",
+      "ops": [
+        "rep 4 6 3 grid 25 5 ...F.../.MYAY.V/.LOWG.L/.ULHGW./..LGH../.NHLGH.",
+        "rep 4 6 3 grid 21 8 F...Y../.W.YAV./.O..WM./.ML.HLU/..GHHM.",
+        "rep 4 6 3 grid 17 8 ....V../..L.MY./.FW.HWL/M.OAWL./.UHGHH.",
+        "rep 4 6 3 grid 13 12 N....Y./.L..AV./.W..WO./.GAHLH./.LJMHGU",
+        "rep 4 6 3 grid 9 13 ..Y..N./.YAW.U./..WGL.M/..LHLJ./.MHLH..",
+        "rep 4 6 3 grid 6 16 .Y...M./.LA.WF./M.OAGW./.UMLGH./..HJGU.",
+        "rep 5 -4 2 grid 48 17 .Y..N../.WF.MY./.OG.HWL/M.OAWL./.UHGHH."
+      ]
+    },
+    {
+      "name": "gold",
+      "ops": [
+        "rep 4 6 3 grid 25 3 ...Y.../.W.FAY./.AFFWOY/.OYAW.W/..WQOO./.FWOA.H/..OQOH./..WLQR./.LOWG.O/..HGJO./...GJ..",
+        "rep 4 6 3 grid 21 6 .Y...F./.W.YA../.A.WFY./.OYAWO./.WOQOW./.AROW.A/..WQOQ./.LHOJO./..QGG..",
+        "rep 4 6 3 grid 17 7 ...F..Y/.A.YA.W/.FWWF.O/.OWAOO./..QWQW./.MWOAH./..RQRH./..WHGU./...GG..",
+        "rep 4 6 3 grid 13 8 ....F../.Y.WAY./.W.YFOA/.AFOO.W/..WOQO./.AWQOH./..QWQR./..WOJG./..HGG..",
+        "rep 4 6 3 grid 9 11 ..Y...F/.FWA.A./..AYWO./.WOAW.F/..WQOO./.FWROH./..OQOW./..WOGH./.LQHGG.",
+        "rep 4 6 3 grid 6 13 .F...Y./.W.Y.A./.AYWF.O/.OAWAO./..WQOW./.AWQOH./..QOGR./..WHGH./..QGG..",
+        "rep 5 -4 2 grid 48 14 ...Y..F/.F.AY.W/.WFWQAO/.ROAWO./.OQWAR./..WOQO./..QROH./..WHGU./.LQGG.."
+      ]
+    },
+    {
+      "name": "reif",
+      "ops": [
+        "rep 5 -4 2 dot F 27 14 33 17 39 20 45 23",
+        "rep 5 -4 2 dot A 29 12 35 15 41 18 47 21",
+        "rep 5 -4 2 dot W 29 13 35 16 41 19 47 22",
+        "rep 4 6 3 grid 10 23 ...F../.AYA../..WQ.W/.OWR./..QQ.",
+        "rep 4 6 3 grid 12 23 ...F..Y./.A.W.YA./.WFA.OQ./..OW.QO./.LQW.GH./..JOGJ../...HG...",
+        "rep 5 -4 2 dot W 52 24 50 23 49 25",
+        "rep 5 -4 2 dot O 51 24 50 26 52 25",
+        "rep 5 -4 2 dot Q 51 26 53 24"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "ernte": {
+      "durations": [
+        420,
+        420,
+        420,
+        420,
+        420,
+        420,
+        420,
+        420
+      ],
+      "tracks": {
+        "saat": [
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "keime": [
+          false,
+          [
+            0,
+            0
+          ],
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "gruen": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "halme": [
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          false,
+          false
+        ],
+        "aehren": [
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          false,
+          false
+        ],
+        "gold": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "reif": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "5": [
+          "rep 4 6 3 grid 27 5 .Y../.AW./..O.",
+          "rep 4 6 3 grid 19 10 F..A./.WOW./..Q..",
+          "rep 4 6 3 grid 11 15 ..A.F/.WO.W/.O...",
+          "rep 4 -4 2 grid 50 17 .Y.W./.W.O./.Q..."
+        ]
+      }
+    },
+    "weizen": {
+      "durations": [
+        240
+      ],
+      "tracks": {},
+      "cels": {
+        "0": [
+          "box - 0 0 64 48",
+          "grid 0 0 .......KK......./......KAYK.KK.../.....KYFWKKAK.../.....KOAWKYWK.../...KK.KWKAOK..../...KFAKKWOK.KK../...KYAOKQKKAWK../....KOWKKFWWK.../..K..KKWKOQK..../..KUKKROQKK...../...KLKQWKKLLK.../...KGKOKLHGK..../....KKRHGKK...../....KCKKK......./...KQK........../....K..........."
+        ]
+      }
+    }
+  }
+}
