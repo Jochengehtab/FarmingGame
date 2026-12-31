@@ -2233,16 +2233,34 @@ void checkPowerHouse() {
     require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
     SDL_DestroySurface(diesel);
     auto* feeds=IMG_Load(getAssetPath("assets/story_plant_transmission.png").c_str());
-    require(feeds && feeds->w==3*240 && feeds->h==9*112,"Three feed lines have eight pulses and a closed valve");
+    require(feeds && feeds->w==8*240 && feeds->h==13*112,"Three feed lines with 32 phases and a closed valve each");
+    for (int bay=1;bay<=3;++bay) {
+        const int outlet=bay==2 ? 216 : 88;
+        const auto charged=[&](int phase,int x,int y) {
+            const int tile=(bay-1)*33+phase;
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(feeds,tile%8*240+x,tile/8*112+y,&r,&g,&b,&a),"Read the conduit");
+            return a && g>190 && (b>180 || r>210);
+        };
+        require(charged(0,outlet,16) && charged(7,outlet-6,72) && charged(8,outlet-14,75) &&
+                charged(17,bay==2 ? 106 : 43,75) && charged(26,24,82) && charged(30,24,102),
+                "A bright pulse travels around both elbows and down to the machine");
+        require(!charged(0,24,102) && !charged(17,outlet-6,72) && !charged(32,outlet,16) && !charged(32,24,102),
+                "The light recedes behind the pulse and the closed valve stays dark");
+    }
     SDL_DestroySurface(feeds);
     auto* loads=IMG_Load(getAssetPath("assets/story_plant_actuators.png").c_str());
     require(loads && loads->w==9*80 && loads->h==4*96,"Pressure, spark gap, work light and floor reflection");
     SDL_DestroySurface(loads);
     PowerHouse::Drive generator;
+    require(generator.feedFrame(2,true)==65,"The dynamo line stays shut during spin-up");
     generator.advance(PowerHouse::Drive::spinUp,false);
     for (int i=0;i<=32;++i) {
         require(generator.powerFrame()==i%32 && generator.frame()==(i%32)/4,
                 "The moving pulse stays locked to the crank through the loop boundary");
+        for (int bay=1;bay<=3;++bay)
+            require(generator.feedFrame(bay,true)==(bay-1)*33+i%32 && generator.feedFrame(bay,false)==bay*33-1,
+                    "Only the running feed loops through its 32 phases");
         generator.advance(1./32,false);
     }
     for (int fps:{10,30,60,144}) {

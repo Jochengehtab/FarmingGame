@@ -67,7 +67,12 @@ struct PowerHouse {
         bool pumping() const { return seconds+1e-6>=spinUp; }
         bool ready() const { return seconds+1e-6>=connected; }
         // Four phases of the electrical pulse per crank position.
-        int powerFrame() const { return int(std::fmod(turns()+1e-6,1.)*32); }
+        static constexpr int pulseFrames=32;
+        int powerFrame() const { return int(std::fmod(turns()+1e-6,1.)*pulseFrames); }
+        int feedFrame(int bay,bool active) const {
+            // Each line ends with a separate closed valve outside the running loop.
+            return (bay-1)*(pulseFrames+1)+(active && pumping() ? powerFrame() : pulseFrames);
+        }
         int frame() const { return powerFrame()/4; }
         void advance(double dt,bool loaded) {
             const double before=turns();

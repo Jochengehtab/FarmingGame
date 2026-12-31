@@ -844,12 +844,11 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(structure,4,3022,float(y),128,80);
     }
     // Each feed is drawn from its generator outlet down to the local machine.
-    // Pose 8 is the closed valve. The belts wait for the first full delivery.
+    // The belts wait for the first full delivery.
     for (int bay=1;bay<4;++bay) {
         const auto station=project(PowerHouse::rooms[bay]);
         const bool active=driving(bay);
-        const int feed=active && drive.pumping() ? drive.frame() : 8;
-        camera.stamp(transmission,(bay-1)*9+feed,station.x-24,-231,240,112,3);
+        camera.stamp(transmission,drive.feedFrame(bay,active),station.x-24,-231,240,112,8);
         const int frame=active && drive.ready() ? drive.frame() : 0;
         camera.stamp(feeder,frame,station.x-16,-126,32,64);
         for (int j=-2;j<2;++j) {
