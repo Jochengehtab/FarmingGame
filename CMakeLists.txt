@@ -315,6 +315,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_works.png"
         "${ASSETS_DIR}/story_awakening.png"
         "${ASSETS_DIR}/story_grasp.png"
+        "${ASSETS_DIR}/story_lifting.png"
         "${ASSETS_DIR}/story_first_sight.png"
         "${ASSETS_DIR}/story_selection.png"
         "${ASSETS_DIR}/story_broken_lines.png"
