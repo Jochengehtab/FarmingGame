@@ -145,6 +145,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&transmission,"assets/story_plant_transmission.png"},
         {&actuators,"assets/story_plant_actuators.png"},
         {&devices,"assets/story_unique_devices.png"},
+        {&optics,"assets/story_optics.png"},
         {&specimens,"assets/story_unique_specimens.png"},
         {&backwall,"assets/story_backwall.png"},
         {&serviceUnits,"assets/story_service_units.png"},
@@ -881,9 +882,9 @@ void PowerEscape::drawDeck(const View& camera) {
     const auto equipment=[&](bool front) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>0)!=front) continue;
-            const bool extra=device.kind>=PowerHouse::Lens;
-            stamp(extra ? devices : fixtures[device.kind],device.frame(clock),
-                  device.x-80.f,device.y-119.f,160,144,before(float(device.x),float(device.y),65),extra ? 12 : 8);
+            const auto& sheet=device.kind<PowerHouse::Lens ? fixtures[device.kind] : device.optical() ? optics : devices;
+            stamp(sheet,device.frame(clock),device.x-80.f,device.y-119.f,160,144,
+                  before(float(device.x),float(device.y),65),8);
         }
     };
     equipment(false);

@@ -321,6 +321,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_broken_lines.png"
         "${ASSETS_DIR}/story_prototypes.png"
         "${ASSETS_DIR}/story_unique_devices.png"
+        "${ASSETS_DIR}/story_optics.png"
         "${ASSETS_DIR}/story_unique_specimens.png"
         "${ASSETS_DIR}/story_service_units.png"
         "${ASSETS_DIR}/story_backwall.png"

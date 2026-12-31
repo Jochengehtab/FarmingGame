@@ -2058,23 +2058,30 @@ void checkPowerHouse() {
     require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
     SDL_DestroySurface(motor);
     auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
-    require(devices && devices->w==12*160 && devices->h==14*144,"Thirteen individual workshop machines");
+    require(devices && devices->w==8*160 && devices->h==14*144,"Eleven individual workshop machines");
     SDL_DestroySurface(devices);
+    auto* optics=IMG_Load(getAssetPath("assets/story_optics.png").c_str());
+    require(optics && optics->w==8*160 && optics->h==12*144,"Two synchronized optical instruments");
+    SDL_DestroySurface(optics);
     const PowerHouse::Fixture bench{PowerHouse::GripBench,364,170};
-    require(bench.frame(.189f)==40 && bench.frame(.19f)==41 && bench.frame(.38f)==42 &&
-            bench.frame(.56f)==43 && bench.frame(.75f)==44,"Grip bench follows the exported exposure times");
-    require(bench.frame(2.06f)==51 && bench.frame(4.31f)==63 && bench.frame(5.999f)==71 && bench.frame(6)==40,
-            "The failed grip and successful lift line up with the prism before looping");
-    const PowerHouse::Fixture prism{PowerHouse::Prism,64,161};
-    require(prism.frame(0)==112 && prism.frame(.119f)==112 && prism.frame(.12f)==113 && prism.frame(.25f)==114 &&
-            prism.frame(5.999f)==159 && prism.frame(6)==112,"Prism follows the six-second pulse and loops cleanly");
-    std::set<int> deviceFrames;
+    require(bench.frame(.189f)==32 && bench.frame(.19f)==33 && bench.frame(.38f)==34 &&
+            bench.frame(.56f)==35 && bench.frame(.75f)==36,"Grip bench follows the exported exposure times");
+    const PowerHouse::Fixture lens{PowerHouse::Lens,368,-82},prism{PowerHouse::Prism,64,161};
+    require(lens.frame(.119f)==0 && lens.frame(.12f)==1 && prism.frame(.25f)==50 &&
+            lens.frame(5.999f)==47 && lens.frame(6)==0 && prism.frame(5.999f)==95 && prism.frame(6)==48 &&
+            bench.frame(5.999f)==63 && bench.frame(6)==32,"All three instruments loop after six seconds");
+    require(bench.frame(2.35f)==44 && lens.frame(2.35f)==18 && prism.frame(2.35f)==66 &&
+            bench.frame(4.8f)==57 && lens.frame(4.8f)==38 && prism.frame(4.8f)==86,
+            "Bench, lens and prism show the same failure and success");
+    std::set<int> deviceFrames,opticalFrames;
     for (auto f:PowerHouse::fixtures) {
         if (f.kind<PowerHouse::Lens) continue;
-        for (int i=0;i<48;++i) deviceFrames.insert(f.frame(i/8.f));
+        auto& frames=f.optical() ? opticalFrames : deviceFrames;
+        for (int i=0;i<48;++i) frames.insert(f.frame(i/8.f));
     }
-    require(deviceFrames.size()==168 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==167,
-            "All machines remain reachable without sharing frames with the two longer clips");
+    require(deviceFrames.size()==112 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==111 &&
+            opticalFrames.size()==96 && *opticalFrames.begin()==0 && *opticalFrames.rbegin()==95,
+            "All machines use distinct frames within their sheets");
     auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
     require(specimens && specimens->w==8*96 && specimens->h==5*88,"Broken axle and two other failed specimens");
     SDL_DestroySurface(specimens);

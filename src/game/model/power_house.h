@@ -58,27 +58,27 @@ struct PowerHouse {
         if (col>=75 && col<=77) return 3;
         return 0;
     }
-    // Extra devices follow the clip order in story_unique_devices.
+    // Lens and prism share story_optics. The remaining clips follow story_unique_devices.
     enum Equipment {
         GestureReader, Sorter, Wreck, Vat,
-        Lens, Condenser, MemoryRack, Spool, Dish, GripBench, Furnace, Balance,
-        Oscilloscope, Fan, Batteries, Prism, Switchboard
+        Lens, Prism, Condenser, MemoryRack, Spool, Dish, GripBench, Furnace, Balance,
+        Oscilloscope, Fan, Batteries, Switchboard
     };
     struct Fixture {
         Equipment kind;
         int x,y;
+        bool optical() const { return kind==Lens || kind==Prism; }
         int frame(float clock) const {
-            // The six-second bench and prism clips replace two eight-frame strips.
-            const int first=kind<Lens ? 0 : (kind-Lens)*8+(kind>GripBench ? 32-8 : 0)+(kind>Prism ? 48-8 : 0);
+            if (optical()) {
+                const int ms=int(std::lround(clock*1000))%6000;
+                return (kind==Lens ? 0 : 48)+ms/250*2+(ms%250>=120);
+            }
+            const int first=kind<Condenser ? 0 : (kind-Condenser)*8+(kind>GripBench ? 32-8 : 0);
             if (kind==GripBench) {
                 // Four exposures of 190, 190, 180 and 190 ms per stroke.
                 const int ms=int(std::lround(clock*1000))%6000;
                 const int t=ms%750;
                 return first+ms/750*4+(t>=190)+(t>=380)+(t>=560);
-            }
-            if (kind==Prism) {
-                const int ms=int(std::lround(clock*1000))%6000;
-                return first+ms/250*2+(ms%250>=120);
             }
             return first+(int(clock*8)+x/32)%8;
         }
