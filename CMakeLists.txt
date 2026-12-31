@@ -366,6 +366,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/tactical_pins.png"
         "${ASSETS_DIR}/airship.png"
         "${ASSETS_DIR}/ship_button.png"
+        "${ASSETS_DIR}/ship_wake.png"
         "${ASSETS_DIR}/ships_heimat.png"
         "${ASSETS_DIR}/ships_marschall.png"
         "${ASSETS_DIR}/ships_brummfels.png"
