@@ -2251,7 +2251,24 @@ void checkPowerHouse() {
             sparkAt(31,128,149) && !sparkAt(39,128,149),"Sparks move from the rotor to the power outlet and fade");
     SDL_DestroySurface(ignition);
     auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
-    require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
+    require(diesel && diesel->w==8*256 && diesel->h==4*224,"One diesel image per electrical phase");
+    const auto burning=[&](int phase,int x) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(diesel,phase%8*256+x,phase/8*224+61,&r,&g,&b,&a),"Read the combustion chamber");
+        return a && r>220 && g>130;
+    };
+    require(burning(1,65) && !burning(1,114) && burning(17,114) && !burning(17,65),
+            "Only the cylinder at the top of its stroke fires");
+    const auto generating=[&](int phase,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(diesel,phase%8*256+x,phase/8*224+y,&r,&g,&b,&a),"Read the generator");
+        return a && g>200 && b>180;
+    };
+    for (int stroke:{0,16}) {
+        require(generating(stroke+6,190,120) && generating(stroke+10,231,165) &&
+                generating(stroke+14,179,175) && !generating(stroke+6,179,175),
+                "Each stroke sends a moving charge from the alternator towards the relay");
+    }
     SDL_DestroySurface(diesel);
     auto* feeds=IMG_Load(getAssetPath("assets/story_plant_transmission.png").c_str());
     require(feeds && feeds->w==8*240 && feeds->h==13*112,"Three feed lines with 32 phases and a closed valve each");
