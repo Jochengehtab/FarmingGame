@@ -15,8 +15,9 @@ public:
 
 private:
     enum Stop { Map, Overview, Home, Menu, Hero, Squad, Mine, Track, Depot, Barracks, Build, Hut, Wood,
-                Defense, Trade, Market, Tower, Marshal, Golem, Bee, Dragonfly, Defeat, Story, Ready };
-    enum Action { Back, Play, Next, Close, None };
+                Defense, Trade, Market, Partners, Peace, Pay, Sale, Shipment, Homecoming,
+                Tower, Marshal, Golem, Bee, Dragonfly, Defeat, Story, Ready };
+    enum Action { Back, Play, Next, Close, TryTrade, None };
     struct Lesson {
         const char* title;
         std::string first, second;
@@ -41,6 +42,11 @@ private:
     std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> pointer{
         FigureAnimations::load(renderer,"assets/tutorial_pointer.png"),SDL_DestroyTexture};
     std::optional<TileModel::Tree> tree;
+    struct TradeStart {
+        VillageSupplies original, stocked;
+        SkeletonEncounter battle;
+    };
+    std::optional<TradeStart> tradeStart;
     DayCycle daytime;
     Camera mapStart, from;
     SDL_FPoint mapPoint{};
@@ -55,6 +61,9 @@ private:
     Layout layout(int width, int height) const;
     Focus focus(const VillagePanel::Layout& hud);
     void prepareWorksite();
+    void prepareTrade();
+    SDL_FRect tradeAction(const VillagePanel::Layout& hud) const;
+    int panelHeight(const Layout& ui,int height) const;
     void go(Stop page);
     bool act(Action action);
     void drawCard(const Layout& ui);

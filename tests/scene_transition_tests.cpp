@@ -883,6 +883,13 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     require(!night(),"Leaving the worksite restores daylight");
     visit(hud.menu(),"The merchant explains trading");
     visit(hud.upgrade(),"The open ledger highlights the market upgrade");
+    visit(hud.tradeTab(3),"The market points to the villages tab");
+    const auto bee=hud.toggle(2);
+    visit(bee,"The tour offers peace to the electric hive");
+    visit(bee,"Paying for peace requires confirmation");
+    visit(bee,"The friendly village offers a grain sale");
+    visit(hud.route(2),"The active shipment can be followed");
+    visit(hud.stock(),"The return flight explains when ore arrives");
     visit(hud.village(1),"The tour targets a hostile tower");
     visit(hud.village(1),"The tour visits the marshal");
     visit(hud.village(2),"The tour visits Brummfels");
@@ -900,7 +907,36 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     ticks(65);
     require(village() && highlighted(hud.selection()) && night(),"Skipping ahead can repeat the worksite demonstration");
     key(SDL_SCANCODE_LEFT);
-    for (int i=0;i<12;++i) key(SDL_SCANCODE_RIGHT);
+    key(SDL_SCANCODE_SPACE);
+    for (int i=0;i<4;++i) key(SDL_SCANCODE_RIGHT);
+    require(village() && highlighted(hud.upgrade()),"A skipped tour can enter trade while paused");
+    click(scenes,hud.upgrade(),true);
+    require(village() && highlighted(hud.tradeTab(3)),"The highlighted market upgrade accepts touch");
+    click(scenes,hud.tradeTab(3),false);
+    require(village() && highlighted(bee),"The villages tab opens the treaty example");
+    const auto balance=[&] {
+        std::vector<Uint8> pixels;
+        const auto bar=hud.stock();
+        for (int y=0;y<16;++y) for (int x=20;x<bar.w;++x) {
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(screen,int(bar.x)+x,int(bar.y)+y,&r,&g,&b,&a),"Read the ore balance");
+            pixels.push_back(r);
+        }
+        return pixels;
+    };
+    const auto before=balance();
+    click(scenes,bee,true);
+    require(village() && highlighted(bee) && balance()==before,"Offering peace spends nothing");
+    click(scenes,bee,false);
+    require(village() && highlighted(bee) && balance()!=before,"Confirming the treaty transfers ore");
+    key(SDL_SCANCODE_LEFT);
+    require(village() && highlighted(bee) && balance()==before,"Back restores the unpaid example");
+    click(scenes,bee,true);
+    click(scenes,bee,false);
+    require(village() && highlighted(hud.route(2)),"Trading highlights the shipment instead of STOP");
+    click(scenes,hud.route(2),true);
+    require(village() && highlighted(hud.stock()),"Touch follows the returning trader");
+    for (int i=0;i<8;++i) key(SDL_SCANCODE_RIGHT);
     require(village() && highlighted(hud.world()),"Back and next can still reach the exit");
     key(SDL_SCANCODE_RETURN);
     require(!scenes.handlesEscape() && !village(),"Finish restores the world map");

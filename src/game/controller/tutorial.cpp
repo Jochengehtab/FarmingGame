@@ -9,6 +9,7 @@
 namespace {
 constexpr SDL_Color gold{255,201,88,255}, paper{255,244,218,255}, mint{119,228,190,255};
 constexpr SDL_Color ink{22,28,47,255};
+constexpr int partner=3; // Electric Bee, available for treaties in both modes.
 
 SDL_FRect around(SDL_FPoint p, float w, float h) {
     return {p.x-w/2,p.y-h/2,w,h};
@@ -44,6 +45,8 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
     };
     std::string cameraKeys;
     for (auto code:settings.camera) cameraKeys+=GameSettings::keyName(code);
+    const auto& mill=VillageTrade::contracts[0];
+    const auto price=std::to_string(VillageTrade::price(partner,0));
     lessons=std::to_array<Lesson>({
         {i18n::tr("Deine Karte"), world.singleMap ? i18n::tr("Tippe auf einen Ort, um ihn in deiner Welt anzusehen.") : i18n::tr("Klicke auf die Karte, um ein Gebiet zu betreten."),
          i18n::tr("Diese Tour zeigt ein Beispieldorf. Dein Spielstand bleibt unberuehrt.")},
@@ -74,10 +77,24 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          i18n::tr("Nachts leuchtet seine Lampe. Nach drei Hieben bekommst du Holz.")},
         {i18n::tr("Verteidigung"), i18n::tr("Tuerme feuern selbst. Schicke Verwundete zur Heilhuette hinter der Front."),
          i18n::tr("Waehle einen Bauarbeiter und klicke zur Reparatur auf Rathaus, Mauer oder Turm.")},
-        {i18n::tr("Auf zur Muehle"), i18n::tr("Der Haendler tauscht 6 Erz gegen 4 Korn. 30 Erz behaelt dein Dorf in Reserve."),
-         i18n::format("Unter HANDEL oder mit {0} kannst du ihm folgen und Routen pausieren.",{key(GameSettings::Trade)})},
-        {i18n::tr("Vom Hof zum Markt"), i18n::tr("Sobald du 8 Korn und 35 Erz hast, waehle unten AUSBAU MARKT."),
-         i18n::tr("Dadurch oeffnet sich der Weg zum Saegewerk.")},
+        {i18n::tr("Auf zur Muehle"), i18n::format("Die Muehle liefert {0} Korn fuer {1} Erz. {2} Erz bleiben in Reserve.",
+            {std::to_string(mill.yield),std::to_string(mill.cost),std::to_string(VillageTrade::reserve)}),
+         i18n::format("Oeffne HANDEL mit {0}. Waehle eine Route zum Folgen oder PAUSE zum Anhalten.",{key(GameSettings::Trade)})},
+        {i18n::tr("Vom Hof zum Markt"), i18n::format("Waehle AUSBAU MARKT fuer {0} Korn und {1} Erz.",
+            {std::to_string(mill.required),std::to_string(mill.ore)}),
+         i18n::tr("Das Saegewerk tauscht Korn gegen Holz. Die Gilde schaltet die Schmiede frei.")},
+        {i18n::tr("Handel mit Nachbarn"), i18n::tr("Oeffne unter HANDEL den Reiter DOERFER."),
+         i18n::tr("Du kannst schon vom Hof aus Korn verkaufen. Pro Ware waehlst du ein Dorf.")},
+        {i18n::tr("Frieden anbieten"), i18n::tr("Waehle FRIEDEN bei der Elektrobiene."),
+         i18n::tr("Beide Rathaeuser muessen stehen. Warte, bis das Dorf nicht mehr angreift.")},
+        {i18n::tr("Den Vertrag bestaetigen"), i18n::format("Mit ZAHLEN gibst du der Elektrobiene einmalig {0} Erz fuer dauerhaften Frieden.",{std::to_string(VillageTrade::treatyCost)}),
+         i18n::tr("In der Story gewinnst du Marschall und Brummfels im Verlauf der Handlung als Verbuendete.")},
+        {i18n::tr("Korn verkaufen"), i18n::tr("Waehle KORN und dann HANDELN bei der Elektrobiene."),
+         i18n::format("Sie zahlt {0} Erz fuer {1} Korn. Die Preise unterscheiden sich je nach Dorf.",{price,std::to_string(VillageTrade::loads[0])})},
+        {i18n::tr("Dem Haendler folgen"), i18n::tr("Waehle die Zeile der Elektrobiene, um dem Luftschiff zu folgen."),
+         i18n::tr("STOPP beendet die Route nach dieser Fahrt.")},
+        {i18n::tr("Erz auf dem Heimweg"), i18n::format("Erst bei der Rueckkehr erhaeltst du die {0} Erz.",{price}),
+         i18n::tr("DORF SPART ERZ bedeutet, dass der Haendler beim Kaeufer auf die Zahlung wartet.")},
         {i18n::tr("Angriff auf den Turm"), i18n::tr("Waehle deine Truppen und klicke den feindlichen Turm an."),
          i18n::tr("Steht jemand davor, gib den Angriffsbefehl per Rechtsklick.")},
         {i18n::tr("Der dunkle Marschall"), i18n::tr("Die violette Fahne fuehrt zum Marschall. Seine Kaserne ersetzt gefallene Wachen."),
@@ -111,7 +128,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         lessons[Build].second=i18n::tr("Mit ABBRECHEN verwirfst du die Vorschau.");
         lessons[Wood].first=i18n::tr("Tippe mit einem Bauarbeiter auf den Stamm, um einen Baum zu faellen.");
         lessons[Defense].second=i18n::tr("Tippe mit einem Bauarbeiter auf ein beschaedigtes Gebaeude.");
-        lessons[Trade].first=i18n::tr("Unter HANDEL kannst du Haendlern folgen und Routen pausieren.");
+        lessons[Trade].second=i18n::tr("Unter HANDEL kannst du Haendlern folgen und Routen pausieren.");
         lessons[Tower].first=i18n::tr("Tippe mit deinen Truppen auf den Turm. Ist er verdeckt, tippe erst auf BEFEHL.");
         lessons[Tower].second=i18n::tr("ABWAHL bricht den Angriff ab und waehlt wieder den Helden.");
         lessons[Story].second=i18n::tr("Folge dem Herz zum Rathaus. Tippe beim vierten Schlag.");
@@ -192,6 +209,70 @@ void Tutorial::prepareWorksite() {
     }
 }
 
+// Rebuild each demonstration from the same stock, including on Back and replay.
+// Use the normal economy without enabling raids or saves in the example village.
+void Tutorial::prepareTrade() {
+    auto& supplies=village.supplies;
+    auto& battle=village.skeleton;
+    if (stop<Market || stop>Homecoming) {
+        if (tradeStart) {
+            supplies=std::move(tradeStart->original);
+            battle=std::move(tradeStart->battle);
+            tradeStart.reset();
+        }
+        return;
+    }
+    if (!tradeStart) {
+        tradeStart.emplace(supplies,supplies,battle);
+        // Wait for the grain merchant to fill the store and finish unloading.
+        const auto& economy=supplies.economy();
+        const auto& trade=economy.trade();
+        for (int i=0;i<12;++i) {
+            if (trade.full(0) && !trade.merchant(0).time &&
+                economy.ore(0)>=VillageTrade::treatyCost+VillageTrade::contracts[0].ore) break;
+            supplies.update(30,village.bases,battle);
+        }
+        tradeStart->stocked=supplies;
+    } else {
+        supplies=tradeStart->stocked;
+        battle=tradeStart->battle;
+    }
+
+    auto& panel=village.panel;
+    panel.trading=stop!=Homecoming;
+    if (stop==Market || !supplies.upgradeMarket() || stop==Partners) return;
+    panel.partnerGood=0;
+    if (stop==Pay) panel.peaceConfirm=partner;
+    if (stop<=Pay || !supplies.negotiate(partner,battle) || stop==Sale) return;
+    const auto home=village.houses[0], buyer=village.houses[partner];
+    if (!supplies.tradeWith(0,partner,battle) ||
+        !supplies.dispatch(0,std::hypot(buyer.x-home.x,buyer.y-home.y),battle)) return;
+    if (stop==Homecoming) {
+        const auto& trip=supplies.economy().trade().shipment(0);
+        supplies.advanceShipment(0,trip.duration,battle);
+        supplies.advanceShipment(0,VillageTrade::exchange,battle);
+    }
+}
+
+SDL_FRect Tutorial::tradeAction(const VillagePanel::Layout& hud) const {
+    switch (stop) {
+        case Market: return hud.upgrade();
+        case Partners: return hud.tradeTab(3);
+        case Peace: case Pay: case Sale: return hud.toggle(partner-1);
+        case Shipment: {
+            auto row=hud.route(partner-1);
+            row.w=hud.toggle(partner-1).x-row.x-2*hud.tradeScale;
+            return row;
+        }
+        default: return {};
+    }
+}
+
+int Tutorial::panelHeight(const Layout& ui,int height) const {
+    const bool expanded=village.panel.menuOpen || stop==Build || (stop>=Market && stop<=Shipment);
+    return expanded ? std::max(180,int(ui.card.y)-8) : height;
+}
+
 void Tutorial::go(Stop page) {
     if (stop==Wood && tree) {
         // Rewind the example even when the user jumps back mid-swing.
@@ -230,7 +311,8 @@ void Tutorial::go(Stop page) {
     village.panel.close();
     village.panel.menuOpen=stop==Menu || stop==Story || stop==Ready;
     village.panel.building=stop==Build;
-    village.panel.trading=stop==Trade || stop==Market;
+    prepareTrade();
+    if (stop==Trade) village.panel.trading=true;
     if (stop==Hut || stop==Wood) village.selected.insert(village.firstBuilder());
     if (stop==Wood && tree) {
         daytime=village.dayCycle;
@@ -247,7 +329,7 @@ void Tutorial::go(Stop page) {
 bool Tutorial::act(Action action) {
     if (action==Close || (action==Next && stop==Ready)) return true;
     if (action==Back && stop!=Map) go(static_cast<Stop>(stop-1));
-    if (action==Next) go(static_cast<Stop>(stop+1));
+    if (action==Next || action==TryTrade) go(static_cast<Stop>(stop+1));
     if (action==Play) {
         if (stop==Ready) {
             paused=false;
@@ -289,6 +371,10 @@ bool Tutorial::handleEvent(const SDL_Event& event) {
     Action hit=None;
     for (auto action : {Back,Play,Next,Close})
         if (SDL_PointInRectFloat(&point,&ui.buttons[action])) hit=action;
+    if (hit==None && stop>=Market && stop<=Shipment) {
+        const auto target=tradeAction(VillagePanel::layout(w,panelHeight(ui,h)));
+        if (SDL_PointInRectFloat(&point,&target)) hit=TryTrade;
+    }
     if (event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_FINGER_DOWN) {
         if (pressed==None && hit!=None) {
             pressed=hit;
@@ -309,6 +395,13 @@ void Tutorial::update(double dt, WorldRenderer& world) {
         if (stop==Hero && elapsed<4 && elapsed+tick>=4) village.player->jump();
         if (stop==Map) world.update(tick);
         else village.updateVillage(tick);
+        if (stop==Shipment || stop==Homecoming) {
+            // Compress the distance-dependent flight into the lesson, leaving
+            // time to see the sale or the ore arriving at the town hall.
+            const auto& trip=village.supplies.economy().trade().shipment(0);
+            if (trip.away() && (stop==Homecoming || !trip.returning()))
+                village.supplies.advanceShipment(0,tick*trip.duration/6.,village.skeleton);
+        }
         elapsed+=tick;
         if (elapsed+1e-7>=duration && stop!=Ready) {
             const double remainder=std::max(0.,elapsed-duration);
@@ -358,7 +451,12 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
         case Story: return {{},overview,hud.chronicle()};
         case Ready: return {{},overview,hud.world()};
         case Build: return {{},overview,hud.option(3)};
-        case Market: return {{},overview,hud.upgrade()};
+        case Market: case Partners: case Peace: case Pay: case Sale: case Shipment:
+            return {{},overview,tradeAction(hud)};
+        case Homecoming: {
+            const auto foot=village.projectFoot(village.traderFoot(0));
+            return {{},around({foot.x,foot.y-65},210,170),hud.stock()};
+        }
         case Wood:
             if (tree) {
                 const auto foot=village.projectFoot(tree->foot);
@@ -438,9 +536,8 @@ void Tutorial::render(WorldRenderer& world) {
     Display::size(renderer,&w,&h);
     if (w<=0 || h<=0) return;
     const auto ui=layout(w,h);
-    const bool expanded=village.panel.menuOpen || stop==Build || stop==Market;
-    const int panelHeight=expanded ? std::max(180,int(ui.card.y)-8) : h;
-    auto target=focus(VillagePanel::layout(w,panelHeight));
+    const int panelH=panelHeight(ui,h);
+    auto target=focus(VillagePanel::layout(w,panelH));
     const float room=std::max(40.f,ui.card.y-ui.top);
     const SDL_FPoint anchor{w*.5f,ui.top+room*.5f};
     const SDL_FPoint start{(anchor.x-from.offsetX)/from.zoom,(anchor.y-from.offsetY)/from.zoom};
@@ -465,8 +562,9 @@ void Tutorial::render(WorldRenderer& world) {
             const VillagePanel collapsed;
             const auto& panel=stop==Trade ? collapsed : village.panel;
             panel.render(renderer,village.campArt,village.supplies,village.actionIcons.get(),
-                         village.selected.size(),w,panelHeight,{},&village.traders);
-            if (panel.menuOpen && village.storyFrame) village.drawStory(w,panelHeight);
+                         village.selected.size(),w,panelH,{},&village.traders,false,nullptr,nullptr,nullptr,
+                         tradeStart ? &village.skeleton : nullptr);
+            if (panel.menuOpen && village.storyFrame) village.drawStory(w,panelH);
         }
     }
 
