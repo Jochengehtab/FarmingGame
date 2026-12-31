@@ -510,7 +510,8 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
     const auto prior=camera;
     const auto subject=projectFoot(tale->ended() || tale->step==Tale::Gate ? houses[0] : objective().foot);
     const auto start=projectFoot(player->getFootPosition());
-    const float age=memory->trial.age;
+    // Keep the same village shot across the replies at the hall.
+    const float age=tale->firstHand()?memory->elapsed():memory->trial.age;
     const bool pull=tale->ended() || tale->step==Tale::Valley;
     const bool radio=tale->step==Tale::Flood;
     const float pan=DefeatShot::sample(DefeatShot::pan,age*7);
@@ -529,6 +530,19 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
     if (tale->council()) {
         if (tale->destination()==Tale::Hall) x-=.1f*stage.w/camera.zoom;
         y=std::lerp(start.y-20,subject.y-38,.55f);
+    }
+    if (tale->firstHand()) {
+        // Keep both speakers above the dialogue even on portrait screens.
+        auto other=start;
+        if (std::size_t(tale->station)<defenders.size()) {
+            const auto& ally=defenders[tale->station];
+            const auto foot=projectFoot(ally.position);
+            if (ally.health>0 && std::hypot(foot.x-start.x,foot.y-start.y)<320) other=foot;
+        }
+        camera.zoom=std::min({camera.zoom,stage.w/(std::abs(start.x-other.x)+86.f),
+                              stage.h/(std::abs(start.y-other.y)+96.f)});
+        x=(start.x+other.x)*.5f;
+        y=(start.y+other.y)*.5f-24;
     }
     camera.offsetX=w*.5f-std::lerp(x,hall.x,sweep)*camera.zoom;
     camera.offsetY=stage.y+stage.h*.53f-std::lerp(y,hall.y-31,sweep)*camera.zoom;
@@ -632,6 +646,7 @@ void TileScene::drawStory(int w,int h) {
             economy.needsShaft()?i18n::tr("DAS DORF STELLT DAS HOLZ"):
             founding && economy.trackProgress(0)<1?i18n::tr("DAS GLEIS ENTSTEHT"):
             founding?i18n::tr("AUS ERZ WIRD EIN MITSTREITER"):
+            tale && tale->firstHand()?i18n::tr("DIE ERSTE HAND"):
             tale && tale->council() && !tale->leadsVillage()?
                 i18n::format("DORFWAHL   /   {0} VON 2 STIMMEN",{std::to_string(tale->votes())}):
             !goal.ready && goal.enemy()?i18n::tr("ZIEL ANZEIGEN"):
@@ -646,7 +661,7 @@ void TileScene::drawStory(int w,int h) {
     }
     const auto line=tale->line();
     const SDL_FRect src{0,73,32,32};
-    if (tale->council() || tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
+    if (tale->firstHand() || tale->council() || tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
         tale->step==Tale::Valley || tale->step==Tale::Gate || tale->step==Tale::Beacon)
         filmVillage(w,h,layout.scene);
     else {

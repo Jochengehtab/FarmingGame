@@ -2084,6 +2084,7 @@ void checkReadingFont(Screen& screen) {
         };
         for (int step=0;step<FourthBeat::Count;++step)
             check(FourthBeat{FourthBeat::Step(step)}.line());
+        for (const auto& line:FourthBeat::grips) check(line);
         for (const auto& line:FourthBeat::machines) check(line);
         for (const auto& line:FourthBeat::fragments) check(line);
     }
@@ -2546,6 +2547,18 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
     require(village->handlesEscape(),"Reaching the town hall starts the prologue automatically");
     require(village->takeSounds() & cue(Sound::Memory),"Entering the story plays the memory cue");
+    require(state(T::Timber).station==1,"Alva remembers which companion received the first heart");
+    advance();
+    state(T::Forging);
+    advance();
+    require(std::string(state(T::FirstGrip).line().voice)=="KLINGENRITTER","The knight recognises the faulty grip");
+    draw();
+    village.reset();
+    visit();
+    reach();
+    require(state(T::FirstGrip).station==1,"Resume the conversation with the same companion");
+    tick(900);
+    require(state(T::Wake).station==0 && village->readingStory(),"The conversation flows into the knock without input");
     const auto opening=draw();
     for (int i=0;i<10;++i) advance();
     require(village->handlesEscape(),"Pressing Enter cannot bypass the first beat");
@@ -2895,6 +2908,11 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(read().find("FOUNDRY1 0 0 3 3 3")!=std::string::npos,
             "A new village may start with a worker instead of a knight");
     reach();
+    require(state(T::Timber).station==0,"The first worker can tell the story instead");
+    advance();
+    advance();
+    require(std::string(state(T::FirstGrip).line().voice)=="ARBEITER","The worker struggles with the pickaxe");
+    for (int i=0;i<4;++i) advance();
     village.reset();
     require(state(T::Wake).memories==0,"A fresh village ignores outside story checkpoints");
     // Leaving the line blank has its own saved response and still needs the manual brake.
@@ -2911,6 +2929,23 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(safe.read(legacy) && safe.step==T::Truce && safe.leadsVillage() && safe.allies()==1,
             "Old campaigns keep their chapter and alliances past the election");
     safe={};
+    for (int i=0;i<int(VillageRoster::home.size());++i) {
+        T chapter{T::Timber,0,i};
+        for (int step=T::Timber;step<=T::LetGo;++step) {
+            std::stringstream checkpoint;
+            chapter.write(checkpoint);
+            T restored;
+            require(restored.read(checkpoint) && restored.step==step && restored.station==i &&
+                    restored.destination()==T::Hall && !restored.leadsVillage() && !restored.allies(),
+                    "The first hand preserves the speaker and grants no early votes or alliances");
+            if (step==T::FirstGrip || step==T::LetGo)
+                require(std::string(restored.line().voice)==VillageRoster::home[i].name,"Both replies come from the first ally");
+            chapter.choose(0);
+        }
+        require(chapter.step==T::Wake && chapter.station==0,"The hall opens with a clean station index");
+    }
+    std::istringstream invalidHand("PULSE1 "+std::to_string(T::FirstGrip)+" 4 0");
+    require(!safe.read(invalidHand),"The reactor is not a companion");
     std::istringstream invalidVote("PULSE1 "+std::to_string(T::Handover)+" 0 1");
     require(!safe.read(invalidVote),"A council save cannot carry later memories");
     std::istringstream incompleteBoss("PULSE1 "+std::to_string(T::LastBeat)+" 4 7");

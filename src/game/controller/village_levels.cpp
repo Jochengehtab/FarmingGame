@@ -205,9 +205,14 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
             if (economy.needsShaft()) return chooseUpgrade({U::Village,StrategyCampaign::Mine},w,h);
             const int index=focus.slot-1;
             const bool last=economy.fitted(focus.slot)==VillageEconomy::partCount-1;
+            const bool first=economy.firstCompanionPending();
             const auto spawn=last ? troopSpot(bases.allies[index].foot) : std::nullopt;
             if (!supplies.fitPart(focus.slot,defenders,spawn)) return playSound(Sound::Denied);
             if (last) {
+                if (first && tale && tale->step==FourthBeat::Wake) {
+                    tale->step=FourthBeat::Timber;
+                    tale->station=index;
+                }
                 allyOrders[index]={};
                 skeleton.deferRaids(economy.firstCompanionPending());
                 panel.close();

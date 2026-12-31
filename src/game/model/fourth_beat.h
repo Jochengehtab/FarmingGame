@@ -22,7 +22,8 @@ struct FourthBeat {
         // PULSE1 stores step numbers. Keep the original checkpoints in place.
         Hands, Revision, Brake, Watch, Flood, Valley, Consent, Refusal, Blank, Latch, Gate,
         Council, HoistFirst, AlarmFirst, HoistLast, AlarmLast, Handover, Oath,
-        Recognition, Verdict, Veil, Trace, LastBeat, Count
+        Recognition, Verdict, Veil, Trace, LastBeat,
+        Timber, Forging, FirstGrip, GreenLight, Pattern, LetGo, Count
     };
     Step step=Wake;
     unsigned memories=0;
@@ -32,6 +33,8 @@ struct FourthBeat {
 
     // Investigation happens at real sites in the current village.
     enum Place { Hall, Marshal, Golem, Mine, Tower, Barracks, Depot };
+    // During the first conversation station holds the companion's home roster index.
+    bool firstHand() const { return step>=Timber && step<=LetGo; }
     bool council() const { return step>=Council && step<=Oath; }
     bool hoist() const { return step==HoistFirst || step==HoistLast; }
     bool alarm() const { return step==AlarmFirst || step==AlarmLast; }
@@ -40,13 +43,13 @@ struct FourthBeat {
         return step==Handover || step==Oath ? 2 : 0;
     }
     // Older campaigns already past the handover retain their current chapter.
-    bool leadsVillage() const { return step>=Oath || (step>=Order && step<=Gate); }
+    bool leadsVillage() const { return (step>=Oath && step<=LastBeat) || (step>=Order && step<=Gate); }
     bool finalFight() const {
         return (step>=Wheel && step<=Loop) || step==Veil || step==Trace || step==Latch || step==LastBeat;
     }
     Place destination() const {
         if (council()) return hoist() ? Mine : alarm() ? Tower : Hall;
-        if (step<Order) return Hall;
+        if (firstHand() || step<Order) return Hall;
         if (step<Shaft) return Marshal;
         if (step<Descent) return Golem;
         if (step==Descent) return Mine;
@@ -59,7 +62,7 @@ struct FourthBeat {
     bool ended() const { return step==Beacon || step==Silence; }
     // The Marshal joins first. Derive both truces from the chapter so old
     // saves and replays need no additional campaign state.
-    int allies() const { return council() ? 0 : step>=Brother ? 2 : step>=Truce ? 1 : 0; }
+    int allies() const { return (firstHand() || council()) ? 0 : step>=Brother ? 2 : step>=Truce ? 1 : 0; }
     bool visited() const { return (memories & (1u<<station))!=0; }
     int found() const { return std::popcount(memories); }
 
@@ -86,8 +89,26 @@ struct FourthBeat {
          "ZURUECK INS DORF"}
     }};
 
+    static constexpr std::array<StoryLine,4> grips{{
+        {"ARBEITER", "Ich wollte die Spitzhacke abstellen. Hilfst du mir? Mein kleiner Finger haengt am Stiel fest.", "WEITER"},
+        {"KLINGENRITTER", "Ich wollte dir mein Schwert zeigen. Jetzt kriege ich den kleinen Finger nicht mehr vom Griff.", "WEITER"},
+        {"SCHILDRITTER", "Du kannst hinter meinen Schild. Aber hilf mir nachher aus dem Riemen. Mein kleiner Finger bleibt haengen.", "WEITER"},
+        {"FUNKENMAGIER", "Nimm mir bitte den Stab ab. Er wird heiss. Mein kleiner Finger will einfach nicht aufgehen.", "WEITER"}
+    }};
+
     StoryLine line() const {
         switch (step) {
+        case Timber: return {"ALVA   DORFANFUEHRERIN",
+            "Als ich dich am Ufer fand, warst du allein. Ich hab dir doch nur Holz fuer den alten Schacht gegeben. Wer ist das bei dir?", "WEITER"};
+        case Forging: return {"BLUMENHELD",
+            "Mit jeder Lore kam ein Stueck dazu. Erst der Rumpf. Fuer die Haende habe ich meine abgezeichnet. Zuletzt kam das Herz.", "WEITER"};
+        case FirstGrip: return grips[station];
+        case GreenLight: return {"BLUMENHELD",
+            "Meiner klemmt auch. Im Werk ging das Licht auf Gruen, sobald ich zugriff. Da war die Uebung vorbei. Jedes Mal.", "WEITER"};
+        case Pattern: return {"BLUMENHELD",
+            "Ich koennte dir noch zehn Haende bauen. Wie soll ich dir das Loslassen beibringen, wenn ich es selbst noch nicht kann?", "WEITER"};
+        case LetGo: return {grips[station].voice,
+            "Dann ueben wir zusammen. Erst der kleine Finger. Langsam. Hoerst du das? Unter den Dielen klopft jemand.", "WEITER"};
         case Wake: return {"DER VIERTE SCHLAG   PROLOG",
             "Ein Draht unter dem Rathaus vibriert. Zweimal kurz, einmal lang. Du erinnerst dich an Erde im Mund. An deine Finger, die von innen ans Glas klopfen.",
             "ANS GLAS LAUSCHEN"};
@@ -104,7 +125,7 @@ struct FourthBeat {
             "Die Glocke haengt am Draht aus Werk Null. Verbinde die Leitung zum Turm. Die Familien unten im Tal muessen den Alarm hoeren.",
             "GLOCKE ANSCHLIESSEN"};
         case Handover: return {"ALVA   DORFANFUEHRERIN",
-            "Die Schicht ist oben. Alle im Tal haben die Glocke gehoert. Grube und Wache haben dich gewaehlt. Nimmst du mein Amt an?",
+            "Du hast die Winde rechtzeitig losgelassen. Das Tal hat die Glocke gehoert. Grube und Wache haben dich gewaehlt. Nimmst du mein Amt an?",
             "AMT ANNEHMEN","NOCH NICHT"};
         case Oath: return {"BLUMENHELD   DORFANFUEHRER",
             "Das Siegel wird warm. Der Draht fuehrt zum Marschall. Der Helm aus dem Training! Meine Hand greift schon nach der Klinge.",
@@ -248,6 +269,7 @@ struct FourthBeat {
             return;
         }
         switch (step) {
+        case LetGo: step=Wake; station=0; break;
         case Needle: step=Council; break;
         case Council: step=option ? AlarmFirst : HoistFirst; break;
         case HoistFirst: step=AlarmLast; break;
@@ -299,8 +321,9 @@ struct FourthBeat {
             bits>complete || place<0 || place>generator) return false;
         if (next<Workshop && (bits || place)) return false;
         if (next==Memory && !(bits & (1u<<place))) return false;
-        if (((next>=Door && next<=Gate) || next>=Recognition) && (bits!=complete || place!=generator)) return false;
+        if (((next>=Door && next<=Gate) || (next>=Recognition && next<=LastBeat)) && (bits!=complete || place!=generator)) return false;
         if (next>=Council && next<=Oath && (bits || place)) return false;
+        if (next>=Timber && (bits || place>=int(grips.size()))) return false;
         *this={Step(next),bits,place};
         return true;
     }

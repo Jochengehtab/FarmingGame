@@ -151,8 +151,16 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         const bool laying=economy.trackProgress(0)<1 && economy.firstCompanionPending();
         const bool ready=economy.canFit(focus.slot);
         const auto part=i18n::tr(names[component(built)]);
-        const auto hint=site?i18n::tr("BAUE ZUERST DIE MINE"):laying?i18n::tr("DAS GLEIS ENTSTEHT"):
+        auto hint=site?i18n::tr("BAUE ZUERST DIE MINE"):laying?i18n::tr("DAS GLEIS ENTSTEHT"):
             i18n::format("ALS NAECHSTES   /   {0}",{part});
+        if (ready && economy.firstCompanionPending()) {
+            constexpr std::array thoughts{"ENDLICH GENUG ERZ FUER DEN RUMPF.","ICH ZEICHNE MEINE HAND AB.","OB DAS HERZ MICH HOEREN KANN?"};
+            hint=i18n::tr(thoughts[built]);
+        } else if (ready && built==1) {
+            const int hero=levels.level({U::Squad,0});
+            hint=i18n::tr(hero==1?"WIEDER KLEMMT DER KLEINE FINGER.":
+                          hero<FigureLevels::repaired?"ICH UEBE AN MEINER EIGENEN HAND.":"WIR UEBEN AUCH DAS LOSLASSEN.");
+        }
         label(rect(4,top+24,342,20),hint,paper);
         const auto action=site?i18n::tr("ZUR MINE"):ready?
             i18n::format("{0} EINBAUEN   {1} ERZ",{part,std::to_string(cost)}):
@@ -177,8 +185,8 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         } else portrait(focus,stage,{box.x+69*widthScale,centerY},true);
     }
     if (focus.tab==U::Village && focus.slot==StrategyCampaign::Mine && economy.needsShaft()) {
-        label(rect(4,top+2,342,21),i18n::tr("DER ALTE SCHACHT"),amber);
-        label(rect(4,top+24,342,20),i18n::tr("DIE LORE BRINGT ERZ FUER DIE KASERNE"),paper);
+        label(rect(4,top+2,342,21),i18n::tr("ALVA   /   DER ALTE SCHACHT"),amber);
+        label(rect(4,top+24,342,20),i18n::tr("WIR GEBEN DIR HOLZ. DAS ERZ IST DEINS."),paper);
         button(buy(),i18n::tr("MINE AUFBAUEN   0 ERZ"),true);
         return;
     }
