@@ -80,6 +80,7 @@ public:
 
     void connectTrader(int i, double length, double position=-1) { stocks.connectTrader(i,length,position); }
     bool storeWood() { return stocks.storeWood(); }
+    bool plant(int x,int y) { return stocks.plant(x,y); }
     bool toggleTrader(int i) { return stocks.toggleTrader(i); }
     bool upgradeMarket() { return stocks.upgradeMarket(); }
     bool canReachMarket(int base) const {

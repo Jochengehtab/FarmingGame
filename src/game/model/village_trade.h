@@ -7,6 +7,9 @@
 #include <istream>
 #include <ostream>
 #include <string>
+#include <iomanip>
+#include <vector>
+#include "game/core/consts.h"
 #include "game/model/building_levels.h"
 #include "game/model/figure_levels.h"
 #include "game/model/village_roster.h"
@@ -16,6 +19,40 @@ class VillageTrade {
 public:
     static constexpr int reserve = 30, capacity = 24, salePrice = 18;
     static constexpr double speed = 44, exchange = 1.4, unloading = 1.2;
+    struct Field {
+        int x,y;
+        double age=0;
+        static constexpr double cycle=40;
+        static constexpr int harvest=4, storage=12, stages=8;
+        int stage() const { return std::min(stages-1,int(age*stages/cycle)); }
+    };
+    const auto& fields() const { return plots; }
+    bool plant(int x,int y) {
+        if (x<0 || y<0 || x>=TILE_SIZE || y>=TILE_SIZE || plots.size()>=512 ||
+            std::any_of(plots.begin(),plots.end(),[&](const Field& f){return f.x==x && f.y==y;})) return false;
+        // Already paid loads finish their trip. Stop buying grain automatically.
+        if (plots.empty()) traders[0].enabled=false;
+        plots.push_back({x,y});
+        return true;
+    }
+
+    void grow(double dt) {
+        if (plots.empty() || !(dt>0) || !std::isfinite(dt)) return;
+        // Both unsold exports and a paid mill delivery still need room at home.
+        const int room=storage(0)-reserved(0)-(traders[0].away()?yield(0):0);
+        for (auto& field:plots) {
+            field.age+=dt;
+            while (field.age+1e-6>=Field::cycle) {
+                if (stock[0]+Field::harvest>room) {
+                    field.age=Field::cycle;
+                    break;
+                }
+                stock[0]+=Field::harvest;
+                field.age=std::max(0.,field.age-Field::cycle);
+            }
+        }
+    }
+
     struct Contract {
         const char* destination;
         const char* goods;
@@ -102,13 +139,13 @@ public:
         if (trip.away()) trip.repeat=!trip.repeat;
         else if (trip.base) trip={};
         else { trip.base=base; trip.repeat=true; }
-        if (trip.repeat) traders[i].enabled=true;
+        if (trip.repeat && (i || plots.empty())) traders[i].enabled=true;
         return true;
     }
 
     bool dispatch(int i,double distance) {
         auto& trip=exports.at(i);
-        if (!trip.base || trip.away() || !traders[i].enabled || traders[i].time || stock[i]<loads[i] ||
+        if (!trip.base || trip.away() || (!traders[i].enabled && (i || plots.empty())) || traders[i].time || stock[i]<loads[i] ||
             !(distance>0) || !std::isfinite(distance)) return false;
         stock[i]-=loads[i];
         trip.phase=Shipment::Outbound;
@@ -203,7 +240,7 @@ public:
     }
 
     // Keep room for a full load even with goods left over before a market upgrade.
-    int storage(int i) const { return capacity+std::max(postLevel(i)-3,0); }
+    int storage(int i) const { return capacity+std::max(postLevel(i)-3,0)+(i ? 0 : int(plots.size())*Field::storage); }
     bool storeWood() {
         // Leave the paid sawmill delivery room even if it is still on the road.
         const int reserved=traders[1].away() ? yield(1) : 0;
@@ -214,6 +251,10 @@ public:
     bool full(int i) const { return stock.at(i)+yield(i)>storage(i); }
 
     void write(std::ostream& out) const {
+        if (!plots.empty()) {
+            out<<"WHEAT1 "<<plots.size()<<'\n'<<std::setprecision(std::numeric_limits<double>::max_digits10);
+            for (const auto& field:plots) out<<field.x<<' '<<field.y<<' '<<field.age<<'\n';
+        }
         if (std::any_of(exports.begin(),exports.end(),[](auto& t){return t.base!=0;})) {
             out<<"EXPORT1\n";
             for (const auto& t:exports)
@@ -231,6 +272,18 @@ public:
     bool read(std::istream& in) {
         auto saved=*this;
         saved.exports={};
+        saved.plots.clear();
+        if ((in>>std::ws).peek()=='W') {
+            std::string tag;
+            int count;
+            if (!(in>>tag>>count) || tag!="WHEAT1" || count<1 || count>512) return false;
+            for (int i=0;i<count;++i) {
+                int x,y;
+                double age;
+                if (!(in>>x>>y>>age) || !(age>=0 && age<=Field::cycle) || !saved.plant(x,y)) return false;
+                saved.plots.back().age=age;
+            }
+        }
         if ((in>>std::ws).peek()=='E') {
             std::string tag;
             if (!(in>>tag) || tag!="EXPORT1") return false;
@@ -305,6 +358,7 @@ public:
     }
 
 private:
+    std::vector<Field> plots;
     std::array<Shipment,3> exports{};
     std::array<Merchant,3> traders{};
     std::array<int,3> stock{};
