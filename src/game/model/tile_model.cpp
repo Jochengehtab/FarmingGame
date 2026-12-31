@@ -79,6 +79,14 @@ std::optional<TileModel::Tree> TileModel::tree(int id) {
         const auto v=terrainAtVertex(x+i,y+j);
         if (v.trail>.29f || v.height<=0 || std::abs(v.height-h)>3.f) return {};
     }
+    return groveTree(id,foot,biome,hash,density);
+}
+
+TileModel::Tree TileModel::groveTree(int id,SDL_FPoint foot,Biome biome,Uint32 hash,double density) const {
+    // Continue the same stands beyond the playable edge. Ignore the small
+    // position jitter when sampling the habitat of the original tile.
+    const auto tile=worldToTile(foot.x,foot.y);
+    const int x=int(std::round(tile.x)),y=int(std::round(tile.y));
     // A grove has a local dominant species. Mix in related neighbours rather
     // than rolling independently for every trunk, especially for orange maple.
     const double habitat=perlinNoise.noise2D(x*.052-14.3,y*.052+85.8);
