@@ -2,37 +2,55 @@
 
 Die [Storychronik](storyverlauf.md) hält die Vorgeschichte, alle Entscheidungen, beide Enden und die bisherigen Änderungen fest.
 
-## Im Prolog
+## Acht Plätze
 
-Nach dem Glasbruch bleibst du vor deiner leeren Kapsel stehen. Du warst schon einmal wach.
+Vor dir liegt eine goldene Mutter. Quer über das Glas läuft ein heller Strich.
 
-Mit **Weiter** rufst du dir eine Erinnerung nach der anderen ins Gedächtnis. Ein Funke springt über. Im Dampf schraubt sich jemand Flügel an. Ein Motor lässt deine Scheibe zittern. Hinter der letzten Scheibe suchen dich zwei Augen. Als die Blenden aufgehen, reicht die Zeit gerade für eine Frage.
+„Hebt die Mutter bis zur Linie.“
+
+Acht Hände, Zangen und Greifer setzen sich in Bewegung. Deine Finger schließen sich um das Metall. Du hebst es an. Grün.
+
+Als du zur Seite siehst, sind die Plätze der Knickzange, der Glasqualle und des Zunderhuts leer. Fünf von euch haben die Mutter bis zum Strich gehoben.
+
+Du hältst sie immer noch fest.
+
+## Hinter Glas
+
+Der Boden ist kalt. Aus dem Riss in deiner Kapsel läuft grüne Flüssigkeit. Erst als du dich aufrichtest, merkst du, dass die Kabel auf dem Boden zu dir gehören.
+
+Zwei andere liegen zwischen den Maschinen. Du gehst zum ersten hinüber. Unter der Blüte erkennst du dein eigenes Gesicht. Beim zweiten kniest du dich hin.
+
+„Hörst du mich?“
+
+Du berührst ihn. Sofort schnappt seine Hand nach dir. Für einen Augenblick spannt sich sein ganzer Körper. Dann gibt er nach.
+
+„Wolltest du mich festhalten? Oder musstest du?“
+
+Du erinnerst dich an Dampf, an jemanden, der sich Flügel anschraubt. Ein Motor springt an und deine Scheibe zittert. Hinter dem letzten Glas suchen dich zwei Augen.
 
 „Kennst du mich?“
 
 „Nein. Und du mich?“
 
-Du klopfst an die Scheibe. Zweimal kurz, einmal lang. Mit **Nochmal** kannst du dir die jeweilige Szene erneut ansehen. **Loslaufen** bringt dich zurück in die Halle.
+Du klopfst an die Scheibe. Zweimal kurz, einmal lang.
 
-Du folgst der Leitung zur Lernkapsel. Auf dem linken Monitor greift eine Hand nach einer goldenen Mutter. Mit jedem Durchlauf fließen Lichtimpulse in die Brust eines zweiten Blumenhelden. Nach zwei Fehlversuchen hebt er die Mutter sicher an. Die Anzeige leuchtet grün.
+## Die Lernkapsel
 
-Du startest den zweiten Test. Der Blumenheld soll einen Schritt vorwärts machen. Sein Fuß knickt weg. Die Mutter springt über die Plattform, der Topf zerschellt und zwischen den Scherben liegen lose Drähte. Auf den Aufnahmen war kein einziger Schritt zu sehen.
+Schon von Weitem siehst du die Hand auf dem Monitor nach einer goldenen Mutter greifen. Lichtimpulse laufen in die Brust eines zweiten Blumenhelden. Als du näher kommst, siehst du ihm beim Üben zu. Erst greift er ins Leere. Dann kommt er bis an den Rand. Die Mutter rutscht ihm weg. Beim nächsten Versuch schließt er die Finger. Grün.
 
-„Ich kann gehen. Wer hat es mir gezeigt?“
+Du startest den Gehtest. Ein Schritt. Sein Fuß knickt weg. Die Mutter springt über die Plattform, der Topf zerschellt und zwischen den Scherben liegen lose Drähte.
+
+Auf den Aufnahmen war nur die Hand zu sehen. Die Waage belohnt den Griff. Eine Karte mit seinem ersten Schritt rutscht in den Lüfter. Er zerreißt sie.
+
+„Wie soll er aus dem Fehler lernen?“
 
 ## Die Auslese
 
-Zwischen den Scherben liegt eine Blüte wie deine. Du erinnerst dich an das Training.
-
-Zwei Kammern nebeneinander. Über jeder drei Felder. Für jede Niederlage gab es ein rotes Kreuz. Du standest rechts. Über deinem Kopf leuchteten zwei Kreuze, über der anderen Blüte auch.
-
-Links ging das dritte Licht an. Eine Stahlwand fuhr herunter. Funken sprangen unter dem Rand hervor. Du hast die andere Blüte nie wiedergesehen.
-
-In der nächsten Runde stand links jemand mit einem Helm. Du strecktest ihm die Hand hin. Er öffnete seine. Dann blinkte über euch beiden ein neues Kreuz. Wenn keiner zuschlug, verloren beide. Für ihn wäre es das erste Kreuz gewesen. Für dich das dritte.
+Du siehst wieder das Glas vor dir. Diesmal steht dir jemand mit einem Helm gegenüber. Er reicht dir die Hand. Über euch blinkt ein Kreuz. Wenn keiner zuschlägt, bekommen beide eins. Für dich wäre es das dritte.
 
 „Ich wollte seine Hand nehmen.“
 
-Deine Ranke traf ihn. Über ihm blieb ein Kreuz stehen. Auf deiner Seite wurde es grün.
+Deine Ranke trifft ihn. Über ihm bleibt ein Kreuz stehen. Auf deiner Seite wird es grün.
 
 „Seitdem denke ich nur eins. Schlag zuerst zu, sonst bist du der Nächste.“
 
@@ -44,9 +62,39 @@ Ob du das Band anhältst oder zuhörst, aus dem Dorf kommt eine Antwort. Zweimal
 
 Der vierte Schlag kommt aus der Halle.
 
-Im Gegenlicht siehst du zwei Augen und den Umriss von Flügeln. Ein Strahl fährt durch den Boden. Du läufst über die letzte Brücke zum Notausgang und durch den Wartungsstollen ins Freie. Hinter dir knicken die Schornsteine ein. Als du dich umdrehst, brennt die Fabrik bis auf die Grundmauern. Wo sind die anderen?
+Im Gegenlicht siehst du zwei Augen und den Umriss von Flügeln. Ein Strahl fährt durch den Boden. Hinter dir verschwindet die Halle Stück für Stück. Du rennst über die Brücke und durch den Wartungsstollen.
 
-Unten im Tal brennt noch Licht. Du folgst dem Weg ins Dorf.
+Eine Treppe führt ins Freie. Im Wald läufst du weiter, bis der Weg auf einem Steg endet. Auf der anderen Seite des Wassers brennt Licht.
+
+Du schwimmst. Mit jedem Zug schließt sich deine Hand. Zum ersten Mal fällt dir auf, wie viel Kraft es kostet, sie wieder zu öffnen.
+
+## Die erste Hand
+
+Alva findet dich am Ufer. Im Dorf zeigt sie dir einen alten Schacht.
+
+„Wir geben dir Holz. Das Erz ist deins.“
+
+Du stützt den Schacht ab und verlegst die Schienen zum Lager. Die erste Lore rumpelt über die Schwellen. Du wartest auf die nächste. Nach und nach reicht das Erz für einen Rumpf.
+
+In der Kaserne legst du die linke Hand auf ein Stück Papier und zeichnest mit der rechten um jeden Finger herum. Beim kleinen Finger macht der Strich einen Haken. Du drehst das Blatt um und zeichnest die Hand noch einmal. Derselbe Haken.
+
+Für den Klingenritter schmiedest du ein Schwert. Du setzt das Herz ein.
+
+„Ich wollte dir mein Schwert zeigen“, sagt er. „Jetzt kriege ich den kleinen Finger nicht mehr vom Griff.“
+
+Du siehst auf deine Hand.
+
+„Meiner klemmt auch. Im Werk ging das Licht auf Grün, sobald ich zugriff. Da war die Übung vorbei. Jedes Mal.“
+
+Du holst den Bleistift. Der Ritter wartet.
+
+„Ich könnte dir noch zehn Hände bauen. Wie soll ich dir das Loslassen beibringen, wenn ich es selbst noch nicht kann?“
+
+„Dann üben wir zusammen. Erst der kleine Finger. Langsam.“
+
+Dein Bleistift rollt über den Tisch. Der Ritter lacht. Dann hört ihr beide das Klopfen unter den Dielen des Rathauses.
+
+*Wen du zuerst zusammensetzt, entscheidest du. Dem Arbeiter bleibt die Hand am Stiel der Spitzhacke hängen, dem Schildritter im Riemen. Der Funkenmagier bittet dich, ihm den heißen Stab abzunehmen. Jeder von ihnen hat denselben Vorschlag, als du an deiner Zeichnung zweifelst.*
 
 ## Spuren im Dorf
 
@@ -66,7 +114,13 @@ Draußen sitzt eine Biene. Ihre Flügel sind verkehrt herum angenäht. Immer wen
 
 ## Die Dorfwahl
 
-Alva holt dich zurück in die Gegenwart. Seit dem Beben hängt der Förderkorb im Schacht und die Warnglocke schweigt. Du entscheidest, wem du zuerst hilfst. Bei Tam hältst du die Winde, bis alle vier Lampen leuchten. Bei Ida verbindest du die Leitung zur Glocke.
+Alva holt dich zurück in die Gegenwart. Seit dem Beben hängt der Förderkorb im Schacht und die Warnglocke schweigt. Du entscheidest, wem du zuerst hilfst. Bei Ida verbindest du die Leitung zur Glocke. Bei Tam hängt die ganze Schicht an einem Seil.
+
+Du hältst die Winde. Eine Lampe leuchtet auf. Zwei. Drei. Deine Finger schließen sich fester um die Kurbel.
+
+*Erst der kleine Finger.*
+
+Die vierte Lampe geht an. Du lässt los. Die Bremse greift.
 
 Als die Schicht oben ist und die Familien im Tal den Alarm gehört haben, bietet Alva dir ihr Amt an. Du kannst dir Zeit lassen. Als du schließlich das Siegel annimmst, wird es warm. Ein Draht unter deiner Haut glimmt auf. Er führt zum Marschall.
 
