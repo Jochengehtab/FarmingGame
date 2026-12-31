@@ -68,5 +68,6 @@ Die Geschichte greift eine Sorge im Umgang mit großen Sprachmodellen auf. Am Pr
 | 30.12.2026 | Die Flucht ersetzt das Taltor. Die Dampflibelle gehört als fünftes Geschwister zum Finale. Erst am Reaktor wird der Angreifer als Entwurf 819 erkennbar. | `c0bfd75`, `e7f1fe9` |
 | 30.12.2026 | Die Auslese erklärt den Drang zum ersten Schlag. Beim Wiedersehen mit dem Marschall löst sich die Angst vor dem dritten Kreuz. | `aa32b79`, [PR #66](https://github.com/Jochengehtab/FarmingGame/pull/66) |
 | 31.12.2026 | Die erste Prüfung, das Erwachen und die Flucht führen zum Aufbau der Mine. Die erste Hand verbindet die Ausbildung der Mitstreiter mit der Rettung an der Winde. | [PR #101](https://github.com/Jochengehtab/FarmingGame/pull/101) |
+| 31.12.2026 | Hinter Glas folgt auf die Dampflibelle direkt der Schatten des Marschalls. Brummfels bleibt in der Hebeprüfung und in der gemeinsamen Erinnerung zu sehen. | [PR #101](https://github.com/Jochengehtab/FarmingGame/pull/101) |
 
 Bei weiteren Änderungen den betroffenen Abschnitt aktualisieren und hier eine Zeile mit Datum, Änderung und zugehörigem Commit oder PR ergänzen. Für den Abgleich mit dem Spiel dienen der [Prolog](../src/game/controller/power_escape.cpp), die [Kapitel und Dialoge](../src/game/model/fourth_beat.h) und die [Prüfungen](../src/game/model/story_trial.h).

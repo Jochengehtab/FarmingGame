@@ -26,7 +26,7 @@ Du berührst ihn. Sofort schnappt seine Hand nach dir. Für einen Augenblick spa
 
 „Wolltest du mich festhalten? Oder musstest du?“
 
-Du erinnerst dich an Dampf, an jemanden, der sich Flügel anschraubt. Ein Motor springt an und deine Scheibe zittert. Hinter dem letzten Glas suchen dich zwei Augen.
+Du erinnerst dich an Dampf, an jemanden, der sich Flügel anschraubt. Hinter dem letzten Glas suchen dich zwei Augen.
 
 „Kennst du mich?“
 

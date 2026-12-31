@@ -588,21 +588,16 @@
         "keys": [
           {
             "frame": 0,
-            "x": 341,
-            "y": 0
-          },
-          {
-            "frame": 6,
             "x": 361,
             "y": 0
           },
           {
-            "frame": 16,
+            "frame": 10,
             "x": 369,
             "y": 0
           },
           {
-            "frame": 25,
+            "frame": 19,
             "x": 368,
             "y": 0
           }
@@ -637,12 +632,6 @@
         200,
         200,
         200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
         200
       ],
       "tracks": {},
@@ -653,35 +642,35 @@
           "animation": "blume",
           "x": 52,
           "y": 0,
-          "offsetMs": 15900
+          "offsetMs": 17100
         },
         {
           "project": "werk-null-wiegen-26",
           "animation": "bee",
           "x": 144,
           "y": 0,
-          "offsetMs": 15900
+          "offsetMs": 17100
         },
         {
           "project": "werk-null-wiegen-26",
           "animation": "dragonfly",
           "x": 236,
           "y": 0,
-          "offsetMs": 15900
+          "offsetMs": 17100
         },
         {
           "project": "werk-null-wiegen-26",
           "animation": "brummfels",
           "x": 328,
           "y": 0,
-          "offsetMs": 15900
+          "offsetMs": 17100
         },
         {
           "project": "werk-null-wiegen-26",
           "animation": "marshal",
           "x": 420,
           "y": 0,
-          "offsetMs": 15900
+          "offsetMs": 17100
         }
       ]
     },

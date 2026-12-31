@@ -974,11 +974,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,75,510,true);
     assembly(88,44,Sound::Steam);
     key(menu,SDL_SCANCODE_RETURN);
-    assembly(110,95,Sound::Engine);
+    assembly(80,20,Sound::Memory);
+    require(glimpses.size()==2,"Steam leads straight to the shadow without the engine sequence");
     click(menu,480,510);
-    assembly(104,44,Sound::Memory);
-    require(glimpses.size()==3,"Three remaining memories, replaying one does not advance the story");
-    key(menu,SDL_SCANCODE_RETURN);
     advance(1);
     require(menu.takeSounds()==cue(Sound::Lift),"Shutters open together");
     std::set<unsigned> pairs;
@@ -2102,7 +2100,7 @@ void checkPowerHouse() {
     require(encounter && encounter->w==8*240 && encounter->h==14*104,"Both encounters and the permanent wreck fit one mobile texture");
     SDL_DestroySurface(encounter);
     auto* memory=IMG_Load(getAssetPath("assets/story_first_sight.png").c_str());
-    require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
+    require(memory && memory->w==10*192 && memory->h==13*112,"The four memories use 122 frames on a mobile texture");
     SDL_DestroySurface(memory);
     auto* trials=IMG_Load(getAssetPath("assets/story_selection.png").c_str());
     require(trials && trials->w==10*192 && trials->h==6*112,"Only the offered hand and the reflex remain on the training sheet");
