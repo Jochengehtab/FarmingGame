@@ -122,22 +122,4 @@ inline int variant(Biome biome, std::uint32_t hash) {
 }
 } // namespace GroundCover
 
-inline SDL_Color paint(char texel, bool snow) {
-    switch (texel) {
-        case 'l': return snow ? SDL_Color{224,245,247,255} : SDL_Color{155,203,84,255};
-        case 'g': return snow ? SDL_Color{155,203,209,255} : SDL_Color{32,131,95,255};
-        case 'd': return {21,88,65,255};
-        case 't': return {168,81,53,255};
-        default: return {16,46,58,255};
-    }
-}
-
-inline constexpr std::array<std::string_view,17> pine{{
-    ".......o.......","......olo......",".....ollgo.....",".....olggdo....",
-    "....olgdddo....","..olllddggdo...","...oolgdooo....","....ollgddo....",
-    "...olglggddo...","..olggddgdodo..",".ooggolgdoodo..","...ollgggdo....",
-    "..ollglggddo...",".olgggdggdddo..","oogdoogddoddoo.","...oootttoo....",
-    "......ttt......"
-}};
-
 } // namespace TerrainArt

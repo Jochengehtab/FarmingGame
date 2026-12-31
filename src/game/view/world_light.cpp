@@ -9,8 +9,7 @@
 WorldLight::WorldLight(SDL_Renderer* r,const WorldModel& map)
     : renderer(r),width(MAP_WIDTH/map.reliefStep()),height(MAP_HEIGHT/map.reliefStep()),singleMap(map.singleMap) {
     // MCP sheet rows: day, golden hour, moon. Columns: shade, land light, water glint.
-    std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)> art{
-        IMG_Load(getAssetPath("assets/map_light.png").c_str()),SDL_DestroySurface};
+    art.reset(IMG_Load(getAssetPath("assets/map_light.png").c_str()));
     if (!art) {
         SDL_Log("Could not load map light palette: %s",SDL_GetError());
         return;
@@ -19,17 +18,6 @@ WorldLight::WorldLight(SDL_Renderer* r,const WorldModel& map)
         auto& c=palette[y][x];
         SDL_ReadSurfacePixel(art.get(),x*11+4,y*3,&c.r,&c.g,&c.b,&c.a);
     }
-    windows.reset(SDL_CreateTextureFromSurface(renderer,art.get()));
-    if (windows) {
-        SDL_SetTextureBlendMode(windows.get(),SDL_BLENDMODE_ADD);
-        SDL_SetTextureScaleMode(windows.get(),SDL_SCALEMODE_NEAREST);
-    }
-    lightmap.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STREAMING,width,height));
-    if (!lightmap) return;
-    SDL_SetTextureBlendMode(lightmap.get(),SDL_BLENDMODE_BLEND);
-    // Never interpolate across the edges of an animated water pixel.
-    SDL_SetTextureScaleMode(lightmap.get(),SDL_SCALEMODE_NEAREST);
-
     const auto& relief=map.getRelief();
     const float unit=1.f/(4*map.reliefStep());
     const auto at=[&](int x,int y) {
@@ -48,12 +36,48 @@ WorldLight::WorldLight(SDL_Renderer* r,const WorldModel& map)
         const float normal=1/std::sqrt(1+dx*dx+dy*dy);
         samples[y*width+x]={h,dx*normal,dy*normal,hollow,wet};
     }
+    if (r) attach(r);
+}
+
+void WorldLight::prepare(Daylight initial) {
+    if (!art) return;
+    sky=initial;
+    initialLight.resize(width*height);
+    shadePixels(initialLight.data(),width*sizeof(SDL_Color));
+}
+
+void WorldLight::attach(SDL_Renderer* r) {
+    renderer=r;
+    if (!art) return;
+    windows.reset(SDL_CreateTextureFromSurface(renderer,art.get()));
+    art.reset();
+    if (windows) {
+        SDL_SetTextureBlendMode(windows.get(),SDL_BLENDMODE_ADD);
+        SDL_SetTextureScaleMode(windows.get(),SDL_SCALEMODE_NEAREST);
+    }
+    lightmap.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STREAMING,width,height));
+    if (!lightmap) return;
+    SDL_SetTextureBlendMode(lightmap.get(),SDL_BLENDMODE_BLEND);
+    // Never interpolate across the edges of an animated water pixel.
+    SDL_SetTextureScaleMode(lightmap.get(),SDL_SCALEMODE_NEAREST);
+    if (!initialLight.empty()) {
+        ready=SDL_UpdateTexture(lightmap.get(),nullptr,initialLight.data(),width*sizeof(SDL_Color));
+        cached=sky;
+        std::vector<SDL_Color>().swap(initialLight);
+    }
 }
 
 void WorldLight::refresh() {
     void* buffer;
     int pitch;
     if (!SDL_LockTexture(lightmap.get(),nullptr,&buffer,&pitch)) return;
+    shadePixels(buffer,pitch);
+    SDL_UnlockTexture(lightmap.get());
+    cached=sky;
+    ready=true;
+}
+
+void WorldLight::shadePixels(void* buffer,int pitch) {
     const auto color=[&](int column) {
         const auto channel=[&](Uint8 SDL_Color::* c) {
             const float sun=std::lerp(float(palette[0][column].*c),float(palette[1][column].*c),sky.warmth);
@@ -121,9 +145,6 @@ void WorldLight::refresh() {
             row[x].a=Uint8(255*edge*std::min(std::abs(light),light<0?.58f:.40f));
         }
     });
-    SDL_UnlockTexture(lightmap.get());
-    cached=sky;
-    ready=true;
 }
 
 void WorldLight::render(const SDL_FRect& dst,const SDL_FRect& screen) {

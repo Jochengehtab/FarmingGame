@@ -17,7 +17,7 @@ public:
     bool combatMusic() const override { return game ? game->combatMusic() : lan && lan->combatMusic(); }
     bool factoryMusic() const override { return game && game->factoryMusic(); }
     float awakeningTime() const override { return game ? game->awakeningTime() : -1.f; }
-    bool loading() const override { return game && game->loading(); }
+    bool loading() const override { return pending || (game && game->loading()); }
     bool handlesEscape() const override;
     void handleEvent(SDL_Event&) override;
     void update(double dt) override;
@@ -49,7 +49,11 @@ private:
     std::unique_ptr<LanSession> lan;
     using Texture=std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)>;
     Texture art,logo,crest,worldArt,rateArt,volumeArt,speaker,returnArt;
-    Sunrise landscape;
+    std::unique_ptr<Sunrise> landscape;
+    struct Loading;
+    std::unique_ptr<Loading> pending;
+    void advanceLoading(double dt);
+    void drawLoading(int w,int h);
     ButtonSkin::Pointer buttons;
     enum class ReturnChoice { Closed, Resume, Leave };
     ReturnChoice returnChoice=ReturnChoice::Closed;
@@ -71,7 +75,7 @@ private:
     std::string name,seedText;
     bool replaceInput=false;
     void change(Page next);
-    void openWorld(const SoloWorld& world);
+    void openWorld(const SoloWorld& world,bool creating=false);
     void worldAction(Action action);
     void selectInput(int index);
     void beginValue(const Item& item);
@@ -83,7 +87,7 @@ private:
     void copySeed(const std::string& value);
     void leave();
     void start(const std::filesystem::path& profile,unsigned seed,
-               SceneManager::Chronicle mode=SceneManager::Disabled,std::string title={});
+               SceneManager::Chronicle mode=SceneManager::Disabled,std::string title={},bool creating=false);
     std::vector<Item> items() const;
     void activate(Action action, int step=1);
     void backdrop(int w,int h);

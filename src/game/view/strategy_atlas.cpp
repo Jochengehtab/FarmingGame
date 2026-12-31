@@ -162,7 +162,7 @@ void Atlas::drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
     if (!motion.attackTarget || motion.phase<0.3f || motion.phase>0.5f) return;
     const auto target=*motion.attackTarget;
     const float travel=(motion.phase-0.3f)*5;
-    // The four electric weapons share the normal volley timing and impact.
+    // Both company sheets share the normal volley timing and impact.
     // Origins are measured from the foot pivot in the 52 px company cells.
     int weapon=-1;
     SDL_FPoint start{foot.x,foot.y-16*scale};
@@ -171,11 +171,21 @@ void Atlas::drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
         case TroopLook::Leuchtlot: weapon=1; break;
         case TroopLook::Donnerfalter: weapon=2; break;
         case TroopLook::Bogenstrom: weapon=3; break;
+        case TroopLook::Pfeifreiher: weapon=4; break;
+        case TroopLook::Dampfrochen: weapon=5; break;
+        case TroopLook::Schlotkroete: weapon=6; break;
+        case TroopLook::Rotorpirat: weapon=7; break;
         default: break;
     }
+    const bool steam=weapon>=4;
+    auto& companyShots=steam ? steamShots : voltShots;
     if (weapon>=0 && FigureLevels::valid(motion.level)) {
-        if (!voltShots) voltShots.reset(FigureAnimations::load(renderer,"assets/wabenfunken.png"));
-        constexpr SDL_FPoint origins[]{{15,-9},{3,-9},{6,-17},{13,-16}};
+        if (!companyShots) {
+            const char* path=steam ? "assets/kesselfeuer.png" : "assets/wabenfunken.png";
+            companyShots.reset(FigureAnimations::load(renderer,path));
+        }
+        constexpr SDL_FPoint origins[]{{15,-9},{3,-9},{6,-17},{13,-16},
+                                       {17,-26},{14,-11},{13,-15},{15,-12}};
         const float unit=scale*2*SpriteSequence::unitSpriteScale;
         start={foot.x+origins[weapon].x*(motion.heading.x<0 ? -unit : unit),foot.y+origins[weapon].y*unit};
     } else weapon=-1;
@@ -188,13 +198,13 @@ void Atlas::drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPo
         const float side=i*spacing*arc, height=variant==2 ? 31*arc : 0;
         const SDL_FPoint head{start.x+travel*dx-side*dy/length,start.y+travel*dy+side*dx/length-height};
         const float vx=dx, vy=dy+(variant==2 ? 124*(2*travel-1)*scale : 0);
-        if (weapon>=0 && voltShots) {
+        if (weapon>=0 && companyShots) {
             const float tangent=4*spacing*i*(1-2*travel)*scale/length;
             const float angle=std::atan2(vy+tangent*dx,vx-tangent*dy);
-            const SDL_FRect src{24.f*std::clamp(int(4*travel),0,3),16.f*(4*(motion.level-1)+weapon),24,16};
+            const SDL_FRect src{24.f*std::clamp(int(4*travel),0,3),16.f*(4*(motion.level-1)+weapon%4),24,16};
             const SDL_FPoint pivot{16.5f*scale,8.5f*scale};
             const SDL_FRect dst{std::round(head.x-pivot.x),std::round(head.y-pivot.y),src.w*scale,src.h*scale};
-            SDL_RenderTextureRotated(renderer,voltShots.get(),&src,&dst,angle*180/SDL_PI_F,&pivot,SDL_FLIP_NONE);
+            SDL_RenderTextureRotated(renderer,companyShots.get(),&src,&dst,angle*180/SDL_PI_F,&pivot,SDL_FLIP_NONE);
             continue;
         }
         const float size=10*scale/std::max(1.0f,std::hypot(vx,vy));

@@ -207,6 +207,10 @@ void MusicMix::render(std::span<Sint16> stereo,bool fighting,float volume,float 
     }
 }
 
+void GameMusic::prepare() {
+    if (!mix.playable()) mix.load(static_cast<unsigned>(SDL_GetPerformanceCounter()));
+}
+
 bool GameMusic::start(const GameSettings& settings) {
     update(false,settings);
     return refreshOutputs(settings);
@@ -239,7 +243,7 @@ bool GameMusic::refreshOutputs(const GameSettings& settings) {
         if (option.name==settings.audioDevice && option.occurrence==settings.audioOccurrence)
             wanted=option.id;
     }
-    if (!mix.playable()) mix.load(static_cast<unsigned>(SDL_GetPerformanceCounter()));
+    prepare();
     if (!mix.playable()) return SDL_SetError("No playable audio assets found");
     // Keep the preference while unplugged, and return to it on reconnect.
     if (activeOutput()<0 || (active==SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK && !name)) {

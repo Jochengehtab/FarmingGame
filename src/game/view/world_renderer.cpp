@@ -97,10 +97,11 @@ Uint32 WorldRenderer::surfaceColor(int column,int x,int y,int phase,bool deep,Ui
 void WorldRenderer::drawInlets(void* pixels,int pitch,int phase) const {
     for (auto [i,bank]:inlets) {
         const int x=i%MAP_WIDTH,y=i/MAP_WIDTH;
-        auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+y*pitch);
+        if (!inWaterArea(x,y)) continue;
+        auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+(y-waterArea.y)*pitch);
         const bool sea=worldModel.getWaterKindAt(float(x),float(y))==WorldModel::WaterKind::Sea;
         const bool deep=sea || (worldModel.getPixels()[i]>>24)<32;
-        row[x]=sea ? surfaceColor(x/PIXEL_SIZE,2*(x/PIXEL_SIZE),2*(y/PIXEL_SIZE),phase,true,bank,1)
+        row[x-waterArea.x]=sea ? surfaceColor(x/PIXEL_SIZE,2*(x/PIXEL_SIZE),2*(y/PIXEL_SIZE),phase,true,bank,1)
                    : surfaceColor(x/PIXEL_SIZE,x*2,y,phase,deep,bank,.72f);
     }
 }
@@ -137,16 +138,16 @@ void WorldRenderer::drawMountainSnow(void* pixels,int pitch,double frame) const 
         for (const auto& flake:flakes) {
             // One sprite pixel covers one 2x2 relief cell even at half zoom.
             const int x=2*(i*w+flake.x+drift),y=2*(j*h+flake.y);
-            if (!inBounds(x,y)) continue;
+            if (!inWaterArea(x,y)) continue; // Both the window and snow cells are 2x2 aligned.
             const int height=relief[y/2*(MAP_WIDTH/2)+x/2];
             if (height<=36) continue;
             const int alpha=std::min(144,(height-36)*2)*std::min({4,flake.y,h-1-flake.y})/4;
             for (int v=y;v<y+2;++v) {
-                auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+v*pitch);
+                auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+(v-waterArea.y)*pitch);
                 for (int u=x;u<x+2;++u)
                     if (!WorldModel::tileAt({u+.5f,v+.5f}) &&
                         worldModel.getWaterKindAt(float(u),float(v))==WorldModel::WaterKind::None)
-                        row[u]=flake.rgb|Uint32(alpha);
+                        row[u-waterArea.x]=flake.rgb|Uint32(alpha);
             }
         }
     }
@@ -169,12 +170,10 @@ void WorldRenderer::drawStreams(void* pixels,int pitch,double frame) const {
         }
         return art;
     }();
-    const int block=worldModel.singleMap ? 1 : PIXEL_SIZE;
     const auto put=[&](int x,int y,Uint32 color) {
-        for (int j=0;j<block;++j) {
-            auto* row=static_cast<char*>(pixels)+(y+j)*pitch;
-            std::fill_n(reinterpret_cast<Uint32*>(row)+x,block,color);
-        }
+        if (!inWaterArea(x,y)) return;
+        auto* row=static_cast<char*>(pixels)+(y-waterArea.y)/waterStep*pitch;
+        reinterpret_cast<Uint32*>(row)[(x-waterArea.x)/waterStep]=color;
     };
     for (auto [i,color]:worldModel.getSourceRocks()) put(i%MAP_WIDTH,i/MAP_WIDTH,color);
     // Distance decreases towards the mouth. The moving highlight therefore

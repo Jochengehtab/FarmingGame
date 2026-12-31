@@ -4,152 +4,225 @@
   "width": 52,
   "height": 52,
   "palette": {
-    "q": "211a36",
-    "d": "30304e",
-    "s": "515781",
-    "p": "754041",
-    "b": "b25a3d",
-    "o": "f69435",
-    "y": "ffc751",
-    "h": "ffed93",
-    "w": "fff9df",
-    "v": "145864",
-    "t": "128e87",
-    "g": "35cda4",
-    "a": "68dec4",
-    "i": "93efc1",
-    "j": "f2ffdf",
-    "l": "61173a",
-    "m": "aa223f",
-    "r": "ec3844",
-    "f": "ff6838",
-    "k": "ffb28c",
-    "u": "b5d8e6",
-    "z": "e0fff2"
+    "q": "201b33",
+    "d": "333049",
+    "s": "515778",
+    "l": "766b7f",
+    "u": "b3d3de",
+    "w": "f5f8eb",
+    "p": "64383b",
+    "b": "a75539",
+    "o": "d56f37",
+    "y": "efa547",
+    "h": "ffe89c",
+    "v": "153b46",
+    "t": "156359",
+    "c": "357a73",
+    "a": "69aba1",
+    "i": "aedbcb",
+    "j": "edfff2",
+    "m": "802040",
+    "r": "e9313f",
+    "f": "ff7351",
+    "k": "ffc58d",
+    "n": "294559",
+    "z": "7497b8"
   },
   "layers": [
     {
-      "name": "rad",
+      "name": "schlot",
       "pivot": [
-        17,
-        32
+        32,
+        25
       ],
       "ops": [
-        "oval q 11 26 13 13",
-        "oval b 12 27 11 11",
-        "line y 12 32 22 32",
-        "line o 17 27 17 37",
-        "oval d 15 30 5 5"
-      ],
-      "rotation": "stable"
-    },
-    {
-      "name": "rolle",
-      "pivot": [
-        31,
-        32
-      ],
-      "ops": [
-        "oval q 25 26 13 13",
-        "oval b 26 27 11 11",
-        "line y 26 32 36 32",
-        "line o 31 27 31 37",
-        "oval d 29 30 5 5"
+        "grid 28 9 .qqqqqqq/qhyhyyhybq/qboooooobq/qppbbppppq/.qdddsdsq/.qslsslq/..qddsdq/..qhyybq/..qbbbpq/..qaccvq/..qcctvq/..qtttvq/.qoyooybq/.qbbpbbpq/..qqqqqq",
+        "grid 28 9 --q/-q/qq"
       ],
       "rotation": "stable"
     },
     {
       "name": "dampf",
-      "ops": [
-        "grid 26 6 .qqqq/.quiq/qizuqq../.quizuq/..qqiq/...quq"
-      ]
+      "pivot": [
+        32,
+        8
+      ],
+      "ops": [],
+      "rotation": "stable"
     },
     {
-      "name": "zug",
+      "name": "rumpf",
+      "pivot": [
+        24,
+        28
+      ],
       "ops": [
-        "grid 26 12 .qqqqqqq./qyhyyyybq/qpppppppq/.qitgtvq/.qitgtvq/.qooyobq/.qbpppbq/.qitgttq/.qttttvq/.qbpppbq",
-        "grid 10 17 ..qqqqqqqq/.qyyyhhhyoq/qobbbbbbbboq/qotggiigtvbq/qogggggttvbq/qottgtttvvbq/qobbbbbbbbpq/.qqqqqqqqqq",
-        "box q 7 23 32 8",
-        "box b 8 24 30 5",
-        "box y 8 24 30 2",
-        "grid 16 21 ..qqqqqqqq/.qyyyhhhyoq/qobbbbbbbboq/qotggiigtvbq/qogggggttvbq/qottgtttvvbq/qobbbbbbbbpq/.qqqqqqqqqq",
-        "grid 28 20 ..qqqqqq/.qyhhhyoq/qyoobboobq/qyqrkfrqoq/qoqffrrqbq/qbqrrmlqpq/.qobbbbpq/..qqqqqq",
-        "poly q 36 24 44 34 37 35",
-        "line o 37 26 41 33 38 33"
-      ]
+        "grid 6 21 ....qqqqqqqqqqqqqqqqqqqqqqqq/..qqhyhhyyyyoyhyhyyhyooyyybqq/.qboobboboobbboobbbbbobbbybboq/qyoppqqppppppppppppppppqqqqqbpq/qbpqtiiaatacaccaacaatactqprffmpq/qpqvaccaactcccttcctcttctqprrrmpq/qpqvtcctttttctttttttttttqqqqqqpq/qyoobpppppppppppppppppppppppbopq/qboboyoyooyyyhyyooyyyooyoyyybbbq/qppbbbbbbbbbbbbbbbpppbbbbbbbbppq/.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/..qslllddddddslllllsdslllllldq/..qdddqqqqqddqddssddqdddddqqq/..qqqq.....qqqqqqqqqqqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "kapsel",
+      "pivot": [
+        19,
+        23
+      ],
+      "ops": [
+        "grid 6 13 .......qqqqqq/.....qqhhyhybqq/...qqhyobooobobqq/..qyobppbbbpppbooq/.qyobqqqqqqqqqqqboq/.qbpqtciacqcaiaqpbq/qboqctaactqaaaatqboq/qbpqttctttqtccttqbpq/qbpqvtctvvqvtttvqpbq/qpqqqqqqqqqqqqqqqqpq/qyooyyyooyyoyyyoyobq/qpppbbbbppppppbbpppq/.qqqqqqqqqqqqqqqqqq",
+        "grid 11 14 ....qqqqq/...qhyhhbq/..qyoobbbpq/.qyoqqqqbpq/.qbpqlddqpq/.qboqffrqbq/.qbpqmmmqpq/.qppqqqqppq/..qbbbbbbq/...qqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "puffer",
+      "pivot": [
+        34,
+        29
+      ],
+      "ops": [
+        "grid 30 21 ...qqqqqq/..qhhyyybq/.qyoobpbooq/qyoqqqqqoboq/qboqmrfrqpbq/qbpqrrfmqbpq/qbbpqqqqqpbq/qybppbbbppbq/qopbbpbbpbboq/qpqqqqqqqqyoq/.qqslllssqbooq/...qqqqqqqoyboq/........qybobboq/........qbbbpbyoq/.......qyhyyhyyoq/.......qppppppppq/........qqqqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "turbine",
+      "pivot": [
+        25,
+        25
+      ],
+      "ops": [
+        "grid 19 19 ...qqqqqq/..qhyhhyoq/.qyoobbbobq/qyoqfrrffpbq/qopqrfyhfrpq/qbpqrfhhyfbq/qppqmrfyfrpq/.qbpqmmmpbq/.qbbppppbbq/..qpbbbbpq/...qqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "radHinten",
+      "pivot": [
+        14,
+        34
+      ],
+      "ops": [
+        "grid 9 29 ...qqqqq/..qoyyobq/.qyoqbpboq/qobqbsdpbbq/qybqhybqqyq/qoopyoqdqbq/qbbqppbqbpq/.qbpqbpboq/..qppbbpq/...qqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "radVorne",
+      "pivot": [
+        30,
+        34
+      ],
+      "ops": [
+        "grid 25 29 ...qqqqq/..qoyyobq/.qyoqbpboq/qobqbsdpbbq/qybqhybqqyq/qoopyoqdqbq/qbbqppbqbpq/.qbpqbpboq/..qppbbpq/...qqqqq"
+      ],
+      "rotation": "stable"
     },
     {
       "name": "stange",
+      "pivot": [
+        22,
+        34
+      ],
       "ops": [
-        "box q 16 30 17 3",
-        "box u 17 31 15 1",
-        "dot y 17 31 31 31"
-      ]
+        "grid 11 32 .qqqq...........qqqq/qyhobqqqqqqqqqqqyhobq/qbqpqlllluullllsbqpbq/qbboqdddddddddddbbooq/.qqqqqqqqqqqqqqqqqqq"
+      ],
+      "rotation": "stable"
     },
     {
-      "name": "fahrwerk",
+      "name": "wartung",
+      "pivot": [
+        13,
+        21
+      ],
       "ops": [
-        "rep 2 14 0 grid 11 26 ....qqqqq..../..qqbbybbqq../.qbyppqppybq./.qbqodqdobpq./qbpdoqqqodpbq/qyqdqbbbqdqyq/qyqqboyobqqyq/qbqdqbbbqdqbq/qbpdoqqqodpbq/.qpqodqdoppq./.qpbppqppbpq./..qqpobopqq../....qqqqq....",
-        "box q 8 24 31 7",
-        "box p 9 25 29 5",
-        "line b 9 28 37 28",
-        "line o 9 25 36 25",
-        "dot y 10 28 14 28 19 28 25 28 29 28 36 28",
-        "grid 36 24 qq/qbq/qybq/qybq/qoybq/qboobq/qpboobq/qpbpobq/qbbpoboq/qyoooyobq/qqqqqqqqq"
-      ]
-    },
-    {
-      "name": "kessel",
-      "ops": [
-        "grid 9 16 ...qqqqqqqq../..qyhyyyyyoq./.qobbbbbbbboq/qyqgiiigtvbopq/qoqttggtvvbopq/qbqvvttvvdbbpq/qbqvvvvvddbppq/qbpbbbbbbbbppq/.qqqqqqqqqqqq",
-        "grid 18 18 ...qqqqqqqqq../..qyhhyyyyboq./.qybboobbbbooq/qbotggggtvvbobq/qyoaiaagtvvbybq/qyotggtttvvbopq/qobttttvvvdbopq/qbbvvvvddddbppq/.qppbbbbbbbppq/..qqqqqqqqqqq",
-        "grid 26 11 .qqqqqqqq./qyhyyyyyobq/qobbbbbbbpq/.qqddddqq../..qagutvq/..qgtvvvq/..qyyyobq/..qbbbppq/..qgtvvvq/..qtvvvdq/..qqqqqqq",
-        "grid 28 20 ..qqqqqq../.qyhhhyoq./qyobbbbboq/qybqrrmqoq/qoqrkfrqbq/qbqffrrqbq/qbqmrrlqpq/.qobbbbpq/..qqqqqq",
-        "grid 16 13 ..qqq../.qyhyq./qywzwoq/qywqdbq/qouuubq/.qbbbq./..qpq..",
-        "grid 7 22 .qqqqqq/qyyhyyoq/qbpbpbpq/qyhyhyoq/qpbbbppq/.qqqqqq",
-        "line q 21 21 21 25 23 27 27 27 27 24",
-        "line y 22 21 22 25 23 26 26 26 26 24",
-        "dot h 22 22 24 26",
-        "dot b 11 18 13 18 15 18 23 19 25 19 27 19",
-        "grid 10 12 ..qq../.qrrq./qqffqq/.qboq./.qppq"
-      ]
-    },
-    {
-      "name": "kolben",
-      "ops": [
-        "grid 12 20 .qqq./.qudq/.qudq/.qudq/.qudq/.qudq/qyhybq/qbbbpq/qqqqqq"
-      ]
-    },
-    {
-      "name": "zylinder",
-      "ops": [
-        "grid 10 18 .qqqqqqq./qyhyyyyoq/qbbbbbbpq/.qiggtvq/.qgtvvvq/qyyyyyobq/qbbbbbppq/.qqqqqqq"
-      ]
-    },
-    {
-      "name": "steg",
-      "ops": [
-        "grid 14 30 ..qqq...........qqq/.qbybqqqqqqqqqqqbybq/qyoqouuuuuuuuuuuoqobq/.qbpbdddddddddddbpbq/..qqqqqqqqqqqqqqqqq"
-      ]
-    },
-    {
-      "name": "feuer",
-      "ops": [
-        "dot h 32 24",
-        "dot o 31 25 32 25 33 25"
-      ]
-    },
-    {
-      "name": "dunst",
-      "ops": [
-        "dot z 30 10"
-      ]
-    },
-    {
-      "name": "ventile",
-      "ops": []
+        "grid 8 19 ....qqqq/...qsdfrq/..qaqdqq/.qciqmrq/.qcqq.rq/qaq..qrq/qiq..qrq/qtq..qmq/.qq..qrq/..a...f"
+      ],
+      "rotation": "stable"
     }
   ],
+  "bones": {
+    "chassis": {
+      "pivot": [
+        23,
+        32
+      ],
+      "layers": [
+        "rumpf",
+        "turbine"
+      ]
+    },
+    "schlot": {
+      "pivot": [
+        32,
+        25
+      ],
+      "parent": "chassis",
+      "layers": [
+        "schlot",
+        "dampf"
+      ]
+    },
+    "kapsel": {
+      "pivot": [
+        19,
+        23
+      ],
+      "parent": "chassis",
+      "layers": [
+        "kapsel"
+      ]
+    },
+    "puffer": {
+      "pivot": [
+        34,
+        29
+      ],
+      "parent": "chassis",
+      "layers": [
+        "puffer"
+      ]
+    },
+    "radHinten": {
+      "pivot": [
+        14,
+        34
+      ],
+      "parent": "chassis",
+      "layers": [
+        "radHinten"
+      ]
+    },
+    "radVorne": {
+      "pivot": [
+        30,
+        34
+      ],
+      "parent": "chassis",
+      "layers": [
+        "radVorne"
+      ]
+    },
+    "stange": {
+      "pivot": [
+        22,
+        34
+      ],
+      "parent": "chassis",
+      "layers": [
+        "stange"
+      ]
+    },
+    "wartung": {
+      "pivot": [
+        13,
+        21
+      ],
+      "parent": "kapsel",
+      "layers": [
+        "wartung"
+      ]
+    }
+  },
   "animations": {
     "base": {
       "durations": [
@@ -169,140 +242,440 @@
         110,
         110
       ],
-      "tracks": {
-        "rad": [
-          false
-        ],
-        "rolle": [
-          false
-        ],
-        "dampf": [
-          false
-        ],
-        "zug": [
-          false
-        ],
-        "stange": [
-          false
-        ],
-        "kolben": [
-          [
-            0,
-            0
+      "tracks": {},
+      "cels": {},
+      "layerCels": {
+        "dampf": {
+          "0": [
+            "grid 26 3 ......../......../......../......w/.....uu/......l"
           ],
-          [
-            0,
-            1
+          "1": [
+            "grid 26 3 ......../......../....ww/...wuwu/....luu/......u"
           ],
-          [
-            0,
-            2
+          "2": [
+            "grid 26 3 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
-          [
-            0,
-            2
+          "3": [
+            "grid 26 3 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
-          [
-            0,
-            1
+          "4": [
+            "grid 26 3 .wuu../uwluu/..lu..u/......./......../......u"
           ],
-          [
-            0,
-            0
+          "5": [
+            "grid 26 3 ul..u/..l/...u/......../......u/.....uu"
           ],
-          [
-            0,
-            -1
+          "6": [
+            "grid 26 3 .u./...../......./.....uw/....uuwu/.....ul"
           ],
-          [
-            0,
-            -1
+          "7": [
+            "grid 26 3 ......./......../....ww/....ulu/.....ul/......l"
           ]
-        ],
-        "kessel": [
-          [
-            0,
-            0
-          ]
-        ],
-        "feuer": [
-          [
-            0,
-            0
-          ]
-        ],
-        "dunst": [
-          [
-            0,
-            0
-          ]
-        ]
+        }
       },
-      "cels": {
-        "0": [
-          "grid 28 8 .uzu./uzzzu/.uuu",
-          "grid 19 3 .uu...u/uzz..uz/..u",
-          "dot q 19 16",
-          "dot r 20 15"
-        ],
-        "1": [
-          "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
-          "dot y 33 24",
-          "grid 18 2 .u...u/uz...u",
-          "dot q 19 16",
-          "dot r 20 15"
-        ],
-        "2": [
-          "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
-          "dot y 33 24 32 23",
-          "dot w 32 24",
-          "grid 7 25 uz",
-          "grid 29 10 uzu",
-          "dot q 19 16",
-          "dot r 19 15"
-        ],
-        "3": [
-          "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
-          "dot w 32 24 33 24",
-          "dot y 31 24",
-          "grid 6 25 .uz/uzz/.u",
-          "grid 29 10 uzu",
-          "dot q 19 16",
-          "dot r 18 15"
-        ],
-        "4": [
-          "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
-          "dot y 31 24",
-          "grid 4 25 .uz./uzzuu/.uu",
-          "dot u 30 9",
-          "dot q 19 16",
-          "dot r 18 15",
-          "grid 29 10 uzu"
-        ],
-        "5": [
-          "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
-          "grid 3 24 .u/uzu/.uu",
-          "grid 29 10 uzu",
-          "dot q 19 16",
-          "dot r 19 15"
-        ],
-        "6": [
-          "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
-          "grid 3 24 uu./..uu",
-          "grid 29 10 uzu",
-          "dot m 33 25",
-          "grid 29 9 .uz",
-          "dot q 19 16",
-          "dot r 19 15"
-        ],
-        "7": [
-          "grid 20 2 .u...uu/uz...uzu",
-          "grid 29 9 .uu/uzzu",
-          "dot f 31 25",
-          "grid 29 8 .uz",
-          "dot q 19 16",
-          "dot r 20 15"
-        ]
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              0
+            ],
+            [
+              3,
+              0,
+              -1,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "schlot": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              -5
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              -1
+            ],
+            [
+              5,
+              0,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3
+            ]
+          ],
+          "kapsel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              -5
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              -1
+            ],
+            [
+              5,
+              0,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3
+            ]
+          ],
+          "puffer": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              -5
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              -1
+            ],
+            [
+              5,
+              0,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3
+            ]
+          ],
+          "radHinten": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              0
+            ],
+            [
+              4,
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "radVorne": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              0
+            ],
+            [
+              4,
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stange": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              0
+            ],
+            [
+              4,
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "wartung": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              -5
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              -1
+            ],
+            [
+              5,
+              0,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "walk": {
@@ -316,363 +689,440 @@
         80,
         80
       ],
-      "tracks": {
-        "rad": [
-          false
-        ],
-        "rolle": [
-          false
-        ],
-        "dampf": [
-          false
-        ],
-        "zug": [
-          false
-        ],
-        "stange": [
-          false
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "fahrwerk": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kessel": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kolben": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            0,
-            2
-          ]
-        ],
-        "zylinder": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "steg": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "feuer": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "dunst": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ]
-        ]
-      },
+      "tracks": {},
       "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 28 8 .uzu./uzzzu/.uuu",
-            "grid 19 3 .uu...u/uzz..uz/..u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
-            "dot y 33 24",
-            "grid 18 2 .u...u/uz...u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
-            "dot y 33 24 32 23",
-            "dot w 32 24",
-            "grid 7 25 uz",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
-            "dot w 32 24 33 24",
-            "dot y 31 24",
-            "grid 6 25 .uz/uzz/.u",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 18 15"
+            "grid 26 3 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
-            "dot y 31 24",
-            "grid 4 25 .uz./uzzuu/.uu",
-            "dot u 30 9",
-            "dot q 19 16",
-            "dot r 18 15",
-            "grid 29 10 uzu"
+            "grid 26 3 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
-            "grid 3 24 .u/uzu/.uu",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
-            "grid 3 24 uu./..uu",
-            "grid 29 10 uzu",
-            "dot m 33 25",
-            "grid 29 9 .uz",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 20 2 .u...uu/uz...uzu",
-            "grid 29 9 .uu/uzzu",
-            "dot f 31 25",
-            "grid 29 8 .uz",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              -1,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "schlot": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -6
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
+          ],
+          "kapsel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -6
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
+          ],
+          "puffer": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -6
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
+          ],
+          "radHinten": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              45
+            ],
+            [
+              2,
+              0,
+              0,
+              90
+            ],
+            [
+              3,
+              0,
+              0,
+              135
+            ],
+            [
+              4,
+              0,
+              0,
+              180
+            ],
+            [
+              5,
+              0,
+              1,
+              225
+            ],
+            [
+              6,
+              0,
+              0,
+              270
+            ],
+            [
+              7,
+              0,
+              0,
+              315
+            ]
+          ],
+          "radVorne": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              45
+            ],
+            [
+              2,
+              0,
+              0,
+              90
+            ],
+            [
+              3,
+              0,
+              0,
+              135
+            ],
+            [
+              4,
+              0,
+              0,
+              180
+            ],
+            [
+              5,
+              0,
+              1,
+              225
+            ],
+            [
+              6,
+              0,
+              0,
+              270
+            ],
+            [
+              7,
+              0,
+              0,
+              315
+            ]
+          ],
+          "stange": [
+            [
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              2,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              0
+            ],
+            [
+              4,
+              -2,
+              0,
+              0
+            ],
+            [
+              5,
+              -1,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              -2,
+              0
+            ],
+            [
+              7,
+              1,
+              -1,
+              0
+            ]
+          ],
+          "wartung": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -6
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "strike": {
@@ -686,363 +1136,453 @@
         110,
         110
       ],
-      "tracks": {
-        "rad": [
-          false
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 36 25 .r/..y"
         ],
-        "rolle": [
-          false
+        "3": [
+          "grid 41 29 ..y/.h..f/..r"
         ],
-        "dampf": [
-          false
+        "4": [
+          "grid 44 30 ....y/.y.f/.hyh..f/rfhyhyf/..hr/..f..y/....r"
         ],
-        "zug": [
-          false
-        ],
-        "stange": [
-          false
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "fahrwerk": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kessel": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kolben": [
-          [
-            0,
-            0
-          ],
-          [
-            -2,
-            1
-          ],
-          [
-            -2,
-            3
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            4,
-            0
-          ],
-          [
-            3,
-            1
-          ],
-          [
-            1,
-            3
-          ],
-          [
-            0,
-            2
-          ]
-        ],
-        "zylinder": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "steg": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "feuer": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "dunst": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "5": [
+          "grid 46 31 ..r/.f..y/..y/..f"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 28 8 .uzu./uzzzu/.uuu",
-            "grid 19 3 .uu...u/uzz..uz/..u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
-            "dot y 33 24",
-            "grid 18 2 .u...u/uz...u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
-            "dot y 33 24 32 23",
-            "dot w 32 24",
-            "grid 7 25 uz",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
-            "dot w 32 24 33 24",
-            "dot y 31 24",
-            "grid 6 25 .uz/uzz/.u",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 18 15"
+            "grid 26 3 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
-            "dot y 31 24",
-            "grid 4 25 .uz./uzzuu/.uu",
-            "dot u 30 9",
-            "dot q 19 16",
-            "dot r 18 15",
-            "grid 29 10 uzu"
+            "grid 26 3 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
-            "grid 3 24 .u/uzu/.uu",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
-            "grid 3 24 uu./..uu",
-            "grid 29 10 uzu",
-            "dot m 33 25",
-            "grid 29 9 .uz",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 20 2 .u...uu/uz...uzu",
-            "grid 29 9 .uu/uzzu",
-            "dot f 31 25",
-            "grid 29 8 .uz",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              -1,
+              1,
+              -3
+            ],
+            [
+              3,
+              0,
+              1,
+              0
+            ],
+            [
+              4,
+              1,
+              0,
+              3
+            ],
+            [
+              5,
+              1,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "schlot": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              -5
+            ],
+            [
+              4,
+              0,
+              0,
+              9
+            ],
+            [
+              5,
+              0,
+              0,
+              6
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "kapsel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              -5
+            ],
+            [
+              4,
+              0,
+              0,
+              9
+            ],
+            [
+              5,
+              0,
+              0,
+              6
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "puffer": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              -4
+            ],
+            [
+              2,
+              -3,
+              0,
+              -4
+            ],
+            [
+              3,
+              1,
+              -1,
+              -1
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              5,
+              -1,
+              0,
+              3
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "radHinten": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -15
+            ],
+            [
+              2,
+              0,
+              0,
+              -30
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              75
+            ],
+            [
+              5,
+              0,
+              0,
+              92
+            ],
+            [
+              6,
+              0,
+              0,
+              115
+            ],
+            [
+              7,
+              0,
+              0,
+              120
+            ]
+          ],
+          "radVorne": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -15
+            ],
+            [
+              2,
+              0,
+              0,
+              -30
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              75
+            ],
+            [
+              5,
+              0,
+              0,
+              92
+            ],
+            [
+              6,
+              0,
+              0,
+              115
+            ],
+            [
+              7,
+              0,
+              0,
+              120
+            ]
+          ],
+          "stange": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              -5
+            ],
+            [
+              4,
+              0,
+              0,
+              9
+            ],
+            [
+              5,
+              0,
+              0,
+              6
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "wartung": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              -5
+            ],
+            [
+              4,
+              0,
+              0,
+              9
+            ],
+            [
+              5,
+              0,
+              0,
+              6
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "sweep": {
@@ -1056,363 +1596,453 @@
         110,
         110
       ],
-      "tracks": {
-        "rad": [
-          false
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 42 34 ...y/..o"
         ],
-        "rolle": [
-          false
+        "3": [
+          "grid 45 30 ..o/..h/.y/o"
         ],
-        "dampf": [
-          false
+        "4": [
+          "grid 43 20 ..y/...o/....y/.....h/.....hy/......h/......y/......y/.....oy/.....o/....r/...f"
         ],
-        "zug": [
-          false
-        ],
-        "stange": [
-          false
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "fahrwerk": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kessel": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kolben": [
-          [
-            0,
-            0
-          ],
-          [
-            -2,
-            0
-          ],
-          [
-            -2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            3,
-            2
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0,
-            2
-          ]
-        ],
-        "zylinder": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "steg": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "feuer": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "dunst": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "5": [
+          "grid 45 23 ...f/....y/...y/....f"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 28 8 .uzu./uzzzu/.uuu",
-            "grid 19 3 .uu...u/uzz..uz/..u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
-            "dot y 33 24",
-            "grid 18 2 .u...u/uz...u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
-            "dot y 33 24 32 23",
-            "dot w 32 24",
-            "grid 7 25 uz",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
-            "dot w 32 24 33 24",
-            "dot y 31 24",
-            "grid 6 25 .uz/uzz/.u",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 18 15"
+            "grid 26 3 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
-            "dot y 31 24",
-            "grid 4 25 .uz./uzzuu/.uu",
-            "dot u 30 9",
-            "dot q 19 16",
-            "dot r 18 15",
-            "grid 29 10 uzu"
+            "grid 26 3 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
-            "grid 3 24 .u/uzu/.uu",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
-            "grid 3 24 uu./..uu",
-            "grid 29 10 uzu",
-            "dot m 33 25",
-            "grid 29 9 .uz",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 20 2 .u...uu/uz...uzu",
-            "grid 29 9 .uu/uzzu",
-            "dot f 31 25",
-            "grid 29 8 .uz",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              3
+            ],
+            [
+              3,
+              0,
+              0,
+              -5
+            ],
+            [
+              4,
+              1,
+              -1,
+              -4
+            ],
+            [
+              5,
+              1,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              1,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "schlot": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              5
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              -9
+            ],
+            [
+              4,
+              0,
+              0,
+              -13
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "kapsel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              5
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              -9
+            ],
+            [
+              4,
+              0,
+              0,
+              -13
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "puffer": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              2
+            ],
+            [
+              2,
+              0,
+              0,
+              8
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              -13
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "radHinten": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -10
+            ],
+            [
+              2,
+              0,
+              0,
+              -30
+            ],
+            [
+              3,
+              0,
+              0,
+              -90
+            ],
+            [
+              4,
+              0,
+              0,
+              -135
+            ],
+            [
+              5,
+              0,
+              0,
+              -200
+            ],
+            [
+              6,
+              0,
+              0,
+              -235
+            ],
+            [
+              7,
+              0,
+              0,
+              -240
+            ]
+          ],
+          "radVorne": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -10
+            ],
+            [
+              2,
+              0,
+              0,
+              -30
+            ],
+            [
+              3,
+              0,
+              0,
+              -90
+            ],
+            [
+              4,
+              0,
+              0,
+              -135
+            ],
+            [
+              5,
+              0,
+              0,
+              -200
+            ],
+            [
+              6,
+              0,
+              0,
+              -235
+            ],
+            [
+              7,
+              0,
+              0,
+              -240
+            ]
+          ],
+          "stange": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              5
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              -9
+            ],
+            [
+              4,
+              0,
+              0,
+              -13
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "wartung": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              5
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              -9
+            ],
+            [
+              4,
+              0,
+              0,
+              -13
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "rush": {
@@ -1426,363 +2056,453 @@
         110,
         110
       ],
-      "tracks": {
-        "rad": [
-          false
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 7 24 ..l...w/.u"
         ],
-        "rolle": [
-          false
+        "3": [
+          "grid 5 23 ...wu/..ul/.....uuuuu/......lll"
         ],
-        "dampf": [
-          false
+        "4": [
+          "grid 3 21 .uwwu/..uuulll/.....uuuwwu/.wu.....uul/..uwwuuuu/....ulll"
         ],
-        "zug": [
-          false
-        ],
-        "stange": [
-          false
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "fahrwerk": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kessel": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "kolben": [
-          [
-            0,
-            0
-          ],
-          [
-            -2,
-            2
-          ],
-          [
-            -2,
-            3
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            3,
-            0
-          ],
-          [
-            1,
-            3
-          ],
-          [
-            0,
-            2
-          ]
-        ],
-        "zylinder": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "steg": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "feuer": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "dunst": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
+        "5": [
+          "grid 3 22 .l/..u....u/.....ul/..u"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 28 8 .uzu./uzzzu/.uuu",
-            "grid 19 3 .uu...u/uzz..uz/..u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
-            "dot y 33 24",
-            "grid 18 2 .u...u/uz...u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
-            "dot y 33 24 32 23",
-            "dot w 32 24",
-            "grid 7 25 uz",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
-            "dot w 32 24 33 24",
-            "dot y 31 24",
-            "grid 6 25 .uz/uzz/.u",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 18 15"
+            "grid 26 3 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
-            "dot y 31 24",
-            "grid 4 25 .uz./uzzuu/.uu",
-            "dot u 30 9",
-            "dot q 19 16",
-            "dot r 18 15",
-            "grid 29 10 uzu"
+            "grid 26 3 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
-            "grid 3 24 .u/uzu/.uu",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
-            "grid 3 24 uu./..uu",
-            "grid 29 10 uzu",
-            "dot m 33 25",
-            "grid 29 9 .uz",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 20 2 .u...uu/uz...uzu",
-            "grid 29 9 .uu/uzzu",
-            "dot f 31 25",
-            "grid 29 8 .uz",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              -4
+            ],
+            [
+              3,
+              1,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              1,
+              4
+            ],
+            [
+              5,
+              1,
+              0,
+              1
+            ],
+            [
+              6,
+              1,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "schlot": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -6
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              14
+            ],
+            [
+              5,
+              0,
+              0,
+              9
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "kapsel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -6
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              14
+            ],
+            [
+              5,
+              0,
+              0,
+              9
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "puffer": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -2
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              4
+            ],
+            [
+              4,
+              0,
+              0,
+              6
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "radHinten": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -9
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              60
+            ],
+            [
+              4,
+              0,
+              0,
+              130
+            ],
+            [
+              5,
+              0,
+              0,
+              200
+            ],
+            [
+              6,
+              0,
+              0,
+              230
+            ],
+            [
+              7,
+              0,
+              0,
+              240
+            ]
+          ],
+          "radVorne": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -9
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              60
+            ],
+            [
+              4,
+              0,
+              0,
+              130
+            ],
+            [
+              5,
+              0,
+              0,
+              200
+            ],
+            [
+              6,
+              0,
+              0,
+              230
+            ],
+            [
+              7,
+              0,
+              0,
+              240
+            ]
+          ],
+          "stange": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -6
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              14
+            ],
+            [
+              5,
+              0,
+              0,
+              9
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "wartung": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -3
+            ],
+            [
+              2,
+              0,
+              0,
+              -6
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              14
+            ],
+            [
+              5,
+              0,
+              0,
+              9
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "swim": {
@@ -1796,363 +2516,465 @@
         110,
         110
       ],
-      "tracks": {
-        "rad": [
-          false
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 8 37 ..iuu....zt.......ttzu..../tuzz...............zuuwuuut"
         ],
-        "rolle": [
-          false
+        "1": [
+          "grid 8 37 ..iuu.......tt........zuuut/..ttz.....................zt"
         ],
-        "dampf": [
-          false
+        "2": [
+          "grid 10 36 .w.........................u/uwuzz.................zzuu/...ztt..............zz"
         ],
-        "zug": [
-          false
+        "3": [
+          "grid 9 37 .uwuu................zzuuut/..zzt.......tzt......tt...z"
         ],
-        "stange": [
-          false
+        "4": [
+          "grid 7 37 ..uzzz...............zuuw/ztuwuu............zzuuwu"
         ],
-        "ventile": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "5": [
+          "grid 8 36 ...u......................u/..uzzt...............zuwiu/...u.................zzt"
         ],
-        "fahrwerk": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "6": [
+          "grid 8 36 ...u......................w/zuuzz..................tzu/..t....................zt"
         ],
-        "kessel": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
-        ],
-        "kolben": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            7
-          ],
-          [
-            1,
-            9
-          ],
-          [
-            0,
-            9
-          ],
-          [
-            -1,
-            8
-          ],
-          [
-            -1,
-            8
-          ],
-          [
-            -1,
-            9
-          ],
-          [
-            0,
-            7
-          ]
-        ],
-        "zylinder": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
-        ],
-        "steg": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
-        ],
-        "feuer": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
-        ],
-        "dunst": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            0,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "7": [
+          "grid 10 37 .wuzz...............zztuzzt/...tt....zzz...........uuwu"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 28 8 .uzu./uzzzu/.uuu",
-            "grid 19 3 .uu...u/uzz..uz/..u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 27 6 .uzz./uzwzu/uzzzzu/.uuzu/..uu",
-            "dot y 33 24",
-            "grid 18 2 .u...u/uz...u",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 25 4 ..uzu/.uzwzuu/uzwwzzz/uzzzzuu/.uuuzu/....uu",
-            "dot y 33 24 32 23",
-            "dot w 32 24",
-            "grid 7 25 uz",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 24 3 ..uzu/.uzwzuuu/uzwwzzzzu/uzzzzzwzu/.uuuzzzu/...uuuu/......uu",
-            "dot w 32 24 33 24",
-            "dot y 31 24",
-            "grid 6 25 .uz/uzz/.u",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 18 15"
+            "grid 26 3 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 22 2 ..uzu/.uzzzz.uu/uzwwzuzzzu/uzzzzzzwzu/.uu.uzzzu/.....uuu",
-            "dot y 31 24",
-            "grid 4 25 .uz./uzzuu/.uu",
-            "dot u 30 9",
-            "dot q 19 16",
-            "dot r 18 15",
-            "grid 29 10 uzu"
+            "grid 26 3 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 21 2 ..uu...u/.uzz.uuzzu/uzzz..uzzz/.uu...uuu",
-            "grid 3 24 .u/uzu/.uu",
-            "grid 29 10 uzu",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 20 2 .uu...uu/uzz..uzzzu/.u...uuu",
-            "grid 3 24 uu./..uu",
-            "grid 29 10 uzu",
-            "dot m 33 25",
-            "grid 29 9 .uz",
-            "dot q 19 16",
-            "dot r 19 15"
+            "grid 26 3 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 20 2 .u...uu/uz...uzu",
-            "grid 29 9 .uu/uzzu",
-            "dot f 31 25",
-            "grid 29 8 .uz",
-            "dot q 19 16",
-            "dot r 20 15"
+            "grid 26 3 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              5,
+              -3
+            ],
+            [
+              1,
+              1,
+              4,
+              -4
+            ],
+            [
+              2,
+              1,
+              4,
+              -3
+            ],
+            [
+              3,
+              0,
+              5,
+              0
+            ],
+            [
+              4,
+              0,
+              6,
+              3
+            ],
+            [
+              5,
+              -1,
+              6,
+              3
+            ],
+            [
+              6,
+              -1,
+              5,
+              2
+            ],
+            [
+              7,
+              0,
+              5,
+              0
+            ]
+          ],
+          "schlot": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "kapsel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "puffer": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "radHinten": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "radVorne": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "stange": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "wartung": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     }
   }

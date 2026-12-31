@@ -218,6 +218,9 @@
     // region_load.cpp
     {"GEBIET WIRD GELADEN", "LOADING REGION"},
     {"WELT WIRD GELADEN", "LOADING WORLD"},
+    {"KRAFTWERK STARTET", "STARTING UP"},
+    {"WELT ENTSTEHT", "CREATING WORLD"},
+    {"WELT KONNTE NICHT GELADEN WERDEN", "COULD NOT LOAD WORLD"},
     {"NEUSTART SICHERT DIESE WELT UND SETZT SIE ZURUECK.", "RESTARTING BACKS UP AND RESETS THIS WORLD."},
     {"NEU BEGINNEN sichert den Spielstand und startet diese Welt neu.", "START OVER backs up your save and restarts this world."},
 
