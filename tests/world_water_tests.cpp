@@ -1198,6 +1198,21 @@ static void checkVillageRivers(SDL_Renderer* renderer,SDL_Surface* surface) {
     }
 }
 
+static void checkOpening(SDL_Renderer* renderer,SDL_Surface* surface,WorldModel& map,Daylight sky,
+                         float zoom,float x,float y,const std::vector<uint32_t>& expected) {
+    WorldRenderer staged(map);
+    staged.prepareOpening(sky);
+    staged.attach(renderer);
+    int passes=1;
+    while (!staged.uploadOpening()) check(++passes<20,"The initial map upload finishes in bounded steps");
+    check(passes>1 && staged.uploadOpening(),"Map uploads span frames and finish only once");
+    SDL_SetRenderDrawColor(renderer,0,0,0,255);
+    SDL_RenderClear(renderer);
+    staged.render(zoom,x,y);
+    SDL_RenderPresent(renderer);
+    check(copyFrame(surface)==expected,"The first frame after loading matches the ordinary terrain, water and light");
+}
+
 static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
     using Kind=WorldModel::WaterKind;
     for (unsigned seed:{315u,332u,739u,0xffffffffu}) {
@@ -1268,6 +1283,7 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         };
         const int ox=(MAP_WIDTH-surface->w)/2,oy=(MAP_HEIGHT-surface->h)/2;
         const auto before=sample(ox,oy);
+        checkOpening(renderer,surface,map,view.light.sky,1,-float(ox),-float(oy),before);
         view.update(.2);
         const auto after=sample(ox,oy);
         sample(0,0);
@@ -1457,6 +1473,7 @@ int main() {
             return copyFrame(surface);
         };
         const auto first = snapshot();
+        checkOpening(renderer,surface,world,view.light.sky,.5f,0,0,first);
         view.update(0.75);
         const auto second = snapshot();
         int seaChanges = 0, riverChanges = 0, lakeChanges = 0;

@@ -32,20 +32,8 @@ std::unique_ptr<Scene> makeWorldScene(SDL_Renderer* renderer, SceneManager& scen
     return std::make_unique<WorldScene>(renderer, scenes);
 }
 
-WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
-    : renderer(r),
-      sceneManager(sm),
-      worldModel(sm.worldSeed,findRegions()),
-      worldView(renderer, worldModel),
-      dummyEvent(),
-      mouse(camera),
-      ui(renderer)
-{
-    int w,h;
-    SDL_GetRenderOutputSize(r,&w,&h);
-    const MapViewport view{w,h};
-    camera.zoom=view.worldMinimum();
-    view.limitWorld(camera);
+WorldPreparation::WorldPreparation(const SceneManager& sm)
+    : model(sm.worldSeed,findRegions(sm)),view(model) {
     if (last && !sm.villageDirectory.empty()) {
         std::ifstream saved(regions[*last].path);
         std::string line;
@@ -57,9 +45,26 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
             }
         }
     }
+    view.prepareOpening(mapTime.light());
+}
+
+WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
+    : WorldScene(r,sm,std::make_unique<WorldPreparation>(sm),false) {}
+
+WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm, std::unique_ptr<WorldPreparation> ready,bool staged)
+    : renderer(r),sceneManager(sm),data(std::move(ready)),regions(data->regions),last(data->last),
+      worldModel(data->model),worldView(data->view),mapTime(data->mapTime),
+      dummyEvent(),mouse(camera),ui(renderer) {
+    worldView.attach(r);
+    if (!staged) while (!worldView.uploadOpening()) {}
+    int w,h;
+    SDL_GetRenderOutputSize(r,&w,&h);
+    const MapViewport view{w,h};
+    camera.zoom=view.worldMinimum();
+    view.limitWorld(camera);
     if (sm.singleMap()) marker.reset(FigureAnimations::load(r,"assets/map_focus.png"));
     if (sm.chronicle==SceneManager::Following && regions.empty())
-        escape=std::make_unique<PowerEscape>(r,sm.settings);
+        escape=std::make_unique<PowerEscape>(r,sm.settings,staged);
     ui.addButton(i18n::tr("ZUM DORF"), [this] {
         if (sceneManager.singleMap()) visitSolo({});
         else if (last) visit(*last);
@@ -77,6 +82,12 @@ WorldScene::WorldScene(SDL_Renderer* r, SceneManager& sm)
 
 WorldScene::~WorldScene() = default;
 
+bool WorldScene::prepareOpening() {
+    const bool mapReady=worldView.uploadOpening();
+    const bool storyReady=!escape || escape->prepare();
+    return mapReady && storyReady;
+}
+
 float WorldScene::awakeningTime() const {
     return factoryMusic() ? escape->awakeningTime() : -1.f;
 }
@@ -85,8 +96,7 @@ bool WorldScene::handlesEscape() const {
     return tutorial || journey || (escape && last) || (parked && (parked->panel.boarding || parked->overview));
 }
 
-std::optional<Selection> WorldScene::findRegions() {
-    const auto& sm=sceneManager;
+std::optional<Selection> WorldPreparation::findRegions(const SceneManager& sm) {
     if (sm.singleMap()) {
         // A named world always projects its own central village, even before the first save.
         Selection site{true,MAP_WIDTH/2,MAP_HEIGHT/2,{GRASS.r,GRASS.g,GRASS.b,255},sm.worldSeed};

@@ -14,9 +14,25 @@ class Tutorial;
 class RegionLoad;
 class PowerEscape;
 
+// Owns the CPU data while a world is being built. The model stays at a
+// stable address because its water and lighting caches refer to it.
+struct WorldPreparation {
+    explicit WorldPreparation(const SceneManager& scenes);
+    struct Region { Selection site; std::filesystem::path path; int alert=0; };
+    std::vector<Region> regions;
+    std::optional<std::size_t> last;
+    DayCycle mapTime;
+    WorldModel model;
+    WorldRenderer view;
+private:
+    std::optional<Selection> findRegions(const SceneManager& scenes);
+};
+
 class WorldScene : public Scene {
 public:
     WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager);
+    WorldScene(SDL_Renderer* renderer, SceneManager& sceneManager, std::unique_ptr<WorldPreparation> ready,bool staged=true);
+    bool prepareOpening();
     ~WorldScene() override;
     bool loading() const override { return journey!=nullptr; }
     bool factoryMusic() const override { return escape && !journey; }
@@ -32,14 +48,13 @@ private:
     SDL_Renderer* renderer;
     SceneManager& sceneManager;
 
-    struct Region { Selection site; std::filesystem::path path; int alert=0; };
-    std::vector<Region> regions;
-    std::optional<std::size_t> last;
+    std::unique_ptr<WorldPreparation> data;
+    std::vector<WorldPreparation::Region>& regions;
+    std::optional<std::size_t>& last;
     bool returning=false;
-    std::optional<Selection> findRegions();
-    WorldModel worldModel;
-    WorldRenderer worldView;
-    DayCycle mapTime;
+    WorldModel& worldModel;
+    WorldRenderer& worldView;
+    DayCycle& mapTime;
     std::unique_ptr<class TileScene> parked;
     std::optional<SDL_FPoint> focus, cursor;
     void onReturn(std::unique_ptr<Scene> scene) override;
