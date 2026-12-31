@@ -725,6 +725,7 @@ void PowerEscape::drawLifting(View camera) {
 
 void PowerEscape::drawHall(const View& camera) {
     const int frame=int(clock*8)%8;
+    const int rack=PowerHouse::rackFrame(clock);
     constexpr float top=-405, rail=top+224;
     const int ambient=settings.quality==GameSettings::Economy ? 0 : frame;
     // The flywheel and its downstream equipment share a mechanical phase.
@@ -743,12 +744,12 @@ void PowerEscape::drawHall(const View& camera) {
             const int machine=bay==0 ? PowerHouse::waterFrame(clock) : output;
             camera.stamp(generators[bay],machine,x,top,256,224,8);
         } else if (i==2) {
-            camera.stamp(archive,ambient,x,top,256,224);
+            camera.stamp(archive,rack,x,top,256,224);
         } else {
             constexpr int sections[]{1,4,5,7,10,11};
             const auto part=std::find(std::begin(sections),std::end(sections),i);
             if (part==std::end(sections)) camera.stamp(hall,ambient,x,top,256,224);
-            else camera.stamp(backwall,8*int(part-std::begin(sections))+ambient,x,top,256,224,8);
+            else camera.stamp(backwall,8*int(part-std::begin(sections))+(i==1 ? rack : ambient),x,top,256,224,8);
         }
         camera.stamp(joint,output,x-16,top+170,32,48);
         for (int j=0;j<4;++j) camera.stamp(bus,output,x+64*j,rail,64,40);

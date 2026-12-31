@@ -2102,6 +2102,16 @@ void checkPowerHouse() {
     auto* backwall=IMG_Load(getAssetPath("assets/story_backwall.png").c_str());
     require(backwall && backwall->w==8*256 && backwall->h==6*224,"Six distinct sections of the rear wall");
     SDL_DestroySurface(backwall);
+    auto* archive=IMG_Load(getAssetPath("assets/story_foundry_archive.png").c_str());
+    require(archive && archive->w==8*256 && archive->h==224,"Eight frames of cooling and tape storage");
+    SDL_DestroySurface(archive);
+    const PowerHouse::Fixture rack{PowerHouse::MemoryRack,624,-76};
+    require(PowerHouse::rackFrame(.119f)==0 && PowerHouse::rackFrame(.12f)==1 &&
+            PowerHouse::rackFrame(.25f)==2 && PowerHouse::rackFrame(.999f)==7 &&
+            PowerHouse::rackFrame(1)==0,"The rack alternates 120 and 130 ms exposures");
+    for (int i=0;i<8;++i)
+        require(rack.frame(i/8.f)==8+i && rack.frame(i/8.f)==8+PowerHouse::rackFrame(i/8.f),
+                "Memory drives stay in sync with the archive above them");
     auto* panels=IMG_Load(getAssetPath("assets/story_service_units.png").c_str());
     require(panels && panels->w==9*80 && panels->h==3*96,"Pressure gauge, meter and floodlight");
     SDL_DestroySurface(panels);

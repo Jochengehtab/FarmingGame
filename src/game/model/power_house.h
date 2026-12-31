@@ -64,6 +64,11 @@ struct PowerHouse {
         if (col>=75 && col<=77) return 3;
         return 0;
     }
+    // The intake pipe, archive and memory rack form one continuous machine.
+    static int rackFrame(float clock) {
+        const int ms=int(std::lround(clock*1000))%1000;
+        return ms/250*2+(ms%250>=120);
+    }
     // Lens and prism share story_optics. The remaining clips follow story_unique_devices.
     enum Equipment {
         GestureReader, Sorter, Wreck, Vat,
@@ -80,6 +85,7 @@ struct PowerHouse {
                 return (kind==Lens ? 0 : 48)+ms/250*2+(ms%250>=120);
             }
             const int first=kind<Condenser ? 0 : (kind-Condenser)*8+(kind>GripBench ? 32-8 : 0);
+            if (kind==MemoryRack) return first+rackFrame(clock);
             if (kind==GripBench) {
                 // Four exposures of 190, 190, 180 and 190 ms per stroke.
                 const int ms=int(std::lround(clock*1000))%6000;
