@@ -166,6 +166,22 @@ static void checkFlagWind(StrategySprites::Atlas& atlas,SDL_Renderer* renderer,S
                 "The wind turns through all eight folds in both directions");
     }
 
+    // The first wind bank must match the roof that it replaces, including at upgrade boundaries.
+    auto* buildings=IMG_Load(getAssetPath("assets/village_motion.png").c_str());
+    auto* flags=IMG_Load(getAssetPath("assets/village_wind.png").c_str());
+    require(buildings && flags,"Load building and wind atlases");
+    for (bool enemy : {false,true}) for (int level=1;level<=20;++level) for (int pose=0;pose<8;++pose) {
+        const auto strip=VillageLevelsArt::hallFlag(level,enemy,pose);
+        for (int y=0;y<strip.h;++y) for (int x=0;x<strip.w;++x) {
+            Uint8 r,g,b,a,fr,fg,fb,fa;
+            require(SDL_ReadSurfacePixel(buildings,174*(8*enemy+pose)+x,156*(level-1)+y,&r,&g,&b,&a) &&
+                    SDL_ReadSurfacePixel(flags,strip.x+x,strip.y+y,&fr,&fg,&fb,&fa) &&
+                    r==fr && g==fg && b==fb && a==fa,"Wind strip matches the town hall roof at every level");
+        }
+    }
+    SDL_DestroySurface(flags);
+    SDL_DestroySurface(buildings);
+
     // Keep the building clock still. Only the persisted village time changes.
     const auto cloth=[&](C::Kind kind,bool enemy,int level,double elapsed) {
         DayCycle day;
