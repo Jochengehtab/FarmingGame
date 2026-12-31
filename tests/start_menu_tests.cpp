@@ -1172,17 +1172,33 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     advance(20);
     require(!menu.loading() && (menu.takeSounds() & cue(Sound::Step)),"Escape on foot into the service tunnel");
     draw();
-    advance(55);
-    require(menu.takeSounds() & cue(Sound::Collapse),"The beam hits the factory outside");
-    draw();
+    advance(95);
+    require(menu.takeSounds() & cue(Sound::DarkBeam),"The shadow strikes after the hero leaves the tunnel");
+    const auto beam=draw();
     key(menu,SDL_SCANCODE_SPACE);
-    advance(150);
-    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Collapse)),"The second chimney falls before the reading pause");
+    advance(100);
+    require((menu.takeSounds() & cue(Sound::Collapse)) && draw()!=beam,"The factory falls in stages");
+    advance(80);
+    const auto stairs=draw();
+    require(menu.takeSounds() & cue(Sound::Step),"The hero descends the stairs");
+    advance(160);
+    const auto forest=draw();
+    require(forest!=stairs && (menu.takeSounds() & cue(Sound::Step)),"A long forest walk leads to the pier");
+    advance(180);
+    const auto plunge=menu.takeSounds();
+    require((plunge & cue(Sound::Jump)) && (plunge & cue(Sound::Splash)),"The hero jumps off the pier");
+    advance(110);
+    const auto swim=draw();
+    require(!menu.loading() && swim!=forest && (menu.takeSounds() & cue(Sound::Swim)),
+            "The crossing is still underway after thirty seconds");
+    advance(120);
+    const auto shore=menu.takeSounds();
+    require((shore & cue(Sound::Splash)) && (shore & cue(Sound::Step)) && draw()!=swim,
+            "The hero climbs onto the village path");
+    advance(67);
+    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Greeting)),"The door opens before the handoff");
     draw();
-    advance(60);
-    require(!menu.takeSounds() && !menu.loading(),"The ruins hold until the player follows the lights");
-    click(menu,480,500,true);
-    advance(1);
+    advance(15);
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
@@ -2086,8 +2102,14 @@ void checkPowerHouse() {
     require(trials && trials->w==10*192 && trials->h==6*112,"Only the offered hand and the reflex remain on the training sheet");
     SDL_DestroySurface(trials);
     auto* escape=IMG_Load(getAssetPath("assets/story_flight.png").c_str());
-    require(escape && escape->w==10*192 && escape->h==7*112,"The first strike and the outdoor escape ship together");
+    require(escape && escape->w==10*192 && escape->h==18*112,"Ambush, factory collapse and stairs fit one mobile texture");
     SDL_DestroySurface(escape);
+    auto* road=IMG_Load(getAssetPath("assets/story_road.png").c_str());
+    require(road && road->w==10*192 && road->h==13*112,"The forest and pier ship together");
+    SDL_DestroySurface(road);
+    auto* crossing=IMG_Load(getAssetPath("assets/story_crossing.png").c_str());
+    require(crossing && crossing->w==10*192 && crossing->h==16*112,"The swim and village arrival ship together");
+    SDL_DestroySurface(crossing);
     auto* tunnel=IMG_Load(getAssetPath("assets/story_tunnel.png").c_str());
     require(tunnel && tunnel->w==8*128 && tunnel->h==128,"The emergency exit has eight alarm frames");
     const auto litArrow=[&](float time,int x,int y) {
