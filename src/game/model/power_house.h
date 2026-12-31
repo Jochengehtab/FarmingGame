@@ -64,6 +64,11 @@ struct PowerHouse {
         double turns() const {
             return seconds<spinUp ? seconds*seconds/4 : seconds-1;
         }
+        // One shot. The brushes strike at 1 s and discharge into the feed at 2 s.
+        int ignitionFrame() const {
+            const double t=seconds+1e-6-.76;
+            return t>=0 && t<1.6 ? int(t*25) : -1;
+        }
         bool pumping() const { return seconds+1e-6>=spinUp; }
         bool ready() const { return seconds+1e-6>=connected; }
         // Four phases of the electrical pulse per crank position.

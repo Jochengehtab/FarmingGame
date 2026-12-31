@@ -1010,6 +1010,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the training pod");
     const Sound stations[]{Sound::Bolt,Sound::Memory};
     const auto prime=[&](int bay) {
+        if (bay==1) {
+            // At 25 FPS, accumulated float steps fall just short of each whole second.
+            for (auto sound:{Sound::Hammer,Sound::Bolt}) {
+                for (int i=0;i<24;++i) menu.update(.04f);
+                require(!(menu.takeSounds() & cue(sound)),"No sound before the contact closes");
+                menu.update(.04f);
+                require(menu.takeSounds() & cue(sound),"The sound and the contact flash coincide");
+            }
+            advance(20);
+            return;
+        }
         advance(35);
         const auto drive=draw();
         const auto crank=menu.takeSounds();
@@ -2229,6 +2240,16 @@ void checkPowerHouse() {
             lit(24,38,67) && !lit(24,38,117) && lit(30,38,117) && !lit(30,38,67),
             "Power travels from the dynamo through the relay to the upper and lower drives in order");
     SDL_DestroySurface(power);
+    auto* ignition=IMG_Load(getAssetPath("assets/story_plant_induction_start.png").c_str());
+    require(ignition && ignition->w==8*256 && ignition->h==5*192,"Forty induction start frames");
+    const auto sparkAt=[&](int frame,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(ignition,frame%8*256+x,frame/8*192+y,&r,&g,&b,&a),"Read the generator flash");
+        return a && g>160 && (r>180 || b>180);
+    };
+    require(sparkAt(6,95,58) && sparkAt(13,160,58) && sparkAt(21,82,136) && sparkAt(23,176,136) &&
+            sparkAt(31,128,149) && !sparkAt(39,128,149),"Sparks move from the rotor to the power outlet and fade");
+    SDL_DestroySurface(ignition);
     auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
     require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
     SDL_DestroySurface(diesel);
@@ -2263,17 +2284,22 @@ void checkPowerHouse() {
                     "Only the running feed loops through its 32 phases");
         generator.advance(1./32,false);
     }
-    for (int fps:{10,30,60,144}) {
+    for (int fps:{10,25,30,60,144}) {
         PowerHouse::Drive drive;
         const auto run=[&](int frames,bool load) {
             while (frames--) drive.advance(1./fps,load);
         };
-        run(2*fps-1,false);
+        require(drive.ignitionFrame()==-1,"The generator is dark before startup");
+        run(fps,false);
+        require(drive.ignitionFrame()==6,"The first arc meets the quarter-turn hammer strike");
+        run(fps-1,false);
         require(!drive.pumping() && !drive.ready(),"The shaft builds speed before opening the valve");
         run(1,false);
         require(drive.pumping() && drive.frame()==0 && !drive.ready(),"The outlet opens at top dead centre");
+        require(drive.ignitionFrame()==31,"The last discharge launches the first pulse");
         run(fps,false);
         require(drive.ready() && drive.frame()==0,"First delivery arrives after another turn");
+        require(drive.ignitionFrame()==-1,"The startup sparks do not loop while the generator runs");
         run(9*fps,false);
         require(!drive.work,"Waiting for a command cannot raise the bridge");
         run(2*fps,true);

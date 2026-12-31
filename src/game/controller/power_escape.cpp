@@ -150,6 +150,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&generators[0],"assets/story_plant_water.png"},
         {&generators[1],"assets/story_plant_steam.png"},
         {&generators[2],"assets/story_plant_induction.png"},
+        {&inductionStart,"assets/story_plant_induction_start.png"},
         {&generators[3],"assets/story_plant_diesel.png"},
         {&generators[4],"assets/story_plant_atomic.png"},
         {&machines[0],"assets/story_awakening.png"},
@@ -207,6 +208,7 @@ bool PowerEscape::prepare() {
     }
     if (phase==Lifting && !lifting) change(Wake);
     if (light) SDL_SetTextureBlendMode(light.get(),SDL_BLENDMODE_MOD);
+    if (inductionStart) SDL_SetTextureBlendMode(inductionStart.get(),SDL_BLENDMODE_ADD);
     if (structure) SDL_SetTextureBlendMode(structure.get(),SDL_BLENDMODE_BLEND);
     return true;
 }
@@ -471,7 +473,8 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         const auto previous=drive.turns();
         drive.advance(step,phase==Engage);
         if (phase==Prime) {
-            const auto passes=[&](double turn) { return previous<turn && drive.turns()>=turn; };
+            // Use the same tolerance as the pulse animation at exact frame boundaries.
+            const auto passes=[&](double turn) { return previous+1e-6<turn && drive.turns()+1e-6>=turn; };
             if (passes(.25)) sounds|=cue(Sound::Hammer);
             if (plant.opened==2 && (passes(.5) || passes(1.5))) sounds|=cue(Sound::Engine);
             if (passes(1)) sounds|=cue(plant.opened ? Sound::Bolt : Sound::Steam);
@@ -763,6 +766,10 @@ void PowerEscape::drawHall(const View& camera) {
             camera.stamp(hall,ambient,x,top,256,224);
             const int machine=bay==0 ? turbine : output;
             camera.stamp(generators[bay],machine,x,top,256,224,8);
+            if (bay==2 && driving(bay)) {
+                const int spark=drive.ignitionFrame();
+                if (spark>=0) camera.stamp(inductionStart,spark,x,top,256,192,8);
+            }
         } else if (i==2) {
             camera.stamp(archive,rack,x,top,256,224);
         } else {

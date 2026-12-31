@@ -342,6 +342,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_plant_steam.png"
         "${ASSETS_DIR}/story_plant_rack_power.png"
         "${ASSETS_DIR}/story_plant_induction.png"
+        "${ASSETS_DIR}/story_plant_induction_start.png"
         "${ASSETS_DIR}/story_plant_diesel.png"
         "${ASSETS_DIR}/story_plant_transmission.png"
         "${ASSETS_DIR}/story_plant_actuators.png"

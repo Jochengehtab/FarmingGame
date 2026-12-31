@@ -26,7 +26,7 @@ private:
     Texture load(const char* name);
     Texture wall,floor,lift,vent,brokenLines,memorySheet,flight,encounter,lifting;
     Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
-    Texture transmission,rackPower,actuators,devices,optics,specimens,backwall,serviceUnits;
+    Texture transmission,rackPower,inductionStart,actuators,devices,optics,specimens,backwall,serviceUnits;
     std::array<Texture,4> fixtures;
     std::array<Texture,5> generators;
     std::array<Texture,5> machines;
