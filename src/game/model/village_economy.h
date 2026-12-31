@@ -331,13 +331,13 @@ public:
     }
 
     void writeHome(std::ostream& out) const {
+        out<<std::setprecision(std::numeric_limits<double>::max_digits10)<<ore(0)<<'\n';
+        market.write(out);
         if (std::any_of(partsLeft.begin(),partsLeft.end(),[](int n){ return n>0; })) {
             out<<"FOUNDRY1 "<<foundation;
             for (int n:partsLeft) out<<' '<<n;
             out<<'\n';
         }
-        out<<std::setprecision(std::numeric_limits<double>::max_digits10)<<ore(0)<<'\n';
-        market.write(out);
         for (const auto& r : routes)
             if (r.base==0) out<<r.seconds<<' '<<r.firstTrip<<'\n';
         out<<"PRODUCTION1";
@@ -349,6 +349,7 @@ public:
     bool readHome(std::istream& in, std::span<const float> lengths, std::span<const int> owners={}) {
         if (!owners.empty() && owners.size()!=lengths.size()) return false;
         auto saved=*this;
+        if (routes.size()!=stocks.size() || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
         // No foundry record means a legacy save, free play or a completed squad.
         saved.foundation=false;
         saved.partsLeft.fill(0);
@@ -360,7 +361,6 @@ public:
                 if (!(in>>n) || n<0 || n>partCount || (saved.foundation && n!=partCount)) return false;
             saved.routes[0].laying=shaftSeconds;
         }
-        if (routes.size()!=stocks.size() || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
         for (std::size_t i=0;i<lengths.size();++i) {
             const int base=owners.empty()?0:owners[i];
             if (!valid(base) || !std::isfinite(lengths[i]) || lengths[i]<=0) return false;

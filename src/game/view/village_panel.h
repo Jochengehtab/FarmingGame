@@ -60,13 +60,13 @@ public:
             return SDL_PointInRectFloat(&p,&area);
         }
 
-        void draw(SDL_Renderer* renderer, const ButtonSkin::Pointer& buttons, int cost, bool ready) const {
+        void draw(SDL_Renderer* renderer, const ButtonSkin::Pointer& buttons, int cost, bool ready, bool foundation=false) const {
             const auto button=[&](SDL_FRect r,const std::string& value,ButtonSkin::State state) {
                 ButtonSkin::draw(renderer,r,state);
                 ButtonSkin::label(renderer,r,value,state,std::max(1,int(std::round(r.h/14))));
             };
             button(info,i18n::tr("INFO"),buttons.state(info));
-            button(upgrade,cost?i18n::tr("AUSBAU ")+std::to_string(cost):i18n::tr("MAX"),
+            button(upgrade,foundation?i18n::tr("BAUEN"):cost?i18n::tr("AUSBAU ")+std::to_string(cost):i18n::tr("MAX"),
                    buttons.state(upgrade,ready,ready));
         }
     };
@@ -379,7 +379,7 @@ public:
             for (std::size_t i=0;i<choices.size();++i) {
                 const auto kind=choices[i];
                 const auto card=ui.option(static_cast<int>(i));
-                const int price=economy.constructionPrice(kind);
+                const int price=kind==C::Mine && economy.needsShaft() ? 0 : economy.constructionPrice(kind);
                 const bool ready=economy.ore(0)>=price;
                 ButtonSkin::draw(renderer,card,buttons.state(card),ui.scale);
                 const float mid=card.y+card.h/2;

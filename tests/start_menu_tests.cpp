@@ -1202,6 +1202,10 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
+    menu.takeSounds();
+    key(menu,SDL_SCANCODE_RETURN);
+    advance(1); // The outer menu collects scene sounds on its next update.
+    require(menu.takeSounds() & cue(Sound::Click),"Arrive in the playable village and open the mine from its objective");
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -1219,6 +1223,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     std::ifstream shared(*storySaves.begin());
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
+    require(data.find("FOUNDRY1 1 3 3 3 3")!=std::string::npos,"The escape leads to an unbuilt mine and four blueprints");
     click(menu,480,346);
     finishOpening(menu,screen);
     draw();
@@ -2505,6 +2510,37 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     toggle();
     require(sm.chronicle==SceneManager::Following,"Resume the chronicle in the same scene");
     const auto prompt=VillageTouch::Layout(960,540).notice(960,540,380*1.125f,47*1.125f);
+    const auto press=[&](SDL_FRect box){click(*village,box.x+box.w/2,box.y+box.h/2,true);};
+    const UpgradeMenu kit(960,540,1+VillageRoster::home.size());
+    const UpgradeMenu buildings(960,540,VillageUpgrades::foundingSites);
+    const auto plot=draw();
+    press(prompt);
+    require(village->handlesEscape() && !village->readingStory() && draw()!=plot,"Open the founding shaft from the objective");
+    press(buildings.buy());
+    require((village->takeSounds() & cue(Sound::Build)) && read().find("FOUNDRY1 0 3 3 3 3")!=std::string::npos,
+            "The villagers provide the first timbers");
+    tick(60);
+    require(draw()!=plot,"Build the shaft and track in stages");
+    key(*village,SDL_SCANCODE_K);
+    draw();
+    press(kit.buy());
+    require(village->takeSounds() & cue(Sound::Denied),"A half-built shaft cannot finance an ally");
+    tick(210);
+    press(kit.buy());
+    require((village->takeSounds() & cue(Sound::Hammer)) && read().find("FOUNDRY1 0 3 2 3 3")!=std::string::npos,
+            "Spend the first three deliveries on the knight's chassis");
+    village.reset();
+    visit();
+    advance();
+    tick(198);
+    press(kit.buy());
+    require(read().find("FOUNDRY1 0 3 1 3 3")!=std::string::npos,"Continue with the sword after a reload");
+    tick(245);
+    press(kit.buy());
+    require((village->takeSounds() & cue(Sound::Recruit)) && read().find("FOUNDRY1 0 3 0 3 3")!=std::string::npos,
+            "The heart brings the knight to life before the election");
+    village.reset();
+    visit();
     click(*village,prompt.x+prompt.w/2,prompt.y+prompt.h/2,true);
     require(!village->handlesEscape(),"The hero must reach the hall first");
     for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
@@ -2847,6 +2883,17 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     std::filesystem::remove(path);
     require(sm.villagePath(0)==path,"A separate story directory is never used as a fallback");
     visit();
+    key(*village,SDL_SCANCODE_B);
+    press(hud.option(0));
+    press(buildings.buy());
+    tick(1900);
+    require(!village->readingStory() && read().find("DEFENCE2 0 90 ")!=std::string::npos,
+            "The first raid waits for a companion even after the usual launch time");
+    key(*village,SDL_SCANCODE_K);
+    press(kit.item(1));
+    for (int i=0;i<3;++i) press(kit.buy());
+    require(read().find("FOUNDRY1 0 0 3 3 3")!=std::string::npos,
+            "A new village may start with a worker instead of a knight");
     reach();
     village.reset();
     require(state(T::Wake).memories==0,"A fresh village ignores outside story checkpoints");

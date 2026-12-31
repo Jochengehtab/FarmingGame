@@ -474,6 +474,8 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
     bases=std::move(village);
     for (std::size_t i=initialBuildings;i<bases.buildings.size();++i) registerBuilding(bases.buildings[i]);
     if (region.active && !skeleton.readBattle(in,*player,tileModel,defenders)) return false;
+    for (int i=0;i<int(defenders.size());++i)
+        if (supplies.economy().unfinished(i+1) && (defenders[i].health || defenders[i].level!=1)) return false;
     // Layout-only villages have no saved unit positions.
     if (!region.active) for (auto& unit:defenders) {
         auto spot=troopSpot(unit.position);

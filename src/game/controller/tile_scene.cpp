@@ -108,6 +108,10 @@ void TileScene::populateVillage() {
             villageSave.clear();
         }
         if (region.active && sceneManager.chronicle!=SceneManager::Disabled) {
+            if (!saved.is_open() && !sceneManager.singleMap() && !rails[0].alignment().points.empty()) {
+                supplies.beginStory(defenders);
+                tale.emplace();
+            }
             loadStoryArt();
             applyStoryProgress();
         }
@@ -473,7 +477,8 @@ void TileScene::toggleVillageMenu(GameSettings::Shortcut action, int w, int h) {
     else if (action==GameSettings::Trade) panel.trading=true;
     else if (action==GameSettings::Village) chooseUpgrade({U::Village,0},w,h);
     else {
-        const int slot=selected.size()==1 && !builderSelected() ? static_cast<int>(*selected.begin()) : 0;
+        const int slot=supplies.economy().firstCompanionPending() && skeleton.remainingPlayerHealth() ?
+            assemblySlot() : selected.size()==1 && !builderSelected() ? static_cast<int>(*selected.begin()) : 0;
         chooseUpgrade({U::Squad,slot},w,h);
     }
 }
@@ -577,6 +582,10 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         panel.close();
         for (std::size_t i=0;i<panel.choices.size();++i) {
             if (!hit(layout.option(static_cast<int>(i)))) continue;
+            if (panel.choices[i]==StrategyCampaign::Mine && supplies.economy().needsShaft()) {
+                chooseUpgrade({VillageUpgrades::Village,StrategyCampaign::Mine},w,h);
+                return true;
+            }
             panel.placement=panel.choices[i];
             playSound(Sound::Click);
             pointer={-1,-1};
@@ -596,7 +605,8 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
     }
     if (!touch && hovered && hovered->actions.contains(screen) && !obscuredUnitAt(screen)) {
         const VillageUpgrades::Target target{VillageUpgrades::Village,hovered->slot};
-        if (hit(hovered->actions.upgrade) && upgrades.buy(target)) playSound(Sound::Upgrade);
+        if (target.slot==StrategyCampaign::Mine && supplies.economy().needsShaft()) chooseUpgrade(target,w,h);
+        else if (hit(hovered->actions.upgrade) && upgrades.buy(target)) playSound(Sound::Upgrade);
         else if (hit(hovered->actions.info) || hit(hovered->actions.upgrade)) {
             if (hit(hovered->actions.upgrade)) playSound(Sound::Denied);
             chooseUpgrade(target,w,h);
@@ -1382,6 +1392,7 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         } else {
             if (building.kind==StrategyCampaign::Wall) drawables.back().wallLinks=walls.mask(building.foot);
             if (warmIndex) continue;
+            if (slot==StrategyCampaign::Mine && shaftSite && economy.trackProgress(0)<1 && economy.firstCompanionPending()) continue;
             const auto rank=upgrades.level({VillageUpgrades::Village,slot});
             campArt.drawBuildingShadow(renderer,tileModel,camera,building.kind,false,building.foot,rank,light.sky,
                                        nullptr,drawables.back().wallLinks);
@@ -1580,6 +1591,11 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
                     }
                     continue;
                 }
+                if (sprite.id==StrategyCampaign::Mine && shaftSite && economy.trackProgress(0)<1 && economy.firstCompanionPending()) {
+                    const int frame=int(4*economy.trackProgress(0));
+                    FigureAnimations::drawCell(renderer,shaftSite.get(),frame,4,64,48,{32,40},foot,camera.zoom,SDL_FLIP_NONE);
+                    continue;
+                }
                 const auto tint=defence && defence->hitFlash>0 ? SDL_Color{255,142,127,255} : SDL_Color{255,255,255,255};
                 campArt.draw(renderer,sprite,foot,2*camera.zoom,tint,appearance);
                 if (defence && defence->health>0 && defence->health<defence->maxHealth()) {
@@ -1691,7 +1707,7 @@ void TileScene::render(const double fps) {
         if (panel.upgrading) {
             const auto t=*panel.upgrading;
             UpgradeMenu(winW,winH,upgrades.count(t.tab)).draw(renderer,upgrades,t,supplies.economy(),
-                campArt,friendArt,traders,mineCart,panel.buttons);
+                campArt,friendArt,traders,mineCart,panel.buttons,assemblyParts.get());
         }
     }
 }

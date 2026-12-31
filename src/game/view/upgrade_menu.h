@@ -38,5 +38,5 @@ struct UpgradeMenu {
     void draw(SDL_Renderer* renderer, const U& levels, U::Target focus, const VillageEconomy& economy,
               const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
               const FigureAnimations::LevelSheets& traders, const MineRail::CartSheets& carts,
-              const ButtonSkin::Pointer& buttons={}) const;
+              const ButtonSkin::Pointer& buttons={}, SDL_Texture* parts=nullptr) const;
 };

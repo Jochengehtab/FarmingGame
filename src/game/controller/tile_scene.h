@@ -166,6 +166,7 @@ private:
     decltype(actionIcons) cage{nullptr,SDL_DestroyTexture}, bell{nullptr,SDL_DestroyTexture};
     std::unique_ptr<StoryMemory> memory;
     decltype(actionIcons) book{nullptr,SDL_DestroyTexture}, pulse{nullptr,SDL_DestroyTexture}, storyFrame{nullptr,SDL_DestroyTexture};
+    decltype(actionIcons) shaftSite{nullptr,SDL_DestroyTexture}, assemblyParts{nullptr,SDL_DestroyTexture};
     bool reading=false, storySaveFailed=false, storyDismissed=false, storyPaused=false;
     float storyClock=0;
     struct Objective {
@@ -317,6 +318,7 @@ private:
     VillageUpgrades upgrades{supplies,skeleton,defenders};
     int buildingSlot(const IsoBases::Placement& site) const;
     SDL_FPoint upgradeFoot(VillageUpgrades::Target target);
+    int assemblySlot() const;
     void chooseUpgrade(VillageUpgrades::Target target, int w, int h);
     void handleUpgradeClick(SDL_FPoint screen, int w, int h);
     void drawUpgradeMarker();

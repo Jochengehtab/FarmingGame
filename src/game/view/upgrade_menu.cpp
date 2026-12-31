@@ -4,7 +4,7 @@
 void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus, const VillageEconomy& economy,
                        const StrategySprites::Atlas& atlas, const FigureAnimations::LevelSheets& friends,
                        const FigureAnimations::LevelSheets& traders, const MineRail::CartSheets& carts,
-                       const ButtonSkin::Pointer& buttons) const {
+                       const ButtonSkin::Pointer& buttons, SDL_Texture* parts) const {
     constexpr SDL_Color paper{250,238,208,255}, muted{170,184,199,255}, amber{255,202,99,255};
     constexpr SDL_Color ink{14,19,34,255}, navy{28,36,55,255}, moss{31,77,73,255};
     constexpr SDL_Color mint{107,227,178,255}, slate{66,83,101,255};
@@ -91,6 +91,17 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         portrait(t,rank,{box.x+23*s,box.y+26*s});
         const float tx=box.x+46*s;
         label({tx,box.y+4*s,box.w-52*s,15*s},levels.name(t),current?amber:paper,true);
+        if (t.tab==U::Squad && economy.unfinished(i)) {
+            const int built=economy.fitted(i);
+            label({tx,box.y+19*s,box.w-52*s,14*s},i18n::format("BAUTEILE   {0}/3",{std::to_string(built)}),mint,true);
+            label({tx,box.y+33*s,box.w-52*s,14*s},std::to_string(economy.partCost(i,built))+i18n::tr(" ERZ"),
+                  economy.canFit(i)?amber:muted,true);
+            continue;
+        }
+        if (t.tab==U::Village && i==StrategyCampaign::Mine && economy.needsShaft()) {
+            label({tx,box.y+21*s,box.w-52*s,20*s},i18n::tr("BAUEN   0 ERZ"),mint,true);
+            continue;
+        }
         const auto [hp,capacity]=levels.health(t);
         const bool fallen=t.tab==U::Squad && hp<=0;
         const int limit=U::maximum(t);
@@ -119,6 +130,36 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
         label(rect(70,36+rows*row,210,30),std::to_string(page+1)+" / "+std::to_string(pages),muted);
     }
     const float top=totalHeight()-91;
+    if (focus.tab==U::Squad && economy.unfinished(focus.slot)) {
+        const int built=economy.fitted(focus.slot);
+        const int cost=economy.partCost(focus.slot,built);
+        constexpr std::array names{"RUMPF","SPITZHACKE","SCHWERT","SCHILD","FUNKENSTAB","HERZ"};
+        const auto component=[&](int i){return i==0 ? 0 : i==1 ? focus.slot : 5;};
+        for (int i=0;i<VillageEconomy::partCount;++i) {
+            const auto card=rect(3+115.f*i,top-2-previewHeight,113,previewHeight);
+            fill(card,i<built?moss:i==built?slate:navy);
+            const float size=std::min(card.w,card.h-16*s);
+            const SDL_FRect image{card.x+(card.w-size)/2,card.y,size,size};
+            const SDL_FRect src{32.f*component(i),0,32,32};
+            if (parts) SDL_RenderTexture(renderer,parts,&src,&image);
+            const auto price=std::to_string(economy.partCost(focus.slot,i))+i18n::tr(" ERZ");
+            label({card.x,card.y+card.h-16*s,card.w,15*s},i<built?i18n::tr("MONTIERT"):price,i==built?amber:mint);
+        }
+        label(rect(4,top+3,342,20),levels.name(focus)+"   /   "+
+              i18n::format("BAUTEILE   {0}/3",{std::to_string(built)}),amber);
+        const bool site=economy.needsShaft();
+        const bool laying=economy.trackProgress(0)<1 && economy.firstCompanionPending();
+        const bool ready=economy.canFit(focus.slot);
+        const auto part=i18n::tr(names[component(built)]);
+        const auto hint=site?i18n::tr("BAUE ZUERST DIE MINE"):laying?i18n::tr("DAS GLEIS ENTSTEHT"):
+            i18n::format("ALS NAECHSTES   /   {0}",{part});
+        label(rect(4,top+24,342,20),hint,paper);
+        const auto action=site?i18n::tr("ZUR MINE"):ready?
+            i18n::format("{0} EINBAUEN   {1} ERZ",{part,std::to_string(cost)}):
+            ore<cost?i18n::tr("NOCH ")+std::to_string(cost-ore)+i18n::tr(" ERZ"):i18n::tr("MONTAGE GESPERRT");
+        button(buy(),action,site || ready,site || ready);
+        return;
+    }
     const auto rank=levels.level(focus);
     const int limit=U::maximum(focus);
     const int first=std::clamp(rank-1,1,std::max(rank,levels.available(focus))-2);
@@ -134,6 +175,12 @@ void UpgradeMenu::draw(SDL_Renderer* renderer, const U& levels, U::Target focus,
             constexpr MineRail::CartPose loaded{{},0,96,{128,128},{{{-6,-3},{-6,3},{6,-3},{6,3}}}};
             loaded.draw(renderer,carts.get(renderer,stage),{s*1.24f,box.x+94*widthScale,centerY+14*s});
         } else portrait(focus,stage,{box.x+69*widthScale,centerY},true);
+    }
+    if (focus.tab==U::Village && focus.slot==StrategyCampaign::Mine && economy.needsShaft()) {
+        label(rect(4,top+2,342,21),i18n::tr("DER ALTE SCHACHT"),amber);
+        label(rect(4,top+24,342,20),i18n::tr("DIE LORE BRINGT ERZ FUER DIE KASERNE"),paper);
+        button(buy(),i18n::tr("MINE AUFBAUEN   0 ERZ"),true);
+        return;
     }
     const auto [hp,capacity]=levels.health(focus);
     const auto health=capacity?"   "+std::to_string(hp)+"/"+std::to_string(capacity)+i18n::tr(" LP"):"";
