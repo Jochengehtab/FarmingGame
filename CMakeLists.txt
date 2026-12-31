@@ -336,6 +336,7 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/story_parts.png"
         "${ASSETS_DIR}/story_road.png"
         "${ASSETS_DIR}/story_crossing.png"
+        "${ASSETS_DIR}/story_traveller.png"
         "${ASSETS_DIR}/story_adversary.png"
         "${ASSETS_DIR}/story_escape_floor.png"
         "${ASSETS_DIR}/story_escape_lift.png"
