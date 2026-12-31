@@ -116,7 +116,7 @@ void SkeletonEncounter::updateFleet(float elapsed,TileModel& terrain) {
         }
         if (allied(ship.base)) ship.phase=Ferry::Returning;
         const bool returning=ship.phase==Ferry::Returning;
-        const float speed=float(VillageUpgrades::sailingSpeed(ship.level));
+        const float speed=1.25f*VillageUpgrades::sailingSpeed(ship.level);
         // A narrow river can have the launch and the arrival on one tile.
         const float length=std::hypot(TILE_WIDTH*.5f,TILE_HEIGHT*.5f)*(ship.trip.channel.size()-1);
         const float step=elapsed/std::max(.8f,length/speed);

@@ -348,6 +348,30 @@ void checkRaids(SDL_Renderer* renderer) {
 }
 
 void checkRaidCrossings(SDL_Renderer* renderer) {
+    // Both endpoints are beside the same bank. The dry road is longer in
+    // travel time, but the ship should only follow the bank at the docks.
+    TileModel river({},+[](int,int y){
+        return y==10 || (y>=30 && y<33) || (y>=60 && y<69) ? Biome::SHALLOW_WATER : Biome::GRASS;
+    });
+    for (const auto [bank,width]:{Point{10,1},Point{30,3},Point{60,9}}) {
+        const auto tile=TileModel::tileToWorld;
+        WaterRoute::Berth pier{tile(10,bank-1),tile(10,bank),{}};
+        TroopRoute planner;
+        WaterRoute trip;
+        for (int tick=0;tick<256;++tick) {
+            int budget=32;
+            if (planner.planRaid(river,pier.shore,tile(72,bank-1),budget,pier,trip)) break;
+        }
+        check(trip.channel.size()>=60 && !trip.landing.empty(),"Board and disembark even in a narrow channel");
+        const int clearance=std::min(2,width/2);
+        for (auto p:trip.channel) {
+            const auto t=TileModel::worldToTile(p.x,p.y);
+            check(river.isWaterAt(p),"Stay on water while seeking a wider channel");
+            if (t.x>=20 && t.x<=60)
+                check(t.y>=bank+clearance && t.y<bank+width-clearance,
+                      "Prefer open water over the shortest shoreline track");
+        }
+    }
     TileModel land({},+[](int x,int y){
         if (x==24 && y<39) return Biome::ROCK;
         if (x>=20 && x<=28) return Biome::DEEP_WATER;
@@ -409,8 +433,8 @@ void checkRaidCrossings(SDL_Renderer* renderer) {
                   ship.position().x==p.x && ship.position().y==p.y,"Both passengers travel aboard the same ship");
             if (sailing) {
                 const auto step=std::hypot(p.x-prior.x,p.y-prior.y);
-                check(step<12.6f,"Follow the channel without skipping bends");
-                if (step>10) fast=true;
+                check(step<15.7f,"Follow the channel without skipping bends");
+                if (step>15.5f) fast=true;
                 continue;
             }
             check(!crossed && assembled && WaterRoute::canBoard(land,ship.pier.shore,prior),

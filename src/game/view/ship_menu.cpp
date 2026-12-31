@@ -3,6 +3,7 @@
 #include "engine/view/figure_animations.h"
 #include "game/i18n/language.h"
 #include "game/model/village_roster.h"
+#include "game/model/water_route.h"
 
 namespace {
 struct Fleet {
@@ -83,4 +84,38 @@ void ShipMenu::sail(SDL_Renderer* r,SDL_FPoint anchor,float scale,bool left,doub
     if (auto* sheet=atlas(r,hull.village))
         FigureAnimations::drawCell(r,sheet,hull.model*8+frame(seconds),8,64,48,{32,39},anchor,
                                    scale,left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+}
+
+void ShipMenu::crossing(SDL_Renderer* r,SDL_FPoint anchor,float zoom,double seconds,Hull hull,
+                        const WaterRoute& route,float progress,bool returning) {
+    const float scale=zoom*1.6f;
+    if (route.channel.size()<2) return sail(r,anchor,scale,false,seconds,hull);
+    const float steps=float(route.channel.size()-1);
+    const float direction=returning ? -1.f : 1.f;
+    const float look=direction*.4f/steps;
+    const bool left=route.sample(progress+look).x<route.sample(progress-look).x;
+    if (!wake) wake.reset(FigureAnimations::load(r,"assets/ship_wake.png"));
+    if (!wake) return sail(r,anchor,scale,left,seconds,hull);
+
+    // Water marks stay on the surface, outside the hull reflection pass.
+    const auto foam=[&](int index,SDL_FPoint at,float size,Uint8 alpha,bool mirror) {
+        const SDL_FRect src{64.f*(index%8),24.f*(index/8),64,24};
+        const SDL_FRect dst{std::round(at.x-32*size),std::round(at.y-12*size),64*size,24*size};
+        SDL_SetTextureAlphaMod(wake.get(),alpha);
+        SDL_RenderTextureRotated(r,wake.get(),&src,&dst,0,nullptr,mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+    };
+    // Leave foam at fixed half-tile intervals along the actual channel.
+    // Sampling the travelled leg also reconstructs the wake after a load.
+    const auto here=route.sample(progress);
+    const float passed=(returning ? 1-progress : progress)*steps*2;
+    const int latest=int(passed);
+    for (int i=std::max(0,latest-7);i<=latest;++i) {
+        const float age=passed-i;
+        const float at=.5f*i/steps;
+        const auto p=route.sample(returning ? 1-at : at);
+        const SDL_FPoint point{anchor.x+(p.x-here.x)*zoom,anchor.y+(p.y-here.y)*zoom};
+        foam(8+std::min(7,int(age)),point,scale,Uint8(205*(1-age/8)),i%2!=0);
+    }
+    sail(r,anchor,scale,left,seconds,hull);
+    foam(int(std::fmod(seconds,.72)/.09)%8,anchor,scale,245,left);
 }
