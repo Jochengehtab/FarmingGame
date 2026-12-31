@@ -5,6 +5,7 @@
 #include "game/audio/sound_events.h"
 #include "game/model/game_settings.h"
 #include "game/model/power_house.h"
+#include "game/model/valley_path.h"
 #include <future>
 
 // A first-visit area of the story world. The village owns the durable story.
@@ -24,7 +25,7 @@ private:
     SDL_Renderer* renderer;
     const GameSettings& settings;
     Texture load(const char* name);
-    Texture wall,floor,lift,vent,brokenLines,memorySheet,flight,road,crossing,encounter,lifting;
+    Texture wall,floor,lift,vent,brokenLines,memorySheet,flight,road,crossing,traveller,encounter,lifting;
     Texture hall,bus,feeder,joint,crane,rafters,light,structure,archive,conveyor,scraps,prototypes;
     Texture transmission,rackPower,inductionStart,actuators,devices,optics,specimens,backwall,serviceUnits;
     std::array<Texture,4> fixtures;
@@ -40,6 +41,8 @@ private:
     ButtonSkin::Pointer pointer;
 
     PowerHouse plant;
+    ValleyPath valley;
+    float steering=0;
     PowerHouse::Drive drive;
     PowerHouse::Lesson lesson;
     using Point=PowerHouse::Point;
@@ -50,7 +53,7 @@ private:
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
     enum Phase { Lifting, Wake, Recall, FirstSight, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Reflect,
-                 Mercy, Reflex, Ambush, Leave, Journey, Done } phase=Lifting;
+                 Mercy, Reflex, Outside, Done } phase=Lifting;
     int memory=0;
     bool opening() const { return phase==Lifting || phase==Wake || phase==Recall || phase==FirstSight; }
     bool trainingMemory() const { return phase==Mercy || phase==Reflex; }
@@ -75,6 +78,7 @@ private:
         void stamp(const Texture& sheet,int frame,float x,float y,float sw,float sh,int columns=0) const;
     };
     View view(int w,int h) const;
+    void drawValley(const View& camera);
     void drawWall(const View& camera);
     void drawLifting(View camera);
     void drawHall(const View& camera);
