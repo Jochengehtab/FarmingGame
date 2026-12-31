@@ -6,8 +6,10 @@
 #include <limits>
 #include <istream>
 #include <ostream>
+#include <string>
 #include "game/model/building_levels.h"
 #include "game/model/figure_levels.h"
+#include "game/model/village_roster.h"
 
 // A contract always carries its input out and its output back along the same road.
 class VillageTrade {
@@ -29,6 +31,30 @@ public:
         {"SCHMIEDE", "WERKZEUG", 2, 1, 4, 120, "MINEN +2 ERZ UND VERKAUF", "WERKZEUGE"}
     }};
     static constexpr std::array names{"HOF","MARKT","GILDE","HANDELSSTADT"};
+
+    // Each merchant can take one export contract alongside their local supply run.
+    // The customer's treasury pays at the far hall. Only a safe return credits home.
+    struct Shipment {
+        enum Phase { Waiting, Outbound, Selling, Inbound, Unsold } phase=Waiting;
+        int base=0;
+        bool repeat=false;
+        // Position along a reversible journey. The first and last second are
+        // walked on foot, the central leg uses the village airship.
+        double position=0, duration=0, service=0;
+        bool away() const { return phase!=Waiting; }
+        bool returning() const { return phase==Inbound || phase==Unsold; }
+        bool airborne() const { return position>1 && position<duration-1; }
+        float progress() const { return float((position-1)/(duration-2)); }
+    };
+    static constexpr int treatyCost=180;
+    // Leave part of each mill batch for the next local workshop.
+    static constexpr std::array loads{3,2,2};
+    static constexpr int price(int base,int i) {
+        // Per full load. Each settlement has a different demand.
+        constexpr int rates[][3]={{24,21,50},{16,33,50},{16,21,76},{20,27,62}};
+        return rates[base-1][i];
+    }
+    const Shipment& shipment(int i) const { return exports.at(i); }
 
     struct Merchant {
         double length = 0, time = 0;
@@ -68,6 +94,71 @@ public:
     int lastLoad(int i) const { return traders.at(i).lastLoad; }
     bool unlocked(int i) const { return i>=0 && i<tier && i<static_cast<int>(contracts.size()); }
     bool complete() const { return tier==static_cast<int>(names.size()); }
+
+    bool assign(int i,int base) {
+        if (!unlocked(i) || !traders[i].length || base<1 || base>=VillageRoster::villageCount) return false;
+        auto& trip=exports[i];
+        if (trip.base && trip.base!=base) return false;
+        if (trip.away()) trip.repeat=!trip.repeat;
+        else if (trip.base) trip={};
+        else { trip.base=base; trip.repeat=true; }
+        if (trip.repeat) traders[i].enabled=true;
+        return true;
+    }
+
+    bool dispatch(int i,double distance) {
+        auto& trip=exports.at(i);
+        if (!trip.base || trip.away() || !traders[i].enabled || traders[i].time || stock[i]<loads[i] ||
+            !(distance>0) || !std::isfinite(distance)) return false;
+        stock[i]-=loads[i];
+        trip.phase=Shipment::Outbound;
+        trip.duration=2+std::clamp(distance/840,6.,36.);
+        return true;
+    }
+
+    // An unsold load must still fit in the store when it comes back.
+    int reserved(int i) const {
+        const auto phase=exports.at(i).phase;
+        return phase==Shipment::Outbound || phase==Shipment::Selling || phase==Shipment::Unsold ? loads[i] : 0;
+    }
+
+    void recall(int i) {
+        auto& trip=exports.at(i);
+        trip.repeat=false;
+        trip.service=0;
+        if (!trip.away()) trip={};
+        else if (!trip.returning()) trip.phase=Shipment::Unsold;
+    }
+
+    bool advance(int i,double elapsed,int& buyer,int& home) {
+        auto& trip=exports.at(i);
+        if (!trip.away() || !(elapsed>0) || !std::isfinite(elapsed)) return false;
+        const double step=elapsed*traders[i].speed()/speed;
+        if (trip.phase==Shipment::Outbound) {
+            trip.position=std::min(trip.duration,trip.position+step);
+            if (trip.position==trip.duration) trip.phase=Shipment::Selling;
+        } else if (trip.phase==Shipment::Selling) {
+            const int amount=price(trip.base,i);
+            trip.service=std::min(exchange,trip.service+elapsed);
+            if (trip.service>=exchange && buyer>=amount) {
+                buyer-=amount;
+                trip.service=0;
+                trip.phase=Shipment::Inbound;
+            } else if (trip.service>=exchange && !trip.repeat) recall(i);
+        } else if (trip.returning()) {
+            trip.position=std::max(0.,trip.position-step);
+            if (trip.position>0) return false;
+            const bool sold=trip.phase==Shipment::Inbound;
+            if (sold) home+=std::min(price(trip.base,i),std::numeric_limits<int>::max()-home);
+            else stock[i]+=loads[i];
+            trip.duration=0;
+            if (trip.repeat) trip.phase=Shipment::Waiting;
+            else trip={};
+            if (complete()) sell(home);
+            return sold;
+        }
+        return false;
+    }
 
     void connect(int i, double length, double position=-1) {
         auto& m=traders.at(i);
@@ -116,13 +207,18 @@ public:
     bool storeWood() {
         // Leave the paid sawmill delivery room even if it is still on the road.
         const int reserved=traders[1].away() ? yield(1) : 0;
-        if (stock[1]+reserved>=storage(1)) return false;
+        if (stock[1]+reserved+this->reserved(1)>=storage(1)) return false;
         ++stock[1];
         return true;
     }
     bool full(int i) const { return stock.at(i)+yield(i)>storage(i); }
 
     void write(std::ostream& out) const {
+        if (std::any_of(exports.begin(),exports.end(),[](auto& t){return t.base!=0;})) {
+            out<<"EXPORT1\n";
+            for (const auto& t:exports)
+                out<<t.base<<' '<<int(t.phase)<<' '<<t.repeat<<' '<<t.position<<' '<<t.duration<<' '<<t.service<<'\n';
+        }
         out<<tier<<'\n';
         for (std::size_t i=0;i<traders.size();++i) {
             const auto& m=traders[i];
@@ -134,13 +230,29 @@ public:
     // unloading interval after credit, resumes at its original time.
     bool read(std::istream& in) {
         auto saved=*this;
+        saved.exports={};
+        if ((in>>std::ws).peek()=='E') {
+            std::string tag;
+            if (!(in>>tag) || tag!="EXPORT1") return false;
+            for (auto& t:saved.exports) {
+                int phase;
+                if (!(in>>t.base>>phase>>t.repeat>>t.position>>t.duration>>t.service) ||
+                    t.base<0 || t.base>=VillageRoster::villageCount || phase<0 || phase>Shipment::Unsold ||
+                    (!t.base && (phase || t.repeat)) || (t.base && !phase && !t.repeat) ||
+                    (phase ? !(t.duration>=8 && t.duration<=38) : t.duration!=0) ||
+                    !(t.position>=0 && t.position<=t.duration) || (phase==Shipment::Selling && t.position!=t.duration) ||
+                    !(t.service>=0 && t.service<=exchange) || (phase!=Shipment::Selling && t.service)) return false;
+                t.phase=static_cast<Shipment::Phase>(phase);
+            }
+        }
         if (!(in>>saved.tier) || saved.tier<1 || saved.tier>static_cast<int>(names.size())) return false;
         for (int i=0;i<static_cast<int>(traders.size());++i) {
             auto& m=saved.traders[i];
             auto& count=saved.stock[i];
             m.lastLoad=0;
             // An upgraded post may now offer more than the reserved space.
-            if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>saved.storage(i) ||
+            if (!(in>>count>>m.enabled>>m.deliveries>>m.time) || count<0 || count>saved.storage(i)-saved.reserved(i) ||
+                (saved.exports[i].base && (!saved.unlocked(i) || !m.length || (saved.exports[i].away() && m.time))) ||
                 m.deliveries<0 || !std::isfinite(m.time) || m.time<0 || m.time>=m.arrival()+unloading ||
                 (m.time && !m.length) || (m.away() && count+contracts[i].yield>saved.storage(i)) ||
                 (!saved.unlocked(i) && ((count && i!=1) || m.time || m.deliveries))) return false;
@@ -157,11 +269,15 @@ public:
             double step=dt;
             for (int i=0;unlocked(i);++i) {
                 auto& m=traders[i];
-                if (waiting[i] || m.length==0) continue;
+                if (waiting[i] || m.length==0 || exports[i].away()) continue;
                 if (!m.time) {
+                    if (exports[i].base && stock[i]>=loads[i]) continue;
                     const auto& c=contracts[i];
                     int& input=i ? stock[i-1] : ore;
-                    if (!m.enabled || full(i) || input<c.cost+(i ? 0 : reserve)) continue;
+                    // The next workshop may use a partial batch or the surplus of
+                    // a full one. Never consume a load ready for departure.
+                    const int keep=i ? (exports[i-1].base && input>=loads[i-1] ? loads[i-1] : 0) : reserve;
+                    if (!m.enabled || full(i) || input<c.cost+keep) continue;
                     input-=c.cost;
                 }
                 const double next=m.arrival()+(m.delivered()?unloading:0);
@@ -189,14 +305,16 @@ public:
     }
 
 private:
+    std::array<Shipment,3> exports{};
     std::array<Merchant,3> traders{};
     std::array<int,3> stock{};
     std::array<int,3> postLevels{1,1,1};
     int tier=1;
 
     void sell(int& ore) {
-        const int proceeds=stock.back()*salePrice;
+        const int keep=exports.back().base ? std::min(stock.back(),loads.back()) : 0;
+        const int proceeds=(stock.back()-keep)*salePrice;
         ore+=std::min(proceeds,std::numeric_limits<int>::max()-ore);
-        stock.back()=0;
+        stock.back()=keep;
     }
 };

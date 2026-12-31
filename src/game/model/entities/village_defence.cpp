@@ -136,7 +136,30 @@ void SkeletonEncounter::finishHallStrike(float seconds) {
 void SkeletonEncounter::setTruces(int count) {
     if (count==truces) return;
     truces=count;
+    standDown();
+}
+
+bool SkeletonEncounter::attacking(int base) const {
+    return std::any_of(enemies.begin(),enemies.end(),[&](const Fighter& f){
+        return f.base==base && f.health>0 && (f.raiding || (f.victim && !f.retreating) ||
+            f.windup>0 || f.strikeAnimation>0 || f.shotTime>0);
+    });
+}
+
+bool SkeletonEncounter::makePeace(int base) {
+    if (base<=0 || base>=VillageRoster::villageCount || allied(base) || attacking(base)) return false;
+    treaties|=1u<<(base-1);
+    standDown();
+    return true;
+}
+
+void SkeletonEncounter::standDown() {
     if (target && allied(enemies[*target].base)) cancelTarget();
+    for (auto& tower:friendlyTowers) {
+        if (!tower.victim || !allied(enemies[*tower.victim].base)) continue;
+        tower.victim.reset();
+        tower.shotTime=0;
+    }
     for (auto& f:enemies) {
         if (!allied(f.base)) continue;
         f.victim.reset();
@@ -336,7 +359,7 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel&,Player& player,st
     if (!stronghold.isBuilding()) return;
     for (auto& site:facilities) site.hitFlash=std::max(0.f,site.hitFlash-elapsed);
     stronghold.hitFlash=std::max(0.f,stronghold.hitFlash-elapsed);
-    if (allied(VillageRoster::rivals.back())) return;
+    if (std::all_of(VillageRoster::rivals.begin(),VillageRoster::rivals.end(),[&](int base){return allied(base);})) return;
     waveClock=std::max(0.f,waveClock-elapsed);
     // Only a sustained expedition counts. Casualties and a hero scouting
     // alone do not expose the village. Re-arm on the party's return.
@@ -480,6 +503,7 @@ void SkeletonEncounter::writeBattle(std::ostream& out,const Player& hero,std::sp
     out<<"DEFENCE2 "<<wave<<' '<<waveClock<<' '<<stronghold.health<<' '<<int(outcome)<<' '
        <<playerHealth<<" 0 "<<p.x<<' '<<p.y;
     // Keep the tower and troop rows at fixed offsets during a warning or expedition.
+    if (treaties) out<<" PACT1 "<<treaties;
     if (announced.base) out<<" RAID1 "<<announced.base<<' '<<announced.partner<<' '<<announced.limit;
     if (sortie.used || sortie.away>0)
         out<<" SORTIE1 "<<int(sortie.cause)<<' '<<sortie.resume<<' '<<sortie.away<<' '<<sortie.used;
@@ -522,6 +546,9 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
         saved.playerHealth<0 || saved.playerHealth>playerHealthLimit() || !valid(point) ||
         !(formerReturn>=0 && formerReturn<=25) || (saved.playerHealth && formerReturn)) return false;
     saved.outcome=static_cast<Ending>(end);
+    saved.treaties=0;
+    if ((in>>std::ws).peek()=='P' &&
+        (!(in>>tag>>saved.treaties) || tag!="PACT1" || saved.treaties>=(1u<<VillageRoster::rivals.size()))) return false;
     auto& order=saved.announced;
     order={};
     if ((in>>std::ws).peek()=='R') {
@@ -579,6 +606,7 @@ bool SkeletonEncounter::readBattle(std::istream& in,Player& hero,TileModel& terr
         f.sailing=false;
     }
     if (!saved.readFleet(in,terrain)) return false;
+    saved.standDown();
     saved.advanceCollapses(collapseDuration);
     *this=std::move(saved);
     std::copy(units.begin(),units.end(),allies.begin());

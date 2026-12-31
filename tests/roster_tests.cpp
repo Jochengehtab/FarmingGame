@@ -1764,6 +1764,53 @@ static void checkUpgradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     }
 }
 
+static void checkPeaceControls(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    scenes.villageDirectory=std::filesystem::temp_directory_path()/("treaty-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate trading from player saves");
+    const Selection region{true};
+    scenes.chronicle=SceneManager::Hidden;
+    fundVillage(renderer,scenes,600,region);
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto file=scenes.villagePath(0);
+    const auto saved=[&] {
+        std::ifstream in(file);
+        std::ostringstream data;
+        data<<in.rdbuf();
+        return data.str();
+    };
+    for (bool resume:{false,true}) {
+        TileScene scene(renderer,scenes,region);
+        const auto press=[&](SDL_FRect box,bool touch=false) {
+            scene.takeSounds();
+            clickVillage(scene,surface,box,touch);
+            return scene.takeSounds();
+        };
+        press(hud.menu());
+        press(hud.trade());
+        press(hud.tradeTab(3),true);
+        if (!resume) {
+            require(press(hud.toggle(0))==cue(Sound::Denied),"Story alliances still require the chronicle");
+            require(press(hud.toggle(3))==cue(Sound::Click) && saved().find("PACT1")==std::string::npos,
+                    "Preview a treaty without spending ore");
+            require(press(hud.toggle(3),true)==cue(Sound::Alliance) && saved().find("PACT1 8")!=std::string::npos,
+                    "Confirm the fourth treaty by touch without triggering a market upgrade");
+            press(hud.tradeTab(2));
+            require(press(hud.toggle(3))==cue(Sound::Denied),"A treaty does not unlock the sawmill merchant");
+            press(hud.tradeTab(1));
+            require(press(hud.toggle(3))==cue(Sound::Trade) && saved().find("EXPORT1")!=std::string::npos,
+                    "Assign the grain carrier to the new partner");
+            for (int i=0;i<160;++i) scene.update(.25);
+        } else {
+            require(press(hud.toggle(3))==cue(Sound::Trade),"The restored trade contract can be stopped");
+            for (int i=0;i<320;++i) scene.update(.25);
+        }
+    }
+    require(saved().find("EXPORT1")==std::string::npos && saved().find("PACT1 8")!=std::string::npos,
+            "The carrier returns once and the treaty remains");
+    require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Clean up export save");
+}
+
 static void checkTradeControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     TileScene scene(renderer,scenes,{});
@@ -2110,6 +2157,7 @@ int main(int argc, char** argv) {
     checkConstruction(renderer,surface);
     checkUpgradeControls(renderer,surface);
     checkTradeControls(renderer,surface);
+    checkPeaceControls(renderer,surface);
     checkGroupOrders(renderer,surface,true);
     checkGroupOrders(renderer,surface,false);
     checkControls(renderer,surface,argc>1 ? argv[1] : nullptr);

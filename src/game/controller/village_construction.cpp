@@ -482,6 +482,11 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         if (!progress.read(in)) return false;
         tale=progress;
     }
+    for (int i=0;i<3;++i) {
+        const auto& trip=supplies.economy().trade().shipment(i);
+        if (!trip.base) continue;
+        if (!region.active || (!skeleton.allied(trip.base) && (!tale || trip.base>tale->allies()))) return false;
+    }
     return tileModel.readTrees(in) && tileModel.readStairs(in);
 }
 
@@ -555,6 +560,10 @@ std::string TileScene::occupancy(Proposal& plan) {
         return i18n::tr("HELDENPLATZ FREIHALTEN");
     for (const auto& worker : builders)
         if (occupied(worker.position)) return i18n::tr("BAUARBEITER IM WEG");
+    for (int i=0;i<3;++i) {
+        const auto& trip=supplies.economy().trade().shipment(i);
+        if (trip.away() && !trip.airborne() && occupied(traderFoot(i))) return i18n::tr("HAENDLER IM WEG");
+    }
     for (const auto& foe : skeleton.fighters())
         if (foe.health>0 && occupied(foe.position)) return i18n::tr("FEIND IM WEG");
     for (std::size_t i=0;i<defenders.size();++i) {

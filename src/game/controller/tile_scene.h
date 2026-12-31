@@ -123,6 +123,9 @@ private:
         FigureAnimations::load(renderer,"assets/mine_switch.png"),SDL_DestroyTexture};
     decltype(switchArt) depotLift{FigureAnimations::load(renderer,"assets/depot_lift.png"),SDL_DestroyTexture};
     std::array<TradeRoad,3> roads;
+    SDL_FPoint traderFoot(int index) const;
+    void updateTrade(double dt);
+    bool tradeClick(SDL_FPoint screen,const VillagePanel::Layout& layout);
     FigureAnimations::LevelSheets traders{"assets/village_trade.png"};
     double tradeClock=0;
     void startTrade();

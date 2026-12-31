@@ -150,7 +150,7 @@ SDL_FPoint TileScene::upgradeFoot(U::Target t) {
         const int i=t.slot/2;
         if (!roads[i].path.points.empty()) {
             const bool walking=t.slot%2 && trade.unlocked(i);
-            return projectFoot(walking ? roads[i].at(trade.merchant(i).distance()) : roads[i].stall);
+            return projectFoot(walking ? traderFoot(i) : roads[i].stall);
         }
     }
     return projectFoot(houses[0]);

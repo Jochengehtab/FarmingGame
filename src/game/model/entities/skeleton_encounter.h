@@ -144,7 +144,12 @@ public:
     const Fighter& hall() const { return stronghold; }
     void setHallLevel(int next);
     void setTruces(int count);
-    bool allied(int base) const { return base>0 && base<=truces; }
+    // Story alliances follow chapter order. Treaties are independent of that order.
+    bool allied(int base) const {
+        return base>0 && base<VillageRoster::villageCount && (base<=truces || (treaties & (1u<<(base-1))));
+    }
+    bool attacking(int base) const;
+    bool makePeace(int base);
     enum class RaidCause { Regular, Retaliation, Expansion, Exposed };
     void mineBuilt(SDL_FPoint site) { trySortie(RaidCause::Expansion,site); }
     RaidCause raidCause() const { return sortie.cause; }
@@ -266,6 +271,8 @@ private:
     std::vector<Fighter> walls;
     Fighter stronghold{};
     int truces=0;
+    unsigned treaties=0;
+    void standDown();
     float waveClock=90;
     int wave=0;
     RaidOrders announced;

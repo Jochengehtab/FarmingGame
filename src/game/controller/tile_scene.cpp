@@ -554,6 +554,7 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         return true;
     }
     if (panel.trading) {
+        if (tradeClick(screen,layout)) return true;
         if (hit(layout.upgrade())) {
             playSound(supplies.upgradeMarket() ? Sound::Upgrade : Sound::Denied);
         } else if (!hit(layout.ledger(0,225))) panel.close();
@@ -1040,6 +1041,7 @@ void TileScene::updateVillage(double dt) {
     for (int i=0;i<int(deliveries.size());++i) deliveries[i]=trade.merchant(i).deliveries;
     if (supplies.update(static_cast<float>(std::max(0.0,dt)),bases,skeleton) && withinEarshot(depots[0]))
         playSound(Sound::Cart);
+    if (!finished()) updateTrade(std::clamp(dt,0.,.25));
     removeBrokenRails();
     for (int i=0;i<int(deliveries.size());++i)
         if (trade.merchant(i).deliveries>deliveries[i]) playSound(Sound::Coin);
@@ -1313,8 +1315,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         const auto& road=roads[i];
         if (road.path.points.empty()) continue;
         if (visible(road.stall)) drawables.push_back({road.stall.y,nullptr,nullptr,0,nullptr,2*i});
-        if (economy.trade().unlocked(i)) {
-            const auto foot=road.at(economy.trade().merchant(i).distance());
+        if (economy.trade().unlocked(i) && !economy.trade().shipment(i).airborne()) {
+            const auto foot=traderFoot(i);
             if (visible(foot)) drawables.push_back({foot.y,nullptr,nullptr,0,nullptr,2*i+1});
         }
     }
@@ -1463,9 +1465,8 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
             const auto& road=roads[i];
             if (road.path.points.empty()) continue;
             if (visible(road.stall)) light.cartShadow(workerFoot(road.stall),camera.zoom,48,55);
-            if (economy.trade().unlocked(i)) {
-                const auto& trader=economy.trade().merchant(i);
-                const auto p=road.at(trader.distance());
+            if (economy.trade().unlocked(i) && !economy.trade().shipment(i).airborne()) {
+                const auto p=traderFoot(i);
                 if (visible(p) && !tileModel.isWaterAt(p)) {
                     SpriteSequence::Cell body;
                     drawTrade(i,false,&body);
@@ -1667,7 +1668,8 @@ void TileScene::render(const double fps) {
         if (panel.menuOpen && !airship) airship.reset(FigureAnimations::load(renderer,"assets/airship.png"));
         if (!bases.buildings.empty())
             panel.render(renderer,campArt,supplies,actionIcons.get(),selected.size(),winW,winH,notice,&traders,
-                         sceneManager.singleMap(),airship.get(),shipIcon.get(),tileRenderer.stairTexture());
+                         sceneManager.singleMap(),airship.get(),shipIcon.get(),tileRenderer.stairTexture(),
+                         region.active ? &skeleton : nullptr,storyFrame && !sceneManager.singleMap());
         if (panel.choosingShip) return ships.render(renderer,winW,winH,panel.buttons,tradeClock,panel.pier>=0);
         if (region.active && !panel.upgrading) renderWarning(winW,winH);
         if (storyFrame) drawStory(winW,winH);
