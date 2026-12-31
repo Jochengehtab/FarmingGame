@@ -60,6 +60,7 @@ private:
     void prepareMapFocus();
     void fitOverview(int w,int h);
     void updateVillage(double dt);
+    void advanceVillageClock(double dt);
     void populateVillage();
     float renderVillage(int winW, int winH, size_t* warmIndex=nullptr,
                         const IsoBases::Placement* previewWall=nullptr);

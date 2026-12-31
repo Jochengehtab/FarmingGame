@@ -1048,9 +1048,13 @@ void TileScene::updateVillage(double dt) {
     if (region.active && !finished() && initialBuildings)
         updateRivalConstruction(static_cast<float>(std::max(0.0,dt)));
     upgrades.updateRivals(static_cast<float>(std::max(0.0,dt)));
-    tradeClock+=dt;
     for (std::size_t i=0;i<defenders.size();++i)
         if (defenders[i].health<=0) selected.erase(i+1);
+    advanceVillageClock(dt);
+}
+
+void TileScene::advanceVillageClock(double dt) {
+    tradeClock+=dt;
     dayCycle.advance(dt);
     tileRenderer.update(dt);
     campArt.update(static_cast<float>(std::clamp(dt,0.0,0.25)));
