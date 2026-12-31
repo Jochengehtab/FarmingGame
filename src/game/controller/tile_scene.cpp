@@ -1497,10 +1497,12 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
         reflections.depth=drawable.depth;
         if (drawable.rivalShip) {
             const auto& ship=skeleton.ferry(drawable.rivalShip);
-            const auto p=ship.position();
-            const bool left=ship.atSea() && ship.trip.sample(ship.progress+(ship.phase==SkeletonEncounter::Ferry::Returning ? -.002f : .002f)).x<p.x;
-            ships.sail(renderer,workerFoot(p),camera.zoom*1.6f,left,tradeClock,
-                       {ship.base,std::min(ship.level-1,ShipMenu::models-1)});
+            const auto anchor=workerFoot(ship.position());
+            const ShipMenu::Hull hull{ship.base,std::min(ship.level-1,ShipMenu::models-1)};
+            if (ship.atSea())
+                ships.crossing(renderer,anchor,camera.zoom,tradeClock,hull,ship.trip,ship.progress,
+                               ship.phase==SkeletonEncounter::Ferry::Returning);
+            else ships.sail(renderer,anchor,camera.zoom*1.6f,false,tradeClock,hull);
         } else if (drawable.pier>=0) {
             const auto& pier=piers[drawable.pier];
             const auto p=pier.position();

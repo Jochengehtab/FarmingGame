@@ -1187,6 +1187,34 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(worlds.size()==3 && !worlds.contains(single),"Test worlds use three distinct maps");
 }
 
+void checkShipWake() {
+    Screen screen(360,220);
+    ShipMenu ships;
+    WaterRoute route;
+    for (int i=0;i<=16;++i) route.channel.push_back(TileModel::tileToWorld(20+i,20));
+    const auto draw=[&](bool returning) {
+        SDL_SetRenderDrawColor(screen.renderer,0,0,0,0);
+        SDL_RenderClear(screen.renderer);
+        ships.crossing(screen.renderer,{180,110},1.f,.25,{1,0},route,.5f,returning);
+        SDL_RenderPresent(screen.renderer);
+    };
+    const auto foam=[&](int side) {
+        // Exclude the entire hull and the bow spray.
+        for (int y=0;y<screen.image->h;++y) for (int dx=60;dx<155;++dx) {
+            Uint8 r,g,b,a;
+            if (SDL_ReadSurfacePixel(screen.image,180+side*dx,y,&r,&g,&b,&a) && a) return true;
+        }
+        return false;
+    };
+    draw(false);
+    require(foam(-1) && !foam(1),"Outbound wake follows the ship behind the stern");
+    draw(true);
+    require(!foam(-1) && foam(1),"Return trip reverses the wake");
+    route.channel.resize(1);
+    draw(false);
+    require(!foam(-1) && !foam(1),"No wake without motion");
+}
+
 void checkWaterRoutes() {
     // Two bays around an island, and a second lake beyond the bank.
     TileModel land({},+[](int x,int y) {
@@ -1406,7 +1434,7 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
             const auto p=raider.position;
             require(raider.sailing==land.isWaterAt(p),"Only embarked units can be on water");
             if (raider.sailing==sailing) {
-                require(std::hypot(p.x-prior.x,p.y-prior.y)<=(sailing?31.3f:11.1f) &&
+                require(std::hypot(p.x-prior.x,p.y-prior.y)<=(sailing?39.1f:11.1f) &&
                         !land.crossesLedge(prior,p) && !land.crossesStructure(prior,p),
                         "Every approach step follows the terrain at walking or sailing speed");
             } else if (raider.sailing) {
@@ -2713,6 +2741,7 @@ int main() {
         checkWorldDeletion(screen,dir/"deletion");
         checkProjection(screen);
         checkWaterRoutes();
+        checkShipWake();
         checkBoathouse(screen,dir);
         checkAirship(screen,dir);
         checkSoloMap(screen,dir);

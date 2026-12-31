@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "flotte-brummfels",
+  "width": 72,
+  "height": 54,
+  "palette": {
+    "p": "ffffff"
+  },
+  "layers": [
+    {
+      "name": "register",
+      "ops": []
+    }
+  ],
+  "animations": {
+    "base": {"durations":[100],"tracks":{},"cels":{}},
+    "stufe1": {"durations":[100,100,100,100,100,100,100,100],"tracks":{},"cels":{"0":["regrid 64 48"],"1":["regrid 64 48"],"2":["regrid 64 48"],"3":["regrid 64 48"],"4":["regrid 64 48"],"5":["regrid 64 48"],"6":["regrid 64 48"],"7":["regrid 64 48"]},"actors":[{"project":"see-brummfels-1","animation":"fahrt","x":0,"y":0}]},
+    "stufe2": {"durations":[100,100,100,100,100,100,100,100],"tracks":{},"cels":{"0":["regrid 64 48"],"1":["regrid 64 48"],"2":["regrid 64 48"],"3":["regrid 64 48"],"4":["regrid 64 48"],"5":["regrid 64 48"],"6":["regrid 64 48"],"7":["regrid 64 48"]},"actors":[{"project":"see-brummfels-2","animation":"fahrt","x":0,"y":0}]},
+    "stufe3": {"durations":[100,100,100,100,100,100,100,100],"tracks":{},"cels":{"0":["regrid 64 48"],"1":["regrid 64 48"],"2":["regrid 64 48"],"3":["regrid 64 48"],"4":["regrid 64 48"],"5":["regrid 64 48"],"6":["regrid 64 48"],"7":["regrid 64 48"]},"actors":[{"project":"see-brummfels-3","animation":"fahrt","x":0,"y":0}]},
+    "stufe4": {"durations":[100,100,100,100,100,100,100,100],"tracks":{},"cels":{"0":["regrid 64 48"],"1":["regrid 64 48"],"2":["regrid 64 48"],"3":["regrid 64 48"],"4":["regrid 64 48"],"5":["regrid 64 48"],"6":["regrid 64 48"],"7":["regrid 64 48"]},"actors":[{"project":"see-brummfels-4","animation":"fahrt","x":0,"y":0}]},
+    "stufe5": {"durations":[100,100,100,100,100,100,100,100],"tracks":{},"cels":{"0":["regrid 64 48"],"1":["regrid 64 48"],"2":["regrid 64 48"],"3":["regrid 64 48"],"4":["regrid 64 48"],"5":["regrid 64 48"],"6":["regrid 64 48"],"7":["regrid 64 48"]},"actors":[{"project":"see-brummfels-5","animation":"fahrt","x":0,"y":0}]}
+  }
+}

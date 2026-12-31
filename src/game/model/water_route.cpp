@@ -16,6 +16,17 @@ Point nearest(SDL_FPoint foot) {
 
 struct Dock { Point water,land; };
 
+// Prefer a channel with two tiles of hull clearance. A shoal, a map edge
+// or a tight bend can still be passed when it is the only way through.
+int bankPenalty(TileModel& terrain,Point p) {
+    const auto dry=[&](int x,int y) { return !TileModel::isWaterBiome(terrain.getBiome(x,y)); };
+    for (auto d:steps)
+        if (dry(p.x+d.x,p.y+d.y)) return 5;
+    for (auto d:steps)
+        if (dry(p.x+2*d.x,p.y+2*d.y) || dry(p.x+d.x-d.y,p.y+d.y+d.x)) return 2;
+    return 0;
+}
+
 // Search only the clicked side of the bank. In particular, a water click
 // cannot silently switch to a different lake on the other side of a ridge.
 std::vector<Dock> docks(TileModel& terrain,Point start,bool boarding) {
@@ -237,9 +248,13 @@ bool TroopRoute::find(TileModel& terrain,SDL_FPoint from,SDL_FPoint goal,int& bu
                 if (biome==Biome::ROCK) continue;
                 const bool water=TileModel::isWaterBiome(biome);
                 if (water && !sailing) continue;
-                const int cost=current.cost+(water ? 3 : 10);
+                int cost=current.cost+(water ? 3 : 10);
                 const auto old=s.visited.find(key(q));
                 if (old!=s.visited.end() && (old->second.closed || old->second.cost<=cost)) continue;
+                if (water) {
+                    cost+=bankPenalty(terrain,q);
+                    if (old!=s.visited.end() && old->second.cost<=cost) continue;
+                }
                 if (id==s.start) {
                     if (terrain.crossesLedge(from,center(q)) || !terrain.clearRay(from,center(q),water||sailing))
                         continue;
