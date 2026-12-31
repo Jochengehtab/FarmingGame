@@ -62,15 +62,17 @@ Ob du das Band anhältst oder zuhörst, aus dem Dorf kommt eine Antwort. Zweimal
 
 Der vierte Schlag kommt aus der Halle.
 
-Im Gegenlicht siehst du zwei Augen und den Umriss von Flügeln. Ein Strahl fährt durch den Boden. Hinter dir verschwindet die Halle Stück für Stück. Du rennst über die Brücke und durch den Wartungsstollen.
+Im Gegenlicht siehst du zwei Augen und den Umriss von Flügeln. Ein Strahl trifft die Halle. Du rennst über die Brücke und durch den Wartungsstollen. Draußen hörst du Glas splittern. Wenn du vor dem Stollen stehen bleibst, siehst du, wie der Strahl das Dach durchschlägt und die Halle in sich zusammenbricht.
 
-Eine Treppe führt ins Freie. Im Wald läufst du weiter, bis der Weg auf einem Steg endet. Auf der anderen Seite des Wassers brennt Licht.
+Du steigst die Treppe hinunter. Zwischen den Tannen siehst du immer wieder ein Licht vom anderen Ufer. Der Waldweg endet auf einem Steg. Noch ein Schritt, dann springst du.
 
 Du schwimmst. Mit jedem Zug schließt sich deine Hand. Zum ersten Mal fällt dir auf, wie viel Kraft es kostet, sie wieder zu öffnen.
 
+Als du die Stufen am anderen Ufer erreichst, tropft Wasser aus deinen Ärmeln. Du gehst auf das erste Haus zu. Jemand öffnet die Tür, bevor du klopfen kannst.
+
 ## Die erste Hand
 
-Alva findet dich am Ufer. Im Dorf zeigt sie dir einen alten Schacht.
+Alva steht in der Tür des Hauses am Ufer. Später zeigt sie dir einen alten Schacht.
 
 „Wir geben dir Holz. Das Erz ist deins.“
 

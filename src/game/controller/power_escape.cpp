@@ -5,12 +5,7 @@
 #include "game/view/defeat_shot.h"
 
 namespace {
-constexpr float machineTime=12.f, exitTime=2.f;
-// The ambush occupies the first twelve cells of story_flight. The journey
-// then runs continuously across three mobile-sized sheets at ten fps.
-constexpr int attackFrames=12, attackMs=200, escapeMs=100;
-constexpr int stairsStart=100, forestStart=stairsStart+64, pierStart=forestStart+96;
-constexpr int swimStart=pierStart+32, villageStart=swimStart+100, escapeFrames=villageStart+60;
+constexpr float machineTime=12.f;
 constexpr float glimpseW=192,glimpseH=112;
 // Each bay has two rows of twelve MCP frames. Follow the top row of
 // the factory from left to right and the lower row back to the left.
@@ -93,10 +88,6 @@ template<size_t N> int frameAt(const int (&starts)[N],float seconds) {
 float focusTrack(float t) {
     return DefeatShot::sample(DefeatShot::focus,t*(std::size(DefeatShot::focus)-1));
 }
-float smooth(float x) {
-    x=std::clamp(x,0.f,1.f);
-    return x*x*(3-2*x);
-}
 SDL_FPoint project(PowerHouse::Tile p) {
     return {32.f*(p.u+p.v),16.f*(p.u-p.v)};
 }
@@ -162,7 +153,8 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&machines[4],"assets/story_tunnel.png"},
         {&flight,"assets/story_flight.png"},
         {&road,"assets/story_road.png"},
-        {&crossing,"assets/story_crossing.png"}
+        {&crossing,"assets/story_crossing.png"},
+        {&traveller,"assets/story_traveller.png"}
     };
     if (!staged) {
         for (auto [target,file]:queue) *target=load(file);
@@ -224,15 +216,14 @@ void PowerEscape::change(Phase state) {
     if (state==Prime) drive={};
     phase=state;
     elapsed=0;
-    held={};
+    if (state!=Outside) held={};
     path.clear();
 }
 
 bool PowerEscape::reading() const {
     return phase==Recall || (phase==FirstSight && std::lround(elapsed*1000)>=memories[memory].duration) ||
            (trainingMemory() && std::lround(elapsed*1000)>=trialFrames*trialMs) ||
-           (phase==Reflect && (plant.opened==2 || (plant.opened==3 && elapsed>=4.5f))) ||
-           (phase==Ambush && elapsed>=4.5f);
+           (phase==Reflect && (plant.opened==2 || (plant.opened==3 && elapsed>=4.5f)));
 }
 
 bool PowerEscape::driving(int bay) const {
@@ -307,12 +298,11 @@ void PowerEscape::interact() {
         if (memory==lastMemory) change(Explore);
         else { ++memory; change(FirstSight); }
     } else if (phase==Reflect && reading()) {
-        change(plant.opened==3 ? Ambush : Explore);
-    } else if (phase==Ambush && reading()) change(Explore);
-    else if (phase==GripHeld) change(Engage);
+        change(Explore);
+    } else if (phase==GripHeld) change(Engage);
     else if (phase==Explore && plant.opened && atSwitch()) {
         second=false;
-        if (plant.goal()==PowerHouse::exit) change(Leave);
+        if (plant.goal()==PowerHouse::exit) change(Outside);
         else if (plant.opened==1) change(Decide);
         else change(Prime);
     } else if (phase==Decide) {
@@ -332,6 +322,8 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
     if (e.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
         held={};
         path.clear();
+        valley.target.reset();
+        steering=0;
     }
     if (e.type==SDL_EVENT_KEY_DOWN || e.type==SDL_EVENT_KEY_UP) {
         if (e.key.repeat) return;
@@ -343,7 +335,7 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
         constexpr SDL_Scancode arrows[]{SDL_SCANCODE_UP,SDL_SCANCODE_LEFT,SDL_SCANCODE_DOWN,SDL_SCANCODE_RIGHT};
         for (int i=0;i<4;++i) {
             if (code!=settings.camera[i] && code!=arrows[i]) continue;
-            held[i]=e.type==SDL_EVENT_KEY_DOWN && phase==Explore;
+            held[i]=e.type==SDL_EVENT_KEY_DOWN && (phase==Explore || phase==Outside);
             if (held[i]) path.clear();
             return;
         }
@@ -355,7 +347,12 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
            e.button.which!=SDL_TOUCH_MOUSEID && !pointer.finger) ||
           (e.type==SDL_EVENT_FINGER_DOWN && pointer.finger==e.tfinger.fingerID))) return;
     const auto camera=view(w,h);
-    if (phase!=Leave && phase!=Journey && SDL_PointInRectFloat(&pointer.point,&camera.skip)) {
+    if (phase==Outside) {
+        steering=0;
+        valley.aim((pointer.point.x-camera.x)/camera.zoom,(pointer.point.y-camera.y)/camera.zoom);
+        return;
+    }
+    if (SDL_PointInRectFloat(&pointer.point,&camera.skip)) {
         change(Done);
         return;
     }
@@ -400,12 +397,7 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
 }
 
 SDL_FPoint PowerEscape::position() const {
-    SDL_FPoint p{feet.x,feet.y};
-    if (phase==Leave) {
-        const auto tunnel=project(PowerHouse::exit);
-        p=mix(p,{tunnel.x,tunnel.y-56},smooth(elapsed/exitTime));
-    }
-    return p;
+    return {feet.x,feet.y};
 }
 
 bool PowerEscape::update(double dt,SoundMask& sounds) {
@@ -454,32 +446,27 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
             change(phase==Mercy ? Reflex : Explore);
         return false;
     }
-    if (phase==Ambush) {
-        if (reading()) return false;
-        if (crossed(120)) sounds|=cue(Sound::Hammer);
-        if (crossed(3*attackMs)) sounds|=cue(Sound::Discharge);
-        if (crossed(6*attackMs)) sounds|=cue(Sound::DarkBeam);
-        if (crossed(9*attackMs)) sounds|=cue(Sound::GlassBreak);
-        elapsed+=step;
-        return false;
-    }
-    if (phase==Journey) {
-        const int frame=int(std::lround((elapsed+step)*1000))/escapeMs;
-        if (crossed(frame*escapeMs)) {
-            if (frame==24) sounds|=cue(Sound::Discharge);
-            if (frame==31) sounds|=cue(Sound::DarkBeam);
-            if (frame==53 || frame==72) sounds|=cue(Sound::Collapse);
-            if (frame==65) sounds|=cue(Sound::Steam);
-            if (frame%4==0 && ((frame>=36 && frame<pierStart+22) ||
-                               (frame>villageStart && frame<=villageStart+48))) sounds|=cue(Sound::Step);
-            if (frame==pierStart+22) sounds|=cue(Sound::Jump);
-            if (frame==pierStart+30 || frame==villageStart) sounds|=cue(Sound::Splash);
-            if (frame>=swimStart && frame<villageStart && (frame-swimStart)%10==1) sounds|=cue(Sound::Swim);
-            if (frame==villageStart+53) sounds|=cue(Sound::Greeting);
+    if (phase==Outside) {
+        if (pointer.down) {
+            steering+=step;
+            if (steering>=.25f) {
+                int w,h;
+                Display::size(renderer,&w,&h);
+                const auto camera=view(w,h);
+                valley.aim((pointer.point.x-camera.x)/camera.zoom,(pointer.point.y-camera.y)/camera.zoom);
+            }
+        } else {
+            if (steering>=.25f) valley.target.reset();
+            steering=0;
         }
-        elapsed+=step;
-        // Hold the open door while the village loads.
-        return frame>=escapeFrames;
+        valley.update(step,held[3]-held[1],held[2]-held[0],sounds);
+        return valley.arrived;
+    }
+    if (phase==Explore && plant.opened==3) {
+        if (crossed(120)) sounds|=cue(Sound::Hammer);
+        if (crossed(700)) sounds|=cue(Sound::Discharge);
+        if (crossed(1550)) sounds|=cue(Sound::DarkBeam);
+        if (crossed(1850)) sounds|=cue(Sound::GlassBreak);
     }
     if (driving(plant.opened+1)) {
         const auto liftBefore=drive.lift(plant.opened);
@@ -553,11 +540,12 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
             }
         }
     }
-    if (phase==Leave && elapsed>=exitTime) {
-        change(Journey);
-        return false;
+    if (phase==Reflect && plant.opened==3 && elapsed>=6) change(Explore);
+    if (phase==Explore) {
+        move(step);
+        if (plant.goal()==PowerHouse::exit && atSwitch() && feet.x>=project(PowerHouse::exit).x-8)
+            change(Outside);
     }
-    if (phase==Explore) move(step);
     if (!plant.opened && (phase==Wake || phase==Explore) &&
         lesson.observe(step,phase==Explore && atSwitch())) change(Prime);
     auto after=position();
@@ -571,7 +559,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     }
     const float dx=after.x-before.x,dy=after.y-before.y;
     const float distance=std::hypot(dx,dy);
-    if ((phase==Explore || phase==Leave) && distance>0) {
+    if (phase==Explore && distance>0) {
         if (stepDistance<=0) {
             sounds|=cue(Sound::Step);
             stepDistance+=35;
@@ -685,10 +673,13 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
             {9.6f,{panel.x+256,-8},fit/(scale*.78f)}, {machineTime,focus,fit/scale}
         };
         follow(shots,elapsed);
-    } else if (phase==Leave) {
-        const float t=smooth(elapsed/exitTime);
-        focus.y=std::lerp(foot.y-50,project(PowerHouse::exit).y-73,t);
-        zoom*=1+1.5f*t;
+    } else if (phase==Outside) {
+        // Follow the terrain, keeping the landing in view during the leap.
+        zoom=std::min(w/132.f,h/122.f);
+        const float span=w/zoom;
+        focus.x=span>=ValleyPath::end ? ValleyPath::end*.5f :
+            std::clamp(valley.x+span*.09f,span*.5f,ValleyPath::end-span*.5f);
+        focus.y=65+67*valley.descent()+17*std::clamp((valley.x-705)/100,0.f,1.f);
     }
     const float ui=std::max(w<h ? 1.f : .75f,std::min(w/720.f,h/480.f));
     const float width=std::min(w-16.f,302*ui);
@@ -713,6 +704,71 @@ void PowerEscape::View::stamp(const Texture& sheet,int frame,float left,float to
     const SDL_FRect dst{std::floor(a.x),std::floor(a.y),
                         std::ceil(b.x)-std::floor(a.x),std::ceil(b.y)-std::floor(a.y)};
     SDL_RenderTexture(renderer,sheet.get(),&src,&dst);
+}
+
+void PowerEscape::drawValley(const View& camera) {
+    // The hero, water and falling factory have independent clocks.
+    // The terrain atlas starts with five animated strips (16/16/24/16/24),
+    // followed by the static scenery in morgenhain-flucht-ins-tal.
+    const auto& p=valley;
+    const auto stamp=[&](const Texture& sheet,int frame,float x,float y) {
+        camera.stamp(sheet,frame,x,y,192,112,10);
+    };
+    const int tick=int(p.age*10);
+    const float top=-camera.y/camera.zoom;
+    const float left=-camera.x/camera.zoom;
+    const float bottom=top+camera.h/camera.zoom;
+    const float right=left+camera.w/camera.zoom;
+    const float horizon=std::round(67*p.descent()+27*std::clamp((p.x-450)/300,0.f,1.f));
+    // Distant ridges move much more slowly than the trees.
+    const float sky=std::floor(left*.95f+(right-left-214)*.55f);
+    for (float x=sky+192*std::floor((left-sky)/192);x<right;x+=192) {
+        for (float y=horizon-112;y>top-112;y-=112) stamp(road,98,x,y);
+        // Only one stretch of the horizon contains the moon and the village.
+        stamp(road,x==sky ? tick%16 : 105,x,horizon);
+        for (float y=horizon+112;y<bottom;y+=112) stamp(road,97,x,y);
+    }
+    const auto rock=[&](float x,float start) {
+        for (float y=start;y<bottom;y+=112) stamp(road,96,x,y);
+    };
+    rock(0,112);
+    rock(169,172);
+    rock(324,183);
+    rock(516,183);
+    rock(1000,196);
+    stamp(road,99,0,103);
+    stamp(flight,std::min(99,int(p.age/.07f)),0,0);
+    stamp(road,101,228,71);
+    stamp(road,16+tick%16,169,60);
+    stamp(road,103,122,60);
+    stamp(road,106,108,124);
+    stamp(road,32+tick%24,324,71);
+    stamp(road,32+(tick+11)%24,516,71);
+    stamp(road,100,324,-28);
+    stamp(road,100,516,-28);
+    stamp(road,101,605,71);
+    stamp(road,56+tick%16,687,89);
+    stamp(road,102,616,111);
+    stamp(road,72+tick%24,773,94);
+    stamp(road,72+(tick+7)%24,921,94);
+    const int house=p.greeting>0 ? 48+std::min(11,int(p.greeting*12)) : tick%48;
+    stamp(crossing,house,1000,84);
+    stamp(road,104,923,122);
+
+    if (!traveller) return;
+    const auto sprite=[&](int frame,float x,float y,bool flip) {
+        const SDL_FRect src{float(frame%10*44),float(frame/10*42),44,42};
+        const auto foot=camera.screen({x,y});
+        const float k=camera.zoom;
+        const SDL_FRect dst{std::round(foot.x-(flip?24:20)*k),std::round(foot.y-37*k),44*k,42*k};
+        SDL_RenderTextureRotated(renderer,traveller.get(),&src,&dst,0,nullptr,flip?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
+    };
+    int frame=26+int(p.age/.14f)%12;
+    if (p.jumping()) frame=60+std::min(9,int(10*p.air/ValleyPath::flightTime));
+    else if (p.swimming()) frame=16+(p.moving ? int(p.stride/2) : int(p.age*4))%10;
+    else if (p.moving) frame=(p.descending()?8:0)+int(p.stride*8/26)%8;
+    sprite(frame,p.x,p.height(),p.left);
+    if (p.spray>0) sprite(70+std::clamp(int(10-p.spray/.07f),0,9),p.x,199,false);
 }
 
 void PowerEscape::drawWall(const View& camera) {
@@ -877,6 +933,8 @@ void PowerEscape::drawDeck(const View& camera) {
             camera.stamp(conveyor,frame,station.x+96*j,-60,96,32);
         }
     }
+    if (phase==Explore && plant.opened==3 && elapsed<2.5f)
+        camera.stamp(flight,100+std::min(49,int(elapsed*20)),2120,-237,192,112,10);
     struct Remnant { int frame,x,y; };
     constexpr Remnant debris[]{
         {1,28,66},{2,170,112},{0,239,82},{0,398,10},{3,466,127},
@@ -907,9 +965,7 @@ void PowerEscape::drawDeck(const View& camera) {
     }
     if (structure) SDL_SetTextureAlphaMod(structure.get(),255);
     const int shot=phase==Wake ? frameAt(meeting,elapsed) : broken;
-    // During the run the tunnel is behind the hero, even when a prop in
-    // another bay would normally move him into an earlier depth pass.
-    bool drawn=phase==Wake || phase==Leave;
+    bool drawn=phase==Wake;
     const auto drawHero=[&] {
         const auto anchor=camera.screen(foot);
         const float scale=camera.zoom*1.72f;
@@ -918,7 +974,7 @@ void PowerEscape::drawDeck(const View& camera) {
     };
     const auto before=[&](float x,float y,float width,float height=119) {
         if (!drawn && foot.y<y) drawHero();
-        return phase!=Wake && phase!=Leave && drawn && y-foot.y<height && std::abs(x-foot.x)<width;
+        return phase!=Wake && drawn && y-foot.y<height && std::abs(x-foot.x)<width;
     };
     const auto stamp=[&](const Texture& sheet,int index,float x,float y,float w,float h,bool dim,int columns=0) {
         if (dim && sheet) SDL_SetTextureAlphaMod(sheet.get(),105);
@@ -986,7 +1042,7 @@ void PowerEscape::drawDeck(const View& camera) {
         }
     }
     equipment(true);
-    if (!drawn || phase==Leave) drawHero();
+    if (!drawn) drawHero();
     for (int x=-384;x<3456;x+=128)
         camera.stamp(structure,2,float(x),188,128,80);
 }
@@ -1009,14 +1065,21 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         const auto lines=Text(size,color,1,renderer,Text::Reading).wrap(line,w-32*ui);
         const float spacing=std::max(24*ui,11.f*size);
         float y=bottom-spacing*lines.size();
-        if (phase==FirstSight || trainingMemory() || phase==Ambush)
+        if (phase==FirstSight || trainingMemory())
             y=std::min(y,(h+w*glimpseH/glimpseW)*.5f+14*ui);
         for (const auto& words:lines) {
             caption(words,color,-1,y,w-32*ui);
             y+=spacing;
         }
     };
-    if (phase==Leave || phase==Journey) return;
+    if (phase==Outside) {
+        if (valley.x==ValleyPath::start && valley.age<6) {
+            std::string help=i18n::tr("BEWEGEN");
+            for (auto key:settings.camera) help+="  "+std::string(GameSettings::keyName(key));
+            message(help,h-12*ui);
+        }
+        return;
+    }
     constexpr const char* actions[]{"","ANTWORT WERTEN","BAND ABSPIELEN","INS FREIE RENNEN"};
     button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
     if (phase==Lifting) {
@@ -1036,12 +1099,6 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         const char* line=reading() ? lines.thought : elapsed<3.f ? lines.before : lines.after;
         message(i18n::tr(line),camera.action.y-6*ui,reading()?ButtonSkin::gold:ButtonSkin::ivory);
         if (reading()) button(camera.again,i18n::tr("NOCHMAL"),false);
-        return;
-    }
-    if (phase==Ambush) {
-        message(i18n::tr(reading() ? "ES REISST DIE HALLE EIN. RAUS HIER!" :
-                         "EIN VIERTER SCHLAG. WER IST DAS?"),reading()?camera.action.y-8*ui:h-16*ui);
-        if (reading()) button(camera.action,i18n::tr("FLIEHEN"),true);
         return;
     }
     const bool lastPage=phase==FirstSight && memory==lastMemory && reading();
@@ -1083,6 +1140,9 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         if (atSwitch()) {
             if (!plant.opened) message(i18n::tr("BLEIB KURZ BEI DER KAPSEL."),h-24*ui);
             else button(camera.action,std::string(i18n::tr(actions[plant.opened]))+(bound ? "   [ENTER]" : "   [E]"),true);
+        } else if (plant.opened==3 && elapsed<4.4f) {
+            message(i18n::tr(elapsed<1.6f ? "EIN VIERTER SCHLAG. WER IST DAS?" :
+                             "ES REISST DIE HALLE EIN. RAUS HIER!"),h-24*ui);
         } else if (!plant.opened && feet.x<360 && elapsed<6) {
             std::string help=i18n::tr("BEWEGEN");
             for (auto key:settings.camera) help+="  "+std::string(GameSettings::keyName(key));
@@ -1150,20 +1210,16 @@ void PowerEscape::render() {
         drawHud(camera,w,h);
         return;
     }
-    if (phase==FirstSight || trainingMemory() || phase==Ambush || phase==Journey) {
+    if (phase==Outside) {
+        drawValley(camera);
+        drawHud(camera,w,h);
+        return;
+    }
+    if (phase==FirstSight || trainingMemory()) {
         const int ms=int(std::lround(elapsed*1000));
         SDL_Texture* sheet=memorySheet.get();
-        int frame;
-        if (phase==FirstSight) frame=memories[memory].frame(elapsed);
-        else if (trainingMemory()) frame=(phase-Mercy)*trialFrames+std::min(ms/trialMs,trialFrames-1);
-        else if (phase==Ambush) {
-            sheet=flight.get();
-            frame=std::min(ms/attackMs,attackFrames-1);
-        } else {
-            const int tick=std::min(ms/escapeMs,escapeFrames-1);
-            sheet=tick<forestStart ? flight.get() : tick<swimStart ? road.get() : crossing.get();
-            frame=tick<forestStart ? attackFrames+tick : tick<swimStart ? tick-forestStart : tick-swimStart;
-        }
+        const int frame=phase==FirstSight ? memories[memory].frame(elapsed) :
+            (phase-Mercy)*trialFrames+std::min(ms/trialMs,trialFrames-1);
         const SDL_FRect src{frame%10*glimpseW,frame/10*glimpseH,glimpseW,glimpseH};
         const float scale=std::min(w/src.w,h/src.h);
         const SDL_FRect dst{(w-src.w*scale)*.5f,(h-src.h*scale)*.5f,src.w*scale,src.h*scale};
