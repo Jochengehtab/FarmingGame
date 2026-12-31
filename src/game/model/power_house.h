@@ -58,13 +58,25 @@ struct PowerHouse {
         if (col>=75 && col<=77) return 3;
         return 0;
     }
-    // The additional devices follow the row order of story_unique_devices.
+    // Extra devices follow the clip order in story_unique_devices.
     enum Equipment {
         GestureReader, Sorter, Wreck, Vat,
         Lens, Condenser, MemoryRack, Spool, Dish, Still, Furnace, Balance,
         Oscilloscope, Fan, Batteries, Prism, Switchboard
     };
-    struct Fixture { Equipment kind; int x,y; };
+    struct Fixture {
+        Equipment kind;
+        int x,y;
+        int frame(float clock) const {
+            // Eight frames per machine, except for the prism's 24 pairs of 120/130 ms.
+            const int first=kind<Lens ? 0 : (kind-Lens)*8+(kind>Prism ? 48-8 : 0);
+            if (kind==Prism) {
+                const int ms=int(std::lround(clock*1000))%6000;
+                return first+ms/250*2+(ms%250>=120);
+            }
+            return first+(int(clock*8)+x/32)%8;
+        }
+    };
     // Both rows are in drawing order, from the rear wall to the railing.
     static constexpr std::array fixtures{
         Fixture{GestureReader,990,-85}, Fixture{Lens,368,-82}, Fixture{Wreck,2304,-78},

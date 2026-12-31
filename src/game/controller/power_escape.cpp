@@ -522,7 +522,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         sounds|=cue(Sound::TapeStart);
     }
     elapsed+=step;
-    clock=std::fmod(clock+step,2.f);
+    clock=std::fmod(clock+step,6.f);
     if (phase==Wake && std::lround(elapsed*1000)>=(encounter ? meeting[broken] : meeting[0]))
         change(memorySheet ? Recall : Explore);
     if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
@@ -882,9 +882,8 @@ void PowerEscape::drawDeck(const View& camera) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>0)!=front) continue;
             const bool extra=device.kind>=PowerHouse::Lens;
-            const int row=extra ? device.kind-PowerHouse::Lens : 0;
-            stamp(extra ? devices : fixtures[device.kind],row*8+(int(clock*8)+device.x/32)%8,
-                  device.x-80.f,device.y-119.f,160,144,before(float(device.x),float(device.y),65),8);
+            stamp(extra ? devices : fixtures[device.kind],device.frame(clock),
+                  device.x-80.f,device.y-119.f,160,144,before(float(device.x),float(device.y),65),extra ? 12 : 8);
         }
     };
     equipment(false);
@@ -915,7 +914,7 @@ void PowerEscape::drawDeck(const View& camera) {
         } else {
             const int motion=driving(i) && drive.ready() ? drive.frame() : 0;
             const bool freeRunning=i==3 && !silenced && (phase==Witness || plant.opened==3);
-            const int frame=i==4 ? int(clock/.12f)%8 : freeRunning ? int(clock*8)%8 : motion;
+            const int frame=i==4 ? int(std::fmod(clock,2.f)/.12f)%8 : freeRunning ? int(clock*8)%8 : motion;
             stamp(machines[i],frame,x-64,y-101,
                   128,128,before(x,y,64));
         }
