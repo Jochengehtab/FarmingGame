@@ -1063,6 +1063,16 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             require((crash & cue(Sound::Buckle)) && (crash & cue(Sound::NutRoll)) &&
                     (crash & cue(Sound::Collapse)) && !(crash & cue(Sound::Lift)),
                     "The untrained copy falls apart before the bridge rises");
+            advance(92);
+            const auto scales=draw();
+            require(menu.takeSounds()==(cue(Sound::Servo)|cue(Sound::Fixed)),
+                    "The scales reward the grip before releasing the step card");
+            advance(38);
+            const auto tube=draw();
+            require(tube!=scales && menu.takeSounds()==cue(Sound::Steam),"Pressure sends the card through the tube");
+            advance(40);
+            require(draw()!=tube && menu.takeSounds()==(cue(Sound::Engine)|cue(Sound::Buckle)),
+                    "The fan shreds the step before the bridge unlocks");
         } else if (i==1) {
             click(menu,480,500,true);
             advance(100);
@@ -1072,12 +1082,12 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         }
         else key(menu,SDL_SCANCODE_RETURN);
         if (i) prime(i);
-        advance(65);
+        advance(i==0 ? 18 : 65);
         draw();
         const auto cues=menu.takeSounds();
         require((i==0 || (cues & cue(stations[i-1]))) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
         if (i) require(cues & cue(i==1 ? Sound::Discharge : Sound::TapeStart),"The machines have distinct cues");
-        advance(i==0 ? 88 : 180);
+        advance(i==0 ? 57 : 180);
         require(!menu.loading(),"The escape waits for the next order");
         if (i==2) {
             draw();
@@ -2094,7 +2104,7 @@ void checkPowerHouse() {
                 "Each rehearsal ends at rest before the close-up");
     }
     auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
-    require(devices && devices->w==8*160 && devices->h==14*144,"Eleven individual workshop machines");
+    require(devices && devices->w==PowerHouse::deviceColumns*160 && devices->h==14*144,"Workshop machines and the overhead tube");
     SDL_DestroySurface(devices);
     auto* optics=IMG_Load(getAssetPath("assets/story_optics.png").c_str());
     require(optics && optics->w==8*160 && optics->h==12*144,"Two synchronized optical instruments");
@@ -2109,13 +2119,23 @@ void checkPowerHouse() {
     require(bench.frame(2.35f)==44 && lens.frame(2.35f)==18 && prism.frame(2.35f)==66 &&
             bench.frame(4.8f)==57 && lens.frame(4.8f)==38 && prism.frame(4.8f)==86,
             "Bench, lens and prism show the same failure and success");
+    const PowerHouse::Fixture scale{PowerHouse::Balance,690,148},tube{PowerHouse::Tube,819,148},fan{PowerHouse::Fan,948,155};
+    require(scale.frame(0,6999)==96 && scale.frame(0,7000)==104 && scale.frame(0,7870)==111,
+            "The pans settle in idle until the walking result is weighed");
+    require(scale.frame(0,8870)==119 && tube.frame(0,8870)==122 &&
+            tube.frame(0,11000)==139 && fan.frame(0,11000)==152,
+            "The step card changes sheets under the intake collars");
+    require(fan.frame(0,Lesson::bridgeMs)==167 && fan.frame(2,60000)==167 && scale.frame(2,60000)==119,
+            "The bin stays full and the pan stays empty after the test");
     std::set<int> deviceFrames,opticalFrames;
     for (auto f:PowerHouse::fixtures) {
         if (f.kind<PowerHouse::Lens) continue;
         auto& frames=f.optical() ? opticalFrames : deviceFrames;
         for (int i=0;i<48;++i) frames.insert(f.frame(i/8.f));
+        if (f.kind>=PowerHouse::Balance)
+            for (int ms=Lesson::weighMs;ms<=Lesson::bridgeMs;ms+=10) frames.insert(f.frame(0,ms));
     }
-    require(deviceFrames.size()==112 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==111 &&
+    require(deviceFrames.size()==168 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==167 &&
             opticalFrames.size()==96 && *opticalFrames.begin()==0 && *opticalFrames.rbegin()==95,
             "All machines use distinct frames within their sheets");
     auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
@@ -2153,11 +2173,11 @@ void checkPowerHouse() {
     SDL_DestroySurface(panels);
     std::set<int> machines,copies;
     for (auto f:PowerHouse::fixtures)
-        require(f.kind>=0 && f.kind<=PowerHouse::Switchboard && machines.insert(f.kind).second,
+        require(f.kind>=0 && f.kind<=PowerHouse::Fan && machines.insert(f.kind).second,
                 "Each prop has a different machine model");
     for (auto p:PowerHouse::prototypes)
         require(p.kind>=0 && p.kind<6 && copies.insert(p.kind).second,"No duplicate prototype in the hall");
-    require(machines.size()==17 && copies.size()==6,"Keep all workshop stations and specimens");
+    require(machines.size()==18 && copies.size()==6,"Keep all workshop stations and specimens");
     auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
     require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
     SDL_DestroySurface(gestures);
@@ -2223,9 +2243,11 @@ void checkPowerHouse() {
         run(9*fps,false);
         require(!drive.work,"Waiting for a command cannot raise the bridge");
         run(2*fps,true);
-        require(std::abs(drive.lift(2))<.001f && drive.lift(0)<0,"The training bridge needs two more turns");
-        run(2*fps,true);
-        require(std::abs(drive.lift(0))<.001f,"Power, not render rate, determines the lift");
+        require(std::abs(drive.lift(2))<.001f && drive.lift(0)<0,"The training bridge waits for the fan");
+        run((Lesson::bridgeMs*fps-1)/1000-2*fps,true);
+        require(drive.lift(0)<0,"No crossing while the card is being shredded");
+        run(1,true);
+        require(drive.lift(0)>=0 && drive.lift(0)<=1.f/fps,"The crossing starts on the last fan pose");
     }
     auto* vat=IMG_Load(getAssetPath("assets/story_foundry_vat.png").c_str());
     require(vat && vat->w==8*160 && vat->h==144,"The failed prototypes have eight frames in the damaged vats");
@@ -2267,8 +2289,9 @@ void checkPowerHouse() {
         require(plant.floor({float(f.x),float(f.y)}) && !plant.clear({float(f.x),float(f.y)}),
                 "Discarded copies sit on solid floor and cannot be walked through");
     for (auto f:plant.fixtures)
-        require(plant.deck(plant.tile({float(f.x),float(f.y)})) && !plant.clear({float(f.x),float(f.y)}),
-                "Production machinery stands on the deck and blocks free movement");
+        require(plant.deck(plant.tile({float(f.x),float(f.y)})) &&
+                plant.clear({float(f.x),float(f.y)})==(f.kind==PowerHouse::Tube),
+                "Only the overhead tube can be walked under");
     for (int i=0;i<4;++i) {
         plant.opened=i;
         const auto goal=plant.goal();

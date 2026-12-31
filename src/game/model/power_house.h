@@ -31,6 +31,9 @@ struct PowerHouse {
     struct Lesson {
         static constexpr int frameMs=160, attempt=40, practiceFrames=2*attempt, frames=128;
         static constexpr float duration=frames*frameMs/1000.f;
+        // Milliseconds after the walking test starts. The card passes between
+        // the three clips behind the brass collars at the ends of the tube.
+        static constexpr int weighMs=7000, tubeMs=8620, fanMs=11000, bridgeMs=12870;
         double practice=0, nearby=0;
 
         // A passing player must be able to leave without starting the close-up.
@@ -72,8 +75,8 @@ struct PowerHouse {
             if (loaded) work+=std::max(0.,turns()-std::max(2.,before));
         }
         float lift(int bay) const {
-            // Hold the first crossing shut until the walking test is over.
-            return float(work)-(bay==0 ? 4.f : 2.f);
+            // The first crossing unlocks when the fan finishes shredding the record.
+            return float(work)-(bay==0 ? Lesson::bridgeMs/1000.f : 2.f);
         }
     };
     static constexpr int index(Tile p) { return (p.u+8)*(side+8)+p.v+8; }
@@ -99,14 +102,24 @@ struct PowerHouse {
     // Lens and prism share story_optics. The remaining clips follow story_unique_devices.
     enum Equipment {
         GestureReader, Sorter, Wreck, Vat,
-        Lens, Prism, Condenser, MemoryRack, Spool, Dish, GripBench, Furnace, Balance,
-        Oscilloscope, Fan, Batteries, Switchboard
+        Lens, Prism, Condenser, MemoryRack, Spool, Dish, GripBench, Furnace,
+        Oscilloscope, Batteries, Switchboard, Balance, Tube, Fan
     };
+    static constexpr int deviceColumns=12;
     struct Fixture {
         Equipment kind;
         int x,y;
         bool optical() const { return kind==Lens || kind==Prism; }
-        int frame(float clock) const {
+        int frame(float clock,int walkMs=0) const {
+            if (kind>=Balance) {
+                // Waage, Absaugrohr, Luefter each occupy two 12-frame rows.
+                const int first=96+(kind-Balance)*24;
+                const int start=kind==Balance ? Lesson::weighMs : kind==Tube ? Lesson::tubeMs : Lesson::fanMs;
+                const int ms=walkMs-start;
+                if (ms<0) return first+(kind==Tube ? 0 : rackFrame(clock));
+                const int pose=ms/250*2+(ms%250>=120);
+                return first+std::min(23,pose+(kind==Tube ? 0 : 8));
+            }
             if (optical()) {
                 const int ms=int(std::lround(clock*1000))%6000;
                 return (kind==Lens ? 0 : 48)+ms/250*2+(ms%250>=120);
@@ -127,7 +140,8 @@ struct PowerHouse {
         Fixture{GestureReader,990,-85}, Fixture{Lens,368,-82}, Fixture{Wreck,2304,-78},
         Fixture{MemoryRack,624,-76}, Fixture{Sorter,1280,-76}, Fixture{Furnace,2600,-74},
         Fixture{Vat,1920,-71}, Fixture{Oscilloscope,1664,-38}, Fixture{Batteries,1344,139},
-        Fixture{Dish,1568,144}, Fixture{Switchboard,2890,146}, Fixture{Balance,690,148},
+        Fixture{Dish,1568,144}, Fixture{Switchboard,2890,146},
+        Fixture{Tube,819,148}, Fixture{Balance,690,148},
         Fixture{Spool,2020,152}, Fixture{Condenser,2200,152}, Fixture{Fan,948,155},
         Fixture{Prism,64,161}, Fixture{GripBench,364,170}
     };
@@ -175,7 +189,7 @@ struct PowerHouse {
             if (blocked(q.x,q.y-56,width,20)) return false;
         }
         for (auto f:fixtures)
-            if (blocked(float(f.x),float(f.y),68,24)) return false;
+            if (f.kind!=Tube && blocked(float(f.x),float(f.y),68,24)) return false;
         for (auto f:prototypes)
             if (blocked(float(f.x),float(f.y),39,16)) return false;
         return true;

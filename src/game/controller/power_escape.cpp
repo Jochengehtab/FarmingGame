@@ -83,7 +83,7 @@ constexpr int exposure[]{0,340,530,820,990,1150,1280,1440,1610,1850,2300,3200,32
 using Lesson=PowerHouse::Lesson;
 constexpr int stumble[]{0,240,480,720,960,1120,1280,1440,1600,1760,1920,2080,2240,2380,2520,2660,
     2800,2940,3080,3220,3360,3480,3600,3720,3840,3960,4080,4200,4320,4480,4640,4800};
-constexpr float gripTime=Lesson::duration, walkTime=11.f;
+constexpr float gripTime=Lesson::duration, walkTime=15.6f;
 constexpr int firstStep=Lesson::frames,wreck=firstStep+std::size(stumble)-1;
 template<size_t N> int frameAt(const int (&starts)[N],float seconds) {
     return int(std::upper_bound(starts,starts+N,int(seconds*1000+.5f))-starts)-1;
@@ -507,6 +507,11 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         if (crossed(stumble[12])) sounds|=cue(Sound::Buckle);
         if (crossed(stumble[18])) sounds|=cue(Sound::StoneHit)|cue(Sound::NutRoll);
         if (crossed(stumble[20])) sounds|=cue(Sound::Collapse);
+        if (crossed(Lesson::weighMs+370)) sounds|=cue(Sound::Servo);
+        if (crossed(Lesson::weighMs+870)) sounds|=cue(Sound::Fixed);
+        if (crossed(Lesson::tubeMs+120)) sounds|=cue(Sound::Steam);
+        if (crossed(Lesson::fanMs)) sounds|=cue(Sound::Engine);
+        if (crossed(Lesson::fanMs+500)) sounds|=cue(Sound::Buckle);
     } else if (phase==Engage && plant.opened==1 && crossed(600)) {
         sounds|=cue(Sound::Discharge);
     } else if (phase==Engage && plant.opened==2 && !elapsed && step>0) {
@@ -642,7 +647,12 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
             {12.6f,local(115,82),97}, {15.2f,local(95,86),76}, {16.8f,local(97,86),72},
             {18.4f,local(96,81),75}, {gripTime,local(114,86),78},
             {gripTime+1.9f,local(114,86),78}, {gripTime+3.3f,local(129,89),72},
-            {gripTime+6.4f,local(125,86),78}, {gripTime+9.f,{station.x+256,-8},fit/(scale*.8f)},
+            {gripTime+4.8f,local(125,86),84},
+            // Follow the discarded step from the right pan into the extraction fan.
+            {gripTime+6.5f,{690,101},182}, {gripTime+8.1f,{693,100},163},
+            {gripTime+8.8f,{754,87},142}, {gripTime+10.9f,{883,87},137},
+            {gripTime+11.7f,{935,97},164}, {gripTime+12.9f,{944,102},166},
+            {gripTime+14.2f,{station.x+256,-8},fit/(scale*.8f)},
             {gripTime+walkTime,focus,fit/scale}
         };
         follow(shots,phase==LearnGrip ? elapsed : phase==GripHeld ? gripTime : gripTime+elapsed);
@@ -865,7 +875,8 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(structure,3,x-64,y-36,128,80);
     };
     if (structure) SDL_SetTextureAlphaMod(structure.get(),133);
-    for (auto d:PowerHouse::fixtures) shadow(float(d.x),float(d.y));
+    for (auto d:PowerHouse::fixtures)
+        if (d.kind!=PowerHouse::Tube) shadow(float(d.x),float(d.y));
     for (auto room:PowerHouse::rooms) {
         const auto p=project(room);
         shadow(p.x,p.y-56);
@@ -890,12 +901,14 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(sheet,index,x,y,w,h,columns);
         if (dim && sheet) SDL_SetTextureAlphaMod(sheet.get(),255);
     };
+    const int walkMs=plant.opened ? Lesson::bridgeMs : phase==Engage ? int(std::lround(elapsed*1000)) : 0;
     const auto equipment=[&](bool front) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>0)!=front) continue;
             const auto& sheet=device.kind<PowerHouse::Lens ? fixtures[device.kind] : device.optical() ? optics : devices;
-            stamp(sheet,device.frame(clock),device.x-80.f,device.y-119.f,160,144,
-                  before(float(device.x),float(device.y),65),8);
+            const auto columns=device.kind<PowerHouse::Condenser ? 8 : PowerHouse::deviceColumns;
+            stamp(sheet,device.frame(clock,walkMs),device.x-80.f,device.y-119.f,160,144,
+                  before(float(device.x),float(device.y),65),columns);
         }
     };
     equipment(false);
@@ -1064,7 +1077,7 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     } else if (phase==Reflect) {
         const char* line;
         if (plant.opened==1) line="ICH KANN GEHEN. WER HAT ES MIR GEZEIGT?";
-        else if (plant.opened==2) line="ICH HABE EINE ANTWORT BELOHNT. WARUM SPRECHEN JETZT ALLE SO?";
+        else if (plant.opened==2) line="DIESMAL WAR ICH DIE WAAGE. WAS HABE ICH AUSSORTIERT?";
         else if (reading()) line="ZWEIMAL KURZ. EINMAL LANG. DAS DORF ANTWORTET.";
         else line=silenced ? "DAS BAND STEHT STILL. ES KLOPFT WEITER." : "SIE WARTET, BIS ICH AUSGEREDET HABE.";
         message(i18n::tr(line),plant.opened==1 ? h-24*ui : camera.action.y-8*ui);
@@ -1096,7 +1109,10 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         const char* echo;
         if (plant.opened==0)
             echo=elapsed<4.f ? "NUR EINEN SCHRITT." :
-                "AUF DEN AUFNAHMEN WAR NUR DIE HAND. KEIN EINZIGER SCHRITT.";
+                elapsed<6.7f ? "AUF DEN AUFNAHMEN WAR NUR DIE HAND. KEIN EINZIGER SCHRITT." :
+                elapsed<9.f ? "DIE WAAGE BELOHNT NUR DEN GRIFF." :
+                elapsed<11.7f ? "DIE KARTE MIT SEINEM SCHRITT ..." :
+                "DER LUEFTER ZERREISST SIE. WIE SOLL ER AUS DEM FEHLER LERNEN?";
         else if (plant.opened==1)
             echo=elapsed<5.f ? "ALLE STIMMEN LERNEN AUS DEINER WAHL." : rewardDoubt ?
                 "JETZT ZOEGERT JEDE STIMME. AUCH WENN SIE DIE ANTWORT KENNT." : "JETZT VERSPRICHT JEDE STIMME SICHERHEIT. DER RISS WAECHST.";
