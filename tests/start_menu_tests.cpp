@@ -1149,9 +1149,13 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
                     "The attack plays once and waits for the escape order");
             click(menu,480,500,true);
         }
-        click(menu,480,500,i==1);
-        advance(110);
-        require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");
+        key(menu,SDL_SCANCODE_D);
+        advance(60);
+        release(SDL_SCANCODE_D);
+        require(menu.takeSounds() & cue(Sound::Step),"Walk across the newly opened bridge");
+        click(menu,662,300,i==1); // The next machine is now visible on the deck.
+        advance(50);
+        require(menu.takeSounds() & cue(Sound::Step),"Click or tap the machine to cover the last few steps");
     }
     click(menu,480,500,true);
     advance(20);
@@ -1229,6 +1233,10 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     click(menu,480,500);
     advance(12);
     require(menu.takeSounds() & cue(Sound::Step),"Space jumps straight to the playable deck");
+    advance(10);
+    menu.takeSounds();
+    advance(25);
+    require(!menu.takeSounds(),"Clicking the former guide walks only to the floor under it");
     click(menu,875,28);
     menu.update(.05);
     require(menu.loading(),"A replay can hand off to the existing village");

@@ -383,9 +383,12 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
     if (phase!=Explore) return;
     const float x=(pointer.point.x-camera.x)/camera.zoom, y=(pointer.point.y-camera.y)/camera.zoom;
     const auto target=project(plant.goal());
-    if (((plant.opened || !atSwitch()) && SDL_PointInRectFloat(&pointer.point,&camera.action)) ||
-        (std::abs(x-target.x)<(plant.opened==0 ? 88 : 52) &&
-         y>=target.y-(plant.opened==0 ? 156 : 136) && y<=target.y+12)) {
+    if (plant.opened && atSwitch() && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
+        interact();
+        return;
+    }
+    if (std::abs(x-target.x)<(plant.opened==0 ? 88 : 52) &&
+        y>=target.y-(plant.opened==0 ? 156 : 136) && y<=target.y+12) {
         if (atSwitch()) interact();
         else approach(PowerHouse::project(plant.goal()));
         return;
@@ -998,7 +1001,6 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         return;
     }
     constexpr const char* actions[]{"","ANTWORT WERTEN","BAND ABSPIELEN","INS FREIE RENNEN"};
-    constexpr const char* goals[]{"ZUR LERNKAPSEL","ZUM DYNAMO","ZUM TONBAND","ZUM NOTAUSGANG"};
     button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
     if (phase==Lifting) {
         const int ms=int(std::lround(elapsed*1000)), bay=currentBay(ms);
@@ -1061,19 +1063,15 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     caption(i18n::tr(sections[section]),ButtonSkin::gold,16*ui,18*ui,camera.skip.x-28*ui);
     const bool bound=std::find(settings.camera.begin(),settings.camera.end(),SDL_SCANCODE_E)!=settings.camera.end();
     if (phase==Explore) {
-        if (!plant.opened && atSwitch()) {
-            message(i18n::tr("BLEIB KURZ BEI DER KAPSEL."),h-24*ui);
-            return;
-        }
-        std::string label=i18n::tr(atSwitch()?actions[plant.opened]:goals[plant.opened]);
-        if (atSwitch()) label+=bound ? "   [ENTER]" : "   [E]";
-        button(camera.action,label,atSwitch());
-        if (!plant.opened && feet.x<360 && elapsed<6) {
+        if (atSwitch()) {
+            if (!plant.opened) message(i18n::tr("BLEIB KURZ BEI DER KAPSEL."),h-24*ui);
+            else button(camera.action,std::string(i18n::tr(actions[plant.opened]))+(bound ? "   [ENTER]" : "   [E]"),true);
+        } else if (!plant.opened && feet.x<360 && elapsed<6) {
             std::string help=i18n::tr("BEWEGEN");
             for (auto key:settings.camera) help+="  "+std::string(GameSettings::keyName(key));
-            message(help,camera.action.y-6*ui);
-        } else if (!plant.opened && !atSwitch())
-            message(i18n::tr("DIE LEITUNG AUS MEINER KAPSEL FUEHRT ZU EINER ZWEITEN."),camera.action.y-8*ui);
+            message(help,h-24*ui);
+        } else if (!plant.opened && elapsed<10)
+            message(i18n::tr("DIE LEITUNG AUS MEINER KAPSEL FUEHRT ZU EINER ZWEITEN."),h-24*ui);
     } else if (phase==Reflect) {
         const char* line;
         if (plant.opened==1) line="ICH KANN GEHEN. WER HAT ES MIR GEZEIGT?";
