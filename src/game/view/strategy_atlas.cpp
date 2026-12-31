@@ -562,6 +562,16 @@ SDL_Texture* Atlas::buildingArt(StrategyCampaign::Kind kind, bool enemy, int ran
     return texture;
 }
 
+void Atlas::drawField(SDL_Renderer* renderer,int stage,SDL_FPoint center,float scale,SDL_Color tint) const {
+    if (!fieldArt) fieldArt.reset(FigureAnimations::load(renderer,"assets/wheat_field.png"));
+    if (fieldArt) FigureAnimations::drawCell(renderer,fieldArt.get(),stage,3,64,48,{32,31},center,scale,SDL_FLIP_NONE,tint);
+}
+
+void Atlas::drawWheat(SDL_Renderer* renderer,SDL_FPoint center,float scale) const {
+    if (!wheatIcon) wheatIcon.reset(FigureAnimations::load(renderer,"assets/wheat_icon.png"));
+    if (wheatIcon) FigureAnimations::drawCell(renderer,wheatIcon.get(),0,1,16,16,{8,8},center,scale,SDL_FLIP_NONE);
+}
+
 void Atlas::drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale, SDL_Color tint) const {
     auto* postTexture=posts.at(idleClock);
     if (!postTexture || index<0 || index>=3 || !BuildingLevels::valid(rank)) return;

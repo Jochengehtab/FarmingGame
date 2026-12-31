@@ -67,7 +67,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         {i18n::tr("Die Kaserne"), i18n::format("Oeffne mit {0} die Kaserne. Waehle eine Figur und dann AUFWERTEN.",{key(GameSettings::Barracks)}),
          i18n::tr("Die ersten drei Stufen zeigen Schaeden. Auf Stufe 4 ist die Figur repariert. Danach verbesserst du ihre Ausruestung.")},
         {i18n::tr("Platz zum Bauen"), i18n::format("Oeffne BAUEN mit {0}. Waehle ein Gebaeude und dann einen freien Platz.",{key(GameSettings::Build)}),
-         i18n::tr("Halte Gleise, Handelswege und Treppen frei.")},
+         i18n::tr("WEIZENFELD saet und erntet automatisch. Die Aehre oben oeffnet den Handel mit Korn.")},
         {i18n::tr("Die Bauhuette"), i18n::tr("Mit der Huette kommen zwei Bauarbeiter ins Dorf."),
          i18n::tr("Waehle einen aus und schicke ihn wie eine Truppe zu seinem Einsatzort.")},
         {i18n::tr("Nachtschicht"), i18n::tr("Steht ein Baum im Weg, klicke mit dem Bauarbeiter auf den Stamm."),
@@ -108,7 +108,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         lessons[Depot].second=i18n::tr("DORF zeigt Leben und Stufen bis 20.");
         lessons[Barracks].first=i18n::tr("Oeffne die KASERNE im Dorfmenue. Waehle eine Figur und dann AUFWERTEN.");
         lessons[Build].first=i18n::tr("Waehle BAUEN und ein Gebaeude. Tippe zweimal auf den Bauplatz.");
-        lessons[Build].second=i18n::tr("Mit ABBRECHEN verwirfst du die Vorschau.");
+        lessons[Build].second=i18n::tr("WEIZENFELD erntet von selbst. Tippe auf die Aehre fuer den Kornhandel.");
         lessons[Wood].first=i18n::tr("Tippe mit einem Bauarbeiter auf den Stamm, um einen Baum zu faellen.");
         lessons[Defense].second=i18n::tr("Tippe mit einem Bauarbeiter auf ein beschaedigtes Gebaeude.");
         lessons[Trade].first=i18n::tr("Unter HANDEL kannst du Haendlern folgen und Routen pausieren.");
