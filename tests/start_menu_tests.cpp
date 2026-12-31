@@ -2127,11 +2127,11 @@ void checkPowerHouse() {
     SDL_DestroySurface(gestures);
     auto* water=IMG_Load(getAssetPath("assets/story_plant_water.png").c_str());
     require(water && water->w==8*256 && water->h==4*224,"Waterwheel includes every phase of the two-second loop");
-    require(PowerHouse::waterFrame(.059f)==0 && PowerHouse::waterFrame(.06f)==1 &&
-            PowerHouse::waterFrame(.13f)==2 && PowerHouse::waterFrame(.19f)==3 &&
-            PowerHouse::waterFrame(1.999f)==31 && PowerHouse::waterFrame(2)==0,"Water follows the exported timing");
+    require(PowerHouse::turbineFrame(.059f)==0 && PowerHouse::turbineFrame(.06f)==1 &&
+            PowerHouse::turbineFrame(.13f)==2 && PowerHouse::turbineFrame(.19f)==3 &&
+            PowerHouse::turbineFrame(1.999f)==31 && PowerHouse::turbineFrame(2)==0,"Water and standby power follow the exported timing");
     for (int i=0;i<32;++i) {
-        const int frame=PowerHouse::waterFrame(i/16.f+.03f);
+        const int frame=PowerHouse::turbineFrame(i/16.f+.03f);
         require(frame==i,"Every waterwheel frame is played in order");
         // Look for turquoise water in each row from the sluice to the foam, behind the paddles.
         for (int y=26;y<=159;++y) {
@@ -2145,6 +2145,18 @@ void checkPowerHouse() {
         }
     }
     SDL_DestroySurface(water);
+    auto* power=IMG_Load(getAssetPath("assets/story_plant_rack_power.png").c_str());
+    require(power && power->w==8*192 && power->h==4*144,"One pulse spans the generator and both server taps");
+    const auto lit=[&](int frame,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(power,frame%8*192+x,frame/8*144+y,&r,&g,&b,&a),"Read the power line");
+        return a && g>220 && b>180;
+    };
+    require(lit(6,136,44) && !lit(6,74,24) && !lit(6,38,67) &&
+            lit(14,74,24) && !lit(14,136,44) && !lit(14,38,67) &&
+            lit(24,38,67) && !lit(24,38,117) && lit(30,38,117) && !lit(30,38,67),
+            "Power travels from the dynamo through the relay to the upper and lower drives in order");
+    SDL_DestroySurface(power);
     auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
     require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
     SDL_DestroySurface(diesel);
@@ -2154,6 +2166,13 @@ void checkPowerHouse() {
     auto* loads=IMG_Load(getAssetPath("assets/story_plant_actuators.png").c_str());
     require(loads && loads->w==9*80 && loads->h==4*96,"Pressure, spark gap, work light and floor reflection");
     SDL_DestroySurface(loads);
+    PowerHouse::Drive generator;
+    generator.advance(PowerHouse::Drive::spinUp,false);
+    for (int i=0;i<=32;++i) {
+        require(generator.powerFrame()==i%32 && generator.frame()==(i%32)/4,
+                "The moving pulse stays locked to the crank through the loop boundary");
+        generator.advance(1./32,false);
+    }
     for (int fps:{10,30,60,144}) {
         PowerHouse::Drive drive;
         const auto run=[&](int frames,bool load) {

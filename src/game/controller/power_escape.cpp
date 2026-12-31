@@ -139,6 +139,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&light,"assets/story_wake_light.png"},
         {&structure,"assets/story_foundry_structure.png"},
         {&archive,"assets/story_foundry_archive.png"},
+        {&rackPower,"assets/story_plant_rack_power.png"},
         {&conveyor,"assets/story_foundry_conveyor.png"},
         {&scraps,"assets/story_foundry_scraps.png"},
         {&prototypes,"assets/story_prototypes.png"},
@@ -619,6 +620,15 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
             {29.65f,{219,-14},169}, {wakeTime,focus,fit/scale}
         };
         follow(shots,elapsed);
+    } else if (phase==Prime && plant.opened==0) {
+        // Follow the first turn from the dynamo, through the relay, down the rack to the pod.
+        const auto station=project(plant.goal());
+        const Shot shots[]{
+            {0,focus,fit/scale}, {.8f,{843,-295},250}, {1.35f,{742,-306},210},
+            {1.92f,{676,-258},221}, {2.35f,{702,-198},248},
+            {2.7f,{station.x,-152},218}, {float(PowerHouse::Drive::connected),{station.x,-106},204}
+        };
+        follow(shots,elapsed);
     } else if (phase==Prime) {
         const auto station=project(plant.goal());
         const float generator=sources[plant.opened+1]*256.f+128;
@@ -726,6 +736,8 @@ void PowerEscape::drawLifting(View camera) {
 void PowerEscape::drawHall(const View& camera) {
     const int frame=int(clock*8)%8;
     const int rack=PowerHouse::rackFrame(clock);
+    const int turbine=PowerHouse::turbineFrame(clock);
+    const int power=driving(1) ? drive.powerFrame() : turbine;
     constexpr float top=-405, rail=top+224;
     const int ambient=settings.quality==GameSettings::Economy ? 0 : frame;
     // The flywheel and its downstream equipment share a mechanical phase.
@@ -736,12 +748,12 @@ void PowerEscape::drawHall(const View& camera) {
         // Even at idle, a generator feeds the relay and distribution rail
         // of its own section. The branch to the workstation has a valve.
         const int bay=std::max(0,int(std::upper_bound(std::begin(sources),std::end(sources),i)-std::begin(sources))-1);
-        const bool coupled=bay>0 && bay<4;
         const int idle=settings.quality==GameSettings::Economy ? 0 : int(clock*4)%8;
-        const int output=driving(bay) ? drive.frame() : coupled ? idle : ambient;
+        const int standby=bay>0 && bay<4 ? idle : ambient;
+        const int output=bay==1 ? power/4 : driving(bay) ? drive.frame() : standby;
         if (i==sources[bay]) {
             camera.stamp(hall,ambient,x,top,256,224);
-            const int machine=bay==0 ? PowerHouse::waterFrame(clock) : output;
+            const int machine=bay==0 ? turbine : output;
             camera.stamp(generators[bay],machine,x,top,256,224,8);
         } else if (i==2) {
             camera.stamp(archive,rack,x,top,256,224);
@@ -754,6 +766,8 @@ void PowerEscape::drawHall(const View& camera) {
         camera.stamp(joint,output,x-16,top+170,32,48);
         for (int j=0;j<4;++j) camera.stamp(bus,output,x+64*j,rail,64,40);
     }
+    // One sheet spans both wall panels. Its pickup (162,44) sits on the steam shaft (34,110).
+    camera.stamp(rackPower,power,sources[1]*256.f-128,top+66,192,144,8);
     for (auto room:{PowerHouse::start,PowerHouse::exit})
         camera.stamp(joint,frame,project(room).x-16,rail+2,32,48);
 

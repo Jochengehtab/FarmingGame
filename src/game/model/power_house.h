@@ -22,8 +22,8 @@ struct PowerHouse {
     static constexpr std::array<Tile,5> rooms{{{3,3},{13,13},{23,23},{33,33},{43,43}}};
     static constexpr Tile start=rooms.front();
     static constexpr Tile exit=rooms.back();
-    // Gravity keeps the water running even when the powered machines are idle.
-    static int waterFrame(float clock) {
+    // The waterwheel and the standby generator both use a two-second, 32-frame loop.
+    static int turbineFrame(float clock) {
         const int ms=int(std::lround(clock*1000))%2000;
         const int t=ms%250;
         return ms/250*4+(t>=60)+(t>=130)+(t>=190);
@@ -38,7 +38,9 @@ struct PowerHouse {
         }
         bool pumping() const { return seconds+1e-6>=spinUp; }
         bool ready() const { return seconds+1e-6>=connected; }
-        int frame() const { return int(std::fmod(turns()+1e-6,1.)*8); }
+        // Four phases of the electrical pulse per crank position.
+        int powerFrame() const { return int(std::fmod(turns()+1e-6,1.)*32); }
+        int frame() const { return powerFrame()/4; }
         void advance(double dt,bool loaded) {
             const double before=turns();
             seconds+=dt;
