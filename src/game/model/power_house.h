@@ -110,7 +110,7 @@ struct PowerHouse {
         Equipment kind;
         int x,y;
         bool optical() const { return kind==Lens || kind==Prism; }
-        int frame(float clock,int walkMs=0) const {
+        int frame(float clock,int walkMs=0,int dynamoFrame=8) const {
             if (kind>=Balance) {
                 // Waage, Absaugrohr, Luefter each occupy two 12-frame rows.
                 const int first=96+(kind-Balance)*24;
@@ -126,6 +126,9 @@ struct PowerHouse {
             }
             const int first=kind<Condenser ? 0 : (kind-Condenser)*8+(kind>GripBench ? 32-8 : 0);
             if (kind==MemoryRack) return first+rackFrame(clock);
+            // The relay's ninth frame means standby. The instruments still share a pulse.
+            if (kind==Batteries || kind==Dish || kind==Oscilloscope)
+                return first+(dynamoFrame==8 ? rackFrame(clock) : dynamoFrame);
             if (kind==GripBench) {
                 // Four exposures of 190, 190, 180 and 190 ms per stroke.
                 const int ms=int(std::lround(clock*1000))%6000;

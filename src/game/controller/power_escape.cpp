@@ -905,13 +905,16 @@ void PowerEscape::drawDeck(const View& camera) {
         if (dim && sheet) SDL_SetTextureAlphaMod(sheet.get(),255);
     };
     const int walkMs=plant.opened ? Lesson::bridgeMs : phase==Engage ? int(std::lround(elapsed*1000)) : 0;
+    const auto serviceFrame=[&](int bay) { return driving(bay) && drive.ready() ? drive.frame() : 8; };
+    const int dynamoFrame=serviceFrame(2);
     const auto equipment=[&](bool front) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>0)!=front) continue;
             const auto& sheet=device.kind<PowerHouse::Lens ? fixtures[device.kind] : device.optical() ? optics : devices;
             const auto columns=device.kind<PowerHouse::Condenser ? 8 : PowerHouse::deviceColumns;
-            stamp(sheet,device.frame(clock,walkMs),device.x-80.f,device.y-119.f,160,144,
-                  before(float(device.x),float(device.y),65),columns);
+            const float height=device.kind==PowerHouse::Batteries ? 98.f : 119.f;
+            stamp(sheet,device.frame(clock,walkMs,dynamoFrame),device.x-80.f,device.y-119.f,160,144,
+                  before(float(device.x),float(device.y),65,height),columns);
         }
     };
     equipment(false);
@@ -919,7 +922,7 @@ void PowerEscape::drawDeck(const View& camera) {
     // Their first stroke coincides with the arriving pulse, including on mobile.
     for (int bay=1;bay<=3;++bay) {
         const float x=project(PowerHouse::rooms[bay]).x;
-        const int frame=driving(bay) && drive.ready() ? drive.frame() : 8;
+        const int frame=serviceFrame(bay);
         for (int offset:{-113,113}) {
             camera.stamp(offset<0 ? actuators : serviceUnits,9*(bay-1)+frame,x+offset-40,-109,80,96,9);
             if (bay==3 && frame<8 && actuators) {

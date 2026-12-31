@@ -2127,6 +2127,14 @@ void checkPowerHouse() {
     require(bench.frame(2.35f)==44 && lens.frame(2.35f)==18 && prism.frame(2.35f)==66 &&
             bench.frame(4.8f)==57 && lens.frame(4.8f)==38 && prism.frame(4.8f)==86,
             "Bench, lens and prism show the same failure and success");
+    const PowerHouse::Fixture cells{PowerHouse::Batteries,1344,139},dish{PowerHouse::Dish,1568,144},
+                              scope{PowerHouse::Oscilloscope,1664,-38};
+    require(cells.frame(.119f)==80 && dish.frame(.12f)==25 && scope.frame(.25f)==74 &&
+            cells.frame(.999f)==87 && scope.frame(1)==72 && dish.frame(1)==24,
+            "In standby the dynamo instruments follow the 120/130 ms exposures");
+    for (int i=0;i<8;++i)
+        require(cells.frame(.33f,0,i)==80+i && dish.frame(.33f,0,i)==24+i && scope.frame(.33f,0,i)==72+i,
+                "The running dynamo drives the cells, dish and scope from the same relay");
     const PowerHouse::Fixture scale{PowerHouse::Balance,690,148},tube{PowerHouse::Tube,819,148},fan{PowerHouse::Fan,948,155};
     require(scale.frame(0,6999)==96 && scale.frame(0,7000)==104 && scale.frame(0,7870)==111,
             "The pans settle in idle until the walking result is weighed");
