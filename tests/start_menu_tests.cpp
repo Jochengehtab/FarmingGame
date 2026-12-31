@@ -2090,6 +2090,17 @@ void checkPowerHouse() {
     SDL_DestroySurface(escape);
     auto* tunnel=IMG_Load(getAssetPath("assets/story_tunnel.png").c_str());
     require(tunnel && tunnel->w==8*128 && tunnel->h==128,"The emergency exit has eight alarm frames");
+    const auto litArrow=[&](float time,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(tunnel,PowerHouse::rackFrame(time)*128+x,y,&r,&g,&b,&a),"Read an exit light");
+        return a && g>220 && b>180;
+    };
+    for (int x:{23,105}) {
+        require(litArrow(.25f,x,70) && !litArrow(.25f,x,64) &&
+                litArrow(.625f,x,64) && !litArrow(.625f,x,70) &&
+                !litArrow(.99f,x,64) && !litArrow(.99f,x,70),
+                "Both exit posts guide the player upwards and pause before repeating");
+    }
     SDL_DestroySurface(tunnel);
     auto* adversary=IMG_Load(getAssetPath("assets/story_adversary.png").c_str());
     require(adversary && adversary->w==10*192 && adversary->h==5*112,"The final boss has fifty frames");

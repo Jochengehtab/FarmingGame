@@ -957,7 +957,7 @@ void PowerEscape::drawDeck(const View& camera) {
         } else {
             const int motion=driving(i) && drive.ready() ? drive.frame() : 0;
             const bool freeRunning=i==3 && !silenced && (phase==Witness || plant.opened==3);
-            const int frame=i==4 ? int(std::fmod(clock,2.f)/.12f)%8 : freeRunning ? int(clock*8)%8 : motion;
+            const int frame=i==4 ? PowerHouse::rackFrame(clock) : freeRunning ? int(clock*8)%8 : motion;
             stamp(machines[i],frame,x-64,y-101,
                   128,128,before(x,y,64));
         }
