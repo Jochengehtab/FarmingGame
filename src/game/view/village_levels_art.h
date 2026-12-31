@@ -25,7 +25,7 @@ inline int flagFrame(double seconds) {
 
 // The wind atlas shares identical roof strips across adjacent levels.
 inline constexpr SDL_Rect hallFlag(int level,bool enemy,int pose) {
-    constexpr int roofs[]{0,1,1,1,2,2,3,3,3,4,4,4,5,5,6,7,7,8,9,10};
+    constexpr int roofs[]{0,1,1,1,2,2,3,3,3,4,5,5,6,7,7,8,9,9,10,10};
     return {102*(pose%8),638*(pose/8)+22*(roofs[level-1]+11*enemy),102,22};
 }
 

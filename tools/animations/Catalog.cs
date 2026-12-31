@@ -315,7 +315,7 @@ namespace Morgenhain {
                     };
                     if(k==0||k==5){
                         clips["Einschlag"]=Strip("village_hall_impact",5,160,128,0,18,80,100);
-                        int row=new[]{0,1,1,1,2,2,3,3,3,4,4,4,5,5,6,7,7,8,9,10}[l]+enemy*11;
+                        int row=new[]{0,1,1,1,2,2,3,3,3,4,5,5,6,7,7,8,9,9,10,10}[l]+enemy*11;
                         clips["Fahne · Windwechsel"]=Enumerable.Range(0,24).Select(f=>new Frame("village_wind",102*(f%8),638*(f/8)+22*row,102,22,51,22,160)).ToArray();
                     }
                     if(k==11) clips["Rauch"]=Strip("village_hut_smoke",8,32,32,0,32,100);

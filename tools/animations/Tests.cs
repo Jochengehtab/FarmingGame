@@ -239,6 +239,20 @@ namespace Morgenhain {
             var positions=new Dictionary<string,HashSet<Int32Rect>>();
             foreach(var figure in c.All) for(int l=1;l<=figure.Levels;l++)for(int d=0;d<figure.Directions;d++){
                 var takes=figure.Get(l,d);
+                if(figure.Id=="hall"||figure.Id=="rival_hall") {
+                    var wind=takes["Fahne · Windwechsel"];
+                    for(int i=0;i<8;i++) {
+                        var roof=takes["Normal"][i];
+                        var strip=wind[i];
+                        int stride=strip.Rect.Width*4;
+                        var expected=new byte[stride*strip.Rect.Height];
+                        var actual=new byte[expected.Length];
+                        pictures.Sheet(roof.Sheet).CopyPixels(new Int32Rect(roof.Rect.X,roof.Rect.Y,
+                            strip.Rect.Width,strip.Rect.Height),expected,stride,0);
+                        pictures.Sheet(strip.Sheet).CopyPixels(strip.Rect,actual,stride,0);
+                        Check(expected.SequenceEqual(actual),figure.Id+" · Fahne passt zum Dach auf Stufe "+l+" · Bild "+i);
+                    }
+                }
                 if(figure.Id=="dragonfly")
                     Check(takes.ContainsKey("Laser")==(l==4),"The original laser demonstration belongs to the repaired dragonfly");
                 if(figure.Id=="shield"&&l<=4&&d==0) {
