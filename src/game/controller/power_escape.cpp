@@ -764,7 +764,7 @@ void PowerEscape::drawHall(const View& camera) {
         const int output=bay==1 ? power/4 : driving(bay) ? drive.frame() : standby;
         if (i==sources[bay]) {
             camera.stamp(hall,ambient,x,top,256,224);
-            int machine=bay==0 ? turbine : output;
+            int machine=(bay==0 || bay==4) ? turbine : output;
             // Keep the diesel crank in phase with the feed as the valve opens.
             if (bay==3) machine=driving(bay) ? drive.powerFrame() : turbine;
             camera.stamp(generators[bay],machine,x,top,256,224,8);

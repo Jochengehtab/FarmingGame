@@ -2270,6 +2270,19 @@ void checkPowerHouse() {
                 "Each stroke sends a moving charge from the alternator towards the relay");
     }
     SDL_DestroySurface(diesel);
+    auto* reactor=IMG_Load(getAssetPath("assets/story_plant_atomic.png").c_str());
+    require(reactor && reactor->w==8*256 && reactor->h==4*224,"One reactor image per pump phase");
+    const auto coolantAt=[&](int phase,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(reactor,phase%8*256+170,phase/8*224+y,&r,&g,&b,&a),"Read the coolant gauge");
+        return a && r>150 && g>220 && b>220;
+    };
+    for (int cycle:{0,16}) {
+        require(coolantAt(cycle,93) && !coolantAt(cycle,105) &&
+                !coolantAt(cycle+12,93) && coolantAt(cycle+12,105),
+                "Coolant travels down the sight glass towards the pump twice per loop");
+    }
+    SDL_DestroySurface(reactor);
     auto* feeds=IMG_Load(getAssetPath("assets/story_plant_transmission.png").c_str());
     require(feeds && feeds->w==8*240 && feeds->h==13*112,"Three feed lines with 32 phases and a closed valve each");
     for (int bay=1;bay<=3;++bay) {

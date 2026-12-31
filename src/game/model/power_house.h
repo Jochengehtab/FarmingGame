@@ -22,7 +22,7 @@ struct PowerHouse {
     static constexpr std::array<Tile,5> rooms{{{3,3},{13,13},{23,23},{33,33},{43,43}}};
     static constexpr Tile start=rooms.front();
     static constexpr Tile exit=rooms.back();
-    // The waterwheel and the standby generator both use a two-second, 32-frame loop.
+    // The waterwheel, standby generator and reactor pump share a two-second, 32-frame loop.
     static int turbineFrame(float clock) {
         const int ms=int(std::lround(clock*1000))%2000;
         const int t=ms%250;
