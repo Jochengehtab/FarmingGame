@@ -439,7 +439,39 @@
         "dot U 54 38 53 38",
         "line H 88 39 92 44 90 53 80 59 67 59 52 55",
         "line t 87 39 91 44 89 53 80 58 67 58 52 54",
-        "dot g 89 52 89 53 88 54"
+        "dot g 89 52 89 53 88 54",
+        "line t 18 68 25 69 36 68 39 71",
+        "line g 23 68 26 68",
+        "dot x 28 68 43 73",
+        "line t 68 70 76 69 84 67",
+        "line m 62 73 64 72",
+        "dot g 48 72 49 72 51 71",
+        "grid 68 34 ..HHHHHHH./.HfiiiffsbH/.HsbbddddH/.HdtggggsH/.HdgmmtgsH/.HdtggggsH/.HbbbbddbH/.HdHHHHHdH/.HdRCWWRbH/.HddHHHHbH/.HdRWWVRdH/.HddHHHHbH/.HdRWWVRdH/.HddddddbH/..HsssssH/..HbfbddH/....HHHH",
+        "grid 79 35 ....HHH/..HHiiH/.HfsbbH/HsbrpbdH/HbfrrbdH/HbHvvbdH/HbHvdvdH/HbHdHvdH/HbHXHddH/HbWoWRdH/HbvRXbdH/HdsbsfH/HsfsdH/.HHHH",
+        "line s 69 49 77 52 85 48",
+        "line f 69 49 75 51",
+        "dot i 68 33 77 34 85 33 77 50 86 48",
+        "grid 69 24 ..HHHHHHHHH/.HsiiiiiissH/HsfbddddddbsH/HsdssbfssssbH/.HssddddddbsH/..HffsssssbH/...HHHHHHHH",
+        "grid 57 8 ....HHHH/..HHibddH/.HffbdssH/HsbsddffH/HvdddsbH/HssbbdH/.HssbH/..HHH",
+        "line s 57 14 60 10",
+        "line W 59 12 61 10",
+        "line H 58 11 54 7 47 8 44 14",
+        "line v 59 11 54 8 48 9 44 14",
+        "line T 54 8 51 9 48 9",
+        "dot o 44 15",
+        "line b 83 32 88 34 89 41",
+        "line i 84 32 87 33",
+        "line s 69 32 75 34 77 34",
+        "grid 64 39 ....HHH/...HisfH/..HbfsH/.HbbsH/HsfbH/HbdH/.HH",
+        "grid 26 30 ...HHH/..HifbH/.HbsdH/HsfbdH/HbbdH/.HH",
+        "grid 12 42 .HHHH/HsfsbH/HifbbH/.HddHH/..HH",
+        "line H 15 31 16 28 15 24 11 23",
+        "line W 15 31 15 28 14 25 11 24",
+        "line o 13 24 11 24",
+        "dot U 10 24",
+        "line H 75 53 83 55 88 52 91 45",
+        "line X 76 53 83 54 87 52 90 45",
+        "dot T 86 52 85 53"
       ],
       "onlyIn": [
         "fallen"
@@ -448,28 +480,12 @@
     {
       "name": "Spill",
       "ops": [
-        "poly H 42 54 42 45 49 43 54 49 50 54 46 58",
-        "line Y 44 47 48 45 51 49 47 53",
-        "line s 44 46 48 44 51 48",
-        "grid 39 42 ....HHHH../..HHYRXHH./.HVRWWXHH./HTWXYYRHHH/HTWYRYXH../HVWXXHH.../.HHHH.....",
-        "poly H 34 57 34 50 39 46 44 52 42 59 33 65 26 64 24 58",
-        "line Y 43 54 35 59 32 58 29 58 27 62",
-        "line R 42 53 35 58 32 57 28 57 26 61",
-        "line s 38 55 35 57 27 56",
-        "dot i 33 57 34 57",
-        "grid 18 53 ...HHHHHH./..HYRRXXH./..HYXXYHHH/..HWXYXXHH/.HTVWXXHH./.HTVWXXHH./.HVWXXHH../.HWWXHH.../..HHHH....",
-        "poly H 37 49 42 44 52 46 57 44 63 48 63 60 57 65 52 63 39 60",
-        "poly X 39 50 43 45 52 47 54 62 40 59",
-        "poly W 39 50 43 46 51 47 52 60 41 58",
-        "poly V 40 50 43 46 49 47 51 56 42 55",
-        "line T 40 50 43 47 51 48",
-        "dot U 44 47 45 47 41 50",
-        "line R 43 50 44 52 45 50 49 49",
-        "poly W 52 47 56 45 59 46 59 60 56 63 53 62",
-        "line T 53 47 56 46 57 53",
-        "line R 55 55 56 62",
-        "line Y 51 47 52 59",
-        "line H 48 47 49 50 46 53 47 58 46 60",
+        "grid 28 45 ..........HHHHHH/........HHVisfsHH/......HHVvZZZYbYH/..HHHHYsZZHHHZZZHH/.HTWXYZZHH...HHYZH/.HVWXXHH......HHZH/HTWRXH.........HHH/HXYYH/.HHH",
+        "grid 23 53 ....HHHHHH..HHHHHH/...HsYYYXXHHsfsYZZHH/..HXRWXXZYZbbYZZZZYYH/..HWWXXZYZZZZZHHHHZZH/.HTVWXHHHHHHHH....HH/HVRXXH/HWXYH/HXYYH/.HHH",
+        "line s 32 54 35 55 39 54",
+        "dot i 33 54 39 55",
+        "line W 27 58 28 55 29 55",
+        "grid 38 44 .........HHHHHH/......HHHTWWVTTH/....HHssfRXWTTWH/...HfiYXXVWXXWWH/..HsHYWVTXHHHXWH/.HsfsHXXHHttgHXVH/.HsYYHHHgmmtHHXWH/HvYfHtiHgxHHHRWWRH/HYssHtxtHHsisHRRXH/HRRsHggHHffbHHRXXH/.HXXRHHHRTWHHHYXXH/.HYXXsfXWWHHRXYYH/..HYYRsfXXXRYYYH/...HHYZbYXXYYHH/.....HZZZZHHH/......HHHH",
         "line H 41 52 34 44 33 37 27 32 20 33 16 28",
         "line H 42 51 35 44 34 36 28 31 21 32 17 27",
         "line r 42 51 35 43 34 36 28 31 21 32 17 27",
@@ -485,16 +501,28 @@
         "dot p 42 51",
         "dot m 43 53",
         "dot i 44 50 41 53",
-        "line H 50 56 42 61 34 63 29 66",
-        "line H 51 58 43 64 36 66 30 69",
-        "line M 51 57 43 63 35 65 30 68",
-        "line K 50 57 42 62 35 64 30 67",
-        "dot L 41 62 42 62 36 64",
-        "grid 22 64 ....HHHHHH/...HLLKKMH/..HJLKMMNH/.HJLLKMNH./.HHKLMMH../..HHHHH.../..........",
-        "line H 57 59 53 64 50 65 45 65 40 68",
-        "line H 57 61 53 66 49 67 45 67 41 70",
-        "line t 57 60 53 65 49 66 45 66 40 69",
-        "dot x 41 68 40 69 49 66"
+        "grid 30 55 .................HHHHH/................HsfWsH/..............HHsHsiXH/............HHMLKHfYXH/.........HHHMKLKNMHHH/.......HHKLKKMMNHH/.....HHKLKMMNNHH/..HHHKKMNNHHHH/.HJLLHHHHH/HJLLKMH/HLLKMNH/HKKMNH/.HHHH",
+        "line t 47 61 43 64 39 66 40 68",
+        "line x 44 64 41 65",
+        "dot m 40 68",
+        "grid 51 62 ......HHHHH/..HHHHKKNMH/.HMLKKMNNH/HLKMMNNHH/HKMNNHH/.HHHH",
+        "grid 34 43 .....HHHH/...HHsffbH/..HsfidbbH/.HfbbbHHH/HYiYsH./HsbYH/.HH",
+        "grid 17 61 ...HHHH/..HsiibH/.HsffbdH/HbbddHH/HHHHH",
+        "line s 46 47 42 46 38 47 36 50",
+        "dot i 39 47 42 46",
+        "grid 41 50 ..HHHH/.HsgtbH/HdmgxH/HbxgtH/HbbdH/.HHH",
+        "line f 37 47 40 46 43 46",
+        "line s 36 48 36 50",
+        "dot i 39 46 47 49",
+        "line W 36 51 35 52 33 52",
+        "line X 26 58 26 59 29 59",
+        "dot T 26 58 32 50",
+        "line M 36 62 39 61 43 61",
+        "line K 36 63 39 62 41 62",
+        "dot J 33 64 34 64",
+        "dot L 41 61 43 60",
+        "line s 46 55 48 54 48 51",
+        "dot o 46 55 38 49"
       ],
       "onlyIn": [
         "fallen"
@@ -503,23 +531,32 @@
     {
       "name": "Bud",
       "ops": [
-        "grid 54 48 .............AAAAA......./...........AABCCDBAA...../......HH..ABCEEDCCCBA..../.....HJH.ABCECBGGCCFGA.../....HJLHHAGBBGGFGBBDGA.../...HJLKLHABBBGFFGBDDGA.../..HJLKKMHAGBGBGFGBCEEA.../.HHKMMHHJHAGGGFFGBEEDFA../HMMMMHJJLHABGFFGBDDFGFA../HHHHHJLKKHAGFFGBCCFGBFA../HEEEEHKKHAGGFBGFFAAAGFA../HEHHEHHHHGGBBGAAAGGBFA.../HEHHEEKMLHHAAAGFGFDA...../HENPEEHKKLLJHHGFFBA....../HOEQQEHMMKKLLHHAA......../HTEEEOHHHMMMKKHH........./.HTTOSSMMMHHHH.........../..HHHHHHHH...............",
-        "line H 55 60 58 60",
-        "line S 56 59 57 59",
-        "line H 59 60 60 60",
-        "line Y 67 63 71 58 76 60 82 61 86 60",
-        "line r 68 63 71 59 76 61 82 62 86 61",
-        "dot e 84 61 85 61",
-        "line H 65 63 69 60 73 62 80 66 87 65 89 62",
-        "line f 65 64 69 61 73 63 80 67 87 66 89 63",
-        "dot l 89 62",
-        "line H 54 65 57 66 64 66 66 64",
-        "line S 56 65 59 65",
-        "line E 55 62 56 64 58 64",
-        "dot T 60 62 61 62 58 61",
-        "line H 59 58 59 60",
-        "grid 77 70 ..AAA../.ABGFA./ABCGFA./.AFAA..",
-        "grid 60 69 ..HHH./.HJKMH/.HMMH./..HH.."
+        "grid 51 48 .....HHHHH/...HHKLMKMH/..HMLKKMNMHH/.HMLKMMMNKKMH/HMKMNNNNMKKKMH/HMMNSEEEMMNKMH/HMNOEEEENMNMH/HNOEEEEEEEMNH/HNEEEHHEEEEMH/HSEQEEHHEEONH/HSEQQEEEESNMH/.HSOEEEEOSMNH/.HNSREESMMNNH/..HNOOSMMNNH/...HHNNNNHH/.....HHHH",
+        "grid 55 44 .....HHH/....HJLH/....HLKH/...HJLKMH/..HMKKKMMHH/..HMNMKMMLLH/.HMNHNMKKMNH/.HNNMNMNKMH/HKNNNKKNMH/HMKNNMKMMH/.HMNNMKKMMH/..HNMNNMLKLH/..HMNNMNMKLH/...HNMNNKKMMH/....HNNNNMNH/....HNMKMNH/.....HMNMH/......HNH/.......H",
+        "grid 61 46 .......AAAAA/....AAAACDCBA/...ACCCCEEDCA/..ACEDBBBGFBA/.ACDDCGGFFGGFA/ABCDEBGACBBCAA/ABCCBGFABCDEBA/ABBGGFABCBBGA/.AGFFBAGGGGFA/.AFGBBCBGFFA/..AFFBBFFAA/...AFFGA/....AAA",
+        "grid 62 55 ....AAAH/..HAACAHH/.HsfAAHsfH/.HbsHgHifH/.HdHxxHbH/.HgiHHsHH/HsdHsgxfH/HfHixgtH/HssdHHH/.HHH",
+        "line H 69 58 76 60 80 58 84 59 89 63",
+        "line r 69 59 76 61 80 59 84 60 89 64",
+        "dot T 90 64 91 63",
+        "line H 67 63 71 65 75 63 80 65 86 65",
+        "line g 67 64 71 66 75 64 80 66 86 66",
+        "line m 82 66 84 66",
+        "dot a 87 66",
+        "grid 76 69 ..AAA/.ACGFA/ABGFA/.AFA",
+        "grid 55 69 ..HHH/.HJKMH/.HMMH/..HH",
+        "grid 71 56 ..HHH/..HsfH/.HxbH/HmgH/.HH",
+        "grid 52 53 ...MOESM/..KOEEEMM/.MOEEEEEEH/NOEEHHHEEH/NSQEQEEHEN/.SQEEEEEON/.HSREEEOS/.HNOSSSM/..HHNMNH",
+        "grid 60 49 .HMN./.HKM./HLKMH/HMMNH/.HMNN/..HN",
+        "line K 61 60 60 62 57 64",
+        "line M 58 63 61 61",
+        "dot L 61 59 54 65",
+        "grid 64 60 ..HHHH/.HsgtbH/HbiHixH/HbsbbdH/.HHHH",
+        "dot m 67 61",
+        "line H 70 56 74 53 79 53 82 56",
+        "line g 71 56 74 54 79 54 82 57",
+        "dot m 76 54 77 54",
+        "dot o 83 57",
+        "grid 75 55 .HHHH/HsfisH/HsdbbH/.HHHH"
       ],
       "onlyIn": [
         "fallen"
@@ -528,13 +565,16 @@
     {
       "name": "Current",
       "ops": [
-        "line m 41 53 43 53",
-        "dot n 42 53",
         "dot p 42 51",
+        "dot m 43 53",
         "dot g 74 27",
-        "dot f 79 36",
+        "dot r 82 37",
         "line t 47 16 46 21",
-        "dot x 46 22"
+        "dot x 46 22",
+        "line n 72 38 74 38",
+        "line x 46 74 50 74",
+        "dot n 52 74 68 70 65 67",
+        "dot e 82 38"
       ],
       "onlyIn": [
         "fallen"
@@ -830,6 +870,22 @@
       }
     },
     "fallen": {
+      "effects": [
+        {
+          "id": "Drahtbruch",
+          "kind": "sparks",
+          "start": 6,
+          "end": 7,
+          "at": [
+            11,
+            34
+          ],
+          "colors": "gxmn",
+          "count": 4,
+          "radius": 7,
+          "seed": 859
+        }
+      ],
       "durations": [
         120,
         130,
@@ -849,7 +905,12 @@
             "dot n 39 52",
             "dot p 42 51",
             "dot g 74 27",
-            "dot x 46 23"
+            "dot x 46 23",
+            "line m 73 38 74 38",
+            "line t 46 74 50 74",
+            "line m 53 74 57 74",
+            "dot n 64 68 66 69",
+            "dot p 82 38"
           ],
           "2": [
             "line m 33 44 36 49",
@@ -857,7 +918,12 @@
             "dot r 42 51",
             "box - 46 16 2 8",
             "line t 47 16 45 19 45 22",
-            "dot x 45 23"
+            "dot x 45 23",
+            "line t 71 38 74 38",
+            "line t 46 74 50 74",
+            "line x 53 74 57 74",
+            "dot g 63 68 67 68",
+            "dot v 82 38"
           ],
           "3": [
             "line m 26 42 29 41 33 44",
@@ -865,7 +931,12 @@
             "dot r 42 51",
             "box - 46 16 2 8",
             "line t 47 16 44 19 44 21",
-            "dot x 44 22"
+            "dot x 44 22",
+            "line t 71 38 74 38",
+            "line t 46 74 50 74",
+            "line x 55 74 60 73",
+            "dot t 52 74 68 70",
+            "dot v 82 38 82 37"
           ],
           "4": [
             "line m 19 45 22 42 26 42",
@@ -873,7 +944,12 @@
             "dot r 42 51",
             "box - 46 16 2 8",
             "line t 47 16 44 19 44 21",
-            "dot x 44 22"
+            "dot x 44 22",
+            "line t 71 38 74 38",
+            "line t 46 74 50 74",
+            "line g 61 72 65 72",
+            "dot m 72 69",
+            "dot v 82 38 82 37"
           ],
           "5": [
             "line m 13 45 16 47 19 45",
@@ -881,33 +957,36 @@
             "dot r 42 51",
             "box - 46 16 2 8",
             "line t 47 16 45 19 45 22",
-            "dot x 45 23"
+            "dot x 45 23",
+            "line t 71 38 74 38",
+            "line t 46 74 50 74",
+            "line t 53 74 57 74",
+            "dot n 76 69",
+            "line x 66 72 70 70",
+            "dot r 82 38"
           ],
           "6": [
             "line m 10 39 10 43 13 45",
             "dot n 10 42",
             "dot p 42 51",
-            "dot x 46 23"
+            "dot x 46 23",
+            "line g 72 38 74 38",
+            "line t 46 74 50 74",
+            "line g 45 74 49 75",
+            "dot m 71 70 73 69",
+            "dot e 82 38 83 38",
+            "line r 82 39 82 40"
           ],
           "7": [
             "line m 10 41 10 37",
             "line n 10 37 14 34 13 32",
             "dot n 9 35",
-            "dot p 42 51 42 52"
-          ]
-        },
-        "Bud": {
-          "1": [
-            "dot P 57 60"
-          ],
-          "2": [
-            "dot x 56 60 57 60"
-          ],
-          "3": [
-            "dot g 57 60"
-          ],
-          "4": [
-            "dot P 57 60"
+            "dot p 42 51 42 52",
+            "line m 71 38 74 38",
+            "line g 46 74 50 74",
+            "dot n 40 72 44 74",
+            "dot e 82 38 83 38",
+            "dot a 82 37"
           ]
         }
       }

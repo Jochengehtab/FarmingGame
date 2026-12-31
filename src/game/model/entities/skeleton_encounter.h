@@ -130,6 +130,7 @@ public:
     }
     enum class Ending { None, Escape, Awakening, Pardon };
     void defend(SDL_FPoint hall);
+    void deferRaids(bool buildingSquad) { founding=buildingSquad; }
     void addHomeBuilding(SDL_FPoint foot,StrategyCampaign::Kind kind,float halfWidth);
     const Fighter* facility(StrategyCampaign::Kind kind,int number=0) const;
     const Fighter* threatenedBuilding() const;
@@ -273,6 +274,7 @@ private:
     int truces=0;
     unsigned treaties=0;
     void standDown();
+    bool founding=false;
     float waveClock=90;
     int wave=0;
     RaidOrders announced;

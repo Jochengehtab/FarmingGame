@@ -37,6 +37,7 @@ std::unique_ptr<TileScene> RegionLoad::update(SceneManager& scenes,double dt) {
         village->populateVillage();
         if (arrival) village->dayCycle=*arrival;
         if (singleMap) village->focusMap(target);
+        else if (village->supplies.economy().firstCompanionPending()) village->focusVillage(0);
         else if (scenes.chronicle==SceneManager::Following && village->storyFrame && !village->tale &&
             !village->finished()) {
             int w,h;

@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "id": "morgenhain-schachtbau",
+  "width": 64,
+  "height": 48,
+  "palette": {
+    "O": "211b36",
+    "S": "484465",
+    "s": "957978",
+    "L": "f2c585",
+    "w": "53283b",
+    "W": "ba5a31",
+    "f": "123a53",
+    "F": "12a097",
+    "h": "77e3b1",
+    "g": "ffc146",
+    "p": "f6ae6f",
+    "b": "ffdead",
+    "r": "993eb5",
+    "i": "5683b4",
+    "I": "dcffff",
+    "E": "fff3ae",
+    "C": "762a42",
+    "c": "ed6342",
+    "A": "343052",
+    "B": "696280",
+    "a": "804240",
+    "e": "e6823e",
+    "d": "36456b",
+    "H": "54dacc",
+    "n": "576a96",
+    "k": "13132b",
+    "m": "398477",
+    "q": "91b0cd",
+    "u": "be5fa9",
+    "v": "f993bc"
+  },
+  "layers": [
+    {
+      "name": "fels",
+      "ops": [
+        "oval O 3 28 57 16",
+        "poly O 5 35 6 24 12 23 19 17 26 18 32 14 42 17 47 24 52 22 58 26 59 34 47 39 15 39",
+        "poly S 6 32 7 25 14 24 21 18 27 19 32 15 41 18 47 26 54 24 57 27 57 34 43 37 15 37",
+        "poly B 7 25 14 24 21 18 30 20 21 25 15 31 8 31",
+        "line s 8 25 14 24 21 19 29 20",
+        "line L 17 22 21 19 26 20",
+        "poly s 29 18 32 15 40 18 37 19 33 18",
+        "line L 30 17 33 15 37 17",
+        "poly A 39 22 44 27 46 32 52 32 56 34 42 38 33 35",
+        "poly O 17 36 21 28 27 24 36 24 43 30 44 35",
+        "oval k 18 29 26 10",
+        "oval w 19 32 24 6",
+        "oval k 22 33 18 5",
+        "grid 46 22 ....OO..O/...OIBOIO/.OOhHOhFO/OIFOFOFFO/OHhFFFFO./.OffffO..",
+        "line S 21 40 32 41 43 40",
+        "grid 9 30 ..OOOOO./.OLsssSO/OsBBSSSO/OBSSSSO./.OOOOO..",
+        "grid 49 34 ..OOOO./.OsBBSO/OBBSSSO/OSSSOO./.OOO...",
+        "dot B 39 21 44 25 48 30 16 28 32 19 15 39",
+        "dot L 41 23 8 29 50 32"
+      ]
+    },
+    {
+      "name": "lager",
+      "ops": [
+        "grid 5 33 .OOOOOOOOOOOOOO/ObpppppppppppeO/OWeWWaWWWWaWaaO/.OOOOOOOOOOOOOO",
+        "grid 6 36 .OOOOOOOOOOOOOO/OLpppppppppppeO/OWWaaWWWaaWaaaO/.OOOOOOOOOOOOOO",
+        "grid 4 38 .OOOOOOOOOOOOOO/ObLppppppppppeO/OWWWaaWWaaWaaaO/.OOOOOOOOOOOOOO",
+        "rep 2 7 0 box O 7 35 2 6",
+        "rep 2 7 0 line B 7 35 7 40",
+        "grid 43 32 .OOOOOOOOO./OsLLssssssO/OwwwwwwwwwO/OWWWaaWaaWO/OSsSSSsSSSO/OWaaWWaWaaO/OwwwwwwwwwO/OSBSSSBSSSO/.OOOOOOOOO.",
+        "grid 16 37 .OOO...OOO./OLBsO.OsBSO/OSSSO.OSSSO/.OOO..OOOO.",
+        "line O 53 24 44 41",
+        "line w 53 25 45 41",
+        "line p 53 24 45 39",
+        "grid 48 22 ..OOOOOO./.OBqqIIsO/OSSBSOOO./OO..O...."
+      ]
+    },
+    {
+      "name": "fachwerk",
+      "ops": [
+        "rep 2 28 0 box O 16 13 5 24",
+        "rep 2 28 0 box a 17 14 3 22",
+        "rep 2 28 0 line p 17 14 17 32",
+        "rep 2 28 0 box O 15 32 7 3",
+        "rep 2 28 0 line s 16 32 20 32",
+        "rep 2 28 0 dot b 17 33 19 33",
+        "line w 18 23 27 14",
+        "line W 18 24 27 15",
+        "line p 18 25 27 16",
+        "line w 46 23 37 14",
+        "line W 46 24 37 15",
+        "line p 46 25 37 16",
+        "box O 13 11 39 6",
+        "box a 14 12 37 4",
+        "line p 14 12 50 12",
+        "line W 16 13 49 13",
+        "line w 20 14 27 14 29 15",
+        "rep 2 28 0 grid 16 11 OSSSO/OsBsO/OSqSO/OASAO/OSsSO/OOAOO",
+        "grid 44 23 .OOO./OsSBO/OSSSO/OggWO/OEEgO/ObEgO/OggWO/OSSSO/.OOO."
+      ]
+    },
+    {
+      "name": "winde",
+      "ops": [
+        "line O 25 10 25 29",
+        "line q 26 11 26 29",
+        "line O 27 11 27 29",
+        "box O 23 26 7 6",
+        "box W 24 27 5 4",
+        "line L 24 27 28 27",
+        "rep 2 3 0 line S 24 28 24 30",
+        "grid 20 4 ....OOOOO..../..OOssLssOO../.OsWppppWWsO./.OsWaaWWaWsO./OsWawOOOwaWsO/OsWaOsBsOaWsO/OsWaOBIbOaWsO/OsWaOSBSOaWsO/OsWawOOOwaWsO/.OSWaaWWaWSO./.OsWWWWWaaSO./..OOSSSSSOO../....OOOOO....",
+        "line O 34 10 47 10",
+        "line s 33 9 48 9",
+        "grid 43 4 .OOOO./OSBBsO/OpWppO/OWLWWO/OSSSSO/.OOOO."
+      ]
+    },
+    {
+      "name": "dach",
+      "ops": [
+        "poly O 12 11 30 2 34 2 52 11",
+        "poly a 15 10 31 3 33 3 49 10",
+        "line L 15 10 31 3 33 3 49 10",
+        "line w 24 9 41 9",
+        "line p 27 7 37 7",
+        "grid 29 5 .OOOOOO./OsLbbLsO/OLgEEgLO/OWgEEgWO/.OsggsO./..OOOO..",
+        "line S 34 18 34 23 42 28",
+        "grid 12 24 .OOO./OBBSO/OSSSO/OggWO/OEEgO/OEEgO/OpgWO/OssSO/.OOO."
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "aufbau": {
+      "durations": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "tracks": {
+        "fachwerk": [
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "winde": [
+          false,
+          false,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "dach": [
+          false,
+          false,
+          false,
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {}
+    }
+  }
+}

@@ -1,0 +1,5901 @@
+{
+  "drawings": {
+    "nachtmahr": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "poly k 1 4 22 8 46 23 48 32 28 30 13 22",
+        "poly H 4 6 23 11 43 23 47 29 23 21",
+        "line v 5 5 22 10 43 23",
+        "line R 9 10 18 18 37 25",
+        "line k 8 9 20 17 34 21",
+        "poly k 7 39 16 28 37 30 49 24 58 26 66 44 37 46 17 42",
+        "line v 9 38 16 29 33 32 42 27",
+        "line u 22 41 30 34 38 41",
+        "line a 10 39 17 31 24 32",
+        "poly k 35 14 36 6 44 17 52 11 63 8 64 51 42 46 45 30",
+        "line v 36 7 37 16 44 26 49 19 63 10",
+        "line a 39 16 43 22 47 23 55 15 63 12",
+        "poly H 47 24 54 16 62 13 59 21 63 28 63 32 50 27",
+        "line u 42 19 47 25 59 29",
+        "line R 52 32 59 35 62 33",
+        "line a 30 33 43 30 58 36 58 49",
+        "line v 39 41 47 37 53 39",
+        "copy 1 4 63 45 63 0",
+        "flipX 64 4 63 45",
+        "poly k 32 44 50 39 63 46 83 40 95 43 102 56 26 57",
+        "poly u 53 40 63 33 74 40 64 51",
+        "poly R 56 40 63 35 71 40 64 48",
+        "poly k 58 40 63 36 69 40 64 46",
+        "grid 61 12 ..u../..R../.uRu./.uRu./..u..",
+        "dot v 36 24 91 24 51 19 76 19",
+        "line v 38 46 48 41 54 46",
+        "line v 73 46 78 41 88 46",
+        "poly k 33 49 63 55 96 48 81 63 72 64 66 74 61 74 52 65 47 64",
+        "line u 41 54 54 62 62 66",
+        "line u 86 55 75 62 66 66",
+        "line R 44 54 52 59",
+        "line R 82 54 74 59",
+        "line v 62 48 63 67",
+        "line v 65 48 65 67",
+        "line u 21 41 36 51 24 61 22 55 29 49",
+        "line u 105 41 91 51 103 61 105 55 98 49"
+      ]
+    },
+    "rotblick": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "line R 49 22 59 26",
+        "line R 77 22 67 26",
+        "line F 51 23 59 26",
+        "line F 75 23 67 26",
+        "line z 54 24 58 26",
+        "line z 72 24 68 26",
+        "dot h 56 25 70 25",
+        "grid 62 15 .R./RFR/RyR/.R.",
+        "line F 61 28 63 29 65 28"
+      ]
+    },
+    "glutkern": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "oval R 53 31 21 19",
+        "oval F 55 33 17 15",
+        "oval A 57 34 13 13",
+        "oval z 59 36 9 9",
+        "oval h 61 38 5 5",
+        "line B 43 40 55 40",
+        "line B 71 40 85 40",
+        "dot z 57 31 79 40 76 34 52 45"
+      ]
+    },
+    "strahl": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "poly R 61 39 65 39 76 77 54 77",
+        "poly F 62 38 65 38 73 76 57 76",
+        "poly A 62 38 64 38 70 76 59 76",
+        "poly z 62 38 64 38 68 77 60 77",
+        "line h 63 39 64 71",
+        "line O 64 39 66 71",
+        "line F 53 48 59 54 53 60 56 64 50 69",
+        "line B 71 47 77 56 70 61 77 68"
+      ]
+    },
+    "rumpfwerk": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "box k 4 46 108 28",
+        "poly k 2 48 23 34 23 46 44 34 44 46 65 34 65 46 86 34 86 47 102 37 117 50",
+        "rep 4 21 0 line c 3 47 22 35 22 45",
+        "rep 4 21 0 grid 13 39 .......b/.....bbx/...bbxxw/.bbxxwww/bxxwwwwu/wwwwuuuu",
+        "rep 10 10 0 grid 6 49 bbbbbbbbb/buuuuuuuk/bxyyxyyuk/bxyyxyyuk/bwxxwxxuk/buuuuuuuk/bwwwwwwuk/bxyyxyyuk/bxyyxyyuk/bvwvwwvuk/buuuuuuuk",
+        "rep 2 0 8 box b 4 61 108 2",
+        "rep 9 12 0 box a 5 63 9 6",
+        "oval k 40 30 30 34",
+        "oval b 42 32 26 26",
+        "oval w 43 33 24 24",
+        "oval k 44 34 22 22",
+        "oval u 45 35 20 20",
+        "oval F 47 37 16 16",
+        "oval A 49 39 12 12",
+        "oval h 52 42 6 6",
+        "box Z 41 44 28 2",
+        "box Z 54 31 2 27",
+        "box k 106 53 14 21",
+        "rep 3 0 4 box b 108 55 10 1",
+        "rep 3 0 4 box x 108 56 9 1",
+        "line R 48 43 42 38 35 38",
+        "line R 61 43 70 39 88 39",
+        "line y 7 53 9 53",
+        "line y 34 52 34 53",
+        "rep 5 20 0 line w 9 63 11 66",
+        "line v 104 42 118 49",
+        "line y 110 57 113 57",
+        "line e 56 32 62 34 66 38",
+        "line x 28 43 37 38",
+        "move 0 28 127 47 0 7"
+      ]
+    },
+    "schlot": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "poly k 17 64 21 12 30 12 32 64",
+        "box v 22 13 7 49",
+        "box w 22 13 2 50",
+        "rep 4 0 10 box u 22 14 7 5",
+        "rep 4 0 10 box R 22 14 2 5",
+        "box k 19 10 13 5",
+        "box c 19 11 13 1",
+        "box F 21 10 8 1",
+        "box k 38 25 8 42",
+        "box v 39 26 5 28",
+        "rep 3 0 9 box c 39 26 5 3",
+        "box k 37 22 10 4",
+        "box R 39 22 6 1",
+        "line R 19 28 31 28",
+        "line x 21 11 25 11",
+        "line c 31 14 32 48",
+        "line v 27 25 39 25",
+        "line c 15 26 15 46",
+        "rep 5 0 4 line c 16 27 19 27",
+        "move 14 8 34 60 -3 13"
+      ]
+    },
+    "kuehler": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "box k 72 15 13 53",
+        "box a 73 16 11 50",
+        "box b 74 16 3 50",
+        "rep 4 0 10 box k 73 20 11 3",
+        "rep 4 0 10 box x 74 20 9 1",
+        "box k 70 13 17 5",
+        "box w 71 13 15 2",
+        "box F 72 12 13 1",
+        "box k 76 5 3 9",
+        "box F 76 4 3 2",
+        "box n 91 26 5 40",
+        "rep 5 0 6 box w 91 27 5 1",
+        "box Z 88 25 10 3",
+        "line b 96 24 96 20 105 20 105 44",
+        "line w 95 24 95 19 104 19 104 39",
+        "line x 72 14 80 14",
+        "line v 73 19 74 47",
+        "line c 86 23 86 55",
+        "rep 5 0 5 line b 83 27 86 27",
+        "move 68 3 40 66 13 13"
+      ]
+    },
+    "bruch": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "line F 62 43 56 50 45 49 42 55 27 51 21 63 5 67",
+        "line y 56 51 46 50 43 56 38 55",
+        "line F 68 59 80 53 90 59 100 48 112 54 119 62",
+        "line x 72 58 80 54 84 57",
+        "line R 56 60 40 62 35 65 39 71 28 75",
+        "line A 80 60 77 62 74 68 79 74 77 79",
+        "dot z 19 51 30 47 79 62 103 51 58 68 42 52"
+      ]
+    },
+    "spalt": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "poly H 0 80 17 74 24 76 41 70 47 73 56 72 65 69 79 73 94 68 118 73 130 79 134 88 0 90",
+        "line R 1 79 17 74 25 76 41 70 58 74 63 70 75 73 94 68 119 73",
+        "line v 13 80 34 76 47 81 57 75",
+        "line F 67 73 74 75 94 68",
+        "line x 79 73 85 71",
+        "dot F 16 78 24 79 35 76 90 75 95 72 103 76 99 77 111 74"
+      ]
+    },
+    "staub": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "rep 4 25 0 grid 11 51 .R....../.F....u./.......R/......../...R..../...F..../...F....",
+        "rep 3 38 -3 grid 18 62 .v.....R...../..R.....A..../....x......R./...F........./.......F.....",
+        "dot F 9 45 14 51 48 62 52 69 64 55 81 58 98 62 111 65 117 45",
+        "dot z 21 55 50 60 62 68 75 60 94 54 105 64",
+        "dot R 13 37 29 48 51 46 55 28 74 38 78 42 94 33 109 40"
+      ]
+    },
+    "tuerlicht": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "box y 131 55 3 22",
+        "line h 132 55 132 76",
+        "line y 129 78 135 78",
+        "line y 126 81 138 81",
+        "line y 125 84 139 84"
+      ]
+    },
+    "offen": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "box x 127 55 11 22",
+        "box y 128 55 9 22",
+        "box z 129 57 7 19",
+        "line y 125 78 139 78",
+        "line y 124 81 140 81",
+        "line y 122 84 142 84",
+        "line w 121 86 143 86",
+        "line w 123 87 141 87"
+      ]
+    },
+    "willkommen": {
+      "width": 192,
+      "height": 112,
+      "ops": [
+        "box x 123 55 19 22",
+        "box y 124 56 17 20",
+        "box z 125 57 15 18",
+        "box y 125 68 15 8",
+        "box x 125 70 15 4",
+        "line w 123 76 141 76",
+        "line z 122 78 142 78",
+        "line y 121 81 143 81",
+        "line y 119 84 145 84",
+        "poly w 117 86 146 86 152 91 113 91",
+        "poly x 122 86 142 86 146 90 119 90",
+        "line y 122 87 132 87",
+        "line v 119 92 131 92",
+        "line v 140 93 146 93",
+        "line u 123 74 123 56",
+        "line u 141 56 141 74",
+        "box w 124 66 2 4",
+        "box w 139 66 2 4",
+        "box v 132 66 6 8",
+        "box u 133 65 4 3",
+        "box u 132 68 4 6",
+        "box u 133 73 2 4",
+        "box u 136 73 2 4",
+        "box w 132 61 6 5",
+        "box v 131 62 6 4",
+        "box u 130 63 8 2",
+        "box u 132 61 4 2",
+        "line u 132 68 129 67",
+        "line u 129 67 128 64",
+        "line u 137 68 138 72",
+        "line v 134 77 137 78",
+        "line v 135 80 139 81"
+      ]
+    }
+  },
+  "placements": [
+    {
+      "id": "nachtmahr",
+      "layer": "nachtmahr",
+      "drawing": "nachtmahr",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 0,
+      "end": 99
+    },
+    {
+      "id": "rotblick",
+      "layer": "rotblick",
+      "drawing": "rotblick",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 14,
+      "end": 99
+    },
+    {
+      "id": "schlot",
+      "layer": "schlot",
+      "drawing": "schlot",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 0,
+      "end": 56
+    },
+    {
+      "id": "kuehler",
+      "layer": "kuehler",
+      "drawing": "kuehler",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 0,
+      "end": 78
+    },
+    {
+      "id": "rumpfwerk",
+      "layer": "rumpfwerk",
+      "drawing": "rumpfwerk",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 0,
+      "end": 72
+    },
+    {
+      "id": "bruch",
+      "layer": "bruch",
+      "drawing": "bruch",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 36,
+      "end": 58
+    },
+    {
+      "id": "glutkern",
+      "layer": "glutkern",
+      "drawing": "glutkern",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 24,
+      "end": 72
+    },
+    {
+      "id": "strahl",
+      "layer": "strahl",
+      "drawing": "strahl",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 31,
+      "end": 69
+    },
+    {
+      "id": "spalt",
+      "layer": "spalt",
+      "drawing": "spalt",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 31,
+      "end": 99
+    },
+    {
+      "id": "staub",
+      "layer": "staub",
+      "drawing": "staub",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "ausloeschung",
+      "start": 41,
+      "end": 81
+    },
+    {
+      "id": "anklopfen",
+      "layer": "willkommen",
+      "drawing": "tuerlicht",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "heimkehr",
+      "start": 48,
+      "end": 49
+    },
+    {
+      "id": "oeffnen",
+      "layer": "willkommen",
+      "drawing": "offen",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "heimkehr",
+      "start": 50,
+      "end": 52
+    },
+    {
+      "id": "begruessung",
+      "layer": "willkommen",
+      "drawing": "willkommen",
+      "at": [
+        0,
+        0
+      ],
+      "animation": "heimkehr",
+      "start": 53,
+      "end": 59
+    }
+  ],
+  "version": 1,
+  "id": "morgenhain-flucht-ins-tal",
+  "width": 192,
+  "height": 112,
+  "palette": {
+    "0": "47d688",
+    "1": "e63174",
+    "2": "854044",
+    "3": "368186",
+    "4": "67ddec",
+    "5": "d1ffff",
+    "6": "266d8a",
+    "7": "4b95b6",
+    "8": "a6e9fa",
+    "9": "204b6d",
+    "k": "100f28",
+    "n": "16162e",
+    "a": "252340",
+    "b": "343859",
+    "c": "505779",
+    "d": "7984a0",
+    "e": "b6cadd",
+    "h": "effafa",
+    "u": "401f36",
+    "v": "723844",
+    "w": "b65b38",
+    "x": "ea8c42",
+    "y": "ffcb71",
+    "z": "fff2b0",
+    "p": "103349",
+    "q": "104f60",
+    "r": "1a848a",
+    "s": "25bcb3",
+    "t": "59ecd5",
+    "i": "bcffed",
+    "j": "fcfff6",
+    "l": "10413f",
+    "m": "276d4e",
+    "g": "79ba62",
+    "G": "cef486",
+    "R": "891f45",
+    "F": "f13f51",
+    "A": "ff9773",
+    "P": "ffdfd4",
+    "H": "18152d",
+    "I": "f2ff86",
+    "J": "a8e74a",
+    "K": "18834f",
+    "L": "53bc45",
+    "M": "125443",
+    "N": "103243",
+    "O": "fff2c4",
+    "Q": "ed8073",
+    "S": "92c9ba",
+    "T": "ffad5c",
+    "U": "ffe89e",
+    "W": "bc5534",
+    "X": "77313a",
+    "Y": "4a2b41",
+    "Z": "281d38",
+    "B": "ff5790",
+    "C": "ff91b0",
+    "D": "ffe1d2",
+    "E": "fffbe1",
+    "f": "6c133d",
+    "o": "bc1d59",
+    "V": "ef7a3d"
+  },
+  "layers": [
+    {
+      "name": "himmel",
+      "ops": [
+        "box k 0 0 192 112",
+        "box H 0 7 192 50",
+        "box a 0 18 192 52",
+        "box b 0 30 192 36",
+        "box c 0 40 192 30",
+        "box d 0 48 192 15",
+        "box A 0 54 192 5",
+        "line U 0 57 191 57",
+        "poly b 34 31 65 26 111 27 81 29 99 30 55 31",
+        "poly a 7 18 20 16 42 17 58 19 10 20",
+        "line b 111 25 139 25",
+        "line a 67 18 109 18",
+        "line b 12 26 32 26",
+        "line c 0 37 52 37 85 40",
+        "line d 90 44 156 44",
+        "dot d 3 19 26 13 40 22 63 8 86 13 104 22 116 6 127 26 139 3 161 7 179 28 186 5 188 18 95 36 18 8 30 30 92 8",
+        "dot O 9 23 37 4 58 14 67 26 74 9 80 21 123 15 134 8 151 3 167 20 177 6 190 26 100 16 54 22 8 9",
+        "grid 112 12 .d./dhd/.d.",
+        "grid 173 24 .d./dTd/.d.",
+        "grid 45 10 .d./dUd/.d.",
+        "grid 26 22 .7./787/.7.",
+        "oval b 132 7 34 33",
+        "oval c 135 9 28 28",
+        "oval d 138 11 24 24",
+        "oval z 139 12 22 22",
+        "oval b 135 10 21 22",
+        "oval a 132 9 22 21",
+        "line b 129 25 153 25",
+        "line c 137 30 151 30",
+        "line b 136 29 147 29",
+        "line d 150 36 169 36",
+        "line c 155 35 180 35",
+        "line e 153 33 161 33",
+        "line c 116 33 130 33",
+        "dot z 146 16 139 20",
+        "line d 23 43 46 43",
+        "line b 7 32 27 32",
+        "line c 30 39 62 39",
+        "line S 116 46 146 46",
+        "line e 126 47 142 47"
+      ]
+    },
+    {
+      "name": "grat",
+      "ops": [
+        "poly b 0 50 10 41 16 43 26 37 39 47 57 31 64 36 70 33 84 46 90 44 101 50 117 38 132 50 137 48 150 52 161 43 165 44 177 32 191 50 191 78 0 78",
+        "poly c 8 53 25 37 21 44 20 48 15 48",
+        "poly c 38 49 57 31 53 39 51 39 52 43 45 43",
+        "poly c 58 46 70 33 67 39 62 44",
+        "poly c 96 53 117 38 111 49",
+        "poly c 154 52 177 32 168 48",
+        "line d 17 44 26 37 33 44",
+        "line T 43 44 57 31 63 36 70 33 77 40",
+        "poly e 49 39 57 31 61 35 58 34 54 38 54 36",
+        "line S 105 47 117 38 126 46",
+        "poly d 108 45 117 38 115 42 114 41",
+        "line e 165 45 177 32 182 38",
+        "poly d 169 41 177 32 181 38 177 35 174 39 175 36",
+        "poly a 0 46 13 52 25 49 31 54 51 45 57 47 64 45 80 55 99 49 109 53 124 44 139 55 148 53 161 55 182 43 191 46 191 76 0 76",
+        "line b 69 51 84 55 98 50 110 54 123 46",
+        "line c 88 53 96 51",
+        "line b 124 45 137 56 148 54",
+        "line c 132 55 156 56",
+        "line b 24 53 37 52 47 48",
+        "poly p 0 56 22 59 42 53 53 55 72 52 85 60 112 55 131 60 138 58 156 60 179 51 191 56 191 75 0 75",
+        "rep 9 9 0 grid 12 51 ..a../..a../.aaa./..a../.aaa./aaaaa/..a..",
+        "rep 7 6 0 grid 99 54 .a./.a./aaa/.a./aaa",
+        "rep 5 6 -1 grid 155 53 ..a../..a../.aaa./.aaa./aaaaa/.aaa./aaaaa",
+        "poly H 0 60 17 56 33 63 49 57 69 62 85 58 104 64 122 59 139 63 154 61 174 55 191 60 191 84 0 84",
+        "line 9 0 64 43 64 53 65 101 64 141 65 191 64",
+        "line q 0 66 191 66"
+      ]
+    },
+    {
+      "name": "see",
+      "ops": [
+        "box N 0 67 192 45",
+        "box 9 0 67 192 12",
+        "box p 0 88 192 24",
+        "line 6 0 67 191 67",
+        "line d 116 68 157 68",
+        "line S 134 68 151 68",
+        "line 6 95 69 168 69",
+        "line 7 130 69 154 69",
+        "line T 139 69 147 69",
+        "poly 6 129 70 157 70 146 72 165 74 151 76 166 78 132 79 141 76 124 74 144 73",
+        "line 7 134 72 150 72",
+        "line e 140 72 149 72",
+        "line 7 145 74 162 74",
+        "line S 138 77 149 77",
+        "line 7 142 79 161 79",
+        "line 7 120 83 145 83",
+        "line 6 137 87 160 87",
+        "line 7 149 87 152 87",
+        "line 6 3 69 44 69",
+        "line 6 46 71 91 71",
+        "line 6 63 74 81 74",
+        "line q 20 80 90 80",
+        "line q 106 86 128 86",
+        "line 9 42 91 95 91",
+        "line 9 2 96 48 96",
+        "line q 133 101 190 101",
+        "rep 3 61 2 line 6 12 78 29 78",
+        "rep 3 53 3 line 9 14 90 31 90",
+        "rep 3 63 1 line 9 11 104 40 104",
+        "line q 35 98 58 98",
+        "line q 45 102 87 102"
+      ]
+    },
+    {
+      "name": "mondspur",
+      "ops": [
+        "line z 140 68 151 68",
+        "line e 132 70 144 70",
+        "line U 148 74 154 74",
+        "line d 133 76 143 76",
+        "line S 145 80 154 80",
+        "line T 138 83 142 83",
+        "line d 151 88 158 88",
+        "line 7 33 70 48 70",
+        "line 7 85 76 102 76",
+        "line 6 65 86 81 86",
+        "line 7 23 82 30 82",
+        "line q 96 90 106 90",
+        "line r 39 96 45 96",
+        "line 6 99 103 111 103",
+        "line 7 157 94 164 94",
+        "line 7 175 74 184 74",
+        "dot 8 133 77 140 71 149 70 147 82 152 78 158 76"
+      ]
+    },
+    {
+      "name": "fernesdorf",
+      "ops": [
+        "rep 3 14 1 grid 131 57 .....k......./....kuk....k./...kvwvk...k./..kvwwvvkkkk./.kvwwwwvvvkkk/kkwvvvvvkkkvk/.kuktuykkvyuk/.kuzyuyukuuuk/.kuuyuuukuuuk/.kkkkkkkkkkkk",
+        "grid 164 48 ....x..../....k..../...kuk.../...kvk.../..kvvvk../..kkykk../..kzyzk../..kkykk../..kbbbk../.kbbbbbk./kvvvvvvvk/.kuyuyuk./.kuyuyuk./.kuuuuuk./.kkykykk./.kkkkkkk.",
+        "line s 130 69 151 69",
+        "line r 156 68 173 68",
+        "line d 129 68 140 68",
+        "dot y 133 69 148 72 169 68 165 73"
+      ],
+      "onlyIn": [
+        "ausloeschung",
+        "stiege",
+        "forst"
+      ]
+    },
+    {
+      "name": "nachtmahr",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "rotblick",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "schlot",
+      "pivot": [
+        27,
+        70
+      ],
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "kuehler",
+      "pivot": [
+        90,
+        70
+      ],
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "rumpfwerk",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "bruch",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "glutkern",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "strahl",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "spalt",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "staub",
+      "ops": [],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "hang",
+      "ops": [
+        "poly n 0 78 7 76 25 79 33 77 48 78 56 76 72 79 89 76 99 79 111 75 132 83 145 79 154 81 191 74 191 111 0 111",
+        "poly a 0 86 43 84 80 88 117 85 155 89 191 82 191 111 0 111",
+        "poly b 0 93 23 90 42 92 66 90 97 91 119 89 150 92 191 90 191 103 0 103",
+        "line c 0 92 22 90 36 92 61 91",
+        "line c 105 91 124 90 155 92 191 91",
+        "line a 20 100 44 100 70 98",
+        "line c 123 94 160 95",
+        "line d 130 95 138 95",
+        "line b 53 89 90 90",
+        "poly k 0 103 24 105 33 101 54 104 66 103 81 106 103 104 132 101 142 103 165 103 180 100 191 101 191 111 0 111",
+        "rep 4 43 0 grid 12 100 q...p..r./.p.rp.p../..lppp../...pp...",
+        "line c 54 100 64 100",
+        "dot d 63 93 71 94 83 100 102 95 135 98 118 92 179 97 40 95 21 93 27 99 78 97",
+        "line c 51 98 57 98",
+        "line c 89 96 96 96",
+        "grid 174 60 .....k...../.....k...../....knk..../...knkkk.../..knnknkk../.kkkknkkkk./...knnnkk../..knnnkknk./.knnnknknkk/kkkkknnkkkk/....kkk....",
+        "box k 178 69 3 19",
+        "poly k 165 86 173 75 171 75 178 68 180 68 189 76 186 76 191 87",
+        "line p 168 83 176 74",
+        "poly n 186 70 190 51 191 50 191 86",
+        "dot r 166 81 180 88 184 87"
+      ],
+      "onlyIn": [
+        "ausloeschung"
+      ]
+    },
+    {
+      "name": "fels",
+      "ops": [
+        "poly k 0 25 6 29 38 41 61 48 81 67 95 70 115 86 137 87 169 105 191 96 191 111 0 111",
+        "poly a 0 45 45 48 49 67 78 71 96 95 128 111 0 111",
+        "poly b 0 47 20 48 23 62 14 60 17 74 9 86 6 68 0 65",
+        "poly b 33 67 48 60 62 73 58 86 47 84 54 93 41 104 20 105",
+        "line c 31 68 43 63 48 64 54 70",
+        "poly n 16 77 30 55 38 57 36 83 21 97 4 102",
+        "line b 17 79 29 55 33 54",
+        "line c 6 67 9 73 15 74",
+        "poly H 52 95 64 78 70 83 81 80 96 99 84 111 71 111",
+        "poly b 60 93 64 79 67 85 77 82 75 94 83 90 76 101",
+        "poly b 87 90 98 88 107 97 121 103 104 110 89 109",
+        "line c 87 92 94 90 105 99",
+        "line c 35 86 45 74 52 75",
+        "line q 44 95 31 107 7 110",
+        "rep 4 31 15 grid 8 56 ....b.../..bba.../.bbbaaa./aaaaank./..ana.../..an....",
+        "poly p 149 101 167 93 181 94 191 87 191 111 141 111",
+        "line q 149 101 167 94 178 95 191 90",
+        "poly k 0 110 16 99 42 100 61 105 74 103 88 111",
+        "poly p 0 89 7 85 12 86 8 91 17 86 14 98 24 93 29 97 27 106 39 100 49 108 57 105 64 111 0 111",
+        "rep 3 19 4 grid 0 92 .r..p..q./p.r.p.qq./.q.ppqp../..pppp.../ppppppq..",
+        "line r 26 98 28 96",
+        "line q 120 102 130 106 137 106",
+        "dot s 8 89 22 97 38 101 43 107 71 106 126 102 174 95",
+        "poly n 161 104 174 88 182 90 191 72 191 102",
+        "rep 5 7 -2 grid 155 94 .pp.l.../..qlp.l./.lpppl../..ppp.../..pp...p"
+      ],
+      "onlyIn": [
+        "stiege"
+      ]
+    },
+    {
+      "name": "steintreppe",
+      "ops": [
+        "box k 0 37 25 11",
+        "box c 0 37 25 3",
+        "line e 0 37 23 37",
+        "line b 1 43 21 43",
+        "rep 16 8 4 box k 20 38 10 13",
+        "line v 5 46 21 46",
+        "rep 17 8 4 box b 21 38 8 7",
+        "rep 17 8 4 line e 21 38 28 38",
+        "rep 17 8 4 line c 22 39 27 39",
+        "rep 17 8 4 line a 21 42 28 42",
+        "rep 17 8 4 line H 21 44 28 44",
+        "rep 17 8 4 line d 27 40 27 42",
+        "rep 17 8 4 dot c 24 41 28 43",
+        "line v 0 48 20 48 144 110",
+        "line w 1 47 20 47 144 109",
+        "line b 3 50 21 50 136 108",
+        "rep 4 32 16 grid 25 48 ..kkk.../.bcdcb../kbddcbk./kaabbbk./.vwwuv../.uwxvu../.uwxvu../.uwvvu../.uwwvu../.uvvvu../.uuvuu../.uvvuu../.uvvuu../.uuvuu../..uuu...",
+        "rep 5 32 16 box k 22 28 4 10",
+        "rep 5 32 16 line w 23 28 23 37",
+        "rep 5 32 16 line y 24 29 24 37",
+        "line k 0 24 16 24 161 96",
+        "line k 0 23 16 23 161 95",
+        "line w 0 22 16 22 161 94",
+        "line y 0 21 16 21 161 93",
+        "rep 4 32 16 line v 29 35 52 46",
+        "rep 4 32 16 dot w 34 37 45 43",
+        "rep 3 64 32 grid 20 17 ...k.../..bcb../.kbbbk./.vxxwv./.xyyyx./.yzOzy./.xyyyx./.vxxwv./.kkkkk./.cccbc./..kkk..",
+        "box k 154 104 38 8",
+        "box b 155 104 37 5",
+        "line d 155 104 191 104",
+        "line c 159 105 190 105",
+        "line q 160 109 191 109",
+        "line c 169 107 179 107",
+        "grid 9 8 ...k.../..bbb../.kkkkk./.wyyxw./.yOzyx./.xyyxw./.kkkkk./..bbb..",
+        "box k 11 16 3 18",
+        "line w 12 16 12 33",
+        "line k 3 8 3 20",
+        "dot y 72 65 85 71 27 43 156 99"
+      ],
+      "onlyIn": [
+        "stiege"
+      ]
+    },
+    {
+      "name": "funkenflug",
+      "ops": [
+        "dot w 8 34 12 47 48 39 24 30 12 81 17 64 77 84 123 99",
+        "dot x 28 50 12 54 40 39 57 61 74 79",
+        "dot y 24 46 9 53"
+      ],
+      "onlyIn": [
+        "stiege"
+      ]
+    },
+    {
+      "name": "tannen",
+      "ops": [
+        "poly H 0 74 28 70 49 75 78 71 91 73 120 68 146 78 161 72 191 74 191 98 0 98",
+        "rep 8 12 0 grid 4 58 .....p...../.....q...../....qp...../....ppp..../...pqpp..../..pqppp..../....ppp..../...qpppp.../..qpppppp../.qpppppppp./...ppppp.../..ppppppp../.ppppppppp./ppppppppppp/.....n.....",
+        "poly k 5 78 5 64 10 54 7 54 13 43 9 44 14 33 12 33 18 20 24 33 22 33 27 44 23 43 31 54 26 54 33 66 25 64 26 76",
+        "poly N 16 24 17 20 18 26 14 31 17 30 12 39 15 38 11 42 13 35 13 31",
+        "poly p 11 41 16 35 18 36 15 41 20 40 14 46 12 45 9 49",
+        "poly p 16 44 12 51 9 52 13 54 5 63 13 60 15 54 18 54 14 51 19 47",
+        "line 6 13 30 17 24",
+        "line q 9 42 13 37",
+        "line q 8 51 12 47",
+        "line q 5 62 9 57",
+        "line N 22 40 25 44 21 43 27 51",
+        "line p 16 63 21 58 26 62",
+        "line p 20 28 23 32",
+        "line n 17 62 17 72",
+        "copy 4 20 31 58 65 -9",
+        "copy 4 20 31 58 119 -17",
+        "flipX 123 3 31 58",
+        "copy 4 20 31 58 151 0",
+        "poly k 64 76 72 52 77 50 84 54 93 71 87 69 98 78",
+        "poly k 118 74 133 47 143 50 156 72 151 69 159 84",
+        "line p 70 66 76 57 77 59 81 56",
+        "line p 150 66 143 54",
+        "line q 127 62 130 57",
+        "line p 85 60 90 66 86 65",
+        "line N 75 61 67 72 78 68",
+        "rep 2 38 0 grid 37 64 ...q........p.../....p..p...p..../..p.ppqp..q...p./.pppppppqppp.pp./.ppppppppppppppp/pppppppppppppppp",
+        "line q 50 76 63 75",
+        "line q 161 77 185 76",
+        "line p 135 73 143 76 151 75"
+      ],
+      "onlyIn": [
+        "forst"
+      ]
+    },
+    {
+      "name": "staemme",
+      "ops": [
+        "poly k 14 83 21 76 25 54 23 2 33 0 32 19 34 47 32 67 35 76 46 83",
+        "line b 23 0 26 41 24 66 20 76",
+        "line p 26 20 28 45 26 68 23 76",
+        "line p 30 60 31 72 37 78",
+        "poly k 27 36 12 29 4 20 13 25 25 27",
+        "line p 24 30 13 28 8 24",
+        "poly k 31 25 43 16 47 6 45 17 56 13 49 20 33 31",
+        "line p 32 26 43 18 48 18",
+        "line q 19 40 23 45",
+        "line k 27 45 19 41 17 38",
+        "rep 2 22 -6 grid 2 15 .......pp.../.....pqpppp./q...ppppnppp/.qpqpppknkkk/..pknnnnnnkk/..knnnkknnkk/...knkkkkkkk",
+        "copy 2 0 56 84 101 0",
+        "flipX 103 0 56 84",
+        "poly n 81 82 90 76 90 29 87 0 95 0 94 27 96 65 96 75 105 82",
+        "line b 88 0 91 43 90 71 87 77",
+        "line p 95 71 99 78",
+        "line H 91 59 82 44 72 41",
+        "line k 91 58 82 43 69 40",
+        "line k 94 36 107 29 108 25",
+        "line p 108 22 108 25 113 24",
+        "poly n 0 0 89 0 80 7 65 12 60 9 45 15 39 12 26 18 11 12 0 16",
+        "poly n 84 0 191 0 191 12 181 7 176 9 163 8 154 12 146 9 134 14 117 8 105 10 99 5",
+        "rep 5 40 0 grid 7 4 ......pp.....p.../.p..p.pppp..p...p/pppppppqqpppppppp/..ppppppppppppp../...p.ppppp.pp..../.....pppp.......p",
+        "poly p 0 76 17 73 38 79 56 75 82 78 103 74 132 79 147 74 162 78 191 75 191 89 0 89",
+        "line q 3 76 15 75 31 80",
+        "line q 51 77 57 76 69 78",
+        "line q 153 77 162 79 182 77",
+        "rep 6 31 0 grid 2 72 q.pp......r...../pr.pp....q..p.../.pq.ppq..qp....p/..pppppppppq..p./....pppppppppppp/.....ppppppppp..",
+        "dot s 15 75 16 75 21 77 56 77 69 75 114 78 153 77 169 79 178 79"
+      ],
+      "onlyIn": [
+        "forst"
+      ]
+    },
+    {
+      "name": "pfad",
+      "ops": [
+        "box H 0 84 192 28",
+        "box a 0 88 192 15",
+        "poly b 0 90 28 88 53 89 92 87 112 89 159 87 191 90 191 98 162 96 143 99 113 97 76 100 41 98 14 99 0 98",
+        "poly c 12 93 49 90 69 91 35 92 27 94",
+        "poly c 121 93 147 90 174 91 141 93 136 95",
+        "line d 144 92 159 91",
+        "line c 73 95 104 94",
+        "line c 46 96 58 96",
+        "line c 1 94 8 94",
+        "line p 0 85 27 87 51 84 67 84",
+        "line q 14 84 29 85",
+        "line q 125 86 134 84 156 85",
+        "rep 3 63 0 grid 3 81 ...qp.......q...../q...q.p..p.q...s../.pp.p.p..pqq.r.p../..pppppppppppppppp/....ppppppppppppp./...p.pppp.pp..p...",
+        "rep 3 58 2 grid 27 81 ...ccccb../..cbbbaab./.baaaaaaak/aaakkkkkkk",
+        "poly k 0 103 23 100 39 103 61 99 72 101 105 103 112 100 140 102 172 98 183 102 191 103 191 111 0 111",
+        "rep 5 40 1 grid 6 96 ....q....../p....p...r./.p...p..q../.qp..p.q.p./..ppppppp../...pplppp../...ppppp...",
+        "rep 3 68 -1 grid 22 99 ...rr...p/....qp.q./r..qqpp../.p.ppppq./..ppppplp/..kkkkkkk",
+        "dot d 5 94 28 95 30 95 47 93 52 98 71 93 80 94 112 91 118 96 137 95 175 91 186 97",
+        "dot t 14 100 22 84 33 85 52 99 87 85 95 101 136 88 173 101"
+      ],
+      "onlyIn": [
+        "forst"
+      ]
+    },
+    {
+      "name": "uferdorf",
+      "ops": [
+        "poly H 77 63 89 58 99 59 110 56 119 58 136 52 149 53 160 50 177 55 191 52 191 68",
+        "rep 3 19 -1 grid 106 53 .......n......../......nvn......./.....nvvvn....../....nwwvwwn...../...nvwvvvwwvn.../..nwwvvvvvwwvn../.nvvvvvvvvvvvnn./...nuzuyuyuun.../...nuyuxuxuun.../...nvvuvvvuvn.../...nuzuyuyuun.../...nuyuxuxuun.../...nnnnnnnnnn...",
+        "grid 164 38 ......y......./......n......./......n......./.....nvn....../.....nvn....../....nvwvn...../....nvwvn...../...nvwwwvn..../..nvvvwvvvn.../.nnnnnnnnnnn../...nuzzzun..../...nuyyyun..../...nuvvvun..../...nuyuyun..../...nuvvvun..../..nnnnnnnnn.../.nvvvvvvvvvn../nwwvvvvvvvwwn./nnnnnnnnnnnnnn/..nuyuyuyun.../..nuxuxuxun.../..nuvvvvuvn.../..nuyuyuyun.../..nuxuxuxun.../..nnnnnnnnn...",
+        "line w 90 65 121 65 132 64 148 65 191 64",
+        "line 7 125 67 179 67",
+        "dot z 102 64 115 64 127 64 149 63 156 64 162 62 180 62 189 63",
+        "rep 3 19 -1 line y 111 68 115 68",
+        "rep 3 19 1 line x 111 70 119 70",
+        "rep 3 19 0 line w 113 73 116 73",
+        "line y 166 69 175 69",
+        "line T 168 71 173 71",
+        "line x 165 74 171 74",
+        "line w 168 77 175 77"
+      ],
+      "onlyIn": [
+        "ufer",
+        "strom"
+      ]
+    },
+    {
+      "name": "uferwogen",
+      "ops": [
+        "poly N 0 74 37 75 82 73 94 78 132 76 136 79 191 77 191 111 0 111",
+        "line 9 0 77 32 77 68 78 112 77",
+        "line 6 68 78 96 78 100 79 116 79",
+        "poly 9 115 79 154 78 177 79 172 82 148 82 136 85 168 86 177 90 153 89 116 91 127 89 136 87 111 84 130 82",
+        "line 7 133 80 149 80",
+        "line 6 123 82 129 82",
+        "line 7 130 85 140 85",
+        "line 6 150 87 171 87",
+        "line 7 133 89 144 89",
+        "line S 131 90 139 90",
+        "box p 0 94 192 18",
+        "poly q 0 97 24 96 33 97 61 96 94 98 133 97 147 99 191 98 191 102 120 102 91 100 33 102 15 100 0 102",
+        "line 9 72 102 116 102",
+        "line q 134 107 181 107",
+        "line q 5 106 41 106",
+        "line q 52 105 93 105",
+        "rep 3 56 2 line 6 9 88 34 88",
+        "rep 3 60 2 line 9 8 82 45 82",
+        "rep 4 44 2 line 9 8 96 28 96",
+        "rep 3 61 -2 line 6 14 106 31 106",
+        "line N 0 110 66 110",
+        "line N 83 109 137 109",
+        "line N 154 109 191 109",
+        "line 6 72 100 102 100",
+        "line T 121 94 133 94",
+        "line 6 137 92 155 92",
+        "line S 116 97 123 97"
+      ],
+      "onlyIn": [
+        "ufer",
+        "strom"
+      ]
+    },
+    {
+      "name": "lichtbahn",
+      "ops": [
+        "line S 134 79 140 79",
+        "line e 151 81 156 81",
+        "line 7 122 85 134 85",
+        "line U 138 88 145 88",
+        "line 7 147 93 153 93",
+        "line 6 128 97 137 97",
+        "line 7 111 102 121 102",
+        "line 6 147 106 165 106",
+        "line 7 81 78 91 78",
+        "line 6 15 82 28 82",
+        "line 7 47 91 52 91",
+        "line 6 8 99 24 99",
+        "line r 26 104 48 104",
+        "line S 51 84 61 84",
+        "line s 66 101 76 101",
+        "line 7 157 74 168 74",
+        "line U 167 72 171 72",
+        "line U 112 71 115 71",
+        "line w 133 73 137 73",
+        "line y 150 75 154 75",
+        "dot i 28 82 31 83 57 86 148 80 135 81 129 83 107 100 104 103 146 99 172 85 180 76"
+      ],
+      "onlyIn": [
+        "ufer",
+        "strom"
+      ]
+    },
+    {
+      "name": "anlauf",
+      "ops": [
+        "poly k 0 32 7 38 14 40 14 53 19 59 17 75 30 88 26 99 34 103 31 111 0 111",
+        "poly p 0 56 11 67 13 83 21 91 20 97 5 94 9 89 0 90",
+        "line q 8 75 18 95",
+        "rep 3 33 0 box H 11 66 9 32",
+        "rep 3 33 0 box v 12 68 6 26",
+        "rep 3 33 0 line w 13 69 13 90",
+        "rep 3 33 0 line a 15 85 15 96",
+        "rep 3 33 0 line p 16 84 16 97",
+        "rep 3 33 0 grid 10 63 .kkkkkkkkk./.bcccddccb./.bvaaaabbb./.kkbbbbkkk./kWWwwvvuvvk/kxxxxxwwwvk/kwwwvvvvvvk/.kkkkkkkkk.",
+        "rep 2 33 0 poly k 19 82 23 82 45 96 42 98",
+        "rep 2 33 0 line v 22 82 44 96",
+        "rep 2 33 0 line w 25 83 42 94",
+        "box k 0 74 90 10",
+        "box v 0 75 88 7",
+        "box w 0 75 88 3",
+        "line T 0 75 87 75",
+        "line u 2 79 87 79",
+        "line x 4 77 14 77",
+        "line x 38 77 47 77",
+        "rep 6 15 0 line n 12 76 12 81",
+        "rep 3 33 0 grid 11 77 .bbbbbb./kbddccbk/kbccbbak/.kkkkkk.",
+        "line u 15 67 28 71 37 71 48 66 60 70 69 70 81 66",
+        "line y 15 66 28 70 37 70 48 65 60 69 69 69 81 65",
+        "box k 14 25 4 49",
+        "line w 15 26 15 61",
+        "line y 16 26 16 50",
+        "line n 14 25 30 25 30 29",
+        "line C 16 24 31 24",
+        "line R 18 35 27 26",
+        "grid 25 28 .....k...../....kkk..../..kkwvwkk../.kvwwwwwvk./.kkkkkkkkk./.kvyyOyyvk./.kwyOOOywk./.kwyOOOywk./.kwyOOOywk./.kvyyOyyvk./.kwwxxxwwk./..kkkkkkk..",
+        "rep 3 33 0 line 6 8 97 20 97",
+        "rep 3 33 0 line 7 16 99 23 99",
+        "rep 2 33 0 line r 20 96 28 96",
+        "grid 29 102 .pp..p./qqqqqpp/qppplll",
+        "line 7 94 92 99 92",
+        "line S 103 91 107 91"
+      ],
+      "onlyIn": [
+        "ufer"
+      ]
+    },
+    {
+      "name": "schilf",
+      "ops": [
+        "poly k 0 81 13 83 21 91 16 98 0 106",
+        "poly p 0 82 12 86 13 91 6 94 0 95",
+        "line q 16 91 13 75 14 71",
+        "line s 16 89 14 75",
+        "line q 18 90 18 81 21 76",
+        "line x 13 74 13 71",
+        "line y 20 77 21 74",
+        "line d 0 99 23 99",
+        "grid 27 98 ...ssr..../.rrqqrrr../qqppppqqr./.pprrpqq..",
+        "poly H 0 111 18 102 26 106 40 104 46 111",
+        "rep 3 12 2 grid 0 96 pp.......q../.p......q.../.pp..p.p..../..pqppp...../..ppppp..pp./..ppppppp.../..ppppp...../ppppppp.....",
+        "poly k 158 111 168 104 176 85 191 80 191 111",
+        "line q 165 109 173 98 179 82 179 78",
+        "line r 171 99 174 86 173 77",
+        "line p 175 96 181 78 186 74",
+        "line s 172 90 167 78 164 75",
+        "line x 173 78 173 74",
+        "line y 179 80 179 76",
+        "line w 185 77 187 74",
+        "poly b 155 94 173 84 191 83 191 90 165 97",
+        "line e 159 92 174 84 191 83",
+        "line n 170 95 190 90",
+        "line c 175 88 189 86",
+        "line 7 158 97 182 97",
+        "line q 150 100 180 100",
+        "line T 159 102 165 102",
+        "box k 178 63 9 26",
+        "box v 180 66 5 19",
+        "line w 181 66 181 84",
+        "box w 177 63 11 4",
+        "line O 178 63 186 63",
+        "box k 177 60 11 3",
+        "line O 179 61 184 61",
+        "line u 184 69 191 71",
+        "line W 184 68 191 70"
+      ],
+      "onlyIn": [
+        "strom"
+      ]
+    },
+    {
+      "name": "stroemung",
+      "ops": [
+        "line 7 12 99 25 99",
+        "line q 9 100 30 100",
+        "line 6 70 88 89 88",
+        "line r 113 99 128 99",
+        "line 9 142 90 153 90",
+        "line 6 40 83 51 83",
+        "line S 34 78 40 78",
+        "line 7 59 104 78 104",
+        "line S 126 86 134 86",
+        "line s 48 94 54 94",
+        "line 9 37 108 69 108",
+        "line q 46 74 76 74",
+        "line d 126 93 131 93",
+        "dot t 34 99 51 93 54 94 72 88 73 88 89 91 102 95 122 90 137 95 149 83 168 99"
+      ],
+      "onlyIn": [
+        "strom"
+      ]
+    },
+    {
+      "name": "altstadt",
+      "ops": [
+        "poly k 0 70 23 67 34 58 47 62 70 49 103 63 132 55 191 60 191 91 0 85",
+        "box v 12 57 35 17",
+        "box Y 16 59 28 13",
+        "line u 14 64 44 64",
+        "rep 4 7 0 line u 18 59 18 71",
+        "line a 10 71 50 71",
+        "poly k 5 58 18 42 39 42 50 58",
+        "poly q 9 56 19 43 38 43 46 56",
+        "line 7 8 56 19 42 38 42",
+        "line r 12 53 24 53",
+        "line p 17 49 38 49",
+        "line r 22 46 37 46",
+        "grid 24 44 .....u...../....uwu..../...uvxwu.../..uvwyxvu../.uvvyuyvvu./uuvyyyyyvuu/.uvvyuyvvu./.uvvyuyvvu./.uvvwuwvvu./.uuuuuuuuu.",
+        "box v 55 51 24 18",
+        "box u 53 61 33 8",
+        "rep 4 6 0 box x 56 54 4 6",
+        "rep 4 6 0 line y 56 55 59 55",
+        "rep 4 6 0 line A 58 66 59 66",
+        "poly k 48 53 61 35 71 35 87 53",
+        "poly p 52 51 62 36 70 36 83 51",
+        "line r 51 51 61 35 70 35",
+        "line v 55 50 80 50",
+        "box n 64 27 3 12",
+        "line y 65 27 65 34",
+        "line s 66 29 73 30 77 29",
+        "line r 66 31 73 32 77 31",
+        "rep 5 18 -1 grid 2 58 .....N...../....qpp..../....ppp..../...qpppp.../..qpppppp../....ppp..../...pnppp.../..pnnpppp../.pnnnnnppp./nnnnnnnnnnn",
+        "line w 1 71 62 71",
+        "line x 3 72 35 72",
+        "rep 4 8 0 line y 11 74 14 74",
+        "rep 4 8 0 line v 13 76 18 76",
+        "poly N 0 79 30 82 59 72 104 66 191 68 191 111 47 111 40 95 25 96 10 99 0 94",
+        "line 7 0 79 31 80 42 78",
+        "line q 0 84 27 86",
+        "line 6 2 92 38 90",
+        "line 7 0 100 25 100",
+        "line T 14 95 28 95",
+        "line 6 16 107 34 107",
+        "poly p 40 89 59 72 82 67 191 72 191 107 63 110",
+        "poly b 29 105 53 90 76 85 191 84 191 97 112 102 46 108",
+        "poly c 34 104 69 91 111 87 171 87 191 92 126 95 70 98",
+        "line d 43 99 69 91 83 90",
+        "line d 90 92 108 90",
+        "line b 54 97 66 96 71 94",
+        "line b 74 95 93 94",
+        "line b 100 92 117 91",
+        "line c 73 88 86 87",
+        "rep 4 8 -4 box n 19 101 10 6",
+        "rep 4 8 -4 line d 19 101 28 101",
+        "rep 4 8 -4 line b 20 103 28 103",
+        "line S 21 102 26 102",
+        "poly k 14 111 52 102 67 104 81 99 116 102 158 97 171 100 191 94 191 111",
+        "line q 39 106 54 102 76 103 87 101",
+        "rep 5 31 0 grid 49 98 ...q....r.../p..pq..l...p/.qpqlppl.plp/..lplllpppl./...pppplppp.",
+        "grid 40 76 ..k.../.kwk../.xyx../.yzy../.kwk../.kkk../..v.../..w.../..v.../..v.../..v.../..u.../..u...",
+        "line w 44 81 64 84 89 79",
+        "rep 4 12 -1 box u 50 77 4 10",
+        "rep 4 12 -1 line x 50 77 53 77",
+        "rep 4 12 -1 line w 51 78 51 85",
+        "rep 3 13 2 grid 53 72 ...q..q..../..rpl.p..q./p.llpllllp./.lpplllppp./..ppppppp..",
+        "dot t 55 74 70 74 75 78 85 79 168 104",
+        "dot y 48 104 57 102 79 104 111 101 157 105 164 101 174 103"
+      ],
+      "onlyIn": [
+        "heimkehr"
+      ]
+    },
+    {
+      "name": "rathaus",
+      "ops": [
+        "poly k 84 76 84 43 123 31 181 35 185 54 185 77 176 85 101 85",
+        "box u 87 47 95 29",
+        "box v 89 48 90 25",
+        "box w 91 51 86 20",
+        "rep 7 13 0 line u 93 48 93 73",
+        "rep 7 13 0 line x 94 52 94 69",
+        "box k 87 72 95 9",
+        "box b 88 73 93 6",
+        "line c 89 73 180 73",
+        "rep 6 15 0 line a 96 74 96 79",
+        "rep 6 15 0 line d 97 74 104 74",
+        "box u 151 16 14 23",
+        "box v 153 18 10 21",
+        "rep 4 0 5 line w 154 18 159 18",
+        "rep 3 0 5 line R 159 20 163 20",
+        "box k 149 14 18 6",
+        "line d 150 15 165 15",
+        "line c 150 16 165 16",
+        "poly k 76 49 96 25 164 25 191 49 186 53 78 53",
+        "poly q 80 48 97 26 163 26 187 49",
+        "poly r 86 42 98 27 163 27 178 42",
+        "line S 80 47 97 26 163 26 185 47",
+        "rep 3 0 5 line p 94 33 169 33",
+        "rep 3 0 5 line q 94 34 169 34",
+        "rep 7 10 0 line q 99 29 97 32",
+        "rep 8 10 0 line q 95 36 92 40",
+        "line s 161 30 166 32",
+        "line S 96 30 102 27",
+        "line s 155 43 173 43",
+        "line u 79 50 188 50",
+        "line x 80 49 187 49",
+        "line w 84 51 185 51",
+        "rep 2 61 0 box k 93 53 20 19",
+        "rep 2 61 0 box v 94 54 18 17",
+        "rep 2 61 0 box x 96 55 14 14",
+        "rep 2 61 0 box y 97 56 12 10",
+        "rep 2 61 0 box z 98 56 10 7",
+        "rep 2 61 0 line v 102 54 102 70",
+        "rep 2 61 0 line v 93 61 111 61",
+        "rep 2 61 0 line x 95 70 110 70",
+        "poly k 105 46 132 17 160 46 152 51 152 79 112 79 112 51",
+        "poly w 109 46 132 22 156 46 150 49 150 78 114 78 114 47",
+        "poly u 114 45 132 27 150 45",
+        "line y 106 44 132 18 158 44",
+        "line w 107 45 132 20 157 45",
+        "line x 108 46 132 22 156 46",
+        "line v 111 46 132 24 153 46",
+        "line y 114 47 150 47",
+        "line u 115 49 149 49",
+        "line u 115 52 149 52",
+        "oval k 124 30 17 16",
+        "oval x 125 31 15 14",
+        "oval v 126 32 13 12",
+        "oval y 127 33 11 10",
+        "oval z 129 34 7 7",
+        "line w 132 33 132 41",
+        "line w 127 37 136 37",
+        "box k 118 53 29 26",
+        "box u 120 54 25 24",
+        "box v 122 55 21 22",
+        "rep 5 4 0 line u 123 56 123 76",
+        "line u 132 55 132 77",
+        "line x 123 55 141 55",
+        "rep 2 0 11 line w 123 59 141 59",
+        "dot y 130 67 134 67",
+        "rep 2 30 0 box u 115 50 4 30",
+        "rep 2 30 0 line A 115 52 115 75",
+        "rep 2 30 0 line x 116 51 116 76",
+        "rep 2 39 0 grid 110 54 ..k../.kwk./kwwwk/kxyxk/kzyzk/kzyzk/kxyxk/kkkkk",
+        "rep 3 -3 3 box k 115 78 35 4",
+        "rep 3 -3 3 line d 115 78 149 78",
+        "rep 3 -3 3 line c 115 79 148 79",
+        "line v 145 84 151 84",
+        "line k 132 8 132 18",
+        "line y 133 8 133 18",
+        "dot z 132 7",
+        "line O 117 85 139 85",
+        "rep 2 78 0 grid 88 74 ....g....g..../.g..lm..gm....../..mgml.gl..mmm./.mllmlmmmmlmml/.lllllmlmlmlml/pplppplplppppp/..pppppppppp.."
+      ],
+      "onlyIn": [
+        "heimkehr"
+      ]
+    },
+    {
+      "name": "tuch",
+      "ops": [
+        "poly p 134 8 141 8 146 10 153 9 150 14 142 15 138 13 134 14",
+        "line s 134 8 141 8 146 10 152 9",
+        "line r 134 10 141 10 145 12 150 11",
+        "grid 136 9 .y./yyy/.y."
+      ],
+      "onlyIn": [
+        "heimkehr"
+      ]
+    },
+    {
+      "name": "willkommen",
+      "ops": [],
+      "onlyIn": [
+        "heimkehr"
+      ]
+    }
+  ],
+  "animations": {
+    "base": {
+      "durations": [
+        100
+      ],
+      "tracks": {},
+      "cels": {}
+    },
+    "ausloeschung": {
+      "effects": [
+        {
+          "id": "echo",
+          "kind": "sparks",
+          "start": 21,
+          "end": 30,
+          "at": [
+            63,
+            37
+          ],
+          "colors": "RFBPh",
+          "count": 21,
+          "radius": 31,
+          "seed": 15
+        },
+        {
+          "id": "schlag",
+          "kind": "impact",
+          "start": 31,
+          "end": 42,
+          "at": [
+            64,
+            57
+          ],
+          "colors": "RFAyzh",
+          "count": 38,
+          "radius": 32
+        },
+        {
+          "id": "brand",
+          "kind": "fire",
+          "start": 33,
+          "end": 66,
+          "at": [
+            60,
+            69
+          ],
+          "colors": "uRFxyz",
+          "count": 46,
+          "radius": 18,
+          "wind": 3,
+          "cycles": 7
+        },
+        {
+          "id": "splitter",
+          "kind": "sparks",
+          "start": 36,
+          "end": 78,
+          "at": [
+            54,
+            65
+          ],
+          "colors": "vRFxy",
+          "count": 84,
+          "radius": 42,
+          "wind": 12,
+          "cycles": 4
+        },
+        {
+          "id": "kamin",
+          "kind": "smoke",
+          "start": 45,
+          "end": 80,
+          "at": [
+            26,
+            65
+          ],
+          "colors": "Habcv",
+          "count": 45,
+          "radius": 29,
+          "wind": 17,
+          "cycles": 3
+        },
+        {
+          "id": "druck",
+          "kind": "impact",
+          "start": 53,
+          "end": 60,
+          "at": [
+            33,
+            66
+          ],
+          "colors": "vFxz",
+          "count": 24,
+          "radius": 26
+        },
+        {
+          "id": "ofen",
+          "kind": "fire",
+          "start": 52,
+          "end": 81,
+          "at": [
+            32,
+            72
+          ],
+          "colors": "uRFxyz",
+          "count": 29,
+          "radius": 11,
+          "wind": 3,
+          "cycles": 5
+        },
+        {
+          "id": "abzug",
+          "kind": "smoke",
+          "start": 60,
+          "end": 86,
+          "at": [
+            93,
+            69
+          ],
+          "colors": "knabv",
+          "count": 52,
+          "radius": 29,
+          "wind": 12,
+          "cycles": 2
+        },
+        {
+          "id": "knall",
+          "kind": "impact",
+          "start": 72,
+          "end": 83,
+          "at": [
+            89,
+            65
+          ],
+          "colors": "vRFxz",
+          "count": 32,
+          "radius": 22
+        },
+        {
+          "id": "glimmen",
+          "kind": "sparks",
+          "start": 76,
+          "end": 99,
+          "at": [
+            92,
+            74
+          ],
+          "colors": "vRFy",
+          "count": 53,
+          "radius": 36,
+          "wind": 13
+        },
+        {
+          "id": "asche",
+          "kind": "smoke",
+          "start": 72,
+          "end": 99,
+          "at": [
+            67,
+            71
+          ],
+          "colors": "nab",
+          "count": 32,
+          "radius": 14,
+          "wind": 18
+        }
+      ],
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "nachtmahr": [
+          [
+            0,
+            37
+          ],
+          [
+            0,
+            37
+          ],
+          [
+            0,
+            36
+          ],
+          [
+            0,
+            35
+          ],
+          [
+            0,
+            33
+          ],
+          [
+            0,
+            30
+          ],
+          [
+            0,
+            29
+          ],
+          [
+            0,
+            27
+          ],
+          [
+            0,
+            25
+          ],
+          [
+            0,
+            23
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            0,
+            17
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "rotblick": [
+          [
+            0,
+            37
+          ],
+          [
+            0,
+            37
+          ],
+          [
+            0,
+            36
+          ],
+          [
+            0,
+            35
+          ],
+          [
+            0,
+            33
+          ],
+          [
+            0,
+            30
+          ],
+          [
+            0,
+            29
+          ],
+          [
+            0,
+            27
+          ],
+          [
+            0,
+            25
+          ],
+          [
+            0,
+            23
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            0,
+            17
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "mondspur": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "schlot": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            1,
+            4,
+            8
+          ],
+          [
+            1,
+            5,
+            12
+          ],
+          [
+            2,
+            6,
+            16
+          ],
+          [
+            2,
+            7,
+            21
+          ],
+          [
+            3,
+            8,
+            27
+          ],
+          [
+            4,
+            9,
+            33
+          ],
+          [
+            5,
+            11,
+            40
+          ],
+          [
+            5,
+            12,
+            48
+          ],
+          [
+            5,
+            14,
+            55
+          ],
+          [
+            6,
+            14,
+            64
+          ],
+          [
+            6,
+            14,
+            72
+          ],
+          [
+            6,
+            15,
+            84
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "kuehler": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            -1
+          ],
+          [
+            0,
+            1,
+            -2
+          ],
+          [
+            0,
+            2,
+            -3
+          ],
+          [
+            0,
+            2,
+            -4
+          ],
+          [
+            0,
+            2,
+            -6
+          ],
+          [
+            0,
+            3,
+            -8
+          ],
+          [
+            0,
+            4,
+            -10
+          ],
+          [
+            0,
+            5,
+            -12
+          ],
+          [
+            0,
+            5,
+            -14
+          ],
+          [
+            0,
+            6,
+            -18
+          ],
+          [
+            0,
+            8,
+            -23
+          ],
+          [
+            -1,
+            9,
+            -30
+          ],
+          [
+            -2,
+            10,
+            -37
+          ],
+          [
+            -2,
+            13,
+            -44
+          ],
+          [
+            -2,
+            14,
+            -53
+          ],
+          [
+            -4,
+            15,
+            -66
+          ],
+          [
+            -4,
+            15,
+            -80
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "rumpfwerk": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            -1,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            11
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            0,
+            15
+          ],
+          [
+            0,
+            16
+          ],
+          [
+            0,
+            17
+          ],
+          [
+            0,
+            18
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            0,
+            22
+          ],
+          [
+            0,
+            24
+          ],
+          [
+            0,
+            26
+          ],
+          [
+            0,
+            28
+          ],
+          [
+            0,
+            30
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "glutkern": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "strahl": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "staub": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            2,
+            -3
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            4,
+            -6
+          ],
+          [
+            4,
+            -7
+          ],
+          [
+            4,
+            -8
+          ],
+          [
+            5,
+            -9
+          ],
+          [
+            6,
+            -10
+          ],
+          [
+            7,
+            -11
+          ],
+          [
+            8,
+            -12
+          ],
+          [
+            9,
+            -13
+          ],
+          [
+            9,
+            -14
+          ],
+          [
+            9,
+            -15
+          ],
+          [
+            10,
+            -16
+          ],
+          [
+            11,
+            -17
+          ],
+          [
+            11,
+            -18
+          ],
+          [
+            12,
+            -19
+          ],
+          [
+            13,
+            -20
+          ],
+          [
+            14,
+            -21
+          ],
+          [
+            14,
+            -22
+          ],
+          [
+            14,
+            -23
+          ],
+          [
+            15,
+            -24
+          ],
+          [
+            15,
+            -25
+          ],
+          [
+            16,
+            -26
+          ],
+          [
+            17,
+            -27
+          ],
+          [
+            18,
+            -28
+          ],
+          [
+            18,
+            -27
+          ],
+          [
+            19,
+            -27
+          ],
+          [
+            19,
+            -27
+          ],
+          [
+            20,
+            -27
+          ],
+          [
+            20,
+            -27
+          ],
+          [
+            21,
+            -27
+          ],
+          [
+            21,
+            -27
+          ],
+          [
+            21,
+            -27
+          ],
+          [
+            22,
+            -27
+          ],
+          [
+            22,
+            -27
+          ],
+          [
+            22,
+            -27
+          ],
+          [
+            23,
+            -27
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "actors": [
+        {
+          "project": "morgenhain-talwanderer",
+          "animation": "fliehen",
+          "x": 4,
+          "y": 60,
+          "path": [
+            [
+              0,
+              4,
+              60
+            ],
+            [
+              35,
+              4,
+              60
+            ],
+            [
+              36,
+              6,
+              60
+            ],
+            [
+              99,
+              132,
+              60
+            ]
+          ]
+        }
+      ]
+    },
+    "stiege": {
+      "effects": [
+        {
+          "id": "oben",
+          "kind": "sparks",
+          "start": 0,
+          "end": 38,
+          "at": [
+            8,
+            72
+          ],
+          "colors": "vRFxy",
+          "count": 40,
+          "radius": 48,
+          "wind": 40,
+          "cycles": 2
+        },
+        {
+          "id": "asche",
+          "kind": "smoke",
+          "at": [
+            16,
+            73
+          ],
+          "colors": "nab",
+          "count": 34,
+          "radius": 37,
+          "wind": 18,
+          "cycles": 3
+        }
+      ],
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "mondspur": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "funkenflug": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            4,
+            -4
+          ],
+          [
+            5,
+            -5
+          ],
+          [
+            6,
+            -6
+          ],
+          [
+            8,
+            -7
+          ],
+          [
+            10,
+            -7
+          ],
+          [
+            12,
+            -8
+          ],
+          [
+            13,
+            -9
+          ],
+          [
+            14,
+            -10
+          ],
+          [
+            16,
+            -11
+          ],
+          [
+            17,
+            -12
+          ],
+          [
+            18,
+            -13
+          ],
+          false
+        ]
+      },
+      "cels": {},
+      "actors": [
+        {
+          "project": "morgenhain-talwanderer",
+          "animation": "abstieg",
+          "x": 2,
+          "y": 0,
+          "path": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              63,
+              128,
+              63
+            ]
+          ]
+        }
+      ]
+    },
+    "forst": {
+      "camera": {
+        "keys": [
+          {
+            "frame": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "frame": 95,
+            "x": 95,
+            "y": 0
+          }
+        ],
+        "layers": {
+          "himmel": 0,
+          "grat": 0.12,
+          "see": 0,
+          "mondspur": 0,
+          "fernesdorf": 0,
+          "tannen": 0.33,
+          "staemme": 0.72,
+          "pfad": 1
+        },
+        "tile": {
+          "grat": "x",
+          "tannen": "x",
+          "staemme": "x",
+          "pfad": "x"
+        }
+      },
+      "effects": [
+        {
+          "id": "wald",
+          "kind": "fireflies",
+          "colors": "mgsG",
+          "count": 22,
+          "wind": 12,
+          "cycles": 3,
+          "seed": 1
+        },
+        {
+          "id": "laub",
+          "kind": "leaves",
+          "colors": "pqr",
+          "count": 11,
+          "wind": -15,
+          "cycles": 2,
+          "seed": 68
+        }
+      ],
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "mondspur": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "actors": [
+        {
+          "project": "morgenhain-talwanderer",
+          "animation": "schritt",
+          "x": 10,
+          "y": 56,
+          "path": [
+            [
+              0,
+              10,
+              56
+            ],
+            [
+              95,
+              200,
+              56
+            ]
+          ]
+        }
+      ]
+    },
+    "ufer": {
+      "effects": [
+        {
+          "id": "sprung",
+          "kind": "splash",
+          "start": 28,
+          "end": 31,
+          "at": [
+            118,
+            89
+          ],
+          "colors": "67S8h",
+          "count": 50,
+          "radius": 14,
+          "seed": 42
+        },
+        {
+          "id": "licht",
+          "kind": "fireflies",
+          "colors": "qyU",
+          "count": 8,
+          "wind": 2,
+          "cycles": 1,
+          "seed": 22
+        }
+      ],
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "mondspur": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "lichtbahn": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      },
+      "cels": {
+        "30": [
+          "line 8 107 87 115 89 131 89 138 85",
+          "line 7 104 89 137 89"
+        ],
+        "31": [
+          "oval q 97 86 46 12",
+          "oval 7 99 85 41 10",
+          "line i 98 84 106 90 127 90 140 84",
+          "line 8 115 93 133 93"
+        ]
+      },
+      "actors": [
+        {
+          "project": "morgenhain-talwanderer",
+          "animation": "sprung",
+          "x": 19,
+          "y": 38,
+          "path": [
+            [
+              0,
+              19,
+              38
+            ],
+            [
+              21,
+              61,
+              38
+            ],
+            [
+              22,
+              64,
+              35
+            ],
+            [
+              23,
+              68,
+              31
+            ],
+            [
+              24,
+              72,
+              29
+            ],
+            [
+              25,
+              76,
+              29
+            ],
+            [
+              26,
+              80,
+              31
+            ],
+            [
+              27,
+              84,
+              35
+            ],
+            [
+              28,
+              88,
+              40
+            ],
+            [
+              29,
+              92,
+              47
+            ],
+            [
+              30,
+              96,
+              53
+            ],
+            [
+              31,
+              99,
+              59
+            ]
+          ]
+        }
+      ]
+    },
+    "strom": {
+      "effects": [
+        {
+          "id": "schaum",
+          "kind": "splash",
+          "start": 0,
+          "end": 10,
+          "at": [
+            30,
+            96
+          ],
+          "colors": "67S8h",
+          "count": 40,
+          "radius": 20,
+          "wind": -1,
+          "seed": 123
+        },
+        {
+          "id": "wirbel",
+          "kind": "splash",
+          "start": 10,
+          "end": 99,
+          "at": [
+            -8,
+            9
+          ],
+          "actor": 0,
+          "colors": "67S8h",
+          "count": 16,
+          "radius": 9,
+          "wind": -6,
+          "cycles": 10,
+          "seed": 65
+        },
+        {
+          "id": "tropfen",
+          "kind": "splash",
+          "start": 1,
+          "end": 92,
+          "at": [
+            11,
+            10
+          ],
+          "actor": 0,
+          "colors": "678i",
+          "count": 8,
+          "radius": 6,
+          "cycles": 10,
+          "seed": 24
+        },
+        {
+          "id": "falter",
+          "kind": "fireflies",
+          "colors": "sysU",
+          "count": 13,
+          "wind": 6,
+          "cycles": 3
+        }
+      ],
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "mondspur": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "lichtbahn": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "stroemung": [
+          [
+            6,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -6,
+            1
+          ],
+          [
+            -6,
+            0
+          ],
+          [
+            -5,
+            0
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "cels": {},
+      "actors": [
+        {
+          "project": "morgenhain-talwanderer",
+          "animation": "schwimmen",
+          "x": 10,
+          "y": 63,
+          "path": [
+            [
+              0,
+              10,
+              64
+            ],
+            [
+              4,
+              14,
+              66
+            ],
+            [
+              9,
+              20,
+              61
+            ],
+            [
+              19,
+              31,
+              57
+            ],
+            [
+              29,
+              43,
+              60
+            ],
+            [
+              39,
+              55,
+              56
+            ],
+            [
+              49,
+              68,
+              59
+            ],
+            [
+              59,
+              80,
+              56
+            ],
+            [
+              69,
+              92,
+              59
+            ],
+            [
+              79,
+              105,
+              58
+            ],
+            [
+              89,
+              118,
+              60
+            ],
+            [
+              99,
+              132,
+              59
+            ]
+          ]
+        }
+      ]
+    },
+    "heimkehr": {
+      "effects": [
+        {
+          "id": "heimrauch",
+          "kind": "smoke",
+          "at": [
+            158,
+            15
+          ],
+          "colors": "abcd",
+          "count": 24,
+          "radius": 13,
+          "wind": 10,
+          "cycles": 4,
+          "seed": 15
+        },
+        {
+          "id": "funkeln",
+          "kind": "fireflies",
+          "colors": "msy",
+          "count": 18,
+          "wind": 4,
+          "cycles": 2,
+          "seed": 23
+        },
+        {
+          "id": "ausstieg",
+          "kind": "splash",
+          "start": 0,
+          "end": 7,
+          "at": [
+            21,
+            99
+          ],
+          "colors": "67S8h",
+          "count": 16,
+          "radius": 13,
+          "wind": -4
+        }
+      ],
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "tracks": {
+        "mondspur": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "tuch": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            -1
+          ]
+        ]
+      },
+      "cels": {
+        "0": [
+          "oval 9 2 94 44 14",
+          "line s 1 98 18 98 23 97 41 98",
+          "line i 4 97 8 98 18 98",
+          "line 7 11 101 40 101"
+        ],
+        "1": [
+          "oval 9 3 98 40 11",
+          "line 8 6 99 30 100 36 99"
+        ],
+        "2": [
+          "line 7 8 102 30 101 42 100",
+          "line T 16 104 31 103"
+        ]
+      },
+      "actors": [
+        {
+          "project": "morgenhain-talwanderer",
+          "animation": "ankunft",
+          "x": 2,
+          "y": 69,
+          "path": [
+            [
+              0,
+              2,
+              69
+            ],
+            [
+              4,
+              10,
+              64
+            ],
+            [
+              16,
+              34,
+              52
+            ],
+            [
+              24,
+              50,
+              52
+            ],
+            [
+              47,
+              96,
+              52
+            ],
+            [
+              59,
+              96,
+              52
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

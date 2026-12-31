@@ -15,6 +15,7 @@ class StoryMemory {
     float clock=0,contact=.8f;
 public:
     StoryTrial trial;
+    float elapsed() const { return clock; }
     explicit StoryMemory(SDL_Renderer* renderer);
     void begin(const FourthBeat& tale);
     bool update(double dt,const FourthBeat& tale,SoundMask& sounds);

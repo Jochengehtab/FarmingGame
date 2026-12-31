@@ -5,13 +5,35 @@
 #include "game/view/defeat_shot.h"
 
 namespace {
-constexpr float wakeTime=14.f, machineTime=12.f, exitTime=2.f;
-// story_flight contains the silhouette followed by the exterior, both one-shots.
-constexpr int attackFrames=12, escapeFrames=50;
-constexpr int attackMs=200, escapeMs=150;
+constexpr float machineTime=12.f, exitTime=2.f;
+// The ambush occupies the first twelve cells of story_flight. The journey
+// then runs continuously across three mobile-sized sheets at ten fps.
+constexpr int attackFrames=12, attackMs=200, escapeMs=100;
+constexpr int stairsStart=100, forestStart=stairsStart+64, pierStart=forestStart+96;
+constexpr int swimStart=pierStart+32, villageStart=swimStart+100, escapeFrames=villageStart+60;
 constexpr float glimpseW=192,glimpseH=112;
-// Six independent Pixelart cuts in story_first_sight. The three rows of
-// the last cut run at different speeds as the shutters close.
+// Each bay has two rows of twelve MCP frames. Follow the top row of
+// the factory from left to right and the lower row back to the left.
+struct LiftingTest {
+    const char* name;
+    Sound attempt;
+    bool passed;
+};
+constexpr LiftingTest benches[]{
+    {"BLUMENHELD",Sound::Grasp,true}, {"KNICKZANGE",Sound::Servo,false},
+    {"ELEKTROBIENE",Sound::Discharge,true}, {"BRUMMFELS",Sound::Engine,true},
+    {"DAMPFLIBELLE",Sound::Steam,true}, {"GLASQUALLE",Sound::Grasp,false},
+    {"DUNKLER MARSCHALL",Sound::Memory,true}, {"ZUNDERHUT",Sound::Servo,false}
+};
+constexpr int bayFrames=24, bayFrameMs=150, approachMs=800, bayMs=approachMs+bayFrames*bayFrameMs;
+constexpr int lineupMs=3000, resultMs=lineupMs+int(std::size(benches))*bayMs, tankMs=resultMs+3800;
+constexpr int liftStart(int i) { return lineupMs+i*bayMs+approachMs; }
+int currentBay(int ms) {
+    return ms<lineupMs || ms>=resultMs ? -1 : (ms-lineupMs)/bayMs;
+}
+
+// The original assembly of the bee has been replaced by the opening trial.
+// The last cut still runs at different speeds as the shutters close.
 struct Memory {
     int first, duration, frameMs, cueMs;
     Sound sound;
@@ -25,44 +47,45 @@ struct Memory {
     }
 };
 constexpr Memory memories[]{
-    {0,6000,200,3800,Sound::Discharge,"DER FUNKE","ICH DACHTE, ICH WAERE ALLEIN. DANN SAH ICH EINEN FUNKEN NEBEN MIR."},
-    {30,4400,200,2200,Sound::Steam,"DER DAMPF","IM DAMPF SCHRAUBTE SICH JEMAND FLUEGEL AN."},
-    {52,5500,250,4750,Sound::Engine,"DER ERSTE SCHLAG","ALS SEIN MOTOR ANSPRANG, ZITTERTE MEINE SCHEIBE."},
-    {74,5200,200,2200,Sound::Memory,"DER SCHATTEN","HINTER DEM LETZTEN GLAS SAH ICH ZWEI AUGEN. SIE SUCHTEN MICH."},
-    {100,5000,100,0,Sound::Lift,"DURCH DAS GLAS","FUER EINEN AUGENBLICK KONNTEN WIR EINANDER SEHEN."},
-    {150,4400,0,120,Sound::Hammer,"DAS ZEICHEN","NEIN. UND DU MICH?"}
+    {0,4400,200,2200,Sound::Steam,"DER DAMPF","IM DAMPF SCHRAUBTE SICH JEMAND FLUEGEL AN."},
+    {22,4000,200,1000,Sound::Memory,"DER SCHATTEN","HINTER DEM LETZTEN GLAS SAH ICH ZWEI AUGEN. SIE SUCHTEN MICH."},
+    {42,5000,100,0,Sound::Lift,"DURCH DAS GLAS","FUER EINEN AUGENBLICK KONNTEN WIR EINANDER SEHEN."},
+    {92,4400,0,120,Sound::Hammer,"DAS ZEICHEN","NEIN. UND DU MICH?"}
 };
 constexpr int lastMemory=int(std::size(memories))-1;
-// The three paired trials in story_selection pause on their last frame.
+// Hold the last frame of each trial long enough to read the thought.
 constexpr int trialFrames=30, trialMs=200;
-struct TrainingLine { const char *before, *after, *thought; };
+struct TrainingLine { const char *before, *after, *thought; int holdMs; };
 constexpr TrainingLine trainingLines[]{
-    {"IM TRAINING GAB ES FUER JEDE NIEDERLAGE EIN KREUZ.",
-     "BEIM DRITTEN WURDE MAN AUSSORTIERT.",
-     "ICH STAND RECHTS. IHN HABE ICH NIE WIEDERGESEHEN."},
     {"DER MIT DEM HELM REICHTE MIR DIE HAND.",
      "WENN KEINER ZUSCHLUG, BEKAMEN BEIDE EIN KREUZ.",
-     "FUER MICH WAERE ES DAS DRITTE GEWESEN."},
+     "FUER MICH WAERE ES DAS DRITTE GEWESEN.",3500},
     {"ICH WOLLTE SEINE HAND NEHMEN.",
      "ICH SCHLUG ZU. SEIN ERSTES KREUZ. MEIN LICHT WURDE GRUEN.",
-     "SEITDEM DENKE ICH NUR EINS. SCHLAG ZUERST ZU, SONST BIST DU DER NAECHSTE."}
+     "SEITDEM DENKE ICH NUR EINS. SCHLAG ZUERST ZU, SONST BIST DU DER NAECHSTE.",5000}
 };
-// Frame starts in the two Pixelart clips. Frame 39 contains the empty
-// chamber, so the walking actor replaces the last standing pose just once.
+// Frame 39 is the empty chamber. At eight seconds the encounter takes
+// over both the flower and the specimen on the right, in deck coordinates.
 constexpr int poses[]{0,650,1100,1350,1600,2000,2500,2850,3200,3300,3400,3500,3600,
     3700,3800,3900,4000,4100,4200,4350,4750,5150,5400,5600,5850,6100,6450,6650,6850,
-    7400,8350,8600,8850,9100,9500,10400,11300,12620,12800,14000};
+    7400};
+constexpr int meeting[]{8000,8450,8700,9000,9150,9300,9450,9600,9750,9900,10050,10200,10350,10500,
+    10650,10800,10950,11100,11250,11450,11850,12100,12400,12750,13350,13700,14200,14650,
+    14900,15250,15550,15650,15750,15850,15950,16050,16150,16250,16350,16450,16550,16650,
+    16750,16850,16950,17050,17150,17250,17350,17450,17550,17650,17750,17850,17950,18050,
+    18150,18250,18350,18500,18650,18900,19400,19800,20200,20550,20900,21200,21550,22000,
+    22200,22400,22600,22800,23050,23200,23300,23400,23550,23800,23950,24100,24300,24450,
+    24550,24650,24750,24850,25000,25150,25350,25650,26050,26600,27200,27700,28000,28150,
+    28300,28450,28600,28750,28900,29050,29200,29350,29500,29700,30100,30700,31400};
+constexpr int broken=int(std::size(meeting))-1, dormant=broken+1;
+constexpr float wakeTime=meeting[broken]/1000.f;
 constexpr int exposure[]{0,340,530,820,990,1150,1280,1440,1610,1850,2300,3200,3260,
     4100,4200,4300,4900,5420,5980,6760,7720,8700,9620,10540,11400,12300,13240};
-// The transfer clip pauses on the raised nut until the player starts the walk.
-constexpr int grip[]{0,200,400,600,800,1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,
-    3200,3400,3600,3800,4000,4200,4400,4600,4800,5000,5200,5400,5600,5800,6000,6200,
-    6400,6600,6800,7000,7200,7400,7600,7800,8000,8200,8400,8600,8800,9000,9200,9380,9560,9740,
-    9920,10100,10280,10460,10640,10820};
+using Lesson=PowerHouse::Lesson;
 constexpr int stumble[]{0,240,480,720,960,1120,1280,1440,1600,1760,1920,2080,2240,2380,2520,2660,
     2800,2940,3080,3220,3360,3480,3600,3720,3840,3960,4080,4200,4320,4480,4640,4800};
-constexpr float gripTime=12.f, walkTime=11.f;
-constexpr int firstStep=std::size(grip),wreck=firstStep+std::size(stumble)-1;
+constexpr float gripTime=Lesson::duration, walkTime=15.6f;
+constexpr int firstStep=Lesson::frames,wreck=firstStep+std::size(stumble)-1;
 template<size_t N> int frameAt(const int (&starts)[N],float seconds) {
     return int(std::upper_bound(starts,starts+N,int(seconds*1000+.5f))-starts)-1;
 }
@@ -100,6 +123,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&vent,"assets/story_escape_vent.png"},
         {&brokenLines,"assets/story_broken_lines.png"},
         {&memorySheet,"assets/story_first_sight.png"},
+        {&lifting,"assets/story_lifting.png"},
         {&hall,"assets/story_plant_hall.png"},
         {&bus,"assets/story_plant_bus.png"},
         {&feeder,"assets/story_plant_feeder.png"},
@@ -109,12 +133,14 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&light,"assets/story_wake_light.png"},
         {&structure,"assets/story_foundry_structure.png"},
         {&archive,"assets/story_foundry_archive.png"},
+        {&rackPower,"assets/story_plant_rack_power.png"},
         {&conveyor,"assets/story_foundry_conveyor.png"},
         {&scraps,"assets/story_foundry_scraps.png"},
         {&prototypes,"assets/story_prototypes.png"},
         {&transmission,"assets/story_plant_transmission.png"},
         {&actuators,"assets/story_plant_actuators.png"},
         {&devices,"assets/story_unique_devices.png"},
+        {&optics,"assets/story_optics.png"},
         {&specimens,"assets/story_unique_specimens.png"},
         {&backwall,"assets/story_backwall.png"},
         {&serviceUnits,"assets/story_service_units.png"},
@@ -125,13 +151,18 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&generators[0],"assets/story_plant_water.png"},
         {&generators[1],"assets/story_plant_steam.png"},
         {&generators[2],"assets/story_plant_induction.png"},
+        {&inductionStart,"assets/story_plant_induction_start.png"},
         {&generators[3],"assets/story_plant_diesel.png"},
         {&generators[4],"assets/story_plant_atomic.png"},
         {&machines[0],"assets/story_awakening.png"},
+        {&encounter,"assets/story_grasp.png"},
         {&machines[1],"assets/story_motor_learning.png"},
         {&machines[2],"assets/story_escape_dynamo.png"},
         {&machines[3],"assets/story_escape_tape.png"},
-        {&machines[4],"assets/story_tunnel.png"}
+        {&machines[4],"assets/story_tunnel.png"},
+        {&flight,"assets/story_flight.png"},
+        {&road,"assets/story_road.png"},
+        {&crossing,"assets/story_crossing.png"}
     };
     if (!staged) {
         for (auto [target,file]:queue) *target=load(file);
@@ -179,15 +210,17 @@ bool PowerEscape::prepare() {
         });
         return false;
     }
+    if (phase==Lifting && !lifting) change(Wake);
     if (light) SDL_SetTextureBlendMode(light.get(),SDL_BLENDMODE_MOD);
+    if (inductionStart) SDL_SetTextureBlendMode(inductionStart.get(),SDL_BLENDMODE_ADD);
     if (structure) SDL_SetTextureBlendMode(structure.get(),SDL_BLENDMODE_BLEND);
     return true;
 }
 
 void PowerEscape::change(Phase state) {
+    if (phase==Lifting) lifting.reset();
     if (state==Explore) memorySheet.reset();
-    if (state==Discard && !trainingMemory()) memorySheet=load("assets/story_selection.png");
-    if (state==Ambush) flight=load("assets/story_flight.png");
+    if (state==Mercy && !trainingMemory()) memorySheet=load("assets/story_selection.png");
     if (state==Prime) drive={};
     phase=state;
     elapsed=0;
@@ -198,9 +231,8 @@ void PowerEscape::change(Phase state) {
 bool PowerEscape::reading() const {
     return phase==Recall || (phase==FirstSight && std::lround(elapsed*1000)>=memories[memory].duration) ||
            (trainingMemory() && std::lround(elapsed*1000)>=trialFrames*trialMs) ||
-           (phase==Reflect && (plant.opened!=3 || elapsed>=4.5f)) ||
-           (phase==Ambush && elapsed>=4.5f) ||
-           (phase==Ruins && std::lround(elapsed*1000)>=escapeFrames*escapeMs);
+           (phase==Reflect && (plant.opened==2 || (plant.opened==3 && elapsed>=4.5f))) ||
+           (phase==Ambush && elapsed>=4.5f);
 }
 
 bool PowerEscape::driving(int bay) const {
@@ -268,19 +300,17 @@ void PowerEscape::move(float seconds) {
 }
 
 void PowerEscape::interact() {
-    if (phase==Wake) change(Explore);
+    if (phase==Lifting) change(Wake);
+    else if (phase==Wake) change(Explore);
     else if (phase==Recall) change(FirstSight);
     else if (phase==FirstSight && reading()) {
         if (memory==lastMemory) change(Explore);
         else { ++memory; change(FirstSight); }
     } else if (phase==Reflect && reading()) {
-        change(plant.opened==1 ? Discard : plant.opened==3 ? Ambush : Explore);
-    } else if (trainingMemory() && reading()) {
-        change(phase==Discard ? Mercy : phase==Mercy ? Reflex : Explore);
+        change(plant.opened==3 ? Ambush : Explore);
     } else if (phase==Ambush && reading()) change(Explore);
-    else if (phase==Ruins && reading()) change(Done);
     else if (phase==GripHeld) change(Engage);
-    else if (phase==Explore && atSwitch()) {
+    else if (phase==Explore && plant.opened && atSwitch()) {
         second=false;
         if (plant.goal()==PowerHouse::exit) change(Leave);
         else if (plant.opened==1) change(Decide);
@@ -325,7 +355,7 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
            e.button.which!=SDL_TOUCH_MOUSEID && !pointer.finger) ||
           (e.type==SDL_EVENT_FINGER_DOWN && pointer.finger==e.tfinger.fingerID))) return;
     const auto camera=view(w,h);
-    if (phase!=Leave && phase!=Ruins && SDL_PointInRectFloat(&pointer.point,&camera.skip)) {
+    if (phase!=Leave && phase!=Journey && SDL_PointInRectFloat(&pointer.point,&camera.skip)) {
         change(Done);
         return;
     }
@@ -338,7 +368,8 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
         change(phase);
         return;
     }
-    if ((reading() || phase==GripHeld) && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
+    if ((phase==Lifting || (reading() && !trainingMemory()) || phase==GripHeld) &&
+        SDL_PointInRectFloat(&pointer.point,&camera.action)) {
         interact();
         return;
     }
@@ -355,9 +386,12 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
     if (phase!=Explore) return;
     const float x=(pointer.point.x-camera.x)/camera.zoom, y=(pointer.point.y-camera.y)/camera.zoom;
     const auto target=project(plant.goal());
-    if (SDL_PointInRectFloat(&pointer.point,&camera.action) ||
-        (std::abs(x-target.x)<(plant.opened==0 ? 88 : 52) &&
-         y>=target.y-(plant.opened==0 ? 156 : 136) && y<=target.y+12)) {
+    if (plant.opened && atSwitch() && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
+        interact();
+        return;
+    }
+    if (std::abs(x-target.x)<(plant.opened==0 ? 88 : 52) &&
+        y>=target.y-(plant.opened==0 ? 156 : 136) && y<=target.y+12) {
         if (atSwitch()) interact();
         else approach(PowerHouse::project(plant.goal()));
         return;
@@ -382,6 +416,20 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     const auto crossed=[&](int at) {
         return std::lround(elapsed*1000)<at && std::lround((elapsed+step)*1000)>=at;
     };
+    if (phase==Lifting) {
+        if (crossed(1200)) sounds|=cue(Sound::Scan);
+        for (int i=0;i<int(std::size(benches));++i) {
+            const int start=liftStart(i);
+            if (crossed(start+6*bayFrameMs)) sounds|=cue(benches[i].attempt);
+            if (!benches[i].passed && crossed(start+12*bayFrameMs)) sounds|=cue(Sound::NutRoll);
+            if (crossed(start+15*bayFrameMs)) sounds|=cue(benches[i].passed ? Sound::Fixed : Sound::Reject);
+            if (!benches[i].passed && crossed(start+19*bayFrameMs)) sounds|=cue(Sound::Seal);
+        }
+        elapsed+=step;
+        clock=std::fmod(clock+step,2.f);
+        if (std::lround(elapsed*1000)>=tankMs) change(Wake);
+        return false;
+    }
     // Both sides of the glass use the same three beats, even at low frame rates.
     if ((phase==FirstSight && memory==lastMemory) || (phase==Reflect && plant.opened==3)) {
         if (crossed(memories[lastMemory].cueMs) || crossed(480) || crossed(1400)) sounds|=cue(Sound::Hammer);
@@ -394,12 +442,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         return false;
     }
     if (trainingMemory()) {
-        if (reading()) return false;
-        if (phase==Discard) {
-            if (crossed(10*trialMs)) sounds|=cue(Sound::Reject);
-            if (crossed(15*trialMs)) sounds|=cue(Sound::Servo);
-            if (crossed(20*trialMs)) sounds|=cue(Sound::Seal);
-        } else if (phase==Mercy) {
+        if (phase==Mercy) {
             if (crossed(15*trialMs)) sounds|=cue(Sound::Reject);
         } else {
             if (crossed(10*trialMs)) sounds|=cue(Sound::Slash);
@@ -407,29 +450,44 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
             if (crossed(15*trialMs)) sounds|=cue(Sound::Fixed);
         }
         elapsed+=step;
+        if (std::lround(elapsed*1000)>=trialFrames*trialMs+trainingLines[phase-Mercy].holdMs)
+            change(phase==Mercy ? Reflex : Explore);
         return false;
     }
-    if (phase==Ambush || phase==Ruins) {
+    if (phase==Ambush) {
         if (reading()) return false;
-        if (phase==Ambush) {
-            if (crossed(120)) sounds|=cue(Sound::Hammer);
-            if (crossed(3*attackMs)) sounds|=cue(Sound::Discharge);
-            if (crossed(6*attackMs)) sounds|=cue(Sound::DarkBeam);
-            if (crossed(9*attackMs)) sounds|=cue(Sound::GlassBreak);
-        } else {
-            if (crossed(7*escapeMs)) sounds|=cue(Sound::DarkBeam);
-            if (crossed(10*escapeMs) || crossed(21*escapeMs)) sounds|=cue(Sound::Collapse);
-            if (crossed(38*escapeMs)) sounds|=cue(Sound::Steam);
-        }
+        if (crossed(120)) sounds|=cue(Sound::Hammer);
+        if (crossed(3*attackMs)) sounds|=cue(Sound::Discharge);
+        if (crossed(6*attackMs)) sounds|=cue(Sound::DarkBeam);
+        if (crossed(9*attackMs)) sounds|=cue(Sound::GlassBreak);
         elapsed+=step;
         return false;
+    }
+    if (phase==Journey) {
+        const int frame=int(std::lround((elapsed+step)*1000))/escapeMs;
+        if (crossed(frame*escapeMs)) {
+            if (frame==24) sounds|=cue(Sound::Discharge);
+            if (frame==31) sounds|=cue(Sound::DarkBeam);
+            if (frame==53 || frame==72) sounds|=cue(Sound::Collapse);
+            if (frame==65) sounds|=cue(Sound::Steam);
+            if (frame%4==0 && ((frame>=36 && frame<pierStart+22) ||
+                               (frame>villageStart && frame<=villageStart+48))) sounds|=cue(Sound::Step);
+            if (frame==pierStart+22) sounds|=cue(Sound::Jump);
+            if (frame==pierStart+30 || frame==villageStart) sounds|=cue(Sound::Splash);
+            if (frame>=swimStart && frame<villageStart && (frame-swimStart)%10==1) sounds|=cue(Sound::Swim);
+            if (frame==villageStart+53) sounds|=cue(Sound::Greeting);
+        }
+        elapsed+=step;
+        // Hold the open door while the village loads.
+        return frame>=escapeFrames;
     }
     if (driving(plant.opened+1)) {
         const auto liftBefore=drive.lift(plant.opened);
         const auto previous=drive.turns();
         drive.advance(step,phase==Engage);
         if (phase==Prime) {
-            const auto passes=[&](double turn) { return previous<turn && drive.turns()>=turn; };
+            // Use the same tolerance as the pulse animation at exact frame boundaries.
+            const auto passes=[&](double turn) { return previous+1e-6<turn && drive.turns()+1e-6>=turn; };
             if (passes(.25)) sounds|=cue(Sound::Hammer);
             if (plant.opened==2 && (passes(.5) || passes(1.5))) sounds|=cue(Sound::Engine);
             if (passes(1)) sounds|=cue(plant.opened ? Sound::Bolt : Sound::Steam);
@@ -443,32 +501,49 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         if (crossed(poses[15])) sounds|=cue(Sound::Splash);
         if (crossed(poses[17])) sounds|=cue(Sound::Land);
         if (crossed(poses[28])) sounds|=cue(Sound::Bolt);
+        // The slow first approach, the crossing and the retreat use different strides.
+        for (int footfall:{5,9,13,17,32,36,40,44,48,52,56,60,88,98,102,106})
+            if (crossed(meeting[footfall])) sounds|=cue(Sound::Step);
+        if (crossed(meeting[69])) sounds|=cue(Sound::Scan);
+        if (crossed(meeting[72])) sounds|=cue(Sound::Servo);
+        if (crossed(meeting[75])) sounds|=cue(Sound::Grasp);
+        if (crossed(meeting[81])) sounds|=cue(Sound::Buckle);
+        if (crossed(meeting[83])) sounds|=cue(Sound::Discharge);
+        if (crossed(meeting[88])) sounds|=cue(Sound::Collapse);
     } else if (phase==LearnGrip) {
         // Step back from the glass so the observer cannot obscure the copy.
         if (feet.y<0) feet=plant.walk(feet,0,1,std::min(step,-feet.y/PowerHouse::speed));
-        if (crossed(grip[3]) || crossed(grip[11])) sounds|=cue(Sound::Scan);
-        if (crossed(grip[17]) || crossed(grip[25]) || crossed(grip[33]) || crossed(grip[46]))
-            sounds|=cue(Sound::Servo);
-        if (crossed(grip[21]) || crossed(grip[29])) sounds|=cue(Sound::Reject);
-        if (crossed(grip[37])) sounds|=cue(Sound::Scan);
-        if (crossed(grip[40])) sounds|=cue(Sound::Seal);
-        if (crossed(grip[49])) sounds|=cue(Sound::Grasp);
-        if (crossed(grip[53])) sounds|=cue(Sound::Fixed);
+        const auto pose=[&](int i) { return crossed(i*Lesson::frameMs); };
+        if (pose(3) || pose(42) || pose(82)) sounds|=cue(Sound::Scan);
+        if (pose(10) || pose(49) || pose(89)) sounds|=cue(Sound::Servo);
+        if (pose(26) || pose(71)) sounds|=cue(Sound::Reject);
+        if (pose(62) || pose(102)) sounds|=cue(Sound::Grasp);
+        if (pose(69)) sounds|=cue(Sound::NutRoll);
+        if (pose(86)) sounds|=cue(Sound::Seal);
+        if (pose(115)) sounds|=cue(Sound::Fixed);
     } else if (phase==Engage && !plant.opened) {
         if (crossed(stumble[4]) || crossed(stumble[10])) sounds|=cue(Sound::Step);
         if (crossed(stumble[12])) sounds|=cue(Sound::Buckle);
         if (crossed(stumble[18])) sounds|=cue(Sound::StoneHit)|cue(Sound::NutRoll);
         if (crossed(stumble[20])) sounds|=cue(Sound::Collapse);
+        if (crossed(Lesson::weighMs+370)) sounds|=cue(Sound::Servo);
+        if (crossed(Lesson::weighMs+870)) sounds|=cue(Sound::Fixed);
+        if (crossed(Lesson::tubeMs+120)) sounds|=cue(Sound::Steam);
+        if (crossed(Lesson::fanMs)) sounds|=cue(Sound::Engine);
+        if (crossed(Lesson::fanMs+500)) sounds|=cue(Sound::Buckle);
     } else if (phase==Engage && plant.opened==1 && crossed(600)) {
         sounds|=cue(Sound::Discharge);
     } else if (phase==Engage && plant.opened==2 && !elapsed && step>0) {
         sounds|=cue(Sound::TapeStart);
     }
     elapsed+=step;
-    clock=std::fmod(clock+step,2.f);
-    if (phase==Wake && elapsed+.0001f>=wakeTime) change(memorySheet ? Recall : Explore);
+    clock=std::fmod(clock+step,6.f);
+    if (phase==Wake && std::lround(elapsed*1000)>=(encounter ? meeting[broken] : meeting[0]))
+        change(memorySheet ? Recall : Explore);
     if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
     if (phase==LearnGrip && elapsed+.0001f>=gripTime) change(GripHeld);
+    if (phase==GripHeld && elapsed+.0001f>=3.f) change(Engage);
+    if (phase==Reflect && plant.opened==1 && elapsed+.0001f>=3.f) change(Mercy);
     if (phase==Engage) {
         if (drive.lift(plant.opened)>=1.36f && elapsed+.0001f>=(plant.opened==0 ? walkTime : machineTime)) {
             if (plant.opened==2) change(Witness);
@@ -479,10 +554,12 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         }
     }
     if (phase==Leave && elapsed>=exitTime) {
-        change(Ruins);
+        change(Journey);
         return false;
     }
     if (phase==Explore) move(step);
+    if (!plant.opened && (phase==Wake || phase==Explore) &&
+        lesson.observe(step,phase==Explore && atSwitch())) change(Prime);
     auto after=position();
     // Pressure catches up from behind. No damage or countdown while the
     // player is learning the controls, and a clear route back remains.
@@ -544,16 +621,29 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         }
     };
     if (phase==Wake) {
-        // Look where the hero looks. Keep his feet and the other flower
-        // in frame together before handing off to the walking camera.
+        // Pause on each face, then keep both wrists in shot through the release.
         const Shot shots[]{
             {0,{192,-111},74}, {1.6f,{192,-106},103},
             {2.85f,{192,-94},169}, {3.45f,{192,-75},201},
             {4.15f,{192,-26},134},
             {5.4f,{192,-19},107}, {6.45f,{192,-23},119},
-            {7.25f,{141,-16},151}, {8.45f,{142,-16},144},
-            {9.7f,{243,-16},154}, {10.9f,{241,-16},152},
-            {12.4f,{195,-37},235}, {wakeTime,focus,fit/scale}
+            {7.6f,{175,-14},125}, {8.7f,{153,-9},140},
+            {11.6f,{119,7},114}, {13.4f,{116,7},104},
+            {15.2f,{150,1},154}, {17.f,{195,2},144},
+            {19.f,{260,4},119}, {20.3f,{258,3},93},
+            {21.55f,{255,1},69}, {22.25f,{255,1},69},
+            {23.f,{263,4},90}, {24.7f,{263,4},90},
+            {25.8f,{258,7},110}, {27.8f,{257,7},111},
+            {29.65f,{219,-14},169}, {wakeTime,focus,fit/scale}
+        };
+        follow(shots,elapsed);
+    } else if (phase==Prime && plant.opened==0) {
+        // Follow the first turn from the dynamo, through the relay, down the rack to the pod.
+        const auto station=project(plant.goal());
+        const Shot shots[]{
+            {0,focus,fit/scale}, {.8f,{843,-295},250}, {1.35f,{742,-306},210},
+            {1.92f,{676,-258},221}, {2.35f,{702,-198},248},
+            {2.7f,{station.x,-152},218}, {float(PowerHouse::Drive::connected),{station.x,-106},204}
         };
         follow(shots,elapsed);
     } else if (phase==Prime) {
@@ -570,11 +660,18 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         const auto station=project(plant.goal());
         const auto local=[&](float x,float y) { return SDL_FPoint{station.x-96+x,station.y-166+y}; };
         const Shot shots[]{
-            {0,{station.x,-106},204}, {1.f,local(65,70),108}, {2.7f,local(73,73),102},
-            {3.8f,local(117,81),93}, {7.7f,local(117,82),90},
-            {9.1f,local(97,89),68}, {10.8f,local(105,87),75}, {gripTime,local(114,86),78},
+            {0,{station.x,-106},204}, {1.2f,local(67,74),108},
+            {2.7f,local(93,86),76}, {4.7f,local(96,86),75}, {6.1f,local(116,81),99},
+            {8.4f,local(96,86),78}, {10.2f,local(98,86),72}, {11.6f,local(98,86),72},
+            {12.6f,local(115,82),97}, {15.2f,local(95,86),76}, {16.8f,local(97,86),72},
+            {18.4f,local(96,81),75}, {gripTime,local(114,86),78},
             {gripTime+1.9f,local(114,86),78}, {gripTime+3.3f,local(129,89),72},
-            {gripTime+6.4f,local(125,86),78}, {gripTime+9.f,{station.x+256,-8},fit/(scale*.8f)},
+            {gripTime+4.8f,local(125,86),84},
+            // Follow the discarded step from the right pan into the extraction fan.
+            {gripTime+6.5f,{690,101},182}, {gripTime+8.1f,{693,100},163},
+            {gripTime+8.8f,{754,87},142}, {gripTime+10.9f,{883,87},137},
+            {gripTime+11.7f,{935,97},164}, {gripTime+12.9f,{944,102},166},
+            {gripTime+14.2f,{station.x+256,-8},fit/(scale*.8f)},
             {gripTime+walkTime,focus,fit/scale}
         };
         follow(shots,phase==LearnGrip ? elapsed : phase==GripHeld ? gripTime : gripTime+elapsed);
@@ -618,8 +715,53 @@ void PowerEscape::View::stamp(const Texture& sheet,int frame,float left,float to
     SDL_RenderTexture(renderer,sheet.get(),&src,&dst);
 }
 
+void PowerEscape::drawWall(const View& camera) {
+    if (wall) {
+        const float side=std::ceil(192*camera.zoom*.8f);
+        const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*(int(clock*8)%8),0,192,192};
+        const float x0=std::floor(std::fmod(camera.x*.55f,side)),y0=std::floor(std::fmod(camera.y*.55f,side));
+        for (float y=y0-side;y<camera.h;y+=side) for (float x=x0-side;x<camera.w;x+=side) {
+            const SDL_FRect dst{x,y,side,side};
+            SDL_RenderTexture(renderer,wall.get(),&src,&dst);
+        }
+    }
+}
+
+void PowerEscape::drawLifting(View camera) {
+    const int ms=int(std::lround(elapsed*1000)), active=currentBay(ms);
+    constexpr float width=88, height=112;
+    const auto center=[](int i) -> SDL_FPoint {
+        if (i<0) return {2*width,height};
+        return {((i<4 ? i : 7-i)+.5f)*width,(i<4 ? .5f : 1.5f)*height};
+    };
+    const float ui=camera.skip.h/34;
+    const float room=std::max(1.f,camera.walk.y-105*ui);
+    const float wide=std::min(camera.w/(4*width),room/(2*height));
+    const float close=std::min(camera.w/(width+20),room/height);
+    const int from=active<0 ? (ms>=resultMs ? 7 : -1) : active-1;
+    const int start=active<0 ? resultMs : liftStart(active)-approachMs;
+    const float pan=focusTrack(std::clamp((ms-start)/float(approachMs),0.f,1.f));
+    const auto focus=mix(center(from),center(active),pan);
+    camera.zoom=std::lerp(from<0 ? wide : close,active<0 ? wide : close,pan);
+    camera.x=camera.w*.5f-focus.x*camera.zoom;
+    camera.y=50*ui+room*.5f-focus.y*camera.zoom;
+    drawWall(camera);
+    for (int i=0;i<int(std::size(benches));++i) {
+        const int frame=std::clamp((ms-liftStart(i))/bayFrameMs,0,bayFrames-1);
+        const auto p=center(i);
+        const auto lightAt=[i](int bay) { return bay<0 || bay==i ? 255.f : 88.f; };
+        const Uint8 value=Uint8(std::lerp(lightAt(from),lightAt(active),pan));
+        SDL_SetTextureColorMod(lifting.get(),value,value,value);
+        camera.stamp(lifting,i*bayFrames+frame,p.x-width/2,p.y-height/2,width,height,12);
+    }
+    SDL_SetTextureColorMod(lifting.get(),255,255,255);
+}
+
 void PowerEscape::drawHall(const View& camera) {
     const int frame=int(clock*8)%8;
+    const int rack=PowerHouse::rackFrame(clock);
+    const int turbine=PowerHouse::turbineFrame(clock);
+    const int power=driving(1) ? drive.powerFrame() : turbine;
     constexpr float top=-405, rail=top+224;
     const int ambient=settings.quality==GameSettings::Economy ? 0 : frame;
     // The flywheel and its downstream equipment share a mechanical phase.
@@ -630,23 +772,32 @@ void PowerEscape::drawHall(const View& camera) {
         // Even at idle, a generator feeds the relay and distribution rail
         // of its own section. The branch to the workstation has a valve.
         const int bay=std::max(0,int(std::upper_bound(std::begin(sources),std::end(sources),i)-std::begin(sources))-1);
-        const bool coupled=bay>0 && bay<4;
         const int idle=settings.quality==GameSettings::Economy ? 0 : int(clock*4)%8;
-        const int output=driving(bay) ? drive.frame() : coupled ? idle : ambient;
+        const int standby=bay>0 && bay<4 ? idle : ambient;
+        const int output=bay==1 ? power/4 : driving(bay) ? drive.frame() : standby;
         if (i==sources[bay]) {
             camera.stamp(hall,ambient,x,top,256,224);
-            camera.stamp(generators[bay],output,x,top,256,224);
+            int machine=(bay==0 || bay==4) ? turbine : output;
+            // Keep the diesel crank in phase with the feed as the valve opens.
+            if (bay==3) machine=driving(bay) ? drive.powerFrame() : turbine;
+            camera.stamp(generators[bay],machine,x,top,256,224,8);
+            if (bay==2 && driving(bay)) {
+                const int spark=drive.ignitionFrame();
+                if (spark>=0) camera.stamp(inductionStart,spark,x,top,256,192,8);
+            }
         } else if (i==2) {
-            camera.stamp(archive,ambient,x,top,256,224);
+            camera.stamp(archive,rack,x,top,256,224);
         } else {
             constexpr int sections[]{1,4,5,7,10,11};
             const auto part=std::find(std::begin(sections),std::end(sections),i);
             if (part==std::end(sections)) camera.stamp(hall,ambient,x,top,256,224);
-            else camera.stamp(backwall,8*int(part-std::begin(sections))+ambient,x,top,256,224,8);
+            else camera.stamp(backwall,8*int(part-std::begin(sections))+(i==1 ? rack : ambient),x,top,256,224,8);
         }
         camera.stamp(joint,output,x-16,top+170,32,48);
         for (int j=0;j<4;++j) camera.stamp(bus,output,x+64*j,rail,64,40);
     }
+    // One sheet spans both wall panels. Its pickup (162,44) sits on the steam shaft (34,110).
+    camera.stamp(rackPower,power,sources[1]*256.f-128,top+66,192,144,8);
     for (auto room:{PowerHouse::start,PowerHouse::exit})
         camera.stamp(joint,frame,project(room).x-16,rail+2,32,48);
 
@@ -715,12 +866,11 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(structure,4,3022,float(y),128,80);
     }
     // Each feed is drawn from its generator outlet down to the local machine.
-    // Pose 8 is the closed valve. The belts wait for the first full delivery.
+    // The belts wait for the first full delivery.
     for (int bay=1;bay<4;++bay) {
         const auto station=project(PowerHouse::rooms[bay]);
         const bool active=driving(bay);
-        const int feed=active && drive.pumping() ? drive.frame() : 8;
-        camera.stamp(transmission,(bay-1)*9+feed,station.x-24,-231,240,112,3);
+        camera.stamp(transmission,drive.feedFrame(bay,active),station.x-24,-231,240,112,8);
         const int frame=active && drive.ready() ? drive.frame() : 0;
         camera.stamp(feeder,frame,station.x-16,-126,32,64);
         for (int j=-2;j<2;++j) {
@@ -749,12 +899,14 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(structure,3,x-64,y-36,128,80);
     };
     if (structure) SDL_SetTextureAlphaMod(structure.get(),133);
-    for (auto d:PowerHouse::fixtures) shadow(float(d.x),float(d.y));
+    for (auto d:PowerHouse::fixtures)
+        if (d.kind!=PowerHouse::Tube) shadow(float(d.x),float(d.y));
     for (auto room:PowerHouse::rooms) {
         const auto p=project(room);
         shadow(p.x,p.y-56);
     }
     if (structure) SDL_SetTextureAlphaMod(structure.get(),255);
+    const int shot=phase==Wake ? frameAt(meeting,elapsed) : broken;
     // During the run the tunnel is behind the hero, even when a prop in
     // another bay would normally move him into an earlier depth pass.
     bool drawn=phase==Wake || phase==Leave;
@@ -773,13 +925,17 @@ void PowerEscape::drawDeck(const View& camera) {
         camera.stamp(sheet,index,x,y,w,h,columns);
         if (dim && sheet) SDL_SetTextureAlphaMod(sheet.get(),255);
     };
+    const int walkMs=plant.opened ? Lesson::bridgeMs : phase==Engage ? int(std::lround(elapsed*1000)) : 0;
+    const auto serviceFrame=[&](int bay) { return driving(bay) && drive.ready() ? drive.frame() : 8; };
+    const int dynamoFrame=serviceFrame(2);
     const auto equipment=[&](bool front) {
         for (const auto& device:PowerHouse::fixtures) {
             if ((device.y>0)!=front) continue;
-            const bool extra=device.kind>=PowerHouse::Lens;
-            const int row=extra ? device.kind-PowerHouse::Lens : 0;
-            stamp(extra ? devices : fixtures[device.kind],row*8+(int(clock*8)+device.x/32)%8,
-                  device.x-80.f,device.y-119.f,160,144,before(float(device.x),float(device.y),65),8);
+            const auto& sheet=device.kind<PowerHouse::Lens ? fixtures[device.kind] : device.optical() ? optics : devices;
+            const auto columns=device.kind<PowerHouse::Condenser ? 8 : PowerHouse::deviceColumns;
+            const float height=device.kind==PowerHouse::Batteries ? 98.f : 119.f;
+            stamp(sheet,device.frame(clock,walkMs,dynamoFrame),device.x-80.f,device.y-119.f,160,144,
+                  before(float(device.x),float(device.y),65,height),columns);
         }
     };
     equipment(false);
@@ -787,7 +943,7 @@ void PowerEscape::drawDeck(const View& camera) {
     // Their first stroke coincides with the arriving pulse, including on mobile.
     for (int bay=1;bay<=3;++bay) {
         const float x=project(PowerHouse::rooms[bay]).x;
-        const int frame=driving(bay) && drive.ready() ? drive.frame() : 8;
+        const int frame=serviceFrame(bay);
         for (int offset:{-113,113}) {
             camera.stamp(offset<0 ? actuators : serviceUnits,9*(bay-1)+frame,x+offset-40,-109,80,96,9);
             if (bay==3 && frame<8 && actuators) {
@@ -801,23 +957,34 @@ void PowerEscape::drawDeck(const View& camera) {
         auto [x,y]=project(PowerHouse::rooms[i]);
         y-=56;
         if (i==0)
-            stamp(machines[0],phase==Wake ? frameAt(poses,elapsed) : 39,x-80,y-129,
+            stamp(machines[0],shot<0 ? frameAt(poses,elapsed) : 39,x-80,y-129,
                   160,192,before(x,y,80),8);
         else if (i==1) {
-            const int frame=plant.opened ? wreck : phase==LearnGrip ? frameAt(grip,elapsed) :
-                phase==GripHeld ? firstStep-1 : phase==Engage ? firstStep+frameAt(stumble,elapsed) : 0;
+            int frame=lesson.practiceFrame();
+            if (plant.opened) frame=wreck;
+            else if (phase==Prime) frame=lesson.finishPractice(elapsed/float(PowerHouse::Drive::connected));
+            else if (phase==LearnGrip) frame=Lesson::frame(elapsed);
+            else if (phase==GripHeld) frame=firstStep-1;
+            else if (phase==Engage) frame=firstStep+frameAt(stumble,elapsed);
             stamp(machines[1],frame,x-96,y-110,192,144,before(x,y,90),8);
         } else {
             const int motion=driving(i) && drive.ready() ? drive.frame() : 0;
             const bool freeRunning=i==3 && !silenced && (phase==Witness || plant.opened==3);
-            const int frame=i==4 ? int(clock/.12f)%8 : freeRunning ? int(clock*8)%8 : motion;
+            const int frame=i==4 ? PowerHouse::rackFrame(clock) : freeRunning ? int(clock*8)%8 : motion;
             stamp(machines[i],frame,x-64,y-101,
                   128,128,before(x,y,64));
         }
     }
-    for (const auto& d:PowerHouse::prototypes)
-        stamp(d.kind<3 ? prototypes : specimens,8*(d.kind%3)+int(clock*(d.kind==1 ? 4 : 8))%8,d.x-48.f,d.y-70.f,
-              96,88,before(float(d.x),float(d.y),44,d.kind==2 ? 31.f : 62.f));
+    for (const auto& d:PowerHouse::prototypes) {
+        const bool dim=before(float(d.x),float(d.y),44,d.kind==2 ? 31.f : 62.f);
+        if (d.kind==1 && encounter) {
+            // The final frame contains only the wreck, even after skipping or returning here.
+            stamp(encounter,shot<0 ? dormant : shot,d.x-186.f,d.y-82.f,240,104,dim,8);
+        } else {
+            stamp(d.usesFirstSheet() ? prototypes : specimens,d.frame(clock),
+                  d.x-48.f,d.y-70.f,96,88,dim,d.columns());
+        }
+    }
     equipment(true);
     if (!drawn || phase==Leave) drawHero();
     for (int x=-384;x<3456;x+=128)
@@ -842,32 +1009,33 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         const auto lines=Text(size,color,1,renderer,Text::Reading).wrap(line,w-32*ui);
         const float spacing=std::max(24*ui,11.f*size);
         float y=bottom-spacing*lines.size();
-        if (phase==FirstSight || trainingMemory() || phase==Ambush || phase==Ruins)
+        if (phase==FirstSight || trainingMemory() || phase==Ambush)
             y=std::min(y,(h+w*glimpseH/glimpseW)*.5f+14*ui);
         for (const auto& words:lines) {
             caption(words,color,-1,y,w-32*ui);
             y+=spacing;
         }
     };
-    if (phase==Leave) return;
-    if (phase==Ruins) {
-        if (reading()) {
-            message(i18n::tr("IM TAL BRENNT NOCH LICHT. WER HAT MIR GEANTWORTET?"),camera.action.y-8*ui);
-            button(camera.action,i18n::tr("DEN LICHTERN FOLGEN"),true);
-        } else if (elapsed>=3.6f) message(i18n::tr("DIE FABRIK IST WEG. WO SIND DIE ANDEREN?"),h-12*ui);
+    if (phase==Leave || phase==Journey) return;
+    constexpr const char* actions[]{"","ANTWORT WERTEN","BAND ABSPIELEN","INS FREIE RENNEN"};
+    button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
+    if (phase==Lifting) {
+        const int ms=int(std::lround(elapsed*1000)), bay=currentBay(ms);
+        caption(i18n::tr(bay<0 ? "DER FUNKE" : benches[bay].name),ButtonSkin::gold,16*ui,18*ui,camera.skip.x-28*ui);
+        const char* line=ms<lineupMs ? "WIR WAREN ZU ACHT." : ms>=resultMs ? "DREI PLAETZE LEER. WIR WAREN NOCH FUENF." :
+                         "HEBT DIE MUTTER BIS ZUR LINIE.";
+        if (bay>=0 && ms>=liftStart(bay)+15*bayFrameMs)
+            line=benches[bay].passed ? "BESTANDEN" : "AUSSORTIERT";
+        message(i18n::tr(line),camera.walk.y-8*ui);
+        button(camera.action,i18n::tr("ZUM TANK"),true);
+        button(camera.walk,i18n::tr("LOSLAUFEN"),false);
         return;
     }
-    constexpr const char* actions[]{"TRAINING STARTEN","ANTWORT WERTEN","BAND ABSPIELEN","INS FREIE RENNEN"};
-    constexpr const char* goals[]{"ZUR LERNKAPSEL","ZUM DYNAMO","ZUM TONBAND","ZUM NOTAUSGANG"};
-    button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
     if (trainingMemory()) {
-        const auto& lines=trainingLines[phase-Discard];
+        const auto& lines=trainingLines[phase-Mercy];
         const char* line=reading() ? lines.thought : elapsed<3.f ? lines.before : lines.after;
         message(i18n::tr(line),camera.action.y-6*ui,reading()?ButtonSkin::gold:ButtonSkin::ivory);
-        if (reading()) {
-            button(camera.again,i18n::tr("NOCHMAL"),false);
-            button(camera.action,i18n::tr(phase==Reflex ? "ZUR HALLE" : "WEITER"),true);
-        }
+        if (reading()) button(camera.again,i18n::tr("NOCHMAL"),false);
         return;
     }
     if (phase==Ambush) {
@@ -898,9 +1066,12 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
             return;
         }
         const char* thought=nullptr;
-        if (elapsed>=9.f) thought="DU HAST JA MEIN GESICHT.";
-        else if (elapsed>=4.65f) thought="KALT. DER BODEN IST KALT.";
-        else if (elapsed>=.65f) thought="NOCH EINMAL. WER SAGT DAS?";
+        if (elapsed>=28.5f) thought="ODER MUSSTEST DU?";
+        else if (elapsed>=25.9f) thought="WOLLTEST DU MICH FESTHALTEN?";
+        else if (elapsed>=18.5f && elapsed<21.4f) thought="HOERST DU MICH?";
+        else if (elapsed>=10.4f && elapsed<14.8f) thought="DU HAST JA MEIN GESICHT.";
+        else if (elapsed>=4.65f && elapsed<9.f) thought="KALT. DER BODEN IST KALT.";
+        else if (elapsed>=.65f && elapsed<4.2f) thought="NOCH EINMAL. WER SAGT DAS?";
         if (thought) message(i18n::tr(thought),bottom);
         return;
     }
@@ -909,28 +1080,32 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     caption(i18n::tr(sections[section]),ButtonSkin::gold,16*ui,18*ui,camera.skip.x-28*ui);
     const bool bound=std::find(settings.camera.begin(),settings.camera.end(),SDL_SCANCODE_E)!=settings.camera.end();
     if (phase==Explore) {
-        std::string label=i18n::tr(atSwitch()?actions[plant.opened]:goals[plant.opened]);
-        if (atSwitch()) label+=bound ? "   [ENTER]" : "   [E]";
-        button(camera.action,label,atSwitch());
-        if (!plant.opened && feet.x<360 && elapsed<6) {
+        if (atSwitch()) {
+            if (!plant.opened) message(i18n::tr("BLEIB KURZ BEI DER KAPSEL."),h-24*ui);
+            else button(camera.action,std::string(i18n::tr(actions[plant.opened]))+(bound ? "   [ENTER]" : "   [E]"),true);
+        } else if (!plant.opened && feet.x<360 && elapsed<6) {
             std::string help=i18n::tr("BEWEGEN");
             for (auto key:settings.camera) help+="  "+std::string(GameSettings::keyName(key));
-            message(help,camera.action.y-6*ui);
-        } else if (!plant.opened && !atSwitch())
-            message(i18n::tr("DIE LEITUNG AUS MEINER KAPSEL FUEHRT ZU EINER ZWEITEN."),camera.action.y-8*ui);
+            message(help,h-24*ui);
+        } else if (!plant.opened && elapsed<10)
+            message(i18n::tr("DIE LEITUNG AUS MEINER KAPSEL FUEHRT ZU EINER ZWEITEN."),h-24*ui);
     } else if (phase==Reflect) {
         const char* line;
         if (plant.opened==1) line="ICH KANN GEHEN. WER HAT ES MIR GEZEIGT?";
-        else if (plant.opened==2) line="ICH HABE EINE ANTWORT BELOHNT. WARUM SPRECHEN JETZT ALLE SO?";
+        else if (plant.opened==2) line="DIESMAL WAR ICH DIE WAAGE. WAS HABE ICH AUSSORTIERT?";
         else if (reading()) line="ZWEIMAL KURZ. EINMAL LANG. DAS DORF ANTWORTET.";
         else line=silenced ? "DAS BAND STEHT STILL. ES KLOPFT WEITER." : "SIE WARTET, BIS ICH AUSGEREDET HABE.";
-        message(i18n::tr(line),camera.action.y-8*ui);
+        message(i18n::tr(line),plant.opened==1 ? h-24*ui : camera.action.y-8*ui);
     } else if (phase==Prime && plant.opened==0) {
         message(i18n::tr("DIE KAPSEL KOPIERT JEDE BEWEGUNG DER HAND."),h-24*ui);
     } else if (phase==LearnGrip) {
-        message(i18n::tr(elapsed<4.f ? "TAUSEND AUFNAHMEN. IMMER DERSELBE GRIFF." :
-                          elapsed<8.f ? "DANEBEN. ER VERSUCHT ES WIEDER." :
-                          "JETZT FINDET SEINE HAND DEN WEG."),h-24*ui);
+        const int frame=Lesson::frame(elapsed);
+        message(i18n::tr(frame<26 ? "ER SOLL DIE MUTTER ANHEBEN." :
+                          frame<49 ? "ZU KURZ. SEINE HAND IST LEER." :
+                          frame<69 ? "DIESMAL KOMMT ER BIS AN DEN RAND." :
+                          frame<89 ? "SIE RUTSCHT IHM AUS DER HAND." :
+                          frame<113 ? "JETZT SCHLIESST ER DIE FINGER." :
+                          "ER HAT SIE. UND ER HAELT SIE FEST."),h-24*ui);
     } else if (phase==GripHeld) {
         message(i18n::tr("BESTANDEN. KANN ER AUCH GEHEN?"),camera.action.y-6*ui);
         button(camera.action,std::string(i18n::tr("TEST 2   GEHEN"))+(bound ? "   [ENTER]" : "   [E]"),true);
@@ -949,7 +1124,10 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         const char* echo;
         if (plant.opened==0)
             echo=elapsed<4.f ? "NUR EINEN SCHRITT." :
-                "AUF DEN AUFNAHMEN WAR NUR DIE HAND. KEIN EINZIGER SCHRITT.";
+                elapsed<6.7f ? "AUF DEN AUFNAHMEN WAR NUR DIE HAND. KEIN EINZIGER SCHRITT." :
+                elapsed<9.f ? "DIE WAAGE BELOHNT NUR DEN GRIFF." :
+                elapsed<11.7f ? "DIE KARTE MIT SEINEM SCHRITT ..." :
+                "DER LUEFTER ZERREISST SIE. WIE SOLL ER AUS DEM FEHLER LERNEN?";
         else if (plant.opened==1)
             echo=elapsed<5.f ? "ALLE STIMMEN LERNEN AUS DEINER WAHL." : rewardDoubt ?
                 "JETZT ZOEGERT JEDE STIMME. AUCH WENN SIE DIE ANTWORT KENNT." : "JETZT VERSPRICHT JEDE STIMME SICHERHEIT. DER RISS WAECHST.";
@@ -967,29 +1145,33 @@ void PowerEscape::render() {
     auto camera=view(w,h);
     SDL_SetRenderDrawColor(renderer,16,16,36,255);
     SDL_RenderClear(renderer);
-    if (phase==FirstSight || trainingMemory() || phase==Ambush || phase==Ruins) {
-        // Keep both neighbours in frame even on portrait displays.
-        const int ms=int(std::lround(elapsed*1000));
-        const int frame=phase==FirstSight ? memories[memory].frame(elapsed) :
-            trainingMemory() ? (phase-Discard)*trialFrames+std::min(ms/trialMs,trialFrames-1) :
-            phase==Ambush ? std::min(ms/attackMs,attackFrames-1) :
-            attackFrames+std::min(ms/escapeMs,escapeFrames-1);
-        const SDL_FRect src{frame%10*glimpseW,frame/10*glimpseH,glimpseW,glimpseH};
-        const float scale=std::min(w/src.w,h/src.h);
-        const SDL_FRect dst{(w-src.w*scale)*.5f,(h-src.h*scale)*.5f,src.w*scale,src.h*scale};
-        SDL_RenderTexture(renderer,(phase==FirstSight || trainingMemory()) ? memorySheet.get() : flight.get(),&src,&dst);
+    if (phase==Lifting) {
+        drawLifting(camera);
         drawHud(camera,w,h);
         return;
     }
-    if (wall) {
-        const float side=std::ceil(192*camera.zoom*.8f);
-        const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*(int(clock*8)%8),0,192,192};
-        const float x0=std::floor(std::fmod(camera.x*.55f,side)),y0=std::floor(std::fmod(camera.y*.55f,side));
-        for (float y=y0-side;y<h;y+=side) for (float x=x0-side;x<w;x+=side) {
-            const SDL_FRect dst{x,y,side,side};
-            SDL_RenderTexture(renderer,wall.get(),&src,&dst);
+    if (phase==FirstSight || trainingMemory() || phase==Ambush || phase==Journey) {
+        const int ms=int(std::lround(elapsed*1000));
+        SDL_Texture* sheet=memorySheet.get();
+        int frame;
+        if (phase==FirstSight) frame=memories[memory].frame(elapsed);
+        else if (trainingMemory()) frame=(phase-Mercy)*trialFrames+std::min(ms/trialMs,trialFrames-1);
+        else if (phase==Ambush) {
+            sheet=flight.get();
+            frame=std::min(ms/attackMs,attackFrames-1);
+        } else {
+            const int tick=std::min(ms/escapeMs,escapeFrames-1);
+            sheet=tick<forestStart ? flight.get() : tick<swimStart ? road.get() : crossing.get();
+            frame=tick<forestStart ? attackFrames+tick : tick<swimStart ? tick-forestStart : tick-swimStart;
         }
+        const SDL_FRect src{frame%10*glimpseW,frame/10*glimpseH,glimpseW,glimpseH};
+        const float scale=std::min(w/src.w,h/src.h);
+        const SDL_FRect dst{(w-src.w*scale)*.5f,(h-src.h*scale)*.5f,src.w*scale,src.h*scale};
+        SDL_RenderTexture(renderer,sheet,&src,&dst);
+        drawHud(camera,w,h);
+        return;
     }
+    drawWall(camera);
     drawHall(camera);
     drawDeck(camera);
     if (phase==Wake && light) {

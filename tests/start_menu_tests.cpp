@@ -878,7 +878,29 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         for (int i=0;i<ticks;++i) menu.update(.05);
     };
     menu.takeSounds();
-    require(menu.awakeningTime()==0,"A new visit starts at the first note");
+    require(menu.awakeningTime()<0 && draw()==intro,"The eight training bays appear before the tank");
+    advance(60);
+    require(menu.takeSounds()==cue(Sound::Scan),"The line scans all eight candidates once");
+    const Sound attempts[]{Sound::Grasp,Sound::Servo,Sound::Discharge,Sound::Engine,
+                           Sound::Steam,Sound::Grasp,Sound::Memory,Sound::Servo};
+    std::set<unsigned> trials;
+    for (int i=0;i<8;++i) {
+        const bool rejected=i==1 || i==5 || i==7;
+        advance(34);
+        require(menu.takeSounds()==cue(attempts[i]),"Each bay uses its own lifting mechanism");
+        advance(26);
+        require(menu.takeSounds()==(rejected ? cue(Sound::NutRoll) : 0),"Only failed attempts drop the nut");
+        advance(1);
+        require(menu.takeSounds()==cue(rejected ? Sound::Reject : Sound::Fixed),"Five pass and three fail");
+        trials.insert(draw());
+        advance(27);
+        require(menu.takeSounds()==(rejected ? cue(Sound::Seal) : 0),"Only rejected bays close");
+    }
+    advance(75);
+    require(trials.size()==8 && draw()!=intro && menu.awakeningTime()<0 && !menu.takeSounds(),
+            "Show the three empty stations before waking up");
+    advance(1);
+    require(menu.awakeningTime()==0,"The tank opens on the first note of its own score");
     advance(39);
     const auto awake=draw();
     require(awake!=intro && !menu.takeSounds(),"The first blink reveals the chamber without a generator tour");
@@ -904,10 +926,34 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto left=draw();
     require(prone!=left && (menu.takeSounds() & cue(Sound::Bolt)),"Look left toward the broken terminal");
     advance(48);
-    require(draw()!=left && menu.awakeningTime()>9 && !menu.loading(),"Look right toward the workbench");
-    advance(83);
-    require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading(),
-            "The original fourteen-second awakening hands off to the memory on the factory score");
+    require(draw()!=left && menu.awakeningTime()>9 && menu.takeSounds()==cue(Sound::Step),
+            "The flower leaves the tank on foot");
+    advance(40);
+    const auto first=draw();
+    require(menu.takeSounds()==cue(Sound::Step),"Approach the first specimen");
+    advance(60);
+    require(!menu.takeSounds() && menu.awakeningTime()>14,"Pause to inspect the first face");
+    advance(90);
+    require(menu.takeSounds()==cue(Sound::Step) && draw()!=first,"Walk across to the second specimen");
+    advance(44);
+    const auto touch=draw();
+    advance(8);
+    require(!menu.takeSounds(),"The specimen remains silent until after the touch");
+    for (auto [ticks,sound] : {std::pair{1,Sound::Scan}, {12,Sound::Servo}, {12,Sound::Grasp},
+                               {18,Sound::Buckle}, {7,Sound::Discharge}}) {
+        advance(ticks-1);
+        require(!menu.takeSounds(),"The grasp and failure never precede their frames");
+        advance(1);
+        require(menu.takeSounds()==cue(sound),"One cue for each stage of the reflex");
+    }
+    advance(11);
+    require(menu.takeSounds()==(cue(Sound::Collapse)|cue(Sound::Step)) && draw()!=touch,
+            "The flower steps back as the specimen collapses");
+    advance(56);
+    require(!menu.takeSounds(),"Hold on the wreck in silence");
+    advance(72);
+    require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading() && menu.takeSounds()==cue(Sound::Step),
+            "The flower returns to the playable starting point before the memory");
     menu.takeSounds();
     advance(320);
     require(!menu.takeSounds(),"The flower waits for the player before recalling the other chambers");
@@ -924,17 +970,13 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         glimpses.insert(hold);
     };
     click(menu,480,510,true);
-    assembly(120,76,Sound::Discharge);
+    assembly(88,44,Sound::Steam);
     click(menu,75,510,true);
-    assembly(120,76,Sound::Discharge);
-    key(menu,SDL_SCANCODE_SPACE);
     assembly(88,44,Sound::Steam);
     key(menu,SDL_SCANCODE_RETURN);
-    assembly(110,95,Sound::Engine);
+    assembly(80,20,Sound::Memory);
+    require(glimpses.size()==2,"Steam leads straight to the shadow without the engine sequence");
     click(menu,480,510);
-    assembly(104,44,Sound::Memory);
-    require(glimpses.size()==4,"Four separate memories, replaying one does not advance the story");
-    key(menu,SDL_SCANCODE_RETURN);
     advance(1);
     require(menu.takeSounds()==cue(Sound::Lift),"Shutters open together");
     std::set<unsigned> pairs;
@@ -966,6 +1008,17 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require((walk & cue(Sound::Step)) && (walk & cue(Sound::Steam)),"Pressure follows the walk to the training pod");
     const Sound stations[]{Sound::Bolt,Sound::Memory};
     const auto prime=[&](int bay) {
+        if (bay==1) {
+            // At 25 FPS, accumulated float steps fall just short of each whole second.
+            for (auto sound:{Sound::Hammer,Sound::Bolt}) {
+                for (int i=0;i<24;++i) menu.update(.04f);
+                require(!(menu.takeSounds() & cue(sound)),"No sound before the contact closes");
+                menu.update(.04f);
+                require(menu.takeSounds() & cue(sound),"The sound and the contact flash coincide");
+            }
+            advance(20);
+            return;
+        }
         advance(35);
         const auto drive=draw();
         const auto crank=menu.takeSounds();
@@ -979,28 +1032,37 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     for (int i=0;i<3;++i) {
         if (i==0) {
+            // The last 0.4 seconds of the approach were already inside the trigger area.
             key(menu,SDL_SCANCODE_RETURN);
+            advance(22);
+            require(!(menu.takeSounds() & cue(Sound::Hammer)),"Enter cannot bypass the observation delay");
             prime(i);
             advance(65);
             const auto feed=draw();
             const auto signals=menu.takeSounds();
-            require((signals & cue(Sound::Scan)) && !(signals & (cue(Sound::Grasp)|cue(Sound::Lift))),
-                    "The copy receives examples before grasping the nut");
+            require((signals & cue(Sound::Scan)) && (signals & cue(Sound::Servo)) &&
+                    !(signals & (cue(Sound::Grasp)|cue(Sound::Lift))),"The first reach falls short");
             key(menu,SDL_SCANCODE_SPACE);
-            for (int attempt=0;attempt<3;++attempt) {
-                advance(32);
-                const auto trial=menu.takeSounds();
-                require((trial & cue(Sound::Servo)) && bool(trial & cue(Sound::Reject))==(attempt<2) &&
-                        !(trial & cue(Sound::Grasp)), "Two missed rehearsals then a successful reach");
-                if (attempt==2) require(trial & cue(Sound::Seal),"The pod opens after calibration");
-            }
-            advance(80);
+            advance(55);
+            const auto miss=menu.takeSounds();
+            require((miss & cue(Sound::Reject)) && !(miss & cue(Sound::Grasp)),"The first hand closes on air");
+            advance(95);
+            const auto catchNut=menu.takeSounds();
+            require((catchNut & cue(Sound::Servo)) && (catchNut & cue(Sound::Grasp)) &&
+                    !(catchNut & cue(Sound::Fixed)),"The second attempt briefly lifts the nut");
+            advance(42);
+            const auto slip=menu.takeSounds();
+            require((slip & cue(Sound::NutRoll)) && (slip & cue(Sound::Reject)),"The nut slips back onto the stand");
+            advance(63);
+            const auto open=menu.takeSounds();
+            require((open & cue(Sound::Seal)) && (open & cue(Sound::Servo)) &&
+                    !(open & cue(Sound::Fixed)),"The pod opens for the final attempt");
+            advance(90);
             const auto grip=menu.takeSounds();
             require(draw()!=feed && (grip & cue(Sound::Grasp)) && (grip & cue(Sound::Fixed)) && !(grip & cue(Sound::Lift)),
                     "The first test succeeds without opening the crossing");
-            advance(200);
-            require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut until asked to walk");
-            click(menu,480,500,true);
+            advance(60);
+            require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut before walking automatically");
             advance(42);
             const auto steps=menu.takeSounds();
             require((steps & cue(Sound::Step)) && !(steps & (cue(Sound::Collapse)|cue(Sound::Lift))),
@@ -1010,6 +1072,16 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             require((crash & cue(Sound::Buckle)) && (crash & cue(Sound::NutRoll)) &&
                     (crash & cue(Sound::Collapse)) && !(crash & cue(Sound::Lift)),
                     "The untrained copy falls apart before the bridge rises");
+            advance(92);
+            const auto scales=draw();
+            require(menu.takeSounds()==(cue(Sound::Servo)|cue(Sound::Fixed)),
+                    "The scales reward the grip before releasing the step card");
+            advance(38);
+            const auto tube=draw();
+            require(tube!=scales && menu.takeSounds()==cue(Sound::Steam),"Pressure sends the card through the tube");
+            advance(40);
+            require(draw()!=tube && menu.takeSounds()==(cue(Sound::Engine)|cue(Sound::Buckle)),
+                    "The fan shreds the step before the bridge unlocks");
         } else if (i==1) {
             click(menu,480,500,true);
             advance(100);
@@ -1019,12 +1091,12 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         }
         else key(menu,SDL_SCANCODE_RETURN);
         if (i) prime(i);
-        advance(65);
+        advance(i==0 ? 18 : 65);
         draw();
         const auto cues=menu.takeSounds();
         require((i==0 || (cues & cue(stations[i-1]))) && (cues & cue(Sound::Lift)),"Each machine raises a bridge");
         if (i) require(cues & cue(i==1 ? Sound::Discharge : Sound::TapeStart),"The machines have distinct cues");
-        advance(i==0 ? 88 : 180);
+        advance(i==0 ? 57 : 180);
         require(!menu.loading(),"The escape waits for the next order");
         if (i==2) {
             draw();
@@ -1036,41 +1108,43 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
                 require(menu.takeSounds() & cue(Sound::Hammer),"The reply repeats the rhythm from the glass");
             }
         }
-        advance(150);
-        key(menu,SDL_SCANCODE_D);
-        advance(5);
-        release(SDL_SCANCODE_D);
-        require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
-        key(menu,SDL_SCANCODE_RETURN);
         if (i==0) {
+            const auto hall=draw();
+            advance(65);
             const auto pair=draw();
+            require(pair!=hall,"The failed walk leads into the first memory automatically");
             advance(40);
-            require(menu.takeSounds() & cue(Sound::Reject),"The third loss marks the other flower");
+            require(!menu.takeSounds(),"The training does not repeat the opening elimination");
             key(menu,SDL_SCANCODE_RETURN);
             advance(80);
-            const auto closing=menu.takeSounds();
-            require((closing & cue(Sound::Servo)) && (closing & cue(Sound::Seal)) && draw()!=pair,
-                    "The shutter closes even if Enter is pressed early");
-            click(menu,480,510,true);
-            advance(60);
-            require(menu.takeSounds() & cue(Sound::Reject),"Refusing to fight marks both trainees");
-            advance(65);
             const auto hands=draw();
+            require(hands!=pair && menu.takeSounds()==cue(Sound::Reject),
+                    "The offered hand leads directly to a penalty for both trainees without a shutter");
+            click(menu,480,510,true);
+            advance(45);
+            require(draw()==hands && !menu.takeSounds(),"The old continue target cannot cut off the thought");
             click(menu,80,510,true);
             advance(120);
             require(draw()==hands && (menu.takeSounds() & cue(Sound::Reject)),
                     "Replay returns to the offered hands without starting the attack");
-            key(menu,SDL_SCANCODE_RETURN);
-            advance(44);
+            advance(114);
             const auto swing=menu.takeSounds();
             require((swing & cue(Sound::Slash)) && (swing & cue(Sound::Hit)),
                     "The flower strikes before the other trainee attacks");
             advance(80);
             require(menu.takeSounds() & cue(Sound::Fixed),"The bench rewards the first strike");
             const auto green=draw();
-            advance(130);
-            require(draw()==green && green!=hands && !menu.takeSounds(),"The memory waits for the return to the hall");
-            click(menu,480,510);
+            advance(75);
+            require(draw()==green && green!=hands && !menu.takeSounds(),"The longer final thought stays readable");
+            advance(30);
+            require(draw()!=green && !menu.takeSounds(),"The player returns to the hall without confirming");
+        } else {
+            advance(150);
+            key(menu,SDL_SCANCODE_D);
+            advance(5);
+            release(SDL_SCANCODE_D);
+            require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
+            key(menu,SDL_SCANCODE_RETURN);
         }
         if (i==2) {
             advance(24);
@@ -1084,28 +1158,52 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
                     "The attack plays once and waits for the escape order");
             click(menu,480,500,true);
         }
-        click(menu,480,500,i==1);
-        advance(110);
-        require(menu.takeSounds() & cue(Sound::Step),"Cross the newly opened bridge");
+        key(menu,SDL_SCANCODE_D);
+        advance(60);
+        release(SDL_SCANCODE_D);
+        require(menu.takeSounds() & cue(Sound::Step),"Walk across the newly opened bridge");
+        click(menu,662,300,i==1); // The next machine is now visible on the deck.
+        advance(50);
+        require(menu.takeSounds() & cue(Sound::Step),"Click or tap the machine to cover the last few steps");
     }
     click(menu,480,500,true);
     advance(20);
     require(!menu.loading() && (menu.takeSounds() & cue(Sound::Step)),"Escape on foot into the service tunnel");
     draw();
-    advance(55);
-    require(menu.takeSounds() & cue(Sound::Collapse),"The beam hits the factory outside");
-    draw();
+    advance(95);
+    require(menu.takeSounds() & cue(Sound::DarkBeam),"The shadow strikes after the hero leaves the tunnel");
+    const auto beam=draw();
     key(menu,SDL_SCANCODE_SPACE);
-    advance(150);
-    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Collapse)),"The second chimney falls before the reading pause");
+    advance(100);
+    require((menu.takeSounds() & cue(Sound::Collapse)) && draw()!=beam,"The factory falls in stages");
+    advance(80);
+    const auto stairs=draw();
+    require(menu.takeSounds() & cue(Sound::Step),"The hero descends the stairs");
+    advance(160);
+    const auto forest=draw();
+    require(forest!=stairs && (menu.takeSounds() & cue(Sound::Step)),"A long forest walk leads to the pier");
+    advance(180);
+    const auto plunge=menu.takeSounds();
+    require((plunge & cue(Sound::Jump)) && (plunge & cue(Sound::Splash)),"The hero jumps off the pier");
+    advance(110);
+    const auto swim=draw();
+    require(!menu.loading() && swim!=forest && (menu.takeSounds() & cue(Sound::Swim)),
+            "The crossing is still underway after thirty seconds");
+    advance(120);
+    const auto shore=menu.takeSounds();
+    require((shore & cue(Sound::Splash)) && (shore & cue(Sound::Step)) && draw()!=swim,
+            "The hero climbs onto the village path");
+    advance(67);
+    require(!menu.loading() && (menu.takeSounds() & cue(Sound::Greeting)),"The door opens before the handoff");
     draw();
-    advance(60);
-    require(!menu.takeSounds() && !menu.loading(),"The ruins hold until the player follows the lights");
-    click(menu,480,500,true);
-    advance(1);
+    advance(15);
     finishVisit();
     for (int i=0;i<80;++i) menu.update(.05);
     draw();
+    menu.takeSounds();
+    key(menu,SDL_SCANCODE_RETURN);
+    advance(1); // The outer menu collects scene sounds on its next update.
+    require(menu.takeSounds() & cue(Sound::Click),"Arrive in the playable village and open the mine from its objective");
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
     key(menu,SDL_SCANCODE_ESCAPE);
@@ -1123,6 +1221,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     std::ifstream shared(*storySaves.begin());
     const std::string data(std::istreambuf_iterator<char>(shared),{});
     require(data.find("PULSE1 ")!=std::string::npos,"Story choices belong to the existing village save");
+    require(data.find("FOUNDRY1 1 3 3 3 3")!=std::string::npos,"The escape leads to an unbuilt mine and four blueprints");
     click(menu,480,346);
     finishOpening(menu,screen);
     draw();
@@ -1142,7 +1241,9 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
     click(menu,910,360);
-    advance(280);
+    click(menu,480,510,true);
+    require(menu.awakeningTime()==0,"Touch can skip just the lifting test");
+    advance(628);
     key(menu,SDL_SCANCODE_RETURN);
     advance(40);
     menu.takeSounds();
@@ -1156,10 +1257,16 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Skipping the memory preserves the save");
     click(menu,910,360);
     key(menu,SDL_SCANCODE_SPACE);
+    require(menu.awakeningTime()==0,"Space starts the tank scene from the test");
+    key(menu,SDL_SCANCODE_SPACE);
     menu.takeSounds();
     click(menu,480,500);
     advance(12);
     require(menu.takeSounds() & cue(Sound::Step),"Space jumps straight to the playable deck");
+    advance(10);
+    menu.takeSounds();
+    advance(25);
+    require(!menu.takeSounds(),"Clicking the former guide walks only to the floor under it");
     click(menu,875,28);
     menu.update(.05);
     require(menu.loading(),"A replay can hand off to the existing village");
@@ -1975,6 +2082,7 @@ void checkReadingFont(Screen& screen) {
         };
         for (int step=0;step<FourthBeat::Count;++step)
             check(FourthBeat{FourthBeat::Step(step)}.line());
+        for (const auto& line:FourthBeat::grips) check(line);
         for (const auto& line:FourthBeat::machines) check(line);
         for (const auto& line:FourthBeat::fragments) check(line);
     }
@@ -1982,75 +2090,291 @@ void checkReadingFont(Screen& screen) {
 }
 
 void checkPowerHouse() {
+    auto* lifting=IMG_Load(getAssetPath("assets/story_lifting.png").c_str());
+    require(lifting && lifting->w==12*88 && lifting->h==16*112,"Eight 24-frame tests fit a mobile texture");
+    SDL_DestroySurface(lifting);
     auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
     require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
     SDL_DestroySurface(chamber);
+    auto* encounter=IMG_Load(getAssetPath("assets/story_grasp.png").c_str());
+    require(encounter && encounter->w==8*240 && encounter->h==14*104,"Both encounters and the permanent wreck fit one mobile texture");
+    SDL_DestroySurface(encounter);
     auto* memory=IMG_Load(getAssetPath("assets/story_first_sight.png").c_str());
-    require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
+    require(memory && memory->w==10*192 && memory->h==13*112,"The four memories use 122 frames on a mobile texture");
     SDL_DestroySurface(memory);
     auto* trials=IMG_Load(getAssetPath("assets/story_selection.png").c_str());
-    require(trials && trials->w==10*192 && trials->h==9*112,"All three selection memories fit on a single texture");
+    require(trials && trials->w==10*192 && trials->h==6*112,"Only the offered hand and the reflex remain on the training sheet");
     SDL_DestroySurface(trials);
     auto* escape=IMG_Load(getAssetPath("assets/story_flight.png").c_str());
-    require(escape && escape->w==10*192 && escape->h==7*112,"The first strike and the outdoor escape ship together");
+    require(escape && escape->w==10*192 && escape->h==18*112,"Ambush, factory collapse and stairs fit one mobile texture");
     SDL_DestroySurface(escape);
+    auto* road=IMG_Load(getAssetPath("assets/story_road.png").c_str());
+    require(road && road->w==10*192 && road->h==13*112,"The forest and pier ship together");
+    SDL_DestroySurface(road);
+    auto* crossing=IMG_Load(getAssetPath("assets/story_crossing.png").c_str());
+    require(crossing && crossing->w==10*192 && crossing->h==16*112,"The swim and village arrival ship together");
+    SDL_DestroySurface(crossing);
     auto* tunnel=IMG_Load(getAssetPath("assets/story_tunnel.png").c_str());
     require(tunnel && tunnel->w==8*128 && tunnel->h==128,"The emergency exit has eight alarm frames");
+    const auto litArrow=[&](float time,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(tunnel,PowerHouse::rackFrame(time)*128+x,y,&r,&g,&b,&a),"Read an exit light");
+        return a && g>220 && b>180;
+    };
+    for (int x:{23,105}) {
+        require(litArrow(.25f,x,70) && !litArrow(.25f,x,64) &&
+                litArrow(.625f,x,64) && !litArrow(.625f,x,70) &&
+                !litArrow(.99f,x,64) && !litArrow(.99f,x,70),
+                "Both exit posts guide the player upwards and pause before repeating");
+    }
     SDL_DestroySurface(tunnel);
     auto* adversary=IMG_Load(getAssetPath("assets/story_adversary.png").c_str());
     require(adversary && adversary->w==10*192 && adversary->h==5*112,"The final boss has fifty frames");
     SDL_DestroySurface(adversary);
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
-    require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
+    using Lesson=PowerHouse::Lesson;
+    require(motor && motor->w==8*192 && motor->h*8==(Lesson::frames+32)*144,
+            "The complete pickup lesson, walk and wreck ship together");
     SDL_DestroySurface(motor);
+    require(Lesson::frame(.159)==0 && Lesson::frame(.16)==1 && Lesson::frame(20.48)==127,
+            "The pickup spans 128 exposures and holds the last successful pose");
+    for (int fps:{10,30,60,144}) {
+        Lesson lesson;
+        const float tick=1.f/fps;
+        std::set<int> rehearsal;
+        for (int i=0;i<13*fps;++i) {
+            require(!lesson.observe(tick,false),"The capsule cannot start the trial at a distance");
+            rehearsal.insert(lesson.practiceFrame());
+        }
+        require(rehearsal.size()==80 && *rehearsal.begin()==0 && *rehearsal.rbegin()==79,
+                "Only the two failed attempts repeat before the player arrives");
+        for (int i=0;i<fps;++i) require(!lesson.observe(tick,true),"Walking past must not take control");
+        require(!lesson.observe(tick,false),"Leaving the capsule resets the proximity timer");
+        for (int i=1;i<fps*3/2;++i) require(!lesson.observe(tick,true),"Wait for continuous proximity");
+        require(lesson.observe(tick,true),"The trial starts automatically after 1.5 seconds");
+    }
+    for (int start=0;start<Lesson::practiceFrames;++start) {
+        Lesson lesson;
+        lesson.practice=start*Lesson::frameMs/1000.;
+        require(lesson.finishPractice(0)==start && lesson.finishPractice(1)%Lesson::attempt==Lesson::attempt-1,
+                "Each rehearsal ends at rest before the close-up");
+    }
     auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
-    require(devices && devices->w==8*160 && devices->h==13*144,"Thirteen individual workshop machines");
+    require(devices && devices->w==PowerHouse::deviceColumns*160 && devices->h==14*144,"Workshop machines and the overhead tube");
     SDL_DestroySurface(devices);
+    auto* optics=IMG_Load(getAssetPath("assets/story_optics.png").c_str());
+    require(optics && optics->w==8*160 && optics->h==12*144,"Two synchronized optical instruments");
+    SDL_DestroySurface(optics);
+    const PowerHouse::Fixture bench{PowerHouse::GripBench,364,170};
+    require(bench.frame(.189f)==32 && bench.frame(.19f)==33 && bench.frame(.38f)==34 &&
+            bench.frame(.56f)==35 && bench.frame(.75f)==36,"Grip bench follows the exported exposure times");
+    const PowerHouse::Fixture lens{PowerHouse::Lens,368,-82},prism{PowerHouse::Prism,64,161};
+    require(lens.frame(.119f)==0 && lens.frame(.12f)==1 && prism.frame(.25f)==50 &&
+            lens.frame(5.999f)==47 && lens.frame(6)==0 && prism.frame(5.999f)==95 && prism.frame(6)==48 &&
+            bench.frame(5.999f)==63 && bench.frame(6)==32,"All three instruments loop after six seconds");
+    require(bench.frame(2.35f)==44 && lens.frame(2.35f)==18 && prism.frame(2.35f)==66 &&
+            bench.frame(4.8f)==57 && lens.frame(4.8f)==38 && prism.frame(4.8f)==86,
+            "Bench, lens and prism show the same failure and success");
+    const PowerHouse::Fixture cells{PowerHouse::Batteries,1344,139},dish{PowerHouse::Dish,1568,144},
+                              scope{PowerHouse::Oscilloscope,1664,-38};
+    require(cells.frame(.119f)==80 && dish.frame(.12f)==25 && scope.frame(.25f)==74 &&
+            cells.frame(.999f)==87 && scope.frame(1)==72 && dish.frame(1)==24,
+            "In standby the dynamo instruments follow the 120/130 ms exposures");
+    for (int i=0;i<8;++i)
+        require(cells.frame(.33f,0,i)==80+i && dish.frame(.33f,0,i)==24+i && scope.frame(.33f,0,i)==72+i,
+                "The running dynamo drives the cells, dish and scope from the same relay");
+    const PowerHouse::Fixture scale{PowerHouse::Balance,690,148},tube{PowerHouse::Tube,819,148},fan{PowerHouse::Fan,948,155};
+    require(scale.frame(0,6999)==96 && scale.frame(0,7000)==104 && scale.frame(0,7870)==111,
+            "The pans settle in idle until the walking result is weighed");
+    require(scale.frame(0,8870)==119 && tube.frame(0,8870)==122 &&
+            tube.frame(0,11000)==139 && fan.frame(0,11000)==152,
+            "The step card changes sheets under the intake collars");
+    require(fan.frame(0,Lesson::bridgeMs)==167 && fan.frame(2,60000)==167 && scale.frame(2,60000)==119,
+            "The bin stays full and the pan stays empty after the test");
+    std::set<int> deviceFrames,opticalFrames;
+    for (auto f:PowerHouse::fixtures) {
+        if (f.kind<PowerHouse::Lens) continue;
+        auto& frames=f.optical() ? opticalFrames : deviceFrames;
+        for (int i=0;i<48;++i) frames.insert(f.frame(i/8.f));
+        if (f.kind>=PowerHouse::Balance)
+            for (int ms=Lesson::weighMs;ms<=Lesson::bridgeMs;ms+=10) frames.insert(f.frame(0,ms));
+    }
+    require(deviceFrames.size()==168 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==167 &&
+            opticalFrames.size()==96 && *opticalFrames.begin()==0 && *opticalFrames.rbegin()==95,
+            "All machines use distinct frames within their sheets");
     auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
-    require(specimens && specimens->w==8*96 && specimens->h==3*88,"Three additional failed specimens");
+    require(specimens && specimens->w==8*96 && specimens->h==5*88,"Broken axle and two other failed specimens");
     SDL_DestroySurface(specimens);
+    const PowerHouse::Prototype poppy{PowerHouse::Prototype::mohn,548,78};
+    require(poppy.frame(.119f)==0 && poppy.frame(.12f)==1 && poppy.frame(1)==8 && poppy.frame(2)==16 &&
+            poppy.frame(2.999f)==23 && poppy.frame(3)==0,"Mohn attempts to drive for three seconds before restarting");
+    std::set<int> specimenFrames;
+    for (auto p:PowerHouse::prototypes) {
+        if (p.kind<3) {
+            require(p.usesFirstSheet() && p.columns()==24 && p.frame(.875f)==p.kind*8+7,"The first sheet stays horizontal");
+            continue;
+        }
+        require(!p.usesFirstSheet() && p.columns()==8,"The second sheet wraps every eight frames");
+        for (int i=0;i<24;++i) specimenFrames.insert(p.frame(i/8.f));
+    }
+    require(specimenFrames.size()==40 && *specimenFrames.begin()==0 && *specimenFrames.rbegin()==39,
+            "All three specimens use distinct frames within the sheet");
     auto* backwall=IMG_Load(getAssetPath("assets/story_backwall.png").c_str());
     require(backwall && backwall->w==8*256 && backwall->h==6*224,"Six distinct sections of the rear wall");
     SDL_DestroySurface(backwall);
+    auto* archive=IMG_Load(getAssetPath("assets/story_foundry_archive.png").c_str());
+    require(archive && archive->w==8*256 && archive->h==224,"Eight frames of cooling and tape storage");
+    SDL_DestroySurface(archive);
+    const PowerHouse::Fixture rack{PowerHouse::MemoryRack,624,-76};
+    require(PowerHouse::rackFrame(.119f)==0 && PowerHouse::rackFrame(.12f)==1 &&
+            PowerHouse::rackFrame(.25f)==2 && PowerHouse::rackFrame(.999f)==7 &&
+            PowerHouse::rackFrame(1)==0,"The rack alternates 120 and 130 ms exposures");
+    for (int i=0;i<8;++i)
+        require(rack.frame(i/8.f)==8+i && rack.frame(i/8.f)==8+PowerHouse::rackFrame(i/8.f),
+                "Memory drives stay in sync with the archive above them");
     auto* panels=IMG_Load(getAssetPath("assets/story_service_units.png").c_str());
     require(panels && panels->w==9*80 && panels->h==3*96,"Pressure gauge, meter and floodlight");
     SDL_DestroySurface(panels);
     std::set<int> machines,copies;
     for (auto f:PowerHouse::fixtures)
-        require(f.kind>=0 && f.kind<=PowerHouse::Switchboard && machines.insert(f.kind).second,
+        require(f.kind>=0 && f.kind<=PowerHouse::Fan && machines.insert(f.kind).second,
                 "Each prop has a different machine model");
     for (auto p:PowerHouse::prototypes)
         require(p.kind>=0 && p.kind<6 && copies.insert(p.kind).second,"No duplicate prototype in the hall");
-    require(machines.size()==17 && copies.size()==6,"Keep all workshop stations and specimens");
+    require(machines.size()==18 && copies.size()==6,"Keep all workshop stations and specimens");
     auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
     require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
     SDL_DestroySurface(gestures);
+    auto* water=IMG_Load(getAssetPath("assets/story_plant_water.png").c_str());
+    require(water && water->w==8*256 && water->h==4*224,"Waterwheel includes every phase of the two-second loop");
+    require(PowerHouse::turbineFrame(.059f)==0 && PowerHouse::turbineFrame(.06f)==1 &&
+            PowerHouse::turbineFrame(.13f)==2 && PowerHouse::turbineFrame(.19f)==3 &&
+            PowerHouse::turbineFrame(1.999f)==31 && PowerHouse::turbineFrame(2)==0,"Water and standby power follow the exported timing");
+    for (int i=0;i<32;++i) {
+        const int frame=PowerHouse::turbineFrame(i/16.f+.03f);
+        require(frame==i,"Every waterwheel frame is played in order");
+        // Look for turquoise water in each row from the sluice to the foam, behind the paddles.
+        for (int y=26;y<=159;++y) {
+            bool wet=false;
+            for (int x=14;x<=(y<55 ? 76 : 56);++x) {
+                Uint8 r,g,b,a;
+                require(SDL_ReadSurfacePixel(water,frame%8*256+x,frame/8*224+y,&r,&g,&b,&a),"Read the falling water");
+                if (a && g>r+20 && b>r+20 && g>60) { wet=true; break; }
+            }
+            require(wet,"The waterfall stays continuous behind the turning wheel");
+        }
+    }
+    SDL_DestroySurface(water);
+    auto* power=IMG_Load(getAssetPath("assets/story_plant_rack_power.png").c_str());
+    require(power && power->w==8*192 && power->h==4*144,"One pulse spans the generator and both server taps");
+    const auto lit=[&](int frame,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(power,frame%8*192+x,frame/8*144+y,&r,&g,&b,&a),"Read the power line");
+        return a && g>220 && b>180;
+    };
+    require(lit(6,136,44) && !lit(6,74,24) && !lit(6,38,67) &&
+            lit(14,74,24) && !lit(14,136,44) && !lit(14,38,67) &&
+            lit(24,38,67) && !lit(24,38,117) && lit(30,38,117) && !lit(30,38,67),
+            "Power travels from the dynamo through the relay to the upper and lower drives in order");
+    SDL_DestroySurface(power);
+    auto* ignition=IMG_Load(getAssetPath("assets/story_plant_induction_start.png").c_str());
+    require(ignition && ignition->w==8*256 && ignition->h==5*192,"Forty induction start frames");
+    const auto sparkAt=[&](int frame,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(ignition,frame%8*256+x,frame/8*192+y,&r,&g,&b,&a),"Read the generator flash");
+        return a && g>160 && (r>180 || b>180);
+    };
+    require(sparkAt(6,95,58) && sparkAt(13,160,58) && sparkAt(21,82,136) && sparkAt(23,176,136) &&
+            sparkAt(31,128,149) && !sparkAt(39,128,149),"Sparks move from the rotor to the power outlet and fade");
+    SDL_DestroySurface(ignition);
     auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
-    require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
+    require(diesel && diesel->w==8*256 && diesel->h==4*224,"One diesel image per electrical phase");
+    const auto burning=[&](int phase,int x) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(diesel,phase%8*256+x,phase/8*224+61,&r,&g,&b,&a),"Read the combustion chamber");
+        return a && r>220 && g>130;
+    };
+    require(burning(1,65) && !burning(1,114) && burning(17,114) && !burning(17,65),
+            "Only the cylinder at the top of its stroke fires");
+    const auto generating=[&](int phase,int x,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(diesel,phase%8*256+x,phase/8*224+y,&r,&g,&b,&a),"Read the generator");
+        return a && g>200 && b>180;
+    };
+    for (int stroke:{0,16}) {
+        require(generating(stroke+6,190,120) && generating(stroke+10,231,165) &&
+                generating(stroke+14,179,175) && !generating(stroke+6,179,175),
+                "Each stroke sends a moving charge from the alternator towards the relay");
+    }
     SDL_DestroySurface(diesel);
+    auto* reactor=IMG_Load(getAssetPath("assets/story_plant_atomic.png").c_str());
+    require(reactor && reactor->w==8*256 && reactor->h==4*224,"One reactor image per pump phase");
+    const auto coolantAt=[&](int phase,int y) {
+        Uint8 r,g,b,a;
+        require(SDL_ReadSurfacePixel(reactor,phase%8*256+170,phase/8*224+y,&r,&g,&b,&a),"Read the coolant gauge");
+        return a && r>150 && g>220 && b>220;
+    };
+    for (int cycle:{0,16}) {
+        require(coolantAt(cycle,93) && !coolantAt(cycle,105) &&
+                !coolantAt(cycle+12,93) && coolantAt(cycle+12,105),
+                "Coolant travels down the sight glass towards the pump twice per loop");
+    }
+    SDL_DestroySurface(reactor);
     auto* feeds=IMG_Load(getAssetPath("assets/story_plant_transmission.png").c_str());
-    require(feeds && feeds->w==3*240 && feeds->h==9*112,"Three feed lines have eight pulses and a closed valve");
+    require(feeds && feeds->w==8*240 && feeds->h==13*112,"Three feed lines with 32 phases and a closed valve each");
+    for (int bay=1;bay<=3;++bay) {
+        const int outlet=bay==2 ? 216 : 88;
+        const auto charged=[&](int phase,int x,int y) {
+            const int tile=(bay-1)*33+phase;
+            Uint8 r,g,b,a;
+            require(SDL_ReadSurfacePixel(feeds,tile%8*240+x,tile/8*112+y,&r,&g,&b,&a),"Read the conduit");
+            return a && g>190 && (b>180 || r>210);
+        };
+        require(charged(0,outlet,16) && charged(7,outlet-6,72) && charged(8,outlet-14,75) &&
+                charged(17,bay==2 ? 106 : 43,75) && charged(26,24,82) && charged(30,24,102),
+                "A bright pulse travels around both elbows and down to the machine");
+        require(!charged(0,24,102) && !charged(17,outlet-6,72) && !charged(32,outlet,16) && !charged(32,24,102),
+                "The light recedes behind the pulse and the closed valve stays dark");
+    }
     SDL_DestroySurface(feeds);
     auto* loads=IMG_Load(getAssetPath("assets/story_plant_actuators.png").c_str());
     require(loads && loads->w==9*80 && loads->h==4*96,"Pressure, spark gap, work light and floor reflection");
     SDL_DestroySurface(loads);
-    for (int fps:{10,30,60,144}) {
+    PowerHouse::Drive generator;
+    require(generator.feedFrame(2,true)==65,"The dynamo line stays shut during spin-up");
+    generator.advance(PowerHouse::Drive::spinUp,false);
+    for (int i=0;i<=32;++i) {
+        require(generator.powerFrame()==i%32 && generator.frame()==(i%32)/4,
+                "The moving pulse stays locked to the crank through the loop boundary");
+        for (int bay=1;bay<=3;++bay)
+            require(generator.feedFrame(bay,true)==(bay-1)*33+i%32 && generator.feedFrame(bay,false)==bay*33-1,
+                    "Only the running feed loops through its 32 phases");
+        generator.advance(1./32,false);
+    }
+    for (int fps:{10,25,30,60,144}) {
         PowerHouse::Drive drive;
         const auto run=[&](int frames,bool load) {
             while (frames--) drive.advance(1./fps,load);
         };
-        run(2*fps-1,false);
+        require(drive.ignitionFrame()==-1,"The generator is dark before startup");
+        run(fps,false);
+        require(drive.ignitionFrame()==6,"The first arc meets the quarter-turn hammer strike");
+        run(fps-1,false);
         require(!drive.pumping() && !drive.ready(),"The shaft builds speed before opening the valve");
         run(1,false);
         require(drive.pumping() && drive.frame()==0 && !drive.ready(),"The outlet opens at top dead centre");
+        require(drive.ignitionFrame()==31,"The last discharge launches the first pulse");
         run(fps,false);
         require(drive.ready() && drive.frame()==0,"First delivery arrives after another turn");
+        require(drive.ignitionFrame()==-1,"The startup sparks do not loop while the generator runs");
         run(9*fps,false);
         require(!drive.work,"Waiting for a command cannot raise the bridge");
         run(2*fps,true);
-        require(std::abs(drive.lift(2))<.001f && drive.lift(0)<0,"The training bridge needs two more turns");
-        run(2*fps,true);
-        require(std::abs(drive.lift(0))<.001f,"Power, not render rate, determines the lift");
+        require(std::abs(drive.lift(2))<.001f && drive.lift(0)<0,"The training bridge waits for the fan");
+        run((Lesson::bridgeMs*fps-1)/1000-2*fps,true);
+        require(drive.lift(0)<0,"No crossing while the card is being shredded");
+        run(1,true);
+        require(drive.lift(0)>=0 && drive.lift(0)<=1.f/fps,"The crossing starts on the last fan pose");
     }
     auto* vat=IMG_Load(getAssetPath("assets/story_foundry_vat.png").c_str());
     require(vat && vat->w==8*160 && vat->h==144,"The failed prototypes have eight frames in the damaged vats");
@@ -2092,8 +2416,9 @@ void checkPowerHouse() {
         require(plant.floor({float(f.x),float(f.y)}) && !plant.clear({float(f.x),float(f.y)}),
                 "Discarded copies sit on solid floor and cannot be walked through");
     for (auto f:plant.fixtures)
-        require(plant.deck(plant.tile({float(f.x),float(f.y)})) && !plant.clear({float(f.x),float(f.y)}),
-                "Production machinery stands on the deck and blocks free movement");
+        require(plant.deck(plant.tile({float(f.x),float(f.y)})) &&
+                plant.clear({float(f.x),float(f.y)})==(f.kind==PowerHouse::Tube),
+                "Only the overhead tube can be walked under");
     for (int i=0;i<4;++i) {
         plant.opened=i;
         const auto goal=plant.goal();
@@ -2184,11 +2509,54 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     toggle();
     require(sm.chronicle==SceneManager::Following,"Resume the chronicle in the same scene");
     const auto prompt=VillageTouch::Layout(960,540).notice(960,540,380*1.125f,47*1.125f);
+    const auto press=[&](SDL_FRect box){click(*village,box.x+box.w/2,box.y+box.h/2,true);};
+    const UpgradeMenu kit(960,540,1+VillageRoster::home.size());
+    const UpgradeMenu buildings(960,540,VillageUpgrades::foundingSites);
+    const auto plot=draw();
+    press(prompt);
+    require(village->handlesEscape() && !village->readingStory() && draw()!=plot,"Open the founding shaft from the objective");
+    press(buildings.buy());
+    require((village->takeSounds() & cue(Sound::Build)) && read().find("FOUNDRY1 0 3 3 3 3")!=std::string::npos,
+            "The villagers provide the first timbers");
+    tick(60);
+    require(draw()!=plot,"Build the shaft and track in stages");
+    key(*village,SDL_SCANCODE_K);
+    draw();
+    press(kit.buy());
+    require(village->takeSounds() & cue(Sound::Denied),"A half-built shaft cannot finance an ally");
+    tick(210);
+    press(kit.buy());
+    require((village->takeSounds() & cue(Sound::Hammer)) && read().find("FOUNDRY1 0 3 2 3 3")!=std::string::npos,
+            "Spend the first three deliveries on the knight's chassis");
+    village.reset();
+    visit();
+    advance();
+    tick(198);
+    press(kit.buy());
+    require(read().find("FOUNDRY1 0 3 1 3 3")!=std::string::npos,"Continue with the sword after a reload");
+    tick(245);
+    press(kit.buy());
+    require((village->takeSounds() & cue(Sound::Recruit)) && read().find("FOUNDRY1 0 3 0 3 3")!=std::string::npos,
+            "The heart brings the knight to life before the election");
+    village.reset();
+    visit();
     click(*village,prompt.x+prompt.w/2,prompt.y+prompt.h/2,true);
     require(!village->handlesEscape(),"The hero must reach the hall first");
     for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
     require(village->handlesEscape(),"Reaching the town hall starts the prologue automatically");
     require(village->takeSounds() & cue(Sound::Memory),"Entering the story plays the memory cue");
+    require(state(T::Timber).station==1,"Alva remembers which companion received the first heart");
+    advance();
+    state(T::Forging);
+    advance();
+    require(std::string(state(T::FirstGrip).line().voice)=="KLINGENRITTER","The knight recognises the faulty grip");
+    draw();
+    village.reset();
+    visit();
+    reach();
+    require(state(T::FirstGrip).station==1,"Resume the conversation with the same companion");
+    tick(900);
+    require(state(T::Wake).station==0 && village->readingStory(),"The conversation flows into the knock without input");
     const auto opening=draw();
     for (int i=0;i<10;++i) advance();
     require(village->handlesEscape(),"Pressing Enter cannot bypass the first beat");
@@ -2526,7 +2894,23 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     std::filesystem::remove(path);
     require(sm.villagePath(0)==path,"A separate story directory is never used as a fallback");
     visit();
+    key(*village,SDL_SCANCODE_B);
+    press(hud.option(0));
+    press(buildings.buy());
+    tick(1900);
+    require(!village->readingStory() && read().find("DEFENCE2 0 90 ")!=std::string::npos,
+            "The first raid waits for a companion even after the usual launch time");
+    key(*village,SDL_SCANCODE_K);
+    press(kit.item(1));
+    for (int i=0;i<3;++i) press(kit.buy());
+    require(read().find("FOUNDRY1 0 0 3 3 3")!=std::string::npos,
+            "A new village may start with a worker instead of a knight");
     reach();
+    require(state(T::Timber).station==0,"The first worker can tell the story instead");
+    advance();
+    advance();
+    require(std::string(state(T::FirstGrip).line().voice)=="ARBEITER","The worker struggles with the pickaxe");
+    for (int i=0;i<4;++i) advance();
     village.reset();
     require(state(T::Wake).memories==0,"A fresh village ignores outside story checkpoints");
     // Leaving the line blank has its own saved response and still needs the manual brake.
@@ -2543,6 +2927,23 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(safe.read(legacy) && safe.step==T::Truce && safe.leadsVillage() && safe.allies()==1,
             "Old campaigns keep their chapter and alliances past the election");
     safe={};
+    for (int i=0;i<int(VillageRoster::home.size());++i) {
+        T chapter{T::Timber,0,i};
+        for (int step=T::Timber;step<=T::LetGo;++step) {
+            std::stringstream checkpoint;
+            chapter.write(checkpoint);
+            T restored;
+            require(restored.read(checkpoint) && restored.step==step && restored.station==i &&
+                    restored.destination()==T::Hall && !restored.leadsVillage() && !restored.allies(),
+                    "The first hand preserves the speaker and grants no early votes or alliances");
+            if (step==T::FirstGrip || step==T::LetGo)
+                require(std::string(restored.line().voice)==VillageRoster::home[i].name,"Both replies come from the first ally");
+            chapter.choose(0);
+        }
+        require(chapter.step==T::Wake && chapter.station==0,"The hall opens with a clean station index");
+    }
+    std::istringstream invalidHand("PULSE1 "+std::to_string(T::FirstGrip)+" 4 0");
+    require(!safe.read(invalidHand),"The reactor is not a companion");
     std::istringstream invalidVote("PULSE1 "+std::to_string(T::Handover)+" 0 1");
     require(!safe.read(invalidVote),"A council save cannot carry later memories");
     std::istringstream incompleteBoss("PULSE1 "+std::to_string(T::LastBeat)+" 4 7");

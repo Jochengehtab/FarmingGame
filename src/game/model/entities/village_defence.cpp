@@ -189,7 +189,7 @@ bool heavy(const SkeletonEncounter::Fighter& f) {
 // Retaliation belongs to the injured village, other opportunities go to
 // the closest camp that can spare a patrol.
 void SkeletonEncounter::trySortie(RaidCause cause,SDL_FPoint site,int rival) {
-    if (!stronghold.isBuilding() || outcome!=Ending::None || !playerHealth || sortie.used ||
+    if (founding || !stronghold.isBuilding() || outcome!=Ending::None || !playerHealth || sortie.used ||
         announced.base || waveClock<=raidWarning+10 || (wave && waveClock>waveInterval()-20) || raiders()) return;
     const int limit=std::min(4,2+wave/4);
     int chosen=0;
@@ -360,6 +360,7 @@ void SkeletonEncounter::updateDefence(float elapsed,TileModel&,Player& player,st
     for (auto& site:facilities) site.hitFlash=std::max(0.f,site.hitFlash-elapsed);
     stronghold.hitFlash=std::max(0.f,stronghold.hitFlash-elapsed);
     if (std::all_of(VillageRoster::rivals.begin(),VillageRoster::rivals.end(),[&](int base){return allied(base);})) return;
+    if (founding) return;
     waveClock=std::max(0.f,waveClock-elapsed);
     // Only a sustained expedition counts. Casualties and a hero scouting
     // alone do not expose the village. Re-arm on the party's return.

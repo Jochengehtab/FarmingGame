@@ -272,6 +272,10 @@ struct Layout {
 } // namespace
 
 void TileScene::loadStoryArt() {
+    if (!sceneManager.singleMap()) {
+        shaftSite.reset(FigureAnimations::load(renderer,"assets/story_shaft_site.png"));
+        assemblyParts.reset(FigureAnimations::load(renderer,"assets/story_parts.png"));
+    }
     alva.reset(FigureAnimations::load(renderer,"assets/story_council_alva.png"));
     seal.reset(FigureAnimations::load(renderer,"assets/story_council_seal.png"));
     cage.reset(FigureAnimations::load(renderer,"assets/story_council_cage.png"));
@@ -308,6 +312,11 @@ TileScene::Objective TileScene::objective() const {
         }
         return houses[0];
     };
+    const auto& economy=supplies.economy();
+    if (economy.firstCompanionPending()) {
+        const auto next=economy.needsShaft() ? Tale::Mine : Tale::Barracks;
+        return {next,site(next),0,false};
+    }
     const auto foot=site(place);
     // The usual story radius can include all three sites in a compact village.
     // Reach the door for the descent too. A new stair can bring the hero
@@ -335,8 +344,11 @@ TileScene::Objective TileScene::objective() const {
 }
 
 void TileScene::followStory(int w,int h) {
+    const auto& economy=supplies.economy();
+    if (economy.needsShaft()) return chooseUpgrade({VillageUpgrades::Village,C::Mine},w,h);
+    if (!skeleton.remainingPlayerHealth()) return chooseUpgrade({VillageUpgrades::Squad,0},w,h);
+    if (economy.firstCompanionPending()) return chooseUpgrade({VillageUpgrades::Squad,assemblySlot()},w,h);
     const auto goal=objective();
-    if (!skeleton.remainingPlayerHealth()) return;
     if (!goal.ready) {
         // Scout a hostile camp without ordering a lone hero into battle.
         // For a friendly site, use the same pathfinder as a ground order.
@@ -369,6 +381,7 @@ void TileScene::followStory(int w,int h) {
 }
 
 void TileScene::applyStoryProgress() {
+    skeleton.deferRaids(supplies.economy().firstCompanionPending());
     const bool leader=tale && tale->leadsVillage();
     const int alliances=tale ? tale->allies() : 0;
     if (tale) {
@@ -497,7 +510,8 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
     const auto prior=camera;
     const auto subject=projectFoot(tale->ended() || tale->step==Tale::Gate ? houses[0] : objective().foot);
     const auto start=projectFoot(player->getFootPosition());
-    const float age=memory->trial.age;
+    // Keep the same village shot across the replies at the hall.
+    const float age=tale->firstHand()?memory->elapsed():memory->trial.age;
     const bool pull=tale->ended() || tale->step==Tale::Valley;
     const bool radio=tale->step==Tale::Flood;
     const float pan=DefeatShot::sample(DefeatShot::pan,age*7);
@@ -516,6 +530,19 @@ void TileScene::filmVillage(int w,int h,SDL_FRect stage) {
     if (tale->council()) {
         if (tale->destination()==Tale::Hall) x-=.1f*stage.w/camera.zoom;
         y=std::lerp(start.y-20,subject.y-38,.55f);
+    }
+    if (tale->firstHand()) {
+        // Keep both speakers above the dialogue even on portrait screens.
+        auto other=start;
+        if (std::size_t(tale->station)<defenders.size()) {
+            const auto& ally=defenders[tale->station];
+            const auto foot=projectFoot(ally.position);
+            if (ally.health>0 && std::hypot(foot.x-start.x,foot.y-start.y)<320) other=foot;
+        }
+        camera.zoom=std::min({camera.zoom,stage.w/(std::abs(start.x-other.x)+86.f),
+                              stage.h/(std::abs(start.y-other.y)+96.f)});
+        x=(start.x+other.x)*.5f;
+        y=(start.y+other.y)*.5f-24;
     }
     camera.offsetX=w*.5f-std::lerp(x,hall.x,sweep)*camera.zoom;
     camera.offsetY=stage.y+stage.h*.53f-std::lerp(y,hall.y-31,sweep)*camera.zoom;
@@ -610,7 +637,16 @@ void TileScene::drawStory(int w,int h) {
         if (tale && tale->step==Tale::Handover) text=i18n::tr("SIEGEL IM RATHAUS ABHOLEN");
         if (!skeleton.remainingPlayerHealth()) text=i18n::tr("HELD IN KASERNE ZURUECKHOLEN");
         if (tale && tale->ended()) text=i18n::tr("ZUM EPILOG");
+        const auto& economy=supplies.economy();
+        const bool founding=economy.firstCompanionPending();
+        if (economy.needsShaft()) text=i18n::tr("ERSTE MINE AUFBAUEN");
+        else if (founding && skeleton.remainingPlayerHealth())
+            text=i18n::format("KASERNE   /   {0} BAUEN",{upgrades.name({VillageUpgrades::Squad,assemblySlot()})});
         const std::string hint=storySaveFailed?i18n::tr("SPEICHERN FEHLGESCHLAGEN"):
+            economy.needsShaft()?i18n::tr("DAS DORF STELLT DAS HOLZ"):
+            founding && economy.trackProgress(0)<1?i18n::tr("DAS GLEIS ENTSTEHT"):
+            founding?i18n::tr("AUS ERZ WIRD EIN MITSTREITER"):
+            tale && tale->firstHand()?i18n::tr("DIE ERSTE HAND"):
             tale && tale->council() && !tale->leadsVillage()?
                 i18n::format("DORFWAHL   /   {0} VON 2 STIMMEN",{std::to_string(tale->votes())}):
             !goal.ready && goal.enemy()?i18n::tr("ZIEL ANZEIGEN"):
@@ -625,7 +661,7 @@ void TileScene::drawStory(int w,int h) {
     }
     const auto line=tale->line();
     const SDL_FRect src{0,73,32,32};
-    if (tale->council() || tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
+    if (tale->firstHand() || tale->council() || tale->step==Tale::Wake || tale->step==Tale::Watch || tale->step==Tale::Flood ||
         tale->step==Tale::Valley || tale->step==Tale::Gate || tale->step==Tale::Beacon)
         filmVillage(w,h,layout.scene);
     else {

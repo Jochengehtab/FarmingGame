@@ -92,7 +92,8 @@ bool TileScene::openBuildingAt(SDL_FPoint screen, bool touch) {
     }
     if (upgrades.kind(hit->slot)==StrategyCampaign::Workshop)
         toggleVillageMenu(GameSettings::Barracks,w,h);
-    else if (touch || hit->slot==U::infirmarySlot) chooseUpgrade({U::Village,hit->slot},w,h);
+    else if (touch || hit->slot==U::infirmarySlot || (hit->slot==StrategyCampaign::Mine && supplies.economy().needsShaft()))
+        chooseUpgrade({U::Village,hit->slot},w,h);
     else return false;
     return true;
 }
@@ -134,7 +135,8 @@ void TileScene::drawBuildingHover(int w, int h) {
     const U::Target target{U::Village,hovered->slot};
     const int cost=upgrades.price(target);
     const bool ready=upgrades.blocked(target).empty() && supplies.economy().ore(0)>=cost;
-    hovered->actions.draw(renderer,panel.buttons,cost,ready);
+    const bool shaft=target.slot==StrategyCampaign::Mine && supplies.economy().needsShaft();
+    hovered->actions.draw(renderer,panel.buttons,cost,ready || shaft,shaft);
 }
 
 SDL_FPoint TileScene::upgradeFoot(U::Target t) {
@@ -154,6 +156,15 @@ SDL_FPoint TileScene::upgradeFoot(U::Target t) {
         }
     }
     return projectFoot(houses[0]);
+}
+
+int TileScene::assemblySlot() const {
+    // Default to the blade knight. Return to a more advanced build if the player chose another role.
+    const auto& economy=supplies.economy();
+    int next=2;
+    for (int i=1;i<upgrades.count(U::Squad);++i)
+        if (economy.fitted(i)>economy.fitted(next)) next=i;
+    return next;
 }
 
 void TileScene::chooseUpgrade(U::Target t, int w, int h) {
@@ -181,6 +192,37 @@ void TileScene::handleUpgradeClick(SDL_FPoint screen, int w, int h) {
         return;
     }
     if (hit(menu.buy())) {
+        const auto& economy=supplies.economy();
+        if (focus.tab==U::Village && focus.slot==StrategyCampaign::Mine && economy.needsShaft()) {
+            if (!supplies.buildShaft()) return playSound(Sound::Denied);
+            playSound(Sound::Build);
+            panel.close();
+            focusVillage(0);
+            storySaveFailed=!saveVillage();
+            return;
+        }
+        if (focus.tab==U::Squad && economy.unfinished(focus.slot)) {
+            if (economy.needsShaft()) return chooseUpgrade({U::Village,StrategyCampaign::Mine},w,h);
+            const int index=focus.slot-1;
+            const bool last=economy.fitted(focus.slot)==VillageEconomy::partCount-1;
+            const bool first=economy.firstCompanionPending();
+            const auto spawn=last ? troopSpot(bases.allies[index].foot) : std::nullopt;
+            if (!supplies.fitPart(focus.slot,defenders,spawn)) return playSound(Sound::Denied);
+            if (last) {
+                if (first && tale && tale->step==FourthBeat::Wake) {
+                    tale->step=FourthBeat::Timber;
+                    tale->station=index;
+                }
+                allyOrders[index]={};
+                skeleton.deferRaids(economy.firstCompanionPending());
+                panel.close();
+                selected={std::size_t(focus.slot)};
+                focusVillage(0);
+            }
+            playSound(last ? Sound::Recruit : Sound::Hammer);
+            storySaveFailed=!saveVillage();
+            return;
+        }
         if (focus.tab==U::Squad && !upgrades.health(focus).first) {
             if (!focus.slot) {
                 const auto spawn=troopSpot(heroSpawn);

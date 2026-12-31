@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <span>
 #include <vector>
 #include "game/model/entities/skeleton_encounter.h"
@@ -123,8 +124,39 @@ public:
         return stocks.recruit(0,kind);
     }
 
+    void beginStory(std::span<Defender> allies) {
+        stocks.foundation=true;
+        stocks.partsLeft.fill(VillageEconomy::partCount);
+        auto& shaft=stocks.routes[0];
+        shaft.laying=VillageEconomy::shaftSeconds;
+        shaft.seconds=-shaft.laying;
+        shaft.active=shaft.open=false;
+        for (auto& unit:allies) unit.health=0;
+    }
+
+    bool buildShaft() {
+        if (!stocks.foundation || !stocks.routes[0].connected || !sites[0].hall || !sites[0].depot) return false;
+        stocks.foundation=false;
+        return true;
+    }
+
+    // Squad slots include the hero at zero. Pay only once the final unit
+    // has a free place to stand. Partial builds never join a battle.
+    bool fitPart(int slot, std::span<Defender> allies, std::optional<SDL_FPoint> spawn) {
+        if (!stocks.canFit(slot) || slot>int(allies.size()) || allies[slot-1].health) return false;
+        auto& left=stocks.partsLeft[slot-1];
+        if (left==1 && !spawn) return false;
+        if (!stocks.payForUpgrade(0,stocks.partCost(slot,stocks.fitted(slot)))) return false;
+        if (--left==0) {
+            auto& unit=allies[slot-1];
+            unit={*spawn,unit.maxHealth,unit.maxHealth,0,unit.level};
+        }
+        return true;
+    }
+
     bool replace(std::size_t slot, const IsoBases& bases, std::span<Defender> allies) {
         if (slot>=allies.size() || slot>=bases.allies.size() || allies[slot].health>0) return false;
+        if (stocks.unfinished(int(slot)+1)) return false;
         const auto& post=bases.allies[slot];
         if (!stocks.recruit(0,post.kind)) return false;
         const int hp=allies[slot].maxHealth;
