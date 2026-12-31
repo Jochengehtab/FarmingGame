@@ -267,6 +267,8 @@ set(GAME_ASSETS
         "${ASSETS_DIR}/healing_pulse.png"
         "${ASSETS_DIR}/command.png"
         "${ASSETS_DIR}/village_site.png"
+        "${ASSETS_DIR}/wheat_field.png"
+        "${ASSETS_DIR}/wheat_icon.png"
         "${ASSETS_DIR}/menu.png"
         "${ASSETS_DIR}/return_menu.png"
         "${ASSETS_DIR}/buttons.png"

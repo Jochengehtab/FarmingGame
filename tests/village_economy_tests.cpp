@@ -88,7 +88,64 @@ static void checkVillageExports() {
         "All three export routes repeat while sharing the supply chain with local workshops");
 }
 
+static void checkWheatFields() {
+    using Field=VillageTrade::Field;
+    VillageEconomy farm;
+    std::array<VillageEconomy::Buildings,VillageRoster::villageCount> sites{};
+    sites[0]={true,true,true,true};
+    require(!farm.plant(20,30),"Fields cannot be purchased on credit");
+    farm.update(48,sites);
+    farm.connectTrader(0,44);
+    const int ore=farm.ore(0);
+    const int price=farm.constructionPrice(StrategyCampaign::WheatField);
+    require(farm.plant(20,30) && !farm.plant(20,30) && !farm.plant(-1,30) &&
+            farm.ore(0)==ore-price && !farm.trade().merchant(0).enabled,"Charge for each legal plot once and pause grain purchases");
+    sites[0].mine=false;
+    farm.update(15,sites);
+    require(farm.plant(21,30),"Plant a second plot on the next tile");
+    farm.update(24,sites);
+    require(!farm.trade().goods(0) && farm.trade().fields()[0].stage()==Field::stages-1,"Ripe plants precede the harvest");
+    std::stringstream save;
+    farm.writeHome(save);
+    VillageEconomy loaded;
+    loaded.connectTrader(0,44);
+    require(loaded.readHome(save,{}) && loaded.trade().fields().size()==2 &&
+            loaded.trade().fields()[1].x==21 && loaded.trade().fields()[1].age==24,"Restore each plot and growing time");
+    loaded.update(1,sites);
+    require(loaded.trade().goods(0)==Field::harvest && !loaded.trade().fields()[0].stage(),"Harvest and sow again");
+    loaded.update(15,sites);
+    require(loaded.trade().goods(0)==2*Field::harvest && loaded.ore(0)==ore-2*price &&
+            loaded.upgradeMarket() && loaded.trade().goods(0)==0,"Farmed wheat funds the same market as bought grain");
+    loaded.update(2*Field::cycle,sites);
+    require(loaded.trade().goods(0)==4*Field::harvest,"All fields harvest repeatedly without a mine");
+
+    VillageTrade crops;
+    crops.connect(0,44);
+    int wallet=100;
+    crops.update(.5,wallet);
+    require(crops.plant(2,2),"Plant while a paid load is in transit");
+    crops.grow(20*Field::cycle);
+    require(crops.goods(0)==crops.storage(0)-crops.yield(0) && crops.fields()[0].age==Field::cycle,
+            "Leave room for the incoming mill delivery and keep ripe wheat on the plot");
+    crops.update(10,wallet);
+    require(crops.goods(0)==crops.storage(0) && crops.assign(0,3) && !crops.merchant(0).enabled &&
+            crops.dispatch(0,840),"Export the harvest without restarting grain purchases");
+    int buyer=100;
+    crops.advance(0,10,buyer,wallet);
+    crops.advance(0,2,buyer,wallet);
+    require(crops.advance(0,10,buyer,wallet) && wallet==94+VillageTrade::price(3,0),"Receive ore for farmed grain");
+    require(crops.upgrade(wallet),"Make room for the waiting harvest");
+    const int stock=crops.goods(0);
+    crops.grow(.1);
+    require(crops.goods(0)==stock+Field::harvest && crops.fields()[0].age<1,"Resume once with no harvest backlog");
+    for (const char* data:{"WHEAT1 513","WHEAT1 1 4 5 -1","WHEAT1 1 4 5 41","WHEAT1 2 4 5 8 4 5 9"}) {
+        std::istringstream bad(data);
+        require(!crops.read(bad) && crops.fields().size()==1,"Reject invalid fields without changing the existing crop");
+    }
+}
+
 void checkVillageEconomy() {
+    checkWheatFields();
     checkVillageExports();
     using C = StrategyCampaign;
     using Economy = VillageEconomy;

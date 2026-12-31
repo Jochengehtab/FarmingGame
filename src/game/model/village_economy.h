@@ -108,6 +108,7 @@ public:
             if (kind==StrategyCampaign::BuilderHut && firstHut && !stocks[0].hasTerminals && ore(0)<cost) return 0;
             return cost;
         }
+        if (kind==StrategyCampaign::WheatField) return 40-discount;
         if (kind==StrategyCampaign::Wall || kind==StrategyCampaign::Stairs) return market.level()>=3 ? 9 : 12;
         return std::max(0,StrategyCampaign::buildPrice(kind)-discount);
     }
@@ -158,6 +159,7 @@ public:
                     updateCrossings(step);
                 }
                 if (trading) market.update(step,stocks[0].amount,waitingAtRail);
+                if (buildings[0].hall) market.grow(step);
                 for (std::size_t i=0;i<routes.size();++i) {
                     auto& route=routes[i];
                     if (route.seconds<0 && route.connected && buildings[route.base].canDeliver()) route.seconds+=step;
@@ -233,6 +235,13 @@ private:
     }
 
 public:
+    bool plant(int x,int y) {
+        const int price=constructionPrice(StrategyCampaign::WheatField);
+        if (!stocks[0].canHire || stocks[0].amount<price || !market.plant(x,y)) return false;
+        stocks[0].amount-=price;
+        return true;
+    }
+
     bool construct(StrategyCampaign::Kind kind, float length = 0, int base=0) {
         using C = StrategyCampaign;
         const bool homeOnly=base==0 && (kind==C::Wall || kind==C::BuilderHut || kind==C::Stairs);

@@ -15,7 +15,7 @@
 class VillagePanel {
 public:
     using C=StrategyCampaign;
-    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut,C::Boathouse,C::Stairs};
+    static constexpr std::array choices{C::Mine,C::Tower,C::Wall,C::BuilderHut,C::Boathouse,C::Stairs,C::WheatField};
     bool menuOpen=false, boarding=false, building=false, touchPreview=false, trading=false;
     bool choosingShip=false, sailing=false;
     int pier=-1;
@@ -47,6 +47,7 @@ public:
             case C::BuilderHut: return i18n::tr("BAUHUETTE");
             case C::Boathouse: return i18n::tr("BOOTSHUETTE");
             case C::Stairs: return i18n::tr("TREPPE");
+            case C::WheatField: return i18n::tr("WEIZENFELD");
             default: return i18n::tr("WACHTURM");
         }
     }
@@ -74,12 +75,13 @@ public:
         float scale, column, row, tradeScale;
         float start, dockScale;
 
-        static constexpr float dockWidth=398;
+        static constexpr float dockWidth=486;
         SDL_FRect dock(float x=0, float w=dockWidth) const { return {start+x*dockScale,8,w*dockScale,32*dockScale}; }
         SDL_FRect stock() const { return dock(0,84); }
-        SDL_FRect menu() const { return dock(88,96); }
-        SDL_FRect selection() const { return dock(188,48); }
-        SDL_FRect village(int i) const { return dock(240+32.f*i,30); }
+        SDL_FRect wheat() const { return dock(88,84); }
+        SDL_FRect menu() const { return dock(176,96); }
+        SDL_FRect selection() const { return dock(276,48); }
+        SDL_FRect village(int i) const { return dock(328+32.f*i,30); }
 
         SDL_FRect entry(int i) const {
             return {start+(2+136*(i%2))*dockScale,8+(36+44*(i/2))*dockScale,132*dockScale,40*dockScale};
@@ -134,7 +136,8 @@ public:
                                  : std::clamp(std::min(width/640.f,height/460.f),1.f,2.f);
         const float dock=std::min({(width-12)/Layout::dockWidth,(height-16)/252.f,scale});
         constexpr int rows=(choices.size()+1)/2;
-        return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/rows,62*scale),
+        // Four build rows leave space for the raid alert and the hall status at 640x360.
+        return {scale,std::min((width-18)/2.f,192*scale),std::min((height-18-32*dock)/rows,56*scale),
                 std::min({(height-20-32*dock)/225,(width-20)/299.f,scale}),(width-Layout::dockWidth*dock)*.5f,dock};
     }
 
@@ -183,6 +186,20 @@ public:
             const SDL_FRect dest{box.x+x*s,box.y+box.h/2-13*s,24*s,24*s};
             if (icons) SDL_RenderTexture(renderer,icons,&src,&dest);
         };
+        const auto wheat=ui.wheat();
+        fill(renderer,wheat,navy);
+        atlas.drawWheat(renderer,{wheat.x+11*s,wheat.y+9*s},s);
+        const auto& grain=economy.trade();
+        const auto stock=std::to_string(grain.goods(0))+"/"+std::to_string(grain.storage(0));
+        label({wheat.x+19*s,wheat.y,64*s,16*s},stock,amber);
+        std::string crop=i18n::tr("WEIZEN");
+        if (!grain.fields().empty()) {
+            double oldest=0;
+            for (const auto& plot:grain.fields()) oldest=std::max(oldest,plot.age);
+            const int remaining=int(std::ceil(VillageTrade::Field::cycle-oldest));
+            crop+=remaining ? " "+std::to_string(remaining)+" S" : i18n::tr(" VOLL");
+        }
+        label({wheat.x,wheat.y+16*s,wheat.w,16*s},crop,paper);
         constexpr SDL_Color green{89,215,167,255},orange{247,140,75,255};
         const auto menu=ui.menu();
         const auto menuState=buttons.state(menu,menuOpen);
@@ -283,7 +300,7 @@ public:
                                 status=economy.ore(base)<price ? i18n::tr("DORF SPART ERZ") : i18n::tr("TAUSCH");
                             else if (trip.phase==Shipment::Inbound) status=std::string(i18n::tr("HEIMWEG"))+"   +"+std::to_string(price)+i18n::tr(" ERZ");
                             else if (trip.phase==Shipment::Unsold) status=i18n::tr("WARE ZURUECK");
-                            else if (!merchant.enabled) status=i18n::tr("PAUSIERT");
+                            else if (!merchant.enabled && (i || trade.fields().empty())) status=i18n::tr("PAUSIERT");
                             else status=i18n::format("LADUNG   {0} / {1}",{std::to_string(trade.goods(i)),std::to_string(load)});
                             if (trip.away() && !trip.repeat) status+=i18n::tr("   /   LETZTE FAHRT");
                         }
@@ -330,7 +347,8 @@ public:
                     status=merchant.atMarket()?i18n::tr("TAUSCH"):merchant.returning()?i18n::tr("HEIMWEG"):i18n::tr("HINWEG");
                     status+="  "+std::to_string(static_cast<int>(std::ceil(merchant.arrival()-merchant.time)))+i18n::tr(" S");
                     fill(renderer,{card.x+5*tradeSize,card.y+36*tradeSize,static_cast<float>(merchant.time/merchant.arrival())*219*tradeSize,2*tradeSize},amber);
-                } else if (!merchant.enabled) status=i18n::tr("PAUSIERT");
+                } else if (!merchant.enabled && !i && !trade.fields().empty()) status=i18n::tr("ZUKAUF PAUSIERT");
+                else if (!merchant.enabled) status=i18n::tr("PAUSIERT");
                 else if (trade.full(i)) status=i18n::tr("LAGER VOLL");
                 else if (!i) status=i18n::tr("START AB ")+std::to_string(VillageTrade::reserve+c.cost)+i18n::tr(" ERZ");
                 else status=std::string(i18n::tr("WARTET AUF "))+i18n::tr(contracts[i-1].goods);
@@ -366,7 +384,9 @@ public:
                 ButtonSkin::draw(renderer,card,buttons.state(card),ui.scale);
                 const float mid=card.y+card.h/2;
                 const float side=card.h-14*ui.scale;
-                if (kind==C::Stairs) {
+                if (kind==C::WheatField) {
+                    atlas.drawField(renderer,VillageTrade::Field::stages-1,{card.x+card.h/2,mid+side*.1f},side/64);
+                } else if (kind==C::Stairs) {
                     const SDL_FRect src{0,0,36,24},dst{card.x+(card.h-side)/2,mid-side/3,side,side*2/3};
                     if (stairs) SDL_RenderTexture(renderer,stairs,&src,&dst);
                 } else {
@@ -382,6 +402,12 @@ public:
                 label({card.x+card.h,mid-3*ui.scale,w,card.h/2},std::to_string(price)+i18n::tr(" ERZ"),
                       ready?amber:SDL_Color{255,163,126,255});
             }
+            const auto tip=ui.option(7);
+            box(tip,navy,amber);
+            using Field=VillageTrade::Field;
+            label({tip.x,tip.y,tip.w,tip.h/2},i18n::format("ERNTE   {0} WEIZEN / {1} S",
+                {std::to_string(Field::harvest),std::to_string(int(Field::cycle))}),amber);
+            label({tip.x,tip.y+tip.h/2,tip.w,tip.h/2},i18n::tr("FELD PAUSIERT ZUKAUF"),paper);
         }
         if (boarding) {
             box(ui.message(),navy,green);

@@ -513,6 +513,10 @@ bool TileScene::handleVillageClick(SDL_FPoint screen, bool touch) {
         return true;
     }
     if (hit(layout.stock()) || hit(layout.selection())) return true;
+    if (hit(layout.wheat())) {
+        toggleVillageMenu(GameSettings::Trade,w,h);
+        return true;
+    }
     for (int base=0;base<VillageRoster::villageCount;++base) {
         if (hit(layout.village(base))) {
             playSound(Sound::Click);
@@ -1299,6 +1303,11 @@ float TileScene::renderVillage(int winW, int winH, size_t* warmIndex,const IsoBa
     drawables.reserve(builders.size() + bases.buildings.size() + bases.allies.size() + skeleton.fighters().size() + 4);
     std::vector<MineRail::CartPose> carts(rails.size());
     const auto& economy=supplies.economy();
+    // Crops are walkable ground. Draw before units and their shadows.
+    if (!warmIndex) for (const auto& plot:economy.trade().fields()) {
+        const auto foot=TileModel::tileToWorld(float(plot.x),float(plot.y));
+        if (visible(foot)) campArt.drawField(renderer,plot.stage(),workerFoot(foot),camera.zoom);
+    }
     if (!fallFrame && (panel.trading || panel.placement)) drawTradePaths();
     for (int i=0;i<int(piers.size());++i) {
         if (flight && flight->pier==i) continue;

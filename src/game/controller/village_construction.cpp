@@ -37,6 +37,19 @@ bool TileScene::survey(SDL_FPoint screen) {
 
 void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tracks) {
     const auto foot=plan.site.foot;
+    for (const auto& plot:supplies.economy().trade().fields()) {
+        const auto center=TileModel::tileToWorld(float(plot.x),float(plot.y));
+        // Adjacent plots share the edges of their isometric tiles.
+        // A stair must also leave its two landings clear, just as on reload.
+        const bool overlap=plan.site.kind==C::WheatField ? gap(center,foot)<1 :
+            plan.site.kind==C::Stairs ? std::abs(center.x-foot.x)<28+24 && foot.y>center.y-54 && foot.y<center.y+28 :
+            plan.site.overlaps(C::WheatField,center);
+        if (overlap) {
+            plan.obstruction=center;
+            plan.problem=i18n::tr("WEIZENFELD IM WEG");
+            return;
+        }
+    }
     if (plan.site.kind==C::Stairs) {
         if (!plan.stair) plan.problem=i18n::tr("HOEHENKANTE WAEHLEN");
         else if (tileModel.coversStairs(foot,10)) plan.problem=i18n::tr("TREPPE ZU NAH");
@@ -76,7 +89,19 @@ void TileScene::checkGround(Proposal& plan, std::span<const MineRoute* const> tr
             break;
         }
     }
-    if (plan.site.enemy || !plan.problem.empty()) return;
+    if (!plan.problem.empty()) return;
+    for (const auto& plot:supplies.economy().trade().fields()) {
+        const IsoBases::Placement field{C::WheatField,TileModel::tileToWorld(float(plot.x),float(plot.y)),false};
+        if (plan.route.crosses(field) ||
+            std::any_of(plan.detours.begin(),plan.detours.end(),[&](const auto& path){return path.blocks(field);}) ||
+            (plan.berth && std::any_of(plan.berth->walkway.begin(),plan.berth->walkway.end(),
+                                       [&](SDL_FPoint p){return field.blocksTrader(p);}))) {
+            plan.obstruction=field.foot;
+            plan.problem=i18n::tr("WEIZENFELD IM WEG");
+            return;
+        }
+    }
+    if (plan.site.enemy) return;
     MineRail next;
     if (!plan.route.points.empty()) next.survey(tileModel,plan.route);
     for (int i=0;i<int(roads.size());++i) {
@@ -100,6 +125,13 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     if (kind!=C::Boathouse && gap(foot,kind==C::Mine?depots[base]:houses[base])>MineRoute::reach)
         return i18n::tr("ZU WEIT VOM DORF");
     if (!tileModel.fitsSurfaceRect(foot,plan.site.buildingHalfWidth()+6,20)) return i18n::tr("TROCKENEN BODEN WAEHLEN");
+    if (kind==C::WheatField) {
+        const auto tile=TileModel::worldToTile(foot.x,foot.y);
+        const int x=int(std::round(tile.x)),y=int(std::round(tile.y));
+        const auto heights={tileModel.getElevationAtVertex(x,y),tileModel.getElevationAtVertex(x+1,y),
+                            tileModel.getElevationAtVertex(x,y+1),tileModel.getElevationAtVertex(x+1,y+1)};
+        if (std::max(heights)-std::min(heights)>4) return i18n::tr("EBENEN BODEN WAEHLEN");
+    }
     if (kind==C::Boathouse) {
         plan.berth=WaterRoute::berth(tileModel,foot);
         if (!plan.berth) return i18n::tr("NAEHER AM UFER BAUEN");
@@ -139,6 +171,7 @@ std::string TileScene::planSite(Proposal& plan, const IsoBases& village, std::sp
     for (std::size_t i=0;i<routes.size();++i) {
         const auto p=routes[i].obstruction(plan.site);
         if (!p) continue;
+        if (kind==C::WheatField) return blocked(*p,"HANDELSWEG FREIHALTEN");
         plan.detours[i]=routes[i].detour(tileModel,village,plan.site,routes,tracks,plan.route);
         if (plan.detours[i].path.points.empty()) return blocked(*p,"KEIN UMWEG FUER HAENDLER");
     }
@@ -487,12 +520,26 @@ bool TileScene::restoreVillage(std::istream& in, std::span<const IsoBases::Place
         if (!trip.base) continue;
         if (!region.active || (!skeleton.allied(trip.base) && (!tale || trip.base>tale->allies()))) return false;
     }
-    return tileModel.readTrees(in) && tileModel.readStairs(in);
+    if (!tileModel.readTrees(in) || !tileModel.readStairs(in)) return false;
+    const auto& fields=supplies.economy().trade().fields();
+    if (fields.empty()) return true;
+    if (sites.size()-rivalSites.size()+tileModel.builtStairs().size()+fields.size()>512) return false;
+    tracks.clear();
+    for (const auto& rail:rails) tracks.push_back(&rail.alignment());
+    for (const auto& field:fields) {
+        Proposal plot{};
+        const auto foot=TileModel::tileToWorld(float(field.x),float(field.y));
+        plot.site={C::WheatField,foot,false};
+        if (!planSite(plot,bases,tracks,roads).empty() || tileModel.coversStairs(foot,plot.site.buildingHalfWidth()) ||
+            tileModel.treeIn(foot,plot.site.buildingHalfWidth()+8,24)) return false;
+    }
+    return true;
 }
 
 std::string TileScene::buildNotice() {
     if (!panel.placement) return {};
-    if (bases.buildings.size()-initialBuildings-rivalSites.size()+tileModel.builtStairs().size()>=512)
+    if (bases.buildings.size()-initialBuildings-rivalSites.size()+tileModel.builtStairs().size()+
+        supplies.economy().trade().fields().size()>=512)
         return i18n::tr("BAUGRENZE ERREICHT");
     if (supplies.economy().ore(0)<supplies.economy().constructionPrice(*panel.placement)) return i18n::tr("ZU WENIG ERZ");
     if (!proposal) return {};
@@ -548,8 +595,8 @@ std::string TileScene::occupancy(Proposal& plan) {
         std::none_of(defenders.begin(),defenders.end(),[&](const auto& d){return d.health>0 && gap(p,d.position)<320;}) &&
         std::none_of(builders.begin(),builders.end(),[&](const auto& b){return gap(p,b.position)<320;}))
         return plan.stair ? i18n::tr("TRUPPEN ZUR KANTE SCHICKEN") : i18n::tr("TRUPPEN ZUM UFER SCHICKEN");
-    // A crossing opens ground, so units already at the edge can stay there.
-    if (plan.stair) return {};
+    // Stairs and farmland stay walkable, so units need not move aside.
+    if (plan.stair || plan.site.kind==C::WheatField) return {};
     const auto occupied=[&](SDL_FPoint f) {
         const bool wall=plan.site.kind==C::Wall;
         if (std::abs(p.x-f.x)>=(wall?26:54) || std::abs(p.y-f.y)>=(wall?18:40)) return false;
@@ -582,7 +629,7 @@ std::string TileScene::occupancy(Proposal& plan) {
 
 void TileScene::buildAtSurvey() {
     if (!proposal || !buildNotice().empty()) return playSound(Sound::Denied);
-    const bool repeat=proposal->site.kind==C::Wall || proposal->stair.has_value();
+    const bool repeat=proposal->site.kind==C::Wall || proposal->site.kind==C::WheatField || proposal->stair.has_value();
     if (!construct(*proposal)) return playSound(Sound::Denied);
     if (proposal->site.kind==C::BuilderHut) showRepairNotice(i18n::tr("BAUARBEITER ANKLICKEN UND ZIEL WAEHLEN"));
     if (proposal->berth) showRepairNotice(i18n::tr("TRUPPEN WAEHLEN UND SCHIFF ANKLICKEN"));
@@ -592,6 +639,12 @@ void TileScene::buildAtSurvey() {
 }
 
 bool TileScene::construct(Proposal& plan) {
+    if (plan.site.kind==C::WheatField) {
+        const auto tile=TileModel::worldToTile(plan.site.foot.x,plan.site.foot.y);
+        if (!supplies.plant(int(std::round(tile.x)),int(std::round(tile.y)))) return false;
+        playSound(Sound::Build);
+        return true;
+    }
     if (plan.site.kind==C::Stairs) {
         if (!plan.stair || !tileModel.canBuildStair(*plan.stair) || !supplies.construct(C::Stairs,0)) return false;
         tileModel.buildStair(*plan.stair);
@@ -683,7 +736,10 @@ void TileScene::drawSurvey(const std::string& notice) {
         drawCrossings(true,true);
     }
     if (proposal->blocker) markTree(*proposal->blocker);
-    else if (!valid || site.kind!=C::Wall) {
+    else if (site.kind==C::WheatField) {
+        campArt.drawField(renderer,VillageTrade::Field::stages-1,center,camera.zoom,
+                          valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});
+    } else if (!valid || site.kind!=C::Wall) {
         C::Entity sprite;
         sprite.kind=site.kind;
         campArt.draw(renderer,sprite,center,2*camera.zoom,valid?SDL_Color{174,255,212,190}:SDL_Color{255,109,105,159});

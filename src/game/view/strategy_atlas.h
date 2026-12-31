@@ -47,6 +47,9 @@ public:
     void update(float elapsed) { idleClock+=elapsed; }
     void syncDay(const DayCycle& day) { villageDay=day; }
 
+    void drawField(SDL_Renderer* renderer,int stage,SDL_FPoint center,float scale,
+                   SDL_Color tint={255,255,255,255}) const;
+    void drawWheat(SDL_Renderer* renderer,SDL_FPoint center,float scale) const;
     void drawPost(SDL_Renderer* renderer, int index, int rank, SDL_FPoint foot, float scale,
                   SDL_Color tint={255,255,255,255}) const;
     void drawBuildingShadow(SDL_Renderer* renderer, TileModel& terrain, const Camera& camera,
@@ -91,6 +94,7 @@ private:
     std::array<FigureAnimations::Texture,FigureLevels::maximum> beeGestures, dragonflyGestures;
     FigureAnimations::Library gestures;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
+    mutable decltype(shots) fieldArt{nullptr,SDL_DestroyTexture}, wheatIcon{nullptr,SDL_DestroyTexture};
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> voltShots{nullptr,SDL_DestroyTexture};
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> steamShots{nullptr,SDL_DestroyTexture};
     void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPoint foot, float scale, int variant) const;

@@ -1224,6 +1224,55 @@ static void checkBuildingOnTroops(SDL_Renderer* renderer, SDL_Surface* surface) 
     require(std::filesystem::remove(path) && std::filesystem::remove(scenes.villageDirectory),"Clean up troop post save");
 }
 
+static void checkWheatControls(SDL_Renderer* renderer, SDL_Surface* surface) {
+    SceneManager scenes;
+    scenes.villageDirectory=std::filesystem::temp_directory_path()/("wheat-test-"+std::to_string(SDL_GetPerformanceCounter()));
+    require(std::filesystem::create_directory(scenes.villageDirectory),"Isolate farmland saves");
+    fundVillage(renderer,scenes);
+    const auto hud=VillagePanel::layout(surface->w,surface->h);
+    const auto file=scenes.villagePath(0);
+    const auto saved=[&] {
+        std::ifstream in(file);
+        std::string line;
+        for (int i=0;i<6;++i) require(bool(std::getline(in,line)),"Read the example ledger");
+        VillageTrade market;
+        require(market.read(in),"Read the field positions and grain");
+        return market;
+    };
+    {
+        TileScene scene(renderer,scenes,{});
+        const auto press=[&](SDL_FRect box,bool touch=false) {
+            scene.takeSounds();
+            clickVillage(scene,surface,box,touch);
+            return scene.takeSounds();
+        };
+        press(hud.menu());
+        press(hud.build());
+        press(hud.option(6));
+        const SDL_FRect east{820,584,0,0};
+        require(press(east)&cue(Sound::Build),"Click to sow the first plot");
+        require(press(east)&cue(Sound::Denied),"Do not charge twice for the same field");
+        const SDL_FRect west{245,565,0,0};
+        require(!(press(west,true)&cue(Sound::Build)) && (press(west,true)&cue(Sound::Build)),
+                "Touch previews a second field before planting it");
+        press(hud.wheat());
+        for (int i=0;i<80;++i) scene.update(.25);
+        scene.render(60);
+        SDL_RenderPresent(renderer);
+    }
+    const auto first=saved();
+    require(first.fields().size()==2 && first.fields()[0].age==20 && !first.goods(0) && !first.merchant(0).enabled,
+            "The example saves both plots half grown without mill purchases");
+    {
+        TileScene scene(renderer,scenes,{});
+        for (int i=0;i<80;++i) scene.update(.25);
+    }
+    const auto second=saved();
+    require(second.fields().size()==2 && second.goods(0)==8 && second.fields()[0].age==0,
+            "Loading a village resumes both harvests and automatically resows the plots");
+    require(std::filesystem::remove(file) && std::filesystem::remove(scenes.villageDirectory),"Clean up farmland save");
+}
+
 static void checkBuilderControls(SDL_Renderer* renderer, SDL_Surface* surface) {
     SceneManager scenes;
     const auto folder=std::filesystem::temp_directory_path()/("builder-test-"+std::to_string(SDL_GetPerformanceCounter()));
@@ -2151,6 +2200,7 @@ int main(int argc, char** argv) {
     checkRailTraffic(renderer);
     checkMinecarts(renderer,surface);
     checkCameraPan(renderer,surface);
+    checkWheatControls(renderer,surface);
     checkBuilderControls(renderer,surface);
     checkBuildingOnTroops(renderer,surface);
     checkStairConstruction(renderer,surface);
