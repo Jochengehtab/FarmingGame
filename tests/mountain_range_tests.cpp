@@ -20,10 +20,10 @@ int main() {
     auto* renderer = SDL_CreateSoftwareRenderer(surface);
     check(renderer, "Create test renderer");
     const auto empty = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
-    const auto snapshot = [&](TileRenderer& view, SDL_FPoint focus, float zoom, int pan = 0) {
+    const auto snapshot = [&](TileRenderer& view, SDL_FPoint focus, float zoom, int pan = 0, bool deferTrees = false) {
         SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
         SDL_RenderClear(renderer);
-        view.render(zoom, width/2 - focus.x*zoom + pan, height/2 - focus.y*zoom, width, height);
+        view.render(zoom, width/2 - focus.x*zoom + pan, height/2 - focus.y*zoom, width, height, deferTrees);
         SDL_RenderPresent(renderer);
         std::vector<Uint32> pixels(width*height);
         for (int y = 0; y < height; ++y) {
@@ -141,6 +141,38 @@ int main() {
             check(snapshot(view,corner,.5625f,pan)==snapshot(reset,corner,.5625f,pan),
                   "A moving cloud layer matches a fresh projection after a pan or time jump");
         }
+    }
+    {
+        TileModel world({},+[](int,int){return Biome::FOREST;});
+        const auto corner=TileModel::tileToWorld(-.5f,-.5f);
+        TileRenderer view(renderer,world);
+        // Isolate the mountain canopy. Hide shrubs, harvestable trees and
+        // shadows, and sample each gust twice within one 15 Hz cloud tick.
+        world.reserveTrees(corner,800,600);
+        view.reserveGround({corner.x-800,corner.y-600,1600,1200});
+        view.light.sky.strength=0;
+        const auto wind=[&](double seconds) {
+            view.light.sky.windSeconds=seconds;
+            return snapshot(view,corner,1);
+        };
+        const auto first=wind(0);
+        check(first==snapshot(view,corner,1,0,true),
+              "Mountain crowns are already drawn before the village starts sorting actors and trees");
+        g_tilesRendered=0;
+        const auto east=wind(.06),west=wind(12),later=wind(12.06);
+        int eastward=0,westward=0;
+        for (int y=0;y<height;++y) for (int x=0;x<width;++x) {
+            const float distance=std::abs(x-width/2)*.5f-(y-height/2);
+            if (distance<12 || distance>190) continue;
+            const int i=y*width+x;
+            eastward+=first[i]!=east[i];
+            westward+=west[i]!=later[i];
+        }
+        check(eastward>20 && westward>20,"Both wind directions move the foothill crowns");
+        check(!g_tilesRendered,"Mountain tree wind reuses cached terrain");
+        check(first==wind(VillageWind::period),"Mountain trees follow the same wind cycle as valley trees");
+        view.setQuality(GameSettings::Economy);
+        check(wind(0)==wind(12),"Economy keeps the mountain canopy still");
     }
     {
         // A wide river leaves the snowy valley between two distant banks.

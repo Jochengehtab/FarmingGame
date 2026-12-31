@@ -168,14 +168,18 @@ private:
     std::vector<Plant> visiblePlants;
     void projectPlants(const std::vector<Plant>& plants,float zoom,float ox,float oy);
     void drawPlants(bool sort);
-    std::vector<TreeStamp> nearbyTrees, visibleTrees;
+    std::vector<TreeStamp> nearbyTrees, visibleTrees, mountainTrees;
     std::size_t nextTree=0;
     std::array<int,4> treeWindow{};
     struct Slope { SDL_FPoint position[4]; float east[4]; };
     std::vector<Slope> visibleSlopes;
-    void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy);
-    void drawRelief();
+    void projectSlopes(const std::vector<Slope>& slopes,float zoom,float ox,float oy,int pad=0);
+    bool drawRelief(float change,bool mask=false);
     void prepareTrees(float zoom,float ox,float oy,bool sort,int margin);
+    void drawMountainTrees(const std::vector<MountainRange::Tree>& forest);
+    void prepareTreeLayer(float zoom,std::vector<TreeStamp>& layer);
+    std::size_t drawCrowns(const std::vector<TreeStamp>& layer,std::size_t first=0,
+                           float depth=std::numeric_limits<float>::max());
     // A hardware page packs 4 x 4 independent patches. Occupancy is tied
     // to the cache entries so invalidation and eviction free their slots.
     struct GroundPage {
@@ -202,6 +206,15 @@ private:
         unsigned lightRevision=0;
         Uint64 used = 0;
     };
+    struct Visible { GroundPatch* patch; SDL_FRect dst; };
+    struct ReliefMask {
+        std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> texture{nullptr,SDL_DestroyTexture};
+        MirrorView view;
+        bool positive=false, projected=false;
+    } relief;
+    std::vector<Visible> visible;
+    void renderRelief(float zoom,float ox,float oy,bool software,bool sameWindow);
+    bool cacheRelief(const MirrorView& view,float change);
     std::map<std::array<int,3>, GroundPatch> patches;
     Uint64 frame = 0;
     bool renderCachedGround(float zoom, float ox, float oy, int width, int height, float* progress=nullptr);

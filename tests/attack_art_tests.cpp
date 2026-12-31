@@ -9,6 +9,7 @@ namespace {
 struct Sample {
     bool contact = false;
     bool electric = false;
+    bool steam = false;
     bool frost = false, crown = false;
     bool wire = false, gear = false, core = false;
     int artwork = 0;
@@ -35,6 +36,7 @@ Sample around(SDL_Renderer* renderer, SDL_FPoint target) {
         if (!SDL_ReadSurfacePixel(image,x,y,&r,&g,&b,&a)) std::abort();
         const bool core=r==255 && g==249 && b==203;
         if (r==188 && g==252 && b==249) sample.electric=true;
+        if (r==255 && ((g==115 && b==81) || (g==104 && b==85))) sample.steam=true;
         if (r==157 && g==255 && b==237) sample.frost=true;
         if (r==255 && g==207 && b==80) sample.crown=true;
         if (r==89 && g==239 && b==175) sample.wire=true;
@@ -95,12 +97,16 @@ void checkAttackArt(SDL_Renderer* renderer) {
                         std::exit(1);
                     };
                     if (draw(0.1f).contact || draw(0.95f).contact) fail("impact outside strike window");
-                    if (role.kind==C::Archer && role.look>=TroopLook::Blitzlanze && role.look<=TroopLook::Voltstachel) {
+                    const bool steam=role.look>=TroopLook::Kesselschnecke && role.look<=TroopLook::Schienenassel;
+                    const bool volt=role.look>=TroopLook::Blitzlanze && role.look<=TroopLook::Voltstachel;
+                    if (role.kind==C::Archer && (steam || volt)) {
                         const SDL_FPoint midway{foot.x+sign*48,foot.y-(variant==2 ? 71.f : 40.f)};
                         for (int level=1;level<=FigureLevels::maximum;++level) {
                             motion.level=level;
                             draw(.4f);
-                            if (!around(renderer,midway).electric) fail("electric projectile missing in flight");
+                            const auto shot=around(renderer,midway);
+                            if (volt && !shot.electric) fail("electric projectile missing in flight");
+                            if (steam && !shot.steam) fail("steam projectile missing in flight");
                         }
                         motion.level=1;
                     }
@@ -163,4 +169,5 @@ void checkAttackArt(SDL_Renderer* renderer) {
     check(VillageRoster::marshal,true,"marshal");
     check(VillageRoster::golem,true,"golem");
     check(VillageRoster::bee,true,"bee");
+    check(VillageRoster::dragonfly,true,"dragonfly");
 }

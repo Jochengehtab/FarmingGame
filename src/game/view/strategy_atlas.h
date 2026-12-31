@@ -92,6 +92,7 @@ private:
     FigureAnimations::Library gestures;
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> shots{nullptr,SDL_DestroyTexture};
     mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> voltShots{nullptr,SDL_DestroyTexture};
+    mutable std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> steamShots{nullptr,SDL_DestroyTexture};
     void drawArrows(SDL_Renderer* renderer, const UnitMotion& motion, SDL_FPoint foot, float scale, int variant) const;
     SDL_Texture* scout = nullptr;
     SDL_Texture* scoutSide = nullptr;

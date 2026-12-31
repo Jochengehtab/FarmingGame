@@ -215,21 +215,23 @@ def roster(sheet):
         check_distinct(f"{sheet} {c}", [padded, *variants])
 
 
-def bee_shots():
-    volley = atlas("wabenfunken", (4*24, 6*4*16))
-    check_distinct("electric company shots", [extract(volley, f*24, row*16, 24, 16)
-                                               for row in range(24) for f in range(4)])
+def company_shots(bank, shots):
+    volley = atlas(shots, (4*24, 6*4*16))
+    check_distinct(f"{bank} company shots", [extract(volley, f*24, row*16, 24, 16)
+                                              for row in range(24) for f in range(4)])
     for level in range(1, 7):
-        sheet = atlas(f"company_volt_{level}", (24*52, 20*52))
+        sheet = atlas(f"company_{bank}_{level}", (24*52, 20*52))
         for slot in range(10):
             poses = [extract(sheet, frame%24*52, (slot*2+frame//24)*52, 52, 52) for frame in range(48)]
             for clip in range(6):
                 # Attack clips deliberately return to their starting pose.
                 frames = {b"".join(frame) for frame in poses[clip*8:(clip+1)*8]}
                 if len(frames) < 4 or not all(any(frame[3::4]) for frame in frames):
-                    raise ValueError(f"Missing animation at level {level}, slot {slot}, clip {clip}")
-            check_distinct(f"electric company attacks {level}/{slot}", [poses[i] for i in (20, 28, 36)])
+                    raise ValueError(f"Missing {bank} animation at level {level}, slot {slot}, clip {clip}")
+            check_distinct(f"{bank} company attacks {level}/{slot}", [poses[i] for i in (20, 28, 36)])
 
+
+def bee_shots():
     # At full recoil the lens touches the projectile cut. Test the same small
     # region relative to both pivots, independent of atlas packing and padding.
     for sheet, first in (("bee", 6), ("volley", 2)):
@@ -445,6 +447,8 @@ if __name__ == "__main__":
         for start in (4, 36):
             check_walk(f"scout at {start}", [extract(scout, i%4*32, i//4*32, 32, 32)
                                              for i in range(start, start+8)], 30)
+        company_shots("volt", "wabenfunken")
+        company_shots("steam", "kesselfeuer")
         bee_shots()
         for name in SHEETS:
             roster(name)

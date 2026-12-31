@@ -4,116 +4,174 @@
   "width": 52,
   "height": 52,
   "palette": {
-    "q": "211a36",
-    "d": "30304e",
-    "s": "515781",
-    "p": "754041",
-    "b": "bc4130",
-    "o": "fb8e3b",
-    "y": "f9d359",
-    "h": "ffed93",
-    "w": "fff9df",
-    "v": "105850",
-    "t": "0b9969",
-    "g": "76eb98",
-    "a": "68dec4",
-    "i": "93efc1",
-    "j": "f2ffdf",
-    "l": "61173a",
-    "m": "aa223f",
-    "r": "ec3844",
-    "f": "ff6838",
-    "k": "ffb28c",
-    "u": "b5d8e6",
-    "z": "e0fff2",
-    "Q": "181934",
-    "D": "2e3851",
-    "P": "6c5a54",
-    "B": "b56236",
-    "G": "fdaf45",
-    "L": "ffed92",
-    "T": "0e525a",
-    "U": "01877e",
-    "F": "17ddbd",
-    "H": "8bffc6",
-    "X": "eeffdd"
+    "q": "201b33",
+    "d": "333049",
+    "s": "515778",
+    "l": "8291a3",
+    "u": "b3d3de",
+    "w": "f5f8eb",
+    "p": "733e39",
+    "b": "b95932",
+    "o": "ef8839",
+    "y": "ffc553",
+    "h": "ffe89c",
+    "v": "153b46",
+    "t": "156359",
+    "c": "198873",
+    "a": "4acda6",
+    "i": "96f1ca",
+    "j": "edfff2",
+    "m": "802040",
+    "r": "e9313f",
+    "f": "ff7351",
+    "k": "ffc58d",
+    "n": "294559",
+    "z": "7497b8"
   },
   "layers": [
     {
-      "name": "segel",
+      "name": "fern",
       "pivot": [
         23,
         22
       ],
       "ops": [
-        "grid 8 11 .qqqqqq../qjjiiiqq/qiaaagggqq/.qtggggtttqq/..qqvtgggttvq/....qqqqvttvvq/........qqqqqq"
+        "grid 20 6 ......qqq/.....qwiiq/....qiaicq/...qiactq/..qicctq/..qaacq/.qiacq/.qcatq/qictq/qcaq/qaaq/qtq/qtq/qtq/qq"
       ],
       "rotation": "stable"
     },
     {
-      "name": "ruder",
+      "name": "zangeOben",
       "pivot": [
-        23,
-        24
+        29,
+        26
       ],
       "ops": [
-        "grid 8 21 .qqqqqq../qjjiiiqq/qiaaagggqq/.qtggggtttqq/..qqvtgggttvq/....qqqqvttvvq/........qqqqqq"
+        "grid 27 15 ............qq/...........qhq/.........qqhyq/.......qqyobq/.....qqybpbq/....qyobppq/...qobpqbbq/..qyoq..qq/.qyobq/qyboq/qbbpq/qppq/.qq"
       ],
       "rotation": "stable"
-    },
-    {
-      "name": "hauch",
-      "ops": [
-        "grid 20 6 .qqqq/.quiq/qizuqq../.quizuq/..qqiq/...quq"
-      ],
-      "onlyIn": [
-        "base",
-        "walk",
-        "strike",
-        "sweep",
-        "rush",
-        "swim"
-      ]
     },
     {
       "name": "rumpf",
-      "ops": [
-        "grid 19 12 .qqqqqqq./qyhyyyybq/qpppppppq/.qitgtvq/.qitgtvq/.qooyobq/.qbpppbq/.qitgttq/.qttttvq/.qbpppbq",
-        "grid 15 20 ..qqqqqqqq/.qyyyhhhyoq/qobbbbbbbboq/qotggiigtvbq/qogggggttvbq/qottgtttvvbq/qobbbbbbbbpq/.qqqqqqqqqq",
-        "grid 25 17 ..qqqqqq/.qyhhhyoq/qyoobboobq/qyqrkfrqoq/qoqffrrqbq/qbqrrmlqpq/.qobbbbpq/..qqqqqq",
-        "line q 28 18 29 11 34 9",
-        "dot f 34 9"
-      ]
-    },
-    {
-      "name": "klaue",
       "pivot": [
         23,
         26
       ],
       "ops": [
-        "poly q 20 24 27 30 39 24 37 17 42 23 37 31 26 35 20 30",
-        "line o 21 26 27 32 38 27 40 22",
-        "line h 27 31 37 26",
-        "line g 36 26 38 24 37 19",
-        "line B 24 31 28 31 32 29"
+        "grid 8 19 ............qqqqqqq/.........qqqhhyyyyyqq/......qqqyyoobbbobbooqq/...qqqybboobppqqqqppbbq/.qqboobqqtttqqmrrffrmqq/qicqpbqtcaicqmrffwwfrq/qaqtqqtcaaacqrrfffrrmq/qtpbbpqttcttqmmmmmmmpq/.qqobppqqqppbyoooooyq/...qqpbooopppppppbbq/.....qqppqqbpqqqqqq/.......qq..qq",
+        "grid 15 26 ..qqq/qyhhbq/qybpqq/.qpbq/..qoq/..qpqq/...qybyq/....qqqq"
       ],
       "rotation": "stable"
     },
     {
-      "name": "ventile",
-      "ops": []
+      "name": "schlot",
+      "pivot": [
+        24,
+        20
+      ],
+      "ops": [
+        "grid 20 13 .qqqqqq/qyhyyobq/qboobbpq/.qddpdq/.qhyobq/.qobbbq/.qppppq/..qqqq"
+      ],
+      "rotation": "stable"
     },
     {
-      "name": "abzeichen",
+      "name": "dampf",
+      "pivot": [
+        23,
+        12
+      ],
+      "ops": [],
+      "rotation": "stable"
+    },
+    {
+      "name": "segel",
+      "pivot": [
+        20,
+        23
+      ],
       "ops": [
-        "line Q 16 19 18 24 22 25 25 23",
-        "line G 17 19 19 23 22 24 25 22",
-        "line U 16 22 19 25 22 25",
-        "dot H 19 25 21 25"
-      ]
+        "grid 6 9 .qqqq/qwiiaqqq/qiaaaaiiqq/.qiqccttaiqq/..qaactcciiq/..qactaiiicqq/...qtcqtaaatq/....qccttccacq/.....qaatttccq/......qctqqtacq/.......qqacqtcoq/.........qciqyobq/..........qbybppq/...........qpppq/............qqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "klaue",
+      "pivot": [
+        27,
+        28
+      ],
+      "ops": [
+        "grid 23 25 ..qqq/.qbbpq/qyobbbq/.qpoboq/..qpobq/...qpbbq/....qqq",
+        "grid 24 22 .................qq/................qhq/...............qhyq/..............qhybq/..qqq........qhybq/.qyoq.......qqyoq/..qqq.......qbbpq/..qqqqqq...qyobq/..qyhhhoqqqyboq/.qyoobbbyyybbq/qyobppppbbbqq/qpbooyyyyobq/.qppbbbbppq/...qqqqqqq"
+      ],
+      "rotation": "stable"
+    },
+    {
+      "name": "gelenk",
+      "pivot": [
+        24,
+        26
+      ],
+      "ops": [
+        "grid 20 22 ..qqqqq/.qhyhyoq/qyobbbboq/qobqccqpq/qbqaijqpq/qppqctqbq/.qbpppoqq/..qqqqq"
+      ],
+      "rotation": "stable"
     }
   ],
+  "bones": {
+    "chassis": {
+      "pivot": [
+        24,
+        25
+      ],
+      "layers": [
+        "rumpf",
+        "schlot",
+        "dampf",
+        "gelenk"
+      ]
+    },
+    "fern": {
+      "pivot": [
+        23,
+        22
+      ],
+      "parent": "chassis",
+      "layers": [
+        "fern"
+      ]
+    },
+    "zangeOben": {
+      "pivot": [
+        29,
+        26
+      ],
+      "parent": "chassis",
+      "layers": [
+        "zangeOben"
+      ]
+    },
+    "segel": {
+      "pivot": [
+        20,
+        23
+      ],
+      "parent": "chassis",
+      "layers": [
+        "segel"
+      ]
+    },
+    "klaue": {
+      "pivot": [
+        27,
+        28
+      ],
+      "parent": "chassis",
+      "layers": [
+        "klaue"
+      ]
+    }
+  },
   "animations": {
     "base": {
       "durations": [
@@ -133,325 +191,290 @@
         100,
         100
       ],
-      "tracks": {
-        "segel": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            6
-          ],
-          [
-            0,
-            -2,
-            15
-          ],
-          [
-            0,
-            -2,
-            9
-          ],
-          [
-            0,
-            -1,
-            0
-          ],
-          [
-            0,
-            0,
-            -7
-          ],
-          [
-            0,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "ruder": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            6
-          ],
-          [
-            0,
-            -2,
-            15
-          ],
-          [
-            0,
-            -2,
-            9
-          ],
-          [
-            0,
-            -1,
-            0
-          ],
-          [
-            0,
-            0,
-            -7
-          ],
-          [
-            0,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "hauch": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            1,
-            -3
-          ],
-          [
-            2,
-            -4
-          ],
-          false,
-          [
-            -1,
-            2
-          ],
-          [
-            -1,
-            1
-          ]
-        ],
-        "rumpf": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ],
-        "klaue": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            6
-          ],
-          [
-            0,
-            -2,
-            15
-          ],
-          [
-            0,
-            -2,
-            9
-          ],
-          [
-            0,
-            -1,
-            0
-          ],
-          [
-            0,
-            0,
-            -7
-          ],
-          [
-            0,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "abzeichen": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -2
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ]
-      },
+      "tracks": {},
       "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 ..r/.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 19 9 ..suu/..uzzu/...zu/...zu"
+            "grid 17 7 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 18 5 .ssu/.uzwzu/uzwwzzs/.uuzzu/...uzz/....zu"
+            "grid 17 7 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 26 hw/ob",
-            "grid 16 2 ..uuu/.uzwzu/szwwwzzus/.uzzzwzzu/..suuzzu/.....uzu/......zu/......zu"
+            "grid 17 7 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 14 1 ..uu...u/.uzzusuuz/uzwwzzzwzu/.uzzuzzzus/..us.uzu/......suus/........zu/........us"
+            "grid 17 7 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...suu/..uzzu..uu/.szwzu.uzzu/..uu..suzus/.......us/.........us/..........u"
+            "grid 17 7 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 .r./.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...u....u/..uzu..uzu/..us...uu/......s...u/.........s/...........u"
+            "grid 17 7 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 27 hw/ob",
-            "grid 12 1 ..s...u/.....us/.........u/..u/.......s"
+            "grid 17 7 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 21 11 ..u/.uzu/..zu"
+            "grid 17 7 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              -2,
+              0
+            ],
+            [
+              3,
+              0,
+              -2,
+              0
+            ],
+            [
+              4,
+              0,
+              -1,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              0,
+              1,
+              0
+            ]
+          ],
+          "fern": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -5
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              -3
+            ],
+            [
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              0,
+              0,
+              6
+            ],
+            [
+              6,
+              0,
+              0,
+              9
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "zangeOben": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -8
+            ],
+            [
+              3,
+              0,
+              0,
+              -10
+            ],
+            [
+              4,
+              0,
+              0,
+              -7
+            ],
+            [
+              5,
+              0,
+              0,
+              -3
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              2
+            ]
+          ],
+          "segel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              10
+            ],
+            [
+              2,
+              0,
+              0,
+              19
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              0,
+              0,
+              11
+            ],
+            [
+              6,
+              0,
+              0,
+              20
+            ],
+            [
+              7,
+              0,
+              0,
+              12
+            ]
+          ],
+          "klaue": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              5
+            ],
+            [
+              2,
+              0,
+              0,
+              7
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              7
+            ],
+            [
+              5,
+              0,
+              0,
+              3
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              -1
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "walk": {
@@ -465,331 +488,290 @@
         80,
         80
       ],
-      "tracks": {
-        "segel": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            1,
-            -2,
-            6
-          ],
-          [
-            2,
-            -3,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            1,
-            -7
-          ],
-          [
-            -1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "ruder": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            1,
-            -2,
-            6
-          ],
-          [
-            2,
-            -3,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            1,
-            -7
-          ],
-          [
-            -1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "hauch": [
-          false
-        ],
-        "rumpf": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            2,
-            -3
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ],
-        "klaue": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            1,
-            -2,
-            6
-          ],
-          [
-            2,
-            -3,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            1,
-            -7
-          ],
-          [
-            -1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "abzeichen": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            2,
-            -3
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ]
-      },
+      "tracks": {},
       "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 ..r/.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 19 9 ..suu/..uzzu/...zu/...zu"
+            "grid 17 7 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 18 5 .ssu/.uzwzu/uzwwzzs/.uuzzu/...uzz/....zu"
+            "grid 17 7 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 26 hw/ob",
-            "grid 16 2 ..uuu/.uzwzu/szwwwzzus/.uzzzwzzu/..suuzzu/.....uzu/......zu/......zu"
+            "grid 17 7 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 14 1 ..uu...u/.uzzusuuz/uzwwzzzwzu/.uzzuzzzus/..us.uzu/......suus/........zu/........us"
+            "grid 17 7 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...suu/..uzzu..uu/.szwzu.uzzu/..uu..suzus/.......us/.........us/..........u"
+            "grid 17 7 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 .r./.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...u....u/..uzu..uzu/..us...uu/......s...u/.........s/...........u"
+            "grid 17 7 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 27 hw/ob",
-            "grid 12 1 ..s...u/.....us/.........u/..u/.......s"
+            "grid 17 7 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 21 11 ..u/.uzu/..zu"
+            "grid 17 7 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              1,
+              -1,
+              7
+            ],
+            [
+              2,
+              1,
+              -1,
+              5
+            ],
+            [
+              3,
+              0,
+              0,
+              4
+            ],
+            [
+              4,
+              0,
+              1,
+              1
+            ],
+            [
+              5,
+              -1,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              -1,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "fern": [
+            [
+              0,
+              0,
+              0,
+              -3
+            ],
+            [
+              1,
+              0,
+              0,
+              -8
+            ],
+            [
+              2,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              0,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              5
+            ],
+            [
+              5,
+              0,
+              0,
+              1
+            ],
+            [
+              6,
+              0,
+              0,
+              -7
+            ],
+            [
+              7,
+              0,
+              0,
+              2
+            ]
+          ],
+          "zangeOben": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              -6
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              5
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              -4
+            ]
+          ],
+          "segel": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              23
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              12
+            ],
+            [
+              5,
+              0,
+              0,
+              29
+            ],
+            [
+              6,
+              0,
+              0,
+              18
+            ],
+            [
+              7,
+              0,
+              0,
+              4
+            ]
+          ],
+          "klaue": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              -5
+            ],
+            [
+              6,
+              0,
+              0,
+              -6
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "strike": {
@@ -803,331 +785,303 @@
         110,
         110
       ],
-      "tracks": {
-        "segel": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -1,
-            6
-          ],
-          [
-            -1,
-            -1,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            3,
-            -1,
-            0
-          ],
-          [
-            2,
-            0,
-            -7
-          ],
-          [
-            1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 32 22 .r/..f"
         ],
-        "ruder": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -1,
-            6
-          ],
-          [
-            -1,
-            -1,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            3,
-            -1,
-            0
-          ],
-          [
-            2,
-            0,
-            -7
-          ],
-          [
-            1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
+        "3": [
+          "grid 39 21 ..f../..k....r/...f/..k"
         ],
-        "hauch": [
-          false
+        "4": [
+          "grid 41 21 ....f/..y..h/...fhk...r/rfyhwkfyf/...ffh/..o....f/....r"
         ],
-        "rumpf": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ],
-        "klaue": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -1,
-            6
-          ],
-          [
-            -1,
-            -1,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            3,
-            -1,
-            0
-          ],
-          [
-            2,
-            0,
-            -7
-          ],
-          [
-            1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            3,
-            0
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "abzeichen": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            3,
-            -1
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            0,
-            1
-          ]
+        "5": [
+          "grid 43 23 f..r/...h/.f/...r"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 ..r/.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 19 9 ..suu/..uzzu/...zu/...zu"
+            "grid 17 7 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 18 5 .ssu/.uzwzu/uzwwzzs/.uuzzu/...uzz/....zu"
+            "grid 17 7 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 26 hw/ob",
-            "grid 16 2 ..uuu/.uzwzu/szwwwzzus/.uzzzwzzu/..suuzzu/.....uzu/......zu/......zu"
+            "grid 17 7 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 14 1 ..uu...u/.uzzusuuz/uzwwzzzwzu/.uzzuzzzus/..us.uzu/......suus/........zu/........us"
+            "grid 17 7 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...suu/..uzzu..uu/.szwzu.uzzu/..uu..suzus/.......us/.........us/..........u"
+            "grid 17 7 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 .r./.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...u....u/..uzu..uzu/..us...uu/......s...u/.........s/...........u"
+            "grid 17 7 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 27 hw/ob",
-            "grid 12 1 ..s...u/.....us/.........u/..u/.......s"
+            "grid 17 7 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 21 11 ..u/.uzu/..zu"
+            "grid 17 7 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              -3
+            ],
+            [
+              2,
+              -3,
+              1,
+              -7
+            ],
+            [
+              3,
+              -2,
+              1,
+              -4
+            ],
+            [
+              4,
+              3,
+              0,
+              4
+            ],
+            [
+              5,
+              2,
+              0,
+              2
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "fern": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -9
+            ],
+            [
+              2,
+              0,
+              0,
+              -14
+            ],
+            [
+              3,
+              0,
+              0,
+              5
+            ],
+            [
+              4,
+              0,
+              0,
+              20
+            ],
+            [
+              5,
+              0,
+              0,
+              7
+            ],
+            [
+              6,
+              0,
+              0,
+              -4
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "zangeOben": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -10
+            ],
+            [
+              2,
+              0,
+              0,
+              -19
+            ],
+            [
+              3,
+              0,
+              0,
+              -14
+            ],
+            [
+              4,
+              0,
+              0,
+              22
+            ],
+            [
+              5,
+              0,
+              0,
+              18
+            ],
+            [
+              6,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "segel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -8
+            ],
+            [
+              2,
+              0,
+              0,
+              -14
+            ],
+            [
+              3,
+              0,
+              0,
+              -8
+            ],
+            [
+              4,
+              0,
+              0,
+              25
+            ],
+            [
+              5,
+              0,
+              0,
+              41
+            ],
+            [
+              6,
+              0,
+              0,
+              20
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "klaue": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              7
+            ],
+            [
+              2,
+              0,
+              0,
+              13
+            ],
+            [
+              3,
+              0,
+              0,
+              9
+            ],
+            [
+              4,
+              0,
+              0,
+              -18
+            ],
+            [
+              5,
+              0,
+              0,
+              -12
+            ],
+            [
+              6,
+              0,
+              0,
+              -4
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "sweep": {
@@ -1141,331 +1095,303 @@
         110,
         110
       ],
-      "tracks": {
-        "segel": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -2,
-            6
-          ],
-          [
-            -1,
-            -3,
-            15
-          ],
-          [
-            0,
-            -3,
-            9
-          ],
-          [
-            1,
-            -1,
-            0
-          ],
-          [
-            2,
-            1,
-            -7
-          ],
-          [
-            0,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 35 15 ..y/.h"
         ],
-        "ruder": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -2,
-            6
-          ],
-          [
-            -1,
-            -3,
-            15
-          ],
-          [
-            0,
-            -3,
-            9
-          ],
-          [
-            1,
-            -1,
-            0
-          ],
-          [
-            2,
-            1,
-            -7
-          ],
-          [
-            0,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
+        "3": [
+          "grid 36 13 y/..k/...y/.....o/......f"
         ],
-        "hauch": [
-          false
+        "4": [
+          "grid 39 15 ...k/....h/.....y/......yf/......hh/.......h/.......h/.......y/.......y/......of/.....r"
         ],
-        "rumpf": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            -1,
-            -3
-          ],
-          [
-            0,
-            -3
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ],
-        "klaue": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            -2,
-            6
-          ],
-          [
-            -1,
-            -3,
-            15
-          ],
-          [
-            0,
-            -3,
-            9
-          ],
-          [
-            1,
-            -1,
-            0
-          ],
-          [
-            2,
-            1,
-            -7
-          ],
-          [
-            0,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            0,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "abzeichen": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            -2
-          ],
-          [
-            -1,
-            -3
-          ],
-          [
-            0,
-            -3
-          ],
-          [
-            1,
-            -1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            1
-          ]
+        "5": [
+          "grid 42 17 ..y/....y/...o/......f"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 ..r/.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 19 9 ..suu/..uzzu/...zu/...zu"
+            "grid 17 7 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 18 5 .ssu/.uzwzu/uzwwzzs/.uuzzu/...uzz/....zu"
+            "grid 17 7 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 26 hw/ob",
-            "grid 16 2 ..uuu/.uzwzu/szwwwzzus/.uzzzwzzu/..suuzzu/.....uzu/......zu/......zu"
+            "grid 17 7 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 14 1 ..uu...u/.uzzusuuz/uzwwzzzwzu/.uzzuzzzus/..us.uzu/......suus/........zu/........us"
+            "grid 17 7 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...suu/..uzzu..uu/.szwzu.uzzu/..uu..suzus/.......us/.........us/..........u"
+            "grid 17 7 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 .r./.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...u....u/..uzu..uzu/..us...uu/......s...u/.........s/...........u"
+            "grid 17 7 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 27 hw/ob",
-            "grid 12 1 ..s...u/.....us/.........u/..u/.......s"
+            "grid 17 7 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 21 11 ..u/.uzu/..zu"
+            "grid 17 7 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              5
+            ],
+            [
+              2,
+              -2,
+              1,
+              9
+            ],
+            [
+              3,
+              -1,
+              -1,
+              -10
+            ],
+            [
+              4,
+              2,
+              -1,
+              -6
+            ],
+            [
+              5,
+              2,
+              0,
+              7
+            ],
+            [
+              6,
+              0,
+              1,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "fern": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              18
+            ],
+            [
+              3,
+              0,
+              0,
+              -15
+            ],
+            [
+              4,
+              0,
+              0,
+              -24
+            ],
+            [
+              5,
+              0,
+              0,
+              18
+            ],
+            [
+              6,
+              0,
+              0,
+              8
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "zangeOben": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              0,
+              -8
+            ],
+            [
+              3,
+              0,
+              0,
+              -15
+            ],
+            [
+              4,
+              0,
+              0,
+              14
+            ],
+            [
+              5,
+              0,
+              0,
+              9
+            ],
+            [
+              6,
+              0,
+              0,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "segel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              19
+            ],
+            [
+              2,
+              0,
+              0,
+              32
+            ],
+            [
+              3,
+              0,
+              0,
+              -10
+            ],
+            [
+              4,
+              0,
+              0,
+              -15
+            ],
+            [
+              5,
+              0,
+              0,
+              21
+            ],
+            [
+              6,
+              0,
+              0,
+              30
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "klaue": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -6
+            ],
+            [
+              2,
+              0,
+              0,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              -18
+            ],
+            [
+              4,
+              0,
+              0,
+              -32
+            ],
+            [
+              5,
+              0,
+              0,
+              -12
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "rush": {
@@ -1479,331 +1405,303 @@
         110,
         110
       ],
-      "tracks": {
-        "segel": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            0,
-            6
-          ],
-          [
-            -1,
-            -1,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            2,
-            -2,
-            0
-          ],
-          [
-            2,
-            -1,
-            -7
-          ],
-          [
-            1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
+      "tracks": {},
+      "cels": {
+        "2": [
+          "grid 7 24 ..l...w/.u"
         ],
-        "ruder": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            0,
-            6
-          ],
-          [
-            -1,
-            -1,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            2,
-            -2,
-            0
-          ],
-          [
-            2,
-            -1,
-            -7
-          ],
-          [
-            1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
+        "3": [
+          "grid 5 23 ...wu/..ul/.....uuuuu/......lll"
         ],
-        "hauch": [
-          false
+        "4": [
+          "grid 3 21 .uwwu/..uuulll/.....uuuwwu/.wu.....uul/..uwwuuuu/....ulll"
         ],
-        "rumpf": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            0,
-            1
-          ]
-        ],
-        "klaue": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            -1,
-            0,
-            6
-          ],
-          [
-            -1,
-            -1,
-            15
-          ],
-          [
-            1,
-            -2,
-            9
-          ],
-          [
-            2,
-            -2,
-            0
-          ],
-          [
-            2,
-            -1,
-            -7
-          ],
-          [
-            1,
-            1,
-            -13
-          ],
-          [
-            0,
-            1,
-            -6
-          ]
-        ],
-        "ventile": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            -1,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "abzeichen": [
-          [
-            0,
-            0
-          ],
-          [
-            -1,
-            0
-          ],
-          [
-            -1,
-            -1
-          ],
-          [
-            1,
-            -2
-          ],
-          [
-            2,
-            -2
-          ],
-          [
-            2,
-            -1
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            0,
-            1
-          ]
+        "5": [
+          "grid 3 22 .l/..u....u/.....ul/..u"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 ..r/.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 19 9 ..suu/..uzzu/...zu/...zu"
+            "grid 17 7 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 18 5 .ssu/.uzwzu/uzwwzzs/.uuzzu/...uzz/....zu"
+            "grid 17 7 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 26 hw/ob",
-            "grid 16 2 ..uuu/.uzwzu/szwwwzzus/.uzzzwzzu/..suuzzu/.....uzu/......zu/......zu"
+            "grid 17 7 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 14 1 ..uu...u/.uzzusuuz/uzwwzzzwzu/.uzzuzzzus/..us.uzu/......suus/........zu/........us"
+            "grid 17 7 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...suu/..uzzu..uu/.szwzu.uzzu/..uu..suzus/.......us/.........us/..........u"
+            "grid 17 7 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 .r./.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...u....u/..uzu..uzu/..us...uu/......s...u/.........s/...........u"
+            "grid 17 7 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 27 hw/ob",
-            "grid 12 1 ..s...u/.....us/.........u/..u/.......s"
+            "grid 17 7 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 21 11 ..u/.uzu/..zu"
+            "grid 17 7 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              2,
+              -2,
+              -2,
+              -6
+            ],
+            [
+              3,
+              1,
+              -1,
+              -3
+            ],
+            [
+              4,
+              4,
+              1,
+              7
+            ],
+            [
+              5,
+              2,
+              1,
+              5
+            ],
+            [
+              6,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "fern": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -5
+            ],
+            [
+              2,
+              0,
+              0,
+              -12
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              24
+            ],
+            [
+              5,
+              0,
+              0,
+              12
+            ],
+            [
+              6,
+              0,
+              0,
+              -2
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "zangeOben": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -12
+            ],
+            [
+              3,
+              0,
+              0,
+              -13
+            ],
+            [
+              4,
+              0,
+              0,
+              15
+            ],
+            [
+              5,
+              0,
+              0,
+              12
+            ],
+            [
+              6,
+              0,
+              0,
+              8
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "segel": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              19
+            ],
+            [
+              2,
+              0,
+              0,
+              -9
+            ],
+            [
+              3,
+              0,
+              0,
+              24
+            ],
+            [
+              4,
+              0,
+              0,
+              44
+            ],
+            [
+              5,
+              0,
+              0,
+              20
+            ],
+            [
+              6,
+              0,
+              0,
+              -7
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "klaue": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              4
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              12
+            ],
+            [
+              4,
+              0,
+              0,
+              -14
+            ],
+            [
+              5,
+              0,
+              0,
+              -9
+            ],
+            [
+              6,
+              0,
+              0,
+              -6
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     },
     "swim": {
@@ -1817,331 +1715,315 @@
         110,
         110
       ],
-      "tracks": {
-        "segel": [
-          [
-            0,
-            5,
-            0
-          ],
-          [
-            1,
-            5,
-            6
-          ],
-          [
-            1,
-            5,
-            15
-          ],
-          [
-            0,
-            6,
-            9
-          ],
-          [
-            -1,
-            7,
-            0
-          ],
-          [
-            -1,
-            7,
-            -7
-          ],
-          [
-            -1,
-            7,
-            -13
-          ],
-          [
-            0,
-            6,
-            -6
-          ]
+      "tracks": {},
+      "cels": {
+        "0": [
+          "grid 8 37 ..iuu....zt.......ttzu..../tuzz...............zuuwuuut"
         ],
-        "ruder": [
-          [
-            0,
-            5,
-            0
-          ],
-          [
-            1,
-            5,
-            6
-          ],
-          [
-            1,
-            5,
-            15
-          ],
-          [
-            0,
-            6,
-            9
-          ],
-          [
-            -1,
-            7,
-            0
-          ],
-          [
-            -1,
-            7,
-            -7
-          ],
-          [
-            -1,
-            7,
-            -13
-          ],
-          [
-            0,
-            6,
-            -6
-          ]
+        "1": [
+          "grid 8 37 ..iuu.......tt........zuuut/..ttz.....................zt"
         ],
-        "hauch": [
-          false
+        "2": [
+          "grid 10 36 .w.........................u/uwuzz.................zzuu/...ztt..............zz"
         ],
-        "rumpf": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            5
-          ],
-          [
-            1,
-            5
-          ],
-          [
-            0,
-            6
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            0,
-            6
-          ]
+        "3": [
+          "grid 9 37 .uwuu................zzuuut/..zzt.......tzt......tt...z"
         ],
-        "klaue": [
-          [
-            0,
-            5,
-            0
-          ],
-          [
-            1,
-            5,
-            6
-          ],
-          [
-            1,
-            5,
-            15
-          ],
-          [
-            0,
-            6,
-            9
-          ],
-          [
-            -1,
-            7,
-            0
-          ],
-          [
-            -1,
-            7,
-            -7
-          ],
-          [
-            -1,
-            7,
-            -13
-          ],
-          [
-            0,
-            6,
-            -6
-          ]
+        "4": [
+          "grid 7 37 ..uzzz...............zuuw/ztuwuu............zzuuwu"
         ],
-        "ventile": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            1,
-            7
-          ],
-          [
-            0,
-            8
-          ],
-          [
-            -1,
-            8
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            6
-          ],
-          [
-            0,
-            5
-          ]
+        "5": [
+          "grid 8 36 ...u......................u/..uzzt...............zuwiu/...u.................zzt"
         ],
-        "abzeichen": [
-          [
-            0,
-            5
-          ],
-          [
-            1,
-            5
-          ],
-          [
-            1,
-            5
-          ],
-          [
-            0,
-            6
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            -1,
-            7
-          ],
-          [
-            0,
-            6
-          ]
+        "6": [
+          "grid 8 36 ...u......................w/zuuzz..................tzu/..t....................zt"
+        ],
+        "7": [
+          "grid 10 37 .wuzz...............zztuzzt/...tt....zzz...........uuwu"
         ]
       },
-      "cels": {},
       "layerCels": {
-        "ventile": {
+        "dampf": {
           "0": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 ..r/.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 19 9 ..suu/..uzzu/...zu/...zu"
+            "grid 17 7 ......../......../......../......w/.....uu/......l"
           ],
           "1": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 18 5 .ssu/.uzwzu/uzwwzzs/.uuzzu/...uzz/....zu"
+            "grid 17 7 ......../......../....ww/...wuwu/....luu/......u"
           ],
           "2": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 26 hw/ob",
-            "grid 16 2 ..uuu/.uzwzu/szwwwzzus/.uzzzwzzu/..suuzzu/.....uzu/......zu/......zu"
+            "grid 17 7 ......../...wu../..wwwwu/..uwwuu/...luul/......u"
           ],
           "3": [
-            "grid 19 10 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 16 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 16 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 18 .../..r/.qr",
-            "grid 22 23 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 16 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 23 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 14 1 ..uu...u/.uzzusuuz/uzwwzzzwzu/.uzzuzzzus/..us.uzu/......suus/........zu/........us"
+            "grid 17 7 ..wu./.wwwu../.uwuu.../..luuu/.....l/......w"
           ],
           "4": [
-            "grid 19 11 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 17 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 17 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 19 ..r/.r./.q.",
-            "grid 22 24 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 17 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 24 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...suu/..uzzu..uu/.szwzu.uzzu/..uu..suzus/.......us/.........us/..........u"
+            "grid 17 7 .wuu../uwluu/..lu..u/......./......../......u"
           ],
           "5": [
-            "grid 19 12 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 18 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 18 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 20 .r./.r./.q.",
-            "grid 22 25 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 18 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 25 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 21 26 hw/ob",
-            "grid 12 1 ...u....u/..uzu..uzu/..us...uu/......s...u/.........s/...........u"
+            "grid 17 7 ul..u/..l/...u/......../......u/.....uu"
           ],
           "6": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 22 27 hw/ob",
-            "grid 12 1 ..s...u/.....us/.........u/..u/.......s"
+            "grid 17 7 .u./...../......./.....uw/....uuwu/.....ul"
           ],
           "7": [
-            "grid 19 13 .qqqqqqq./qohqqqybq/qyhhhhyoq/.qpbbbpq/.qsuudqq/.qbpbobq/.qyohybq/.qdsddpq",
-            "grid 14 19 ..qqqqqqq/.qoyhhyoq/qyoppppbq/qbqdddsqq/qoqfqfqfq/qyqyqyqyq/qbqfqfqfq/qppqqqqpq/.qbyyyboq/..qqqqqqq",
-            "grid 21 19 ..qqqq/.qyhhbq/qywwzzbq/qozzuzpq/qbwwwupq/.qpbbpq/..qqqq",
-            "grid 23 21 .r./.r./.q.",
-            "grid 22 26 qqqqqq/.qysyq/.qbdpq/..qqq",
-            "grid 28 19 yhhyoq/pooobq/qrkwhq/qmrfyq/qllmmq/bbpboq",
-            "grid 20 26 ..qqq/.qoybq/qyydopq/qbpdbpq/.qbbpq/..qqq",
-            "grid 23 27 hw/ob",
-            "grid 21 11 ..u/.uzu/..zu"
+            "grid 17 7 ......./......../....ww/....ulu/.....ul/......l"
           ]
         }
+      },
+      "keys": {
+        "bones": {
+          "chassis": [
+            [
+              0,
+              0,
+              5,
+              -3
+            ],
+            [
+              1,
+              1,
+              4,
+              -4
+            ],
+            [
+              2,
+              1,
+              4,
+              -3
+            ],
+            [
+              3,
+              0,
+              5,
+              0
+            ],
+            [
+              4,
+              0,
+              6,
+              3
+            ],
+            [
+              5,
+              -1,
+              6,
+              3
+            ],
+            [
+              6,
+              -1,
+              5,
+              2
+            ],
+            [
+              7,
+              0,
+              5,
+              0
+            ]
+          ],
+          "fern": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              11
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ],
+            [
+              5,
+              0,
+              0,
+              -4
+            ],
+            [
+              6,
+              0,
+              0,
+              -9
+            ],
+            [
+              7,
+              0,
+              0,
+              -4
+            ]
+          ],
+          "zangeOben": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -4
+            ],
+            [
+              2,
+              0,
+              0,
+              -7
+            ],
+            [
+              3,
+              0,
+              0,
+              -4
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              4
+            ],
+            [
+              6,
+              0,
+              0,
+              7
+            ],
+            [
+              7,
+              0,
+              0,
+              5
+            ]
+          ],
+          "segel": [
+            [
+              0,
+              0,
+              0,
+              17
+            ],
+            [
+              1,
+              0,
+              0,
+              25
+            ],
+            [
+              2,
+              0,
+              0,
+              21
+            ],
+            [
+              3,
+              0,
+              0,
+              13
+            ],
+            [
+              4,
+              0,
+              0,
+              9
+            ],
+            [
+              5,
+              0,
+              0,
+              14
+            ],
+            [
+              6,
+              0,
+              0,
+              25
+            ],
+            [
+              7,
+              0,
+              0,
+              20
+            ]
+          ],
+          "klaue": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              6
+            ],
+            [
+              2,
+              0,
+              0,
+              10
+            ],
+            [
+              3,
+              0,
+              0,
+              7
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ],
+            [
+              5,
+              0,
+              0,
+              -2
+            ],
+            [
+              6,
+              0,
+              0,
+              -5
+            ],
+            [
+              7,
+              0,
+              0,
+              -3
+            ]
+          ]
+        },
+        "interpolation": "linear"
       }
     }
   }
