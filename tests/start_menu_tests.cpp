@@ -2058,18 +2058,23 @@ void checkPowerHouse() {
     require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
     SDL_DestroySurface(motor);
     auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
-    require(devices && devices->w==12*160 && devices->h==12*144,"Thirteen individual workshop machines");
+    require(devices && devices->w==12*160 && devices->h==14*144,"Thirteen individual workshop machines");
     SDL_DestroySurface(devices);
+    const PowerHouse::Fixture bench{PowerHouse::GripBench,364,170};
+    require(bench.frame(.189f)==40 && bench.frame(.19f)==41 && bench.frame(.38f)==42 &&
+            bench.frame(.56f)==43 && bench.frame(.75f)==44,"Grip bench follows the exported exposure times");
+    require(bench.frame(2.06f)==51 && bench.frame(4.31f)==63 && bench.frame(5.999f)==71 && bench.frame(6)==40,
+            "The failed grip and successful lift line up with the prism before looping");
     const PowerHouse::Fixture prism{PowerHouse::Prism,64,161};
-    require(prism.frame(0)==88 && prism.frame(.119f)==88 && prism.frame(.12f)==89 && prism.frame(.25f)==90 &&
-            prism.frame(5.999f)==135 && prism.frame(6)==88,"Prism follows the six-second pulse and loops cleanly");
+    require(prism.frame(0)==112 && prism.frame(.119f)==112 && prism.frame(.12f)==113 && prism.frame(.25f)==114 &&
+            prism.frame(5.999f)==159 && prism.frame(6)==112,"Prism follows the six-second pulse and loops cleanly");
     std::set<int> deviceFrames;
     for (auto f:PowerHouse::fixtures) {
         if (f.kind<PowerHouse::Lens) continue;
         for (int i=0;i<48;++i) deviceFrames.insert(f.frame(i/8.f));
     }
-    require(deviceFrames.size()==144 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==143,
-            "The longer prism clip leaves all other machines reachable without sharing frames");
+    require(deviceFrames.size()==168 && *deviceFrames.begin()==0 && *deviceFrames.rbegin()==167,
+            "All machines remain reachable without sharing frames with the two longer clips");
     auto* specimens=IMG_Load(getAssetPath("assets/story_unique_specimens.png").c_str());
     require(specimens && specimens->w==8*96 && specimens->h==3*88,"Three additional failed specimens");
     SDL_DestroySurface(specimens);

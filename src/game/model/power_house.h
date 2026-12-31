@@ -61,15 +61,21 @@ struct PowerHouse {
     // Extra devices follow the clip order in story_unique_devices.
     enum Equipment {
         GestureReader, Sorter, Wreck, Vat,
-        Lens, Condenser, MemoryRack, Spool, Dish, Still, Furnace, Balance,
+        Lens, Condenser, MemoryRack, Spool, Dish, GripBench, Furnace, Balance,
         Oscilloscope, Fan, Batteries, Prism, Switchboard
     };
     struct Fixture {
         Equipment kind;
         int x,y;
         int frame(float clock) const {
-            // Eight frames per machine, except for the prism's 24 pairs of 120/130 ms.
-            const int first=kind<Lens ? 0 : (kind-Lens)*8+(kind>Prism ? 48-8 : 0);
+            // The six-second bench and prism clips replace two eight-frame strips.
+            const int first=kind<Lens ? 0 : (kind-Lens)*8+(kind>GripBench ? 32-8 : 0)+(kind>Prism ? 48-8 : 0);
+            if (kind==GripBench) {
+                // Four exposures of 190, 190, 180 and 190 ms per stroke.
+                const int ms=int(std::lround(clock*1000))%6000;
+                const int t=ms%750;
+                return first+ms/750*4+(t>=190)+(t>=380)+(t>=560);
+            }
             if (kind==Prism) {
                 const int ms=int(std::lround(clock*1000))%6000;
                 return first+ms/250*2+(ms%250>=120);
@@ -84,7 +90,7 @@ struct PowerHouse {
         Fixture{Vat,1920,-71}, Fixture{Oscilloscope,1664,-38}, Fixture{Batteries,1344,139},
         Fixture{Dish,1568,144}, Fixture{Switchboard,2890,146}, Fixture{Balance,690,148},
         Fixture{Spool,2020,152}, Fixture{Condenser,2200,152}, Fixture{Fan,948,155},
-        Fixture{Prism,64,161}, Fixture{Still,364,170}
+        Fixture{Prism,64,161}, Fixture{GripBench,364,170}
     };
     struct Prototype { int kind,x,y; };
     static constexpr std::array prototypes{
