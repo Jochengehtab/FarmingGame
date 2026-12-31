@@ -5,11 +5,15 @@
 
 class VirtualJoystick {
 public:
-    explicit VirtualJoystick(float radius) : radius(radius) {}
+    explicit VirtualJoystick(float radius) : baseRadius(radius),radius(radius) {}
 
-    void updateLayout([[maybe_unused]] float windowW, float windowH) {
-        centerX = 40.0f + radius;
-        centerY = windowH - 40.0f - radius;
+    void updateLayout(float windowW, float windowH) {
+        const float size=std::round(baseRadius*std::min(windowW,windowH)/480.f);
+        const float inset=1.5f*size;
+        if (active && (centerX!=inset || centerY!=windowH-inset)) release();
+        radius=std::max(1.f,size);
+        centerX = inset;
+        centerY = windowH-inset;
         if (!active) resetPosition();
     }
 
@@ -69,6 +73,9 @@ public:
         return false;
     }
 
+    bool engaged() const { return active; }
+    void cancel() { release(); }
+
     void getDirection(float& outX, float& outY) const {
         const float dx = currentX - centerX;
         const float dy = currentY - centerY;
@@ -83,18 +90,18 @@ public:
         }
     }
 
-    void render(SDL_Renderer* renderer) const {
-        SDL_FRect baseRect{centerX - radius, centerY - radius, radius * 2.0f, radius * 2.0f};
-        SDL_SetRenderDrawColor(renderer, 150, 150, 150, 80);
-        SDL_RenderFillRect(renderer, &baseRect);
-        const float knobRadius = radius * 0.4f;
-        SDL_FRect knobRect{currentX - knobRadius, currentY - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f};
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 180);
-        SDL_RenderFillRect(renderer, &knobRect);
+    void render(SDL_Renderer* renderer,SDL_Texture* sheet) const {
+        if (!sheet) return;
+        const SDL_FRect rim{0,0,44,44},grip{44,0,20,20};
+        const SDL_FRect base{centerX-radius,centerY-radius,2*radius,2*radius};
+        const float r=std::round(radius*grip.w/rim.w);
+        const SDL_FRect knob{std::round(currentX-r),std::round(currentY-r),2*r,2*r};
+        SDL_RenderTexture(renderer,sheet,&rim,&base);
+        SDL_RenderTexture(renderer,sheet,&grip,&knob);
     }
 
 private:
-    float radius;
+    float baseRadius,radius;
     float centerX = 0, centerY = 0;
     float currentX = 0, currentY = 0;
     bool active = false;
@@ -104,7 +111,7 @@ private:
     void resetPosition() { currentX = centerX; currentY = centerY; }
     void release() { active = false; resetPosition(); }
     bool nearBase(float x, float y) const {
-        return std::hypot(x - centerX, y - centerY) <= radius * 1.5f;
+        return std::hypot(x - centerX, y - centerY) <= radius;
     }
     void updatePosition(float x, float y) {
         const float dx = x - centerX;

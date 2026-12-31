@@ -1,4 +1,5 @@
 #include "start_menu.h"
+#include "engine/ui/display.h"
 #include "game/audio/game_music.h"
 #include "game/i18n/language.h"
 #include "world_scene.h"
@@ -9,13 +10,19 @@
 namespace {
 constexpr SDL_Color ivory{255,248,213,255},gold{255,206,100,255},ink{12,23,39,255};
 struct Layout {
-    float x,y,scale;
-    Layout(int w,int h) : x(w*.5f),y(h*.5f),scale(std::max(.1f,std::min(w/330.f,h/270.f))) {}
+    float x,y,scale,pitch;
+    Layout(int w,int h,bool expand=true) : x(w*.5f),y(h*.5f),scale(std::max(.1f,std::min(w/330.f,h/270.f))),
+        pitch(expand ? std::clamp(h/270.f,scale,2*scale) : scale) {}
     SDL_FRect returnButton(bool leave) const { return box(leave?57.f:-57.f,165,106,28); }
     SDL_FRect box(float cx,float cy,float width,float height) const {
         // Keep the nine-slice button edges together at fractional display scales.
-        return {std::round(x+(cx-width/2)*scale),std::round(y+(cy-135-height/2)*scale),
+        return {std::round(x+(cx-width/2)*scale),std::round(y+(cy-135)*pitch-height*.5f*scale),
                 std::round(width*scale),std::round(height*scale)};
+    }
+    // Let button rows use the extra vertical room in portrait orientation.
+    // Icons, the title and slider grips keep their original aspect ratios.
+    SDL_FRect control(float cx,float cy,float width,float height) const {
+        return box(cx,cy,width,height*pitch/scale);
     }
 };
 // Six pixels of travel margin leave room for the grip at both ends.
@@ -235,11 +242,11 @@ void StartMenu::drawLoading(int w,int h) {
 
 std::vector<StartMenu::Item> StartMenu::items() const {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     Layout layout(w,h);
     std::vector<Item> entries;
     const auto add=[&](Action action,float y,const std::string& value,float x=0,float width=160,float height=22) {
-        entries.push_back({action,layout.box(x,y,width,height),value});
+        entries.push_back({action,layout.control(x,y,width,height),value});
     };
     if (page==Home) {
         add(Solo,115,i18n::tr("EINZELSPIELER"),0,160,24);
@@ -307,7 +314,7 @@ std::vector<StartMenu::Item> StartMenu::items() const {
             const auto value=i ? std::to_string(s.volume[i-1])+" %" :
                                s.fps ? std::to_string(s.fps)+" FPS" : i18n::tr("MAX");
             add(Action(Rate+i),y,value,-5,132,20);
-            entries.back().valueBox=layout.box(94,y,58,18);
+            entries.back().valueBox=layout.control(94,y,58,18);
         }
         const auto keyLabel=[&](int i, SDL_Scancode key) {
             return binding==i ? "..." : GameSettings::keyName(key);
@@ -489,7 +496,7 @@ void StartMenu::handleReturnPrompt(const SDL_Event& event,int w,int h) {
     if (!down || (!mouse && !tap)) return;
     const auto up=tap ? SDL_FPoint{event.tfinger.x*w,event.tfinger.y*h} : buttons.point;
     for (auto choice:{ReturnChoice::Resume,ReturnChoice::Leave}) {
-        const auto box=Layout(w,h).returnButton(choice==ReturnChoice::Leave);
+        const auto box=Layout(w,h,false).returnButton(choice==ReturnChoice::Leave);
         if (SDL_PointInRectFloat(&*down,&box) && SDL_PointInRectFloat(&up,&box)) return choose(choice);
     }
 }
@@ -507,7 +514,7 @@ void StartMenu::handleEvent(SDL_Event& event) {
     const bool escape=code==SDL_SCANCODE_ESCAPE;
     if (event.type==SDL_EVENT_KEY_DOWN && event.key.repeat && event.key.scancode==SDL_SCANCODE_ESCAPE) return;
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (returnChoice!=ReturnChoice::Closed) return handleReturnPrompt(event,w,h);
     if (game) {
         if (escape && !game->handlesEscape()) {
@@ -739,7 +746,7 @@ void StartMenu::update(double dt) {
     if (pending) {
         if (lan) {
             int w,h;
-            SDL_GetRenderOutputSize(renderer,&w,&h);
+            Display::size(renderer,&w,&h);
             lan->poll(nullptr,w,h);
             if (lan->state()==LanSession::Failed) pending->cancel=true;
         }
@@ -748,7 +755,7 @@ void StartMenu::update(double dt) {
     if (!game) clock+=dt;
     if (lan) {
         int w,h;
-        SDL_GetRenderOutputSize(renderer,&w,&h);
+        Display::size(renderer,&w,&h);
         const auto before=lan->state();
         lan->poll(game.get(),w,h);
         if (lan->state()==LanSession::Failed) {
@@ -781,7 +788,7 @@ void StartMenu::dimBackground() {
 }
 
 void StartMenu::drawReturnPrompt(int w,int h) {
-    const Layout layout(w,h);
+    const Layout layout(w,h,false);
     dimBackground();
     const auto card=layout.box(0,135,256,122);
     SDL_RenderTexture(renderer,returnArt.get(),nullptr,&card);
@@ -799,7 +806,7 @@ void StartMenu::drawReturnPrompt(int w,int h) {
 
 void StartMenu::render(double fps) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (pending) {
         drawLoading(w,h);
         if (lan) lan->publish(renderer,false,-1);
@@ -816,9 +823,9 @@ void StartMenu::render(double fps) {
     Layout layout(w,h);
     auto label=[&](const std::string& value,float x,float y,float size,SDL_Color color,float width=300) {
         const auto center=layout.box(x,y,0,0);
-        int px=std::max(1,int(std::round(size*layout.scale)));
+        int px=std::max(1,int(std::round(size*std::sqrt(layout.scale*layout.pitch))));
         Text font(px,ink,1,renderer);
-        font.fitLabel(value,width*layout.scale,8*size*layout.scale,px);
+        font.fitLabel(value,width*layout.scale,8*size*layout.pitch,px);
         px=font.getScale();
         const auto left=std::round(center.x-font.measureTextWidth(value)/2.f);
         const auto top=std::round(center.y-font.labelHeight(value)/2.f);
@@ -847,7 +854,7 @@ void StartMenu::render(double fps) {
         SDL_RenderTexture(renderer,logo.get(),nullptr,&title);
         if (focus==Story) label(i18n::tr("DEIN DORF   MIT GESCHICHTE"),0,243,1,ivory);
     } else {
-        const SDL_FRect source{0,73,32,32},panel=layout.box(0,134,288,260);
+        const SDL_FRect source{0,73,32,32},panel=layout.control(0,134,288,260);
         SDL_RenderTexture9Grid(renderer,art.get(),&source,4,4,4,5,layout.scale,&panel);
         if (page==Worlds) {
             label(i18n::tr("MEINE WELTEN"),0,24,2,gold);
@@ -899,11 +906,12 @@ void StartMenu::render(double fps) {
             label(i18n::tr("EINSTELLUNGEN"),0,19,2,gold);
             label(i18n::tr("GRAFIK"),-98,41,1,ivory,50);
             label(i18n::tr("SPRACHE"),29,41,1,ivory,48);
-            for (int i=0;i<4;++i) label(i18n::tr(direction[i]),(i-1.5f)*63,140,1,ivory);
+            for (int i=0;i<4;++i) label(i18n::tr(direction[i]),(i-1.5f)*63,140,1,ivory,58);
             for (int i=0;i<GameSettings::ShortcutCount;++i)
                 label(i18n::tr(commands[i]),(i-2.f)*50,173,1,ivory,48);
             if (status.empty() && binding==-1) {
-                if (focus==0) label(i18n::tr("SPARSAM   RUHIGES WASSER UND WENIGER DETAILS"),0,211,1,gold,248);
+                if (focus==0 && owner.settings.quality==GameSettings::Economy)
+                    label(i18n::tr("SPARSAM   RUHIGES WASSER UND WENIGER DETAILS"),0,211,1,gold,248);
                 if (entries[focus].action==Rate) label(valueInput ? i18n::tr("30-500 FPS   ENTER OK   ESC ABBRUCH") :
                     i18n::tr("30-500 FPS   DOPPELKLICK AUF ZAHL"),0,211,1,gold,248);
                 else if (entries[focus].isSlider()) label(valueInput ? i18n::tr("0-100 %   ENTER OK   ESC ABBRUCH") :
@@ -932,11 +940,11 @@ void StartMenu::render(double fps) {
         const auto& item=entries[i];
         const bool main=page==Home;
         const float x=(item.bounds.x+item.bounds.w*.5f-layout.x)/layout.scale;
-        const float y=(item.bounds.y+item.bounds.h*.5f-layout.y)/layout.scale+134;
+        const float y=(item.bounds.y+item.bounds.h*.5f-layout.y)/layout.pitch+134;
         if (item.isSlider()) {
             const bool rate=item.action==Rate;
             const auto rowY=y+1;
-            label(i18n::tr(sliderNames[item.action-Rate]),-98,rowY,1,ivory,50);
+            label(i18n::tr(sliderNames[item.action-Rate]),-101,rowY,1,ivory,58);
             auto box=item.valueBox;
             const bool editingValue=valueInput && valueInput->action==item.action;
             const auto state=buttons.state(box,focus==i);

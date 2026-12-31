@@ -1,4 +1,5 @@
 #include "strategy_scene.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include "map_camera.h"
 
@@ -16,7 +17,7 @@ bool contains(SDL_FRect r,float x,float y) {
 
 StrategyScene::StrategyScene(SDL_Renderer* r)
     : renderer(r),ground(r,terrain,Campaign::size),spriteAtlas(r),heroAnimation(r),text(2,paper,1,r) {
-    SDL_GetRenderOutputSize(renderer,&width,&height);
+    Display::size(renderer,&width,&height);
     if (char* path=SDL_GetPrefPath("Jochengehtab","FarmingGame")) {
         savePath=std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(path)))/"campaign-v1.sav";
         checkpoint=savePath;
@@ -212,8 +213,13 @@ void StrategyScene::selectGroup(SDL_FPoint a,SDL_FPoint b) {
 }
 
 void StrategyScene::handleEvent(SDL_Event& event) {
+    if (Display::interruptsTouch(event.type)) {
+        mouse.cancelTouch();
+        groupFinger.reset();
+        dragStart.reset();
+    }
     cameraPan.handleEvent(event);
-    SDL_GetRenderOutputSize(renderer,&width,&height);
+    Display::size(renderer,&width,&height);
     controls.update(event,width,height);
     const MapViewport view{width,height};
     panel();
@@ -441,7 +447,7 @@ void StrategyScene::drawMap() {
 }
 
 void StrategyScene::render(double) {
-    SDL_GetRenderOutputSize(renderer,&width,&height);
+    Display::size(renderer,&width,&height);
     if (mapOpen) drawMap();
     else {
         ground.light.sky=dayCycle.light();

@@ -421,9 +421,9 @@ struct View {
                 const float half=std::max(0.f,2*(60-border(0,y,extent)))*zoom/scale;
                 const int left=std::clamp(int(std::ceil(-half-x0)),0,columns);
                 const int right=std::clamp(int(std::ceil(half-x0)),left,columns);
-                for (int i=0;i<left;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
+                for (int i=0;i<left;++i) row[i]=SDL_Swap32BE(weather((x0+i)*scale/zoom,y,wind,mist));
                 std::fill(row+left,row+right,0);
-                for (int i=right;i<columns;++i) row[i]=weather((x0+i)*scale/zoom,y,wind,mist);
+                for (int i=right;i<columns;++i) row[i]=SDL_Swap32BE(weather((x0+i)*scale/zoom,y,wind,mist));
                 leftEnd=std::max(leftEnd,left);
                 rightStart=std::min(rightStart,right);
             }
@@ -623,7 +623,7 @@ void MountainRange::render(SDL_Renderer* renderer, TileModel& model, int extent,
     const int w=width/scale+2+2*pad,h=height/scale+2+2*pad;
     if (!clouds || clouds->w!=w || clouds->h!=h) {
         cloudZoom=0;
-        clouds.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888,SDL_TEXTUREACCESS_STREAMING,w,h));
+        clouds.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,w,h));
         if (clouds) {
             SDL_SetTextureScaleMode(clouds.get(),SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(clouds.get(),SDL_BLENDMODE_BLEND);

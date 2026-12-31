@@ -1,4 +1,5 @@
 #include "tile_scene.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include "map_camera.h"
 #include <cmath>
@@ -228,7 +229,7 @@ void TileScene::fly(double dt) {
         trip.anchor={trip.ground.x,std::lerp(a.y,b.y,along)-trip.lift};
     }
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     camera.zoom=std::lerp(trip.zoom,1.f,height);
     auto focus=trip.anchor;
     if (sailing) {

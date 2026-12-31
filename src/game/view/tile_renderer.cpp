@@ -416,6 +416,7 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // valid until the set of patches changes or foliage is invalidated.
     const int right=int(std::ceil((width+margin-ox)/step));
     const int bottom=int(std::ceil((height+margin-oy)/step));
+    visible.reserve((right-left)*(bottom-top));
     const std::array window{left,top,right,bottom};
     const bool rebuild=!progress && cachedView!=mirror;
     const bool sortTrees=rebuild && (cachedView.zoom!=zoom || window!=treeWindow);
@@ -456,15 +457,25 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
     // Use spare frames between water updates. Never compete with a visible
     // rebuild, change the zoom limit or evict part of the current window.
     const std::size_t bytes = (handheld ? 24u : 48u) * 1024 * 1024;
-    const std::size_t budget = bytes / (size * size * 4);
-    if (rebuild && !updated && !software && zoom<=.625f && cachedView.zoom==zoom &&
-        (right-left+1)*(bottom-top+1)<=int(budget)) {
-        const float dx=cachedView.ox-mirror.ox,dy=cachedView.oy-mirror.oy;
+    std::size_t budget = bytes / (size * size * 4);
+    // At native phone resolution a single High viewport can already fill
+    // the cache. Retain up to one more atlas page for the incoming strip.
+    if (handheld && !software && quality==GameSettings::High)
+        budget=std::max(budget,visible.size()+16);
+    if (rebuild && !updated && !software && zoom<=.625f && cachedView.zoom==zoom) {
+        float dx=cachedView.ox-mirror.ox,dy=cachedView.oy-mirror.oy;
         const float gapX=dx<0 ? -margin-ox-left*step : right*step+ox-width-margin;
         const float gapY=dy<0 ? -margin-oy-top*step : bottom*step+oy-height-margin;
+        if (handheld) {
+            if (!approachingStrip(gapX,dx,bottom-top)) dx=0;
+            if (!approachingStrip(gapY,dy,right-left)) dy=0;
+        }
+        std::size_t spare=budget>visible.size() ? budget-visible.size() : 0;
         prefetchAhead(left,top,right,bottom,dx,dy,step,gapX,gapY,[&](int x,int y) {
+            if (!spare) return true;
             const float distance=std::abs((x+.5f)*span)*.5f+std::abs((y+.5f)*span-half+TILE_HEIGHT*.5f);
             if (distance>half+span*.75f+overhang) return false;
+            --spare;
             const std::array key{x,y,span};
             auto& patch=patches[key];
             patch.used=frame;
@@ -473,15 +484,30 @@ bool TileRenderer::renderCachedGround(float zoom, float ox, float oy, int width,
             return true;
         });
     }
-    SDL_SetRenderTarget(renderer, previous);
-    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    if (updated) {
+        SDL_SetRenderTarget(renderer, previous);
+        SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    }
     if (progress) {
         *progress=total ? float(ready)/total : 1.f;
         return true;
     }
+    // Shared rounded edges make the rectangles disjoint. Submit each atlas
+    // and blend mode together, even after a pan fragmented the page order.
+    if (!software) std::sort(visible.begin(),visible.end(),[](const Visible& a,const Visible& b) {
+        if (a.patch->page!=b.patch->page) return a.patch->page<b.patch->page;
+        return a.patch->edge<b.patch->edge;
+    });
+    SDL_Texture* lastTexture=nullptr;
+    bool lastEdge=false;
     for (const auto& [patch,dst]:visible) {
+        if (dst.x>=width || dst.y>=height || dst.x+dst.w<=0 || dst.y+dst.h<=0) continue;
         auto* texture=patch->page->texture.get();
-        SDL_SetTextureBlendMode(texture,patch->edge ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
+        if (texture!=lastTexture || patch->edge!=lastEdge) {
+            SDL_SetTextureBlendMode(texture,patch->edge ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
+            lastTexture=texture;
+            lastEdge=patch->edge;
+        }
         if (software && (dst.w>width || dst.h>height))
             drawVisible(renderer,texture,dst,{0,0,float(width),float(height)});
         else {

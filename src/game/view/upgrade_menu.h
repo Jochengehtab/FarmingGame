@@ -11,14 +11,14 @@ struct UpgradeMenu {
     static constexpr float row=55;
     int rows,pages;
 
-    UpgradeMenu(int width, int height, int count) {
-        const auto hud=VillagePanel::layout(width,height);
+    UpgradeMenu(int width, int height, int count,bool mobile=GameSettings::mobile) {
+        const auto hud=VillagePanel::layout(width,height,mobile);
         rows=std::min(pageSize/2,(count+1)/2);
         pages=(count+pageSize-1)/pageSize;
         x=10;
         y=hud.option(0).y;
-        // The map and world controls stack at the bottom right on narrow screens.
-        const float bottom=width<490 ? 116.f : 10.f;
+        // The map controls live inside the dropdown, leaving the full height for cards.
+        constexpr float bottom=10.f;
         // Keep enough room for names when only the vertical space is tight.
         widthScale=std::max(0.1f,std::min(hud.scale,(width-20)/350.f));
         s=std::max(0.1f,std::min(widthScale,(height-y-bottom)/totalHeight()));

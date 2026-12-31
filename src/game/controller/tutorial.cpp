@@ -1,4 +1,5 @@
 #include "tutorial.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 #include "game/view/upgrade_menu.h"
 #include "game/view/world_renderer.h"
@@ -95,6 +96,26 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         {i18n::tr("Du bist bereit"), i18n::tr("FERTIG bringt dich zurueck. Waehle einen Ort auf der Karte."),
          i18n::tr("Mit DORFMENUE und KARTE kommst du zur Karte zurueck.")}
     });
+    if (GameSettings::mobile) {
+        if (!world.singleMap) lessons[Map].first=i18n::tr("Tippe auf die Karte, um ein Gebiet zu betreten.");
+        lessons[Overview].second=i18n::tr("Tippe in der Uebersicht auf HEIMAT, um ins Dorf zu zoomen.");
+        lessons[Home].first=i18n::tr("Ziehe die Karte mit einem Finger. Mit zwei Fingern zoomst du.");
+        lessons[Menu].second=i18n::tr("UEBERSICHT zeigt alle Doerfer. KARTE bringt dich zurueck.");
+        lessons[Hero].first=i18n::tr("Bewege den Helden mit dem Stick links. Tippe rechts auf SPRUNG.");
+        lessons[Squad].first=i18n::tr("Tippe auf eine Figur oder auf ihr Auge, falls sie verdeckt ist.");
+        lessons[Squad].second=i18n::tr("Mit GRUPPE ziehst du einen Rahmen oder tippst weitere Figuren an. Tippe auf den Boden zum Bewegen.");
+        lessons[Depot].first=i18n::tr("Tippe auf ein Gebaeude, um es auszubauen.");
+        lessons[Depot].second=i18n::tr("DORF zeigt Leben und Stufen bis 20.");
+        lessons[Barracks].first=i18n::tr("Oeffne die KASERNE im Dorfmenue. Waehle eine Figur und dann AUFWERTEN.");
+        lessons[Build].first=i18n::tr("Waehle BAUEN und ein Gebaeude. Tippe zweimal auf den Bauplatz.");
+        lessons[Build].second=i18n::tr("Mit ABBRECHEN verwirfst du die Vorschau.");
+        lessons[Wood].first=i18n::tr("Tippe mit einem Bauarbeiter auf den Stamm, um einen Baum zu faellen.");
+        lessons[Defense].second=i18n::tr("Tippe mit einem Bauarbeiter auf ein beschaedigtes Gebaeude.");
+        lessons[Trade].first=i18n::tr("Unter HANDEL kannst du Haendlern folgen und Routen pausieren.");
+        lessons[Tower].first=i18n::tr("Tippe mit deinen Truppen auf den Turm. Ist er verdeckt, tippe erst auf BEFEHL.");
+        lessons[Tower].second=i18n::tr("ABWAHL bricht den Angriff ab und waehlt wieder den Helden.");
+        lessons[Story].second=i18n::tr("Folge dem Herz zum Rathaus. Tippe beim vierten Schlag.");
+    }
     prepareWorksite();
     village.loadStoryArt();
     village.camera=start;
@@ -104,7 +125,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         return;
     }
     int w,h;
-    SDL_GetRenderOutputSize(r,&w,&h);
+    Display::size(r,&w,&h);
     const auto p=start.screenToWorld(w/2,h/2);
     // Find a nearby land pixel without modifying the player's selection.
     float best=std::numeric_limits<float>::max();
@@ -186,7 +207,7 @@ void Tutorial::go(Stop page) {
     if (page==Map) from=mapStart;
     else if (stop==Map) {
         int w,h;
-        SDL_GetRenderOutputSize(renderer,&w,&h);
+        Display::size(renderer,&w,&h);
         const auto home=village.projectFoot(village.houses[0]);
         const float z=std::min(w/550.f,h/480.f);
         from={z,w*.5f-home.x*z,h*.38f-home.y*z};
@@ -238,7 +259,7 @@ bool Tutorial::act(Action action) {
 
 bool Tutorial::handleEvent(const SDL_Event& event) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     controls.update(event,w,h);
     if (event.type==SDL_EVENT_WINDOW_FOCUS_LOST) {
         pressed=None;
@@ -414,7 +435,7 @@ Tutorial::Focus Tutorial::focus(const VillagePanel::Layout& hud) {
 
 void Tutorial::render(WorldRenderer& world) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (w<=0 || h<=0) return;
     const auto ui=layout(w,h);
     const bool expanded=village.panel.menuOpen || stop==Build || stop==Market;

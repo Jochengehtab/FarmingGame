@@ -1,4 +1,5 @@
 #include "region_load.h"
+#include "engine/ui/display.h"
 #include "game/i18n/language.h"
 
 namespace {
@@ -39,14 +40,14 @@ std::unique_ptr<TileScene> RegionLoad::update(SceneManager& scenes,double dt) {
         else if (scenes.chronicle==SceneManager::Following && village->storyFrame && !village->tale &&
             !village->finished()) {
             int w,h;
-            SDL_GetRenderOutputSize(renderer,&w,&h);
+            Display::size(renderer,&w,&h);
             village->followStory(w,h);
         } else village->showOverview();
         goal=.47f;
         stage=Ground;
     } else if (stage==Ground) {
         int w,h;
-        SDL_GetRenderOutputSize(renderer,&w,&h);
+        Display::size(renderer,&w,&h);
         if (w<=0 || h<=0) return {};
         if (village->overview) village->fitOverview(w,h);
         village->tileRenderer.light.sky=village->dayCycle.light();
@@ -65,7 +66,7 @@ std::unique_ptr<TileScene> RegionLoad::update(SceneManager& scenes,double dt) {
 // Neither scene advances during a fade. Reuse its last frame until a resize.
 void RegionLoad::drawCached(const std::function<void()>& paint) {
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (!snapshot || snapshot->w!=w || snapshot->h!=h) {
         snapshot.reset(SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_TARGET,w,h));
         auto* prior=SDL_GetRenderTarget(renderer);
@@ -86,7 +87,7 @@ void RegionLoad::render(double fps) {
     // Warm up lazily loaded unit textures behind the opaque curtain. No
     // combat, autosaves or simulation ticks run until the map hands over.
     int w,h;
-    SDL_GetRenderOutputSize(renderer,&w,&h);
+    Display::size(renderer,&w,&h);
     if (!showMap() && stage!=Ready) snapshot.reset();
     if (stage==Figures) {
         const float fraction=village->renderVillage(w,h,&warmIndex);

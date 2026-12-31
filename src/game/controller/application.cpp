@@ -3,6 +3,7 @@
 #include "start_menu.h"
 #include "game/audio/game_music.h"
 #include "engine/ui/text.h"
+#include "engine/ui/display.h"
 #if defined(SDL_PLATFORM_LINUX) && !defined(SDL_PLATFORM_ANDROID)
 #include <SDL3_image/SDL_image.h>
 #include "game/core/consts.h"
@@ -37,6 +38,9 @@ Application::~Application() {
 bool Application::init() {
     constexpr auto title="Das Kraftwerk";
     SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING,title);
+#if defined(SDL_PLATFORM_ANDROID)
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON,"1");
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return false;
@@ -61,6 +65,7 @@ bool Application::init() {
     }
 #endif
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    Display::fitWindow(renderer);
 
     // Boot default scene
     // Keep the existing save and settings directory across the title change.
@@ -141,6 +146,7 @@ void Application::run() {
         const Uint64 startEvents = SDL_GetPerformanceCounter();
         while (SDL_PollEvent(&event)) {
             eventCountAccum++;
+            if (!Display::mapEvent(renderer,event)) continue;
             // Global exit conditions
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
@@ -158,10 +164,6 @@ void Application::run() {
                     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not switch fullscreen: %s", SDL_GetError());
             }
 
-            // Mouse events use window coordinates, while scenes use renderer pixels.
-            if (event.type == SDL_EVENT_MOUSE_MOTION || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN
-                || event.type == SDL_EVENT_MOUSE_BUTTON_UP || event.type == SDL_EVENT_MOUSE_WHEEL)
-                SDL_ConvertEventToRenderCoordinates(renderer, &event);
             sceneManager.handleEvent(event);
         }
         const Uint64 endEvents = SDL_GetPerformanceCounter();

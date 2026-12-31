@@ -130,7 +130,7 @@ jobs:
           # Override the default package list: the legacy "tools" package was removed.
           packages: platform-tools platforms;android-35 build-tools;34.0.0 ndk;${{ env.NDK_VERSION }} cmake;3.31.6
 
-      - name: Build Debug APK
+      - name: Build optimized Android test APK
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -143,16 +143,16 @@ jobs:
           export CCACHE_COMPILERCHECK="string:${fingerprint%% *}"
           cd android
           chmod +x gradlew
-          ./gradlew --build-cache assembleDebug
+          ./gradlew --build-cache :app:assemblePerformance
 
       - name: Verify the APK signature, native libraries and game assets
         run: |
-          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          apk=android/app/build/outputs/apk/performance/app-performance.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
           unzip -tqq "$apk" assets/assets/{roster_hero,roster_marshal,roster_brummfels,roster_bee,roster_dragonfly,company_void,company_motor,company_volt,company_steam,village_trade,village_wake}_{1..6}.png \
             assets/assets/roster_shield_float_{1..4}.png
           unzip -tqq "$apk" lib/arm64-v8a/{libmain.so,libSDL3.so,libSDL3_image.so,libc++_shared.so} \
-            assets/assets/{menu,das_kraftwerk,tutorial_pointer,story_works,village_depot,mine_cart_20}.png \
+            assets/assets/{menu,buttons,touch_stick,das_kraftwerk,tutorial_pointer,story_works,village_depot,mine_cart_20}.png \
             assets/assets/{story_awakening,story_first_sight,story_prototypes,story_foundry_structure,story_foundry_vat,story_wake_light,story_broken_lines}.png \
             assets/assets/{story_unique_devices,story_unique_specimens,story_service_units,story_backwall}.png \
             assets/assets/{story_tunnel,story_flight,story_adversary,story_selection}.png \
@@ -161,7 +161,13 @@ jobs:
             assets/assets/{erwachen,werk_null}.wav \
             assets/assets/{morgentau,glutwacht,apfelmarkt,feldwacht,gluehmoos,kesselfeuer,dorfklaenge,aktionsklaenge,hainluft,nachtluft}.wav
 
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -Fx "application-label:'Das Kraftwerk'"
+          badging=$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk")
+          grep -Fx "application-label:'Das Kraftwerk'" <<< "$badging"
+          if grep -q '^application-debuggable' <<< "$badging"; then
+            echo "::error::The test APK must use the optimized build."
+            exit 1
+          fi
+          grep -Eh '^CMAKE_BUILD_TYPE:[^=]+=(Release|RelWithDebInfo)$' android/app/.cxx/*/*/arm64-v8a/CMakeCache.txt
           cp "$apk" "Das Kraftwerk.apk"
 
       - name: Upload Android APK

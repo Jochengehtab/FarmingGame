@@ -42,9 +42,7 @@ void TileScene::showOverview() {
     panel.close();
     panel.following=-1;
     proposal.reset();
-    dragStart.reset();
-    panStart.reset();
-    draggingSelection=false;
+    cancelGestures();
 }
 
 void TileScene::leaveOverview() {
@@ -175,7 +173,7 @@ void TileScene::renderOverview(int w,int h,double fps) {
         std::min(width,std::max(510,w-150)-(left-18)));
     row(left,top+27,i18n::tr("GRUEN  VERBUENDETE     ROT  FEINDE     GOLD  ANGREIFER"),paper,width);
     row(18,h-29,i18n::tr("ORT ANKLICKEN ZUM ZOOMEN"),paper,w-140);
-    mapUI.render(fps,std::max(550,w-115));
+    mapUI.render(fps,w*.8f);
 }
 
 void TileScene::renderWarning(int w,int h) {

@@ -26,13 +26,6 @@ inline int idx(const int x, const int y) {
 	return y * MAP_WIDTH + x;
 }
 
-static constexpr float uiScale =
-#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
-	2.2f;
-#else
-		1.0f;
-#endif
-
 inline std::string getAssetPath(const std::string& relativePath) {
 	static std::string prefPath = "";
 	static std::string basePath = "";

@@ -7,6 +7,7 @@
 #include "game/model/world_model.h"
 #include "game/view/tile_renderer.h"
 #include "game/view/patch_prefetch.h"
+#include "game/view/render_bands.h"
 #include "engine/view/figure_animations.h"
 #include "game/view/world_renderer.h"
 #include "game/view/village_levels_art.h"
@@ -15,6 +16,24 @@ uint32_t g_tilesRendered = 0;
 
 static void check(bool condition, const char* message) {
     if (!condition) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
+}
+
+static void checkRenderBands() {
+    std::array<int,97> visits{};
+    for (int count:{0,1,2,3,7,97,36,97}) {
+        visits.fill(0);
+        renderBands(count,[&](int row) { renderBands(2,[&](int){ ++visits.at(row); }); });
+        for (int i=0;i<int(visits.size());++i)
+            check(visits[i]==(i<count ? 2 : 0),"Each nested render band completes exactly once");
+    }
+    for (int fail:{0,96}) {
+        bool caught=false;
+        try { renderBands(97,[&](int i){ if (i==fail) throw i; }); }
+        catch (int i) { caught=i==fail; }
+        check(caught,"Render bands propagate both caller and worker failures");
+    }
+    renderBands(97,[&](int i){ visits.at(i)=i; });
+    for (int i=0;i<97;++i) check(visits[i]==i,"Workers are reusable after a failed frame");
 }
 
 static std::vector<uint32_t> copyFrame(const SDL_Surface* surface) {
@@ -700,6 +719,10 @@ static void checkTileTransitions(SDL_Renderer* renderer, SDL_Surface* surface) {
 }
 
 static void checkPanPrefetch() {
+    check(!approachingStrip(100,2,10) && !approachingStrip(0,0,10),
+          "Short or stationary drags defer distant terrain");
+    check(approachingStrip(10,-2,10) && approachingStrip(100,8,10),
+          "A nearby seam or fast camera schedules the incoming strip");
     std::vector<std::array<int,2>> ready;
     const auto pan=[&](float dx,float dy) {
         prefetchAhead(-1,0,1,2,dx,dy,100,30,10,[&](int x,int y) {
@@ -725,7 +748,7 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     TileRenderer view(renderer, world);
     const auto center = TileModel::tileToWorld(818, 867);
     check(world.isRiverTile(818,867),"The overview pan includes the mountain river bend");
-    const auto draw = [&](TileRenderer& camera, float zoom, int pan) {
+    const auto draw = [&](TileRenderer& camera, float zoom, float pan) {
         g_tilesRendered = 0;
         SDL_RenderClear(renderer);
         camera.render(zoom, surface->w/2 - center.x*zoom + pan, surface->h/2 - center.y*zoom,
@@ -772,6 +795,14 @@ static void checkDistantPatches(SDL_Renderer* renderer, SDL_Surface* surface) {
     view.setQuality(GameSettings::High,true);
     fresh.setQuality(GameSettings::High,false);
     check(draw(view,.2f,0)==draw(fresh,.2f,0),"High quality retains the desktop overview on mobile");
+    for (float zoom:{.375f,.5625f,1.25f,.2f}) {
+        draw(view,zoom,316.5f);
+        draw(view,zoom,-197.25f);
+        view.update(.17);
+        fresh.update(.17);
+        check(draw(view,zoom,22.5f)==draw(fresh,zoom,22.5f),
+              "Mobile High matches desktop after panning, reversing, zooming and advancing water");
+    }
 }
 
 static void checkStairRendering(SDL_Renderer* renderer, SDL_Surface* surface) {
@@ -1286,6 +1317,11 @@ static void checkMountainStreams(SDL_Renderer* renderer,SDL_Surface* surface) {
         checkOpening(renderer,surface,map,view.light.sky,1,-float(ox),-float(oy),before);
         view.update(.2);
         const auto after=sample(ox,oy);
+        // Force a full upload, then reuse it at native scale. Partial cells
+        // on all four sides must match the clipped, parallel water pass.
+        view.render(.5f,0,0);
+        SDL_RenderPresent(renderer);
+        check(sample(ox,oy)==after,"Clipped lake pixels match the full single-player water texture");
         sample(0,0);
         sample(MAP_WIDTH-surface->w,MAP_HEIGHT-surface->h);
         check(sample(ox,oy)==after,"A large pan within a water tick repaints the new region at the same phase");
@@ -1441,6 +1477,7 @@ int main() {
     }
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     check(SDL_Init(SDL_INIT_VIDEO), "Initialize headless world-water renderer");
+    checkRenderBands();
     checkSeeds();
     WorldModel world;
     const auto story=world.selectionAt(100,300);

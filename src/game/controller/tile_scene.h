@@ -16,6 +16,7 @@
 #include "game/view/strategy_atlas.h"
 #include "game/view/building_collapses.h"
 #include "game/view/village_panel.h"
+#include "game/view/village_touch.h"
 #include "game/view/ship_menu.h"
 #include "game/model/water_route.h"
 #include "game/view/mine_rail.h"
@@ -26,13 +27,6 @@
 #include "engine/input/camera_pan.h"
 #include "engine/input/virtual_joystick.h"
 #include "engine/ui/ui_manager.h"
-
-// The joystick should only show on mobile platforms so we define this macro
-#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
-#define GAME_MOBILE 1
-#else
-#define GAME_MOBILE 0
-#endif
 
 class StoryMemory;
 class Sunrise;
@@ -45,7 +39,7 @@ public:
     bool readingStory() const { return reading; }
     bool handlesEscape() const override {
         return flight || readingStory() || overview || fallFrame>0 || finished() || panel.active() ||
-               dragStart || skeleton.hasTarget() || (!selected.empty() && *selected.rbegin()!=0);
+               dragStart || touch.mode!=VillageTouch::None || skeleton.hasTarget() || (!selected.empty() && *selected.rbegin()!=0);
     }
 
     float villageNight() const override { return dayCycle.light().night; }
@@ -85,6 +79,7 @@ private:
         FigureAnimations::load(renderer,"assets/village_actions.png"),SDL_DestroyTexture};
     decltype(actionIcons) raidAlertArt{FigureAnimations::load(renderer,"assets/village_raid_alert.png"),SDL_DestroyTexture};
     decltype(actionIcons) shipIcon{FigureAnimations::load(renderer,"assets/ship_button.png"),SDL_DestroyTexture};
+    decltype(actionIcons) stickArt{nullptr,SDL_DestroyTexture};
     ShipMenu ships;
     struct Pier {
         int slot;
@@ -276,6 +271,9 @@ private:
     void showRepairNotice(const std::string& message);
     enum class Click { Mouse, Touch, Order };
     void handleWorldClick(SDL_FPoint screen, Click click, bool additive = false);
+    bool touchEvent(const SDL_Event& event,int w,int h);
+    void cancelGestures();
+    void clearSelection();
     bool handleVillageClick(SDL_FPoint screen, bool touch);
     void focusVillage(int base);
     void toggleVillageMenu(GameSettings::Shortcut action, int w, int h);
@@ -341,4 +339,5 @@ private:
     CameraPan cameraPan;
     UIManager ui;
     VirtualJoystick joystick;
+    VillageTouch touch;
 };

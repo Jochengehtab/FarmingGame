@@ -95,9 +95,13 @@ inline SDL_Color bankFoam(int x, int depth) {
 }
 
 inline SDL_Texture* makeTexture(SDL_Renderer* renderer, const std::uint32_t* pixels, int height, SDL_BlendMode blend) {
-    auto* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STATIC, size, height);
+    auto* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, size, height);
     if (texture) {
-        SDL_UpdateTexture(texture, nullptr, pixels, size * sizeof(*pixels));
+        // The shared source pattern stays packed RRGGBBAA. Only the GPU
+        // copy needs native RGBA bytes, including later lighting updates.
+        std::vector<Uint32> bytes(size*height);
+        for (int i=0;i<size*height;++i) bytes[i]=SDL_Swap32BE(pixels[i]);
+        SDL_UpdateTexture(texture, nullptr, bytes.data(), size * sizeof(*pixels));
         SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
         SDL_SetTextureBlendMode(texture, blend);
     }

@@ -79,6 +79,111 @@ void click(Scene& menu,float x,float y,bool touch=false,Uint8 clicks=1) {
     menu.handleEvent(e);
 }
 
+void finishOpening(StartMenu& menu,Screen& screen);
+
+void checkMobileLayout() {
+    // Simulate a camera cutout, a bottom gesture area and asymmetric insets.
+    Screen screen(2520,1560);
+    auto* r=screen.renderer;
+    UIManager controls(r,true);
+    const VillageTouch::Layout tablet(1104,855);
+    require(tablet.columns==4 && tablet.button(VillageTouch::Group).x>=855*.5f &&
+            tablet.top()>855*.8f,"Tablet controls stay in one bottom row and leave the worksite tappable");
+    int chosen=-1;
+    for (int i=0;i<4;++i)
+        controls.addButton(i==3?"PROLOG SPIELEN":"TUTORIAL",[&,i]{ chosen=i; });
+    const auto finger=[&](Uint32 type,int x,int y) {
+        SDL_Event e{};
+        e.type=type;
+        e.tfinger.x=float(x)/screen.image->w;
+        e.tfinger.y=float(y)/screen.image->h;
+        e.tfinger.fingerID=3;
+        return e;
+    };
+    for (SDL_Rect area: {SDL_Rect{76,0,2400,1080}, {24,32,1280,720}, {0,20,800,360},
+                         {15,5,320,240}, {12,32,360,760}, {32,12,1080,1500}}) {
+        require(SDL_SetRenderViewport(r,&area),"Simulate mobile viewport");
+        int w,h;
+        require(Display::size(r,&w,&h) && w==area.w && h==area.h,"Use the safe area at native resolution");
+        const auto fits=[&](SDL_FRect box) {
+            return box.x>=0 && box.y>=0 && box.w>0 && box.h>0 && box.x+box.w<=w && box.y+box.h<=h;
+        };
+        const auto ui=VillagePanel::layout(w,h,true);
+        const VillageTouch::Layout bar(w,h);
+        const auto prompt=bar.notice(w,h,380,47);
+        require(fits(prompt) && prompt.y+prompt.h<=bar.top(),"Story prompt leaves the touch commands clear");
+        for (auto action:{VillageTouch::Group,VillageTouch::Order,VillageTouch::Clear,VillageTouch::Jump}) {
+            const auto button=bar.button(action);
+            require(fits(button) && button.x>=.42f*std::min(w,h) &&
+                    VillageTouch::at({button.x+button.w/2,button.y+button.h/2},bar,false)==action,
+                    "Every touch command has its own target away from the stick");
+        }
+        const UpgradeMenu upgrades(w,h,18,true);
+        require(fits(ui.dock()) && fits(ui.village(4)) && fits(ui.chronicle()) && fits(ui.ships()) &&
+                fits(ui.option(5)) && fits(ui.upgrade()) && fits(upgrades.bounds()) && fits(upgrades.buy()) &&
+                fits(ShipMenu::Layout(w,h).bounds()),"Village menus and ship and upgrade cards fit the viewport");
+
+        SDL_SetRenderDrawColor(r,0,0,0,255);
+        SDL_RenderClear(r);
+        controls.render(60,w);
+        SDL_RenderPresent(r);
+        // Detect the actual four painted buttons, without reusing their layout formula.
+        const int x=area.x+w-int(35*Display::controlScale(w,h,true));
+        int start=-1,expected=3;
+        for (int y=area.y;y<area.y+h;++y) {
+            SDL_Color c{};
+            require(SDL_ReadSurfacePixel(screen.image,x,y,&c.r,&c.g,&c.b,&c.a),"Read button column");
+            if (c.r || c.g || c.b) {
+                if (start<0) start=y;
+            } else if (start>=0) {
+                chosen=-1;
+                for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
+                    auto e=finger(type,x,(start+y)/2);
+                    require(Display::mapEvent(r,e) && controls.handleEvent(e,w,h),"Touch follows visible button");
+                }
+                require(expected>=0 && chosen==expected--,"Only the intended menu entry fires");
+                start=-1;
+            }
+        }
+        require(expected==-1 && start<0,"Four complete, separated buttons survive a resize");
+        auto edge=finger(SDL_EVENT_FINGER_DOWN,area.x+w/2,area.y+h+2);
+        require(!Display::mapEvent(r,edge),"System gesture margin cannot start a game action");
+        edge.type=SDL_EVENT_FINGER_UP;
+        require(Display::mapEvent(r,edge) && edge.type==SDL_EVENT_FINGER_CANCELED,"Releasing outside cancels a tap");
+    }
+
+    SDL_Rect safe{116,19,960,540};
+    SDL_SetRenderViewport(r,&safe);
+    SceneManager sm;
+    StartMenu menu(r,sm);
+    finishOpening(menu,screen);
+    for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
+        auto e=finger(type,safe.x+480,safe.y+418);
+        require(Display::mapEvent(r,e),"Convert inset title screen tap");
+        menu.handleEvent(e);
+    }
+    require(menu.handlesEscape(),"Tap opens settings on an inset title screen");
+    safe={20,36,380,800};
+    SDL_SetRenderViewport(r,&safe);
+    sm.settings.volume[1]=80;
+    for (auto type:{SDL_EVENT_FINGER_DOWN,SDL_EVENT_FINGER_UP}) {
+        auto e=finger(type,safe.x+184,safe.y+329);
+        require(Display::mapEvent(r,e),"Convert portrait slider movement");
+        menu.handleEvent(e);
+    }
+    require(std::abs(sm.settings.volume[1]-50)<=1,"Expanded portrait slider and touch target agree");
+    Display::fitWindow(r);
+    SDL_Event back{};
+    back.type=SDL_EVENT_KEY_DOWN;
+    back.key.scancode=SDL_SCANCODE_AC_BACK;
+    require(Display::mapEvent(r,back) && back.key.scancode==SDL_SCANCODE_ESCAPE,
+            "The Android back action follows game cancellation rules");
+    menu.handleEvent(back);
+    require(!menu.handlesEscape(),"Android back returns from settings to the main menu");
+    int w,h;
+    require(Display::size(r,&w,&h) && w==screen.image->w && h==screen.image->h,"Clearing insets restores full output");
+}
+
 void finishOpening(StartMenu& menu,Screen& screen) {
     require(menu.loading() && menu.handlesEscape(),"Loading captures input until a first frame is shown");
     const auto start=SDL_GetTicks();
@@ -1353,6 +1458,43 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     };
     const auto distance=[](SDL_FPoint a,SDL_FPoint b){return std::hypot(a.x-b.x,a.y-b.y);};
     const auto before=save();
+    const VillageTouch::Layout bar(960,540);
+    const auto command=[&](VillageTouch::Action action){tap(bar.button(action),true);};
+    const auto finger=[&](Uint32 type,int id,float x,float y) {
+        SDL_Event e{};
+        e.type=type;
+        e.tfinger.fingerID=id;
+        e.tfinger.x=x/960;
+        e.tfinger.y=y/540;
+        village->handleEvent(e);
+    };
+    tap(hud.menu(),true);
+    tap(hud.build(),true);
+    tap(hud.option(1),true);
+    click(*village,700,245,true);
+    command(VillageTouch::Cancel);
+    require(!village->handlesEscape() && !(village->takeSounds() & cue(Sound::Build)),
+            "Cancel a tower preview with a finger without building");
+    command(VillageTouch::Group);
+    finger(SDL_EVENT_FINGER_DOWN,3,85,100);
+    finger(SDL_EVENT_FINGER_MOTION,3,875,480);
+    finger(SDL_EVENT_FINGER_CANCELED,3,875,480);
+    require(!(village->takeSounds() & cue(Sound::Select)),"A cancelled box does not select anyone");
+    finger(SDL_EVENT_FINGER_DOWN,4,85,100);
+    finger(SDL_EVENT_FINGER_MOTION,4,875,480);
+    village->render(60);
+    finger(SDL_EVENT_FINGER_UP,4,875,480);
+    require(village->handlesEscape() && (village->takeSounds() & cue(Sound::Select)),
+            "Touch box selects the garrison even when released over a button");
+    command(VillageTouch::Order);
+    click(*village,480,200,true);
+    require(village->takeSounds() & cue(Sound::Order),"A touch order takes priority over opening the home building");
+    command(VillageTouch::Clear);
+    require(!village->handlesEscape(),"Clear returns control to the hero");
+    tap(hud.menu(),true);
+    tap(hud.airship(),true);
+    command(VillageTouch::Cancel);
+    require(!village->handlesEscape(),"Cancel a flight without a keyboard");
     const ShipMenu::Layout fleet(960,540);
     tap(hud.menu());
     tap(hud.ships(),true);
@@ -1418,6 +1560,14 @@ void checkAirship(Screen& screen,const std::filesystem::path& root) {
     const auto home=save();
     require(distance(before[0],home[0])<300 && distance(arrived[1],home[1])<.1f,
             "The return flight only takes selected units");
+    finger(SDL_EVENT_FINGER_DOWN,2,135,405);
+    finger(SDL_EVENT_FINGER_MOTION,2,220,405);
+    command(VillageTouch::Jump);
+    for (int i=0;i<4;++i) village->update(.05);
+    const auto walked=save();
+    require(distance(home[0],walked[0])>1,"A second finger can jump while the stick moves the hero");
+    for (int i=0;i<4;++i) village->update(.05);
+    require(distance(walked[0],save()[0])<.1f,"Losing focus releases the virtual stick");
 }
 
 void checkSoloMap(Screen& screen,const std::filesystem::path& root) {
@@ -2005,7 +2155,8 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
     require(!village->handlesEscape(),"Hidden hints do not intercept Enter");
     toggle();
     require(sm.chronicle==SceneManager::Following,"Resume the chronicle in the same scene");
-    click(*village,480,470,true);
+    const auto prompt=VillageTouch::Layout(960,540).notice(960,540,380*1.125f,47*1.125f);
+    click(*village,prompt.x+prompt.w/2,prompt.y+prompt.h/2,true);
     require(!village->handlesEscape(),"The hero must reach the hall first");
     for (int i=0;i<100 && !village->handlesEscape();++i) tick(1);
     require(village->handlesEscape(),"Reaching the town hall starts the prologue automatically");
@@ -2376,7 +2527,11 @@ void checkStory(Screen& screen,const std::filesystem::path& dir) {
 
 struct Orders final : Scene {
     int clicks=0,commands=0,hovers=0,wheels=0,leaves=0;
+    std::vector<SDL_TouchFingerEvent> contacts;
     void handleEvent(SDL_Event& event) override {
+        if (event.type==SDL_EVENT_FINGER_DOWN || event.type==SDL_EVENT_FINGER_UP ||
+            event.type==SDL_EVENT_FINGER_MOTION || event.type==SDL_EVENT_FINGER_CANCELED)
+            contacts.push_back(event.tfinger);
         if (event.type==SDL_EVENT_MOUSE_MOTION && event.motion.x>158 && event.motion.x<162 &&
             event.motion.y>88 && event.motion.y<92) ++hovers;
         if (event.type==SDL_EVENT_MOUSE_WHEEL && event.wheel.y>0 && event.wheel.mouse_x>158 &&
@@ -2499,6 +2654,39 @@ void checkLan() {
     e.type=SDL_EVENT_WINDOW_FOCUS_LOST;
     peer->control(e,480,360,guestSettings);
     wait([&]{return game.guestPan==0;},"Guest focus loss cannot leave the shared camera moving");
+    const auto contact=[&](Uint32 type,int id,float x,float y) {
+        SDL_Event finger{};
+        finger.type=type;
+        finger.tfinger.fingerID=id;
+        finger.tfinger.x=x/480;
+        finger.tfinger.y=y/360;
+        peer->control(finger,480,360,guestSettings);
+    };
+    contact(SDL_EVENT_FINGER_DOWN,4,240,5); // letterbox
+    contact(SDL_EVENT_FINGER_DOWN,5,240,180);
+    contact(SDL_EVENT_FINGER_DOWN,6,360,112.5f);
+    for (int i=0;i<500;++i) contact(SDL_EVENT_FINGER_MOTION,5,120,180);
+    contact(SDL_EVENT_FINGER_UP,6,360,112.5f);
+    e={};
+    e.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.which=SDL_TOUCH_MOUSEID;
+    e.button.button=SDL_BUTTON_LEFT;
+    e.button.x=240; e.button.y=180;
+    peer->control(e,480,360,guestSettings);
+    e.type=SDL_EVENT_MOUSE_BUTTON_UP;
+    peer->control(e,480,360,guestSettings);
+    e.type=SDL_EVENT_WINDOW_FOCUS_LOST;
+    peer->control(e,480,360,guestSettings);
+    const auto& touches=received->contacts;
+    wait([&]{return touches.size()>=5;},"Two remote fingers arrive on the shared map");
+    require(touches.size()==5 && touches[0].fingerID!=touches[1].fingerID &&
+            touches[0].type==SDL_EVENT_FINGER_DOWN && std::abs(touches[0].y-.5f)<.001f &&
+            touches[1].type==SDL_EVENT_FINGER_DOWN && std::abs(touches[1].y-.25f)<.001f &&
+            touches[2].type==SDL_EVENT_FINGER_MOTION && std::abs(touches[2].x-.25f)<.001f &&
+            touches[2].fingerID==touches[0].fingerID &&
+            touches[3].type==SDL_EVENT_FINGER_UP && touches[3].fingerID==touches[1].fingerID &&
+            touches[4].type==SDL_EVENT_FINGER_CANCELED && touches[4].fingerID==touches[0].fingerID &&
+            received->clicks==1,"Touch respects letterboxing, pressure on the queue, focus loss and synthetic clicks");
     SDL_SetRenderDrawColor(host.renderer,32,220,63,255);
     SDL_FRect patch{157,87,6,6};
     SDL_RenderFillRect(host.renderer,&patch);
@@ -2512,6 +2700,7 @@ int main() {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER,"dummy");
     SDL_SetHint(SDL_HINT_AUDIO_DRIVER,"dummy");
     require(SDL_Init(SDL_INIT_VIDEO),"Initialize SDL");
+    checkMobileLayout();
     const auto dir=std::filesystem::temp_directory_path()/("morgenhain-menu-"+std::to_string(SDL_GetPerformanceCounter()));
     require(std::filesystem::create_directory(dir),"Isolate all test profiles");
     {

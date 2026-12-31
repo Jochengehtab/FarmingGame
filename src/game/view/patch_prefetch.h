@@ -2,6 +2,12 @@
 
 #include <cmath>
 
+// Allow one frame per patch plus a few frames for water ticks. A short
+// drag far from the next seam should not start building an entire strip.
+inline bool approachingStrip(float gap,float speed,int patches) {
+    return speed!=0 && gap<=std::abs(speed)*(patches+patches/3+2);
+}
+
 // Visit the next column and row in travel order. Stop after one missing
 // patch. A reversal or teleport has no queued work to cancel.
 template<class Prepare>

@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/ui/display.h"
 
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -63,7 +64,9 @@ public:
 
         // Regional maps paint one colour per cell. Projected villages also
         // contain fine streams and snow and need every source pixel.
-        waterTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STATIC,
+        // GLES accepts RGBA bytes directly. Store packed RRGGBBAA words
+        // in byte order at the final write, avoiding SDL's per-upload copy.
+        waterTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC,
                                          MAP_WIDTH / waterStep, MAP_HEIGHT / waterStep);
         if (waterTexture) {
             SDL_SetTextureScaleMode(waterTexture, SDL_SCALEMODE_NEAREST);
@@ -85,7 +88,7 @@ public:
 
     void render(const float zoom, const float offX, const float offY) {
         int width, height;
-        if (zoom <= 0 || !SDL_GetCurrentRenderOutputSize(renderer, &width, &height)) return;
+        if (zoom <= 0 || !Display::size(renderer, &width, &height)) return;
         const SDL_FRect screen{0, 0, static_cast<float>(width), static_cast<float>(height)};
         const SDL_FRect dst{offX, offY, MAP_WIDTH * zoom, MAP_HEIGHT * zoom};
         // The scene sets the sky just before drawing. Balanced quality samples
@@ -158,8 +161,15 @@ private:
         Uint32 mirror = 0;
     };
     std::vector<WaterCell> waterCells;
-    struct Inlet { int pixel; Uint32 mirror; };
+    struct Inlet {
+        enum Type : Uint8 { Sea, DeepLake, ShallowLake };
+        Uint16 x;
+        Uint8 line;
+        Type type;
+        Uint32 mirror;
+    };
     std::vector<Inlet> inlets;
+    std::array<std::size_t,waterHeight+1> inletRows{};
     Daylight waterSky;
     std::array<float,oceanSize> glare{};
     std::array<SDL_Color,4> skyColors{};
@@ -171,7 +181,7 @@ private:
     void reflectSky();
     Uint32 reflectBank(int x,int y,int step) const;
     Uint32 surfaceColor(int column,int x,int y,int phase,bool deep,Uint32 mirror,float specular) const;
-    void drawInlets(void* pixels,int pitch,int phase) const;
+    void drawInlets(char* row,int pitch,int phase,int gy) const;
 
     struct LakeMotion {
         double speed;
@@ -184,6 +194,7 @@ private:
         using Kind = WorldModel::WaterKind;
         waterCells.resize(waterWidth * waterHeight);
         for (int gy = 0; gy < waterHeight; ++gy) {
+            inletRows[gy]=inlets.size();
             for (int gx = 0; gx < waterWidth; ++gx) {
                 const int x = gx * PIXEL_SIZE, y = gy * PIXEL_SIZE;
                 auto& cell = waterCells[gy * waterWidth + gx];
@@ -195,10 +206,13 @@ private:
                         if (worldModel.getWaterKindAt(float(x+i),float(y+j))!=Kind::Sea) { offshore=false; break; }
                     if (!offshore) {
                         // A single projected lake or rock face can be narrower than a map cell.
-                        for (int j=y;j<y+PIXEL_SIZE;++j) for (int i=x;i<x+PIXEL_SIZE;++i) {
+                        // Keep each band ordered by x for clipped water uploads.
+                        for (int i=x;i<x+PIXEL_SIZE;++i) for (int j=y;j<y+PIXEL_SIZE;++j) {
                             const auto kind=worldModel.getWaterKindAt(float(i),float(j));
-                            if (kind==Kind::Lake || kind==Kind::Sea)
-                                inlets.push_back({idx(i,j),reflectBank(i,j,1)});
+                            if (kind!=Kind::Lake && kind!=Kind::Sea) continue;
+                            const auto type=kind==Kind::Sea ? Inlet::Sea :
+                                (worldModel.getPixels()[idx(i,j)]>>24)<32 ? Inlet::DeepLake : Inlet::ShallowLake;
+                            inlets.push_back({Uint16(i),Uint8(j-y),type,reflectBank(i,j,1)});
                         }
                         continue;
                     }
@@ -222,6 +236,7 @@ private:
                 cell.foam = wetNeighbors < 4;
             }
         }
+        inletRows[waterHeight]=inlets.size();
     }
 
     void drawSeaCrests(void* pixels, int pitch, double frame, bool offshore = false) const {
@@ -259,14 +274,14 @@ private:
                     }
                     for (int line = 0; line < block; ++line) {
                         auto* row = reinterpret_cast<std::uint32_t*>(static_cast<char*>(pixels) + (y * block + line) * pitch);
-                        const auto base = row[x * block];
+                        const auto base = SDL_Swap32BE(row[x * block]);
                         const auto blend = [&](int shift, int channel) {
                             const int original = static_cast<int>((base >> shift) & 255u);
                             return static_cast<std::uint32_t>(original + (channel - original) * opacity / 100);
                         };
-                        std::fill_n(row + x * block, block,
-                                    (blend(24, color.r) << 24) | (blend(16, color.g) << 16) |
-                                    (blend(8, color.b) << 8) | (base & 255u));
+                        const auto rgba=(blend(24, color.r) << 24) | (blend(16, color.g) << 16) |
+                                        (blend(8, color.b) << 8) | (base & 255u);
+                        std::fill_n(row + x * block, block, SDL_Swap32BE(rgba));
                     }
                 };
                 const bool flip=(hash&256u)!=0;
@@ -343,7 +358,7 @@ private:
         renderBands(oceanSize,[&](int y) {
             auto* row=reinterpret_cast<Uint32*>(static_cast<char*>(pixels)+y*pitch);
             for (int x=0;x<oceanSize;++x)
-                row[x]=rows[y] || columns[x] ? surfaceColor(x,2*x,2*y,phase,true,0,1) : 0;
+                row[x]=rows[y] || columns[x] ? SDL_Swap32BE(surfaceColor(x,2*x,2*y,phase,true,0,1)) : 0;
         });
         drawSeaCrests(pixels, pitch, waterFrame, true);
         SDL_UnlockTexture(ocean);
@@ -353,7 +368,7 @@ private:
 
     void renderOcean(float zoom, const SDL_FRect& map, const SDL_FRect& screen) {
         if (!ocean) {
-            ocean = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, oceanSize, oceanSize);
+            ocean = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, oceanSize, oceanSize);
             if (!ocean) return;
             SDL_SetTextureScaleMode(ocean, SDL_SCALEMODE_NEAREST);
             SDL_SetTextureBlendMode(ocean, SDL_BLENDMODE_NONE);
@@ -459,13 +474,14 @@ private:
                         pixel = (foam & 0xffffff00u) | static_cast<std::uint32_t>(alpha);
                     }
                 }
-                std::fill_n(blocks + x, block, pixel);
+                std::fill_n(blocks + x, block, SDL_Swap32BE(pixel));
             }
             for (int line = 1; line < block; ++line)
                 std::memcpy(row + line * pitch, row, upload.w * sizeof(std::uint32_t));
+            // Partial cells are disjoint from the complete sea cells used by crests.
+            if (inletRows[gy]!=inletRows[gy+1]) drawInlets(row,pitch,seaPhase,gy);
         });
         drawSeaCrests(pixels, pitch, frame);
-        drawInlets(pixels,pitch,seaPhase);
         if (worldModel.singleMap) drawMountainSnow(pixels,pitch,frame);
         drawStreams(pixels,pitch,frame);
         if (renderer && !SDL_UpdateTexture(waterTexture,&upload,pixels,pitch)) waterArea={};
