@@ -52,19 +52,19 @@ constexpr Memory memories[]{
     {150,4400,0,120,Sound::Hammer,"DAS ZEICHEN","NEIN. UND DU MICH?"}
 };
 constexpr int lastMemory=int(std::size(memories))-1;
-// The three paired trials in story_selection pause on their last frame.
+// Hold the last frame of each trial long enough to read the thought.
 constexpr int trialFrames=30, trialMs=200;
-struct TrainingLine { const char *before, *after, *thought; };
+struct TrainingLine { const char *before, *after, *thought; int holdMs; };
 constexpr TrainingLine trainingLines[]{
     {"IM TRAINING GAB ES FUER JEDE NIEDERLAGE EIN KREUZ.",
      "BEIM DRITTEN WURDE MAN AUSSORTIERT.",
-     "ICH STAND RECHTS. IHN HABE ICH NIE WIEDERGESEHEN."},
+     "ICH STAND RECHTS. IHN HABE ICH NIE WIEDERGESEHEN.",3500},
     {"DER MIT DEM HELM REICHTE MIR DIE HAND.",
      "WENN KEINER ZUSCHLUG, BEKAMEN BEIDE EIN KREUZ.",
-     "FUER MICH WAERE ES DAS DRITTE GEWESEN."},
+     "FUER MICH WAERE ES DAS DRITTE GEWESEN.",3500},
     {"ICH WOLLTE SEINE HAND NEHMEN.",
      "ICH SCHLUG ZU. SEIN ERSTES KREUZ. MEIN LICHT WURDE GRUEN.",
-     "SEITDEM DENKE ICH NUR EINS. SCHLAG ZUERST ZU, SONST BIST DU DER NAECHSTE."}
+     "SEITDEM DENKE ICH NUR EINS. SCHLAG ZUERST ZU, SONST BIST DU DER NAECHSTE.",5000}
 };
 // Frame 39 is the empty chamber. At eight seconds the encounter takes
 // over both the flower and the specimen on the right, in deck coordinates.
@@ -229,7 +229,7 @@ void PowerEscape::change(Phase state) {
 bool PowerEscape::reading() const {
     return phase==Recall || (phase==FirstSight && std::lround(elapsed*1000)>=memories[memory].duration) ||
            (trainingMemory() && std::lround(elapsed*1000)>=trialFrames*trialMs) ||
-           (phase==Reflect && (plant.opened!=3 || elapsed>=4.5f)) ||
+           (phase==Reflect && (plant.opened==2 || (plant.opened==3 && elapsed>=4.5f))) ||
            (phase==Ambush && elapsed>=4.5f) ||
            (phase==Ruins && std::lround(elapsed*1000)>=escapeFrames*escapeMs);
 }
@@ -306,9 +306,7 @@ void PowerEscape::interact() {
         if (memory==lastMemory) change(Explore);
         else { ++memory; change(FirstSight); }
     } else if (phase==Reflect && reading()) {
-        change(plant.opened==1 ? Discard : plant.opened==3 ? Ambush : Explore);
-    } else if (trainingMemory() && reading()) {
-        change(phase==Discard ? Mercy : phase==Mercy ? Reflex : Explore);
+        change(plant.opened==3 ? Ambush : Explore);
     } else if (phase==Ambush && reading()) change(Explore);
     else if (phase==Ruins && reading()) change(Done);
     else if (phase==GripHeld) change(Engage);
@@ -370,7 +368,8 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
         change(phase);
         return;
     }
-    if ((phase==Lifting || reading() || phase==GripHeld) && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
+    if ((phase==Lifting || (reading() && !trainingMemory()) || phase==GripHeld) &&
+        SDL_PointInRectFloat(&pointer.point,&camera.action)) {
         interact();
         return;
     }
@@ -440,7 +439,6 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         return false;
     }
     if (trainingMemory()) {
-        if (reading()) return false;
         if (phase==Discard) {
             if (crossed(10*trialMs)) sounds|=cue(Sound::Reject);
             if (crossed(15*trialMs)) sounds|=cue(Sound::Servo);
@@ -453,6 +451,8 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
             if (crossed(15*trialMs)) sounds|=cue(Sound::Fixed);
         }
         elapsed+=step;
+        if (std::lround(elapsed*1000)>=trialFrames*trialMs+trainingLines[phase-Discard].holdMs)
+            change(phase==Discard ? Mercy : phase==Mercy ? Reflex : Explore);
         return false;
     }
     if (phase==Ambush || phase==Ruins) {
@@ -526,6 +526,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
     if (phase==LearnGrip && elapsed+.0001f>=gripTime) change(GripHeld);
     if (phase==GripHeld && elapsed+.0001f>=3.f) change(Engage);
+    if (phase==Reflect && plant.opened==1 && elapsed+.0001f>=3.f) change(Discard);
     if (phase==Engage) {
         if (drive.lift(plant.opened)>=1.36f && elapsed+.0001f>=(plant.opened==0 ? walkTime : machineTime)) {
             if (plant.opened==2) change(Witness);
@@ -1009,10 +1010,7 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         const auto& lines=trainingLines[phase-Discard];
         const char* line=reading() ? lines.thought : elapsed<3.f ? lines.before : lines.after;
         message(i18n::tr(line),camera.action.y-6*ui,reading()?ButtonSkin::gold:ButtonSkin::ivory);
-        if (reading()) {
-            button(camera.again,i18n::tr("NOCHMAL"),false);
-            button(camera.action,i18n::tr(phase==Reflex ? "ZUR HALLE" : "WEITER"),true);
-        }
+        if (reading()) button(camera.again,i18n::tr("NOCHMAL"),false);
         return;
     }
     if (phase==Ambush) {
@@ -1076,7 +1074,7 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         else if (plant.opened==2) line="ICH HABE EINE ANTWORT BELOHNT. WARUM SPRECHEN JETZT ALLE SO?";
         else if (reading()) line="ZWEIMAL KURZ. EINMAL LANG. DAS DORF ANTWORTET.";
         else line=silenced ? "DAS BAND STEHT STILL. ES KLOPFT WEITER." : "SIE WARTET, BIS ICH AUSGEREDET HABE.";
-        message(i18n::tr(line),camera.action.y-8*ui);
+        message(i18n::tr(line),plant.opened==1 ? h-24*ui : camera.action.y-8*ui);
     } else if (phase==Prime && plant.opened==0) {
         message(i18n::tr("DIE KAPSEL KOPIERT JEDE BEWEGUNG DER HAND."),h-24*ui);
     } else if (phase==LearnGrip) {

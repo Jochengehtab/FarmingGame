@@ -1089,14 +1089,11 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
                 require(menu.takeSounds() & cue(Sound::Hammer),"The reply repeats the rhythm from the glass");
             }
         }
-        advance(150);
-        key(menu,SDL_SCANCODE_D);
-        advance(5);
-        release(SDL_SCANCODE_D);
-        require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
-        key(menu,SDL_SCANCODE_RETURN);
         if (i==0) {
+            const auto hall=draw();
+            advance(65);
             const auto pair=draw();
+            require(pair!=hall,"The failed walk leads into the first memory automatically");
             advance(40);
             require(menu.takeSounds() & cue(Sound::Reject),"The third loss marks the other flower");
             key(menu,SDL_SCANCODE_RETURN);
@@ -1104,26 +1101,36 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             const auto closing=menu.takeSounds();
             require((closing & cue(Sound::Servo)) && (closing & cue(Sound::Seal)) && draw()!=pair,
                     "The shutter closes even if Enter is pressed early");
+            const auto shutter=draw();
             click(menu,480,510,true);
-            advance(60);
-            require(menu.takeSounds() & cue(Sound::Reject),"Refusing to fight marks both trainees");
+            advance(45);
+            require(draw()==shutter && !menu.takeSounds(),"The old continue target cannot cut off the thought");
+            advance(80);
+            require(menu.takeSounds() & cue(Sound::Reject),"The second memory starts automatically and marks both trainees");
             advance(65);
             const auto hands=draw();
             click(menu,80,510,true);
             advance(120);
             require(draw()==hands && (menu.takeSounds() & cue(Sound::Reject)),
                     "Replay returns to the offered hands without starting the attack");
-            key(menu,SDL_SCANCODE_RETURN);
-            advance(44);
+            advance(114);
             const auto swing=menu.takeSounds();
             require((swing & cue(Sound::Slash)) && (swing & cue(Sound::Hit)),
                     "The flower strikes before the other trainee attacks");
             advance(80);
             require(menu.takeSounds() & cue(Sound::Fixed),"The bench rewards the first strike");
             const auto green=draw();
-            advance(130);
-            require(draw()==green && green!=hands && !menu.takeSounds(),"The memory waits for the return to the hall");
-            click(menu,480,510);
+            advance(75);
+            require(draw()==green && green!=hands && !menu.takeSounds(),"The longer final thought stays readable");
+            advance(30);
+            require(draw()!=green && !menu.takeSounds(),"The player returns to the hall without confirming");
+        } else {
+            advance(150);
+            key(menu,SDL_SCANCODE_D);
+            advance(5);
+            release(SDL_SCANCODE_D);
+            require(!(menu.takeSounds() & cue(Sound::Step)),"Movement waits until the consequence has been read");
+            key(menu,SDL_SCANCODE_RETURN);
         }
         if (i==2) {
             advance(24);
