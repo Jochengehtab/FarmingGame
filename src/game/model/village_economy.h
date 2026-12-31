@@ -113,6 +113,28 @@ public:
         return std::max(0,StrategyCampaign::buildPrice(kind)-discount);
     }
 
+    // The founding shaft keeps its surveyed route. A new story starts with
+    // just the foundation. The ordinary rail clock then builds the line.
+    static constexpr int shaftSeconds=6, partCount=3;
+    bool needsShaft() const { return foundation; }
+    bool firstCompanionPending() const {
+        return std::none_of(partsLeft.begin(),partsLeft.end(),[](int n){ return n==0; });
+    }
+    bool unfinished(int slot) const {
+        return slot>0 && slot<=int(partsLeft.size()) && partsLeft[slot-1]>0;
+    }
+    int fitted(int slot) const { return partCount-partsLeft.at(slot-1); }
+    int partCost(int slot, int part) const {
+        using C=StrategyCampaign;
+        const auto kind=VillageRoster::home.at(slot-1).kind;
+        // Chassis, role-specific equipment, then the heart. Whole cartloads.
+        const int loads=kind==C::Worker ? 2 : kind==C::Blade ? 3 : kind==C::Shield ? 5 : 6;
+        return orePerDelivery*(loads+part*(kind==C::Spark ? 3 : kind==C::Shield ? 2 : 1));
+    }
+    bool canFit(int slot) const {
+        return unfinished(slot) && !foundation && routes[0].seconds>=0 && stocks[0].canHire &&
+               ore(0)>=partCost(slot,fitted(slot));
+    }
     // Derived from the village chronicle on load, never stacked or saved twice.
     void setVillageLeader(bool elected) { villageLeader=elected; }
     int recruitPrice(int base, StrategyCampaign::Kind kind) const {
@@ -136,7 +158,7 @@ public:
             double step=remaining;
             for (std::size_t i=0;i<routes.size();++i) {
                 auto& route=routes[i];
-                const bool enabled=route.connected && buildings[route.base].canDeliver();
+                const bool enabled=route.connected && buildings[route.base].canDeliver() && (i || !foundation);
                 if (!enabled) {
                     route.firstTrip=true;
                     route.seconds=std::min(route.seconds,0.0);
@@ -162,7 +184,8 @@ public:
                 if (buildings[0].hall) market.grow(step);
                 for (std::size_t i=0;i<routes.size();++i) {
                     auto& route=routes[i];
-                    if (route.seconds<0 && route.connected && buildings[route.base].canDeliver()) route.seconds+=step;
+                    if (route.seconds<0 && route.connected && buildings[route.base].canDeliver() && (i || !foundation))
+                        route.seconds+=step;
                     if (!route.active) continue;
                     const double deliveries=advanceClock(route.production,step*productionSpeed(route),route.period);
                     if (!deliveries) continue;
@@ -250,6 +273,7 @@ public:
         const bool startCrew=!base && kind==C::BuilderHut && firstHut;
         if (!valid(base) || (!stocks[base].canHire && !startCrew) || stocks[base].amount<cost) return false;
         if (kind == C::Mine) {
+            if (!base && foundation) return false;
             if (!std::isfinite(length) || length <= 0) return false;
             addMine(length,base);
         }
@@ -307,6 +331,11 @@ public:
     }
 
     void writeHome(std::ostream& out) const {
+        if (std::any_of(partsLeft.begin(),partsLeft.end(),[](int n){ return n>0; })) {
+            out<<"FOUNDRY1 "<<foundation;
+            for (int n:partsLeft) out<<' '<<n;
+            out<<'\n';
+        }
         out<<std::setprecision(std::numeric_limits<double>::max_digits10)<<ore(0)<<'\n';
         market.write(out);
         for (const auto& r : routes)
@@ -320,6 +349,17 @@ public:
     bool readHome(std::istream& in, std::span<const float> lengths, std::span<const int> owners={}) {
         if (!owners.empty() && owners.size()!=lengths.size()) return false;
         auto saved=*this;
+        // No foundry record means a legacy save, free play or a completed squad.
+        saved.foundation=false;
+        saved.partsLeft.fill(0);
+        saved.routes[0].laying=0;
+        if ((in>>std::ws).peek()=='F') {
+            std::string tag;
+            if (!(in>>tag>>saved.foundation) || tag!="FOUNDRY1") return false;
+            for (int& n:saved.partsLeft)
+                if (!(in>>n) || n<0 || n>partCount || (saved.foundation && n!=partCount)) return false;
+            saved.routes[0].laying=shaftSeconds;
+        }
         if (routes.size()!=stocks.size() || !(in>>saved.stocks[0].amount) || saved.ore(0)<0 || !saved.market.read(in)) return false;
         for (std::size_t i=0;i<lengths.size();++i) {
             const int base=owners.empty()?0:owners[i];
@@ -336,6 +376,10 @@ public:
         for (auto& r : saved.routes)
             if (r.base==0 && (!(in>>r.production) || !std::isfinite(r.production) ||
                 r.production<0 || r.production>=r.period || (r.seconds<0 && r.production!=0))) return false;
+        const auto& shaft=saved.routes[0];
+        if (saved.foundation && shaft.seconds!=-shaftSeconds) return false;
+        if (shaft.seconds<0 && (shaft.production || !shaft.firstTrip ||
+            std::any_of(saved.partsLeft.begin(),saved.partsLeft.end(),[](int n){ return n!=partCount; }))) return false;
         *this=std::move(saved);
         return true;
     }
@@ -453,6 +497,8 @@ private:
         return (moving+BuildingLevels::unloadMs(1)/1000.)/(moving+unloadSeconds(route));
     }
     VillageTrade market;
+    bool foundation=false;
+    std::array<int,VillageRoster::home.size()> partsLeft{};
     bool villageLeader=false;
     bool firstHut=false;
     RailTraffic signals;

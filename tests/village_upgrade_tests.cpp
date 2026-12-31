@@ -84,7 +84,59 @@ void checkVillagePacing() {
 }
 }
 
+void checkStoryFoundry() {
+    Village town;
+    auto& supplies=town.supplies;
+    const auto& economy=supplies.economy();
+    const SDL_FPoint post{16,8};
+    supplies.beginStory(town.allies);
+    supplies.update(100,town.bases,town.battle);
+    check(economy.firstCompanionPending() && economy.needsShaft() && economy.ore(0)==0 &&
+          !economy.running(0) && !economy.trackProgress(0) && economy.ore(1)>0,
+          "The story foundation produces nothing while other villages keep their mines");
+    check(supplies.buildShaft() && !supplies.buildShaft(),"Build the free founding shaft only once");
+    supplies.update(3,town.bases,town.battle);
+    check(economy.trackProgress(0)==.5f && economy.orePerSecond(0)==0,"Build before earning");
+    const std::array<float,3> routes{44,44,44};
+    Village loaded;
+    std::istringstream saved(town.save());
+    check(loaded.levels.read(saved,{},{},routes) && loaded.save()==town.save(),"Keep a half-laid rail");
+    supplies.update(3.1f,town.bases,town.battle);
+    check(economy.running(0) && !economy.ore(0) && !supplies.fitPart(2,town.allies,post),
+          "No advance on the first cartload");
+    supplies.update(7.2f,town.bases,town.battle);
+    check(economy.ore(0)==18 && supplies.fitPart(2,town.allies,{}) && !economy.ore(0) &&
+          !town.allies[1].health && economy.fitted(2)==1,"Build the knight's chassis from three loads");
+    Village partial;
+    std::istringstream parts(town.save());
+    check(partial.levels.read(parts,{},{},routes) && partial.save()==town.save() &&
+          partial.supplies.economy().fitted(2)==1,"Keep individual components");
+    auto bad=town.save();
+    bad.replace(bad.find("FOUNDRY1"),16,"FOUNDRY1 0 3 4 3");
+    std::istringstream damaged(bad);
+    check(!partial.levels.read(damaged,{},{},routes) && partial.save()==town.save(),"Reject invalid component counts");
+    supplies.update(300,town.bases,town.battle);
+    check(!supplies.fitPart(0,town.allies,post) && !supplies.fitPart(5,town.allies,post) &&
+          !supplies.replace(1,town.bases,town.allies) && !town.levels.buy({U::Squad,2}),
+          "No cheap replacement, upgrade or invalid assembly");
+    for (int slot : {2,4,3,1}) {
+        for (int part=economy.fitted(slot);part<3;++part) {
+            const int before=economy.ore(0), price=economy.partCost(slot,part);
+            if (part==2) check(!supplies.fitPart(slot,town.allies,{}) && economy.ore(0)==before,
+                               "No charge without a valid deployment point");
+            check(supplies.fitPart(slot,town.allies,post) && economy.ore(0)==before-price &&
+                  (town.allies[slot-1].health>0)==(part==2),"Only the heart activates a completed ally");
+        }
+        check(!economy.firstCompanionPending() && !supplies.fitPart(slot,town.allies,post),
+              "Completing the first companion ends protection, with no duplicate purchases");
+    }
+    town.allies[1].health=0;
+    check(supplies.replace(1,town.bases,town.allies) && town.save().find("FOUNDRY1")==std::string::npos,
+          "Fallen companions use the regular replacement tariff, with no assembly record needed");
+}
+
 void checkVillageUpgrades() {
+    checkStoryFoundry();
     checkVillagePacing();
     {
         Village town, restored;
