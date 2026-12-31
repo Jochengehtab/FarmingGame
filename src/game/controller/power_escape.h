@@ -41,6 +41,7 @@ private:
 
     PowerHouse plant;
     PowerHouse::Drive drive;
+    PowerHouse::Lesson lesson;
     using Point=PowerHouse::Point;
     Point feet=PowerHouse::project(PowerHouse::start);
     std::vector<Point> path;

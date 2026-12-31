@@ -28,6 +28,31 @@ struct PowerHouse {
         const int t=ms%250;
         return ms/250*4+(t>=60)+(t>=130)+(t>=190);
     }
+    struct Lesson {
+        static constexpr int frameMs=160, attempt=40, practiceFrames=2*attempt, frames=128;
+        static constexpr float duration=frames*frameMs/1000.f;
+        double practice=0, nearby=0;
+
+        // A passing player must be able to leave without starting the close-up.
+        bool observe(float step,bool inRange) {
+            practice=std::fmod(practice+step,practiceFrames*frameMs/1000.);
+            nearby=inRange ? nearby+step : 0.;
+            return nearby+1e-6>=1.5;
+        }
+        static int frame(double seconds) {
+            return std::min(frames-1,int(std::lround(seconds*1000))/frameMs);
+        }
+        int practiceFrame() const { return frame(practice)%practiceFrames; }
+
+        // Complete the current rehearsal during the generator pan. Both attempts
+        // finish with the same resting hand and the nut back on the stand.
+        int finishPractice(float progress) const {
+            const int current=practiceFrame();
+            const int left=attempt-1-current%attempt;
+            const int steps=left<5 ? left+attempt : left;
+            return (current+int(std::lround(steps*std::clamp(progress,0.f,1.f))))%practiceFrames;
+        }
+    };
     // The flywheel makes its first turn while accelerating, the second
     // fills the line. Only turns delivered under load raise a crossing.
     struct Drive {

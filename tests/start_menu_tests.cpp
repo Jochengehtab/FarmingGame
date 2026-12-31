@@ -1023,28 +1023,37 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     };
     for (int i=0;i<3;++i) {
         if (i==0) {
+            // The last 0.4 seconds of the approach were already inside the trigger area.
             key(menu,SDL_SCANCODE_RETURN);
+            advance(22);
+            require(!(menu.takeSounds() & cue(Sound::Hammer)),"Enter cannot bypass the observation delay");
             prime(i);
             advance(65);
             const auto feed=draw();
             const auto signals=menu.takeSounds();
-            require((signals & cue(Sound::Scan)) && !(signals & (cue(Sound::Grasp)|cue(Sound::Lift))),
-                    "The copy receives examples before grasping the nut");
+            require((signals & cue(Sound::Scan)) && (signals & cue(Sound::Servo)) &&
+                    !(signals & (cue(Sound::Grasp)|cue(Sound::Lift))),"The first reach falls short");
             key(menu,SDL_SCANCODE_SPACE);
-            for (int attempt=0;attempt<3;++attempt) {
-                advance(32);
-                const auto trial=menu.takeSounds();
-                require((trial & cue(Sound::Servo)) && bool(trial & cue(Sound::Reject))==(attempt<2) &&
-                        !(trial & cue(Sound::Grasp)), "Two missed rehearsals then a successful reach");
-                if (attempt==2) require(trial & cue(Sound::Seal),"The pod opens after calibration");
-            }
-            advance(80);
+            advance(55);
+            const auto miss=menu.takeSounds();
+            require((miss & cue(Sound::Reject)) && !(miss & cue(Sound::Grasp)),"The first hand closes on air");
+            advance(95);
+            const auto catchNut=menu.takeSounds();
+            require((catchNut & cue(Sound::Servo)) && (catchNut & cue(Sound::Grasp)) &&
+                    !(catchNut & cue(Sound::Fixed)),"The second attempt briefly lifts the nut");
+            advance(42);
+            const auto slip=menu.takeSounds();
+            require((slip & cue(Sound::NutRoll)) && (slip & cue(Sound::Reject)),"The nut slips back onto the stand");
+            advance(63);
+            const auto open=menu.takeSounds();
+            require((open & cue(Sound::Seal)) && (open & cue(Sound::Servo)) &&
+                    !(open & cue(Sound::Fixed)),"The pod opens for the final attempt");
+            advance(90);
             const auto grip=menu.takeSounds();
             require(draw()!=feed && (grip & cue(Sound::Grasp)) && (grip & cue(Sound::Fixed)) && !(grip & cue(Sound::Lift)),
                     "The first test succeeds without opening the crossing");
-            advance(200);
-            require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut until asked to walk");
-            click(menu,480,500,true);
+            advance(60);
+            require(!menu.takeSounds() && menu.factoryMusic(),"The copy holds the nut before walking automatically");
             advance(42);
             const auto steps=menu.takeSounds();
             require((steps & cue(Sound::Step)) && !(steps & (cue(Sound::Collapse)|cue(Sound::Lift))),
@@ -2055,8 +2064,33 @@ void checkPowerHouse() {
     require(adversary && adversary->w==10*192 && adversary->h==5*112,"The final boss has fifty frames");
     SDL_DestroySurface(adversary);
     auto* motor=IMG_Load(getAssetPath("assets/story_motor_learning.png").c_str());
-    require(motor && motor->w==8*192 && motor->h==11*144,"Both tests and the wreck ship in one training sheet");
+    using Lesson=PowerHouse::Lesson;
+    require(motor && motor->w==8*192 && motor->h*8==(Lesson::frames+32)*144,
+            "The complete pickup lesson, walk and wreck ship together");
     SDL_DestroySurface(motor);
+    require(Lesson::frame(.159)==0 && Lesson::frame(.16)==1 && Lesson::frame(20.48)==127,
+            "The pickup spans 128 exposures and holds the last successful pose");
+    for (int fps:{10,30,60,144}) {
+        Lesson lesson;
+        const float tick=1.f/fps;
+        std::set<int> rehearsal;
+        for (int i=0;i<13*fps;++i) {
+            require(!lesson.observe(tick,false),"The capsule cannot start the trial at a distance");
+            rehearsal.insert(lesson.practiceFrame());
+        }
+        require(rehearsal.size()==80 && *rehearsal.begin()==0 && *rehearsal.rbegin()==79,
+                "Only the two failed attempts repeat before the player arrives");
+        for (int i=0;i<fps;++i) require(!lesson.observe(tick,true),"Walking past must not take control");
+        require(!lesson.observe(tick,false),"Leaving the capsule resets the proximity timer");
+        for (int i=1;i<fps*3/2;++i) require(!lesson.observe(tick,true),"Wait for continuous proximity");
+        require(lesson.observe(tick,true),"The trial starts automatically after 1.5 seconds");
+    }
+    for (int start=0;start<Lesson::practiceFrames;++start) {
+        Lesson lesson;
+        lesson.practice=start*Lesson::frameMs/1000.;
+        require(lesson.finishPractice(0)==start && lesson.finishPractice(1)%Lesson::attempt==Lesson::attempt-1,
+                "Each rehearsal ends at rest before the close-up");
+    }
     auto* devices=IMG_Load(getAssetPath("assets/story_unique_devices.png").c_str());
     require(devices && devices->w==8*160 && devices->h==14*144,"Eleven individual workshop machines");
     SDL_DestroySurface(devices);
