@@ -5,7 +5,7 @@
 #include "game/view/defeat_shot.h"
 
 namespace {
-constexpr float wakeTime=14.f, machineTime=12.f, exitTime=2.f;
+constexpr float machineTime=12.f, exitTime=2.f;
 // story_flight contains the silhouette followed by the exterior, both one-shots.
 constexpr int attackFrames=12, escapeFrames=50;
 constexpr int attackMs=200, escapeMs=150;
@@ -47,11 +47,21 @@ constexpr TrainingLine trainingLines[]{
      "ICH SCHLUG ZU. SEIN ERSTES KREUZ. MEIN LICHT WURDE GRUEN.",
      "SEITDEM DENKE ICH NUR EINS. SCHLAG ZUERST ZU, SONST BIST DU DER NAECHSTE."}
 };
-// Frame starts in the two Pixelart clips. Frame 39 contains the empty
-// chamber, so the walking actor replaces the last standing pose just once.
+// Frame 39 is the empty chamber. At eight seconds the encounter takes
+// over both the flower and the specimen on the right, in deck coordinates.
 constexpr int poses[]{0,650,1100,1350,1600,2000,2500,2850,3200,3300,3400,3500,3600,
     3700,3800,3900,4000,4100,4200,4350,4750,5150,5400,5600,5850,6100,6450,6650,6850,
-    7400,8350,8600,8850,9100,9500,10400,11300,12620,12800,14000};
+    7400};
+constexpr int meeting[]{8000,8450,8700,9000,9150,9300,9450,9600,9750,9900,10050,10200,10350,10500,
+    10650,10800,10950,11100,11250,11450,11850,12100,12400,12750,13350,13700,14200,14650,
+    14900,15250,15550,15650,15750,15850,15950,16050,16150,16250,16350,16450,16550,16650,
+    16750,16850,16950,17050,17150,17250,17350,17450,17550,17650,17750,17850,17950,18050,
+    18150,18250,18350,18500,18650,18900,19400,19800,20200,20550,20900,21200,21550,22000,
+    22200,22400,22600,22800,23050,23200,23300,23400,23550,23800,23950,24100,24300,24450,
+    24550,24650,24750,24850,25000,25150,25350,25650,26050,26600,27200,27700,28000,28150,
+    28300,28450,28600,28750,28900,29050,29200,29350,29500,29700,30100,30700,31400};
+constexpr int broken=int(std::size(meeting))-1, dormant=broken+1;
+constexpr float wakeTime=meeting[broken]/1000.f;
 constexpr int exposure[]{0,340,530,820,990,1150,1280,1440,1610,1850,2300,3200,3260,
     4100,4200,4300,4900,5420,5980,6760,7720,8700,9620,10540,11400,12300,13240};
 // The transfer clip pauses on the raised nut until the player starts the walk.
@@ -128,6 +138,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&generators[3],"assets/story_plant_diesel.png"},
         {&generators[4],"assets/story_plant_atomic.png"},
         {&machines[0],"assets/story_awakening.png"},
+        {&encounter,"assets/story_grasp.png"},
         {&machines[1],"assets/story_motor_learning.png"},
         {&machines[2],"assets/story_escape_dynamo.png"},
         {&machines[3],"assets/story_escape_tape.png"},
@@ -443,6 +454,15 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         if (crossed(poses[15])) sounds|=cue(Sound::Splash);
         if (crossed(poses[17])) sounds|=cue(Sound::Land);
         if (crossed(poses[28])) sounds|=cue(Sound::Bolt);
+        // The slow first approach, the crossing and the retreat use different strides.
+        for (int footfall:{5,9,13,17,32,36,40,44,48,52,56,60,88,98,102,106})
+            if (crossed(meeting[footfall])) sounds|=cue(Sound::Step);
+        if (crossed(meeting[69])) sounds|=cue(Sound::Scan);
+        if (crossed(meeting[72])) sounds|=cue(Sound::Servo);
+        if (crossed(meeting[75])) sounds|=cue(Sound::Grasp);
+        if (crossed(meeting[81])) sounds|=cue(Sound::Buckle);
+        if (crossed(meeting[83])) sounds|=cue(Sound::Discharge);
+        if (crossed(meeting[88])) sounds|=cue(Sound::Collapse);
     } else if (phase==LearnGrip) {
         // Step back from the glass so the observer cannot obscure the copy.
         if (feet.y<0) feet=plant.walk(feet,0,1,std::min(step,-feet.y/PowerHouse::speed));
@@ -466,7 +486,8 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     }
     elapsed+=step;
     clock=std::fmod(clock+step,2.f);
-    if (phase==Wake && elapsed+.0001f>=wakeTime) change(memorySheet ? Recall : Explore);
+    if (phase==Wake && std::lround(elapsed*1000)>=(encounter ? meeting[broken] : meeting[0]))
+        change(memorySheet ? Recall : Explore);
     if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
     if (phase==LearnGrip && elapsed+.0001f>=gripTime) change(GripHeld);
     if (phase==Engage) {
@@ -544,16 +565,20 @@ PowerEscape::View PowerEscape::view(int w,int h) const {
         }
     };
     if (phase==Wake) {
-        // Look where the hero looks. Keep his feet and the other flower
-        // in frame together before handing off to the walking camera.
+        // Pause on each face, then keep both wrists in shot through the release.
         const Shot shots[]{
             {0,{192,-111},74}, {1.6f,{192,-106},103},
             {2.85f,{192,-94},169}, {3.45f,{192,-75},201},
             {4.15f,{192,-26},134},
             {5.4f,{192,-19},107}, {6.45f,{192,-23},119},
-            {7.25f,{141,-16},151}, {8.45f,{142,-16},144},
-            {9.7f,{243,-16},154}, {10.9f,{241,-16},152},
-            {12.4f,{195,-37},235}, {wakeTime,focus,fit/scale}
+            {7.6f,{175,-14},125}, {8.7f,{153,-9},140},
+            {11.6f,{119,7},114}, {13.4f,{116,7},104},
+            {15.2f,{150,1},154}, {17.f,{195,2},144},
+            {19.f,{260,4},119}, {20.3f,{258,3},93},
+            {21.55f,{255,1},69}, {22.25f,{255,1},69},
+            {23.f,{263,4},90}, {24.7f,{263,4},90},
+            {25.8f,{258,7},110}, {27.8f,{257,7},111},
+            {29.65f,{219,-14},169}, {wakeTime,focus,fit/scale}
         };
         follow(shots,elapsed);
     } else if (phase==Prime) {
@@ -755,6 +780,7 @@ void PowerEscape::drawDeck(const View& camera) {
         shadow(p.x,p.y-56);
     }
     if (structure) SDL_SetTextureAlphaMod(structure.get(),255);
+    const int shot=phase==Wake ? frameAt(meeting,elapsed) : broken;
     // During the run the tunnel is behind the hero, even when a prop in
     // another bay would normally move him into an earlier depth pass.
     bool drawn=phase==Wake || phase==Leave;
@@ -801,7 +827,7 @@ void PowerEscape::drawDeck(const View& camera) {
         auto [x,y]=project(PowerHouse::rooms[i]);
         y-=56;
         if (i==0)
-            stamp(machines[0],phase==Wake ? frameAt(poses,elapsed) : 39,x-80,y-129,
+            stamp(machines[0],shot<0 ? frameAt(poses,elapsed) : 39,x-80,y-129,
                   160,192,before(x,y,80),8);
         else if (i==1) {
             const int frame=plant.opened ? wreck : phase==LearnGrip ? frameAt(grip,elapsed) :
@@ -815,9 +841,16 @@ void PowerEscape::drawDeck(const View& camera) {
                   128,128,before(x,y,64));
         }
     }
-    for (const auto& d:PowerHouse::prototypes)
-        stamp(d.kind<3 ? prototypes : specimens,8*(d.kind%3)+int(clock*(d.kind==1 ? 4 : 8))%8,d.x-48.f,d.y-70.f,
-              96,88,before(float(d.x),float(d.y),44,d.kind==2 ? 31.f : 62.f));
+    for (const auto& d:PowerHouse::prototypes) {
+        const bool dim=before(float(d.x),float(d.y),44,d.kind==2 ? 31.f : 62.f);
+        if (d.kind==1 && encounter) {
+            // The final frame contains only the wreck, even after skipping or returning here.
+            stamp(encounter,shot<0 ? dormant : shot,d.x-186.f,d.y-82.f,240,104,dim,8);
+        } else {
+            stamp(d.kind<3 ? prototypes : specimens,8*(d.kind%3)+int(clock*8)%8,
+                  d.x-48.f,d.y-70.f,96,88,dim);
+        }
+    }
     equipment(true);
     if (!drawn || phase==Leave) drawHero();
     for (int x=-384;x<3456;x+=128)
@@ -898,9 +931,12 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
             return;
         }
         const char* thought=nullptr;
-        if (elapsed>=9.f) thought="DU HAST JA MEIN GESICHT.";
-        else if (elapsed>=4.65f) thought="KALT. DER BODEN IST KALT.";
-        else if (elapsed>=.65f) thought="NOCH EINMAL. WER SAGT DAS?";
+        if (elapsed>=28.5f) thought="ODER MUSSTEST DU?";
+        else if (elapsed>=25.9f) thought="WOLLTEST DU MICH FESTHALTEN?";
+        else if (elapsed>=18.5f && elapsed<21.4f) thought="HOERST DU MICH?";
+        else if (elapsed>=10.4f && elapsed<14.8f) thought="DU HAST JA MEIN GESICHT.";
+        else if (elapsed>=4.65f && elapsed<9.f) thought="KALT. DER BODEN IST KALT.";
+        else if (elapsed>=.65f && elapsed<4.2f) thought="NOCH EINMAL. WER SAGT DAS?";
         if (thought) message(i18n::tr(thought),bottom);
         return;
     }

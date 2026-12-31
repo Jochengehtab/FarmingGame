@@ -904,10 +904,34 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     const auto left=draw();
     require(prone!=left && (menu.takeSounds() & cue(Sound::Bolt)),"Look left toward the broken terminal");
     advance(48);
-    require(draw()!=left && menu.awakeningTime()>9 && !menu.loading(),"Look right toward the workbench");
-    advance(83);
-    require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading(),
-            "The original fourteen-second awakening hands off to the memory on the factory score");
+    require(draw()!=left && menu.awakeningTime()>9 && menu.takeSounds()==cue(Sound::Step),
+            "The flower leaves the tank on foot");
+    advance(40);
+    const auto first=draw();
+    require(menu.takeSounds()==cue(Sound::Step),"Approach the first specimen");
+    advance(60);
+    require(!menu.takeSounds() && menu.awakeningTime()>14,"Pause to inspect the first face");
+    advance(90);
+    require(menu.takeSounds()==cue(Sound::Step) && draw()!=first,"Walk across to the second specimen");
+    advance(44);
+    const auto touch=draw();
+    advance(8);
+    require(!menu.takeSounds(),"The specimen remains silent until after the touch");
+    for (auto [ticks,sound] : {std::pair{1,Sound::Scan}, {12,Sound::Servo}, {12,Sound::Grasp},
+                               {18,Sound::Buckle}, {7,Sound::Discharge}}) {
+        advance(ticks-1);
+        require(!menu.takeSounds(),"The grasp and failure never precede their frames");
+        advance(1);
+        require(menu.takeSounds()==cue(sound),"One cue for each stage of the reflex");
+    }
+    advance(11);
+    require(menu.takeSounds()==(cue(Sound::Collapse)|cue(Sound::Step)) && draw()!=touch,
+            "The flower steps back as the specimen collapses");
+    advance(56);
+    require(!menu.takeSounds(),"Hold on the wreck in silence");
+    advance(72);
+    require(menu.awakeningTime()<0 && menu.factoryMusic() && !menu.loading() && menu.takeSounds()==cue(Sound::Step),
+            "The flower returns to the playable starting point before the memory");
     menu.takeSounds();
     advance(320);
     require(!menu.takeSounds(),"The flower waits for the player before recalling the other chambers");
@@ -1142,7 +1166,7 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
     click(menu,910,360);
-    advance(280);
+    advance(628);
     key(menu,SDL_SCANCODE_RETURN);
     advance(40);
     menu.takeSounds();
@@ -1985,6 +2009,9 @@ void checkPowerHouse() {
     auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
     require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
     SDL_DestroySurface(chamber);
+    auto* encounter=IMG_Load(getAssetPath("assets/story_grasp.png").c_str());
+    require(encounter && encounter->w==8*240 && encounter->h==14*104,"Both encounters and the permanent wreck fit one mobile texture");
+    SDL_DestroySurface(encounter);
     auto* memory=IMG_Load(getAssetPath("assets/story_first_sight.png").c_str());
     require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
     SDL_DestroySurface(memory);
