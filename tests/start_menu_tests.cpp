@@ -2115,6 +2115,26 @@ void checkPowerHouse() {
     auto* gestures=IMG_Load(getAssetPath("assets/story_foundry_gestures.png").c_str());
     require(gestures && gestures->w==8*160 && gestures->h==144,"The motion readers contain eight examples");
     SDL_DestroySurface(gestures);
+    auto* water=IMG_Load(getAssetPath("assets/story_plant_water.png").c_str());
+    require(water && water->w==8*256 && water->h==4*224,"Waterwheel includes every phase of the two-second loop");
+    require(PowerHouse::waterFrame(.059f)==0 && PowerHouse::waterFrame(.06f)==1 &&
+            PowerHouse::waterFrame(.13f)==2 && PowerHouse::waterFrame(.19f)==3 &&
+            PowerHouse::waterFrame(1.999f)==31 && PowerHouse::waterFrame(2)==0,"Water follows the exported timing");
+    for (int i=0;i<32;++i) {
+        const int frame=PowerHouse::waterFrame(i/16.f+.03f);
+        require(frame==i,"Every waterwheel frame is played in order");
+        // Look for turquoise water in each row from the sluice to the foam, behind the paddles.
+        for (int y=26;y<=159;++y) {
+            bool wet=false;
+            for (int x=14;x<=(y<55 ? 76 : 56);++x) {
+                Uint8 r,g,b,a;
+                require(SDL_ReadSurfacePixel(water,frame%8*256+x,frame/8*224+y,&r,&g,&b,&a),"Read the falling water");
+                if (a && g>r+20 && b>r+20 && g>60) { wet=true; break; }
+            }
+            require(wet,"The waterfall stays continuous behind the turning wheel");
+        }
+    }
+    SDL_DestroySurface(water);
     auto* diesel=IMG_Load(getAssetPath("assets/story_plant_diesel.png").c_str());
     require(diesel && diesel->w==8*256 && diesel->h==224,"Eight diesel crank positions ship with the game");
     SDL_DestroySurface(diesel);

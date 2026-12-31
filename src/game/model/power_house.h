@@ -22,6 +22,12 @@ struct PowerHouse {
     static constexpr std::array<Tile,5> rooms{{{3,3},{13,13},{23,23},{33,33},{43,43}}};
     static constexpr Tile start=rooms.front();
     static constexpr Tile exit=rooms.back();
+    // Gravity keeps the water running even when the powered machines are idle.
+    static int waterFrame(float clock) {
+        const int ms=int(std::lround(clock*1000))%2000;
+        const int t=ms%250;
+        return ms/250*4+(t>=60)+(t>=130)+(t>=190);
+    }
     // The flywheel makes its first turn while accelerating, the second
     // fills the line. Only turns delivered under load raise a crossing.
     struct Drive {

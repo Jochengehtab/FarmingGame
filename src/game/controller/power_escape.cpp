@@ -740,7 +740,8 @@ void PowerEscape::drawHall(const View& camera) {
         const int output=driving(bay) ? drive.frame() : coupled ? idle : ambient;
         if (i==sources[bay]) {
             camera.stamp(hall,ambient,x,top,256,224);
-            camera.stamp(generators[bay],output,x,top,256,224);
+            const int machine=bay==0 ? PowerHouse::waterFrame(clock) : output;
+            camera.stamp(generators[bay],machine,x,top,256,224,8);
         } else if (i==2) {
             camera.stamp(archive,ambient,x,top,256,224);
         } else {
