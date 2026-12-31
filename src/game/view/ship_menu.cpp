@@ -6,6 +6,7 @@
 #include "game/model/water_route.h"
 
 namespace {
+constexpr int hullWidth=72,hullHeight=54,wakeHeight=27;
 struct Fleet {
     const char* path;
     std::array<const char*,ShipMenu::models> names;
@@ -70,8 +71,8 @@ void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Poi
         const float s=ui.s;
         const SDL_FPoint anchor{b.x+(ui.compact?42:45)*s,b.y+(ui.compact?25:34)*s};
         if (auto* sheet=atlas(r,village))
-            FigureAnimations::drawCell(r,sheet,i*8+frame(seconds),8,64,48,{32,24},anchor,
-                                       s*(ui.compact?1.f:1.24f),SDL_FLIP_NONE);
+            FigureAnimations::drawCell(r,sheet,i*8+frame(seconds),8,hullWidth,hullHeight,{36,27},anchor,
+                                       s*(ui.compact?1.f:1.24f)*64.f/hullWidth,SDL_FLIP_NONE);
         const SDL_FRect label=ui.compact ? SDL_FRect{b.x+82*s,b.y,178*s,b.h} :
                                            SDL_FRect{b.x+2*s,b.y+60*s,b.w-4*s,24*s};
         ButtonSkin::label(r,label,fleets[village].names[i],state,caption);
@@ -82,7 +83,7 @@ void ShipMenu::render(SDL_Renderer* r,int width,int height,const ButtonSkin::Poi
 
 void ShipMenu::sail(SDL_Renderer* r,SDL_FPoint anchor,float scale,bool left,double seconds,Hull hull) {
     if (auto* sheet=atlas(r,hull.village))
-        FigureAnimations::drawCell(r,sheet,hull.model*8+frame(seconds),8,64,48,{32,39},anchor,
+        FigureAnimations::drawCell(r,sheet,hull.model*8+frame(seconds),8,hullWidth,hullHeight,{36,44},anchor,
                                    scale,left?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
 }
 
@@ -99,8 +100,9 @@ void ShipMenu::crossing(SDL_Renderer* r,SDL_FPoint anchor,float zoom,double seco
 
     // Water marks stay on the surface, outside the hull reflection pass.
     const auto foam=[&](int index,SDL_FPoint at,float size,Uint8 alpha,bool mirror) {
-        const SDL_FRect src{64.f*(index%8),24.f*(index/8),64,24};
-        const SDL_FRect dst{std::round(at.x-32*size),std::round(at.y-12*size),64*size,24*size};
+        const SDL_FRect src{float(hullWidth*(index%8)),float(wakeHeight*(index/8)),hullWidth,wakeHeight};
+        const SDL_FRect dst{std::round(at.x-hullWidth*.5f*size),std::round(at.y-wakeHeight*.5f*size),
+                            hullWidth*size,wakeHeight*size};
         SDL_SetTextureAlphaMod(wake.get(),alpha);
         SDL_RenderTextureRotated(r,wake.get(),&src,&dst,0,nullptr,mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
     };

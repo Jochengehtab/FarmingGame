@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "flotte-spray",
+  "width": 72,
+  "height": 27,
+  "palette": {
+    "p": "ffffff"
+  },
+  "layers": [
+    {
+      "name": "register",
+      "ops": []
+    }
+  ],
+  "animations": {
+    "base": {"durations":[100],"tracks":{},"cels":{}},
+    "bug": {"durations":[90,90,90,90,90,90,90,90],"tracks":{},"cels":{"0":["regrid 64 24"],"1":["regrid 64 24"],"2":["regrid 64 24"],"3":["regrid 64 24"],"4":["regrid 64 24"],"5":["regrid 64 24"],"6":["regrid 64 24"],"7":["regrid 64 24"]},"actors":[{"project":"morgenhain-kielwasser-98","animation":"bug","x":0,"y":0}]},
+    "spur": {"durations":[100,100,100,100,100,100,100,100],"tracks":{},"cels":{"0":["regrid 64 24"],"1":["regrid 64 24"],"2":["regrid 64 24"],"3":["regrid 64 24"],"4":["regrid 64 24"],"5":["regrid 64 24"],"6":["regrid 64 24"],"7":["regrid 64 24"]},"actors":[{"project":"morgenhain-kielwasser-98","animation":"spur","x":0,"y":0}]}
+  }
+}
