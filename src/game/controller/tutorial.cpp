@@ -87,14 +87,14 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
          i18n::tr("Du kannst schon vom Hof aus Korn verkaufen. Pro Ware waehlst du ein Dorf.")},
         {i18n::tr("Frieden anbieten"), i18n::tr("Waehle FRIEDEN bei der Elektrobiene."),
          i18n::tr("Beide Rathaeuser muessen stehen. Warte, bis das Dorf nicht mehr angreift.")},
-        {i18n::tr("Den Vertrag bestaetigen"), i18n::format("Mit ZAHLEN gibst du der Elektrobiene einmalig {0} Erz fuer dauerhaften Frieden.",{std::to_string(VillageTrade::treatyCost)}),
-         i18n::tr("In der Story gewinnst du Marschall und Brummfels im Verlauf der Handlung als Verbuendete.")},
-        {i18n::tr("Korn verkaufen"), i18n::tr("Waehle KORN und dann HANDELN bei der Elektrobiene."),
+        {i18n::tr("Den Vertrag bestaetigen"), i18n::format("ZAHLEN sichert dir dauerhaften Frieden fuer {0} Erz.",{std::to_string(VillageTrade::treatyCost)}),
+         i18n::tr("Im Storymodus verbuendest du dich mit Marschall und Brummfels im Lauf der Geschichte.")},
+        {i18n::tr("Korn verkaufen"), i18n::tr("KORN ist gewaehlt. Druecke bei der Elektrobiene auf HANDELN."),
          i18n::format("Sie zahlt {0} Erz fuer {1} Korn. Die Preise unterscheiden sich je nach Dorf.",{price,std::to_string(VillageTrade::loads[0])})},
         {i18n::tr("Dem Haendler folgen"), i18n::tr("Waehle die Zeile der Elektrobiene, um dem Luftschiff zu folgen."),
          i18n::tr("STOPP beendet die Route nach dieser Fahrt.")},
         {i18n::tr("Erz auf dem Heimweg"), i18n::format("Erst bei der Rueckkehr erhaeltst du die {0} Erz.",{price}),
-         i18n::tr("DORF SPART ERZ bedeutet, dass der Haendler beim Kaeufer auf die Zahlung wartet.")},
+         i18n::tr("Bei DORF SPART ERZ wartet dein Haendler vor Ort auf die Zahlung.")},
         {i18n::tr("Angriff auf den Turm"), i18n::tr("Waehle deine Truppen und klicke den feindlichen Turm an."),
          i18n::tr("Steht jemand davor, gib den Angriffsbefehl per Rechtsklick.")},
         {i18n::tr("Der dunkle Marschall"), i18n::tr("Die violette Fahne fuehrt zum Marschall. Seine Kaserne ersetzt gefallene Wachen."),
@@ -128,7 +128,7 @@ Tutorial::Tutorial(SDL_Renderer* r, const WorldModel& world, Camera start, const
         lessons[Build].second=i18n::tr("Mit ABBRECHEN verwirfst du die Vorschau.");
         lessons[Wood].first=i18n::tr("Tippe mit einem Bauarbeiter auf den Stamm, um einen Baum zu faellen.");
         lessons[Defense].second=i18n::tr("Tippe mit einem Bauarbeiter auf ein beschaedigtes Gebaeude.");
-        lessons[Trade].second=i18n::tr("Unter HANDEL kannst du Haendlern folgen und Routen pausieren.");
+        lessons[Trade].second=i18n::tr("Oeffne HANDEL im Dorfmenue. Tippe auf eine Route zum Folgen oder auf PAUSE.");
         lessons[Tower].first=i18n::tr("Tippe mit deinen Truppen auf den Turm. Ist er verdeckt, tippe erst auf BEFEHL.");
         lessons[Tower].second=i18n::tr("ABWAHL bricht den Angriff ab und waehlt wieder den Helden.");
         lessons[Story].second=i18n::tr("Folge dem Herz zum Rathaus. Tippe beim vierten Schlag.");
@@ -240,10 +240,12 @@ void Tutorial::prepareTrade() {
 
     auto& panel=village.panel;
     panel.trading=stop!=Homecoming;
-    if (stop==Market || !supplies.upgradeMarket() || stop==Partners) return;
+    if (stop==Market) return;
+    if (!supplies.upgradeMarket() || stop==Partners) return;
     panel.partnerGood=0;
     if (stop==Pay) panel.peaceConfirm=partner;
-    if (stop<=Pay || !supplies.negotiate(partner,battle) || stop==Sale) return;
+    if (stop<=Pay) return;
+    if (!supplies.negotiate(partner,battle) || stop==Sale) return;
     const auto home=village.houses[0], buyer=village.houses[partner];
     if (!supplies.tradeWith(0,partner,battle) ||
         !supplies.dispatch(0,std::hypot(buyer.x-home.x,buyer.y-home.y),battle)) return;
@@ -269,8 +271,8 @@ SDL_FRect Tutorial::tradeAction(const VillagePanel::Layout& hud) const {
 }
 
 int Tutorial::panelHeight(const Layout& ui,int height) const {
-    const bool expanded=village.panel.menuOpen || stop==Build || (stop>=Market && stop<=Shipment);
-    return expanded ? std::max(180,int(ui.card.y)-8) : height;
+    if (stop>=Market && stop<=Shipment) return std::max(100,int(ui.card.y)-8);
+    return village.panel.menuOpen || stop==Build ? std::max(180,int(ui.card.y)-8) : height;
 }
 
 void Tutorial::go(Stop page) {
@@ -312,7 +314,6 @@ void Tutorial::go(Stop page) {
     village.panel.menuOpen=stop==Menu || stop==Story || stop==Ready;
     village.panel.building=stop==Build;
     prepareTrade();
-    if (stop==Trade) village.panel.trading=true;
     if (stop==Hut || stop==Wood) village.selected.insert(village.firstBuilder());
     if (stop==Wood && tree) {
         daytime=village.dayCycle;
@@ -320,6 +321,7 @@ void Tutorial::go(Stop page) {
         village.builders.front().fell(tree->id,village.tileModel);
     }
     if (stop==Trade) {
+        village.panel.trading=true;
         // Even when skipping straight here, show the first real trading trip.
         for (int i=0;i<20 && !village.supplies.economy().trade().merchant(0).away();++i)
             village.supplies.update(1,village.bases,village.skeleton);
@@ -394,6 +396,8 @@ void Tutorial::update(double dt, WorldRenderer& world) {
     if (!paused && pressed==None) {
         if (stop==Hero && elapsed<4 && elapsed+tick>=4) village.player->jump();
         if (stop==Map) world.update(tick);
+        // Keep the scenery alive without mixing mine deliveries into the sale.
+        else if (tradeStart) village.advanceVillageClock(tick);
         else village.updateVillage(tick);
         if (stop==Shipment || stop==Homecoming) {
             // Compress the distance-dependent flight into the lesson, leaving

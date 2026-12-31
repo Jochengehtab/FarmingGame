@@ -920,7 +920,7 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
         for (int y=0;y<16;++y) for (int x=20;x<bar.w;++x) {
             Uint8 r,g,b,a;
             require(SDL_ReadSurfacePixel(screen,int(bar.x)+x,int(bar.y)+y,&r,&g,&b,&a),"Read the ore balance");
-            pixels.push_back(r);
+            pixels.push_back(r>220 && g>180); // Ignore the scenery behind the translucent panel.
         }
         return pixels;
     };
@@ -929,13 +929,19 @@ static void checkTutorial(SceneManager& scenes, SDL_Renderer* renderer, SDL_Surf
     require(village() && highlighted(bee) && balance()==before,"Offering peace spends nothing");
     click(scenes,bee,false);
     require(village() && highlighted(bee) && balance()!=before,"Confirming the treaty transfers ore");
+    const auto paid=balance();
     key(SDL_SCANCODE_LEFT);
     require(village() && highlighted(bee) && balance()==before,"Back restores the unpaid example");
     click(scenes,bee,true);
     click(scenes,bee,false);
     require(village() && highlighted(hud.route(2)),"Trading highlights the shipment instead of STOP");
     click(scenes,hud.route(2),true);
-    require(village() && highlighted(hud.stock()),"Touch follows the returning trader");
+    require(village() && highlighted(hud.stock()) && balance()==paid,"Touch follows the returning trader");
+    key(SDL_SCANCODE_SPACE);
+    ticks(45);
+    require(village() && balance()==paid,"Ore stays in transit during the return flight");
+    ticks(25);
+    require(village() && highlighted(hud.stock()) && balance()!=paid,"The example credits ore on arrival");
     for (int i=0;i<8;++i) key(SDL_SCANCODE_RIGHT);
     require(village() && highlighted(hud.world()),"Back and next can still reach the exit");
     key(SDL_SCANCODE_RETURN);
