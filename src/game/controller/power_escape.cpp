@@ -10,8 +10,28 @@ constexpr float machineTime=12.f, exitTime=2.f;
 constexpr int attackFrames=12, escapeFrames=50;
 constexpr int attackMs=200, escapeMs=150;
 constexpr float glimpseW=192,glimpseH=112;
-// Six independent Pixelart cuts in story_first_sight. The three rows of
-// the last cut run at different speeds as the shutters close.
+// Each bay has two rows of twelve MCP frames. Follow the top row of
+// the factory from left to right and the lower row back to the left.
+struct LiftingTest {
+    const char* name;
+    Sound attempt;
+    bool passed;
+};
+constexpr LiftingTest benches[]{
+    {"BLUMENHELD",Sound::Grasp,true}, {"KNICKZANGE",Sound::Servo,false},
+    {"ELEKTROBIENE",Sound::Discharge,true}, {"BRUMMFELS",Sound::Engine,true},
+    {"DAMPFLIBELLE",Sound::Steam,true}, {"GLASQUALLE",Sound::Grasp,false},
+    {"DUNKLER MARSCHALL",Sound::Memory,true}, {"ZUNDERHUT",Sound::Servo,false}
+};
+constexpr int bayFrames=24, bayFrameMs=150, approachMs=800, bayMs=approachMs+bayFrames*bayFrameMs;
+constexpr int lineupMs=3000, resultMs=lineupMs+int(std::size(benches))*bayMs, tankMs=resultMs+3800;
+constexpr int liftStart(int i) { return lineupMs+i*bayMs+approachMs; }
+int currentBay(int ms) {
+    return ms<lineupMs || ms>=resultMs ? -1 : (ms-lineupMs)/bayMs;
+}
+
+// The original assembly of the bee has been replaced by the opening trial.
+// The last cut still runs at different speeds as the shutters close.
 struct Memory {
     int first, duration, frameMs, cueMs;
     Sound sound;
@@ -25,7 +45,6 @@ struct Memory {
     }
 };
 constexpr Memory memories[]{
-    {0,6000,200,3800,Sound::Discharge,"DER FUNKE","ICH DACHTE, ICH WAERE ALLEIN. DANN SAH ICH EINEN FUNKEN NEBEN MIR."},
     {30,4400,200,2200,Sound::Steam,"DER DAMPF","IM DAMPF SCHRAUBTE SICH JEMAND FLUEGEL AN."},
     {52,5500,250,4750,Sound::Engine,"DER ERSTE SCHLAG","ALS SEIN MOTOR ANSPRANG, ZITTERTE MEINE SCHEIBE."},
     {74,5200,200,2200,Sound::Memory,"DER SCHATTEN","HINTER DEM LETZTEN GLAS SAH ICH ZWEI AUGEN. SIE SUCHTEN MICH."},
@@ -110,6 +129,7 @@ PowerEscape::PowerEscape(SDL_Renderer* r,const GameSettings& options,bool staged
         {&vent,"assets/story_escape_vent.png"},
         {&brokenLines,"assets/story_broken_lines.png"},
         {&memorySheet,"assets/story_first_sight.png"},
+        {&lifting,"assets/story_lifting.png"},
         {&hall,"assets/story_plant_hall.png"},
         {&bus,"assets/story_plant_bus.png"},
         {&feeder,"assets/story_plant_feeder.png"},
@@ -190,12 +210,14 @@ bool PowerEscape::prepare() {
         });
         return false;
     }
+    if (phase==Lifting && !lifting) change(Wake);
     if (light) SDL_SetTextureBlendMode(light.get(),SDL_BLENDMODE_MOD);
     if (structure) SDL_SetTextureBlendMode(structure.get(),SDL_BLENDMODE_BLEND);
     return true;
 }
 
 void PowerEscape::change(Phase state) {
+    if (phase==Lifting) lifting.reset();
     if (state==Explore) memorySheet.reset();
     if (state==Discard && !trainingMemory()) memorySheet=load("assets/story_selection.png");
     if (state==Ambush) flight=load("assets/story_flight.png");
@@ -279,7 +301,8 @@ void PowerEscape::move(float seconds) {
 }
 
 void PowerEscape::interact() {
-    if (phase==Wake) change(Explore);
+    if (phase==Lifting) change(Wake);
+    else if (phase==Wake) change(Explore);
     else if (phase==Recall) change(FirstSight);
     else if (phase==FirstSight && reading()) {
         if (memory==lastMemory) change(Explore);
@@ -349,7 +372,7 @@ void PowerEscape::handleEvent(const SDL_Event& e) {
         change(phase);
         return;
     }
-    if ((reading() || phase==GripHeld) && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
+    if ((phase==Lifting || reading() || phase==GripHeld) && SDL_PointInRectFloat(&pointer.point,&camera.action)) {
         interact();
         return;
     }
@@ -393,6 +416,20 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     const auto crossed=[&](int at) {
         return std::lround(elapsed*1000)<at && std::lround((elapsed+step)*1000)>=at;
     };
+    if (phase==Lifting) {
+        if (crossed(1200)) sounds|=cue(Sound::Scan);
+        for (int i=0;i<int(std::size(benches));++i) {
+            const int start=liftStart(i);
+            if (crossed(start+6*bayFrameMs)) sounds|=cue(benches[i].attempt);
+            if (!benches[i].passed && crossed(start+12*bayFrameMs)) sounds|=cue(Sound::NutRoll);
+            if (crossed(start+15*bayFrameMs)) sounds|=cue(benches[i].passed ? Sound::Fixed : Sound::Reject);
+            if (!benches[i].passed && crossed(start+19*bayFrameMs)) sounds|=cue(Sound::Seal);
+        }
+        elapsed+=step;
+        clock=std::fmod(clock+step,2.f);
+        if (std::lround(elapsed*1000)>=tankMs) change(Wake);
+        return false;
+    }
     // Both sides of the glass use the same three beats, even at low frame rates.
     if ((phase==FirstSight && memory==lastMemory) || (phase==Reflect && plant.opened==3)) {
         if (crossed(memories[lastMemory].cueMs) || crossed(480) || crossed(1400)) sounds|=cue(Sound::Hammer);
@@ -641,6 +678,48 @@ void PowerEscape::View::stamp(const Texture& sheet,int frame,float left,float to
     const SDL_FRect dst{std::floor(a.x),std::floor(a.y),
                         std::ceil(b.x)-std::floor(a.x),std::ceil(b.y)-std::floor(a.y)};
     SDL_RenderTexture(renderer,sheet.get(),&src,&dst);
+}
+
+void PowerEscape::drawWall(const View& camera) {
+    if (wall) {
+        const float side=std::ceil(192*camera.zoom*.8f);
+        const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*(int(clock*8)%8),0,192,192};
+        const float x0=std::floor(std::fmod(camera.x*.55f,side)),y0=std::floor(std::fmod(camera.y*.55f,side));
+        for (float y=y0-side;y<camera.h;y+=side) for (float x=x0-side;x<camera.w;x+=side) {
+            const SDL_FRect dst{x,y,side,side};
+            SDL_RenderTexture(renderer,wall.get(),&src,&dst);
+        }
+    }
+}
+
+void PowerEscape::drawLifting(View camera) {
+    const int ms=int(std::lround(elapsed*1000)), active=currentBay(ms);
+    constexpr float width=88, height=112;
+    const auto center=[](int i) -> SDL_FPoint {
+        if (i<0) return {2*width,height};
+        return {((i<4 ? i : 7-i)+.5f)*width,(i<4 ? .5f : 1.5f)*height};
+    };
+    const float ui=camera.skip.h/34;
+    const float room=std::max(1.f,camera.walk.y-105*ui);
+    const float wide=std::min(camera.w/(4*width),room/(2*height));
+    const float close=std::min(camera.w/(width+20),room/height);
+    const int from=active<0 ? (ms>=resultMs ? 7 : -1) : active-1;
+    const int start=active<0 ? resultMs : liftStart(active)-approachMs;
+    const float pan=focusTrack(std::clamp((ms-start)/float(approachMs),0.f,1.f));
+    const auto focus=mix(center(from),center(active),pan);
+    camera.zoom=std::lerp(from<0 ? wide : close,active<0 ? wide : close,pan);
+    camera.x=camera.w*.5f-focus.x*camera.zoom;
+    camera.y=50*ui+room*.5f-focus.y*camera.zoom;
+    drawWall(camera);
+    for (int i=0;i<int(std::size(benches));++i) {
+        const int frame=std::clamp((ms-liftStart(i))/bayFrameMs,0,bayFrames-1);
+        const auto p=center(i);
+        const auto lightAt=[i](int bay) { return bay<0 || bay==i ? 255.f : 88.f; };
+        const Uint8 value=Uint8(std::lerp(lightAt(from),lightAt(active),pan));
+        SDL_SetTextureColorMod(lifting.get(),value,value,value);
+        camera.stamp(lifting,i*bayFrames+frame,p.x-width/2,p.y-height/2,width,height,12);
+    }
+    SDL_SetTextureColorMod(lifting.get(),255,255,255);
 }
 
 void PowerEscape::drawHall(const View& camera) {
@@ -893,6 +972,18 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
     constexpr const char* actions[]{"TRAINING STARTEN","ANTWORT WERTEN","BAND ABSPIELEN","INS FREIE RENNEN"};
     constexpr const char* goals[]{"ZUR LERNKAPSEL","ZUM DYNAMO","ZUM TONBAND","ZUM NOTAUSGANG"};
     button(camera.skip,i18n::tr("UEBERSPRINGEN"),false);
+    if (phase==Lifting) {
+        const int ms=int(std::lround(elapsed*1000)), bay=currentBay(ms);
+        caption(i18n::tr(bay<0 ? "DER FUNKE" : benches[bay].name),ButtonSkin::gold,16*ui,18*ui,camera.skip.x-28*ui);
+        const char* line=ms<lineupMs ? "WIR WAREN ZU ACHT." : ms>=resultMs ? "DREI PLAETZE LEER. WIR WAREN NOCH FUENF." :
+                         "HEBT DIE MUTTER BIS ZUR LINIE.";
+        if (bay>=0 && ms>=liftStart(bay)+15*bayFrameMs)
+            line=benches[bay].passed ? "BESTANDEN" : "AUSSORTIERT";
+        message(i18n::tr(line),camera.walk.y-8*ui);
+        button(camera.action,i18n::tr("ZUM TANK"),true);
+        button(camera.walk,i18n::tr("LOSLAUFEN"),false);
+        return;
+    }
     if (trainingMemory()) {
         const auto& lines=trainingLines[phase-Discard];
         const char* line=reading() ? lines.thought : elapsed<3.f ? lines.before : lines.after;
@@ -1003,6 +1094,11 @@ void PowerEscape::render() {
     auto camera=view(w,h);
     SDL_SetRenderDrawColor(renderer,16,16,36,255);
     SDL_RenderClear(renderer);
+    if (phase==Lifting) {
+        drawLifting(camera);
+        drawHud(camera,w,h);
+        return;
+    }
     if (phase==FirstSight || trainingMemory() || phase==Ambush || phase==Ruins) {
         // Keep both neighbours in frame even on portrait displays.
         const int ms=int(std::lround(elapsed*1000));
@@ -1017,15 +1113,7 @@ void PowerEscape::render() {
         drawHud(camera,w,h);
         return;
     }
-    if (wall) {
-        const float side=std::ceil(192*camera.zoom*.8f);
-        const SDL_FRect src{settings.quality==GameSettings::Economy ? 0.f : 192.f*(int(clock*8)%8),0,192,192};
-        const float x0=std::floor(std::fmod(camera.x*.55f,side)),y0=std::floor(std::fmod(camera.y*.55f,side));
-        for (float y=y0-side;y<h;y+=side) for (float x=x0-side;x<w;x+=side) {
-            const SDL_FRect dst{x,y,side,side};
-            SDL_RenderTexture(renderer,wall.get(),&src,&dst);
-        }
-    }
+    drawWall(camera);
     drawHall(camera);
     drawDeck(camera);
     if (phase==Wake && light) {

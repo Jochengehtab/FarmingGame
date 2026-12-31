@@ -878,7 +878,29 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         for (int i=0;i<ticks;++i) menu.update(.05);
     };
     menu.takeSounds();
-    require(menu.awakeningTime()==0,"A new visit starts at the first note");
+    require(menu.awakeningTime()<0 && draw()==intro,"The eight training bays appear before the tank");
+    advance(60);
+    require(menu.takeSounds()==cue(Sound::Scan),"The line scans all eight candidates once");
+    const Sound attempts[]{Sound::Grasp,Sound::Servo,Sound::Discharge,Sound::Engine,
+                           Sound::Steam,Sound::Grasp,Sound::Memory,Sound::Servo};
+    std::set<unsigned> trials;
+    for (int i=0;i<8;++i) {
+        const bool rejected=i==1 || i==5 || i==7;
+        advance(34);
+        require(menu.takeSounds()==cue(attempts[i]),"Each bay uses its own lifting mechanism");
+        advance(26);
+        require(menu.takeSounds()==(rejected ? cue(Sound::NutRoll) : 0),"Only failed attempts drop the nut");
+        advance(1);
+        require(menu.takeSounds()==cue(rejected ? Sound::Reject : Sound::Fixed),"Five pass and three fail");
+        trials.insert(draw());
+        advance(27);
+        require(menu.takeSounds()==(rejected ? cue(Sound::Seal) : 0),"Only rejected bays close");
+    }
+    advance(75);
+    require(trials.size()==8 && draw()!=intro && menu.awakeningTime()<0 && !menu.takeSounds(),
+            "Show the three empty stations before waking up");
+    advance(1);
+    require(menu.awakeningTime()==0,"The tank opens on the first note of its own score");
     advance(39);
     const auto awake=draw();
     require(awake!=intro && !menu.takeSounds(),"The first blink reveals the chamber without a generator tour");
@@ -948,16 +970,14 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
         glimpses.insert(hold);
     };
     click(menu,480,510,true);
-    assembly(120,76,Sound::Discharge);
+    assembly(88,44,Sound::Steam);
     click(menu,75,510,true);
-    assembly(120,76,Sound::Discharge);
-    key(menu,SDL_SCANCODE_SPACE);
     assembly(88,44,Sound::Steam);
     key(menu,SDL_SCANCODE_RETURN);
     assembly(110,95,Sound::Engine);
     click(menu,480,510);
     assembly(104,44,Sound::Memory);
-    require(glimpses.size()==4,"Four separate memories, replaying one does not advance the story");
+    require(glimpses.size()==3,"Three remaining memories, replaying one does not advance the story");
     key(menu,SDL_SCANCODE_RETURN);
     advance(1);
     require(menu.takeSounds()==cue(Sound::Lift),"Shutters open together");
@@ -1166,6 +1186,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Leaving a replay preserves the chapter");
     click(menu,910,360);
+    click(menu,480,510,true);
+    require(menu.awakeningTime()==0,"Touch can skip just the lifting test");
     advance(628);
     key(menu,SDL_SCANCODE_RETURN);
     advance(40);
@@ -1179,6 +1201,8 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
     key(menu,SDL_SCANCODE_ESCAPE);
     require(!menu.factoryMusic() && contents(*storySaves.begin())==data,"Skipping the memory preserves the save");
     click(menu,910,360);
+    key(menu,SDL_SCANCODE_SPACE);
+    require(menu.awakeningTime()==0,"Space starts the tank scene from the test");
     key(menu,SDL_SCANCODE_SPACE);
     menu.takeSounds();
     click(menu,480,500);
@@ -2006,6 +2030,9 @@ void checkReadingFont(Screen& screen) {
 }
 
 void checkPowerHouse() {
+    auto* lifting=IMG_Load(getAssetPath("assets/story_lifting.png").c_str());
+    require(lifting && lifting->w==12*88 && lifting->h==16*112,"Eight 24-frame tests fit a mobile texture");
+    SDL_DestroySurface(lifting);
     auto* chamber=IMG_Load(getAssetPath("assets/story_awakening.png").c_str());
     require(chamber && chamber->w==8*160 && chamber->h==5*192,"All forty chamber poses ship with the game");
     SDL_DestroySurface(chamber);
