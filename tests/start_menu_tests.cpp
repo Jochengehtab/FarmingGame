@@ -1095,20 +1095,15 @@ void checkMenu(Screen& screen,const std::filesystem::path& dir) {
             const auto pair=draw();
             require(pair!=hall,"The failed walk leads into the first memory automatically");
             advance(40);
-            require(menu.takeSounds() & cue(Sound::Reject),"The third loss marks the other flower");
+            require(!menu.takeSounds(),"The training does not repeat the opening elimination");
             key(menu,SDL_SCANCODE_RETURN);
             advance(80);
-            const auto closing=menu.takeSounds();
-            require((closing & cue(Sound::Servo)) && (closing & cue(Sound::Seal)) && draw()!=pair,
-                    "The shutter closes even if Enter is pressed early");
-            const auto shutter=draw();
+            const auto hands=draw();
+            require(hands!=pair && menu.takeSounds()==cue(Sound::Reject),
+                    "The offered hand leads directly to a penalty for both trainees without a shutter");
             click(menu,480,510,true);
             advance(45);
-            require(draw()==shutter && !menu.takeSounds(),"The old continue target cannot cut off the thought");
-            advance(80);
-            require(menu.takeSounds() & cue(Sound::Reject),"The second memory starts automatically and marks both trainees");
-            advance(65);
-            const auto hands=draw();
+            require(draw()==hands && !menu.takeSounds(),"The old continue target cannot cut off the thought");
             click(menu,80,510,true);
             advance(120);
             require(draw()==hands && (menu.takeSounds() & cue(Sound::Reject)),
@@ -2059,7 +2054,7 @@ void checkPowerHouse() {
     require(memory && memory->w==10*192 && memory->h==18*112,"All 180 memory frames fit on a mobile texture");
     SDL_DestroySurface(memory);
     auto* trials=IMG_Load(getAssetPath("assets/story_selection.png").c_str());
-    require(trials && trials->w==10*192 && trials->h==9*112,"All three selection memories fit on a single texture");
+    require(trials && trials->w==10*192 && trials->h==6*112,"Only the offered hand and the reflex remain on the training sheet");
     SDL_DestroySurface(trials);
     auto* escape=IMG_Load(getAssetPath("assets/story_flight.png").c_str());
     require(escape && escape->w==10*192 && escape->h==7*112,"The first strike and the outdoor escape ship together");

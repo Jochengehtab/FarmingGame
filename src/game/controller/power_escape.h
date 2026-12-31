@@ -50,10 +50,10 @@ private:
     float stepDistance=0,clock=0,elapsed=0;
     bool rewardDoubt=false,second=false,silenced=false;
     enum Phase { Lifting, Wake, Recall, FirstSight, Explore, Prime, LearnGrip, GripHeld, Decide, Engage, Witness, Reflect,
-                 Discard, Mercy, Reflex, Ambush, Leave, Ruins, Done } phase=Lifting;
+                 Mercy, Reflex, Ambush, Leave, Ruins, Done } phase=Lifting;
     int memory=0;
     bool opening() const { return phase==Lifting || phase==Wake || phase==Recall || phase==FirstSight; }
-    bool trainingMemory() const { return phase>=Discard && phase<=Reflex; }
+    bool trainingMemory() const { return phase==Mercy || phase==Reflex; }
     bool reading() const;
     bool driving(int bay) const;
     void change(Phase state);

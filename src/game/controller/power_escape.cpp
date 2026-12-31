@@ -56,9 +56,6 @@ constexpr int lastMemory=int(std::size(memories))-1;
 constexpr int trialFrames=30, trialMs=200;
 struct TrainingLine { const char *before, *after, *thought; int holdMs; };
 constexpr TrainingLine trainingLines[]{
-    {"IM TRAINING GAB ES FUER JEDE NIEDERLAGE EIN KREUZ.",
-     "BEIM DRITTEN WURDE MAN AUSSORTIERT.",
-     "ICH STAND RECHTS. IHN HABE ICH NIE WIEDERGESEHEN.",3500},
     {"DER MIT DEM HELM REICHTE MIR DIE HAND.",
      "WENN KEINER ZUSCHLUG, BEKAMEN BEIDE EIN KREUZ.",
      "FUER MICH WAERE ES DAS DRITTE GEWESEN.",3500},
@@ -217,7 +214,7 @@ bool PowerEscape::prepare() {
 void PowerEscape::change(Phase state) {
     if (phase==Lifting) lifting.reset();
     if (state==Explore) memorySheet.reset();
-    if (state==Discard && !trainingMemory()) memorySheet=load("assets/story_selection.png");
+    if (state==Mercy && !trainingMemory()) memorySheet=load("assets/story_selection.png");
     if (state==Ambush) flight=load("assets/story_flight.png");
     if (state==Prime) drive={};
     phase=state;
@@ -439,11 +436,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
         return false;
     }
     if (trainingMemory()) {
-        if (phase==Discard) {
-            if (crossed(10*trialMs)) sounds|=cue(Sound::Reject);
-            if (crossed(15*trialMs)) sounds|=cue(Sound::Servo);
-            if (crossed(20*trialMs)) sounds|=cue(Sound::Seal);
-        } else if (phase==Mercy) {
+        if (phase==Mercy) {
             if (crossed(15*trialMs)) sounds|=cue(Sound::Reject);
         } else {
             if (crossed(10*trialMs)) sounds|=cue(Sound::Slash);
@@ -451,8 +444,8 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
             if (crossed(15*trialMs)) sounds|=cue(Sound::Fixed);
         }
         elapsed+=step;
-        if (std::lround(elapsed*1000)>=trialFrames*trialMs+trainingLines[phase-Discard].holdMs)
-            change(phase==Discard ? Mercy : phase==Mercy ? Reflex : Explore);
+        if (std::lround(elapsed*1000)>=trialFrames*trialMs+trainingLines[phase-Mercy].holdMs)
+            change(phase==Mercy ? Reflex : Explore);
         return false;
     }
     if (phase==Ambush || phase==Ruins) {
@@ -526,7 +519,7 @@ bool PowerEscape::update(double dt,SoundMask& sounds) {
     if (phase==Prime && drive.ready()) change(plant.opened ? Engage : LearnGrip);
     if (phase==LearnGrip && elapsed+.0001f>=gripTime) change(GripHeld);
     if (phase==GripHeld && elapsed+.0001f>=3.f) change(Engage);
-    if (phase==Reflect && plant.opened==1 && elapsed+.0001f>=3.f) change(Discard);
+    if (phase==Reflect && plant.opened==1 && elapsed+.0001f>=3.f) change(Mercy);
     if (phase==Engage) {
         if (drive.lift(plant.opened)>=1.36f && elapsed+.0001f>=(plant.opened==0 ? walkTime : machineTime)) {
             if (plant.opened==2) change(Witness);
@@ -1007,7 +1000,7 @@ void PowerEscape::drawHud(const View& camera,int w,int h) {
         return;
     }
     if (trainingMemory()) {
-        const auto& lines=trainingLines[phase-Discard];
+        const auto& lines=trainingLines[phase-Mercy];
         const char* line=reading() ? lines.thought : elapsed<3.f ? lines.before : lines.after;
         message(i18n::tr(line),camera.action.y-6*ui,reading()?ButtonSkin::gold:ButtonSkin::ivory);
         if (reading()) button(camera.again,i18n::tr("NOCHMAL"),false);
@@ -1130,7 +1123,7 @@ void PowerEscape::render() {
         // Keep both neighbours in frame even on portrait displays.
         const int ms=int(std::lround(elapsed*1000));
         const int frame=phase==FirstSight ? memories[memory].frame(elapsed) :
-            trainingMemory() ? (phase-Discard)*trialFrames+std::min(ms/trialMs,trialFrames-1) :
+            trainingMemory() ? (phase-Mercy)*trialFrames+std::min(ms/trialMs,trialFrames-1) :
             phase==Ambush ? std::min(ms/attackMs,attackFrames-1) :
             attackFrames+std::min(ms/escapeMs,escapeFrames-1);
         const SDL_FRect src{frame%10*glimpseW,frame/10*glimpseH,glimpseW,glimpseH};
